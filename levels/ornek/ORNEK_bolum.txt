@@ -8,7 +8,8 @@ muzik: bolum1
 boss_muzik: boss
 can: 3
 asagi_kaydir: hayir
-arkaplan: gunbatimi
+tema: gunbatimi
+# (tema: fabrika yazarsan aynı harita fabrika görünümünde çizilir)
 
 [ZEMIN]
 ................................................................

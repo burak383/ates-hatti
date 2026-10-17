@@ -34,7 +34,10 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
   boss_muzik: boss           patron gelince çalan müzik
   asagi_kaydir: hayir        hayir = kamera sadece yukarı kayar (aşağı düşen
                              ölür). evet = kamera oyuncuyu aşağı da izler.
-  arkaplan: gunbatimi        şimdilik tek arka plan var
+  tema: gunbatimi            görünüm: gunbatimi (gün batımı, çimen, tank
+                             patronlu dış mekân) veya fabrika (paslı
+                             çelik fabrika içi, zehirli su, farklı renkli
+                             robotlar). Aynı harita iki temada da çizilir.
   kamera: 60:28 88:23        oyuncu 60. sütuna gelince kamera, 28. satırdaki
                              zemin ekranın altına gelecek şekilde yukarı kayar.
                              Bölüm yukarı tırmanıyorsa bunları ekle.
@@ -96,8 +99,15 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
   D   robot kapısı (görünmez, ekrandayken robot çıkarır; [ARKA]'da
       kapı çizmek iyi olur)
   T   yerden çıkan taret (10 vuruş)
-  @   patron: zırhlı tank. Tankın duracağı yere, zemine koy. Patron
-      olan bölüm, patron ölünce biter. Patron yoksa bölüm sağ kenarda biter.
+  U   uçan saldırı dronu (havaya koy; oyuncunun üstünde dolaşır, ateş
+      eder, arada pike yapar)   W   daha sık pike yapan dron
+  @   patron: zırhlı tank. Tankın duracağı yere, zemine koy.
+  M   patron: yürüyen dev robot "Çelik Dev". İneceği yere, zemine koy;
+      arenanın sağ yarısında yürür, yere vurup şok dalgası çıkarır
+      (üstünden zıpla), yarı canında zıplamaya ve roket atmaya başlar.
+      Zayıf noktası göğsündeki çekirdek: zıplayarak ya da çapraz ateş et.
+  Patron olan bölüm, patron ölünce biter. Patron yoksa sağ kenarda biter.
+  Patron müziği için boss_muzik: boss veya boss2 yaz.
   1-7 uçan kapsül; vurunca silah düşürür:
       1 H hızlı ateş   2 Y yayılım   3 L lazer   4 A alev
       5 T turbo (mermiler hızlanır)   6 K kalkan (bir süre ölümsüz)
@@ -106,7 +116,7 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
 dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
   türler: soldier, sniper, sandbag_sniper, grenade_thrower,
           grenade_generator, soldier_generator, turret, flying_capsule,
-          boss_tank
+          drone, boss_tank, boss_mech
   sayı (davranış): soldier 0 sola koşar, 1 soldan girer, 2 oyuncuya döner;
   sniper 0-3 seri atış sayısı - 1; flying_capsule 0-6 silah türü
   (+16, +32, +48 farklı uçuş yolları); grenade_thrower 4, 8, 12 seri.

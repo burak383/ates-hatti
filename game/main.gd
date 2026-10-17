@@ -18,7 +18,7 @@ const ACTIONS := {
 ## Default gamepad buttons (SDL / Xbox layout): A or Y jump, X or B fire.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2, 1], "start": [6], "select": [4]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v1.1"
+const SURUM := "v1.2"
 
 var level: Level
 var levels: Array = []          # [{"n": 1, "scene": PackedScene or "txt": path}]

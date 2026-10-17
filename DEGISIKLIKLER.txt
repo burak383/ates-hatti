@@ -1,6 +1,26 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.2
+----
+* Bölüm 2 baştan yapıldı: çelik fabrikası içinde geçiyor. Yeni karo seti
+  (paslı çelik, ızgara köprüler, zinciri asılı platformlar, zehirli
+  soğutma suyu, tuğla duvarlar ve fırın pencereleri), karanlık fabrika
+  salonu arka planı, sarı-siyah renkli fabrika robotları.
+  Yapı da farklı: yükleme rampası, asılı platformlarla geçilen zehirli
+  havuz, iskele iskele yukarı tırmanış, çukurlu üst kat, rampa ve fırın
+  salonu. Kamera bu bölümde aşağı da iner.
+* Yeni düşman: uçan saldırı dronu (ateş eder, pike yapar).
+* Yeni patron: yürüyen dev robot "Çelik Dev" (yere vurup şok dalgası,
+  kol topu, yarı canında zıplama ve roket). Kendi patron müziği var.
+* Puanla can artışı görünür oldu: Kolay 5.000 / Normal 10.000 / Zor 20.000
+  puanda bir can, ekranda "+1 CAN" yazısı ve ses, sağ üstte sonraki canın
+  puanı. Kolay'da kalpler de dolar. Düşman puanları yükseltildi.
+  kontroller.cfg: [oyun] ekstra_can=N ile aralık ayarlanabilir.
+* Çukura düşüp kurtarılınca (Kolay) son durduğun yerin yakınından devam.
+* Bölüm dosyalarında "tema:" satırı (gunbatimi / fabrika), yeni harfler:
+  U ve W dron, M yürüyen dev robot.
+
 v1.1
 ----
 Bölüm 1'i bir test pilotuna 10'ar kez oynatıp oyuncunun nerede ve neyle
