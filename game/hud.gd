@@ -108,7 +108,8 @@ func set_paused(on: bool) -> void:
 	center.olcek = 1
 	center.position = Vector2(128, 104)
 	center.text = "DURAKLATILDI" if on else ""
-	sub.text = ""
+	center.color = Color.WHITE
+	sub.text = "SELECT: ANA MENÜ" if on else ""
 
 
 func warning() -> void:

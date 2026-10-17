@@ -216,6 +216,12 @@ func _physics_process(_delta: float) -> void:
 		sound("pause")
 		Ses.pause_song(paused)
 	if paused:
+		if input & Player.SELECT and not (player.ctrl & Player.SELECT):
+			# pause menu: SELECT goes back to the title screen
+			paused = false
+			Ses.pause_song(false)
+			done = true
+			finished.emit("menu")
 		player.ctrl = input
 		return
 	player.step(input)

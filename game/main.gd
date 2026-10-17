@@ -154,9 +154,14 @@ func _start_level() -> void:
 
 
 func _on_finished(result: String) -> void:
+	if result == "menu":
+		_show_title()
+		return
 	if result == "clear":
 		carry = level.state_for_next()
 		resume = {}
+		if level_i + 1 < levels.size():
+			Ayar.bolum_acildi(levels[level_i + 1].n)
 		await _wait_frames(300)
 		level_i += 1
 		if level_i >= levels.size():
@@ -207,6 +212,13 @@ func _text(parent: Node, t: String, pos: Vector2, color := Color.WHITE, scale :=
 	return y
 
 
+const ZORLUK_ACIKLAMA := [
+	"HER CANDA 3 VURUŞ, ÇUKUR ÖLDÜRMEZ,\nSİLAH GİTMEZ, SINIRSIZ DEVAM",
+	"KLASİK: TEK VURUŞTA CAN GİDER,\n3 DEVAM HAKKI",
+	"HIZLI MERMİLER, GÜÇLÜ PATRON,\nTEK DEVAM HAKKI",
+]
+
+
 func _show_title() -> void:
 	_clear_screen()
 	if level:
@@ -216,7 +228,7 @@ func _show_title() -> void:
 	root.add_child(_backdrop())
 	var logo := Sprite2D.new()
 	logo.texture = load("res://assets/baslik.png")
-	logo.position = Vector2(128, 62)
+	logo.position = Vector2(128, 56)
 	root.add_child(logo)
 	# the hero on a rock, watching the sunset
 	var hero := Sprites.make_sprite()
@@ -228,22 +240,56 @@ func _show_title() -> void:
 	floor.position = Vector2(0, 201)
 	floor.size = Vector2(256, 39)
 	root.add_child(floor)
+	var row_z := _text(root, "", Vector2(128, 108))
+	var row_b := _text(root, "", Vector2(128, 121))
+	var info := _text(root, "", Vector2(128, 136), Color("c8b8e8"))
 	var press := _text(root, "START'A BAS", Vector2(128, 210), Color("fff2a0"))
-	press.set_meta("blink", true)
-	_text(root, "Z: ZIPLA   X: ATEŞ   ENTER: START", Vector2(128, 226), Color("a890d0"))
+	_text(root, "YUKARI/AŞAĞI: SEÇ  SOL/SAĞ: DEĞİŞTİR", Vector2(128, 226), Color("a890d0"))
 	screen = root
 	add_child(root)
 	Ses.song("baslik")
 	carry = {}
 	resume = {}
-	continues = int(Ayar.d("devam"))
-	level_i = 0
+	# levels that can be picked: up to the highest one reached
+	var pickable := 0
+	for i in levels.size():
+		if levels[i].n <= Ayar.acik_bolum:
+			pickable = i
+	level_i = clampi(level_i, 0, pickable)
+	var row := 0
+	var held := _read_input()   # buttons still down from the previous screen don't count
 	while true:
+		var bold := Color("fff2a0")
+		row_z.text = ("> " if row == 0 else "  ") + "ZORLUK: < %s >" % Ayar.ad()
+		row_z.color = bold if row == 0 else Color.WHITE
+		var n: int = levels[level_i].n if not levels.is_empty() else 1
+		row_b.text = ("> " if row == 1 else "  ") + "BÖLÜM: < %d >" % n
+		row_b.color = bold if row == 1 else Color.WHITE
+		row_b.visible = pickable > 0
+		info.text = ZORLUK_ACIKLAMA[Ayar.zorluk]
 		await get_tree().physics_frame
 		if screen != root:
 			return
 		press.visible = (frame >> 4) & 1 == 0
-		if _pressed_start():
+		var now := _read_input()
+		var hit := now & ~held
+		held = now
+		if hit & (Player.UP | Player.DOWN) and pickable > 0:
+			row = 1 - row
+			Ses.play("menu")
+		var step := (1 if hit & Player.RIGHT else 0) - (1 if hit & Player.LEFT else 0)
+		if hit & Player.SELECT:
+			step = 1
+			row = 0
+		if step != 0:
+			if row == 0:
+				Ayar.zorluk = wrapi(Ayar.zorluk + step, 0, Ayar.ADLAR.size())
+			else:
+				level_i = wrapi(level_i + step, 0, pickable + 1)
+			Ses.play("menu")
+		if hit & Player.START:
+			Ayar.kaydet()
+			continues = int(Ayar.d("devam"))
 			Ses.play("start")
 			Ses.stop_song()
 			for i in 40:
