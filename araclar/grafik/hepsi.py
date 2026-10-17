@@ -1,0 +1,117 @@
+"""Builds every graphic asset of the game into ../../assets:
+sprites.png/json (player, enemies, boss, HUD), tiles.png/json, bg/*.png,
+font.png/json, baslik.png (title logo) and ../../icon.png.
+
+    python3 hepsi.py
+"""
+import os
+import sys
+import json
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from piksel import Sheet, Canvas, Part, hexc, outlined  # noqa: E402
+import oyuncu  # noqa: E402
+import dusmanlar  # noqa: E402
+import boss  # noqa: E402
+import karolar  # noqa: E402
+import arkaplan  # noqa: E402
+import yazi  # noqa: E402
+
+ASSETS = os.path.join(HERE, '..', '..', 'assets')
+
+LIFE = """
+.wWWWw.
+wWWWWWw
+wWWzzzz
+vwzZyoz
+.vvzzz.
+..CcC..
+"""
+
+
+def hud(sheet):
+    cv = Canvas(16, 16, 8, 8)
+    cv.put(Part(oyuncu.HEAD, oyuncu.PAL), -5, -4)
+    sheet.add_canvas('hud_can', cv)
+
+
+def sprites():
+    sh = Sheet(1024)
+    for code, cv in oyuncu.frames().items():
+        if cv is None:
+            continue
+        sh.add('p_%02x_0' % code, cv.im, cv.ox, cv.oy)
+        sh.add('p_%02x_1' % code, oyuncu.alt(cv.im), cv.ox, cv.oy)
+    for code, cvs in dusmanlar.frames().items():
+        for p, cv in enumerate(cvs):
+            sh.add('e_%02x_%d' % (code, p), cv.im, cv.ox, cv.oy)
+    for key, (im, ox, oy) in boss.frames().items():
+        sh.add(key, im, ox, oy)
+    hud(sh)
+    atlas, index = sh.build()
+    atlas.save(os.path.join(ASSETS, 'sprites.png'))
+    with open(os.path.join(ASSETS, 'sprites.json'), 'w') as f:
+        json.dump(index, f, separators=(',', ':'), sort_keys=True)
+    return atlas, index
+
+
+def logo():
+    """Title logo: the font at 3x with a hot gradient, outline and drop shadow."""
+    text = ['ATEŞ', 'HATTI']
+    font = {ch: yazi.G[ch].split('|') for ch in yazi.G}
+    # full-height S with the cedilla hanging below the baseline
+    font['Ş'] = yazi.G['S'].split('|') + ['..X..', '.XX..']
+    s = 4
+    w = max(len(t) for t in text) * 6 * s + 8
+    h = len(text) * 10 * s + 8
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    grad = ['fff6c0', 'ffe070', 'ffb040', 'ff7a20', 'e04018', 'a02010', '701810']
+    for li, line in enumerate(text):
+        lw = len(line) * 6 * s
+        x0 = (w - lw) // 2
+        y0 = 4 + li * 10 * s
+        for ci, ch in enumerate(line):
+            for gy, row in enumerate(font[ch]):
+                for gx, c in enumerate(row):
+                    if c != 'X':
+                        continue
+                    for yy in range(s):
+                        for xx in range(s):
+                            py = gy * s + yy
+                            col = grad[min(len(grad) - 1, min(py, 7 * s - 1) * len(grad) // (7 * s))]
+                            im.putpixel((x0 + ci * 6 * s + gx * s + xx, y0 + py), hexc(col) + (255,))
+    shadow = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    a = im.split()[3]
+    shadow.paste((40, 16, 50, 255), (0, 0), a)
+    out = Image.new('RGBA', (w + 4, h + 4), (0, 0, 0, 0))
+    out.alpha_composite(outlined(shadow, (20, 8, 28)), (3, 3))
+    out.alpha_composite(outlined(im, (20, 8, 28)), (0, 0))
+    out.save(os.path.join(ASSETS, 'baslik.png'))
+
+
+def icon():
+    cv = Canvas(16, 16, 0, 0)
+    cv.put(Part(oyuncu.HEAD, oyuncu.PAL), 3, 4)
+    im = cv.im.resize((128, 128), Image.NEAREST)
+    bg = Image.new('RGBA', (128, 128), hexc('2a1c4a') + (255,))
+    d = ImageDraw.Draw(bg)
+    d.rectangle([0, 96, 127, 127], fill=hexc('ff8a5c') + (255,))
+    bg.alpha_composite(im)
+    bg.save(os.path.join(ASSETS, '..', 'icon.png'))
+
+
+def main():
+    os.makedirs(os.path.join(ASSETS, 'bg'), exist_ok=True)
+    atlas, index = sprites()
+    karolar.build(os.path.join(ASSETS, 'tiles.png'), os.path.join(ASSETS, 'tiles.json'))
+    arkaplan.build(os.path.join(ASSETS, 'bg'))
+    yazi.build(os.path.join(ASSETS, 'font.png'), os.path.join(ASSETS, 'font.json'))
+    logo()
+    icon()
+    print('sprites', len(index), atlas.size)
+
+
+if __name__ == '__main__':
+    main()

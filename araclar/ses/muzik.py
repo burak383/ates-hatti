@@ -1,0 +1,246 @@
+"""The game's songs, composed for Ateş Hattı. Each song is a set of MML
+tracks (see sentez.parse); bass, harmony and drums are generated from the
+chord list so the melodies are easy to rewrite.
+
+    python3 muzik.py            -> ../../assets/music/*.ogg + dongu.json
+    python3 muzik.py bolum1     -> only that song
+"""
+import json
+import os
+import sys
+
+from sentez import Inst, song, write_ogg, write_wav
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'music')
+
+PC = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6,
+      'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11}
+NAMES = ['c', 'c+', 'd', 'd+', 'e', 'f', 'f+', 'g', 'g+', 'a', 'a+', 'b']
+
+
+def chord(name):
+    """'Em' -> (root pitch class, [intervals])."""
+    q = 'm' if name.endswith('m') else 'M'
+    root = name[:-1] if q == 'm' else name
+    third = 3 if q == 'm' else 4
+    return PC[root], [0, third, 7]
+
+
+def n(midi, length=''):
+    o = midi // 12 - 1
+    return 'o%d%s%s ' % (o, NAMES[midi % 12], length)
+
+
+def bass_bar(name, style='drive', base=36):
+    """One 4/4 bar of bass (triangle) in eighths, lowest root near `base`."""
+    r, iv = chord(name)
+    root = base + ((r - base) % 12)
+    if root > base + 7:
+        root -= 12
+    fifth = root + 7
+    if style == 'drive':
+        seq = [root, root, root + 12, root, fifth, root, root + 12, fifth]
+        return ''.join(n(m, '8') for m in seq)
+    if style == 'gallop':   # 16ths: x . x x pattern
+        out = ''
+        for m in [root, root + 12, fifth, root + 12]:
+            out += n(m, '8') + n(m, '16') + n(m, '16')
+        return out
+    if style == 'half':
+        return n(root, '2') + n(fifth - 12 if fifth - 12 >= base - 5 else fifth, '4') + n(root, '4')
+    if style == 'whole':
+        return n(root, '1')
+    raise KeyError(style)
+
+
+def arp_bar(name, base=60, pattern=(0, 1, 2, 3, 2, 1)):
+    """16th-note broken chord around `base`."""
+    r, iv = chord(name)
+    root = base + ((r - base) % 12)
+    if root > base + 5:
+        root -= 12
+    tones = [root + iv[0], root + iv[1], root + iv[2], root + 12]
+    seq = [tones[pattern[i % len(pattern)]] for i in range(16)]
+    return ''.join(n(m, '16') for m in seq)
+
+
+def pad_bar(name, base=60, length='1'):
+    """A held chord played as a fast arpeggio (A command)."""
+    r, iv = chord(name)
+    root = base + ((r - base) % 12)
+    if root > base + 5:
+        root -= 12
+    return 'A0,%d,%d %s A0 ' % (iv[1], iv[2], n(root, length).strip())
+
+
+ROCK = 'k8 h8 s8 h8 k8 k8 s8 h8 '
+ROCK2 = 'k8 h8 s8 k8 h8 k8 s8 o8 '
+HALF = 'k4 h8 h8 s4 h8 h8 '
+FILL = 's16 s16 s16 s16 t16 t16 t16 t16 u16 u16 u16 u16 s8 x8 '
+FILL2 = 'k8 s16 s16 s8 s16 s16 t16 t16 t16 t16 u8 x8 '
+GALLOP = 'k16 h16 h16 k16 s16 h16 h16 k16 k16 h16 k16 h16 s16 h16 s16 s16 '
+
+# --------------------------------------------------------------- instruments
+LEAD = [Inst('pulse', 0.25, a=0.004, d=0.18, s=0.62, r=0.06, gate=0.95, vib=(0.18, 5.5, 0.18), vol=0.9),
+        Inst('pulse', 0.5, a=0.004, d=0.12, s=0.5, r=0.05, gate=0.9, vib=(0.12, 5.5, 0.12), vol=0.75),
+        Inst('pulse', 0.125, a=0.002, d=0.08, s=0.35, r=0.03, gate=0.7, vol=0.8)]
+HARM = [Inst('pulse', 0.125, a=0.002, d=0.06, s=0.4, r=0.02, gate=0.8, vol=0.5),
+        Inst('pulse', 0.25, a=0.01, d=0.3, s=0.6, r=0.1, gate=0.98, vol=0.45, arp_rate=1 / 30),
+        Inst('pulse', 0.5, a=0.01, d=0.2, s=0.7, r=0.1, gate=0.98, vol=0.4)]
+BASS = [Inst('tri', a=0.002, d=0.2, s=0.9, r=0.02, gate=0.85, vol=1.0),
+        Inst('tri', a=0.002, d=0.4, s=0.95, r=0.08, gate=0.98, vol=1.0)]
+
+
+# ----------------------------------------------------------------- songs ---
+def bolum1():
+    """Level 1: driving E minor march, 152 bpm. Intro 2 bars, then A A' B (loop)."""
+    A = ['Em', 'Em', 'C', 'D', 'Em', 'Em', 'C', 'B']
+    A2 = ['Em', 'Em', 'C', 'D', 'C', 'D', 'B', 'B']
+    B = ['C', 'D', 'Bm', 'Em', 'C', 'D', 'B', 'B']
+    lead = """
+    v13 @0 l8
+    ; intro
+    r1 r1
+    ; A
+    o5 e4. o4 b o5 e f+ g4 | o5 f+ e d e o4 b4 r4 |
+    o5 c4. o4 g o5 c d e4 | o5 d c o4 b a b4 o5 d4 |
+    o5 e4. o4 b o5 e f+ g4 | o5 a g f+ g a4 b4 |
+    o6 c4 o5 b a g4 e4 | o5 f+2 d+4 f+4 |
+    ; A'
+    o5 e4. o4 b o5 e f+ g4 | o5 b4 a g f+4 e4 |
+    o5 g4. e g a b4 | o5 a4. f+ d4 f+4 |
+    o5 e4 g e o6 c4 o5 b4 | o5 a4 f+ d a4 o6 d4 |
+    o5 b4. a g4 f+4 | o5 f+2 @1 o5 d+8 f+8 b8 o6 d+8 @0 |
+    ; B
+    o5 g2 e4 g4 | o5 a2 f+4 a4 | o5 b4. a g4 f+4 | o5 g2 e2 |
+    o5 e g o6 c4 o5 b o6 c e4 | o6 d4. c o5 b4 a4 | o5 b2 a4 f+4 | o5 d+2 f+4 b4 |
+    """
+    bass = 'v15 @0 ' + bass_bar('Em') * 2 + ''.join(bass_bar(c) for c in A + A2 + B)
+    harm = 'v11 @0 ' + 'r1 r1 ' + ''.join(arp_bar(c) for c in A + A2) + \
+        '@1 v12 ' + ''.join(pad_bar(c, 64) for c in B)
+    drums = 'v12 ' + 'k4 k4 k4 k8 k8 ' + 'k8 k8 k8 k8 s16 s16 s16 s16 x8 s8 ' + \
+        (ROCK * 7 + FILL) + (ROCK2 * 7 + FILL2) + (ROCK * 3 + FILL2 + ROCK2 * 3 + FILL)
+    tracks = [(lead, LEAD, 0.6), (harm, HARM, 0.5), (bass, BASS, 0.6), (drums, 'drums', 0.5)]
+    return song(tracks, 152, loop_beat=8)
+
+
+def bolum2():
+    """Level 2: A minor factory groove, 160 bpm. Intro 2 bars, then 16 (loop)."""
+    A = ['Am', 'Am', 'F', 'G', 'Am', 'Am', 'F', 'E']
+    B = ['Dm', 'Dm', 'Am', 'Am', 'F', 'G', 'E', 'E']
+    lead = """
+    v13 @1 l8
+    r1 r1
+    o5 a4 e a o6 c4 o5 b a | o5 g a e4 r4 e g | o5 a4 f a o6 c4 d c | o5 b4. g d4 g4 |
+    o5 a4 e a o6 c4 e d | o6 c o5 b a g a4 e4 | o5 f a o6 c f e4 d4 | o5 g+2 b4 o6 e4 |
+    @0 o5 d4. f a4 d4 | o5 f e d f a4 o6 d4 | o6 c4. o5 b a4 e4 | o5 a b o6 c d e2 |
+    o6 f4 e d c4 o5 a4 | o5 b4 o6 d c o5 b4 g4 | o5 g+4. b o6 e4 g+4 | o6 b2 @2 o6 e d c o5 b @1 |
+    """
+    bass = 'v15 @0 ' + bass_bar('Am', 'gallop', 33) * 2 + \
+        ''.join(bass_bar(c, 'gallop', 33) for c in A) + ''.join(bass_bar(c, 'drive', 33) for c in B)
+    harm = 'v11 @0 ' + 'r1 r1 ' + ''.join(arp_bar(c, 57, (0, 2, 1, 3, 2, 1)) for c in A) + \
+        '@1 v12 ' + ''.join(pad_bar(c, 60) for c in B)
+    drums = 'v12 ' + 'k8 h8 k8 h8 k8 h8 s16 s16 s16 s16 ' + 'k8 h8 k8 h8 s16 s16 t16 t16 u8 x8 ' + \
+        (ROCK2 * 3 + FILL2 + ROCK2 * 3 + FILL) + (GALLOP * 3 + FILL + GALLOP * 3 + FILL2)
+    tracks = [(lead, LEAD, 0.6), (harm, HARM, 0.5), (bass, BASS, 0.6), (drums, 'drums', 0.5)]
+    return song(tracks, 160, loop_beat=8)
+
+
+def boss():
+    """Boss: tense D minor, 168 bpm, gallop bass. 8-bar loop + variation."""
+    P = ['Dm', 'Dm', 'Bb', 'A', 'Dm', 'Dm', 'Gm', 'A']
+    lead = """
+    v13 @0 l8
+    o5 d d16 d16 f d a4 g f | o5 e f e d c+4 o4 a4 |
+    o5 d d16 d16 f d o6 c4 o5 a+ a | o5 a4 g f e2 |
+    o5 a a16 a16 o6 c o5 a o6 e4 d c | o6 d c o5 a+ a g4 a4 |
+    o5 a+4 a g f4 g4 | o5 a2 o6 c+4 e4 |
+    @2 o5 d16 d16 r16 d16 f16 f16 r16 f16 a16 a16 r16 a16 g16 f16 e16 d16 |
+    o5 c+16 c+16 r16 c+16 e16 e16 r16 e16 a4 r4 |
+    @0 o5 f4. e d4 c4 | o5 c+2 e2 |
+    """
+    lead_full = lead
+    bass = 'v15 @0 ' + ''.join(bass_bar(c, 'gallop', 38) for c in P + ['Dm', 'A', 'Bb', 'A'])
+    harm = 'v11 @1 ' + ''.join(pad_bar(c, 62, '2') + pad_bar(c, 62, '2') for c in P + ['Dm', 'A', 'Bb', 'A'])
+    drums = 'v12 ' + (GALLOP * 3 + FILL) * 3
+    tracks = [(lead_full, LEAD, 0.6), (harm, HARM, 0.45), (bass, BASS, 0.62), (drums, 'drums', 0.5)]
+    return song(tracks, 168, loop_beat=0)
+
+
+def baslik():
+    """Title: slow, wide E minor theme, 112 bpm."""
+    P = ['Em', 'C', 'G', 'D', 'Em', 'C', 'Am', 'B']
+    P2 = ['C', 'D', 'Bm', 'Em', 'C', 'D', 'B', 'B']
+    lead = """
+    v13 @1 l8
+    r1 r1
+    o5 e2. f+ g | o5 g4 e4 c2 | o5 d2. g4 | o5 f+2 a2 |
+    o5 b2. a g | o5 g4 a4 e2 | o5 c4 e4 a4 g4 | o5 f+1 |
+    @0 o5 g2 a4 b4 | o6 c2 o5 b4 a4 | o5 b2 f+2 | o5 g2. e4 |
+    o5 e4 g4 o6 c4 e4 | o6 d4. c o5 b4 a4 | o5 b2 o6 d+2 | o5 b1 |
+    """
+    bass = 'v15 @1 ' + bass_bar('Em', 'half') * 2 + ''.join(bass_bar(c, 'half') for c in P + P2)
+    harm = 'v11 @0 ' + ''.join(arp_bar('Em', 64, (0, 1, 2, 3))) * 2 + \
+        ''.join(arp_bar(c, 64, (0, 1, 2, 3)) for c in P + P2)
+    drums = 'v10 ' + 'u2 t4 t4 ' + 'u4 t4 t8 t8 x4 ' + (HALF * 7 + FILL) * 2
+    tracks = [(lead, LEAD, 0.6), (harm, HARM, 0.45), (bass, BASS, 0.45), (drums, 'drums', 0.45)]
+    return song(tracks, 112, loop_beat=8)
+
+
+def bolum_sonu():
+    """Level clear fanfare (no loop)."""
+    lead = """
+    v14 @1 l8
+    o5 g g g o6 d4 o5 b o6 d4 | o6 c c c e4 d c4 |
+    o5 b o6 d g f+4 e d4 | o6 g1 |
+    """
+    harm = """
+    v11 @2 l8
+    o5 d d d g4 g g4 | o5 g g g o6 c4 o5 b a4 |
+    o5 g b o6 d d4 c o5 b4 | o6 d1 |
+    """
+    bass = 'v15 @1 ' + bass_bar('G', 'half') + bass_bar('C', 'half') + bass_bar('D', 'half') + \
+        'o2 g1 '
+    drums = 'v12 ' + 'k8 s8 k8 s8 k8 s8 k8 s8 ' * 2 + FILL + 'x1 '
+    tracks = [(lead, LEAD, 0.6), (harm, HARM, 0.5), (bass, BASS, 0.5), (drums, 'drums', 0.45)]
+    return song(tracks, 140)
+
+
+def oyun_bitti():
+    """Game over: slow descent."""
+    lead = """
+    v13 @1 l4
+    o5 b a g e | o5 f+ d+ o4 b2 | o5 c4. o4 b8 a4 f+4 | o4 e1 |
+    """
+    harm = 'v10 @1 ' + pad_bar('Em', 59, '1') + pad_bar('B', 59, '1') + pad_bar('Am', 57, '1') + \
+        pad_bar('Em', 55, '1')
+    bass = 'v15 @1 ' + bass_bar('Em', 'whole') + bass_bar('B', 'whole') + bass_bar('Am', 'whole') + \
+        bass_bar('Em', 'whole')
+    tracks = [(lead, LEAD, 0.6), (harm, HARM, 0.5), (bass, BASS, 0.5)]
+    return song(tracks, 84)
+
+
+SONGS = {'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
+         'oyun_bitti': oyun_bitti}
+
+
+def main(names):
+    os.makedirs(OUT, exist_ok=True)
+    meta_path = os.path.join(OUT, 'dongu.json')
+    meta = {}
+    if os.path.exists(meta_path):
+        meta = json.load(open(meta_path))
+    for name in names:
+        x, loop_s, length = SONGS[name]()
+        write_ogg(os.path.join(OUT, name + '.ogg'), x)
+        if '--wav' in sys.argv:
+            write_wav(os.path.join(OUT, name + '.wav'), x)
+        meta[name] = {'dongu_basi': round(loop_s, 4) if loop_s is not None else None,
+                      'sure': round(length, 3)}
+        print('%-12s %.1f s  döngü %s' % (name, length, meta[name]['dongu_basi']))
+    json.dump(meta, open(meta_path, 'w'), indent=1)
+
+
+if __name__ == '__main__':
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    main(args or list(SONGS))

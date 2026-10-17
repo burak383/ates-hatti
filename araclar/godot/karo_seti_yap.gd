@@ -1,0 +1,36 @@
+## Builds res://assets/tiles.tres (the TileSet every level uses) from
+## assets/tiles.png + tiles.json. Run after changing the tile art:
+##   godot --headless --path . --script res://araclar/godot/karo_seti_yap.gd
+extends SceneTree
+
+
+func _init() -> void:
+	var tex: Texture2D = load("res://assets/tiles.png")
+	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/tiles.json"))
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(16, 16)
+	ts.add_custom_data_layer(0)
+	ts.set_custom_data_layer_name(0, "col")
+	ts.set_custom_data_layer_type(0, TYPE_INT)
+	ts.add_custom_data_layer(1)
+	ts.set_custom_data_layer_name(1, "ad")
+	ts.set_custom_data_layer_type(1, TYPE_STRING)
+	var src := TileSetAtlasSource.new()
+	src.texture = tex
+	src.texture_region_size = Vector2i(16, 16)
+	ts.add_source(src, 0)
+	for name in index:
+		var t: Dictionary = index[name]
+		var at := Vector2i(int(t.x), int(t.y))
+		src.create_tile(at)
+		var frames := int(t.frames)
+		if frames > 1:
+			src.set_tile_animation_columns(at, 0)
+			src.set_tile_animation_frames_count(at, frames)
+			src.set_tile_animation_speed(at, 6.0)
+		var td := src.get_tile_data(at, 0)
+		td.set_custom_data("col", int(t.col))
+		td.set_custom_data("ad", name)
+	var err := ResourceSaver.save(ts, "res://assets/tiles.tres")
+	print("tiles.tres ", error_string(err), " ", index.size(), " tiles")
+	quit(0 if err == OK else 1)

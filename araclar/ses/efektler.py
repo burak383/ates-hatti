@@ -1,0 +1,234 @@
+"""Sound effects for Ateş Hattı, synthesized from scratch.
+
+    python3 efektler.py        -> ../../assets/sfx/*.wav
+"""
+import os
+
+import numpy as np
+
+from sentez import (SR, env_adsr, env_exp, highpass_fast, lowpass_fast, noise, normalize, note_freq,
+                    pulse, sine, sweep, triangle, write_wav)
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'sfx')
+
+
+def N(sec):
+    return int(sec * SR)
+
+
+def mix(*parts):
+    n = max(len(p) for p in parts)
+    out = np.zeros(n)
+    for p in parts:
+        out[:len(p)] += p
+    return out
+
+
+def at(x, sec, total=None):
+    """Delay x by `sec`."""
+    pad = np.zeros(N(sec))
+    return np.concatenate([pad, x])
+
+
+def fade_tail(x, sec=0.01):
+    k = min(len(x), N(sec))
+    x = x.copy()
+    x[-k:] *= np.linspace(1, 0, k)
+    return x
+
+
+# ------------------------------------------------------------------ guns ---
+def ates_normal():
+    n = N(0.11)
+    f = sweep(1400, 320, n)
+    x = pulse(f, 0.5) * env_exp(n, 0.035) * 0.6
+    x += noise(20000, n) * env_exp(n, 0.015) * 0.35
+    return x
+
+
+def ates_makineli():
+    n = N(0.08)
+    x = pulse(sweep(900, 260, n), 0.25) * env_exp(n, 0.025) * 0.5
+    x += noise(14000, n) * env_exp(n, 0.02) * 0.45
+    return x
+
+
+def ates_yayilim():
+    n = N(0.16)
+    f = sweep(1100, 220, n)
+    x = (pulse(f, 0.5) + pulse(f * 1.012, 0.25)) * env_exp(n, 0.05) * 0.35
+    x += noise(9000, n) * env_exp(n, 0.04) * 0.45
+    return x
+
+
+def ates_lazer():
+    n = N(0.22)
+    t = np.arange(n) / SR
+    f = sweep(2600, 500, n) * (1 + 0.04 * np.sin(2 * np.pi * 60 * t))
+    x = pulse(f, 0.125) * env_adsr(n, 0.002, 0.08, 0.5, 0.08) * 0.45
+    x += sine(f * 0.5) * env_exp(n, 0.1) * 0.3
+    return x
+
+
+def ates_alev():
+    n = N(0.3)
+    x = lowpass_fast(noise(sweep(6000, 1500, n), n), 2500) * env_adsr(n, 0.01, 0.1, 0.6, 0.15) * 1.2
+    x += triangle(sweep(180, 70, n), 0) * env_exp(n, 0.12) * 0.5
+    return x
+
+
+def dusman_ates():
+    n = N(0.07)
+    x = pulse(sweep(700, 300, n), 0.25) * env_exp(n, 0.02) * 0.35
+    return x
+
+
+def taret():
+    n = N(0.18)
+    x = triangle(sweep(240, 60, n), 0) * env_exp(n, 0.07) * 0.9
+    x += noise(7000, n) * env_exp(n, 0.04) * 0.5
+    x += pulse(sweep(500, 200, n), 0.5) * env_exp(n, 0.03) * 0.25
+    return x
+
+
+# ---------------------------------------------------------------- impacts --
+def zirh():
+    """Bullet bouncing off armour."""
+    n = N(0.12)
+    x = (sine(np.full(n, 2350.0)) * 0.5 + sine(np.full(n, 3720.0)) * 0.35 +
+         sine(np.full(n, 5180.0)) * 0.2) * env_exp(n, 0.03)
+    x += noise(30000, n) * env_exp(n, 0.004) * 0.4
+    return x * 0.7
+
+
+def vurus():
+    """An enemy is destroyed."""
+    n = N(0.22)
+    x = noise(sweep(12000, 2500, n), n) * env_exp(n, 0.07) * 0.7
+    x += pulse(sweep(500, 90, n), 0.5) * env_exp(n, 0.06) * 0.35
+    return x
+
+
+def patlama():
+    n = N(0.55)
+    x = noise(sweep(5000, 600, n), n) * env_exp(n, 0.16)
+    x += sine(sweep(110, 35, n)) * env_exp(n, 0.2) * 0.8
+    return lowpass_fast(x, 5000)
+
+
+def buyuk_patlama():
+    n = N(1.3)
+    x = noise(sweep(4000, 250, n), n) * env_exp(n, 0.4)
+    x += noise(1200, n) * env_exp(n, 0.6) * 0.5
+    x += sine(sweep(90, 28, n)) * env_exp(n, 0.45)
+    x = lowpass_fast(x, 3500)
+    # a second blast
+    y = noise(sweep(3500, 300, N(0.7)), N(0.7)) * env_exp(N(0.7), 0.2) * 0.6
+    return mix(x, at(y, 0.18))
+
+
+# ---------------------------------------------------------------- player ---
+def olum():
+    """The player is hit: a falling three-note figure over a crunch."""
+    parts = []
+    for i, (m, d) in enumerate(((76, 0.09), (71, 0.09), (64, 0.09), (52, 0.45))):
+        n = N(d + 0.05)
+        f = np.full(n, note_freq(m))
+        if i == 3:
+            f = sweep(note_freq(m), note_freq(m - 14), n)
+        x = pulse(f, 0.5) * env_adsr(n, 0.002, 0.08, 0.6, 0.05) * 0.5
+        parts.append(at(x, sum(dd for _, dd in ((76, 0.09), (71, 0.09), (64, 0.09), (52, 0.45))[:i])))
+    crunch = noise(sweep(9000, 800, N(0.35)), N(0.35)) * env_exp(N(0.35), 0.12) * 0.5
+    return mix(*parts, crunch)
+
+
+def silah_al():
+    """Power-up: fast rising arpeggio."""
+    notes = [60, 64, 67, 72, 76, 79, 84, 88]
+    parts = []
+    for i, m in enumerate(notes):
+        n = N(0.12)
+        x = pulse(np.full(n, note_freq(m)), 0.25) * env_exp(n, 0.06) * 0.45
+        x += pulse(np.full(n, note_freq(m + 12)), 0.125) * env_exp(n, 0.04) * 0.15
+        parts.append(at(x, i * 0.045))
+    return mix(*parts)
+
+
+# ------------------------------------------------------------------ world --
+def kapi():
+    """A hatch opening: servo whine + clank."""
+    n = N(0.32)
+    t = np.arange(n) / SR
+    whine = pulse(sweep(180, 420, n) * (1 + 0.03 * np.sin(2 * np.pi * 30 * t)), 0.125) * \
+        env_adsr(n, 0.02, 0.2, 0.7, 0.05) * 0.25
+    clank_n = N(0.12)
+    clank = (sine(np.full(clank_n, 820.0)) * 0.4 + noise(15000, clank_n) * 0.4) * env_exp(clank_n, 0.03)
+    return mix(whine, at(clank, 0.24))
+
+
+def uyari():
+    """Boss warning siren (three wails)."""
+    parts = []
+    for i in range(3):
+        n = N(0.38)
+        t = np.arange(n) / SR
+        f = 620 + 280 * np.sin(np.pi * t / 0.38)
+        x = (pulse(f, 0.5) * 0.5 + pulse(f * 1.5, 0.25) * 0.2) * env_adsr(n, 0.02, 0.1, 0.9, 0.06)
+        parts.append(at(x, i * 0.42))
+    return mix(*parts) * 0.6
+
+
+def duraklat():
+    n1, n2 = N(0.06), N(0.1)
+    a = pulse(np.full(n1, note_freq(81)), 0.5) * env_exp(n1, 0.05)
+    b = pulse(np.full(n2, note_freq(88)), 0.5) * env_exp(n2, 0.06)
+    return mix(a * 0.4, at(b * 0.4, 0.07))
+
+
+def menu():
+    n = N(0.06)
+    return pulse(np.full(n, note_freq(84)), 0.25) * env_exp(n, 0.03) * 0.4
+
+
+def basla():
+    """Start pressed: bright chime chord."""
+    parts = []
+    for i, m in enumerate((64, 71, 76, 83, 88)):
+        n = N(0.7)
+        x = pulse(np.full(n, note_freq(m)), 0.25) * env_exp(n, 0.25) * 0.25
+        parts.append(at(x, i * 0.035))
+    return mix(*parts)
+
+
+def inis():
+    """Landing thud (quiet)."""
+    n = N(0.06)
+    return triangle(sweep(120, 60, n), 0) * env_exp(n, 0.02) * 0.4
+
+
+EFFECTS = {
+    'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
+    'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
+    'zirh': zirh, 'vurus': vurus, 'patlama': patlama, 'buyuk_patlama': buyuk_patlama,
+    'olum': olum, 'silah_al': silah_al, 'kapi': kapi, 'uyari': uyari, 'duraklat': duraklat,
+    'menu': menu, 'basla': basla, 'inis': inis,
+}
+# relative loudness after normalizing (0..1)
+LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
+         'ates_alev': 0.6, 'dusman_ates': 0.35, 'taret': 0.6, 'zirh': 0.45, 'vurus': 0.7,
+         'patlama': 0.8, 'buyuk_patlama': 0.9, 'olum': 0.85, 'silah_al': 0.7, 'kapi': 0.55,
+         'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4}
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for name, fn in EFFECTS.items():
+        x = fn()
+        x = highpass_fast(x, 30)
+        x = fade_tail(normalize(x, LEVEL[name]))
+        write_wav(os.path.join(OUT, name + '.wav'), x)
+        print('%-14s %.2f s' % (name, len(x) / SR))
+
+
+if __name__ == '__main__':
+    main()

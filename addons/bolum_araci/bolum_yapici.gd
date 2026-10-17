@@ -1,0 +1,362 @@
+## Turns a level text file (levels/bolumN.txt) into a playable level scene
+## (levels/bolumN.tscn). Used by the editor menu "Proje > Araçlar > Ateş Hattı:
+## bölümleri metinden oluştur" and by the game's --bolum-yap option.
+##
+## Text format: "anahtar: değer" header lines, then a [ZEMIN] grid (ground,
+## decoration, enemies; one character = one 16x16 cell) and an optional
+## [ARKA] grid of the same size (background walls). See levels/OKU_BENI.txt.
+@tool
+class_name BolumYapici
+extends RefCounted
+
+const TILESET := "res://assets/tiles.tres"
+const TILES_JSON := "res://assets/tiles.json"
+
+## enemy character -> [type, attrs]; a level can add or change these with
+## header lines like  "dusman: X = sniper 2"
+const DUSMAN := {
+	"R": ["soldier", 0], "S": ["soldier", 1], "J": ["soldier", 2],
+	"N": ["sniper", 1], "V": ["sniper", 2], "B": ["sandbag_sniper", 0],
+	"G": ["grenade_thrower", 4], "H": ["grenade_generator", 1], "D": ["soldier_generator", 0],
+	"T": ["turret", 0], "@": ["boss_tank", 0],
+	"1": ["flying_capsule", 0], "2": ["flying_capsule", 1], "3": ["flying_capsule", 2],
+	"4": ["flying_capsule", 3], "5": ["flying_capsule", 4], "6": ["flying_capsule", 5],
+	"7": ["flying_capsule", 6],
+}
+## decoration character -> [tile, tile above it or ""]
+const DEKOR := {
+	"b": ["cali_a", ""], "c": ["cali_b", ""], "e": ["cali_c", ""], "o": ["tas", ""],
+	"i": ["tabela_alt", "tabela_ust"], "l": ["lamba_alt", "lamba_ust"], "f": ["cit", ""],
+	"u": ["varil", ""], "y": ["cam_alt", "cam_ust"],
+}
+const ARKA := {"W": "duvar", "n": "duvar_pencere", "v": "duvar_izgara", "s": "duvar_serit",
+	"t": "duvar_ust", "p": "duvar_boru"}
+const SOLID := "#/\\%&w"
+
+var tiles := {}
+var errors: PackedStringArray = []
+var info := {}
+var zemin: Array[String] = []
+var arka: Array[String] = []
+var w := 0
+var h := 0
+
+
+static func build_all(dir := "res://levels") -> String:
+	var report := ""
+	for f in DirAccess.get_files_at(dir):
+		if f.get_extension() == "txt" and f.begins_with("bolum"):
+			var b := BolumYapici.new()
+			var out := dir.path_join(f.get_basename() + ".tscn")
+			var err := b.build(dir.path_join(f), out)
+			report += "%s -> %s: %s\n" % [f, out.get_file(), "tamam" if err == "" else err]
+	return report
+
+
+## Builds the level node tree straight from a text file (the game uses this
+## for levels placed in the "bolumler" folder next to the exe). Returns null
+## and fills `errors` on failure.
+func make(txt_path: String) -> Node2D:
+	var data = JSON.parse_string(FileAccess.get_file_as_string(TILES_JSON))
+	if not data is Dictionary:
+		errors.append("assets/tiles.json okunamadı")
+		return null
+	tiles = data
+	var err := _parse(txt_path)
+	if err != "":
+		errors.append(err)
+		return null
+	return _make_scene(txt_path.get_file().get_basename())
+
+
+func build(txt_path: String, out_path: String) -> String:
+	var root := make(txt_path)
+	if root == null:
+		return "; ".join(errors)
+	var ps := PackedScene.new()
+	var r := ps.pack(root)
+	root.free()
+	if r != OK:
+		return "sahne paketlenemedi: " + error_string(r)
+	r = ResourceSaver.save(ps, out_path)
+	if r != OK:
+		return "kaydedilemedi: " + error_string(r)
+	return "" if errors.is_empty() else "uyarılar: " + "; ".join(errors)
+
+
+# ---------------------------------------------------------------- parse --
+
+func _parse(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return "dosya yok: " + path
+	var section := ""
+	var dusman := DUSMAN.duplicate()
+	info = {"dusman": dusman}
+	for raw in FileAccess.get_file_as_string(path).split("\n"):
+		var line := raw.strip_edges(false, true)
+		if line.begins_with("[") and line.ends_with("]"):
+			section = line.substr(1, line.length() - 2).strip_edges().to_upper()
+			continue
+		if section == "":
+			var s := line.strip_edges()
+			if s == "" or s.begins_with("#") or not s.contains(":"):
+				continue
+			var k := s.get_slice(":", 0).strip_edges().to_lower()
+			var v := s.substr(s.find(":") + 1).strip_edges()
+			if k == "dusman" and v.contains("="):
+				var ch := v.get_slice("=", 0).strip_edges()
+				var parts := v.get_slice("=", 1).strip_edges().split(" ", false)
+				if ch.length() == 1 and parts.size() >= 1:
+					dusman[ch] = [parts[0], int(parts[1]) if parts.size() > 1 else 0]
+			else:
+				info[k] = v
+		elif section == "ZEMIN":
+			zemin.append(line)
+		elif section == "ARKA":
+			arka.append(line)
+	while not zemin.is_empty() and zemin[-1].strip_edges() == "":
+		zemin.pop_back()
+	if zemin.is_empty():
+		return "[ZEMIN] bölümü boş"
+	h = zemin.size()
+	for r in zemin:
+		w = max(w, r.length())
+	return ""
+
+
+func _z(x: int, y: int) -> String:
+	if y < 0 or y >= h or x < 0:
+		return "."
+	var r: String = zemin[y]
+	return r[x] if x < r.length() else "."
+
+
+func _a(x: int, y: int) -> String:
+	if y < 0 or y >= arka.size() or x < 0:
+		return "."
+	var r: String = arka[y]
+	return r[x] if x < r.length() else "."
+
+
+func _solid(ch: String) -> bool:
+	return SOLID.contains(ch)
+
+
+# ---------------------------------------------------------------- scene --
+
+func _make_scene(name: String) -> Node2D:
+	var root := Node2D.new()
+	root.name = name.capitalize().replace(" ", "")
+	root.set_script(load("res://game/level.gd"))
+	root.set("bolum_adi", info.get("ad", "BÖLÜM"))
+	root.set("alt_baslik", info.get("alt_baslik", ""))
+	root.set("muzik", info.get("muzik", "bolum1"))
+	root.set("boss_muzik", info.get("boss_muzik", "boss"))
+	root.set("start_lives", int(info.get("can", "3")))
+	root.set("allow_scroll_down", str(info.get("asagi_kaydir", "hayir")).to_lower() in ["evet", "true", "1"])
+	var cam := PackedVector2Array()
+	for item in str(info.get("kamera", "")).split(" ", false):
+		if item.contains(":"):
+			var cx := int(item.get_slice(":", 0))
+			var row := int(item.get_slice(":", 1))
+			cam.append(Vector2(cx * 16 - 128, row * 16 - 176))
+	root.set("camera_autoscroll", cam)
+
+	var bg := _background(str(info.get("arkaplan", "gunbatimi")))
+	_add(root, root, bg)
+	for c in bg.get_children():
+		c.owner = root
+	var back := _layer("Arka")
+	_add(root, root, back)
+	var ground := _layer("Tiles")
+	_add(root, root, ground)
+	var decor := _layer("Dekor")
+	decor.position = Vector2(0, 6)
+	_add(root, root, decor)
+	var enemies := Node2D.new()
+	enemies.name = "Enemies"
+	_add(root, root, enemies)
+
+	for y in arka.size():
+		for x in arka[y].length():
+			_place_back(back, x, y)
+	var spawn_script := load("res://game/enemy_spawn.gd")
+	var n := 0
+	for y in h:
+		for x in w:
+			var ch := _z(x, y)
+			if ch == "." or ch == " ":
+				continue
+			if _solid(ch) or ch in ["=", "-", "~"]:
+				_place_ground(ground, x, y, ch)
+			elif DEKOR.has(ch):
+				var d: Array = DEKOR[ch]
+				_put(decor, x, y, d[0])
+				if d[1] != "":
+					_put(decor, x, y - 1, d[1])
+			elif ch == "*":
+				var start := Marker2D.new()
+				start.name = "PlayerStart"
+				var gy := _ground_top_below(x, y)
+				start.position = Vector2(0x48, gy - 176 + 0x60)
+				_add(root, root, start)
+			elif info.dusman.has(ch):
+				var e: Array = info.dusman[ch]
+				var m := Marker2D.new()
+				m.set_script(spawn_script)
+				n += 1
+				m.name = "%s_%d" % [e[0], n]
+				m.set("enemy_type", e[0])
+				m.set("attrs", e[1])
+				var gy := _ground_top_below(x, y)
+				var p := Vector2(x * 16 + 8, y * 16 + 8)
+				if e[0] == "boss_tank":
+					p.y = gy + 6
+				elif e[0] != "flying_capsule" and gy - (y + 1) * 16 < 8:
+					p.y = gy - 9
+				m.position = p
+				_add(root, enemies, m)
+			else:
+				errors.append("bilinmeyen karakter '%s' (%d,%d)" % [ch, x, y])
+	# grass caps above the start piece of each slope
+	for y in h:
+		for x in w:
+			var code := _slope_code(x, y)
+			if code == 6 and _z(x, y - 1) in [".", " "]:
+				_put(ground, x, y - 1, "rampa_yukari_ust")
+			elif code == 9 and _z(x, y - 1) in [".", " "]:
+				_put(ground, x, y - 1, "rampa_asagi_ust")
+	if not root.has_node("PlayerStart"):
+		errors.append("oyuncu başlangıcı (*) yok")
+	return root
+
+
+func _add(root: Node, parent: Node, n: Node) -> void:
+	parent.add_child(n)
+	n.owner = root
+
+
+func _layer(name: String) -> TileMapLayer:
+	var l := TileMapLayer.new()
+	l.name = name
+	l.tile_set = load(TILESET)
+	return l
+
+
+func _put(layer: TileMapLayer, x: int, y: int, tile: String) -> void:
+	if not tiles.has(tile):
+		errors.append("karo yok: " + tile)
+		return
+	var t: Dictionary = tiles[tile]
+	layer.set_cell(Vector2i(x, y), 0, Vector2i(int(t.x), int(t.y)))
+
+
+func _ground_top_below(x: int, y: int) -> int:
+	for yy in range(y + 1, h):
+		var ch := _z(x, yy)
+		if _solid(ch) or ch in ["=", "-", "~"]:
+			return yy * 16
+	return h * 16
+
+
+func _var(x: int, y: int) -> String:
+	return ["a", "b", "c"][(x * 7 + y * 13) % 3]
+
+
+## 6 / 8 rising (start / main), 9 / 11 falling (start / main), 0 otherwise
+func _slope_code(x: int, y: int) -> int:
+	var ch := _z(x, y)
+	if ch == "/":
+		var l := _z(x - 1, y)
+		return 6 if l == "#" or l == "/" or l == "%" else 8
+	if ch == "\\":
+		var r := _z(x + 1, y)
+		return 9 if r == "#" or r == "\\" or r == "%" else 11
+	return 0
+
+
+func _place_ground(layer: TileMapLayer, x: int, y: int, ch: String) -> void:
+	var up := _z(x, y - 1)
+	var open_up := not _solid(up) and up != "~"
+	var open_l := not _solid(_z(x - 1, y)) and _z(x - 1, y) != "~"
+	var open_r := not _solid(_z(x + 1, y)) and _z(x + 1, y) != "~"
+	match ch:
+		"#":
+			if _slope_code(x - 1, y) == 6:
+				_put(layer, x, y, "rampa_yukari_7")
+			elif _slope_code(x + 1, y) == 9:
+				_put(layer, x, y, "rampa_asagi_10")
+			elif open_up:
+				_put(layer, x, y, "ot_sol" if open_l else "ot_sag" if open_r else "ot_" + _var(x, y))
+			else:
+				_put(layer, x, y, "toprak_sol" if open_l else "toprak_sag" if open_r else "toprak_" + _var(x, y))
+		"/":
+			_put(layer, x, y, "rampa_yukari_6" if _slope_code(x, y) == 6 else "rampa_yukari_8")
+		"\\":
+			_put(layer, x, y, "rampa_asagi_9" if _slope_code(x, y) == 9 else "rampa_asagi_11")
+		"%":
+			if open_up:
+				_put(layer, x, y, "metal_ust_sol" if open_l else "metal_ust_sag" if open_r else "metal_ust")
+			else:
+				_put(layer, x, y, "metal_blok")
+		"&":
+			var lx := 0
+			while _z(x - lx - 1, y) == "&":
+				lx += 1
+			var ly := 0
+			while _z(x, y - ly - 1) == "&":
+				ly += 1
+			_put(layer, x, y, _crate(lx % 2, ly % 2))
+		"=":
+			var l := _z(x - 1, y) == "="
+			var r := _z(x + 1, y) == "="
+			_put(layer, x, y, "kopru" if l and r else "kopru_sol" if not l else "kopru_sag")
+		"-":
+			var l := _z(x - 1, y) == "-"
+			var r := _z(x + 1, y) == "-"
+			_put(layer, x, y, "kaya" if l and r else "kaya_sol" if not l else "kaya_sag")
+		"~":
+			_put(layer, x, y, "su")
+		"w":
+			_put(layer, x, y, "su_derin")
+
+
+func _crate(col: int, row: int) -> String:
+	# sandik_us (upper left), sandik_ss (upper right), sandik_as (lower left), sandik_sa (lower right)
+	return ["sandik_us", "sandik_ss", "sandik_as", "sandik_sa"][row * 2 + col]
+
+
+func _place_back(layer: TileMapLayer, x: int, y: int) -> void:
+	var ch := _a(x, y)
+	if ARKA.has(ch):
+		_put(layer, x, y, ARKA[ch])
+	elif ch == "D":
+		var lx := 0
+		while _a(x - lx - 1, y) == "D":
+			lx += 1
+		var ly := 0
+		while _a(x, y - ly - 1) == "D":
+			ly += 1
+		var col := "l" if lx % 2 == 0 else "r"
+		var row: String = ["t", "m", "b"][ly % 3]
+		_put(layer, x, y, "kapi_" + row + col)
+
+
+func _background(kind: String) -> CanvasLayer:
+	var bg := CanvasLayer.new()
+	bg.name = "ArkaPlan"
+	bg.set_script(load("res://game/arka_plan.gd"))
+	var layers := [["gok", Vector2(0, 0), Vector2.ZERO], ["daglar", Vector2(0, 118), Vector2(0.12, 0.1)],
+		["tepeler", Vector2(0, 150), Vector2(0.3, 0.25)]]
+	for l in layers:
+		var path := "res://assets/bg/%s.png" % l[0]
+		if not ResourceLoader.exists(path):
+			continue
+		var s := Sprite2D.new()
+		s.name = l[0].capitalize()
+		s.texture = load(path)
+		s.centered = false
+		s.position = l[1]
+		s.set_meta("hiz", l[2])
+		bg.add_child(s)
+	return bg

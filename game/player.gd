@@ -1,0 +1,454 @@
+## The player: movement, jumping, aiming, shooting, dying and respawning.
+## Positions are world pixels; velocities are pixels per frame in 1/256 steps
+## (classic 60 Hz arcade feel). Sprite codes are the p_XX frames in
+## assets/sprites.json (drawn by araclar/grafik/oyuncu.py).
+class_name Player
+extends Node2D
+
+const A := 0x80
+const B := 0x40
+const SELECT := 0x20
+const START := 0x10
+const UP := 0x08
+const DOWN := 0x04
+const LEFT := 0x02
+const RIGHT := 0x01
+
+enum Weapon { REGULAR, M, S, L, F }
+
+const GRAVITY := 0x23 / 256.0
+const JUMP_VEL := -4.0625          # jump take-off speed (px/frame)
+const JUMP_VEL_WATER := -3.0
+const MAX_FALL := 5.0
+const LANDING_TEST := 0x15         # feet test point below the sprite origin
+
+# walking velocity table: X (and following Y) velocity by index
+const VEL_TBL := {0x00: 0.0, 0x02: 0.0, 0x04: 1.0, 0x06: 0.0, 0x08: -1.0, 0x0a: 0.0,
+	0x0c: 0.875, 0x0e: 0.4375, 0x10: -0.875, 0x12: 0.4375, 0x14: 0.875, 0x16: -0.4375,
+	0x18: -0.875, 0x1a: -0.4375}
+const INCLINE_RIGHT_IDX := [0x14, 0x14, 0x14, 0x0c, 0x0c, 0x0c]
+const INCLINE_LEFT_IDX := [0x10, 0x10, 0x10, 0x18, 0x18, 0x18]
+
+const SPRITE_TBL := [0x01, 0x02, 0x03, 0x04, 0x02, 0x05, 0x0c, 0x0d, 0x0e, 0x0f, 0x0d, 0x10,
+	0x11, 0x12, 0x13, 0x14, 0x12, 0x15, 0x06, 0x07, 0x08, 0x09, 0x07, 0x0a]
+const PRONE_UP_TBL := [0x16, 0x17, 0x18, 0x19, 0x23, 0x24]
+const WATER_TBL := [0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b]
+const DEATH_SPRITES := [0x1e, 0x1f, 0x20, 0x21, 0x1e, 0x22]
+# aim direction: [facing right, facing left] by d-pad index
+const AIM_TBL := [[2, 10], [2, 10], [2, 10], [4, 8], [5, 7], [3, 9], [3, 9], [6, 6],
+	[0, 12], [1, 11], [1, 11]]
+
+var level  # Level
+var index := 0
+var pos := Vector2()
+var vel := Vector2()
+var state := 0
+var state_timer := 0
+var jump_status := 0      # 0 on ground, 0x40 fell off a ledge, 0x80 jumping
+var jump_input := 0
+var surface := 0
+var anim_frame := 0
+var anim_timer := 0
+var recoil_timer := 0
+var facing_left := false
+var aim_dir := 2
+var action_state := 0xff
+var weapon := Weapon.REGULAR
+var rapid := false
+var m_fire_delay := 0
+var new_life_timer := 0
+var invincible_timer := 0  # B (barrier) weapon
+var lives := 3
+var sprite_code := 0
+var ctrl := 0
+var ctrl_diff := 0
+var sprite: Sprite2D
+
+
+func _ready() -> void:
+	sprite = Sprites.make_sprite()
+	add_child(sprite)
+
+
+func alive() -> bool:
+	return state == 2
+
+
+func screen_pos() -> Vector2:
+	return pos - level.cam
+
+
+## One game frame (1/60 s). `input` is a bit mask of the buttons (A, B, ...).
+func step(input: int) -> void:
+	ctrl_diff = input & ~ctrl
+	ctrl = input
+	match state:
+		1: _state_spawn()
+		2: _state_alive()
+		3: _state_hit()
+		4: _state_dying()
+		5: _state_dead()
+	match state:
+		2: _apply_y_vel_check_bottom(); _check_landing()
+		3, 4: _apply_y_vel(); _check_landing()
+		5:
+			if screen_pos().y < 0xe0:
+				_apply_y_vel(); _check_landing()
+	_update_visual()
+
+
+func _update_visual() -> void:
+	position = pos.floor()
+	if sprite_code == 0 or state == 0:
+		sprite.visible = false
+		return
+	var pal := index
+	if invincible_timer > 0 and (Engine.get_physics_frames() >> 2) & 1:
+		pal = 1
+	Sprites.show(sprite, "p_%02x_%d" % [sprite_code, pal], facing_left)
+
+
+# ------------------------------------------------------------ states ----
+
+## state 1: drop in from the top of the screen
+func _state_spawn() -> void:
+	_init_attributes()
+	pos.y = level.cam.y + 0x60
+	pos.x = level.cam.x + 0x48 - (int(level.cam.x) & 0x0f)
+	pos.x = _find_drop_in_x(pos.x)
+	lives -= 1
+	new_life_timer = 0x80
+	state = 2
+
+
+func _init_attributes() -> void:
+	vel = Vector2.ZERO
+	jump_status = 0
+	jump_input = 0
+	surface = 0
+	anim_frame = 0
+	anim_timer = 0
+	recoil_timer = 0
+	facing_left = false
+
+
+## Drop-in X: the last X if there is ground below, else the first ground from the left
+func _find_drop_in_x(x: float) -> float:
+	if level.ground_below(x, pos.y):
+		return x
+	var sx := 0x28 - (int(level.cam.x) & 0x0f)
+	while sx < 0xe0:
+		if level.ground_below(level.cam.x + sx, pos.y):
+			return level.cam.x + sx
+		sx += 0x10
+	return x
+
+
+## state 2: normal alive state
+func _state_alive() -> void:
+	_handle_weapon_fire()
+	_handle_movement()
+	_calc_sprite()
+	_set_aim_dir()
+
+
+## state 3: hit, start falling back
+func _state_hit() -> void:
+	jump_status = 0x80
+	vel.y = -2.25
+	anim_frame = 0
+	anim_timer = 6
+	sprite_code = DEATH_SPRITES[0]
+	_apply_x()
+	state = 4
+
+
+## state 4: falling back
+func _state_dying() -> void:
+	vel.x = -1.25 if not facing_left else 1.25
+	if screen_pos().y >= 0xf0:
+		sprite_code = 0
+		_dead_on_ground()
+		return
+	vel.y += 0x20 / 256.0
+	if vel.y >= 4.0:
+		vel.y = 4.0
+	_animate_death()
+	_apply_x()
+	if surface != 0:
+		_dead_on_ground()
+
+
+func _dead_on_ground() -> void:
+	vel = Vector2.ZERO
+	state_timer = 0x60
+	state = 5
+
+
+## state 5: lying on the ground, then a new life or game over
+func _state_dead() -> void:
+	_animate_death()
+	vel = Vector2.ZERO
+	state_timer -= 1
+	if state_timer > 0:
+		return
+	if lives <= 0:
+		state = 0
+		sprite_code = 0
+		level.player_game_over(self)
+		return
+	weapon = Weapon.REGULAR
+	rapid = false
+	state = 1
+
+
+func _animate_death() -> void:
+	anim_timer -= 1
+	if anim_timer > 0:
+		return
+	anim_timer = 6
+	anim_frame = min(anim_frame + 1, 5)
+	sprite_code = DEATH_SPRITES[anim_frame]
+
+
+## Hit by an enemy or a bullet
+func kill() -> void:
+	if state != 2 or new_life_timer > 0 or invincible_timer > 0 or level.god_mode:
+		return
+	state = 3
+	level.sound("player_death")
+
+
+# ---------------------------------------------------------- movement ----
+
+## Walking, jumping, dropping through platforms
+func _handle_movement() -> void:
+	if surface == 4 and ctrl & DOWN:
+		ctrl &= ~(LEFT | RIGHT)
+	if new_life_timer > 0:
+		new_life_timer -= 1
+	if invincible_timer > 0:
+		invincible_timer -= 1
+	var lr := ctrl
+	if jump_status == 0:
+		if ctrl_diff & A:
+			if (ctrl & 0x0f) == DOWN and surface == 1:
+				# fall through a floating platform
+				pos.y += 0x10
+				_set_fall_from_ledge()
+			else:
+				vel.y = JUMP_VEL_WATER if surface == 4 else JUMP_VEL
+				anim_frame = 0
+				jump_status = 0x80
+				jump_input = ctrl
+			lr = _apply_gravity_and_air_control()
+		else:
+			var r := 0x04
+			var l := 0x08
+			if surface >= 6 and surface <= 0x0b:
+				r = INCLINE_RIGHT_IDX[surface - 6]
+				l = INCLINE_LEFT_IDX[surface - 6]
+			var idx := 0
+			if ctrl & RIGHT:
+				idx = r
+			elif ctrl & LEFT:
+				idx = l
+			vel.x = VEL_TBL[idx]
+			vel.y = VEL_TBL[idx + 2]
+	else:
+		lr = _apply_gravity_and_air_control()
+	# @set_player_sprite_attr: face the pressed direction (right wins)
+	if lr & RIGHT:
+		facing_left = false
+	elif lr & LEFT:
+		facing_left = true
+	_apply_x()
+
+
+func _apply_gravity_and_air_control() -> int:
+	vel.y += GRAVITY
+	if vel.y >= MAX_FALL:
+		vel.y = MAX_FALL
+	if ctrl & (LEFT | RIGHT):
+		jump_input = ctrl & (LEFT | RIGHT)
+	vel.x = 1.0 if jump_input & RIGHT else (-1.0 if jump_input & LEFT else 0.0)
+	return jump_input
+
+
+## Horizontal move, stopped by walls and the screen edges
+func _apply_x() -> void:
+	if vel.x != 0.0:
+		var ty := pos.y + (4 if jump_status == 0 else 8)
+		var tx := pos.x + (10 if vel.x > 0 else -10)
+		if level.wall_in_range(tx, ty):
+			vel.x = 0.0
+	if vel.x == 0.0:
+		return
+	var sx := floori(pos.x - level.cam.x)
+	if vel.x < 0 and sx < 0x14:
+		return
+	if vel.x > 0 and sx >= 0xec:
+		return
+	pos.x += vel.x
+
+
+func _set_fall_from_ledge() -> void:
+	jump_status = 0x40
+	jump_input = ctrl
+
+
+## Falling off the bottom of the screen kills
+func _apply_y_vel_check_bottom() -> void:
+	if screen_pos().y >= 0xe0:
+		new_life_timer = 0
+		invincible_timer = 0
+		kill()
+		return
+	_apply_y_vel()
+
+
+## apply_y_vel: moving up stops under a ceiling (velocity keeps decaying)
+func _apply_y_vel() -> void:
+	if vel.y == 0.0:
+		return
+	if vel.y < 0:
+		if level.head_blocked(pos.x, pos.y - 10):
+			return
+		if screen_pos().y < 0x12 and not level.can_scroll_up():
+			return
+	pos.y += vel.y
+
+
+## Stand on whatever is under the feet (ground, platform, slope, water)
+func _check_landing() -> void:
+	surface = 0
+	if jump_status & 0x80 and floori(vel.y) <= 0:
+		return
+	var tx := pos.x
+	var ty := pos.y + LANDING_TEST
+	var code: int = level.bg_collision_code(tx, ty)
+	surface = code
+	if code == 0:
+		if jump_status == 0:
+			_set_fall_from_ledge()
+		return
+	if jump_status != 0 and code != 4:
+		level.sound("land")
+	jump_status = 0
+	jump_input = 0
+	vel.y = 0.0
+	pos.y = level.landing_y(tx, ty, code, LANDING_TEST)
+
+
+# ----------------------------------------------------------- sprite ----
+
+## Picks the animation frame (sprite code) for the current pose
+func _calc_sprite() -> void:
+	action_state = 0xff
+	if recoil_timer > 0:
+		recoil_timer -= 1
+	var code := 0
+	if surface == 4:
+		action_state = 0x7f
+		var y := 2 if ctrl & DOWN else 0
+		if recoil_timer > 0 and y == 0:
+			y = 4
+			if ctrl & UP:
+				y = 6 if ctrl & (LEFT | RIGHT) else 5
+		code = WATER_TBL[y]
+	elif jump_status & 0x80:
+		action_state = 0x1f
+		anim_timer += 1
+		if anim_timer >= 5:
+			anim_timer = 0
+			anim_frame += 1
+			if anim_frame >= 4:
+				anim_frame = 0
+		code = 0x1a + anim_frame
+	elif jump_status & 0x40:
+		code = 0x01
+	else:
+		if ctrl & (LEFT | RIGHT):
+			anim_timer += 1
+			if anim_timer >= 6:
+				anim_timer = 0
+				anim_frame += 1
+				if anim_frame >= 6:
+					anim_frame = 0
+		else:
+			anim_timer = 0
+			anim_frame = 2
+		var moving := (ctrl & (LEFT | RIGHT)) != 0
+		if ctrl & (DOWN | UP):
+			var base := 0x0c if ctrl & DOWN else 0x06
+			if moving:
+				code = SPRITE_TBL[base + anim_frame]
+			else:
+				var s := 0 if ctrl & DOWN else 2
+				if ctrl & DOWN:
+					if surface >= 6:
+						action_state = 0x5f
+						s = 4
+					else:
+						action_state = 0x3f
+				if recoil_timer > 0:
+					s += 1
+				code = PRONE_UP_TBL[s]
+		elif recoil_timer > 0:
+			code = SPRITE_TBL[0x12 + anim_frame] if moving else 0x0b
+		else:
+			code = SPRITE_TBL[anim_frame] if moving else SPRITE_TBL[0x12 + anim_frame]
+	# set_player_sprite: blink while the new life invincibility lasts
+	if new_life_timer > 0 and Engine.get_physics_frames() & 1:
+		code = 0
+	sprite_code = code
+
+
+## Aim direction from the d-pad
+func _set_aim_dir() -> void:
+	var d := ctrl & 0x0f
+	if d >= 0x0b:
+		d = 0
+	if d == DOWN:
+		d = 7
+		if not (jump_status & 0x80):
+			d = 3 if surface >= 6 else 4
+	aim_dir = AIM_TBL[d][1 if facing_left else 0]
+
+
+# ----------------------------------------------------------- weapons ----
+
+## Fires the current weapon
+func _handle_weapon_fire() -> void:
+	if surface == 4 and ctrl & DOWN:
+		return
+	match weapon:
+		Weapon.M:
+			if ctrl & B:
+				m_fire_delay -= 1
+				if m_fire_delay >= 0:
+					return
+				m_fire_delay = 6
+				_create_bullets()
+			else:
+				m_fire_delay = 0
+		Weapon.L:
+			if ctrl & B and level.player_bullet_count(self) == 0:
+				_create_bullets()
+			elif ctrl_diff & B:
+				level.clear_player_bullets(self)
+				_create_bullets()
+		_:
+			if ctrl_diff & B:
+				_create_bullets()
+
+
+func _create_bullets() -> void:
+	recoil_timer = 0x11 if surface == 4 or ctrl & (LEFT | RIGHT) else 0x05
+	var on_incline := weapon != Weapon.S and surface >= 6 and surface <= 0x0b
+	var count := 5 if weapon == Weapon.S or weapon == Weapon.L else 1
+	var limit: int = [4, 6, 10, 5, 2][weapon]
+	for i in count:
+		if level.player_bullet_count(self) >= limit:
+			break
+		level.spawn_player_bullet(self, i, on_incline)

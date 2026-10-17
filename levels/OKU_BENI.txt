@@ -1,0 +1,134 @@
+ATEŞ HATTI - BÖLÜM DOSYASI REHBERİ
+==================================
+
+Her bölüm düz bir metin dosyasıdır: bolum1.txt, bolum2.txt, bolum3.txt ...
+Dosyadaki her karakter oyunda 16x16 piksellik bir karedir. Ekran 16 kare
+geniş, 15 kare yüksektir. Bölümler numara sırasıyla oynanır.
+
+Bir bölümü oynamanın iki yolu var:
+
+ 1) Godot OLMADAN (sadece oyun ve Not Defteri):
+    Oyunun (AtesHatti.exe) yanına "bolumler" adında bir klasör aç, dosyanı
+    oraya bolum2.txt (veya bolum3.txt ...) adıyla koy. Oyun açılırken bu
+    dosyayı okur. Aynı numarada bir bölüm zaten varsa seninki onun yerine
+    geçer. Hızlı deneme için oyunu şöyle başlatabilirsin:
+        AtesHatti.exe -- --bolum 2
+
+ 2) Godot editörüyle:
+    Dosyayı projedeki levels/ klasörüne koy, sonra menüden
+    Proje > Araçlar > "Ateş Hattı: bölümleri metinden oluştur"
+    komutunu çalıştır. levels/bolumN.tscn sahnesi oluşur. Bu sahneyi
+    editörde açıp karoları elle boyayabilir, düşman işaretlerini sürükleyip
+    taşıyabilirsin. (Uyarı: metinden yeniden oluşturursan sahnedeki elle
+    yaptığın değişiklikler gider. Hangisiyle çalışacağına karar ver.)
+
+
+DOSYANIN YAPISI
+---------------
+Önce "anahtar: değer" satırları gelir, sonra [ZEMIN] ve isteğe bağlı [ARKA]
+başlıkları altında bölümün haritası. # ile başlayan satırlar açıklamadır.
+
+  ad: BÖLÜM 2                ekranda çıkan başlık
+  alt_baslik: DEMİR FABRİKA  başlığın altındaki yazı
+  muzik: bolum2              assets/music/bolum2.ogg (yoksa bolum1 yaz)
+  boss_muzik: boss           patron gelince çalan müzik
+  can: 3                     bu bölümden başlanırsa can sayısı
+  asagi_kaydir: hayir        hayir = kamera sadece yukarı kayar (aşağı düşen
+                             ölür). evet = kamera oyuncuyu aşağı da izler.
+  arkaplan: gunbatimi        şimdilik tek arka plan var
+  kamera: 60:28 88:23        oyuncu 60. sütuna gelince kamera, 28. satırdaki
+                             zemin ekranın altına gelecek şekilde yukarı kayar.
+                             Bölüm yukarı tırmanıyorsa bunları ekle.
+  dusman: X = sniper 2       kendi düşman harfini tanımla (aşağıya bak)
+
+Sütun ve satırlar 0'dan başlar (sol üst köşe 0:0).
+
+
+[ZEMIN] KARAKTERLERİ
+--------------------
+Zemin:
+  .   boşluk (hava)
+  #   toprak/çimen (üstü açıksa otomatik çimenli olur, yanları uçurum kenarı)
+  %   metal zemin / metal blok
+  &   tahta sandık (2x2 kare olarak çiz: iki satır, iki sütun)
+  =   çelik köprü: üstünden yürünür, alttan zıplayarak çıkılır,
+      aşağı + zıpla ile aşağı inilir
+  -   kaya çıkıntısı (köprü gibi davranır)
+  ~   su yüzeyi (oyuncu içinde yüzer)
+  w   derin su (su yüzeyinin altını w ile doldur)
+  /   yokuş yukarı (sağa doğru)
+  \   yokuş aşağı (sağa doğru)
+
+Yokuşlar her satırda 2 sütun ilerler. Yukarı yokuş şöyle çizilir: altta
+tek "/", ortadaki satırlarda "//", tepede tek "/"; yokuşun sağ tarafı ve
+altı "#" ile dolu olmalı:
+
+        ....../#####
+        ....//######
+        ..//########
+        #/##########
+
+Aşağı yokuş bunun aynadaki görüntüsüdür:
+
+        #####\......
+        ######\\....
+        ########\\..
+        ##########\#
+
+Süs (sadece görüntü, üstünde durulmaz). Zeminin hemen üstündeki kareye koy:
+  b c e   çalılar          o   kaya
+  y       çam ağacı (2 kare yüksek)
+  i       tabela (2 kare)  l   lamba direği (2 kare)
+  f       tel çit          u   varil
+
+Oyuncu:
+  *   başlangıç yeri (zeminin üstündeki kareye koy)
+
+Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
+  R   koşan robot (sağdan sola koşar)
+  S   arkadan gelen robot (ekranın solundan girer)
+  J   zıplayıp oyuncuya dönen robot
+  N   nişancı (2'li seri atış)    V   nişancı (3'lü seri atış)
+  B   siper arkası nişancı (5 vuruşta ölür)
+  G   el bombası atan ağır robot
+  H   gizli havan (görünmez, arkadan bomba fırlatır)
+  D   robot kapısı (görünmez, ekrandayken robot çıkarır; [ARKA]'da
+      kapı çizmek iyi olur)
+  T   yerden çıkan taret (10 vuruş)
+  @   patron: zırhlı tank. Tankın duracağı yere, zemine koy. Patron
+      olan bölüm, patron ölünce biter. Patron yoksa bölüm sağ kenarda biter.
+  1-7 uçan kapsül; vurunca silah düşürür:
+      1 H hızlı ateş   2 Y yayılım   3 L lazer   4 A alev
+      5 T turbo (mermiler hızlanır)   6 K kalkan (bir süre ölümsüz)
+      7 bomba (ekrandaki düşmanları yok eder)
+
+dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
+  türler: soldier, sniper, sandbag_sniper, grenade_thrower,
+          grenade_generator, soldier_generator, turret, flying_capsule,
+          boss_tank
+  sayı (davranış): soldier 0 sola koşar, 1 soldan girer, 2 oyuncuya döner;
+  sniper 0-3 seri atış sayısı - 1; flying_capsule 0-6 silah türü
+  (+16, +32, +48 farklı uçuş yolları); grenade_thrower 4, 8, 12 seri.
+
+
+[ARKA] KARAKTERLERİ (arka duvar, oyuncuyu engellemez)
+------------------------------------------------------
+  W  düz duvar      n  pencereli duvar   v  ızgara
+  s  sarı çizgili   t  duvar üst kenarı  p  boru
+  D  kapı (2 geniş, 3 yüksek: iki sütun, üç satır D yaz)
+
+[ARKA] haritası [ZEMIN] ile aynı boyutta ve hizada olmalı.
+
+
+İPUÇLARI
+--------
+* Oyuncu en fazla 3 kare yukarıdaki bir köprüye zıplayabilir. 4 kare
+  yüksek duvarlar zıplanarak aşılamaz; araya basamak koy.
+* Kamera sadece yukarı kayıyorsa (asagi_kaydir: hayir) ekranın altından
+  düşen oyuncu ölür. Çukurlar böyle yapılır: o sütunlarda hiç zemin bırakma.
+* Ekranın üstünde 3-4 kareden yüksek atlama platformu koyarsan kamera
+  yukarı kayar ve alttaki zemin ekrandan çıkabilir. Dikkatli ol.
+* Haritayı düzenli tutmak için Not Defteri yerine sabit genişlikli yazı
+  tipi olan bir editör (Notepad++ gibi) kullan; satır kaydırmayı kapat.
+* Hata olursa oyun "BÖLÜM N OKUNAMADI" yazar. Godot'daki araç da hataları
+  ve bilinmeyen karakterleri gösterir.

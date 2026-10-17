@@ -1,0 +1,350 @@
+{
+ "ot_a": {
+  "x": 0,
+  "y": 0,
+  "col": 2,
+  "frames": 1
+ },
+ "ot_b": {
+  "x": 1,
+  "y": 0,
+  "col": 2,
+  "frames": 1
+ },
+ "ot_c": {
+  "x": 2,
+  "y": 0,
+  "col": 2,
+  "frames": 1
+ },
+ "ot_sol": {
+  "x": 3,
+  "y": 0,
+  "col": 2,
+  "frames": 1
+ },
+ "ot_sag": {
+  "x": 4,
+  "y": 0,
+  "col": 2,
+  "frames": 1
+ },
+ "toprak_a": {
+  "x": 5,
+  "y": 0,
+  "col": 2,
+  "frames": 1
+ },
+ "toprak_b": {
+  "x": 6,
+  "y": 0,
+  "col": 2,
+  "frames": 1
+ },
+ "toprak_c": {
+  "x": 7,
+  "y": 0,
+  "col": 2,
+  "frames": 1
+ },
+ "toprak_sol": {
+  "x": 8,
+  "y": 0,
+  "col": 2,
+  "frames": 1
+ },
+ "toprak_sag": {
+  "x": 9,
+  "y": 0,
+  "col": 2,
+  "frames": 1
+ },
+ "rampa_yukari_8": {
+  "x": 10,
+  "y": 0,
+  "col": 8,
+  "frames": 1
+ },
+ "rampa_yukari_6": {
+  "x": 11,
+  "y": 0,
+  "col": 6,
+  "frames": 1
+ },
+ "rampa_yukari_7": {
+  "x": 12,
+  "y": 0,
+  "col": 7,
+  "frames": 1
+ },
+ "rampa_yukari_ust": {
+  "x": 13,
+  "y": 0,
+  "col": 0,
+  "frames": 1
+ },
+ "rampa_asagi_11": {
+  "x": 14,
+  "y": 0,
+  "col": 11,
+  "frames": 1
+ },
+ "rampa_asagi_9": {
+  "x": 15,
+  "y": 0,
+  "col": 9,
+  "frames": 1
+ },
+ "rampa_asagi_10": {
+  "x": 0,
+  "y": 1,
+  "col": 10,
+  "frames": 1
+ },
+ "rampa_asagi_ust": {
+  "x": 1,
+  "y": 1,
+  "col": 0,
+  "frames": 1
+ },
+ "kopru_sol": {
+  "x": 2,
+  "y": 1,
+  "col": 1,
+  "frames": 1
+ },
+ "kopru": {
+  "x": 3,
+  "y": 1,
+  "col": 1,
+  "frames": 1
+ },
+ "kopru_sag": {
+  "x": 4,
+  "y": 1,
+  "col": 1,
+  "frames": 1
+ },
+ "kaya_sol": {
+  "x": 5,
+  "y": 1,
+  "col": 1,
+  "frames": 1
+ },
+ "kaya": {
+  "x": 6,
+  "y": 1,
+  "col": 1,
+  "frames": 1
+ },
+ "kaya_sag": {
+  "x": 7,
+  "y": 1,
+  "col": 1,
+  "frames": 1
+ },
+ "su": {
+  "x": 8,
+  "y": 1,
+  "col": 4,
+  "frames": 4
+ },
+ "su_derin": {
+  "x": 12,
+  "y": 1,
+  "col": 2,
+  "frames": 1
+ },
+ "metal_ust": {
+  "x": 13,
+  "y": 1,
+  "col": 2,
+  "frames": 1
+ },
+ "metal_ust_sol": {
+  "x": 14,
+  "y": 1,
+  "col": 2,
+  "frames": 1
+ },
+ "metal_ust_sag": {
+  "x": 15,
+  "y": 1,
+  "col": 2,
+  "frames": 1
+ },
+ "metal_blok": {
+  "x": 0,
+  "y": 2,
+  "col": 2,
+  "frames": 1
+ },
+ "sandik_us": {
+  "x": 1,
+  "y": 2,
+  "col": 2,
+  "frames": 1
+ },
+ "sandik_ss": {
+  "x": 2,
+  "y": 2,
+  "col": 2,
+  "frames": 1
+ },
+ "sandik_as": {
+  "x": 3,
+  "y": 2,
+  "col": 2,
+  "frames": 1
+ },
+ "sandik_sa": {
+  "x": 4,
+  "y": 2,
+  "col": 2,
+  "frames": 1
+ },
+ "duvar": {
+  "x": 5,
+  "y": 2,
+  "col": 0,
+  "frames": 1
+ },
+ "duvar_pencere": {
+  "x": 6,
+  "y": 2,
+  "col": 0,
+  "frames": 1
+ },
+ "duvar_izgara": {
+  "x": 7,
+  "y": 2,
+  "col": 0,
+  "frames": 1
+ },
+ "duvar_serit": {
+  "x": 8,
+  "y": 2,
+  "col": 0,
+  "frames": 1
+ },
+ "duvar_ust": {
+  "x": 9,
+  "y": 2,
+  "col": 0,
+  "frames": 1
+ },
+ "duvar_boru": {
+  "x": 10,
+  "y": 2,
+  "col": 0,
+  "frames": 1
+ },
+ "kapi_tl": {
+  "x": 11,
+  "y": 2,
+  "col": 0,
+  "frames": 1
+ },
+ "kapi_tr": {
+  "x": 12,
+  "y": 2,
+  "col": 0,
+  "frames": 1
+ },
+ "kapi_ml": {
+  "x": 13,
+  "y": 2,
+  "col": 0,
+  "frames": 1
+ },
+ "kapi_mr": {
+  "x": 14,
+  "y": 2,
+  "col": 0,
+  "frames": 1
+ },
+ "kapi_bl": {
+  "x": 15,
+  "y": 2,
+  "col": 0,
+  "frames": 1
+ },
+ "kapi_br": {
+  "x": 0,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "cali_a": {
+  "x": 1,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "cali_b": {
+  "x": 2,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "cali_c": {
+  "x": 3,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "tas": {
+  "x": 4,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "tabela_ust": {
+  "x": 5,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "tabela_alt": {
+  "x": 6,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "lamba_ust": {
+  "x": 7,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "lamba_alt": {
+  "x": 8,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "cit": {
+  "x": 9,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "varil": {
+  "x": 10,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "cam_ust": {
+  "x": 11,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ },
+ "cam_alt": {
+  "x": 12,
+  "y": 3,
+  "col": 0,
+  "frames": 1
+ }
+}

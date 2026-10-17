@@ -1,0 +1,26 @@
+{
+ "bolum1": {
+  "dongu_basi": 3.1579,
+  "sure": 41.053
+ },
+ "boss": {
+  "dongu_basi": 0.0,
+  "sure": 17.143
+ },
+ "baslik": {
+  "dongu_basi": 4.2857,
+  "sure": 38.571
+ },
+ "bolum_sonu": {
+  "dongu_basi": null,
+  "sure": 6.857
+ },
+ "oyun_bitti": {
+  "dongu_basi": null,
+  "sure": 11.429
+ },
+ "bolum2": {
+  "dongu_basi": 3.0,
+  "sure": 27.0
+ }
+}

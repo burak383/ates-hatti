@@ -1,0 +1,480 @@
+## A playable level: the root node of a level scene (levels/bolum1.tscn, ...).
+##
+## The scene holds:
+##   Tiles     TileMapLayer with the ground (16x16 cells; the tile's custom
+##             data "col" is its collision code, see below)
+##   Dekor     optional TileMapLayer drawn 6 px lower: bushes, signs, lamps
+##   Arka      optional TileMapLayer behind everything: base walls, doors
+##   ArkaPlan  optional parallax background (game/arka_plan.gd)
+##   Enemies   enemy spawn markers (game/enemy_spawn.gd)
+##   PlayerStart  where the player drops in
+## Edit those in the Godot editor to change or make levels.
+##
+## Collision codes: 0 empty, 1 floating platform (jump through from below,
+## drop through with down+jump), 2 solid ground/wall, 4 water, 6-8 rising
+## incline, 9-11 falling incline (paint the "rampa" tiles as in level 1).
+class_name Level
+extends Node2D
+
+signal finished(result: String)
+
+## Shown when the level starts.
+@export var bolum_adi := "BÖLÜM 1"
+@export var alt_baslik := ""
+## Song (assets/music/<name>.ogg) and boss song.
+@export var muzik := "bolum1"
+@export var boss_muzik := "boss"
+## Reaching this X (world pixels) finishes the level. 0 = the level ends when
+## its boss is destroyed, or at the right edge when there is no boss.
+@export var end_x := 0.0
+## Whether the camera follows the player back down.
+@export var allow_scroll_down := true
+## Player bullets and enemy bullets stop at inclines.
+@export var incline_bullet_collision := true
+## Lives including the first one (when the level is started on its own).
+@export var start_lives := 3
+## Vertical auto-scroll: when the camera's X passes x, the camera glides 1 px
+## per frame to Y = y (world pixels).
+@export var camera_autoscroll := PackedVector2Array()
+
+const VIEW := Vector2(256, 240)
+const INCLINE_POS := [0, 0, 8, 0, 0, 8]
+# landing_y incline tables, indexed by collision code - 6
+const LAND_CUTOFF := [0x7f, 0x04, 0x04, 0x7f, 0x0c, 0x0c]
+const LAND_DIR := [1, 1, 0, 1, 0, 1]
+const LAND_ADJ := [0, -16, 16, 0, -16, 16]
+const LAND_NEXT := [0, 8, 7, 0, 0x0b, 0x0a]
+const LAND_MAIN_X := [0, 0, 4, 0, 0x0c, 0]
+const LAND_FINAL := [9, 1, 0x0f, 2, 0, 0x0a]
+const LAND_RISING := [true, true, true, false, false, false]
+
+const ENEMY_SCRIPTS := {
+	"soldier": preload("res://game/enemies/soldier.gd"),
+	"sniper": preload("res://game/enemies/sniper.gd"),
+	"flying_capsule": preload("res://game/enemies/flying_capsule.gd"),
+	"weapon_item": preload("res://game/enemies/weapon_item.gd"),
+	"soldier_generator": preload("res://game/enemies/soldier_generator.gd"),
+	"grenade_generator": preload("res://game/enemies/grenade_generator.gd"),
+	"grenade": preload("res://game/enemies/grenade.gd"),
+	"grenade_thrower": preload("res://game/enemies/grenade_thrower.gd"),
+	"sandbag_sniper": preload("res://game/enemies/sandbag_sniper.gd"),
+	"turret": preload("res://game/enemies/turret.gd"),
+	"boss_tank": preload("res://game/enemies/boss_tank.gd"),
+	"boss_gun": preload("res://game/enemies/boss_gun.gd"),
+}
+const MAX_ENEMIES := 20
+
+var cam := Vector2()
+var tiles: TileMapLayer
+var grid := PackedByteArray()
+var gw := 0
+var gh := 0
+var level_size := Vector2()
+var player: Player
+var actors: Node2D
+var enemies: Array = []
+var bullets: Array = []
+var spawns: Array = []
+var camera: Camera2D
+var hud
+var input_source: Callable
+var score := 0
+var paused := false
+var done := false
+var sound_player: Callable
+var god_mode := false   # test option: the player cannot be killed
+var carry := {}         # lives / weapon / score from the previous level
+var has_boss := false
+var boss = null
+var cam_max_x := INF    # the boss arena stops the camera here
+var shake := 0
+var frame := 0
+var test_start_x := -1.0
+
+
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+	tiles = get_node("Tiles")
+	_build_grid()
+	_collect_spawns()
+	actors = Node2D.new()
+	actors.name = "Actors"
+	add_child(actors)
+	camera = Camera2D.new()
+	camera.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
+	add_child(camera)
+	camera.make_current()
+	var start := Vector2(0x48, level_size.y - VIEW.y + 0x60)
+	god_mode = OS.get_cmdline_user_args().has("--god")
+	var marker := get_node_or_null("PlayerStart")
+	if marker:
+		start = marker.position
+		marker.visible = false
+	if test_start_x >= 0:
+		# test option (--x): start further into the level (world x in pixels)
+		var x := test_start_x
+		var top := level_size.y
+		for y in gh:
+			if col_at(x + 0x48, y * 16) != 0:
+				top = y * 16
+				break
+		start = Vector2(x + 0x48, top - 176 + 0x60)
+		while _autoscroll_next < camera_autoscroll.size() and camera_autoscroll[_autoscroll_next].x <= x:
+			_autoscroll_next += 1
+	cam = (start - Vector2(0x48, 0x60)).clamp(Vector2.ZERO, (level_size - VIEW).max(Vector2.ZERO))
+	if end_x <= 0 and not has_boss:
+		end_x = level_size.x - 0x60
+	player = Player.new()
+	player.level = self
+	player.lives = carry.get("lives", start_lives)
+	player.weapon = carry.get("weapon", Player.Weapon.REGULAR)
+	player.rapid = carry.get("rapid", false)
+	score = carry.get("score", 0)
+	player.state = 1
+	actors.add_child(player)
+	hud = preload("res://game/hud.gd").new()
+	hud.level = self
+	add_child(hud)
+	camera.position = cam
+	hud.show_title(bolum_adi, alt_baslik)
+	Ses.song(muzik)
+
+
+func _build_grid() -> void:
+	var used := tiles.get_used_rect()
+	gw = max(used.end.x, 1)
+	gh = max(used.end.y, 1)
+	grid.resize(gw * gh)
+	grid.fill(0)
+	for c in tiles.get_used_cells():
+		if c.x < 0 or c.y < 0:
+			continue
+		var td := tiles.get_cell_tile_data(c)
+		if td:
+			grid[c.y * gw + c.x] = int(td.get_custom_data("col"))
+	level_size = Vector2(gw * 16, gh * 16)
+
+
+func _collect_spawns() -> void:
+	var holder := get_node_or_null("Enemies")
+	if holder == null:
+		return
+	for m in holder.get_children():
+		if m is Node2D:
+			var t := str(m.get("enemy_type"))
+			spawns.append({"type": t, "attrs": int(m.get("attrs")), "pos": m.position, "done": false})
+			if t == "boss_tank":
+				has_boss = true
+		m.visible = false
+
+
+# ---------------------------------------------------------------- frame --
+
+func _physics_process(_delta: float) -> void:
+	if Engine.is_editor_hint() or done:
+		return
+	frame += 1
+	var input: int = input_source.call() if input_source.is_valid() else 0
+	if input & Player.START and not (player.ctrl & Player.START) and player.alive():
+		paused = not paused
+		player.ctrl = input
+		hud.set_paused(paused)
+		sound("pause")
+		Ses.pause_song(paused)
+	if paused:
+		player.ctrl = input
+		return
+	player.step(input)
+	_update_camera()
+	_spawn_enemies()
+	for i in range(bullets.size() - 1, -1, -1):
+		if not bullets[i].step():
+			bullets[i].queue_free()
+			bullets.remove_at(i)
+	for e in enemies.duplicate():
+		if e.removed:
+			continue
+		e.step()
+		if not e.removed:
+			_enemy_collisions(e)
+	for i in range(enemies.size() - 1, -1, -1):
+		if enemies[i].removed:
+			enemies[i].queue_free()
+			enemies.remove_at(i)
+	var off := Vector2.ZERO
+	if shake > 0:
+		shake -= 1
+		off = Vector2(0, 2 if (shake >> 1) & 1 else -2)
+	camera.position = cam.floor() + off
+	hud.refresh()
+	if player.alive() and end_x > 0 and player.pos.x >= end_x:
+		level_clear()
+
+
+func level_clear() -> void:
+	if done:
+		return
+	done = true
+	player.ctrl = 0
+	Ses.song("bolum_sonu", false)
+	hud.show_clear()
+	finished.emit("clear")
+
+
+func _enemy_collisions(e: Enemy) -> void:
+	for b in bullets:
+		if b.can_hit() and e.hit_by_bullet(b):
+			b.explode()
+			if e.removed or e.dying:
+				break
+	if player.alive() and e.touches_player(player):
+		if e.has_method("picked_up"):
+			e.picked_up(player)
+		else:
+			player.kill()
+
+
+## Keeps the player at the horizontal centre while scrolling right (never
+## back left), scrolls up when the player climbs above $60 and down below $a0.
+func _update_camera() -> void:
+	var p := player
+	if p.state == 0:
+		return
+	var s := p.pos - cam
+	if s.x > 0x80:
+		cam.x = minf(p.pos.x - 0x80, maxf(cam_max_x, cam.x))
+	_run_autoscroll()
+	if s.y < 0x60:
+		cam.y = p.pos.y - 0x60
+	elif s.y > 0xa0 and allow_scroll_down and p.state == 2:
+		cam.y = p.pos.y - 0xa0
+	cam = cam.clamp(Vector2.ZERO, (level_size - VIEW).max(Vector2.ZERO))
+
+
+var _autoscroll_next := 0
+var _autoscroll_target := -1.0
+
+
+func _run_autoscroll() -> void:
+	while _autoscroll_next < camera_autoscroll.size() and cam.x >= camera_autoscroll[_autoscroll_next].x:
+		_autoscroll_target = camera_autoscroll[_autoscroll_next].y
+		_autoscroll_next += 1
+	if _autoscroll_target < 0:
+		return
+	if cam.y == _autoscroll_target:
+		_autoscroll_target = -1.0
+	else:
+		cam.y = move_toward(cam.y, _autoscroll_target, 1.0)
+
+
+## Enemies appear as the camera reaches their spawn point
+func _spawn_enemies() -> void:
+	for s in spawns:
+		if s.done:
+			continue
+		var p: Vector2 = s.pos
+		var reach := 8.0 if s.type != "boss_tank" else -48.0
+		if p.x > cam.x + VIEW.x + reach or p.y < cam.y - 16 or p.y > cam.y + 256:
+			continue
+		s.done = true
+		if p.x < cam.x - 16:
+			continue
+		spawn_enemy(s.type, p, s.attrs)
+
+
+# --------------------------------------------------------------- spawning --
+
+func spawn_enemy(type_name: String, p: Vector2, attrs: int) -> Enemy:
+	if not ENEMY_SCRIPTS.has(type_name) or enemies.size() >= MAX_ENEMIES:
+		return null
+	var e: Enemy = ENEMY_SCRIPTS[type_name].new()
+	actors.add_child(e)
+	e.setup(self, p, attrs)
+	enemies.append(e)
+	return e
+
+
+func spawn_enemy_bullet(p: Vector2, v: Vector2) -> EnemyBullet:
+	if enemies.size() >= MAX_ENEMIES:
+		return null
+	var e := EnemyBullet.new()
+	actors.add_child(e)
+	e.setup(self, p, 0)
+	e.vel = v
+	enemies.append(e)
+	return e
+
+
+## A stand-alone explosion animation
+func spawn_explosion(p: Vector2, big := false) -> void:
+	var e := Enemy.new()
+	actors.add_child(e)
+	e.setup(self, p, 0)
+	e.circular_explosion = big
+	e.start_explosion()
+	enemies.append(e)
+
+
+func spawn_player_bullet(p: Player, s_index: int, on_incline: bool) -> void:
+	var b := PlayerBullet.new()
+	b.level = self
+	actors.add_child(b)
+	b.setup(p, s_index, on_incline)
+	bullets.append(b)
+
+
+func player_bullet_count(p: Player) -> int:
+	var n := 0
+	for b in bullets:
+		if b.owner_player == p:
+			n += 1
+	return n
+
+
+func clear_player_bullets(p: Player) -> void:
+	for i in range(bullets.size() - 1, -1, -1):
+		if bullets[i].owner_player == p:
+			bullets[i].queue_free()
+			bullets.remove_at(i)
+
+
+func closest_player(_from: Vector2):
+	return player if player.alive() else null
+
+
+func destroy_all_enemies() -> void:
+	for e in enemies:
+		if e.hp < 0xf0 and not e.dying and not e.bullets_pass and not e.is_boss:
+			e.on_destroyed()
+
+
+## Extra life every EXTRA_LIFE points.
+const EXTRA_LIFE := 20000
+
+
+func add_score(n: int) -> void:
+	var before := score
+	score += n
+	if score / EXTRA_LIFE > before / EXTRA_LIFE and player and player.state != 0:
+		player.lives += 1
+		sound("power_up")
+
+
+func sound(name: String) -> void:
+	if sound_player.is_valid():
+		sound_player.call(name)
+	else:
+		Ses.play(name)
+
+
+func boss_appears(b) -> void:
+	boss = b
+	cam_max_x = cam.x
+	Ses.song(boss_muzik)
+	hud.warning()
+	sound("warning")
+
+
+func player_game_over(_p: Player) -> void:
+	done = true
+	Ses.song("oyun_bitti", false)
+	finished.emit("game_over")
+
+
+func state_for_next() -> Dictionary:
+	return {"lives": player.lives + (1 if player.state == 2 else 0), "weapon": player.weapon,
+		"rapid": player.rapid, "score": score}
+
+
+# -------------------------------------------------------------- collision --
+
+func col_at(x: float, y: float) -> int:
+	var cx := floori(x) >> 4
+	var cy := floori(y) >> 4
+	if cx < 0 or cy < 0 or cx >= gw or cy >= gh:
+		return 0
+	return grid[cy * gw + cx]
+
+
+## An incline's "main" cells only count in their lower half
+func bg_collision_code(x: float, y: float) -> int:
+	var code := col_at(x, y)
+	if code >= 6 and code <= 0x0b and (floori(y) & 15) < INCLINE_POS[code - 6]:
+		return 0
+	return code
+
+
+## Changes one cell's collision code at run time (doors, bridges...)
+func set_collision(x: float, y: float, code: int) -> void:
+	var cx := floori(x) >> 4
+	var cy := floori(y) >> 4
+	if cx >= 0 and cy >= 0 and cx < gw and cy < gh:
+		grid[cy * gw + cx] = code
+
+
+func is_wall(x: float, y: float) -> bool:
+	var c := col_at(x, y)
+	return c == 2 or c == 3
+
+
+## The cell at (x, y) and, depending on where y is within its cell, the cells
+## above it within `range` pixels
+func wall_in_range(x: float, y: float, range := 0x0c) -> bool:
+	if is_wall(x, y):
+		return true
+	var n := range - (floori(y) & 15)
+	if n <= 0:
+		return false
+	for i in (n >> 4) + 1:
+		if is_wall(x, y - 16 * (i + 1)):
+			return true
+	return false
+
+
+## Does the background stop upward movement here
+func head_blocked(x: float, y: float) -> bool:
+	var code := bg_collision_code(x, y)
+	if code >= 6:
+		code = 2 if incline_bullet_collision else 0
+	return code >= 2 and code <= 4
+
+
+func ground_below(x: float, y: float) -> bool:
+	var ty := y + 0x15
+	while ty < cam.y + VIEW.y:
+		if col_at(x, ty) != 0:
+			return true
+		ty += 16
+	return false
+
+
+func can_scroll_up() -> bool:
+	return cam.y > 0
+
+
+## Object Y after landing with its test point `ty` (that many pixels, `off`,
+## below the origin) in a cell with collision `code`
+func landing_y(x: float, ty: float, code: int, off: float) -> float:
+	var y06 := floori(ty)
+	var offset_in_cell := y06 & 15
+	var a := 9
+	if code >= 6 and code <= 0x0b:
+		var x04 := floori(x) & 15
+		var c := code
+		while true:
+			var past := 1 if x04 >= LAND_CUTOFF[c - 6] else 0
+			if past ^ LAND_DIR[c - 6]:
+				break
+			y06 += LAND_ADJ[c - 6]
+			c = LAND_NEXT[c - 6]
+			if c == 0:
+				c = code
+				break
+		var v: int = ((x04 - LAND_MAIN_X[c - 6]) & 0xff) >> 1
+		if LAND_RISING[c - 6]:
+			v = (-v) & 0xff
+		a = (v + LAND_FINAL[c - 6]) & 0xff
+		if a > 127:
+			a -= 256
+	return y06 + a - offset_in_cell - floori(off)

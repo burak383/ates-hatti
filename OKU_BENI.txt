@@ -1,0 +1,90 @@
+ATEŞ HATTI
+==========
+
+Yandan kaydırmalı aksiyon oyunu. Karakterler, düşmanlar, bölümler, müzik
+ve sesler bu oyun için sıfırdan yapıldı. Hiçbir ROM ya da dış dosya
+gerekmez. Kişisel kullanım içindir.
+
+Sınır karakolunu ele geçiren makine ordusuna karşı tek başına ilerle.
+2 bölüm var, ikisinin sonunda da zırhlı tank patronu bekliyor.
+
+
+OYNAMAK
+-------
+AtesHatti.exe'yi çalıştır. Oyun tam ekran açılır.
+  F11 veya Alt+Enter : tam ekran / pencere
+  Esc                : çıkış
+
+Klavye:  Yön tuşları hareket, Z zıpla, X ateş, Enter başla/duraklat
+Oyun kolu: yön tuşları veya sol çubuk, A ya da Y zıpla, X ya da B ateş,
+           Start başla/duraklat
+
+Kendi yaptığın kol yanlış tuşlara basıyorsa kontroller.cfg dosyasındaki
+numaraları değiştir (dosyanın içinde açıklama var). Müzik ve efekt ses
+seviyesi de aynı dosyada.
+
+Hareketler:
+  * Aşağı basılı tutarak yere yat (mermilerin altından geçersin).
+  * Köprü ve kaya çıkıntılarına alttan zıplayarak çıkılır,
+    aşağı + zıpla ile aşağı inilir.
+  * Koşarken yukarı/aşağı basarak çapraz ateş edersin.
+  * Suda aşağı basınca dalarsın.
+
+Silahlar (uçan kapsülleri vur, düşen rozeti al):
+  H  Hızlı ateş: tuşu basılı tut, seri atar
+  Y  Yayılım: 5 mermi yelpaze şeklinde
+  L  Lazer: uzun ve hızlı ışın
+  A  Alev: büyük ateş topu
+  T  Turbo: mermiler hızlanır
+  K  Kalkan: bir süre hasar almazsın
+  *  Bomba: ekrandaki düşmanların hepsi yok olur
+Her 20.000 puanda bir can kazanırsın. Oyun bitince 3 kez devam hakkın var.
+
+Komut satırı seçenekleri (AtesHatti.exe -- ... şeklinde):
+  --bolum 2    doğrudan 2. bölümden başla
+  --windowed   pencerede aç
+  --sessiz     ses yok
+
+
+YENİ BÖLÜM YAPMAK
+-----------------
+Bölümler düz metin dosyasıdır; her karakter bir karedir. Not Defteri
+yeterli. Ayrıntılar BOLUM_REHBERI.txt dosyasında. Kısaca:
+  1. bolumler klasöründeki ORNEK_bolum.txt dosyasını kopyala,
+  2. adını bolum3.txt yap (sonrakiler bolum4.txt, bolum5.txt ...),
+  3. haritayı değiştir, oyunu aç. Yeni bölüm 2. bölümden sonra gelir.
+     Hemen denemek için: AtesHatti.exe -- --bolum 3
+
+
+GODOT PROJESİ (AtesHatti_Proje.zip)
+-----------------------------------
+Godot 4.4.1 ile aç (project.godot). Klasörler:
+  game/        oyun kodu (GDScript)
+  levels/      bölümler: bolumN.txt (metin) ve bolumN.tscn (sahne)
+  assets/      grafikler (sprites.png, tiles.png, bg/), sesler (sfx/),
+               müzikler (music/), yazı tipi
+  addons/bolum_araci/   editör menüsü: Proje > Araçlar > "Ateş Hattı:
+               bölümleri metinden oluştur" (levels/*.txt -> *.tscn)
+  araclar/     grafik, ses ve müziği üreten Python araçları
+
+Editörde F5 ile oynarsın. Windows exe'si için: Proje > Dışa Aktar >
+Windows Desktop > Projeyi Dışa Aktar (Godot'nun Windows dışa aktarma
+şablonları kurulu olmalı: Editör > Dışa Aktarma Şablonlarını Yönet).
+
+Grafikleri değiştirmek:
+  * Doğrudan assets/sprites.png, assets/tiles.png ve assets/bg/*.png
+    dosyalarını bir piksel editöründe (Aseprite, LibreSprite, Paint.NET)
+    düzenleyebilirsin. Karelerin konumunu değiştirme; sprites.json her
+    karenin yerini tutar.
+  * Ya da araclar/grafik altındaki Python dosyalarını değiştirip
+    "python3 araclar/grafik/hepsi.py" çalıştır (Pillow gerekir). Bu komut
+    PNG'lerin üzerine yazar, elle yaptığın PNG değişiklikleri gider.
+  * Karo seti değişirse: godot --headless --path . --script
+    res://araclar/godot/karo_seti_yap.gd
+
+Müzik ve sesler:
+  * assets/music/*.ogg ve assets/sfx/*.wav dosyalarını istediğin ogg/wav
+    ile değiştirebilirsin (aynı adla).
+  * Ya da araclar/ses/muzik.py (besteler nota dilinde yazılı) ve
+    efektler.py dosyalarını değiştirip çalıştır (numpy, scipy ve ffmpeg
+    gerekir): python3 araclar/ses/muzik.py ; python3 araclar/ses/efektler.py

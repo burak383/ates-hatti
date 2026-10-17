@@ -1,0 +1,127 @@
+## Sound effects and music (autoload "Ses").
+## Effects are res://assets/sfx/<name>.wav, songs res://assets/music/<name>.ogg;
+## both are made by araclar/ses/*.py and can be replaced with any wav / ogg.
+extends Node
+
+## game event -> effect file
+const EFEKT := {
+	"fire_0": "ates_normal", "fire_1": "ates_makineli", "fire_2": "ates_yayilim",
+	"fire_3": "ates_lazer", "fire_4": "ates_alev",
+	"hit": "zirh", "enemy_down": "vurus", "explosion": "patlama",
+	"big_explosion": "buyuk_patlama", "player_death": "olum", "power_up": "silah_al",
+	"pause": "duraklat", "turret": "taret", "warning": "uyari", "land": "",
+	"menu": "menu", "start": "basla", "door": "kapi", "enemy_fire": "dusman_ates",
+}
+const VOICES := 8
+
+var players: Array[AudioStreamPlayer] = []
+var started: Array[int] = []
+var music: AudioStreamPlayer
+var current := ""
+var cache := {}
+var muted := false
+var sfx_volume_db := -4.0
+var music_volume_db := -8.0
+
+
+var loops := {}
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	muted = OS.get_cmdline_user_args().has("--sessiz")
+	# [ses] muzik=-8 efekt=-4 (dB) in kontroller.cfg next to the game
+	var cfg := ConfigFile.new()
+	for path in [OS.get_executable_path().get_base_dir().path_join("kontroller.cfg"), "res://kontroller.cfg"]:
+		if cfg.load(path) == OK:
+			sfx_volume_db = float(cfg.get_value("ses", "efekt", sfx_volume_db))
+			music_volume_db = float(cfg.get_value("ses", "muzik", music_volume_db))
+			break
+	if FileAccess.file_exists("res://assets/music/dongu.json"):
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://assets/music/dongu.json"))
+		if d is Dictionary:
+			loops = d
+	for i in VOICES:
+		var p := AudioStreamPlayer.new()
+		p.volume_db = sfx_volume_db
+		add_child(p)
+		players.append(p)
+		started.append(0)
+	music = AudioStreamPlayer.new()
+	music.volume_db = music_volume_db
+	add_child(music)
+
+
+func _stream(path: String) -> AudioStream:
+	if cache.has(path):
+		return cache[path]
+	var s: AudioStream = null
+	if ResourceLoader.exists(path):
+		s = load(path)
+	cache[path] = s
+	return s
+
+
+## Plays a game event's effect (see EFEKT) or an effect file by name.
+func play(event: String) -> void:
+	if muted:
+		return
+	var file: String = EFEKT.get(event, event)
+	if file == "":
+		return
+	var s := _stream("res://assets/sfx/%s.wav" % file)
+	if s == null:
+		return
+	var now := Time.get_ticks_msec()
+	# the same effect restarts on its own voice instead of piling up
+	var pick := -1
+	for i in VOICES:
+		if players[i].playing and players[i].stream == s:
+			if now - started[i] < 30:
+				return
+			pick = i
+			break
+	if pick < 0:
+		var oldest := 0
+		for i in VOICES:
+			if not players[i].playing:
+				pick = i
+				break
+			if started[i] < started[oldest]:
+				oldest = i
+		if pick < 0:
+			pick = oldest
+	players[pick].stream = s
+	players[pick].play()
+	started[pick] = now
+
+
+## Starts a song (loops unless `loop` is false). Same song keeps playing.
+func song(name: String, loop := true) -> void:
+	if muted or name == current and music.playing:
+		return
+	current = name
+	var s := _stream("res://assets/music/%s.ogg" % name)
+	if s == null:
+		music.stop()
+		return
+	if s is AudioStreamOggVorbis:
+		s.loop = loop
+		var info = loops.get(name, {})
+		if info is Dictionary and info.get("dongu_basi") != null:
+			s.loop_offset = float(info.dongu_basi)
+	music.stream = s
+	music.play()
+
+
+func pause_song(on: bool) -> void:
+	music.stream_paused = on
+
+
+func stop_song() -> void:
+	current = ""
+	music.stop()
+
+
+func song_playing() -> bool:
+	return music.playing

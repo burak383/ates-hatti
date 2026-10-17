@@ -1,0 +1,105 @@
+## In-level HUD: lives, the current weapon, level title, pause and messages.
+extends CanvasLayer
+
+const WEAPON_LETTER := ["", "H", "Y", "L", "A"]
+
+var level
+var lives: Array[Sprite2D] = []
+var weapon_label: Yazi
+var center: Yazi
+var sub: Yazi
+var score_label: Yazi
+var shown_score := -1
+var title_timer := 0
+var warn_timer := 0
+
+
+func _ready() -> void:
+	layer = 5
+	for i in 5:
+		var s := Sprites.make_sprite()
+		s.position = Vector2(14 + i * 13, 14)
+		add_child(s)
+		lives.append(s)
+	weapon_label = Yazi.new()
+	weapon_label.position = Vector2(10, 24)
+	weapon_label.color = Color("ffd060")
+	add_child(weapon_label)
+	score_label = Yazi.new()
+	score_label.hiza = Yazi.Hiza.SAG
+	score_label.position = Vector2(248, 10)
+	score_label.color = Color("fff2a0")
+	add_child(score_label)
+	center = Yazi.new()
+	center.hiza = Yazi.Hiza.ORTA
+	center.position = Vector2(128, 96)
+	add_child(center)
+	sub = Yazi.new()
+	sub.hiza = Yazi.Hiza.ORTA
+	sub.position = Vector2(128, 116)
+	sub.color = Color("ffc868")
+	add_child(sub)
+
+
+func refresh() -> void:
+	var p = level.player
+	var shown := 0 if p.state == 0 else mini(p.lives, 5)
+	for i in lives.size():
+		if i < shown:
+			Sprites.show(lives[i], "hud_can")
+		else:
+			lives[i].visible = false
+	if level.score != shown_score:
+		shown_score = level.score
+		score_label.text = str(shown_score)
+	var letter: String = WEAPON_LETTER[p.weapon]
+	if p.rapid:
+		letter += "+"
+	weapon_label.text = letter
+	if title_timer > 0:
+		title_timer -= 1
+		if title_timer == 0 and not level.paused:
+			center.text = ""
+			sub.text = ""
+	if warn_timer > 0:
+		warn_timer -= 1
+		center.visible = (warn_timer >> 3) & 1 == 0
+		if warn_timer == 0:
+			center.visible = true
+			center.text = ""
+			center.color = Color.WHITE
+
+
+func show_title(title: String, subtitle := "") -> void:
+	center.text = title
+	center.olcek = 2
+	center.position = Vector2(128, 90)
+	sub.text = subtitle
+	title_timer = 150
+
+
+func set_paused(on: bool) -> void:
+	center.olcek = 1
+	center.position = Vector2(128, 104)
+	center.text = "DURAKLATILDI" if on else ""
+	sub.text = ""
+
+
+func warning() -> void:
+	center.olcek = 2
+	center.position = Vector2(128, 90)
+	center.color = Color("ff4a4a")
+	center.text = "DİKKAT!"
+	sub.text = ""
+	warn_timer = 120
+
+
+func show_clear() -> void:
+	center.olcek = 2
+	center.color = Color.WHITE
+	center.visible = true
+	center.position = Vector2(128, 84)
+	center.text = "BÖLÜM TAMAM!"
+	sub.text = "PUAN %d" % level.score
+	warn_timer = 0
+	title_timer = 0
