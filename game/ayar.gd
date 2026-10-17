@@ -21,11 +21,11 @@ const ADLAR := ["KOLAY", "NORMAL", "ZOR"]
 ##                 ekstra_can=N overrides it for every difficulty)
 const DEGER := [
 	{"can": 5, "zirh": 3, "silah_kalir": true, "mermi_hiz": 0.75, "ates_arasi": 1.6, "ilk_ates": 45,
-		"dogus_koruma": 0xc0, "cukur_guvenli": true, "patron_can": 0.6, "devam": -1, "ekstra_can": 5000},
+		"dogus_koruma": 0xc0, "cukur_guvenli": true, "patron_can": 0.6, "devam": -1, "ekstra_can": 20000},
 	{"can": 3, "zirh": 1, "silah_kalir": false, "mermi_hiz": 1.0, "ates_arasi": 1.0, "ilk_ates": 0,
-		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.0, "devam": 3, "ekstra_can": 10000},
+		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.0, "devam": 3, "ekstra_can": 30000},
 	{"can": 3, "zirh": 1, "silah_kalir": false, "mermi_hiz": 1.2, "ates_arasi": 0.8, "ilk_ates": 0,
-		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.3, "devam": 1, "ekstra_can": 20000},
+		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.3, "devam": 1, "ekstra_can": 50000},
 ]
 const PATH := "user://ayarlar.cfg"
 
