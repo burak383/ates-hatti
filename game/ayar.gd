@@ -32,6 +32,8 @@ const PATH := "user://ayarlar.cfg"
 var zorluk := KOLAY
 var acik_bolum := 1      # highest level that can be picked on the title screen
 var ekstra_can_ayar := 0  # from kontroller.cfg; 0 = use the difficulty's value
+## kontroller.cfg [oyun] asagi_zipla_atil: down + jump on the ground dashes
+var asagi_zipla_atil := true
 
 
 func _ready() -> void:
@@ -43,6 +45,7 @@ func _ready() -> void:
 	for path in [OS.get_executable_path().get_base_dir().path_join("kontroller.cfg"), "res://kontroller.cfg"]:
 		if k.load(path) == OK:
 			ekstra_can_ayar = maxi(0, int(k.get_value("oyun", "ekstra_can", 0)))
+			asagi_zipla_atil = str(k.get_value("oyun", "asagi_zipla_atil", "evet")).to_lower() in ["evet", "true", "1", "e"]
 			break
 	# test option: --zorluk kolay|normal|zor (not saved)
 	var a := OS.get_cmdline_user_args()

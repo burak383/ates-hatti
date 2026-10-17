@@ -103,6 +103,7 @@ var shake := 0
 var frame := 0
 var test_start_x := -1.0  # start with the camera's left edge here (continue / test)
 var flags: Array = []        # checkpoints: {x, sprite, reached}
+var ipucu := ""              # a hint shown once a little after the level starts
 
 
 func _ready() -> void:
@@ -258,6 +259,8 @@ func _physics_process(_delta: float) -> void:
 		off = Vector2(0, 2 if (shake >> 1) & 1 else -2)
 	camera.position = cam.floor() + off
 	_check_flags()
+	if frame == 170 and ipucu != "":
+		hud.show_note(ipucu)
 	_update_popups()
 	hud.refresh()
 	if player.alive() and end_x > 0 and player.pos.x >= end_x:

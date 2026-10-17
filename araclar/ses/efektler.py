@@ -248,19 +248,73 @@ def inis():
     return triangle(sweep(120, 60, n), 0) * env_exp(n, 0.02) * 0.4
 
 
+def atil():
+    """Player dash: a quick airy whoosh with a rising chirp."""
+    n = N(0.22)
+    t = np.arange(n) / SR
+    rate = np.where(t < 0.07, sweep(3000, 14000, n), sweep(14000, 4000, n))
+    x = noise(rate, n) * env_adsr(n, 0.015, 0.06, 0.35, 0.08) * 0.6
+    x += pulse(sweep(300, 1200, n), 0.125) * env_exp(n, 0.04) * 0.2
+    return lowpass_fast(x, 9000)
+
+
+def sarj():
+    """Boss charging an attack: a rising, wobbling hum (the warning sign)."""
+    n = N(0.6)
+    t = np.arange(n) / SR
+    f = sweep(110, 440, n) * (1 + 0.04 * np.sin(2 * np.pi * 14 * t))
+    x = pulse(f, 0.25) * 0.35 + triangle(f * 0.5) * 0.4
+    return x * env_adsr(n, 0.05, 0.3, 0.9, 0.05)
+
+
+def top_atis():
+    """Heavy tank cannon."""
+    n = N(0.7)
+    x = noise(sweep(3000, 300, n), n) * env_exp(n, 0.18) * 0.9
+    x += sine(sweep(80, 30, n)) * env_exp(n, 0.3)
+    x += pulse(sweep(220, 50, n), 0.5) * env_exp(n, 0.06) * 0.4
+    return lowpass_fast(x, 4000)
+
+
+def gaz():
+    """Poison gas spraying out: a long hiss."""
+    n = N(1.0)
+    x = noise(9000, n) * env_adsr(n, 0.08, 0.4, 0.7, 0.3) * 0.5
+    x += noise(sweep(2500, 1200, n), n, short=True) * env_adsr(n, 0.1, 0.3, 0.5, 0.3) * 0.15
+    return lowpass_fast(x, 7000)
+
+
+def yumruk():
+    """Heavy punch / landing of the brute."""
+    n = N(0.25)
+    x = sine(sweep(140, 40, n)) * env_exp(n, 0.08)
+    x += noise(sweep(6000, 800, n), n) * env_exp(n, 0.03) * 0.6
+    return x
+
+
+def tirpan():
+    """Scythe swing: a sharp metallic swish."""
+    n = N(0.28)
+    x = noise(sweep(16000, 3000, n), n) * env_adsr(n, 0.01, 0.05, 0.3, 0.1) * 0.5
+    x += sine(sweep(2600, 1800, n)) * env_exp(n, 0.06) * 0.25
+    return x
+
+
 EFFECTS = {
     'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
     'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
     'zirh': zirh, 'vurus': vurus, 'patlama': patlama, 'buyuk_patlama': buyuk_patlama,
     'olum': olum, 'silah_al': silah_al, 'kapi': kapi, 'uyari': uyari, 'duraklat': duraklat,
     'menu': menu, 'basla': basla, 'inis': inis, 'hasar': hasar, 'kontrol': kontrol,
-    'ekstra_can': ekstra_can, 'dalis': dalis,
+    'ekstra_can': ekstra_can, 'dalis': dalis, 'atil': atil, 'sarj': sarj, 'top_atis': top_atis,
+    'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
          'ates_alev': 0.6, 'dusman_ates': 0.35, 'taret': 0.6, 'zirh': 0.45, 'vurus': 0.7,
          'patlama': 0.8, 'buyuk_patlama': 0.9, 'olum': 0.85, 'silah_al': 0.7, 'kapi': 0.55,
-         'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7, 'ekstra_can': 0.8, 'dalis': 0.5}
+         'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7, 'ekstra_can': 0.8, 'dalis': 0.5,
+         'atil': 0.55, 'sarj': 0.6, 'top_atis': 0.9, 'gaz': 0.55, 'yumruk': 0.8, 'tirpan': 0.6}
 
 
 def main():

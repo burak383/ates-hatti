@@ -12,6 +12,7 @@ var t := 0
 var stop_until := 0
 var jump_hold := 0
 var jump_cool := 0
+var dash_use := true      # the pilot also dodges with the dash
 
 
 func _init(seed_value: int, dodge := 0.5) -> void:
@@ -78,6 +79,10 @@ func _decide(level) -> int:
 		if move and (_pit_ahead(level, p) or _wall_ahead(level, p)):
 			want = true
 		elif _bullet_coming(level, p) and rng.randf() < skill:
+			if dash_use and p.dash_cool == 0 and rng.randf() < 0.5:
+				# dodge through it (away from a boss)
+				return (bits & ~(Player.RIGHT | Player.LEFT | Player.A)) | Player.DASH | \
+					(Player.LEFT if boss_here else 0)
 			want = true
 		elif rng.randf() < (0.03 if boss_here else 0.006):
 			want = true

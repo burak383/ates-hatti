@@ -14,9 +14,11 @@ extends Node
 const ACTIONS := {
 	"right": Player.RIGHT, "left": Player.LEFT, "down": Player.DOWN, "up": Player.UP,
 	"start": Player.START, "select": Player.SELECT, "fire": Player.B, "jump": Player.A,
+	"dash": Player.DASH,
 }
-## Default gamepad buttons (SDL / Xbox layout): A or Y jump, X or B fire.
-const DEFAULT_PAD := {"jump": [0, 3], "fire": [2, 1], "start": [6], "select": [4]}
+## Default gamepad buttons (SDL / Xbox layout): A or Y jump, X or B fire,
+## LB or RB (or a trigger) dash.
+const DEFAULT_PAD := {"jump": [0, 3], "fire": [2, 1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
 const SURUM := "v1.3"
 const W := Level.VIEW.x
@@ -67,7 +69,7 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri"] and i + 1 < a.size():
+		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -82,6 +84,7 @@ func _parse_args() -> Dictionary:
 		frames_limit = int(out.frames)
 	if out.has("otopilot"):
 		pilot = TestPilotu.new(int(out.otopilot), float(out.get("beceri", "0.5")))
+		pilot.dash_use = not out.has("atilsiz")
 	if out.has("vurulma-log"):
 		hit_log = FileAccess.open(out["vurulma-log"], FileAccess.WRITE)
 	if out.has("shots"):
@@ -149,6 +152,8 @@ func _start_level() -> void:
 		level.test_start_x = float(resume.x) - 0x48
 	level.checkpoint.connect(func(x): resume = {"level": level_i, "x": x})
 	level.input_source = _read_input
+	if levels[level_i].n == 1 and not resume.has("x"):
+		level.ipucu = "KAÇIŞ: C / LB-RB / AŞAĞI+ZIPLA = ATIL"
 	level.finished.connect(_on_finished)
 	if hit_log:
 		hit_log.store_line("#bolum,%d" % levels[level_i].n)
@@ -382,7 +387,8 @@ func _pressed_start() -> bool:
 
 func _setup_input() -> void:
 	var keys := {"right": [KEY_RIGHT], "left": [KEY_LEFT], "down": [KEY_DOWN], "up": [KEY_UP],
-		"jump": [KEY_Z], "fire": [KEY_X], "start": [KEY_ENTER], "select": [KEY_BACKSLASH, KEY_SHIFT]}
+		"jump": [KEY_Z], "fire": [KEY_X], "start": [KEY_ENTER], "select": [KEY_BACKSLASH, KEY_SHIFT],
+		"dash": [KEY_C, KEY_SPACE]}
 	var pad := _load_pad_config()
 	var dpad := {"right": JOY_BUTTON_DPAD_RIGHT, "left": JOY_BUTTON_DPAD_LEFT,
 		"down": JOY_BUTTON_DPAD_DOWN, "up": JOY_BUTTON_DPAD_UP}
@@ -402,17 +408,19 @@ func _setup_input() -> void:
 			jb.device = -1
 			InputMap.action_add_event(action, jb)
 	var axes := {"right": [JOY_AXIS_LEFT_X, 1.0], "left": [JOY_AXIS_LEFT_X, -1.0],
-		"down": [JOY_AXIS_LEFT_Y, 1.0], "up": [JOY_AXIS_LEFT_Y, -1.0]}
+		"down": [JOY_AXIS_LEFT_Y, 1.0], "up": [JOY_AXIS_LEFT_Y, -1.0],
+		"dash": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "dash2": [JOY_AXIS_TRIGGER_LEFT, 1.0]}
 	for action in axes:
 		var jm := InputEventJoypadMotion.new()
 		jm.axis = axes[action][0]
 		jm.axis_value = axes[action][1]
 		jm.device = -1
-		InputMap.action_add_event(action, jm)
+		InputMap.action_add_event(action.trim_suffix("2"), jm)
 
 
 ## kontroller.cfg next to the game (or in the project) remaps gamepad buttons:
-## [gamepad] jump="0,3"  fire="2,1"  start="6"  select="4"   (Godot / SDL button numbers)
+## [gamepad] jump="0,3"  fire="2,1"  start="6"  select="4"  dash="9,10"
+## (Godot / SDL button numbers)
 func _load_pad_config() -> Dictionary:
 	var out := DEFAULT_PAD.duplicate(true)
 	var cfg := ConfigFile.new()
@@ -445,7 +453,7 @@ func _read_input() -> int:
 # ------------------------------------------------------------ testing ----
 
 func _load_script(path: String) -> void:
-	var names := {"A": Player.A, "B": Player.B, "SELECT": Player.SELECT, "START": Player.START,
+	var names := {"A": Player.A, "B": Player.B, "SELECT": Player.SELECT, "START": Player.START, "C": Player.DASH,
 		"UP": Player.UP, "DOWN": Player.DOWN, "LEFT": Player.LEFT, "RIGHT": Player.RIGHT}
 	for line in FileAccess.get_file_as_string(path).split("\n"):
 		line = line.strip_edges()

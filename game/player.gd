@@ -13,6 +13,8 @@ const UP := 0x08
 const DOWN := 0x04
 const LEFT := 0x02
 const RIGHT := 0x01
+## Dash (escape) button: C / Space on the keyboard, LB / RB on a gamepad.
+const DASH := 0x100
 
 enum Weapon { REGULAR, M, S, L, F }
 
@@ -21,6 +23,14 @@ const JUMP_VEL := -4.0625          # jump take-off speed (px/frame)
 const JUMP_VEL_WATER := -3.0
 const MAX_FALL := 5.0
 const LANDING_TEST := 0x15         # feet test point below the sprite origin
+
+# Dash: a quick dodge along the ground or through the air (once per jump).
+# Nothing can hurt the player while dashing (bullets, enemies, gas pass
+# through); falling into a pit still counts.
+const ATIL_SURE := 16              # frames the dash lasts
+const ATIL_HIZ := 3.5              # px per frame (16 frames = 56 px)
+const ATIL_KORUMA := 22            # frames of safety from the start of a dash
+const ATIL_BEKLEME := 28           # frames after a dash before the next one
 
 # walking velocity table: X (and following Y) velocity by index
 const VEL_TBL := {0x00: 0.0, 0x02: 0.0, 0x04: 1.0, 0x06: 0.0, 0x08: -1.0, 0x0a: 0.0,
@@ -63,14 +73,30 @@ var hp := 1               # hits left in this life (difficulty "zirh")
 var hp_max := 1
 var _keep_life := false   # next spawn is a pit rescue, not a new life
 var sprite_code := 0
+var dash_timer := 0       # frames left in the current dash
+var dash_dir := 1.0
+var dash_cool := 0
+var dash_guard := 0       # dash invulnerability
+var air_dash_used := false
+var ghosts: Array = []    # dash after-images: [Sprite2D, frames left]
 var ctrl := 0
 var ctrl_diff := 0
 var sprite: Sprite2D
 
 
 func _ready() -> void:
+	for i in 5:
+		var g := Sprites.make_sprite()
+		g.top_level = true   # stays where it was left while the player moves on
+		g.z_index = -1
+		add_child(g)
+		ghosts.append([g, 0])
 	sprite = Sprites.make_sprite()
 	add_child(sprite)
+
+
+func dashing() -> bool:
+	return dash_timer > 0
 
 
 func alive() -> bool:
@@ -102,6 +128,7 @@ func step(input: int) -> void:
 
 func _update_visual() -> void:
 	position = pos.floor()
+	_update_ghosts()
 	if sprite_code == 0 or state == 0:
 		sprite.visible = false
 		return
@@ -143,6 +170,10 @@ func _init_attributes() -> void:
 	anim_timer = 0
 	recoil_timer = 0
 	facing_left = false
+	dash_timer = 0
+	dash_cool = 0
+	dash_guard = 0
+	air_dash_used = false
 
 
 ## Drop-in X: the last X if there is ground below, else the first ground from the left
@@ -230,6 +261,8 @@ func kill(cause := "") -> void:
 	if state != 2 or new_life_timer > 0 or invincible_timer > 0:
 		return
 	var pit := cause == "dusme"
+	if dash_guard > 0 and not pit:
+		return
 	var fatal: bool = hp <= 1 or (pit and not Ayar.d("cukur_guvenli"))
 	level.log_hit(self, cause, fatal)
 	if not fatal:
@@ -264,6 +297,18 @@ func _handle_movement() -> void:
 		new_life_timer -= 1
 	if invincible_timer > 0:
 		invincible_timer -= 1
+	if dash_guard > 0:
+		dash_guard -= 1
+	if dash_cool > 0:
+		dash_cool -= 1
+	if jump_status == 0:
+		air_dash_used = false
+	if dash_timer > 0:
+		_dash_step()
+		return
+	if ctrl_diff & DASH and _can_dash():
+		_start_dash()
+		return
 	var lr := ctrl
 	if jump_status == 0:
 		if ctrl_diff & A:
@@ -271,6 +316,10 @@ func _handle_movement() -> void:
 				# fall through a floating platform
 				pos.y += 0x10
 				_set_fall_from_ledge()
+			elif (ctrl & 0x0f) == DOWN and Ayar.asagi_zipla_atil and _can_dash():
+				# down + jump on solid ground: a dash (for pads without LB / RB)
+				_start_dash()
+				return
 			else:
 				vel.y = JUMP_VEL_WATER if surface == 4 else JUMP_VEL
 				anim_frame = 0
@@ -298,6 +347,78 @@ func _handle_movement() -> void:
 	elif lr & LEFT:
 		facing_left = true
 	_apply_x()
+
+
+func _can_dash() -> bool:
+	if dash_cool > 0 or surface == 4:
+		return false
+	return jump_status == 0 or not air_dash_used
+
+
+func _start_dash() -> void:
+	if ctrl & RIGHT:
+		dash_dir = 1.0
+	elif ctrl & LEFT:
+		dash_dir = -1.0
+	else:
+		dash_dir = -1.0 if facing_left else 1.0
+	facing_left = dash_dir < 0
+	dash_timer = ATIL_SURE
+	dash_guard = ATIL_KORUMA
+	if jump_status != 0:
+		air_dash_used = true
+		# an air dash flies level; gravity starts again when it ends
+		jump_status = 0x80
+	vel = Vector2.ZERO
+	level.sound("dash")
+	_dash_step()
+
+
+## One frame of a dash: straight sideways, stopped by walls and the screen
+## edges, leaving after-images.
+func _dash_step() -> void:
+	dash_timer -= 1
+	vel.y = 0.0
+	vel.x = ATIL_HIZ * dash_dir
+	var ty := pos.y + (4 if jump_status == 0 else 8)
+	var left := ATIL_HIZ
+	while left > 0.0:
+		var dx := minf(1.0, left) * dash_dir
+		if level.wall_in_range(pos.x + 10.0 * dash_dir + dx, ty):
+			break
+		var sx: float = pos.x + dx - level.cam.x
+		if sx < 0x14 or sx >= Level.VIEW.x - 0x14:
+			break
+		pos.x += dx
+		left -= 1.0
+	if dash_timer % 3 == 0:
+		_leave_ghost()
+	if dash_timer <= 0:
+		dash_cool = ATIL_BEKLEME
+		vel.x = 0.0
+		jump_input = ctrl & (LEFT | RIGHT)
+
+
+func _leave_ghost() -> void:
+	for g in ghosts:
+		if g[1] <= 0:
+			var s: Sprite2D = g[0]
+			s.region_rect = sprite.region_rect
+			s.offset = sprite.offset
+			s.flip_h = sprite.flip_h
+			s.global_position = global_position
+			s.visible = sprite.visible
+			g[1] = 12
+			return
+
+
+func _update_ghosts() -> void:
+	for g in ghosts:
+		var s: Sprite2D = g[0]
+		if g[1] > 0:
+			g[1] -= 1
+			s.modulate = Color(0.45, 0.95, 1.6, g[1] / 16.0)
+		s.visible = g[1] > 0
 
 
 func _apply_gravity_and_air_control() -> int:
@@ -400,6 +521,8 @@ func _calc_sprite() -> void:
 			if anim_frame >= 4:
 				anim_frame = 0
 		code = 0x1a + anim_frame
+	elif dash_timer > 0:
+		code = SPRITE_TBL[3]
 	elif jump_status & 0x40:
 		code = 0x01
 	else:
