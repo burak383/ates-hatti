@@ -17,18 +17,21 @@ const ADLAR := ["KOLAY", "NORMAL", "ZOR"]
 ##   cukur_guvenli falling into a pit costs a heart instead of a life
 ##   patron_can    boss hit points multiplier
 ##   devam         continues after game over (-1 = unlimited)
+##   ekstra_can    points for each extra life (kontroller.cfg [oyun]
+##                 ekstra_can=N overrides it for every difficulty)
 const DEGER := [
 	{"can": 5, "zirh": 3, "silah_kalir": true, "mermi_hiz": 0.75, "ates_arasi": 1.6, "ilk_ates": 45,
-		"dogus_koruma": 0xc0, "cukur_guvenli": true, "patron_can": 0.6, "devam": -1},
+		"dogus_koruma": 0xc0, "cukur_guvenli": true, "patron_can": 0.6, "devam": -1, "ekstra_can": 5000},
 	{"can": 3, "zirh": 1, "silah_kalir": false, "mermi_hiz": 1.0, "ates_arasi": 1.0, "ilk_ates": 0,
-		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.0, "devam": 3},
+		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.0, "devam": 3, "ekstra_can": 10000},
 	{"can": 3, "zirh": 1, "silah_kalir": false, "mermi_hiz": 1.2, "ates_arasi": 0.8, "ilk_ates": 0,
-		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.3, "devam": 1},
+		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.3, "devam": 1, "ekstra_can": 20000},
 ]
 const PATH := "user://ayarlar.cfg"
 
 var zorluk := KOLAY
 var acik_bolum := 1      # highest level that can be picked on the title screen
+var ekstra_can_ayar := 0  # from kontroller.cfg; 0 = use the difficulty's value
 
 
 func _ready() -> void:
@@ -36,6 +39,11 @@ func _ready() -> void:
 	if cfg.load(PATH) == OK:
 		zorluk = clampi(int(cfg.get_value("oyun", "zorluk", KOLAY)), KOLAY, ZOR)
 		acik_bolum = maxi(1, int(cfg.get_value("oyun", "acik_bolum", 1)))
+	var k := ConfigFile.new()
+	for path in [OS.get_executable_path().get_base_dir().path_join("kontroller.cfg"), "res://kontroller.cfg"]:
+		if k.load(path) == OK:
+			ekstra_can_ayar = maxi(0, int(k.get_value("oyun", "ekstra_can", 0)))
+			break
 	# test option: --zorluk kolay|normal|zor (not saved)
 	var a := OS.get_cmdline_user_args()
 	var i := a.find("--zorluk")
@@ -47,6 +55,11 @@ func _ready() -> void:
 
 func d(key: String):
 	return DEGER[zorluk][key]
+
+
+## Points needed for each extra life.
+func ekstra_can() -> int:
+	return ekstra_can_ayar if ekstra_can_ayar > 0 else int(d("ekstra_can"))
 
 
 func ad() -> String:

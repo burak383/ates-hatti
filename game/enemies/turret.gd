@@ -14,7 +14,7 @@ var explosions_left := 0
 
 func init() -> void:
 	hp = 10
-	score = 1000
+	score = 1500
 	bullets_pass = true
 	no_player_hit = true
 	box = Rect2(-9, 0, 18, 15)

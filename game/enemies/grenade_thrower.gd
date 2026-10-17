@@ -9,7 +9,7 @@ var throw_anim := 0
 
 func init() -> void:
 	coll = 2
-	score = 300
+	score = 500
 	per_volley = (attrs >> 2) & 3
 	left = per_volley
 	firing_delay = level.ilk_ates(1)

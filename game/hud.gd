@@ -11,6 +11,8 @@ var center: Yazi
 var sub: Yazi
 var score_label: Yazi
 var shown_score := -1
+var next_label: Yazi
+var lives_flash := 0
 var title_timer := 0
 var warn_timer := 0
 
@@ -36,6 +38,11 @@ func _ready() -> void:
 	score_label.position = Vector2(248, 10)
 	score_label.color = Color("fff2a0")
 	add_child(score_label)
+	next_label = Yazi.new()
+	next_label.hiza = Yazi.Hiza.SAG
+	next_label.position = Vector2(248, 20)
+	next_label.color = Color("8fd89a")
+	add_child(next_label)
 	center = Yazi.new()
 	center.hiza = Yazi.Hiza.ORTA
 	center.position = Vector2(128, 96)
@@ -53,11 +60,17 @@ func refresh() -> void:
 	for i in lives.size():
 		if i < shown:
 			Sprites.show(lives[i], "hud_can")
+			if i == shown - 1 and lives_flash > 0 and (lives_flash >> 3) & 1:
+				lives[i].visible = false
 		else:
 			lives[i].visible = false
 	if level.score != shown_score:
 		shown_score = level.score
 		score_label.text = str(shown_score)
+		var step: int = Ayar.ekstra_can()
+		next_label.text = "+1 CAN: %d" % ((shown_score / step + 1) * step)
+	if lives_flash > 0:
+		lives_flash -= 1
 	var show_hearts: bool = p.hp_max > 1 and p.state != 0
 	for i in hearts.size():
 		if show_hearts and i < p.hp_max:
@@ -90,6 +103,10 @@ func show_title(title: String, subtitle := "") -> void:
 	center.position = Vector2(128, 90)
 	sub.text = subtitle
 	title_timer = 150
+
+
+func flash_lives() -> void:
+	lives_flash = 90
 
 
 ## A short line near the top of the screen (checkpoints and the like).

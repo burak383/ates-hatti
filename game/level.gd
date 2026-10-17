@@ -247,6 +247,7 @@ func _physics_process(_delta: float) -> void:
 		off = Vector2(0, 2 if (shake >> 1) & 1 else -2)
 	camera.position = cam.floor() + off
 	_check_flags()
+	_update_popups()
 	hud.refresh()
 	if player.alive() and end_x > 0 and player.pos.x >= end_x:
 		level_clear()
@@ -389,8 +390,6 @@ func destroy_all_enemies() -> void:
 			e.on_destroyed()
 
 
-## Extra life every EXTRA_LIFE points.
-const EXTRA_LIFE := 20000
 
 
 ## Test log of every hit on the player (--vurulma-log FILE): frame, level x,
@@ -424,9 +423,48 @@ func ilk_ates(frames: int) -> int:
 func add_score(n: int) -> void:
 	var before := score
 	score += n
-	if score / EXTRA_LIFE > before / EXTRA_LIFE and player and player.state != 0:
-		player.lives += 1
-		sound("power_up")
+	var step := Ayar.ekstra_can()
+	if player and player.state != 0:
+		for i in score / step - before / step:
+			extra_life()
+
+
+## +1 life (every Ayar.ekstra_can() points); on easy the hearts refill too.
+func extra_life() -> void:
+	player.lives += 1
+	var refill: bool = player.hp < player.hp_max
+	player.hp = player.hp_max
+	sound("extra_life")
+	popup("+1 CAN", player.pos + Vector2(0, -30), Color("7dff8a"))
+	if refill:
+		popup("KALPLER DOLDU", player.pos + Vector2(0, -42), Color("ff9a9a"))
+	hud.flash_lives()
+
+
+var _popups: Array = []
+
+
+## Floating text that rises and fades (world position).
+func popup(text: String, at: Vector2, color := Color.WHITE) -> void:
+	var y := Yazi.new()
+	y.text = text
+	y.hiza = Yazi.Hiza.ORTA
+	y.color = color
+	y.position = at.floor()
+	y.z_index = 10
+	add_child(y)
+	_popups.append([y, 90])
+
+
+func _update_popups() -> void:
+	for i in range(_popups.size() - 1, -1, -1):
+		var pp: Array = _popups[i]
+		pp[1] -= 1
+		pp[0].position.y -= 0.4
+		pp[0].modulate.a = clampf(pp[1] / 30.0, 0.0, 1.0)
+		if pp[1] <= 0:
+			pp[0].queue_free()
+			_popups.remove_at(i)
 
 
 func sound(name: String) -> void:

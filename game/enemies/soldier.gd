@@ -19,7 +19,7 @@ func init() -> void:
 	from_door = attrs & 0x80 != 0
 	attrs &= 0x7f
 	coll = 2
-	score = 100
+	score = 200
 	delay = 0
 	routine = 0
 

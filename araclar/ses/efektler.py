@@ -220,6 +220,20 @@ def kontrol():
     return mix(*parts)
 
 
+def ekstra_can():
+    """Extra life: a bright six-note fanfare."""
+    notes = [(72, 0.07), (76, 0.07), (79, 0.07), (84, 0.12), (79, 0.07), (88, 0.35)]
+    parts = []
+    t = 0.0
+    for m, d in notes:
+        n = N(d + 0.08)
+        x = pulse(np.full(n, note_freq(m)), 0.25) * env_adsr(n, 0.003, 0.08, 0.6, 0.06, hold=N(d)) * 0.4
+        x += triangle(np.full(n, note_freq(m - 12))) * env_exp(n, 0.1) * 0.3
+        parts.append(at(x, t))
+        t += d
+    return mix(*parts)
+
+
 def inis():
     """Landing thud (quiet)."""
     n = N(0.06)
@@ -232,12 +246,13 @@ EFFECTS = {
     'zirh': zirh, 'vurus': vurus, 'patlama': patlama, 'buyuk_patlama': buyuk_patlama,
     'olum': olum, 'silah_al': silah_al, 'kapi': kapi, 'uyari': uyari, 'duraklat': duraklat,
     'menu': menu, 'basla': basla, 'inis': inis, 'hasar': hasar, 'kontrol': kontrol,
+    'ekstra_can': ekstra_can,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
          'ates_alev': 0.6, 'dusman_ates': 0.35, 'taret': 0.6, 'zirh': 0.45, 'vurus': 0.7,
          'patlama': 0.8, 'buyuk_patlama': 0.9, 'olum': 0.85, 'silah_al': 0.7, 'kapi': 0.55,
-         'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7}
+         'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7, 'ekstra_can': 0.8}
 
 
 def main():

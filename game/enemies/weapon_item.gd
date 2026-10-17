@@ -48,6 +48,6 @@ func picked_up(p) -> void:
 		4: p.rapid = true
 		5: p.invincible_timer = 0x400
 		6: level.destroy_all_enemies()
-	level.add_score(500)
+	level.add_score(1000)
 	level.sound("power_up")
 	remove()
