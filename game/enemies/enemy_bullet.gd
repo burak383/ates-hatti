@@ -10,7 +10,12 @@ var source := ""            # who fired it (test log)
 const FRACT := [[0x00, 0xff], [0x42, 0xf7], [0x80, 0xdd], [0xb5, 0xb5], [0xdd, 0x80], [0xf7, 0x42], [0xff, 0x00]]
 
 
+var glow: Sprite2D
+
+
 func init() -> void:
+	glow = Parlak.sprite()
+	add_child(glow)
 	coll = 1
 	bullets_pass = true
 	sprite_attr = 0x02
@@ -57,6 +62,16 @@ func routine_step() -> void:
 		code = 0
 	if code >= 2:
 		remove()
+
+
+func draw_sprite() -> void:
+	if routine == 2 and Parlak.ac():
+		sprite.visible = false
+		Parlak.goster(glow, "dusman_gumus" if bullet_sprite == 0x32 else "dusman")
+		glow.scale = Vector2.ONE * (1.0 + 0.12 * sin(delay * 0.6))
+		return
+	glow.visible = false
+	super.draw_sprite()
 
 
 func cause_name() -> String:

@@ -1,0 +1,5 @@
+Mermi ve lazer çizimleri oyuncunun eklediği "Sprites - Lasers Bullets
+1-66 v2.5" paketinden seçilip oyun boyutuna küçültüldü
+(araclar/grafik/mermiler.py). Aynı adla başka bir PNG koyarsan oyun onu
+kullanır; çizim sağa bakmalı. kontroller.cfg [ekran] mermiler="klasik"
+ile eski küçük mermilere dönülür.

@@ -17,6 +17,8 @@ const POS_DIR_INCLINE := [
 const S_DIR_ADJ := [0x00, 0xfc, 0x04, 0xf8, 0x08]
 const SPEED_CODE := [0, 0, 0, 0, 1, 2]           # bullet speed class by weapon
 const SPRITE := [0x05, 0x19, 0x06, 0x00, 0x1a]  # by weapon: normal, M, S, L, F
+## glowing pictures by weapon (assets/mermi, see Parlak)
+const PARLAK := ["oyuncu_normal", "oyuncu_hizli", "oyuncu_yayilim", "oyuncu_lazer", "oyuncu_alev"]
 # velocity tables (x, y) in pixels per frame: 32 directions at 1x, 1.375x
 # and 1.75x speed, then 8 directions for each speed on inclines
 const VEL_TABLES := [
@@ -38,11 +40,14 @@ var timer := 0
 var attr := 0x02
 var sprite_code := 0x05
 var sprite: Sprite2D
+var glow: Sprite2D
 
 
 func _ready() -> void:
 	sprite = Sprites.make_sprite()
 	add_child(sprite)
+	glow = Parlak.sprite()
+	add_child(glow)
 
 
 func setup(p: Player, s_index: int, on_incline: bool) -> void:
@@ -76,9 +81,11 @@ func step() -> bool:
 		if timer <= 0:
 			state = 1
 		sprite.visible = false
+		glow.visible = false
 		return true
 	if state == 2:
 		timer -= 1
+		glow.visible = false
 		position = pos.floor()
 		Sprites.show(sprite, "e_04_2")
 		return timer > 0
@@ -94,6 +101,12 @@ func step() -> bool:
 		if code >= 2:
 			explode()
 	position = pos.floor()
+	if Parlak.ac():
+		sprite.visible = false
+		Parlak.goster(glow, PARLAK[weapon], vel)
+		if weapon == Player.Weapon.F:
+			glow.scale = Vector2.ONE * (1.0 + 0.15 * sin(timer * 0.8))
+		return true
 	var pal := attr
 	if weapon == Player.Weapon.F:
 		pal = (attr & 0xc0) | ((timer >> 2) & 3)

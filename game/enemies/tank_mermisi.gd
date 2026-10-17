@@ -4,6 +4,7 @@ extends Enemy
 
 const G := 0.14
 var t := 0
+var glow: Sprite2D
 
 
 func init() -> void:
@@ -14,6 +15,8 @@ func init() -> void:
 	routine = 1
 	sprite_code = 0x31
 	sprite.scale = Vector2(2, 2)
+	glow = Parlak.sprite()
+	add_child(glow)
 
 
 func routine_step() -> void:
@@ -39,6 +42,16 @@ func _explode_step() -> void:
 	super._explode_step()
 	if frame >= 2:
 		no_player_hit = true
+
+
+func draw_sprite() -> void:
+	if dying == 0 and Parlak.ac():
+		sprite.visible = false
+		Parlak.goster(glow, "tank_mermi")
+		glow.scale = Vector2.ONE * (1.0 + 0.1 * sin(t * 0.7))
+		return
+	glow.visible = false
+	super.draw_sprite()
 
 
 func cause_name() -> String:
