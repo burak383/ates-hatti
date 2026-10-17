@@ -9,8 +9,18 @@
 class_name BolumYapici
 extends RefCounted
 
-const TILESET := "res://assets/tiles.tres"
-const TILES_JSON := "res://assets/tiles.json"
+## Themes: the same level characters drawn with a different tile set,
+## background and enemy colours. Header line "tema: fabrika".
+const TEMALAR := {
+	"gunbatimi": {"tiles": "res://assets/tiles.tres", "json": "res://assets/tiles.json",
+		"bg": "res://assets/bg", "dusman": "",
+		"katman": [["gok", 0, 0.0, 0.0], ["daglar", 118, 0.12, 0.1], ["tepeler", 150, 0.3, 0.25]]},
+	"fabrika": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
+		"bg": "res://assets/fabrika/bg", "dusman": "f",
+		"katman": [["gok", 0, 0.0, 0.0], ["daglar", 100, 0.15, 0.1], ["tepeler", 140, 0.35, 0.25]]},
+}
+
+var tema: Dictionary = TEMALAR.gunbatimi
 
 ## enemy character -> [type, attrs]; a level can add or change these with
 ## header lines like  "dusman: X = sniper 2"
@@ -57,15 +67,21 @@ static func build_all(dir := "res://levels") -> String:
 ## for levels placed in the "bolumler" folder next to the exe). Returns null
 ## and fills `errors` on failure.
 func make(txt_path: String) -> Node2D:
-	var data = JSON.parse_string(FileAccess.get_file_as_string(TILES_JSON))
-	if not data is Dictionary:
-		errors.append("assets/tiles.json okunamadı")
-		return null
-	tiles = data
 	var err := _parse(txt_path)
 	if err != "":
 		errors.append(err)
 		return null
+	var tname := str(info.get("tema", info.get("arkaplan", "gunbatimi"))).to_lower()
+	if not TEMALAR.has(tname):
+		errors.append("bilinmeyen tema '%s' (gunbatimi veya fabrika)" % tname)
+		tname = "gunbatimi"
+	tema = TEMALAR[tname]
+	info["tema"] = tname
+	var data = JSON.parse_string(FileAccess.get_file_as_string(tema.json))
+	if not data is Dictionary:
+		errors.append(tema.json + " okunamadı")
+		return null
+	tiles = data
 	return _make_scene(txt_path.get_file().get_basename())
 
 
@@ -162,7 +178,9 @@ func _make_scene(name: String) -> Node2D:
 			cam.append(Vector2(cx * 16 - 128, row * 16 - 176))
 	root.set("camera_autoscroll", cam)
 
-	var bg := _background(str(info.get("arkaplan", "gunbatimi")))
+	root.set("tema", info.tema)
+	root.set("dusman_seti", tema.dusman)
+	var bg := _background()
 	_add(root, root, bg)
 	for c in bg.get_children():
 		c.owner = root
@@ -247,7 +265,7 @@ func _add(root: Node, parent: Node, n: Node) -> void:
 func _layer(name: String) -> TileMapLayer:
 	var l := TileMapLayer.new()
 	l.name = name
-	l.tile_set = load(TILESET)
+	l.tile_set = load(tema.tiles)
 	return l
 
 
@@ -350,21 +368,19 @@ func _place_back(layer: TileMapLayer, x: int, y: int) -> void:
 		_put(layer, x, y, "kapi_" + row + col)
 
 
-func _background(kind: String) -> CanvasLayer:
+func _background() -> CanvasLayer:
 	var bg := CanvasLayer.new()
 	bg.name = "ArkaPlan"
 	bg.set_script(load("res://game/arka_plan.gd"))
-	var layers := [["gok", Vector2(0, 0), Vector2.ZERO], ["daglar", Vector2(0, 118), Vector2(0.12, 0.1)],
-		["tepeler", Vector2(0, 150), Vector2(0.3, 0.25)]]
-	for l in layers:
-		var path := "res://assets/bg/%s.png" % l[0]
+	for l in tema.katman:
+		var path: String = tema.bg.path_join("%s.png" % l[0])
 		if not ResourceLoader.exists(path):
 			continue
 		var s := Sprite2D.new()
-		s.name = l[0].capitalize()
+		s.name = str(l[0]).capitalize()
 		s.texture = load(path)
 		s.centered = false
-		s.position = l[1]
-		s.set_meta("hiz", l[2])
+		s.position = Vector2(0, l[1])
+		s.set_meta("hiz", Vector2(l[2], l[3]))
 		bg.add_child(s)
 	return bg

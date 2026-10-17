@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from piksel import Sheet, Canvas, Part, hexc, outlined  # noqa: E402
+from piksel import Sheet, Canvas, Part, hexc, outlined, recolor  # noqa: E402
 import oyuncu  # noqa: E402
 import dusmanlar  # noqa: E402
 import boss  # noqa: E402
@@ -97,6 +97,19 @@ MmmmmM
 """
 
 
+# factory robots (level theme "fabrika"): dark helmets, hazard-yellow bodies,
+# cyan eyes; snipers orange, heavies gunmetal
+FACTORY_CODES = set(range(0x1b, 0x21)) | {0x23, 0x24, 0x25, 0x26, 0x27, 0x28}
+_P = dusmanlar.PAL
+FACTORY_COLORS = {
+    _P['E']: hexc('8a8aa0'), _P['e']: hexc('5a5a70'), _P['D']: hexc('34344a'),
+    _P['R']: hexc('ffc030'), _P['r']: hexc('a06a10'),
+    _P['L']: hexc('4ad8ff'), _P['Y']: hexc('e8ffff'),
+    _P['P']: hexc('ff8a30'), _P['p']: hexc('a04a10'),
+    _P['O']: hexc('8a94a8'), _P['o']: hexc('4a5468'),
+}
+
+
 def hud(sheet):
     cv = Canvas(16, 16, 8, 8)
     cv.put(Part(oyuncu.HEAD, oyuncu.PAL), -5, -4)
@@ -127,6 +140,8 @@ def sprites():
     for code, cvs in dusmanlar.frames().items():
         for p, cv in enumerate(cvs):
             sh.add('e_%02x_%d' % (code, p), cv.im, cv.ox, cv.oy)
+            if code in FACTORY_CODES:
+                sh.add('f_%02x_%d' % (code, p), recolor(cv.im, FACTORY_COLORS), cv.ox, cv.oy)
     for key, (im, ox, oy) in boss.frames().items():
         sh.add(key, im, ox, oy)
     hud(sh)

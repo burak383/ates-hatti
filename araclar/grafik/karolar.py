@@ -566,8 +566,8 @@ def tiles():
     return out
 
 
-def build(out_png, out_json):
-    items = tiles()
+def build(out_png, out_json, items=None):
+    items = items if items is not None else tiles()
     cells = []
     x = y = 0
     for name, t, code in items:

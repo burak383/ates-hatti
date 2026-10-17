@@ -1,12 +1,23 @@
-## Builds res://assets/tiles.tres (the TileSet every level uses) from
-## assets/tiles.png + tiles.json. Run after changing the tile art:
+## Builds the TileSet of every theme: res://assets/tiles.tres (gün batımı)
+## and res://assets/fabrika/tiles.tres from their tiles.png + tiles.json.
+## Run after changing the tile art:
 ##   godot --headless --path . --script res://araclar/godot/karo_seti_yap.gd
 extends SceneTree
 
 
+const THEMES := ["res://assets", "res://assets/fabrika"]
+
+
 func _init() -> void:
-	var tex: Texture2D = load("res://assets/tiles.png")
-	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/tiles.json"))
+	var ok := true
+	for dir in THEMES:
+		ok = _build(dir) and ok
+	quit(0 if ok else 1)
+
+
+func _build(dir: String) -> bool:
+	var tex: Texture2D = load(dir.path_join("tiles.png"))
+	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("tiles.json")))
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(16, 16)
 	ts.add_custom_data_layer(0)
@@ -31,6 +42,6 @@ func _init() -> void:
 		var td := src.get_tile_data(at, 0)
 		td.set_custom_data("col", int(t.col))
 		td.set_custom_data("ad", name)
-	var err := ResourceSaver.save(ts, "res://assets/tiles.tres")
-	print("tiles.tres ", error_string(err), " ", index.size(), " tiles")
-	quit(0 if err == OK else 1)
+	var err := ResourceSaver.save(ts, dir.path_join("tiles.tres"))
+	print(dir.path_join("tiles.tres"), " ", error_string(err), " ", index.size(), " tiles")
+	return err == OK

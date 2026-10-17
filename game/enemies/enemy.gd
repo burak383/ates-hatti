@@ -108,8 +108,18 @@ func draw_sprite() -> void:
 	if sprite_code <= 1:
 		sprite.visible = false
 	else:
-		Sprites.show(sprite, Sprites.enemy_key(sprite_code, sprite_attr),
+		Sprites.show(sprite, sprite_key(sprite_code, sprite_attr),
 			(sprite_attr & 0x40) != 0, (sprite_attr & 0x80) != 0)
+
+
+## Sprite key of a frame, using the level's enemy colour set when it has one.
+func sprite_key(code: int, attr: int) -> String:
+	var k := Sprites.enemy_key(code, attr)
+	if level and level.dusman_seti != "":
+		var k2: String = level.dusman_seti + k.substr(1)
+		if Sprites.has(k2):
+			return k2
+	return k
 
 
 ## Short name of this enemy kind (the script file name), used in logs.

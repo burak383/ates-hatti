@@ -26,6 +26,10 @@ signal checkpoint(x: float)
 ## Song (assets/music/<name>.ogg) and boss song.
 @export var muzik := "bolum1"
 @export var boss_muzik := "boss"
+## Look of the level (tile set + background), set by the level tool.
+@export var tema := "gunbatimi"
+## Enemy colour set: "" normal, "f" factory robots (sprite keys f_XX_p).
+@export var dusman_seti := ""
 ## Reaching this X (world pixels) finishes the level. 0 = the level ends when
 ## its boss is destroyed, or at the right edge when there is no boss.
 @export var end_x := 0.0
