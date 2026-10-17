@@ -15,9 +15,27 @@ AtesHatti.exe'yi çalıştır. Oyun tam ekran açılır.
   F11 veya Alt+Enter : tam ekran / pencere
   Esc                : çıkış
 
-Klavye:  Yön tuşları hareket, Z zıpla, X ateş, Enter başla/duraklat
+Klavye:  Yön tuşları hareket, Z zıpla, X ateş, Enter başla/duraklat,
+         Shift = Select
 Oyun kolu: yön tuşları veya sol çubuk, A ya da Y zıpla, X ya da B ateş,
-           Start başla/duraklat
+           Start başla/duraklat, Back = Select
+
+Başlık ekranı: yukarı/aşağı ile satır seç, sol/sağ ile değiştir, Start ile
+başla.
+  ZORLUK  KOLAY  : her canda 3 vuruş hakkı (kalpler), çukura düşmek
+                   öldürmez (bir kalp gider), ölünce silah gitmez, düşman
+                   mermileri yavaş ve seyrek, 5 can, sınırsız devam.
+          NORMAL : klasik: tek vuruşta can gider, 3 can, 3 devam.
+          ZOR    : hızlı mermiler, güçlü patron, tek devam.
+  BÖLÜM          geçtiğin bölümlerden istediğini seçip oradan başla
+                 (bu satır bir bölümü geçince görünür).
+Seçimler ve açılan bölümler kaydedilir (%APPDATA%\AtesHatti\ayarlar.cfg).
+
+Oyun sırasında Start ile duraklat; duraklatınca Select ana menüye döner.
+
+Kontrol noktaları: bölüm içindeki bayrakların yanından geçince bayrak
+kalkar. Canların bitip "devam" dersen bölüm başından değil, geçtiğin son
+bayraktan başlarsın.
 
 Kendi yaptığın kol yanlış tuşlara basıyorsa kontroller.cfg dosyasındaki
 numaraları değiştir (dosyanın içinde açıklama var). Müzik ve efekt ses
@@ -38,10 +56,11 @@ Silahlar (uçan kapsülleri vur, düşen rozeti al):
   T  Turbo: mermiler hızlanır
   K  Kalkan: bir süre hasar almazsın
   *  Bomba: ekrandaki düşmanların hepsi yok olur
-Her 20.000 puanda bir can kazanırsın. Oyun bitince 3 kez devam hakkın var.
+Her 20.000 puanda bir can kazanırsın.
 
 Komut satırı seçenekleri (AtesHatti.exe -- ... şeklinde):
   --bolum 2    doğrudan 2. bölümden başla
+  --zorluk kolay|normal|zor   zorluğu bu çalıştırma için seç
   --windowed   pencerede aç
   --sessiz     ses yok
 

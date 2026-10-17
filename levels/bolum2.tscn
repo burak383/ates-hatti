@@ -98,119 +98,104 @@ script = ExtResource("7_ai8bm")
 position = Vector2(1448, 279)
 script = ExtResource("7_ai8bm")
 
-[node name="soldier_10" type="Marker2D" parent="Enemies"]
-position = Vector2(1512, 279)
-script = ExtResource("7_ai8bm")
-attrs = 1
-
-[node name="soldier_generator_11" type="Marker2D" parent="Enemies"]
+[node name="soldier_generator_10" type="Marker2D" parent="Enemies"]
 position = Vector2(1560, 279)
 script = ExtResource("7_ai8bm")
 enemy_type = "soldier_generator"
 
-[node name="turret_12" type="Marker2D" parent="Enemies"]
-position = Vector2(1656, 279)
-script = ExtResource("7_ai8bm")
-enemy_type = "turret"
-
-[node name="soldier_13" type="Marker2D" parent="Enemies"]
+[node name="soldier_11" type="Marker2D" parent="Enemies"]
 position = Vector2(1800, 279)
 script = ExtResource("7_ai8bm")
 attrs = 2
 
-[node name="boss_tank_14" type="Marker2D" parent="Enemies"]
+[node name="boss_tank_12" type="Marker2D" parent="Enemies"]
 position = Vector2(1992, 294)
 script = ExtResource("7_ai8bm")
 enemy_type = "boss_tank"
 
-[node name="sniper_15" type="Marker2D" parent="Enemies"]
+[node name="sniper_13" type="Marker2D" parent="Enemies"]
 position = Vector2(1128, 295)
 script = ExtResource("7_ai8bm")
 enemy_type = "sniper"
-attrs = 2
+attrs = 1
 
-[node name="kontrol_16" type="Marker2D" parent="Enemies"]
+[node name="kontrol_14" type="Marker2D" parent="Enemies"]
 position = Vector2(1016, 342)
 script = ExtResource("7_ai8bm")
 enemy_type = "kontrol"
 
-[node name="grenade_thrower_17" type="Marker2D" parent="Enemies"]
+[node name="grenade_thrower_15" type="Marker2D" parent="Enemies"]
 position = Vector2(1032, 327)
 script = ExtResource("7_ai8bm")
 enemy_type = "grenade_thrower"
 attrs = 4
 
-[node name="soldier_generator_18" type="Marker2D" parent="Enemies"]
-position = Vector2(1080, 327)
-script = ExtResource("7_ai8bm")
-enemy_type = "soldier_generator"
-
-[node name="soldier_19" type="Marker2D" parent="Enemies"]
+[node name="soldier_16" type="Marker2D" parent="Enemies"]
 position = Vector2(1176, 327)
 script = ExtResource("7_ai8bm")
 
-[node name="turret_20" type="Marker2D" parent="Enemies"]
+[node name="turret_17" type="Marker2D" parent="Enemies"]
 position = Vector2(1224, 327)
 script = ExtResource("7_ai8bm")
 enemy_type = "turret"
 
-[node name="sandbag_sniper_21" type="Marker2D" parent="Enemies"]
+[node name="sandbag_sniper_18" type="Marker2D" parent="Enemies"]
 position = Vector2(1272, 327)
 script = ExtResource("7_ai8bm")
 enemy_type = "sandbag_sniper"
 
-[node name="soldier_22" type="Marker2D" parent="Enemies"]
+[node name="soldier_19" type="Marker2D" parent="Enemies"]
 position = Vector2(776, 343)
 script = ExtResource("7_ai8bm")
 
-[node name="soldier_23" type="Marker2D" parent="Enemies"]
+[node name="soldier_20" type="Marker2D" parent="Enemies"]
 position = Vector2(808, 343)
 script = ExtResource("7_ai8bm")
 
-[node name="soldier_24" type="Marker2D" parent="Enemies"]
+[node name="soldier_21" type="Marker2D" parent="Enemies"]
 position = Vector2(360, 375)
 script = ExtResource("7_ai8bm")
 
-[node name="kontrol_25" type="Marker2D" parent="Enemies"]
+[node name="kontrol_22" type="Marker2D" parent="Enemies"]
 position = Vector2(424, 390)
 script = ExtResource("7_ai8bm")
 enemy_type = "kontrol"
 
-[node name="soldier_generator_26" type="Marker2D" parent="Enemies"]
+[node name="soldier_generator_23" type="Marker2D" parent="Enemies"]
 position = Vector2(504, 375)
 script = ExtResource("7_ai8bm")
 enemy_type = "soldier_generator"
 
-[node name="turret_27" type="Marker2D" parent="Enemies"]
+[node name="turret_24" type="Marker2D" parent="Enemies"]
 position = Vector2(584, 375)
 script = ExtResource("7_ai8bm")
 enemy_type = "turret"
 
-[node name="soldier_generator_28" type="Marker2D" parent="Enemies"]
+[node name="soldier_generator_25" type="Marker2D" parent="Enemies"]
 position = Vector2(664, 375)
 script = ExtResource("7_ai8bm")
 enemy_type = "soldier_generator"
 
-[node name="sniper_29" type="Marker2D" parent="Enemies"]
+[node name="sniper_26" type="Marker2D" parent="Enemies"]
 position = Vector2(696, 375)
 script = ExtResource("7_ai8bm")
 enemy_type = "sniper"
 attrs = 1
 
-[node name="soldier_30" type="Marker2D" parent="Enemies"]
+[node name="soldier_27" type="Marker2D" parent="Enemies"]
 position = Vector2(888, 375)
 script = ExtResource("7_ai8bm")
 
-[node name="soldier_31" type="Marker2D" parent="Enemies"]
+[node name="soldier_28" type="Marker2D" parent="Enemies"]
 position = Vector2(920, 375)
 script = ExtResource("7_ai8bm")
 attrs = 2
 
-[node name="soldier_32" type="Marker2D" parent="Enemies"]
+[node name="soldier_29" type="Marker2D" parent="Enemies"]
 position = Vector2(296, 391)
 script = ExtResource("7_ai8bm")
 
-[node name="soldier_33" type="Marker2D" parent="Enemies"]
+[node name="soldier_30" type="Marker2D" parent="Enemies"]
 position = Vector2(200, 407)
 script = ExtResource("7_ai8bm")
 

@@ -19,7 +19,7 @@ func init() -> void:
 	score = 2000
 	box = Rect2(-9, -5, 18, 9)
 	no_player_hit = true
-	firing_delay = level.ilk_ates(70 + attrs * 60)
+	firing_delay = level.ilk_ates(80 + attrs * 90)   # the two guns take turns
 
 
 func _check_offscreen() -> void:
@@ -54,9 +54,9 @@ func routine_step() -> void:
 		var a := deg_to_rad(ANGLES[aim])
 		var from := pos + Vector2(cos(a), -sin(a)) * 17.0
 		if p:
-			fire_at_player(from, 2)
+			fire_at_player(from, 1)
 			level.sound("turret")
-		firing_delay = level.ates_arasi(140)
+		firing_delay = level.ates_arasi(200)
 
 
 func hit_by_bullet(b) -> bool:

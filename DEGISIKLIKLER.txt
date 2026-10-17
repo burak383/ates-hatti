@@ -1,0 +1,40 @@
+ATEŞ HATTI - DEĞİŞİKLİKLER
+==========================
+
+v1.1
+----
+Bölüm 1'i bir test pilotuna 10'ar kez oynatıp oyuncunun nerede ve neyle
+vurulduğunu ölçtüm, sonra zorlukları düzelttim.
+
+* Zorluk seçimi (başlık ekranı): KOLAY / NORMAL / ZOR.
+  KOLAY: her canda 3 kalp, çukur öldürmez, silah ölünce kalır, düşman
+  mermileri %25 yavaş ve %60 daha seyrek, düşmanlar ekrana girince hemen
+  ateş etmez, 5 can, sınırsız devam, patron %40 daha az dayanıklı.
+* Kontrol noktası bayrakları (bölüm 1'de 4, bölüm 2'de 3). Devam edince
+  son bayraktan başlanır.
+* Başlık ekranında geçilmiş bölümlerden seçme; seçimler kaydedilir.
+* Duraklatınca Select ile ana menüye dönüş.
+* Bölüm 1 dengelendi:
+  - Kanyondaki kaya çıkıntısı çukurun üstünde bitiyordu (düşüp ölünüyordu);
+    köprünün üstüne alındı.
+  - Arkadan gelen 3 robot, 2 gizli havan, bir robot kapısı ve fazladan
+    birkaç koşucu çıkarıldı; tepedeki nişancı 3'lü yerine 2'li atıyor.
+  - Yayılım (Y) silahı daha erken geliyor ve üs girişinden önce bir kez
+    daha var.
+* Patron (tank) dengelendi: tavan topları daha seyrek ve yavaş atıyor,
+  çekirdeğin yelpaze ateşi ve havan seyrekleşti, dayanıklılık 32'den 28'e.
+* Yeni sesler: kalp kaybı, kontrol noktası.
+
+v1.0
+----
+İlk sürüm: 2 bölüm, tank patronu, özgün grafikler, müzik ve sesler, metin
+dosyasından bölüm yapma.
+
+
+YEDEKLER
+--------
+Her adımdan önce projenin o anki hali ayrı bir zip olarak saklandı
+(AtesHatti_yedekler.zip içinde) ve proje klasöründe git geçmişi var:
+  git log --oneline          adımların listesi
+  git checkout <kod> -- .    projeyi o adımdaki haline döndürür
+Eski sürümün oyunu: AtesHatti_v1.0_Windows.zip

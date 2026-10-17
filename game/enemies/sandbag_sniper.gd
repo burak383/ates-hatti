@@ -7,6 +7,7 @@ var shot := 0
 func init() -> void:
 	coll = 4
 	hp = 5
+	no_player_hit = true   # the barricade is cover, touching it does not hurt
 	score = 500
 	sprite_code = 0x26
 	delay = level.ilk_ates(0x67)
