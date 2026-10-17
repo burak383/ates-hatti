@@ -2,8 +2,9 @@ ATEŞ HATTI - BÖLÜM DOSYASI REHBERİ
 ==================================
 
 Her bölüm düz bir metin dosyasıdır: bolum1.txt, bolum2.txt, bolum3.txt ...
-Dosyadaki her karakter oyunda 16x16 piksellik bir karedir. Ekran 16 kare
-geniş, 15 kare yüksektir. Bölümler numara sırasıyla oynanır.
+Dosyadaki her karakter oyunda 16x16 piksellik bir karedir. Ekran (16:9)
+yaklaşık 26,5 kare geniş (426 piksel), 15 kare yüksektir. Bölümler numara
+sırasıyla oynanır.
 
 Bir bölümü oynamanın iki yolu var:
 
@@ -101,11 +102,23 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
   T   yerden çıkan taret (10 vuruş)
   U   uçan saldırı dronu (havaya koy; oyuncunun üstünde dolaşır, ateş
       eder, arada pike yapar)   W   daha sık pike yapan dron
-  @   patron: zırhlı tank. Tankın duracağı yere, zemine koy.
+  @   patron: "Zehir Tankı". Tankın duracağı yere, zemine koy (ekranın
+      sağ kenarına yakın durur). Sırayla ve önceden uyararak: top atışı
+      (namlu kalkar, 3 mermi), zehirli gaz (yere yat ya da uzak dur),
+      hücum (100 piksel ileri atılır), pilot dışarı çıkıp bomba atar
+      (pilota isabet 3 kat hasar). Arenası en az 27 kare düz olsun.
   M   patron: yürüyen dev robot "Çelik Dev". İneceği yere, zemine koy;
       arenanın sağ yarısında yürür, yere vurup şok dalgası çıkarır
       (üstünden zıpla), yarı canında zıplamaya ve roket atmaya başlar.
       Zayıf noktası göğsündeki çekirdek: zıplayarak ya da çapraz ateş et.
+  K   ara patron "Kaya" (iri asker): sağdan atlayarak gelir. Sümük topu
+      fırlatır, ineceği yeri kırmızı çizgiyle gösterip zıplar (şok
+      dalgası), koşup yumruk atar. Arenası ~20 kare düz zemin olsun.
+  O   ara patron "Tırpan" (tırpanlı örümcek robot): yukarıdan iner. Önüne
+      tırpan savurur (uzak dur ya da atıl), karşı tarafa zıplar (şok
+      dalgası), yere vurup kristal parçaları yağdırır. ~27 kare düz zemin.
+  Ara patron gelince ekran kilitlenir, ölünce yol açılır ("YOL AÇIK!").
+  Patron ya da ara patron dövüşürken başka düşman çıkmaz.
   Patron olan bölüm, patron ölünce biter. Patron yoksa sağ kenarda biter.
   Patron müziği için boss_muzik: boss veya boss2 yaz.
   1-7 uçan kapsül; vurunca silah düşürür:
@@ -116,7 +129,7 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
 dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
   türler: soldier, sniper, sandbag_sniper, grenade_thrower,
           grenade_generator, soldier_generator, turret, flying_capsule,
-          drone, boss_tank, boss_mech
+          drone, boss_tank, boss_mech, ara_kaya, ara_tirpan
   sayı (davranış): soldier 0 sola koşar, 1 soldan girer, 2 oyuncuya döner;
   sniper 0-3 seri atış sayısı - 1; flying_capsule 0-6 silah türü
   (+16, +32, +48 farklı uçuş yolları); grenade_thrower 4, 8, 12 seri.
@@ -133,6 +146,8 @@ dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
 
 İPUÇLARI
 --------
+* Patron arenasının sağ ucu bölümün sağ ucuna yakın olmalı: kamera bölüm
+  sonunu geçemez, tank ekranın sağına sığar.
 * Oyuncu en fazla 3 kare yukarıdaki bir köprüye zıplayabilir. 4 kare
   yüksek duvarlar zıplanarak aşılamaz; araya basamak koy.
 * Kamera sadece yukarı kayıyorsa (asagi_kaydir: hayir) ekranın altından

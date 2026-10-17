@@ -1,6 +1,38 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.3
+----
+* 1. bölüm patronu yeniden yapıldı: "Zehir Tankı" (senin eklediğin
+  CraftPix paketindeki yeşil tank, 2 kat büyük). Saldırılar artık AYNI
+  ANDA GELMİYOR: tek tek ve her birinden önce uyarı ("!" işareti, uyarı
+  sesi, saldırının kendi işareti). Saldırılar: top atışı (namlu açısı ne
+  kadar uzağa atacağını gösterir), zehirli gaz bulutu (yere yat ya da
+  uzak dur), hücum (ileri atılır), pilot çıkıp bomba atar (pilota
+  isabet 3 kat). Yarı canında hızlanır ("TANK ÖFKELENDİ!"). Patron
+  alanındaki sandıklar kaldırıldı, kontrol noktası alanın önüne alındı.
+* KAÇIŞ: atılma hareketi. C / Boşluk, kolda LB / RB / tetikler, ya da
+  yerde aşağı + zıpla. 3,5 kare hızlı atılış, bu sırada hasar yok
+  (mermi, gaz, düşman, patron içinden geçilir), havada bir kez, sonrasında
+  yarım saniye bekleme. Mavi iz bırakır, kendi sesi var. Bölüm 1'in
+  başında nasıl yapıldığı yazar.
+* Ekran 16:9: oyun alanı 256x240'tan 426x240'a genişledi, daha ileriyi
+  görürsün. 4K'da tam 9 kat (kusursuz kare pikseller), 1440p'de 6,
+  720p'de 3 kat; 1080p'de 4,5 kat "keskin" büyütme. Arka planlar yeni
+  genişliğe göre yeniden çizildi. kontroller.cfg [ekran] olcek ayarı.
+* Puanla can: Kolay 20.000 / Normal 30.000 / Zor 50.000 puanda bir (önce
+  5.000 / 10.000 / 20.000'di).
+* Paketteki diğer iki robot ara patron oldu:
+  - "Kaya" (iri asker): 1. bölümde yaylada, uçurumdan atlayıp gelir.
+  - "Tırpan" (örümcek robot): 2. bölümde yeni montaj salonunda.
+* Patronların can çubuğu (ekranın üst ortasında, adıyla).
+* Patron ya da ara patron gelince ekrandaki sıradan düşmanlar patlar,
+  dövüş sırasında yeni düşman çıkmaz.
+* "Çelik Dev" de saldırılarından önce "!" ile uyarıyor; top atışı 3 yerine
+  2 mermi, biraz daha az dayanıklı.
+* Yeni sesler: atılma, patron şarjı, tank topu, gaz, yumruk, tırpan.
+* Bölüm dosyalarına yeni harfler: K (Kaya), O (Tırpan).
+
 v1.2
 ----
 * Bölüm 2 baştan yapıldı: çelik fabrikası içinde geçiyor. Yeni karo seti
@@ -58,3 +90,5 @@ Her adımdan önce projenin o anki hali ayrı bir zip olarak saklandı
   git log --oneline          adımların listesi
   git checkout <kod> -- .    projeyi o adımdaki haline döndürür
 Eski sürümün oyunu: AtesHatti_v1.0_Windows.zip
+v1.3 adımlarının yedekleri: AtesHatti_yedekler_13-19.zip (13 = v1.2'nin
+geri yüklenmiş hali, 14-18 = bu turun adımları, 19 = belgeler).

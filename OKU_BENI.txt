@@ -2,12 +2,25 @@ ATEŞ HATTI
 ==========
 
 Yandan kaydırmalı aksiyon oyunu. Karakterler, düşmanlar, bölümler, müzik
-ve sesler bu oyun için sıfırdan yapıldı. Hiçbir ROM ya da dış dosya
-gerekmez. Kişisel kullanım içindir.
+ve sesler bu oyun için sıfırdan yapıldı; tank, iri asker ve örümcek robot
+patronlarının çizimleri CraftPix.net'in ücretsiz "Factory Boss Enemies"
+paketinden (assets/craftpix/KAYNAK.txt). Hiçbir ROM gerekmez. Kişisel
+kullanım içindir.
 
 Sınır karakolunu ele geçiren makine ordusuna karşı tek başına ilerle.
-2 bölüm var: gün batımında sınır karakolu (sonunda zırhlı tank) ve
-çelik fabrikasının içi (dronlar, zehirli su, sonunda yürüyen dev robot).
+2 bölüm var:
+  1. Sınır Karakolu (gün batımı): ortada ara patron "Kaya", sonunda
+     zehirli gaz tankı "Zehir Tankı".
+  2. Demir Fabrika: dronlar, zehirli su, montaj salonunda ara patron
+     "Tırpan" (tırpanlı örümcek robot), sonunda yürüyen dev "Çelik Dev".
+
+Patronlar saldırılarını TEK TEK yapar. Her saldırıdan önce patronun
+üstünde sarı bir "!" yanıp söner, uyarı sesi gelir ve saldırının işareti
+görünür (tankın namlusu kalkar, gaz tüpleri yeşil parlar, iri asker
+kolunu geri çeker, ineceği yere kırmızı çizgi çıkar...). Her saldırıdan
+sonra kısa bir nefes payı var. Ekranın üst ortasında patronun can
+çubuğu durur. Patron gelince ekrandaki sıradan düşmanlar patlar, dövüşe
+başkası karışmaz.
 
 
 OYNAMAK
@@ -16,10 +29,17 @@ AtesHatti.exe'yi çalıştır. Oyun tam ekran açılır.
   F11 veya Alt+Enter : tam ekran / pencere
   Esc                : çıkış
 
-Klavye:  Yön tuşları hareket, Z zıpla, X ateş, Enter başla/duraklat,
-         Shift = Select
+Ekran 16:9. Oyun 426x240 piksellik bir resim olarak çizilip ekrana
+büyütülür: 4K televizyonda (3840x2160) tam 9 kat, 1440p'de 6 kat, 720p'de
+3 kat - her piksel kusursuz kare. 1080p'de 4,5 kat olur; orada da "keskin"
+büyütme pikselleri net ve eşit tutar. Sadece tam katlarla büyütmek
+istersen kontroller.cfg'de [ekran] olcek="tam" yaz (1080p'de kenarlarda
+ince siyah boşluk kalır).
+
+Klavye:  Yön tuşları hareket, Z zıpla, X ateş, C ya da Boşluk ATIL,
+         Enter başla/duraklat, Shift = Select
 Oyun kolu: yön tuşları veya sol çubuk, A ya da Y zıpla, X ya da B ateş,
-           Start başla/duraklat, Back = Select
+           LB / RB ya da tetikler ATIL, Start başla/duraklat, Back = Select
 
 Başlık ekranı: yukarı/aşağı ile satır seç, sol/sağ ile değiştir, Start ile
 başla.
@@ -39,11 +59,19 @@ kalkar. Canların bitip "devam" dersen bölüm başından değil, geçtiğin son
 bayraktan başlarsın.
 
 Kendi yaptığın kol yanlış tuşlara basıyorsa kontroller.cfg dosyasındaki
-numaraları değiştir (dosyanın içinde açıklama var). Müzik ve efekt ses
-seviyesi de aynı dosyada.
+numaraları değiştir (dosyanın içinde açıklama var). Atılma tuşu (dash),
+ekran büyütme, müzik ve efekt ses seviyesi ve can puanı da aynı dosyada.
+Kolunda LB/RB yoksa aşağı + zıpla ile atılabilirsin.
 
 Hareketler:
-  * Aşağı basılı tutarak yere yat (mermilerin altından geçersin).
+  * ATILMA (kaçış): C / LB / RB ile ya da yerdeyken aşağı + zıpla ile
+    baktığın yöne (yön tuşuna basıyorsan o yöne) hızla 3,5 kare atılırsın.
+    Atılırken hiçbir şey sana zarar veremez: mermiler, gaz, düşmanlar,
+    patronun kendisi içinden geçersin. Havada da bir kez atılabilirsin
+    (çukurları geçmeye de yarar). Atıldıktan sonra yarım saniye bekleme
+    var. Çukura düşmekten korumaz.
+  * Aşağı basılı tutarak yere yat (mermilerin ve tankın zehirli gazının
+    altından geçersin).
   * Köprü ve kaya çıkıntılarına alttan zıplayarak çıkılır,
     aşağı + zıpla ile aşağı inilir.
   * Koşarken yukarı/aşağı basarak çapraz ateş edersin.
@@ -57,8 +85,8 @@ Silahlar (uçan kapsülleri vur, düşen rozeti al):
   T  Turbo: mermiler hızlanır
   K  Kalkan: bir süre hasar almazsın
   *  Bomba: ekrandaki düşmanların hepsi yok olur
-Belli puanlarda can kazanırsın: Kolay'da her 5.000, Normal'de her 10.000,
-Zor'da her 20.000 puanda. Ekranın sağ üstünde sonraki canın puanı yazar;
+Belli puanlarda can kazanırsın: Kolay'da her 20.000, Normal'de her 30.000,
+Zor'da her 50.000 puanda. Ekranın sağ üstünde sonraki canın puanı yazar;
 can gelince "+1 CAN" çıkar (Kolay'da kalpler de dolar). Bu aralığı
 kontroller.cfg dosyasındaki [oyun] ekstra_can satırıyla değiştirebilirsin.
 
@@ -85,7 +113,8 @@ Godot 4.4.1 ile aç (project.godot). Klasörler:
   game/        oyun kodu (GDScript)
   levels/      bölümler: bolumN.txt (metin) ve bolumN.tscn (sahne)
   assets/      grafikler (sprites.png, tiles.png, bg/), sesler (sfx/),
-               müzikler (music/), yazı tipi
+               müzikler (music/), yazı tipi, craftpix/ (patron çizimleri:
+               aynı adla başka PNG koyarsan oyun onu kullanır)
   addons/bolum_araci/   editör menüsü: Proje > Araçlar > "Ateş Hattı:
                bölümleri metinden oluştur" (levels/*.txt -> *.tscn)
   araclar/     grafik, ses ve müziği üreten Python araçları
