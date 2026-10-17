@@ -1,14 +1,14 @@
-"""Level 2 ("Demir Fabrika"): a short factory level that climbs in three
-steps to the boss arena. Writes levels/bolum2.txt.
+"""Level 2 ("Demir Fabrika"), v1.2: inside a steel works (theme "fabrika").
+Loading dock -> toxic coolant pool crossed on hanging platforms -> a zigzag
+climb up catwalks -> upper floor with pits and containers -> ramp up to the
+furnace hall where the walker boss "Çelik Dev" drops in.
+Writes levels/bolum2.txt.
 
     python3 bolum2_tasarla.py
 """
 import os
-import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-W, H = 130, 30
+W, H = 165, 34
 Z = [['.'] * W for _ in range(H)]
 A = [['.'] * W for _ in range(H)]
 
@@ -22,6 +22,12 @@ def ground(x0, x1, top, ch='#'):
     for x in range(x0, x1 + 1):
         for y in range(top, H):
             put(x, y, ch)
+
+
+def clear(x0, x1, y0=0, y1=H - 1):
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            put(x, y, '.')
 
 
 def rise(x, g, k):
@@ -43,6 +49,13 @@ def block(x0, x1, y0, y1, ch):
         row_of(x0, x1, y, ch)
 
 
+def floor_row(x):
+    for y in range(H):
+        if Z[y][x] in '#%~w/\\':
+            return y
+    return H
+
+
 def top_row(x):
     for y in range(H):
         if Z[y][x] in '#/\\%&-=~':
@@ -51,84 +64,108 @@ def top_row(x):
 
 
 # ------------------------------------------------------------- terrain ---
-ground(0, 15, 26)
-x, g = rise(15, 26, 2)               # 16..19, flat row 24 from 20
-ground(x, 24, g)
-ground(25, 44, 24, '%')
-# coolant pool with a catwalk above it
-for xx in range(45, 53):
-    put(xx, 25, '~')
-    for yy in range(26, H):
-        put(xx, yy, 'w')
-row_of(46, 51, 22, '=')
-ground(53, 61, 24, '%')
-block(58, 59, 22, 23, '&')           # step up to the first deck
-ground(62, 83, 21, '%')
-block(70, 71, 19, 20, '&')
-block(80, 81, 19, 20, '&')           # step up to the top deck
-ground(84, W - 1, 18, '%')
-block(100, 101, 16, 17, '&')
-row_of(106, 110, 15, '=')
+G = 30
+# A: loading dock
+ground(0, 27, G)
+block(10, 11, G - 2, G - 1, '&')
+block(16, 17, G - 2, G - 1, '&')
+block(18, 19, G - 4, G - 1, '&')
+# B: coolant pool crossed on hanging platforms and a catwalk
+for x in range(28, 57):
+    put(x, G + 1, '~')
+    for y in range(G + 2, H):
+        put(x, y, 'w')
+row_of(30, 32, G - 2, '-')
+row_of(36, 38, G - 2, '-')
+row_of(42, 44, G - 2, '-')
+row_of(46, 51, G - 4, '=')
+# C: the climb: zigzag catwalks up to the upper floor (row 18)
+ground(57, 84, G)
+row_of(62, 68, 27, '=')
+row_of(65, 71, 24, '=')
+row_of(62, 68, 21, '=')
+row_of(64, 77, 18, '=')
+U = 18
+ground(78, 118, U)
+# D: upper floor with pits and containers
+clear(92, 93, U, H - 1)
+clear(101, 103, U, H - 1)
+row_of(100, 104, U - 2, '-')
+block(96, 97, U - 2, U - 1, '&')
+block(112, 113, U - 2, U - 1, '&')
+# E: ramp up to the furnace hall (row 15)
+x, g = rise(118, U, 3)                 # 119..124, flat from 125 at row 15
+ground(x, 134, g)
+# F: boss arena, heavy deck
+ground(135, W - 1, g, '%')
 
 # ------------------------------------------------------------ background --
-def floor_row(x):
-    for y in range(H):
-        if Z[y][x] in '#%~/\\':
-            return y
-    return H
-
-
-for xx in range(25, W):
-    floor = floor_row(xx)
-    put(xx, 6, 't', A)
-    for yy in range(7, min(floor, H)):
+for xx in range(W):
+    fl = floor_row(xx)
+    if fl >= H:
+        continue
+    top = max(0, fl - 7) if xx < 135 else 1
+    put(xx, top, 't', A)
+    for yy in range(top + 1, fl):
         put(xx, yy, 'W', A)
-    for yy in (9, 10):
-        if xx % 7 in (2, 3):
+    if xx % 9 in (3, 4) and fl - 4 > top:
+        put(xx, fl - 4, 'n', A)
+        put(xx, fl - 5, 'n', A)
+    if xx % 13 == 6 and fl - 2 > top:
+        put(xx, fl - 2, 'v', A)
+    if xx % 11 == 0 and top + 2 < fl:
+        put(xx, top + 2, 'p', A)
+for xx in range(135, W):
+    for yy in (4, 5):
+        if xx % 8 in (2, 3, 4):
             put(xx, yy, 'n', A)
-    put(xx, 13, 's', A)
-    if xx % 11 == 5:
-        put(xx, 8, 'p', A)
-    if xx % 9 == 0 and floor - 2 > 14:
-        put(xx, floor - 2, 'v', A)
-for dx, floor in ((30, 24), (40, 24), (66, 21), (96, 18), (114, 18)):
-    for yy in range(floor - 3, floor):
+    put(xx, 9, 's', A)
+for dx, fl in ((88, U), (108, U), (140, 15)):
+    for yy in range(fl - 3, fl):
         put(dx, yy, 'D', A)
         put(dx + 1, yy, 'D', A)
 
 # ---------------------------------------------------------- decoration ---
-for xx, ch in [(2, 'b'), (5, 'y'), (9, 'i'), (13, 'c'), (21, 'o'), (23, 'f'), (24, 'f'),
-               (27, 'l'), (37, 'u'), (38, 'u'), (55, 'l'), (64, 'u'), (75, 'l'),
-               (88, 'l'), (93, 'u'), (104, 'l'), (118, 'l'), (126, 'u')]:
+for xx, ch in [(3, 'b'), (6, 'c'), (12, 'l'), (14, 'o'), (23, 'u'), (24, 'u'), (26, 'i'),
+               (58, 'f'), (59, 'f'), (79, 'l'), (84, 'c'), (90, 'u'), (95, 'b'), (99, 'o'),
+               (106, 'l'), (110, 'i'), (116, 'c'), (126, 'y'), (130, 'l'), (137, 'l'),
+               (150, 'u'), (151, 'u'), (162, 'l')]:
     put(xx, top_row(xx) - 1, ch)
 
 # -------------------------------------------------------------- enemies ---
 enemies = [
-    (3, '*'), (12, 'R'), (18, 'R'), (22, 'R'),
-    (31, 'D'), (34, '2', 17), (36, 'T'), (41, 'D'), (43, 'N'),
-    (48, 'R'), (50, 'R'), (55, 'R'), (57, 'J'),
-    (64, 'G'), (70, 'N'), (73, 'R'), (76, 'T'), (79, 'B'), (78, '4', 12),
-    (87, 'R'), (90, 'R'), (97, 'D'), (100, 'N'), (106, 'G'),
-    (108, '3', 8), (110, 'R'), (112, 'J'),
-    (124, '@'),
-    (26, '!'), (63, '!'), (86, '!'),
+    (3, '*'),
+    # A: dock
+    (8, 'R'), (14, 'R'), (19, 'N'), (22, 'U', 20), (25, 'R'),
+    # B: pool
+    (31, 'J'), (34, '2', 18), (37, 'R'), (40, 'U', 19), (48, 'V'), (52, 'W', 18),
+    (58, '!'),
+    # C: climb
+    (60, 'T'), (64, '3', 12), (66, 'U', 14), (70, 'R'), (75, 'N'), (82, 'G'),
+    (80, '!'),
+    # D: upper floor
+    (88, 'D'), (95, '1', 9), (97, 'N'), (106, 'B'), (108, 'D'), (112, 'W', 9), (115, 'R'),
+    # E: ramp
+    (121, 'R'), (128, 'T'), (131, 'R'),
+    (133, '!'),
+    # F: boss
+    (157, 'M'),
 ]
 for e in enemies:
     xx, ch = e[0], e[1]
     yy = e[2] if len(e) > 2 else top_row(xx) - 1
     put(xx, yy, ch)
 
-camera = [(70, 21), (92, 18)]
 header = """# ATEŞ HATTI - bölüm dosyası (rehber: levels/OKU_BENI.txt)
+# Bu bölümde kamera oyuncuyu aşağı da izler (asagi_kaydir: evet); çukurlar
+# bölümün dibine kadar açık olduğu için yine öldürür.
 ad: BÖLÜM 2
 alt_baslik: DEMİR FABRİKA
+tema: fabrika
 muzik: bolum2
-boss_muzik: boss
-can: 3
-asagi_kaydir: hayir
-arkaplan: gunbatimi
-kamera: %s
-""" % ' '.join('%d:%d' % c for c in camera)
+boss_muzik: boss2
+asagi_kaydir: evet
+"""
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, '..', '..', 'levels', 'bolum2.txt')
 with open(out, 'w', encoding='utf-8') as f:

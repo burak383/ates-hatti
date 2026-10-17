@@ -28,7 +28,8 @@ const DUSMAN := {
 	"R": ["soldier", 0], "S": ["soldier", 1], "J": ["soldier", 2],
 	"N": ["sniper", 1], "V": ["sniper", 2], "B": ["sandbag_sniper", 0],
 	"G": ["grenade_thrower", 4], "H": ["grenade_generator", 1], "D": ["soldier_generator", 0],
-	"T": ["turret", 0], "@": ["boss_tank", 0],
+	"T": ["turret", 0], "@": ["boss_tank", 0], "U": ["drone", 0], "W": ["drone", 1],
+	"M": ["boss_mech", 0],
 	"1": ["flying_capsule", 0], "2": ["flying_capsule", 1], "3": ["flying_capsule", 2],
 	"4": ["flying_capsule", 3], "5": ["flying_capsule", 4], "6": ["flying_capsule", 5],
 	"7": ["flying_capsule", 6],
@@ -236,7 +237,7 @@ func _make_scene(name: String) -> Node2D:
 				m.set("attrs", e[1])
 				var gy := _ground_top_below(x, y)
 				var p := Vector2(x * 16 + 8, y * 16 + 8)
-				if e[0] == "boss_tank":
+				if e[0] == "boss_tank" or e[0] == "boss_mech":
 					p.y = gy + 6
 				elif e[0] != "flying_capsule" and gy - (y + 1) * 16 < 8:
 					p.y = gy - 9

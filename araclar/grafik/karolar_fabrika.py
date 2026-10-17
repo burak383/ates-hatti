@@ -38,17 +38,17 @@ def girders(t, y0, seed):
     rnd = random.Random(seed)
     for y in range(y0, T):
         for x in range(T):
-            t.set(x, y, C['r5'] if (x + y) % 5 else C['r4'])
+            t.set(x, y, C['p5'] if (x + y) % 5 else C['p4'])
     for y in range(y0, T):
         for x in (0, 8):
-            t.set(x, y, C['r3'])
-            t.set(x + 1, y, C['r2'])
+            t.set(x, y, C['p3'])
+            t.set(x + 1, y, C['p2'])
     span = T - y0
     for x in range(T):
         u = (x % 8) / 8.0
         for yy in (y0 + int(u * span), y0 + int((1 - u) * span)):
             if y0 <= yy < T:
-                t.set(x, yy, C['r3'])
+                t.set(x, yy, C['p3'])
     if rnd.random() < 0.5:
         t.set(rnd.randint(2, 13), rnd.randint(y0, T - 1), C['o3'])
 
@@ -72,28 +72,28 @@ def machinery(t, seed, y0=0, rim=None):
     kind = seed % 3
     for y in range(y0, T):
         for x in range(T):
-            c = C['r4'] if (x * 3 + y * 7 + seed) % 11 else C['r3']
+            c = C['p4'] if (x * 3 + y * 7 + seed) % 11 else C['p3']
             t.set(x, y, c)
     # panel frame
     for i in range(T):
         if y0 <= 0:
-            t.set(i, 0, C['r3'])
-        t.set(i, T - 1, C['r5'])
+            t.set(i, 0, C['p3'])
+        t.set(i, T - 1, C['p5'])
         if i >= y0:
-            t.set(0, i, C['r3'])
-            t.set(T - 1, i, C['r5'])
+            t.set(0, i, C['p3'])
+            t.set(T - 1, i, C['p5'])
     for (x, y) in ((2, 2), (12, 2), (2, 12), (12, 12)):
         if y >= y0:
             put_rivet(t, x, y)
     if kind == 1:   # vent slits
         for y in range(max(y0, 5), 11, 2):
             for x in range(4, 12):
-                t.set(x, y, C['r5'])
+                t.set(x, y, C['p5'])
     elif kind == 2:  # vertical pipe with flange
         for y in range(max(y0, 0), T):
-            t.set(6, y, C['p3'])
-            t.set(7, y, C['p2'])
-            t.set(8, y, C['p3'])
+            t.set(6, y, C['r2'])
+            t.set(7, y, C['r1'])
+            t.set(8, y, C['r3'])
         if 7 >= y0:
             for x in range(5, 10):
                 t.set(x, 7, C['p1'])

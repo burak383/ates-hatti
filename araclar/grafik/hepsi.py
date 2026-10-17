@@ -15,6 +15,7 @@ from piksel import Sheet, Canvas, Part, hexc, outlined, recolor  # noqa: E402
 import oyuncu  # noqa: E402
 import dusmanlar  # noqa: E402
 import boss  # noqa: E402
+import boss2  # noqa: E402
 import karolar  # noqa: E402
 import arkaplan  # noqa: E402
 import yazi  # noqa: E402
@@ -143,6 +144,8 @@ def sprites():
             if code in FACTORY_CODES:
                 sh.add('f_%02x_%d' % (code, p), recolor(cv.im, FACTORY_COLORS), cv.ox, cv.oy)
     for key, (im, ox, oy) in boss.frames().items():
+        sh.add(key, im, ox, oy)
+    for key, (im, ox, oy) in boss2.frames().items():
         sh.add(key, im, ox, oy)
     hud(sh)
     atlas, index = sh.build()

@@ -520,6 +520,47 @@ def turret(stage, aim=0):
 TURRET_PIVOT = (0, 0)   # barrel pivot when open (bullets leave 14 px from it)
 
 
+# ------------------------------------------------------------- drone ------
+DRONE_BODY = """
+...dDDDDd...
+.dDeEEEEeDd.
+dDeEEbbEEeDd
+dDeEbBBbEeDd
+.dDeEbbEeDd.
+..dDDDDDDd..
+...dMmmMd...
+....dMMd....
+"""
+ROTOR = ["""
+hhhhhh
+""", """
+.hh..
+"""]
+
+
+def drone(frame, tilt=0):
+    """Attack drone: 0/1 hovering (rotor blur), tilt != 0 diving."""
+    cv = Canvas()
+    pal = dict(PAL)
+    pal['b'] = hexc('4ad8ff')
+    pal['B'] = hexc('1a70b0')
+    body = outlined(Part(DRONE_BODY, pal, outline=False).image())
+    if tilt:
+        body = body.rotate(-20 * tilt, expand=True, resample=Image.NEAREST)
+    cv.paste_image(body, -body.size[0] // 2, -body.size[1] // 2 + 1)
+    # rotor arms and blades
+    for side in (-1, 1):
+        ax = side * 9
+        cv.pixel(side * 6, -3, PAL['D'])
+        cv.pixel(side * 7, -4, PAL['D'])
+        cv.pixel(ax, -5, PAL['D'])
+        r = ROTOR[frame].strip().split('\n')[0]
+        for i, ch in enumerate(r):
+            if ch == 'h':
+                cv.pixel(ax - len(r) // 2 + i, -6, hexc('d4dae6') if frame == 0 else hexc('8890a8'))
+    return cv
+
+
 def frames():
     """enemy sprite code -> list of 4 canvases (palette variants)."""
     f = {}
@@ -559,6 +600,10 @@ def frames():
         f[0x40 + s] = same(turret(s))
     for a in range(5):
         f[0x43 + a] = same(turret(3, a))
+    # 50/51 drone hovering, 52 drone diving
+    f[0x50] = same(drone(0))
+    f[0x51] = same(drone(1))
+    f[0x52] = same(drone(0, 1))
     return f
 
 

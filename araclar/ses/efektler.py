@@ -234,6 +234,14 @@ def ekstra_can():
     return mix(*parts)
 
 
+def dalis():
+    """A drone dives: falling whistle."""
+    n = N(0.4)
+    t = np.arange(n) / SR
+    f = sweep(1800, 500, n) * (1 + 0.02 * np.sin(2 * np.pi * 40 * t))
+    return pulse(f, 0.125) * env_adsr(n, 0.02, 0.2, 0.6, 0.1) * 0.35
+
+
 def inis():
     """Landing thud (quiet)."""
     n = N(0.06)
@@ -246,13 +254,13 @@ EFFECTS = {
     'zirh': zirh, 'vurus': vurus, 'patlama': patlama, 'buyuk_patlama': buyuk_patlama,
     'olum': olum, 'silah_al': silah_al, 'kapi': kapi, 'uyari': uyari, 'duraklat': duraklat,
     'menu': menu, 'basla': basla, 'inis': inis, 'hasar': hasar, 'kontrol': kontrol,
-    'ekstra_can': ekstra_can,
+    'ekstra_can': ekstra_can, 'dalis': dalis,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
          'ates_alev': 0.6, 'dusman_ates': 0.35, 'taret': 0.6, 'zirh': 0.45, 'vurus': 0.7,
          'patlama': 0.8, 'buyuk_patlama': 0.9, 'olum': 0.85, 'silah_al': 0.7, 'kapi': 0.55,
-         'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7, 'ekstra_can': 0.8}
+         'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7, 'ekstra_can': 0.8, 'dalis': 0.5}
 
 
 def main():

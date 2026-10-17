@@ -65,6 +65,9 @@ const ENEMY_SCRIPTS := {
 	"grenade_thrower": preload("res://game/enemies/grenade_thrower.gd"),
 	"sandbag_sniper": preload("res://game/enemies/sandbag_sniper.gd"),
 	"turret": preload("res://game/enemies/turret.gd"),
+	"drone": preload("res://game/enemies/drone.gd"),
+	"boss_mech": preload("res://game/enemies/boss_mech.gd"),
+	"shockwave": preload("res://game/enemies/shockwave.gd"),
 	"boss_tank": preload("res://game/enemies/boss_tank.gd"),
 	"boss_gun": preload("res://game/enemies/boss_gun.gd"),
 }
@@ -130,6 +133,7 @@ func _ready() -> void:
 		while _autoscroll_next < camera_autoscroll.size() and camera_autoscroll[_autoscroll_next].x <= x:
 			_autoscroll_next += 1
 	cam = (start - Vector2(0x48, 0x60)).clamp(Vector2.ZERO, (level_size - VIEW).max(Vector2.ZERO))
+	safe_cam_y = cam.y
 	if end_x <= 0 and not has_boss:
 		end_x = level_size.x - 0x60
 	player = Player.new()
@@ -177,7 +181,7 @@ func _collect_spawns() -> void:
 				m.visible = false
 				continue
 			spawns.append({"type": t, "attrs": int(m.get("attrs")), "pos": m.position, "done": false})
-			if t == "boss_tank":
+			if t.begins_with("boss_"):
 				has_boss = true
 		m.visible = false
 
@@ -286,6 +290,9 @@ func _update_camera() -> void:
 	var p := player
 	if p.state == 0:
 		return
+	if p.state == 2 and p.jump_status == 0 and p.surface != 0:
+		safe_cam_y = cam.y
+		safe_x = p.pos.x
 	var s := p.pos - cam
 	if s.x > 0x80:
 		cam.x = minf(p.pos.x - 0x80, maxf(cam_max_x, cam.x))
@@ -295,6 +302,18 @@ func _update_camera() -> void:
 	elif s.y > 0xa0 and allow_scroll_down and p.state == 2:
 		cam.y = p.pos.y - 0xa0
 	cam = cam.clamp(Vector2.ZERO, (level_size - VIEW).max(Vector2.ZERO))
+
+
+var safe_cam_y := -1.0   # camera height the last time the player stood on something
+var safe_x := -1.0       # and where they stood
+
+
+## A new life (or a pit rescue) drops in from the top of the screen: when the
+## camera followed the player down a pit, bring it back up first.
+func before_respawn() -> void:
+	if allow_scroll_down and safe_cam_y >= 0 and cam.y > safe_cam_y:
+		cam.y = safe_cam_y
+		camera.position = cam.floor()
 
 
 var _autoscroll_next := 0
@@ -319,7 +338,7 @@ func _spawn_enemies() -> void:
 		if s.done:
 			continue
 		var p: Vector2 = s.pos
-		var reach := 8.0 if s.type != "boss_tank" else -48.0
+		var reach := -48.0 if s.type.begins_with("boss_") else 8.0
 		if p.x > cam.x + VIEW.x + reach or p.y < cam.y - 16 or p.y > cam.y + 256:
 			continue
 		s.done = true

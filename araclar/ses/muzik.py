@@ -167,6 +167,24 @@ def boss():
     return song(tracks, 168, loop_beat=0)
 
 
+def boss2():
+    """Second boss: heavy C minor, 176 bpm, 16-bar loop."""
+    P = ['Cm', 'Cm', 'Ab', 'Bb', 'Cm', 'Cm', 'Fm', 'G', 'Ab', 'Bb', 'Cm', 'Cm', 'Ab', 'Bb', 'G', 'G']
+    lead = """
+    v13 @0 l8
+    o5 c4 g c o6 d+4 d c | o5 a+ g a+ o6 c o5 g2 | o5 g+4 d+ g+ o6 c4 o5 a+ g+ | o5 a+4. f d4 f4 |
+    o6 c c16 c16 o5 g g o6 d+ d+16 d+16 d c | o6 g4 f d+ d4 c4 | o6 c4 o5 g+ f g+4 o6 c4 | o5 b2 o6 d4 f4 |
+    @1 o6 d+2 c4 o5 g+4 | o6 d2 o5 a+4 f4 | o6 c4. o5 g o6 d+4 g4 | o6 f d+ d c o5 g2 |
+    o6 c o5 g+ o6 c d+ g+4 g4 | o6 f d o5 a+ o6 d f4 d+4 | o6 d4. o5 b g4 b4 | o6 d2 @2 o6 g f d+ d @0 |
+    """
+    bass = 'v15 @0 ' + ''.join(bass_bar(c, 'gallop' if i < 8 else 'drive', 36) for i, c in enumerate(P))
+    harm = 'v11 @1 ' + ''.join(pad_bar(c, 60, '2') + pad_bar(c, 60, '2') for c in P[:8]) + \
+        '@0 ' + ''.join(arp_bar(c, 60, (0, 1, 2, 3, 2, 1)) for c in P[8:])
+    drums = 'v12 ' + (GALLOP * 3 + FILL2) + (ROCK2 * 3 + FILL) + (GALLOP * 3 + FILL) + (ROCK2 * 2 + FILL2 + FILL)
+    tracks = [(lead, LEAD, 0.6), (harm, HARM, 0.45), (bass, BASS, 0.62), (drums, 'drums', 0.5)]
+    return song(tracks, 176, loop_beat=0)
+
+
 def baslik():
     """Title: slow, wide E minor theme, 112 bpm."""
     P = ['Em', 'C', 'G', 'D', 'Em', 'C', 'Am', 'B']
@@ -220,7 +238,7 @@ def oyun_bitti():
     return song(tracks, 84)
 
 
-SONGS = {'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
+SONGS = {'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'boss2': boss2, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
          'oyun_bitti': oyun_bitti}
 
 

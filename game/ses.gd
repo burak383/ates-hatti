@@ -11,7 +11,7 @@ const EFEKT := {
 	"big_explosion": "buyuk_patlama", "player_death": "olum", "power_up": "silah_al",
 	"pause": "duraklat", "turret": "taret", "warning": "uyari", "land": "",
 	"menu": "menu", "start": "basla", "door": "kapi", "enemy_fire": "dusman_ates", "player_hurt": "hasar", "checkpoint": "kontrol",
-	"extra_life": "ekstra_can",
+	"extra_life": "ekstra_can", "dive": "dalis",
 }
 const VOICES := 8
 

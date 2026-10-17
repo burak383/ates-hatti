@@ -116,8 +116,14 @@ func _update_visual() -> void:
 ## state 1: drop in from the top of the screen
 func _state_spawn() -> void:
 	_init_attributes()
+	level.before_respawn()
 	pos.y = level.cam.y + 0x60
 	pos.x = level.cam.x + 0x48 - (int(level.cam.x) & 0x0f)
+	if _keep_life and level.safe_x >= 0:
+		# pit rescue: back where the player last stood, a step away from the edge
+		var back := clampf(level.safe_x - 20, level.cam.x + 0x18, level.cam.x + 0xe0)
+		if level.ground_below(back, pos.y):
+			pos.x = back
 	pos.x = _find_drop_in_x(pos.x)
 	if _keep_life:
 		_keep_life = false

@@ -489,5 +489,5 @@ func _process(_delta: float) -> void:
 			print("RESULT frame=%d level=%d player=(%.2f,%.2f) state=%d lives=%d cam=(%.0f,%.0f) hits=%d score=%d boss=%s done=%s" % [
 				frame, levels[level_i].n, level.player.pos.x, level.player.pos.y, level.player.state,
 				level.player.lives, level.cam.x, level.cam.y, level.hits, level.score,
-				("%d/r%d/c%d" % [level.boss.hp, level.boss.routine, level.boss.core_state]) if level.boss else "-", str(level.done)])
+				("%d/r%d" % [level.boss.hp, level.boss.routine]) if level.boss and is_instance_valid(level.boss) else "-", str(level.done)])
 		get_tree().quit()

@@ -44,7 +44,7 @@ func _decide(level) -> int:
 	if t & 2:
 		bits |= Player.B
 	# --- moving
-	var boss_here: bool = level.boss != null and is_instance_valid(level.boss) and level.boss.routine < 2
+	var boss_here: bool = level.boss != null and is_instance_valid(level.boss) and level.boss.hp > 0
 	var sx: float = p.pos.x - level.cam.x
 	var move := true
 	if t < stop_until:
@@ -79,7 +79,7 @@ func _decide(level) -> int:
 			want = true
 		elif _bullet_coming(level, p) and rng.randf() < skill:
 			want = true
-		elif rng.randf() < 0.006:
+		elif rng.randf() < (0.03 if boss_here else 0.006):
 			want = true
 		if want:
 			jump_hold = 12
@@ -126,9 +126,10 @@ func _wall_ahead(level, p) -> bool:
 
 func _bullet_coming(level, p) -> bool:
 	for e in level.enemies:
-		if not (e is EnemyBullet or e.kind() == "grenade"):
+		if not (e is EnemyBullet or e.kind() == "grenade" or e.kind() == "shockwave"):
 			continue
 		var d: Vector2 = e.pos - p.pos
-		if absf(d.y) < 16 and absf(d.x) < 56 and signf(e.vel.x) == -signf(d.x):
+		var vx: float = e.vel.x if e.kind() != "shockwave" else (1.0 if e.attrs & 1 else -1.0)
+		if absf(d.y) < 24 and absf(d.x) < 56 and signf(vx) == -signf(d.x):
 			return true
 	return false

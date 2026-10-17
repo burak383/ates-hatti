@@ -22,5 +22,9 @@
  "bolum2": {
   "dongu_basi": 3.0,
   "sure": 27.0
+ },
+ "boss2": {
+  "dongu_basi": 0.0,
+  "sure": 21.818
  }
 }
