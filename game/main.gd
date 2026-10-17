@@ -18,6 +18,7 @@ const ACTIONS := {
 ## Default gamepad buttons (SDL / Xbox layout): A or Y jump, X or B fire.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2, 1], "start": [6], "select": [4]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
+const SURUM := "v1.1"
 
 var level: Level
 var levels: Array = []          # [{"n": 1, "scene": PackedScene or "txt": path}]
@@ -245,6 +246,8 @@ func _show_title() -> void:
 	var info := _text(root, "", Vector2(128, 136), Color("c8b8e8"))
 	var press := _text(root, "START'A BAS", Vector2(128, 210), Color("fff2a0"))
 	_text(root, "YUKARI/AŞAĞI: SEÇ  SOL/SAĞ: DEĞİŞTİR", Vector2(128, 226), Color("a890d0"))
+	var ver := _text(root, SURUM, Vector2(250, 4), Color("8070a0"))
+	ver.hiza = Yazi.Hiza.SAG
 	screen = root
 	add_child(root)
 	Ses.song("baslik")
