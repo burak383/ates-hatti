@@ -121,7 +121,7 @@ func _state_spawn() -> void:
 	pos.x = level.cam.x + 0x48 - (int(level.cam.x) & 0x0f)
 	if _keep_life and level.safe_x >= 0:
 		# pit rescue: back where the player last stood, a step away from the edge
-		var back := clampf(level.safe_x - 20, level.cam.x + 0x18, level.cam.x + 0xe0)
+		var back := clampf(level.safe_x - 20, level.cam.x + 0x18, level.cam.x + Level.VIEW.x - 0x20)
 		if level.ground_below(back, pos.y):
 			pos.x = back
 	pos.x = _find_drop_in_x(pos.x)
@@ -150,7 +150,7 @@ func _find_drop_in_x(x: float) -> float:
 	if level.ground_below(x, pos.y):
 		return x
 	var sx := 0x28 - (int(level.cam.x) & 0x0f)
-	while sx < 0xe0:
+	while sx < Level.VIEW.x - 0x20:
 		if level.ground_below(level.cam.x + sx, pos.y):
 			return level.cam.x + sx
 		sx += 0x10
@@ -322,7 +322,7 @@ func _apply_x() -> void:
 	var sx := floori(pos.x - level.cam.x)
 	if vel.x < 0 and sx < 0x14:
 		return
-	if vel.x > 0 and sx >= 0xec:
+	if vel.x > 0 and sx >= Level.VIEW.x - 0x14:
 		return
 	pos.x += vel.x
 

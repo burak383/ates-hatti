@@ -145,7 +145,7 @@ func remove() -> void:
 ## the screen vertically (update_enemy_pos / apply_velocity).
 func _check_offscreen() -> void:
 	var s := screen()
-	if s.x < 6 or s.x > 256 + 48 or s.y >= 0xf0 + 8 or s.y < -64:
+	if s.x < 6 or s.x > Level.VIEW.x + 48 or s.y >= 0xf0 + 8 or s.y < -64:
 		remove()
 
 
@@ -203,7 +203,7 @@ func snap_to_ground(dy := 0x12) -> void:
 ## fire_bullet_at_player: a bullet aimed in one of 24 directions
 func fire_at_player(from: Vector2, speed_code := 2) -> EnemyBullet:
 	var p = closest_player()
-	var target: Vector2 = p.pos if p else level.cam + Vector2(0x80, 0xff)
+	var target: Vector2 = p.pos if p else level.cam + Vector2(Level.VIEW.x / 2, 0xff)
 	var b: EnemyBullet = level.spawn_enemy_bullet(from, EnemyBullet.aimed_velocity(from, target, speed_code))
 	if b:
 		b.source = kind()
@@ -271,7 +271,7 @@ func start_death_fall(code: int) -> void:
 	vel = Vector2(0.375, -3.5)
 	if not (sprite_attr & 0x40):
 		vel.x = -vel.x
-	if screen().x < 0x10 or screen().x >= 0xf0:
+	if screen().x < 0x10 or screen().x >= Level.VIEW.x - 0x10:
 		vel.x = 0
 	delay = 0x10
 	dying = 1

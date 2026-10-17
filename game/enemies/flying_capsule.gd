@@ -21,7 +21,7 @@ func init() -> void:
 	if start.y != 0:
 		pos.y = level.cam.y + start.y
 	if start.x != 0:
-		pos.x = level.cam.x + (start.x if start.x > 0 else 256 + start.x)
+		pos.x = level.cam.x + (start.x if start.x > 0 else Level.VIEW.x + start.x)
 	base = pos
 	sprite_code = 0x07
 	apply_velocity()
@@ -38,7 +38,7 @@ func routine_step() -> void:
 
 func _check_offscreen() -> void:
 	var s := screen()
-	if s.x < -16 or s.x > 272 or s.y < -32 or s.y > 256:
+	if s.x < -16 or s.x > Level.VIEW.x + 16 or s.y < -32 or s.y > 256:
 		remove()
 
 

@@ -10,7 +10,7 @@
 ## Only the reactor core in its chest can be hurt; touching the body kills.
 extends Enemy
 
-const LOCK_SCREEN_X := 184.0
+const LOCK_SCREEN_X := Level.VIEW.x - 72.0
 const CORE_HP := 44              # times the difficulty's patron_can
 const BODY_BOX := Rect2(-30, -96, 56, 96)
 # around the core centre; reaches the front of the chest so shots at core
@@ -42,10 +42,9 @@ func init() -> void:
 	snap_to_ground(3)
 	land_y = pos.y
 	level.boss_appears(self)
-	level.cam_max_x = pos.x - LOCK_SCREEN_X
-	var lock := maxf(level.cam_max_x, level.cam.x)
-	x_min = lock + 120
-	x_max = lock + 222
+	var lock: float = level.lock_arena(pos.x - LOCK_SCREEN_X)
+	x_min = lock + Level.VIEW.x - 200
+	x_max = lock + Level.VIEW.x - 34
 	pos.x = clampf(pos.x, x_min, x_max)
 	pos.y = level.cam.y - 40
 	air_vel = Vector2.ZERO

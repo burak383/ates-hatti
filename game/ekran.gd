@@ -1,0 +1,97 @@
+## Window root. The game itself (main.tscn) runs in a fixed 426x240 (16:9)
+## SubViewport; this node scales that picture to the window:
+##   * whole-number scaling wherever it fits exactly: 720p 3x, 1440p 6x,
+##     4K (3840x2160) 9x - every game pixel is a clean square,
+##   * in-between sizes (1080p = 4.5x) use "sharp bilinear" scaling: pixels
+##     stay crisp and evenly sized, only their edges get a 1-px blend.
+## kontroller.cfg [ekran] olcek="tam" uses only whole-number scaling (black
+## borders on 1080p), olcek="keskin" (default) fills the screen.
+## F11 / Alt+Enter toggles fullscreen, Esc quits (outside the editor).
+extends Node
+
+const OYUN := Vector2i(426, 240)
+
+var vp: SubViewport
+var resim: TextureRect
+var mat: ShaderMaterial
+var sadece_tam := false
+
+
+func _ready() -> void:
+	_ayar_oku()
+	var siyah := ColorRect.new()
+	siyah.color = Color.BLACK
+	siyah.set_anchors_preset(Control.PRESET_FULL_RECT)
+	siyah.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(siyah)
+	vp = SubViewport.new()
+	vp.name = "Oyun"
+	vp.size = OYUN
+	vp.disable_3d = true
+	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	vp.snap_2d_transforms_to_pixel = true
+	vp.snap_2d_vertices_to_pixel = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	resim = TextureRect.new()
+	resim.texture = vp.get_texture()
+	resim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	resim.stretch_mode = TextureRect.STRETCH_SCALE
+	resim.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	resim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mat = ShaderMaterial.new()
+	mat.shader = preload("res://game/keskin.gdshader")
+	mat.set_shader_parameter("kaynak", Vector2(OYUN))
+	resim.material = mat
+	add_child(resim)
+	vp.add_child(preload("res://game/main.tscn").instantiate())
+	get_viewport().size_changed.connect(_yerlestir)
+	_yerlestir()
+	# test option: --pencere-resmi FILE FRAME saves the whole window once
+	var a := OS.get_cmdline_user_args()
+	var i := a.find("--pencere-resmi")
+	if i >= 0 and i + 2 < a.size():
+		_pencere_resmi(a[i + 1], int(a[i + 2]))
+
+
+func _pencere_resmi(path: String, at_frame: int) -> void:
+	while Engine.get_physics_frames() < at_frame:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(path)
+
+
+func _ayar_oku() -> void:
+	var cfg := ConfigFile.new()
+	for path in [OS.get_executable_path().get_base_dir().path_join("kontroller.cfg"), "res://kontroller.cfg"]:
+		if cfg.load(path) == OK:
+			sadece_tam = str(cfg.get_value("ekran", "olcek", "keskin")).to_lower() == "tam"
+			break
+
+
+## Fits the game picture into the window, centred, keeping 16:9.
+func _yerlestir() -> void:
+	var pencere := get_viewport().get_visible_rect().size
+	var k := minf(pencere.x / OYUN.x, pencere.y / OYUN.y)
+	if sadece_tam and k >= 1.0:
+		k = floorf(k)
+	elif absf(k - roundf(k)) < 0.01:
+		k = roundf(k)
+	var boyut := (Vector2(OYUN) * k).round()
+	resim.size = boyut
+	resim.position = ((pencere - boyut) / 2.0).floor()
+	mat.set_shader_parameter("olcek", maxf(k, 1.0))
+	# whole-number scale (720p, 1440p, 4K): plain nearest pixels, exact
+	var tam := k == roundf(k)
+	resim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if tam else CanvasItem.TEXTURE_FILTER_LINEAR
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed):
+		var w := get_window()
+		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_ESCAPE and not OS.has_feature("editor"):
+		get_tree().quit()

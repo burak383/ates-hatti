@@ -4,9 +4,9 @@ config_version=5
 [application]
 
 config/name="Ateş Hattı"
-config/version="1.2"
+config/version="1.3"
 config/description="Ateş Hattı - yandan kaydırmalı aksiyon oyunu"
-run/main_scene="res://game/main.tscn"
+run/main_scene="res://game/ekran.tscn"
 config/features=PackedStringArray("4.4")
 config/icon="res://icon.png"
 config/use_custom_user_dir=true
@@ -20,13 +20,8 @@ Ayar="*res://game/ayar.gd"
 
 [display]
 
-window/size/viewport_width=256
-window/size/viewport_height=240
-window/size/window_width_override=768
-window/size/window_height_override=720
-window/stretch/mode="viewport"
-window/stretch/aspect="keep"
-window/stretch/scale_mode="integer"
+window/size/viewport_width=1278
+window/size/viewport_height=720
 
 [physics]
 

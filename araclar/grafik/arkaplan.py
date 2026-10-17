@@ -10,7 +10,7 @@ SKY_BANDS = ['140e2c', '1c1238', '28164a', '3a1c5a', '552468', '742c70', '983670
              'bc446c', 'dc5866', 'f07060', 'fa8c5c', 'ffaa5c', 'ffc868']
 
 
-def sky(w=256, h=240):
+def sky(w=426, h=240):
     im = Image.new('RGBA', (w, h))
     px = im.load()
     rnd = random.Random(3)
@@ -27,7 +27,7 @@ def sky(w=256, h=240):
             j = min(j, n - 1)
             px[x, y] = hexc(SKY_BANDS[j]) + (255,)
     # sun
-    cx, cy, r = 176, 150, 30
+    cx, cy, r = 290, 124, 30
     for y in range(cy - r, cy + r + 1):
         for x in range(cx - r, cx + r + 1):
             d = math.hypot(x - cx, y - cy)
@@ -40,11 +40,12 @@ def sky(w=256, h=240):
                     c = 'ffc070' if d < r - 6 else 'ff9a58'
                 px[x, y] = hexc(c) + (255,)
     # stars
-    for _ in range(40):
+    for _ in range(66):
         x, y = rnd.randrange(w), rnd.randrange(70)
         px[x, y] = hexc('fff4d0' if rnd.random() < 0.3 else 'a890d0') + (255,)
     # cloud streaks
-    for (cx, cy, L) in ((40, 96, 70), (120, 118, 50), (210, 84, 60), (20, 136, 40), (90, 60, 34)):
+    for (cx, cy, L) in ((40, 96, 70), (120, 118, 50), (210, 84, 60), (20, 136, 40), (90, 60, 34),
+                        (330, 100, 64), (380, 70, 40), (250, 128, 44)):
         for k in range(3):
             y = cy + k * 2
             for x in range(cx + k * 3, cx + L - k * 5):
@@ -147,7 +148,7 @@ if __name__ == '__main__':
     m = Image.open(os.path.join(out, 'daglar.png'))
     hl = Image.open(os.path.join(out, 'tepeler.png'))
     comp = s.copy()
-    comp.alpha_composite(m.crop((0, 0, 256, m.size[1])), (0, 120))
-    comp.alpha_composite(hl.crop((0, 0, 256, hl.size[1])), (0, 150))
-    comp.resize((768, 720), Image.NEAREST).save(
-        '/tmp/claude-0/-home-claude/8bde4b43-c482-52a6-8885-4cf5aa82d887/scratchpad/bg.png')
+    comp.alpha_composite(m.crop((0, 0, s.size[0], m.size[1])), (0, 118))
+    comp.alpha_composite(hl.crop((0, 0, s.size[0], hl.size[1])), (0, 150))
+    comp.resize((s.size[0] * 2, 480), Image.NEAREST).save(
+        '/tmp/bg_onizleme.png')

@@ -15,7 +15,7 @@ func init() -> void:
 
 func routine_step() -> void:
 	if routine == 1:
-		if screen().x >= 0xe8:
+		if screen().x >= Level.VIEW.x - 0x18:
 			return
 		delay = 1
 		routine = 2

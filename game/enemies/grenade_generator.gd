@@ -17,7 +17,7 @@ func init() -> void:
 
 func routine_step() -> void:
 	if routine == 1:
-		if screen().x >= 0xe0:
+		if screen().x >= Level.VIEW.x - 0x20:
 			return
 		delay = level.ilk_ates(1)
 		routine = 2

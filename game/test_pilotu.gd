@@ -110,7 +110,7 @@ func _pit_ahead(level, p) -> bool:
 		var x: float = p.pos.x + dx
 		var y: float = p.pos.y + 0x15
 		var found := false
-		while y < level.cam.y + 240 + 32:
+		while y < level.cam.y + Level.VIEW.y + 32:
 			if level.col_at(x, y) != 0:
 				found = true
 				break

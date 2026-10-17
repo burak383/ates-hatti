@@ -176,7 +176,7 @@ func _make_scene(name: String) -> Node2D:
 		if item.contains(":"):
 			var cx := int(item.get_slice(":", 0))
 			var row := int(item.get_slice(":", 1))
-			cam.append(Vector2(cx * 16 - 128, row * 16 - 176))
+			cam.append(Vector2(cx * 16 - Level.TAKIP_X, row * 16 - 176))
 	root.set("camera_autoscroll", cam)
 
 	root.set("tema", info.tema)

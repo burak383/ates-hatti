@@ -12,7 +12,7 @@ from PIL import Image
 from piksel import hexc
 
 
-def hall(w=256, h=240):
+def hall(w=426, h=240):
     im = Image.new('RGBA', (w, h))
     px = im.load()
     top, mid, glow = hexc('0e080c'), hexc('24120f'), hexc('5a2410')
@@ -37,7 +37,7 @@ def hall(w=256, h=240):
         px[x, 40] = hexc('2a1a1e') + (255,)
         px[x, 41] = hexc('140c10') + (255,)
     # hanging lamps with light cones
-    for lx in (40, 136, 216):
+    for lx in (40, 128, 216, 304, 392):
         for y in range(42, 70):
             px[lx, y] = hexc('2a1a1e') + (255,)
         for y in range(70, 74):
@@ -167,7 +167,7 @@ if __name__ == '__main__':
     m = Image.open(os.path.join(out, 'daglar.png'))
     g = Image.open(os.path.join(out, 'tepeler.png'))
     comp = s.copy()
-    comp.alpha_composite(m.crop((0, 0, 256, m.size[1])), (0, 100))
-    comp.alpha_composite(g.crop((0, 0, 256, g.size[1])), (0, 140))
-    comp.resize((768, 720), Image.NEAREST).save(
-        '/tmp/claude-0/-home-claude/8bde4b43-c482-52a6-8885-4cf5aa82d887/scratchpad/bg_fab.png')
+    comp.alpha_composite(m.crop((0, 0, s.size[0], m.size[1])), (0, 100))
+    comp.alpha_composite(g.crop((0, 0, s.size[0], g.size[1])), (0, 140))
+    comp.resize((s.size[0] * 2, 480), Image.NEAREST).save(
+        '/tmp/bg_fab_onizleme.png')

@@ -18,7 +18,9 @@ const ACTIONS := {
 ## Default gamepad buttons (SDL / Xbox layout): A or Y jump, X or B fire.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2, 1], "start": [6], "select": [4]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v1.2"
+const SURUM := "v1.3"
+const W := Level.VIEW.x
+const ORTA := Level.VIEW.x / 2
 
 var level: Level
 var levels: Array = []          # [{"n": 1, "scene": PackedScene or "txt": path}]
@@ -196,7 +198,8 @@ func _backdrop() -> Node2D:
 			s.texture = load(path)
 			s.centered = false
 			s.region_enabled = true
-			s.region_rect = Rect2(0, 0, 256, s.texture.get_height())
+			s.region_rect = Rect2(0, 0, W, s.texture.get_height())
+			s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 			s.position = Vector2(0, l[1])
 			n.add_child(s)
 	return n
@@ -229,24 +232,24 @@ func _show_title() -> void:
 	root.add_child(_backdrop())
 	var logo := Sprite2D.new()
 	logo.texture = load("res://assets/baslik.png")
-	logo.position = Vector2(128, 56)
+	logo.position = Vector2(ORTA, 56)
 	root.add_child(logo)
 	# the hero on a rock, watching the sunset
 	var hero := Sprites.make_sprite()
-	hero.position = Vector2(128, 182)
+	hero.position = Vector2(ORTA, 182)
 	root.add_child(hero)
 	Sprites.show(hero, "p_08_0")
 	var floor := ColorRect.new()
 	floor.color = Color("1f3c3e")
 	floor.position = Vector2(0, 201)
-	floor.size = Vector2(256, 39)
+	floor.size = Vector2(W, 39)
 	root.add_child(floor)
-	var row_z := _text(root, "", Vector2(128, 108))
-	var row_b := _text(root, "", Vector2(128, 121))
-	var info := _text(root, "", Vector2(128, 136), Color("c8b8e8"))
-	var press := _text(root, "START'A BAS", Vector2(128, 210), Color("fff2a0"))
-	_text(root, "YUKARI/AŞAĞI: SEÇ  SOL/SAĞ: DEĞİŞTİR", Vector2(128, 226), Color("a890d0"))
-	var ver := _text(root, SURUM, Vector2(250, 4), Color("8070a0"))
+	var row_z := _text(root, "", Vector2(ORTA, 108))
+	var row_b := _text(root, "", Vector2(ORTA, 121))
+	var info := _text(root, "", Vector2(ORTA, 136), Color("c8b8e8"))
+	var press := _text(root, "START'A BAS", Vector2(ORTA, 210), Color("fff2a0"))
+	_text(root, "YUKARI/AŞAĞI: SEÇ  SOL/SAĞ: DEĞİŞTİR", Vector2(ORTA, 226), Color("a890d0"))
+	var ver := _text(root, SURUM, Vector2(W - 6, 4), Color("8070a0"))
 	ver.hiza = Yazi.Hiza.SAG
 	screen = root
 	add_child(root)
@@ -306,21 +309,21 @@ func _game_over() -> void:
 	var root := Node2D.new()
 	var dim := ColorRect.new()
 	dim.color = Color(0.03, 0.02, 0.08, 0.85)
-	dim.size = Vector2(256, 240)
+	dim.size = Level.VIEW
 	root.add_child(dim)
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	layer.add_child(root)
-	_text(root, "OYUN BİTTİ", Vector2(128, 80), Color("ff6a5a"), 2)
+	_text(root, "OYUN BİTTİ", Vector2(ORTA, 80), Color("ff6a5a"), 2)
 	var score: int = level.score if level else 0
-	_text(root, "PUAN %d" % score, Vector2(128, 112), Color("fff2a0"))
+	_text(root, "PUAN %d" % score, Vector2(ORTA, 112), Color("fff2a0"))
 	var hint: Yazi
 	if continues < 0:
-		hint = _text(root, "START: DEVAM", Vector2(128, 140))
+		hint = _text(root, "START: DEVAM", Vector2(ORTA, 140))
 	elif continues > 0:
-		hint = _text(root, "START: DEVAM (%d HAKKIN VAR)" % continues, Vector2(128, 140))
+		hint = _text(root, "START: DEVAM (%d HAKKIN VAR)" % continues, Vector2(ORTA, 140))
 	else:
-		hint = _text(root, "START: BAŞLIK EKRANI", Vector2(128, 140))
+		hint = _text(root, "START: BAŞLIK EKRANI", Vector2(ORTA, 140))
 	screen = layer
 	add_child(layer)
 	await _wait_frames(30)
@@ -346,10 +349,10 @@ func _ending() -> void:
 		level = null
 	var root := Node2D.new()
 	root.add_child(_backdrop())
-	_text(root, "TEBRİKLER!", Vector2(128, 60), Color("fff2a0"), 2)
-	_text(root, "SINIR HATTI GÜVENDE.\nMAKİNE ORDUSU GERİ ÇEKİLDİ.", Vector2(128, 100))
-	_text(root, "PUAN %d" % int(carry.get("score", 0)), Vector2(128, 140), Color("ffc868"))
-	_text(root, "YENİ BÖLÜM YAPMAK İÇİN\nBOLUM_REHBERI.TXT DOSYASINA BAK", Vector2(128, 170), Color("a890d0"))
+	_text(root, "TEBRİKLER!", Vector2(ORTA, 60), Color("fff2a0"), 2)
+	_text(root, "SINIR HATTI GÜVENDE.\nMAKİNE ORDUSU GERİ ÇEKİLDİ.", Vector2(ORTA, 100))
+	_text(root, "PUAN %d" % int(carry.get("score", 0)), Vector2(ORTA, 140), Color("ffc868"))
+	_text(root, "YENİ BÖLÜM YAPMAK İÇİN\nBOLUM_REHBERI.TXT DOSYASINA BAK", Vector2(ORTA, 170), Color("a890d0"))
 	screen = root
 	add_child(root)
 	Ses.song("bolum_sonu", false)
@@ -365,8 +368,8 @@ func _ending() -> void:
 
 func _message_screen(title: String, sub: String) -> void:
 	var root := Node2D.new()
-	_text(root, title, Vector2(128, 100), Color("ff6a5a"))
-	_text(root, sub, Vector2(128, 120))
+	_text(root, title, Vector2(ORTA, 100), Color("ff6a5a"))
+	_text(root, sub, Vector2(ORTA, 120))
 	screen = root
 	add_child(root)
 
@@ -437,16 +440,6 @@ func _read_input() -> int:
 	if bits & Player.UP and bits & Player.DOWN:
 		bits &= ~(Player.UP | Player.DOWN)
 	return bits
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	var fs: bool = event is InputEventKey and event.pressed and (event.keycode == KEY_F11 or
-		(event.keycode == KEY_ENTER and event.alt_pressed))
-	if fs:
-		var w := get_window()
-		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and not OS.has_feature("editor"):
-		get_tree().quit()
 
 
 # ------------------------------------------------------------ testing ----

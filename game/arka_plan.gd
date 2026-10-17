@@ -17,7 +17,7 @@ func _ready() -> void:
 			c.centered = false
 			c.region_enabled = true
 			c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-			c.region_rect = Rect2(0, 0, 256, c.texture.get_height())
+			c.region_rect = Rect2(0, 0, Level.VIEW.x, c.texture.get_height())
 			c.set_meta("base", c.position)
 	if not Engine.is_editor_hint():
 		level = get_parent()
@@ -27,7 +27,7 @@ func _process(_delta: float) -> void:
 	if Engine.is_editor_hint() or level == null or not ("cam" in level):
 		return
 	var cam: Vector2 = level.cam
-	var bottom: float = max(level.level_size.y - 240.0, 0.0)
+	var bottom: float = max(level.level_size.y - Level.VIEW.y, 0.0)
 	for c in get_children():
 		if not (c is Sprite2D) or c.texture == null:
 			continue

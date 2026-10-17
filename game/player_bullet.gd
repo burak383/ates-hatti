@@ -85,7 +85,7 @@ func step() -> bool:
 	timer += 1
 	pos += vel
 	var s: Vector2 = pos - level.cam
-	if s.y >= 0xf0 or s.y < -8 or s.x < 8 or s.x >= 256:
+	if s.y >= 0xf0 or s.y < -8 or s.x < 8 or s.x >= Level.VIEW.x:
 		return false
 	if timer > 1 and s.y >= 0x0c:
 		var code: int = level.bg_collision_code(pos.x, pos.y - 4)

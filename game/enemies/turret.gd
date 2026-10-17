@@ -37,7 +37,7 @@ func _target_aim() -> int:
 func routine_step() -> void:
 	match routine:
 		1:
-			if screen().x < 0xe0:
+			if screen().x < Level.VIEW.x - 0x20:
 				delay = 16
 				routine = 2
 				level.sound("door")

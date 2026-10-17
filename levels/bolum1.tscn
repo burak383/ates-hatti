@@ -12,7 +12,7 @@
 script = ExtResource("1_20es5")
 alt_baslik = "SINIR KARAKOLU"
 allow_scroll_down = false
-camera_autoscroll = PackedVector2Array(832, 272, 1280, 192, 2208, 160)
+camera_autoscroll = PackedVector2Array(784, 272, 1232, 192, 2160, 160)
 
 [node name="ArkaPlan" type="CanvasLayer" parent="."]
 script = ExtResource("2_q6snk")

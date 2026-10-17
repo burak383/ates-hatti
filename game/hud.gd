@@ -2,6 +2,8 @@
 extends CanvasLayer
 
 const WEAPON_LETTER := ["", "H", "Y", "L", "A"]
+const W := Level.VIEW.x
+const ORTA := Level.VIEW.x / 2
 
 var level
 var lives: Array[Sprite2D] = []
@@ -35,21 +37,21 @@ func _ready() -> void:
 	add_child(weapon_label)
 	score_label = Yazi.new()
 	score_label.hiza = Yazi.Hiza.SAG
-	score_label.position = Vector2(248, 10)
+	score_label.position = Vector2(W - 8, 10)
 	score_label.color = Color("fff2a0")
 	add_child(score_label)
 	next_label = Yazi.new()
 	next_label.hiza = Yazi.Hiza.SAG
-	next_label.position = Vector2(248, 20)
+	next_label.position = Vector2(W - 8, 20)
 	next_label.color = Color("8fd89a")
 	add_child(next_label)
 	center = Yazi.new()
 	center.hiza = Yazi.Hiza.ORTA
-	center.position = Vector2(128, 96)
+	center.position = Vector2(ORTA, 96)
 	add_child(center)
 	sub = Yazi.new()
 	sub.hiza = Yazi.Hiza.ORTA
-	sub.position = Vector2(128, 116)
+	sub.position = Vector2(ORTA, 116)
 	sub.color = Color("ffc868")
 	add_child(sub)
 
@@ -100,7 +102,7 @@ func refresh() -> void:
 func show_title(title: String, subtitle := "") -> void:
 	center.text = title
 	center.olcek = 2
-	center.position = Vector2(128, 90)
+	center.position = Vector2(ORTA, 90)
 	sub.text = subtitle
 	title_timer = 150
 
@@ -115,7 +117,7 @@ func show_note(text: String) -> void:
 		return
 	center.olcek = 1
 	center.color = Color("fff2a0")
-	center.position = Vector2(128, 56)
+	center.position = Vector2(ORTA, 56)
 	center.text = text
 	sub.text = ""
 	title_timer = 100
@@ -123,7 +125,7 @@ func show_note(text: String) -> void:
 
 func set_paused(on: bool) -> void:
 	center.olcek = 1
-	center.position = Vector2(128, 104)
+	center.position = Vector2(ORTA, 104)
 	center.text = "DURAKLATILDI" if on else ""
 	center.color = Color.WHITE
 	sub.text = "SELECT: ANA MENÜ" if on else ""
@@ -131,7 +133,7 @@ func set_paused(on: bool) -> void:
 
 func warning() -> void:
 	center.olcek = 2
-	center.position = Vector2(128, 90)
+	center.position = Vector2(ORTA, 90)
 	center.color = Color("ff4a4a")
 	center.text = "DİKKAT!"
 	sub.text = ""
@@ -142,7 +144,7 @@ func show_clear() -> void:
 	center.olcek = 2
 	center.color = Color.WHITE
 	center.visible = true
-	center.position = Vector2(128, 84)
+	center.position = Vector2(ORTA, 84)
 	center.text = "BÖLÜM TAMAM!"
 	sub.text = "PUAN %d" % level.score
 	warn_timer = 0

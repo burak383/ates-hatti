@@ -30,7 +30,7 @@ func init() -> void:
 
 func _check_offscreen() -> void:
 	var s := screen()
-	if s.x < -40 or s.x > 256 + 64 or s.y < -80 or s.y > 280:
+	if s.x < -40 or s.x > Level.VIEW.x + 64 or s.y < -80 or s.y > 280:
 		remove()
 
 
@@ -43,11 +43,11 @@ func routine_step() -> void:
 			if p:
 				if p.pos.x > pos.x + 24:
 					side = 1.0
-				elif p.pos.x < pos.x - 24 and screen().x > 200:
+				elif p.pos.x < pos.x - 24 and screen().x > Level.VIEW.x - 56:
 					side = 1.0
 				target = Vector2(p.pos.x + 64 * side, p.pos.y - 64)
 				target.y = clampf(target.y, level.cam.y + 24, level.cam.y + 140)
-				target.x = clampf(target.x, level.cam.x + 40, level.cam.x + 236)
+				target.x = clampf(target.x, level.cam.x + 40, level.cam.x + Level.VIEW.x - 20)
 			bob += 0.08
 			target.y += sin(bob) * 6.0
 			var d := target - pos

@@ -43,7 +43,10 @@ signal checkpoint(x: float)
 ## per frame to Y = y (world pixels).
 @export var camera_autoscroll := PackedVector2Array()
 
-const VIEW := Vector2(256, 240)
+## Size of the game screen in pixels (16:9). ekran.gd scales it to the window.
+const VIEW := Vector2(426, 240)
+## While scrolling right the camera keeps the player at this screen X.
+const TAKIP_X := 176.0
 const INCLINE_POS := [0, 0, 8, 0, 0, 8]
 # landing_y incline tables, indexed by collision code - 6
 const LAND_CUTOFF := [0x7f, 0x04, 0x04, 0x7f, 0x0c, 0x0c]
@@ -294,8 +297,8 @@ func _update_camera() -> void:
 		safe_cam_y = cam.y
 		safe_x = p.pos.x
 	var s := p.pos - cam
-	if s.x > 0x80:
-		cam.x = minf(p.pos.x - 0x80, maxf(cam_max_x, cam.x))
+	if s.x > TAKIP_X:
+		cam.x = minf(p.pos.x - TAKIP_X, maxf(cam_max_x, cam.x))
 	_run_autoscroll()
 	if s.y < 0x60:
 		cam.y = p.pos.y - 0x60
@@ -339,7 +342,7 @@ func _spawn_enemies() -> void:
 			continue
 		var p: Vector2 = s.pos
 		var reach := -48.0 if s.type.begins_with("boss_") else 8.0
-		if p.x > cam.x + VIEW.x + reach or p.y < cam.y - 16 or p.y > cam.y + 256:
+		if p.x > cam.x + VIEW.x + reach or p.y < cam.y - 16 or p.y > cam.y + VIEW.y + 16:
 			continue
 		s.done = true
 		if p.x < cam.x - 16:
@@ -503,6 +506,14 @@ func boss_appears(b) -> void:
 	Ses.song(boss_muzik)
 	hud.warning()
 	sound("warning")
+
+
+## Locks the screen for a boss fight: the camera stops with its left edge at
+## `want` (or where it already is, and never past the level's right end).
+## Returns that left edge.
+func lock_arena(want: float) -> float:
+	cam_max_x = clampf(maxf(want, cam.x), 0.0, maxf(level_size.x - VIEW.x, 0.0))
+	return cam_max_x
 
 
 func player_game_over(_p: Player) -> void:
