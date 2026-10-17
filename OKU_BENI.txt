@@ -2,10 +2,12 @@ ATEŞ HATTI
 ==========
 
 Yandan kaydırmalı aksiyon oyunu. Karakterler, düşmanlar, bölümler, müzik
-ve sesler bu oyun için sıfırdan yapıldı; tank, iri asker ve örümcek robot
-patronlarının çizimleri CraftPix.net'in ücretsiz "Factory Boss Enemies"
-paketinden (assets/craftpix/KAYNAK.txt). Hiçbir ROM gerekmez. Kişisel
-kullanım içindir.
+ve sesler bu oyun için sıfırdan yapıldı. Senin eklediğin paketlerden
+gelenler: tank, iri asker ve örümcek robot patronları (CraftPix "Factory
+Boss Enemies"), ağaçlar ve kayalar (FreeEnvironment), parlayan mermiler
+(Lasers Bullets 1-66) ve şehir arka planları (CraftPix "City
+Backgrounds"). Kaynakları KAYNAKLAR.txt dosyasında. Hiçbir ROM gerekmez.
+Kişisel kullanım içindir.
 
 Sınır karakolunu ele geçiren makine ordusuna karşı tek başına ilerle.
 2 bölüm var:
@@ -60,7 +62,8 @@ bayraktan başlarsın.
 
 Kendi yaptığın kol yanlış tuşlara basıyorsa kontroller.cfg dosyasındaki
 numaraları değiştir (dosyanın içinde açıklama var). Atılma tuşu (dash),
-ekran büyütme, müzik ve efekt ses seviyesi ve can puanı da aynı dosyada.
+ekran büyütme, mermi görünümü (parlak / klasik), müzik ve efekt ses
+seviyesi ve can puanı da aynı dosyada.
 Kolunda LB/RB yoksa aşağı + zıpla ile atılabilirsin.
 
 Hareketler:

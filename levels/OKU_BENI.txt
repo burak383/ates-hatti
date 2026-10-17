@@ -36,9 +36,15 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
   asagi_kaydir: hayir        hayir = kamera sadece yukarı kayar (aşağı düşen
                              ölür). evet = kamera oyuncuyu aşağı da izler.
   tema: gunbatimi            görünüm: gunbatimi (gün batımı, çimen, tank
-                             patronlu dış mekân) veya fabrika (paslı
-                             çelik fabrika içi, zehirli su, farklı renkli
-                             robotlar). Aynı harita iki temada da çizilir.
+                             patronlu dış mekân), fabrika (paslı çelik
+                             fabrika içi, zehirli su, farklı renkli
+                             robotlar) ya da sehir1 ... sehir8 (8 farklı
+                             şehir manzarası arkada, zemin çelik çatılar,
+                             kırmızı robotlar: sehir1 gece mavisi, sehir2
+                             pembe, sehir3 sisli mavi, sehir4 kızıl,
+                             sehir5 bulutlu gündüz, sehir6 neon mor,
+                             sehir7 pembe akşam, sehir8 yeşilimsi gece).
+                             Aynı harita her temada çizilir.
   kamera: 60:28 88:23        oyuncu 60. sütuna gelince kamera, 28. satırdaki
                              zemin ekranın altına gelecek şekilde yukarı kayar.
                              Bölüm yukarı tırmanıyorsa bunları ekle.
@@ -83,6 +89,16 @@ Süs (sadece görüntü, üstünde durulmaz). Zeminin hemen üstündeki kareye k
   y       çam ağacı (2 kare yüksek)
   i       tabela (2 kare)  l   lamba direği (2 kare)
   f       tel çit          u   varil
+
+Büyük süsler (ağaç paketi; sadece görüntü, zeminin hemen üstündeki kareye
+koy, resim o karenin ortasında zemine basar; komşu karelere taşar):
+  a   büyük çam       g   ince çam        h   koyu çam
+  k   karlı çam       d   kuru ağaç
+  m   büyük gri kaya  n   buz kayası
+  s t kaktüsler       v   dikenli incir kaktüsü
+  p q agavlar         r x z  kırmızı / turuncu / mor mercan
+Bunlar zeminin arkasında, oyuncunun ve düşmanların arkasında çizilir;
+yokuş yerine düz zemine koy. Aynı karede hem süs hem düşman olamaz.
 
 Oyuncu:
   *   başlangıç yeri (zeminin üstündeki kareye koy)
