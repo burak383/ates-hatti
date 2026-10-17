@@ -73,6 +73,8 @@ const ENEMY_SCRIPTS := {
 	"shockwave": preload("res://game/enemies/shockwave.gd"),
 	"boss_tank": preload("res://game/enemies/boss_tank.gd"),
 	"boss_gun": preload("res://game/enemies/boss_gun.gd"),
+	"zehir_gazi": preload("res://game/enemies/zehir_gazi.gd"),
+	"tank_mermisi": preload("res://game/enemies/tank_mermisi.gd"),
 }
 const MAX_ENEMIES := 20
 
@@ -270,6 +272,9 @@ func _physics_process(_delta: float) -> void:
 func level_clear() -> void:
 	if done:
 		return
+	if hit_log and boss_frame >= 0:
+		hit_log.store_line("#boss,%d,%d" % [frame - boss_frame, deaths])
+		hit_log.flush()
 	done = true
 	player.ctrl = 0
 	Ses.song("bolum_sonu", false)
@@ -294,6 +299,11 @@ func _enemy_collisions(e: Enemy) -> void:
 ## back left), scrolls up when the player climbs above $60 and down below $a0.
 func _update_camera() -> void:
 	var p := player
+	if boss != null and cam.x < cam_max_x:
+		# a boss locked the screen ahead: glide there, pushing the player along
+		cam.x = minf(cam.x + 2.0, cam_max_x)
+		if p.state == 2 and p.pos.x < cam.x + 0x14:
+			p.pos.x = cam.x + 0x14
 	if p.state == 0:
 		return
 	if p.state == 2 and p.jump_status == 0 and p.surface != 0:
@@ -503,8 +513,12 @@ func sound(name: String) -> void:
 		Ses.play(name)
 
 
+var boss_frame := -1
+
+
 func boss_appears(b) -> void:
 	boss = b
+	boss_frame = frame
 	cam_max_x = cam.x
 	Ses.song(boss_muzik)
 	hud.warning()

@@ -23,7 +23,7 @@ func routine_step() -> void:
 
 func _check_offscreen() -> void:
 	var s := screen()
-	if s.x < -16 or s.x > 272 or t > 400:
+	if s.x < -16 or s.x > Level.VIEW.x + 16 or t > 400:
 		remove()
 
 

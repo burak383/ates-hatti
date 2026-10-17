@@ -58,6 +58,11 @@ func _decide(level) -> int:
 		bits |= Player.RIGHT
 	elif boss_here and sx > 96:
 		bits |= Player.LEFT
+	# --- boss specific dodging (what a player learns after a try or two)
+	if boss_here:
+		var dodge := _boss_dodge(level, p, sx)
+		if dodge >= 0:
+			return dodge | (bits & Player.B)
 	# --- aiming at the closest enemy ahead
 	var target = null if boss_here else _closest_enemy(level, p)
 	if target:
@@ -92,6 +97,45 @@ func _decide(level) -> int:
 			bits |= Player.A
 			bits &= ~Player.DOWN
 	return bits
+
+
+var _plans := {}   # threat -> will the pilot dodge it (decided once)
+
+
+func _plan(key) -> bool:
+	if not _plans.has(key):
+		_plans[key] = rng.randf() < skill + 0.35
+	return _plans[key]
+
+
+## Extra input against the tank boss, or -1 to play normally. Whether a
+## threat is dodged is decided once per threat (like a player who either
+## sees it coming or doesn't).
+func _boss_dodge(level, p, sx: float) -> int:
+	var b = level.boss
+	if b.kind() != "boss_tank":
+		return -1
+	for e in level.enemies:
+		if e.kind() == "zehir_gazi" and not e.removed and _plan(e.get_instance_id()):
+			return Player.DOWN if p.jump_status == 0 else 0
+	if b.act == "ram" and b.adim <= 2 and _plan("act%d" % b.act_no):
+		return Player.LEFT if sx > 70 else 0
+	for e in level.enemies:
+		if e.kind() != "tank_mermisi" or e.dying or e.removed or not _plan(e.get_instance_id()):
+			continue
+		var dy: float = p.pos.y + 0x15 - e.pos.y
+		var vy: float = e.vel.y
+		var g := 0.14
+		var disc := vy * vy + 2.0 * g * dy
+		if disc < 0:
+			continue
+		var tl := (-vy + sqrt(disc)) / g
+		var land: float = e.pos.x + e.vel.x * tl
+		if absf(land - p.pos.x) < 26:
+			if land >= p.pos.x and sx > 40:
+				return Player.LEFT
+			return Player.RIGHT
+	return -1
 
 
 func _closest_enemy(level, p):

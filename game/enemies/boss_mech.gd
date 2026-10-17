@@ -31,6 +31,7 @@ var explosions_left := 0
 var core_sprite: Sprite2D
 var wrecked := false
 var land_y := 0.0
+var boss_adi := "ÇELİK DEV"
 
 
 func init() -> void:

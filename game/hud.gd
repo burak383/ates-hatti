@@ -17,6 +17,10 @@ var next_label: Yazi
 var lives_flash := 0
 var title_timer := 0
 var warn_timer := 0
+var bar_back: ColorRect
+var bar_fill: ColorRect
+var bar_name: Yazi
+const BAR_W := 140.0
 
 
 func _ready() -> void:
@@ -54,6 +58,25 @@ func _ready() -> void:
 	sub.position = Vector2(ORTA, 116)
 	sub.color = Color("ffc868")
 	add_child(sub)
+	# boss health bar (top middle)
+	bar_back = ColorRect.new()
+	bar_back.color = Color("1a1020")
+	bar_back.position = Vector2(ORTA - BAR_W / 2 - 1, 13)
+	bar_back.size = Vector2(BAR_W + 2, 6)
+	bar_back.visible = false
+	add_child(bar_back)
+	bar_fill = ColorRect.new()
+	bar_fill.color = Color("ff5a4a")
+	bar_fill.position = Vector2(ORTA - BAR_W / 2, 14)
+	bar_fill.size = Vector2(BAR_W, 4)
+	bar_fill.visible = false
+	add_child(bar_fill)
+	bar_name = Yazi.new()
+	bar_name.hiza = Yazi.Hiza.ORTA
+	bar_name.position = Vector2(ORTA, 3)
+	bar_name.color = Color("ffb0a0")
+	bar_name.visible = false
+	add_child(bar_name)
 
 
 func refresh() -> void:
@@ -71,6 +94,7 @@ func refresh() -> void:
 		score_label.text = str(shown_score)
 		var step: int = Ayar.ekstra_can()
 		next_label.text = "+1 CAN: %d" % ((shown_score / step + 1) * step)
+	_boss_bar()
 	if lives_flash > 0:
 		lives_flash -= 1
 	var show_hearts: bool = p.hp_max > 1 and p.state != 0
@@ -97,6 +121,21 @@ func refresh() -> void:
 			center.visible = true
 			center.text = ""
 			center.color = Color.WHITE
+
+
+func _boss_bar() -> void:
+	var b = level.boss
+	var on: bool = b != null and is_instance_valid(b) and "max_hp" in b and b.max_hp > 0 and b.hp > 0 \
+		and not b.removed
+	bar_back.visible = on
+	bar_fill.visible = on
+	bar_name.visible = on
+	if not on:
+		return
+	var f := clampf(float(b.hp) / b.max_hp, 0.0, 1.0)
+	bar_fill.size.x = roundf(BAR_W * f)
+	bar_fill.color = Color("ff5a4a") if f > 0.5 else (Color("ffb040") if f > 0.25 else Color("ffe060"))
+	bar_name.text = str(b.get("boss_adi")) if b.get("boss_adi") != null else ""
 
 
 func show_title(title: String, subtitle := "") -> void:

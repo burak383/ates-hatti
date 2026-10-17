@@ -1,0 +1,11 @@
+Bu klasördeki patron grafikleri oyuncunun eklediği ücretsiz paketten:
+"Free Factory Boss Enemies Asset Pack for Cyberpunk" - CraftPix.net
+https://craftpix.net/freebies/   (lisans: https://craftpix.net/file-licenses/)
+
+  tank/     1. bölüm patronu "Zehir Tankı"
+  orumcek/  2. bölüm ara patronu "Tırpan"
+  iri/      1. bölüm ara patronu "Kaya"
+
+Her kare 96x96 piksel, yatay şeritler halinde. Oyunda 2 kat büyütülerek
+çiziliyor. Aynı adla, aynı kare düzeninde başka bir PNG koyarsan oyun
+onu kullanır.

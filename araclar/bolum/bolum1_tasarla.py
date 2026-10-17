@@ -98,10 +98,7 @@ ground(x, 152, g)
 ground(153, W - 1, 21, '%')
 for yy in (19, 20):
     row_of(163, 164, yy, '&')
-for yy in (19, 20):
-    row_of(176, 177, yy, '&')
-for yy in (17, 18, 19, 20):
-    row_of(178, 179, yy, '&')
+# (the boss arena from column 172 on is kept flat for the tank fight)
 
 # ------------------------------------------------------------ background --
 # base wall: rows 8..20 from column 156, parapet on top, windows, doors
@@ -158,11 +155,11 @@ enemies = [
     # E: climb to the base
     (131, 'R'), (137, 'R'), (142, 'T'), (145, 'R'), (146, '2', 12), (148, 'G'),
     # F: base
-    (157, 'R'), (160, 'D'), (166, 'B'), (169, 'T'), (176, 'R'),
-    (178, 'V'), (178, '2', 10),
+    (157, 'R'), (160, 'D'), (166, 'B'), (169, 'T'), (174, 'R'),
+    (175, '2', 10),
     (192, '@'),
     # checkpoints
-    (46, '!'), (82, '!'), (130, '!'), (182, '!'),
+    (46, '!'), (82, '!'), (130, '!'), (171, '!'),
 ]
 for e in enemies:
     x, ch = e[0], e[1]

@@ -1,0 +1,79 @@
+## A sprite drawn from animation strips: PNG files whose frames are equal
+## squares side by side (the CraftPix boss art in assets/craftpix/<folder>/,
+## e.g. tank/Idle.png = 6 frames of 96x96). Drawn `kat` times bigger, facing
+## left when `sola` (the art faces right), with the frame pixel `capa`
+## (counted in the left-facing picture) on the node's position.
+class_name Serit
+extends Sprite2D
+
+static var _cache := {}
+
+var klasor := ""
+var kare := 96
+var capa := Vector2(48, 96)
+var sola := true
+var anim := ""
+var adet := 1          # frames in the current strip
+
+
+func _init(folder := "", frame_size := 96, scale_by := 2.0, anchor := Vector2(48, 96)) -> void:
+	klasor = folder
+	kare = frame_size
+	capa = anchor
+	scale = Vector2(scale_by, scale_by)
+	centered = false
+
+
+static func doku(folder: String, name: String) -> Texture2D:
+	var path := "res://assets/craftpix/%s/%s.png" % [folder, name]
+	if not _cache.has(path):
+		_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[path]
+
+
+## Shows frame `i` (wraps around) of strip `name`.
+func goster(name: String, i: int) -> void:
+	if name != anim:
+		anim = name
+		texture = doku(klasor, name)
+		if texture == null:
+			visible = false
+			return
+		adet = maxi(1, texture.get_width() / kare)
+		hframes = adet
+		vframes = maxi(1, texture.get_height() / kare)
+	if texture == null:
+		return
+	visible = true
+	frame = posmod(i, adet)
+	flip_h = sola
+	offset = -capa
+
+
+## Frames in strip `name`.
+func uzunluk(name: String) -> int:
+	var t := doku(klasor, name)
+	return maxi(1, t.get_width() / kare) if t else 1
+
+
+## Opaque-pixel grid of one frame (cells of `cell` px; a cell counts when at
+## least `min_px` of its pixels are opaque), used as a hit mask.
+static func maske(folder: String, name: String, frame_i: int, size := 96, cell := 4, min_px := 4) -> PackedByteArray:
+	var out := PackedByteArray()
+	var t := doku(folder, name)
+	if t == null:
+		return out
+	var img := t.get_image()
+	if img.is_compressed():
+		img.decompress()
+	var n := size / cell
+	out.resize(n * n)
+	for cy in n:
+		for cx in n:
+			var c := 0
+			for y in cell:
+				for x in cell:
+					if img.get_pixel(frame_i * size + cx * cell + x, cy * cell + y).a > 0.5:
+						c += 1
+			out[cy * n + cx] = 1 if c >= min_px else 0
+	return out
