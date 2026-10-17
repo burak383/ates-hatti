@@ -21,7 +21,7 @@
 extends Enemy
 
 const KAT := 2.0
-const CAPA := Vector2(50, 96)           # tank centre on the floor (left-facing frame)
+const CAPA := Vector2(45, 96)           # tank centre on the floor (right-facing frame)
 const CORE_HP := 110                    # times the difficulty's patron_can
 const LOCK_SCREEN_X := Level.VIEW.x - 96.0
 const MUZZLE := [Vector2(-88, -76), Vector2(-82, -96), Vector2(-74, -106)]
@@ -343,7 +343,7 @@ func _throw() -> void:
 
 ## Is there tank at this point (relative to pos)?
 func _solid(rel: Vector2) -> bool:
-	var fx := 95.0 - (rel.x / KAT + CAPA.x)
+	var fx := CAPA.x - rel.x / KAT
 	var fy := rel.y / KAT + CAPA.y
 	if fx < 0 or fy < 0 or fx >= 96 or fy >= 96 or mask.is_empty():
 		return false

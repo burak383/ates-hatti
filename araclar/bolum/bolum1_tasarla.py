@@ -76,9 +76,7 @@ row_of(34, 39, G0 - 2, '=')
 ground(42, 49, G0)
 x, g = rise(49, G0, 4)              # 50..57 slope, flat from 58 at row 28
 ground(x, 80, g)
-# crate pile on the plateau
-for yy in (g - 2, g - 1):
-    row_of(66, 67, yy, '&')
+# (the plateau is kept clear: the mid-boss "Kaya" fights here)
 # C: cliff to row 23, reached by a rock ledge
 row_of(77, 80, 25, '-')
 ground(81, 99, 23)
@@ -147,7 +145,8 @@ enemies = [
     # A: riverside
     (12, '1', 26), (19, 'R'), (26, 'R'), (36, 'R'), (45, 'N'), (48, 'R'),
     # B: hill and plateau
-    (55, 'R'), (56, '2', 22), (61, 'R'), (64, 'G'), (69, 'B'), (72, 'R'),
+    (55, 'R'), (56, '2', 22),
+    (76, 'K'),                      # mid-boss "Kaya" jumps down from the cliff
     # C: cliff top
     (84, 'N'), (88, 'R'), (91, 'R'), (96, 'R'), (98, 'J'),
     # D: canyon bridges

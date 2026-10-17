@@ -11,7 +11,7 @@
 extends Enemy
 
 const LOCK_SCREEN_X := Level.VIEW.x - 72.0
-const CORE_HP := 44              # times the difficulty's patron_can
+const CORE_HP := 38              # times the difficulty's patron_can
 const BODY_BOX := Rect2(-30, -96, 56, 96)
 # around the core centre; reaches the front of the chest so shots at core
 # height hitting the torso from the left count
@@ -32,6 +32,8 @@ var core_sprite: Sprite2D
 var wrecked := false
 var land_y := 0.0
 var boss_adi := "ÇELİK DEV"
+var warn: Yazi
+var warn_t := 0
 
 
 func init() -> void:
@@ -53,6 +55,15 @@ func init() -> void:
 	routine = 0
 	core_sprite = Sprites.make_sprite()
 	add_child(core_sprite)
+	# v1.3: a blinking "!" announces every attack (like the other bosses)
+	warn = Yazi.new()
+	warn.text = "!"
+	warn.olcek = 2
+	warn.hiza = Yazi.Hiza.ORTA
+	warn.color = Color("ffe040")
+	warn.position = Vector2(-8, -128)
+	warn.visible = false
+	add_child(warn)
 
 
 func _check_offscreen() -> void:
@@ -131,19 +142,25 @@ func _next_action() -> void:
 				target_x = clampf(p.pos.x + 90, x_min, x_max)
 			routine = 2
 		"cannon":
-			shots_left = 3 if not phase2() else 4
-			delay = 20
+			shots_left = 2 if not phase2() else 3
+			delay = _uyar(30)
 			routine = 3
 		"stomp":
-			delay = 28
+			delay = _uyar(36)
 			routine = 4
 		"leap":
-			delay = 22
+			delay = _uyar(30)
 			routine = 5
 		"rockets":
 			shots_left = 2
-			delay = 16
+			delay = _uyar(26)
 			routine = 7
+
+
+func _uyar(n: int) -> int:
+	warn_t = n
+	level.sound("charge")
+	return n
 
 
 func _walk() -> void:
@@ -172,7 +189,7 @@ func _cannon() -> void:
 	fire_at_player(muzzle, 2)
 	level.sound("turret")
 	shots_left -= 1
-	delay = 14
+	delay = 22
 	if shots_left <= 0:
 		delay = level.ates_arasi(40)
 		routine = 1
@@ -295,6 +312,9 @@ func _die() -> void:
 
 
 func draw_sprite() -> void:
+	if warn_t > 0:
+		warn_t -= 1
+	warn.visible = warn_t > 0 and (warn_t >> 2) & 1 == 0 and routine < 8
 	Sprites.show(sprite, "mech_x" if wrecked else "mech_" + pose)
 	if wrecked:
 		Sprites.show(core_sprite, "mech_core_2")

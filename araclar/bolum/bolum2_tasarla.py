@@ -1,14 +1,16 @@
 """Level 2 ("Demir Fabrika"), v1.2: inside a steel works (theme "fabrika").
 Loading dock -> toxic coolant pool crossed on hanging platforms -> a zigzag
-climb up catwalks -> upper floor with pits and containers -> ramp up to the
-furnace hall where the walker boss "Çelik Dev" drops in.
+climb up catwalks -> upper floor with pits and containers -> the assembly
+hall where the mid-boss "Tırpan" (v1.3) waits -> ramp up to the furnace hall
+where the walker boss "Çelik Dev" drops in.
 Writes levels/bolum2.txt.
 
     python3 bolum2_tasarla.py
 """
 import os
 
-W, H = 165, 34
+W, H = 193, 34
+S = 28          # v1.3: columns added for the assembly hall (mid-boss arena)
 Z = [['.'] * W for _ in range(H)]
 A = [['.'] * W for _ in range(H)]
 
@@ -86,25 +88,26 @@ row_of(65, 71, 24, '=')
 row_of(62, 68, 21, '=')
 row_of(64, 77, 18, '=')
 U = 18
-ground(78, 118, U)
+ground(78, 118 + S, U)
 # D: upper floor with pits and containers
 clear(92, 93, U, H - 1)
 clear(101, 103, U, H - 1)
 row_of(100, 104, U - 2, '-')
 block(96, 97, U - 2, U - 1, '&')
 block(112, 113, U - 2, U - 1, '&')
+# D2: assembly hall 119..146, flat: mid-boss "Tırpan"
 # E: ramp up to the furnace hall (row 15)
-x, g = rise(118, U, 3)                 # 119..124, flat from 125 at row 15
-ground(x, 134, g)
+x, g = rise(118 + S, U, 3)             # 147..152, flat from 153 at row 15
+ground(x, 134 + S, g)
 # F: boss arena, heavy deck
-ground(135, W - 1, g, '%')
+ground(135 + S, W - 1, g, '%')
 
 # ------------------------------------------------------------ background --
 for xx in range(W):
     fl = floor_row(xx)
     if fl >= H:
         continue
-    top = max(0, fl - 7) if xx < 135 else 1
+    top = max(0, fl - 7) if xx < 135 + S else 1
     put(xx, top, 't', A)
     for yy in range(top + 1, fl):
         put(xx, yy, 'W', A)
@@ -115,12 +118,12 @@ for xx in range(W):
         put(xx, fl - 2, 'v', A)
     if xx % 11 == 0 and top + 2 < fl:
         put(xx, top + 2, 'p', A)
-for xx in range(135, W):
+for xx in range(135 + S, W):
     for yy in (4, 5):
         if xx % 8 in (2, 3, 4):
             put(xx, yy, 'n', A)
     put(xx, 9, 's', A)
-for dx, fl in ((88, U), (108, U), (140, 15)):
+for dx, fl in ((88, U), (108, U), (124, U), (140, U), (140 + S, 15)):
     for yy in range(fl - 3, fl):
         put(dx, yy, 'D', A)
         put(dx + 1, yy, 'D', A)
@@ -128,8 +131,9 @@ for dx, fl in ((88, U), (108, U), (140, 15)):
 # ---------------------------------------------------------- decoration ---
 for xx, ch in [(3, 'b'), (6, 'c'), (12, 'l'), (14, 'o'), (23, 'u'), (24, 'u'), (26, 'i'),
                (58, 'f'), (59, 'f'), (79, 'l'), (84, 'c'), (90, 'u'), (95, 'b'), (99, 'o'),
-               (106, 'l'), (110, 'i'), (116, 'c'), (126, 'y'), (130, 'l'), (137, 'l'),
-               (150, 'u'), (151, 'u'), (162, 'l')]:
+               (106, 'l'), (110, 'i'), (116, 'c'), (121, 'l'), (132, 'u'), (133, 'u'), (145, 'l'),
+               (126 + S, 'y'), (130 + S, 'l'), (137 + S, 'l'),
+               (150 + S, 'u'), (151 + S, 'u'), (162 + S, 'l')]:
     put(xx, top_row(xx) - 1, ch)
 
 # -------------------------------------------------------------- enemies ---
@@ -145,11 +149,14 @@ enemies = [
     (80, '!'),
     # D: upper floor
     (88, 'D'), (95, '1', 9), (97, 'N'), (106, 'B'), (108, 'D'), (112, 'W', 9), (115, 'R'),
+    (117, '!'),
+    # D2: assembly hall
+    (140, 'O'),
     # E: ramp
-    (121, 'R'), (128, 'T'), (131, 'R'),
-    (133, '!'),
+    (121 + S, 'R'), (128 + S, 'T'), (131 + S, 'R'),
+    (133 + S, '!'),
     # F: boss
-    (157, 'M'),
+    (157 + S, 'M'),
 ]
 for e in enemies:
     xx, ch = e[0], e[1]

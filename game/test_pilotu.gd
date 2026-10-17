@@ -113,6 +113,8 @@ func _plan(key) -> bool:
 ## sees it coming or doesn't).
 func _boss_dodge(level, p, sx: float) -> int:
 	var b = level.boss
+	if b is AraPatron:
+		return _ara_dodge(level, p, b)
 	if b.kind() != "boss_tank":
 		return -1
 	for e in level.enemies:
@@ -136,6 +138,40 @@ func _boss_dodge(level, p, sx: float) -> int:
 				return Player.LEFT
 			return Player.RIGHT
 	return -1
+
+
+## Against a mid-boss: get away from its landing mark, its charge and its
+## scythe, dash through when cornered.
+func _ara_dodge(level, p, b) -> int:
+	if b.routine != 1 or not _plan("ara%d" % b.act_no):
+		return -1
+	var dx: float = p.pos.x - b.pos.x
+	var away := Player.LEFT if dx < 0 else Player.RIGHT
+	var room: bool = (p.pos.x - level.cam.x > 40) if dx < 0 else (level.cam.x + Level.VIEW.x - p.pos.x > 40)
+	var danger := false
+	var reach := 0.0
+	match b.act:
+		"leap":
+			if b.adim <= 2:
+				dx = p.pos.x - b.target_x
+				away = Player.LEFT if dx < 0 else Player.RIGHT
+				room = (p.pos.x - level.cam.x > 40) if dx < 0 else (level.cam.x + Level.VIEW.x - p.pos.x > 40)
+				danger = absf(dx) < 70
+		"charge":
+			danger = b.adim <= 3
+			reach = 110.0
+		"sweep", "walk":
+			danger = true
+			reach = 130.0
+	if not danger:
+		return -1
+	if reach > 0 and absf(dx) > reach:
+		return 0
+	if room:
+		return away
+	if p.dash_cool == 0 and absf(dx) < 80:
+		return Player.DASH | (Player.RIGHT if dx < 0 else Player.LEFT)
+	return 0
 
 
 func _closest_enemy(level, p):
@@ -175,7 +211,7 @@ func _wall_ahead(level, p) -> bool:
 
 func _bullet_coming(level, p) -> bool:
 	for e in level.enemies:
-		if not (e is EnemyBullet or e.kind() == "grenade" or e.kind() == "shockwave"):
+		if not (e is EnemyBullet or e.kind() in ["grenade", "shockwave", "kaya_tasi"]):
 			continue
 		var d: Vector2 = e.pos - p.pos
 		var vx: float = e.vel.x if e.kind() != "shockwave" else (1.0 if e.attrs & 1 else -1.0)

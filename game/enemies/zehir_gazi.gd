@@ -5,8 +5,8 @@
 ## through it.
 extends Enemy
 
-## muzzle point in the left-facing frame
-const CAPA := Vector2(95, 50)
+## muzzle point in the (right-facing) frame
+const CAPA := Vector2(0, 50)
 ## opaque box of every frame [x0, y0, x1, y1] (right-facing frame pixels)
 const KUTU := {
 	"Gas_Start": [[0, 43, 25, 56], [0, 41, 36, 58], [0, 36, 48, 60], [0, 29, 60, 63], [0, 30, 71, 74], [0, 28, 75, 83], [0, 17, 76, 84], [0, 14, 78, 78]],

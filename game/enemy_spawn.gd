@@ -5,7 +5,8 @@
 extends Marker2D
 
 ## soldier, sniper, flying_capsule, soldier_generator, grenade_generator,
-## grenade_thrower, sandbag_sniper, turret, boss_tank
+## grenade_thrower, sandbag_sniper, turret, drone, boss_tank, boss_mech,
+## ara_kaya, ara_tirpan (mid-bosses)
 @export var enemy_type := "soldier":
 	set(v):
 		enemy_type = v

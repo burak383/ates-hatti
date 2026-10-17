@@ -2,7 +2,7 @@
 ## squares side by side (the CraftPix boss art in assets/craftpix/<folder>/,
 ## e.g. tank/Idle.png = 6 frames of 96x96). Drawn `kat` times bigger, facing
 ## left when `sola` (the art faces right), with the frame pixel `capa`
-## (counted in the left-facing picture) on the node's position.
+## (counted in the original, right-facing picture) on the node's position.
 class_name Serit
 extends Sprite2D
 
@@ -47,7 +47,7 @@ func goster(name: String, i: int) -> void:
 	visible = true
 	frame = posmod(i, adet)
 	flip_h = sola
-	offset = -capa
+	offset = Vector2(-(kare - 1 - capa.x) if sola else -capa.x, -capa.y)
 
 
 ## Frames in strip `name`.

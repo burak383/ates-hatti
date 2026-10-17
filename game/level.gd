@@ -75,6 +75,9 @@ const ENEMY_SCRIPTS := {
 	"boss_gun": preload("res://game/enemies/boss_gun.gd"),
 	"zehir_gazi": preload("res://game/enemies/zehir_gazi.gd"),
 	"tank_mermisi": preload("res://game/enemies/tank_mermisi.gd"),
+	"ara_kaya": preload("res://game/enemies/ara_kaya.gd"),
+	"ara_tirpan": preload("res://game/enemies/ara_tirpan.gd"),
+	"kaya_tasi": preload("res://game/enemies/kaya_tasi.gd"),
 }
 const MAX_ENEMIES := 20
 
@@ -354,9 +357,12 @@ func _spawn_enemies() -> void:
 		if s.done:
 			continue
 		var p: Vector2 = s.pos
-		var reach := -48.0 if s.type.begins_with("boss_") else 8.0
+		var reach := -48.0 if s.type.begins_with("boss_") or s.type.begins_with("ara_") else 8.0
 		if p.x > cam.x + VIEW.x + reach or p.y < cam.y - 16 or p.y > cam.y + VIEW.y + 16:
 			continue
+		if boss != null and not (s.type.begins_with("boss_") or s.type.begins_with("ara_") \
+				or s.type == "flying_capsule"):
+			continue   # nothing else joins a boss fight (they come after it)
 		s.done = true
 		if p.x < cam.x - 16:
 			continue
@@ -519,10 +525,28 @@ var boss_frame := -1
 func boss_appears(b) -> void:
 	boss = b
 	boss_frame = frame
+	# the boss fights alone: ordinary enemies on screen blow up
+	for e in enemies:
+		if e != b and not e.is_boss and not e.dying and not e.removed and not e.has_method("picked_up") \
+				and e.hp < 0xf0 and not (e is EnemyBullet):
+			e.start_explosion()
 	cam_max_x = cam.x
 	Ses.song(boss_muzik)
 	hud.warning()
 	sound("warning")
+
+
+## A mid-boss is beaten: the screen scrolls on and the level's song returns.
+func mid_boss_done(b) -> void:
+	if hit_log and boss_frame >= 0:
+		hit_log.store_line("#ara,%d,%d" % [frame - boss_frame, deaths])
+		hit_log.flush()
+	if boss == b:
+		boss = null
+		boss_frame = -1
+	cam_max_x = INF
+	Ses.song(muzik)
+	hud.show_note("YOL AÇIK!")
 
 
 ## Locks the screen for a boss fight: the camera stops with its left edge at
