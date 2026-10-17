@@ -211,9 +211,18 @@ func _animate_death() -> void:
 	sprite_code = DEATH_SPRITES[anim_frame]
 
 
-## Hit by an enemy or a bullet
-func kill() -> void:
-	if state != 2 or new_life_timer > 0 or invincible_timer > 0 or level.god_mode:
+## Hit by an enemy or a bullet (`cause` names what hit, for the test log)
+func kill(cause := "") -> void:
+	if state != 2 or new_life_timer > 0 or invincible_timer > 0:
+		return
+	level.log_hit(self, cause)
+	if level.god_mode:
+		# test mode: count the hit, then respawn like after a real death
+		# (same drop-in place, weapon lost) without using up a life
+		lives += 1
+		weapon = Weapon.REGULAR
+		rapid = false
+		state = 1
 		return
 	state = 3
 	level.sound("player_death")
@@ -302,7 +311,7 @@ func _apply_y_vel_check_bottom() -> void:
 	if screen_pos().y >= 0xe0:
 		new_life_timer = 0
 		invincible_timer = 0
-		kill()
+		kill("dusme")
 		return
 	_apply_y_vel()
 

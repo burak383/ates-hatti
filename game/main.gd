@@ -36,6 +36,8 @@ var shot_dir := ""
 var shot_every := 0
 var frame := 0
 var trace_file: FileAccess
+var pilot: TestPilotu
+var hit_log: FileAccess
 
 
 func _ready() -> void:
@@ -61,7 +63,7 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x"] and i + 1 < a.size():
+		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -74,6 +76,10 @@ func _parse_args() -> Dictionary:
 		trace_file.store_line("frame,px,py,camx,camy,surface,jump,state")
 	if out.has("frames"):
 		frames_limit = int(out.frames)
+	if out.has("otopilot"):
+		pilot = TestPilotu.new(int(out.otopilot), float(out.get("beceri", "0.5")))
+	if out.has("vurulma-log"):
+		hit_log = FileAccess.open(out["vurulma-log"], FileAccess.WRITE)
 	if out.has("shots"):
 		shot_dir = out.shots
 		shot_every = int(out.get("shot-every", "60"))
@@ -137,6 +143,9 @@ func _start_level() -> void:
 		args.erase("x")
 	level.input_source = _read_input
 	level.finished.connect(_on_finished)
+	if hit_log:
+		hit_log.store_line("#bolum,%d" % levels[level_i].n)
+		level.hit_log = hit_log
 	add_child(level)
 
 
@@ -357,6 +366,8 @@ func _load_pad_config() -> Dictionary:
 
 
 func _read_input() -> int:
+	if pilot:
+		return pilot.input(level if level and is_instance_valid(level) else null)
 	if not script_steps.is_empty():
 		return script_held
 	var bits := 0
@@ -417,8 +428,8 @@ func _process(_delta: float) -> void:
 		get_viewport().get_texture().get_image().save_png(shot_dir.path_join("f_%05d.png" % frame))
 	if frames_limit >= 0 and frame >= frames_limit:
 		if level and is_instance_valid(level) and level.player:
-			print("RESULT frame=%d level=%d player=(%.2f,%.2f) state=%d lives=%d cam=(%.0f,%.0f) enemies=%d score=%d boss=%s done=%s" % [
+			print("RESULT frame=%d level=%d player=(%.2f,%.2f) state=%d lives=%d cam=(%.0f,%.0f) hits=%d score=%d boss=%s done=%s" % [
 				frame, levels[level_i].n, level.player.pos.x, level.player.pos.y, level.player.state,
-				level.player.lives, level.cam.x, level.cam.y, level.enemies.size(), level.score,
+				level.player.lives, level.cam.x, level.cam.y, level.hits, level.score,
 				("%d/r%d/c%d" % [level.boss.hp, level.boss.routine, level.boss.core_state]) if level.boss else "-", str(level.done)])
 		get_tree().quit()

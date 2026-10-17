@@ -124,6 +124,7 @@ func _fire_spread(angry: bool) -> void:
 	for a in spread:
 		var b = level.spawn_enemy_bullet(from, base.rotated(a) * 1.5)
 		if b:
+			b.source = "boss_tank"
 			b.bullet_sprite = 0x31
 	level.sound("turret")
 

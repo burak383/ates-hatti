@@ -70,6 +70,7 @@ func routine_step() -> void:
 			var d: Vector2 = DIRS[aim]
 			var b = level.spawn_enemy_bullet(pos + PIVOT + d * 14, d * 2.0)
 			if b:
+				b.source = "turret"
 				b.bullet_sprite = 0x32
 				level.sound("turret")
 			delay = 0x58

@@ -232,7 +232,7 @@ func _enemy_collisions(e: Enemy) -> void:
 		if e.has_method("picked_up"):
 			e.picked_up(player)
 		else:
-			player.kill()
+			player.kill(e.cause_name())
 
 
 ## Keeps the player at the horizontal centre while scrolling right (never
@@ -351,6 +351,19 @@ func destroy_all_enemies() -> void:
 
 ## Extra life every EXTRA_LIFE points.
 const EXTRA_LIFE := 20000
+
+
+## Test log of every hit on the player (--vurulma-log FILE): frame, level x,
+## y, cause. main.gd opens the file.
+var hit_log: FileAccess
+var hits := 0
+
+
+func log_hit(p: Player, cause: String) -> void:
+	hits += 1
+	if hit_log:
+		hit_log.store_line("%d,%d,%d,%s" % [frame, int(p.pos.x), int(p.pos.y), cause])
+		hit_log.flush()
 
 
 func add_score(n: int) -> void:

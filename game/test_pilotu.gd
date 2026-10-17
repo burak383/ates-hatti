@@ -1,0 +1,120 @@
+## Test pilot (--otopilot SEED): plays the game by itself so difficulty can be
+## measured. It runs right, fires all the time, aims at enemies above or
+## below, jumps over pits and walls, dodges some bullets (`skill`), waits in
+## front of the boss and presses START on menus. Used with --god and
+## --vurulma-log to record every hit along a level.
+class_name TestPilotu
+extends RefCounted
+
+var rng := RandomNumberGenerator.new()
+var skill := 0.5          # chance to dodge a bullet coming at the body
+var t := 0
+var stop_until := 0
+var jump_hold := 0
+var jump_cool := 0
+
+
+func _init(seed_value: int, dodge := 0.5) -> void:
+	rng.seed = seed_value
+	skill = dodge
+
+
+func input(level) -> int:
+	t += 1
+	if level == null or not is_instance_valid(level) or level.player == null or level.done:
+		return Player.START if t % 30 < 2 else 0
+	var p: Player = level.player
+	if p.state != 2:
+		return 0
+	var bits := 0
+	if t & 2:
+		bits |= Player.B
+	# --- moving
+	var boss_here: bool = level.boss != null and is_instance_valid(level.boss) and level.boss.routine < 2
+	var sx: float = p.pos.x - level.cam.x
+	var move := true
+	if t < stop_until:
+		move = false
+	elif rng.randf() < 0.004:
+		stop_until = t + rng.randi_range(20, 60)
+	if boss_here and sx > 70:
+		move = false
+	if move:
+		bits |= Player.RIGHT
+	elif boss_here and sx > 96:
+		bits |= Player.LEFT
+	# --- aiming at the closest enemy ahead
+	var target = null if boss_here else _closest_enemy(level, p)
+	if target:
+		var dy: float = target.pos.y - p.pos.y
+		if dy < -28:
+			bits |= Player.UP
+			if not move:
+				bits |= Player.RIGHT if rng.randf() < 0.5 else 0
+		elif dy > 28 and p.jump_status == 0:
+			bits |= Player.DOWN
+	# --- jumping
+	if jump_cool > 0:
+		jump_cool -= 1
+	if jump_hold > 0:
+		jump_hold -= 1
+		bits |= Player.A
+	elif p.jump_status == 0 and jump_cool == 0:
+		var want := false
+		if move and (_pit_ahead(level, p) or _wall_ahead(level, p)):
+			want = true
+		elif _bullet_coming(level, p) and rng.randf() < skill:
+			want = true
+		elif rng.randf() < 0.006:
+			want = true
+		if want:
+			jump_hold = 12
+			jump_cool = 14
+			bits |= Player.A
+			bits &= ~Player.DOWN
+	return bits
+
+
+func _closest_enemy(level, p):
+	var best = null
+	var bd := 1e9
+	for e in level.enemies:
+		if e.dying or e.bullets_pass or e is EnemyBullet or e.has_method("picked_up"):
+			continue
+		var d: Vector2 = e.pos - p.pos
+		if d.x < -8 or d.x > 200:
+			continue
+		var dist := d.length()
+		if dist < bd:
+			bd = dist
+			best = e
+	return best
+
+
+func _pit_ahead(level, p) -> bool:
+	for dx in [12]:
+		var x: float = p.pos.x + dx
+		var y: float = p.pos.y + 0x15
+		var found := false
+		while y < level.cam.y + 240 + 32:
+			if level.col_at(x, y) != 0:
+				found = true
+				break
+			y += 16
+		if not found:
+			return true
+	return false
+
+
+func _wall_ahead(level, p) -> bool:
+	return level.is_wall(p.pos.x + 14, p.pos.y + 4) or level.is_wall(p.pos.x + 14, p.pos.y - 8)
+
+
+func _bullet_coming(level, p) -> bool:
+	for e in level.enemies:
+		if not (e is EnemyBullet or e.kind() == "grenade"):
+			continue
+		var d: Vector2 = e.pos - p.pos
+		if absf(d.y) < 16 and absf(d.x) < 56 and signf(e.vel.x) == -signf(d.x):
+			return true
+	return false

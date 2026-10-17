@@ -5,6 +5,7 @@ extends Enemy
 
 # (y, x) speed fractions for the 7 angles of a quadrant
 var bullet_sprite := 0x31   # 0x31 red, 0x32 silver
+var source := ""            # who fired it (test log)
 
 const FRACT := [[0x00, 0xff], [0x42, 0xf7], [0x80, 0xdd], [0xb5, 0xb5], [0xdd, 0x80], [0xf7, 0x42], [0xff, 0x00]]
 
@@ -56,3 +57,7 @@ func routine_step() -> void:
 		code = 0
 	if code >= 2:
 		remove()
+
+
+func cause_name() -> String:
+	return "mermi:" + (source if source != "" else "?")

@@ -112,6 +112,17 @@ func draw_sprite() -> void:
 			(sprite_attr & 0x40) != 0, (sprite_attr & 0x80) != 0)
 
 
+## Short name of this enemy kind (the script file name), used in logs.
+func kind() -> String:
+	var sc: Script = get_script()
+	return sc.resource_path.get_file().get_basename() if sc else "enemy"
+
+
+## What hit the player when this touches them (test log).
+func cause_name() -> String:
+	return kind()
+
+
 func screen() -> Vector2:
 	return pos - level.cam
 
@@ -185,6 +196,7 @@ func fire_at_player(from: Vector2, speed_code := 2) -> EnemyBullet:
 	var target: Vector2 = p.pos if p else level.cam + Vector2(0x80, 0xff)
 	var b: EnemyBullet = level.spawn_enemy_bullet(from, EnemyBullet.aimed_velocity(from, target, speed_code))
 	if b:
+		b.source = kind()
 		level.sound("enemy_fire")
 	return b
 
