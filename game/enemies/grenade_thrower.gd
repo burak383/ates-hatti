@@ -12,7 +12,7 @@ func init() -> void:
 	score = 300
 	per_volley = (attrs >> 2) & 3
 	left = per_volley
-	firing_delay = 1
+	firing_delay = level.ilk_ates(1)
 	sprite_code = 0x27
 	snap_to_ground()
 
@@ -33,7 +33,7 @@ func routine_step() -> void:
 	left -= 1
 	if left < 0:
 		left = per_volley
-		firing_delay = 0x51
+		firing_delay = level.ates_arasi(0x51)
 
 
 func on_destroyed() -> void:

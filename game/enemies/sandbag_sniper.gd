@@ -9,7 +9,7 @@ func init() -> void:
 	hp = 5
 	score = 500
 	sprite_code = 0x26
-	delay = 0x67
+	delay = level.ilk_ates(0x67)
 	snap_to_ground()
 
 
@@ -21,7 +21,7 @@ func routine_step() -> void:
 	var left := sprite_attr & 0x40 != 0
 	fire_at_player(pos + Vector2(-13 if left else 13, 1), 2)
 	shot += 1
-	delay = 0x10 if shot & 1 else 0x80
+	delay = 0x10 if shot & 1 else level.ates_arasi(0x80)
 
 
 func on_destroyed() -> void:

@@ -127,7 +127,9 @@ func _ready() -> void:
 		end_x = level_size.x - 0x60
 	player = Player.new()
 	player.level = self
-	player.lives = carry.get("lives", start_lives)
+	player.lives = carry.get("lives", Ayar.d("can"))
+	player.hp_max = Ayar.d("zirh")
+	player.hp = player.hp_max
 	player.weapon = carry.get("weapon", Player.Weapon.REGULAR)
 	player.rapid = carry.get("rapid", false)
 	score = carry.get("score", 0)
@@ -301,7 +303,7 @@ func spawn_enemy_bullet(p: Vector2, v: Vector2) -> EnemyBullet:
 	var e := EnemyBullet.new()
 	actors.add_child(e)
 	e.setup(self, p, 0)
-	e.vel = v
+	e.vel = v * float(Ayar.d("mermi_hiz"))
 	enemies.append(e)
 	return e
 
@@ -359,11 +361,26 @@ var hit_log: FileAccess
 var hits := 0
 
 
-func log_hit(p: Player, cause: String) -> void:
+var deaths := 0
+
+
+func log_hit(p: Player, cause: String, fatal := true) -> void:
 	hits += 1
+	if fatal:
+		deaths += 1
 	if hit_log:
-		hit_log.store_line("%d,%d,%d,%s" % [frame, int(p.pos.x), int(p.pos.y), cause])
+		hit_log.store_line("%d,%d,%d,%s,%d" % [frame, int(p.pos.x), int(p.pos.y), cause, int(fatal)])
 		hit_log.flush()
+
+
+## Pause between enemy volleys scaled by the difficulty.
+func ates_arasi(frames: int) -> int:
+	return maxi(1, roundi(frames * float(Ayar.d("ates_arasi"))))
+
+
+## Delay before a freshly appeared enemy's first shot.
+func ilk_ates(frames: int) -> int:
+	return frames + int(Ayar.d("ilk_ates"))
 
 
 func add_score(n: int) -> void:

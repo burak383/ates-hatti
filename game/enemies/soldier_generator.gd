@@ -31,4 +31,4 @@ func routine_step() -> void:
 	left_in_round -= 1
 	if left_in_round < 0:
 		left_in_round = 1
-		delay = 0x80
+		delay = level.ates_arasi(0x80)

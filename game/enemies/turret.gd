@@ -52,7 +52,7 @@ func routine_step() -> void:
 				aim = _target_aim()
 				sprite_code = 0x43 + aim
 				bullets_pass = false
-				delay = 0x30
+				delay = level.ilk_ates(0x30)
 				routine = 3
 		3:
 			turn_delay -= 1
@@ -73,7 +73,7 @@ func routine_step() -> void:
 				b.source = "turret"
 				b.bullet_sprite = 0x32
 				level.sound("turret")
-			delay = 0x58
+			delay = level.ates_arasi(0x58)
 		4:
 			delay -= 1
 			if delay > 0:

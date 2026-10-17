@@ -11,12 +11,13 @@ const HULL_BOX := Rect2(-62, -48, 120, 48)
 const FRONT_BOX := Rect2(-76, -28, 20, 28)
 const STACK := Vector2(43, -62)
 const LOCK_SCREEN_X := 176.0   # where the tank stands on screen
-const CORE_HP := 32
+const CORE_HP := 28              # times the difficulty's patron_can
 
 var stop_x := 0.0
 var core_state := 0
 var core_timer := 0
 var core_shots := 0
+var spread_cd := 0
 var guns: Array = []
 var tread := 0
 var mortar_timer := 0
@@ -27,7 +28,7 @@ var wrecked := false
 
 func init() -> void:
 	is_boss = true
-	hp = CORE_HP
+	hp = maxi(8, roundi(CORE_HP * float(Ayar.d("patron_can"))))
 	score = 10000
 	no_player_hit = true
 	bullets_pass = false
@@ -68,7 +69,7 @@ func _roll_in() -> void:
 		routine = 1
 		no_player_hit = false
 		core_timer = 90
-		mortar_timer = 150
+		mortar_timer = level.ilk_ates(180)
 		for i in 2:
 			var g = level.spawn_enemy("boss_gun", pos + [Vector2(-22, -52), Vector2(18, -52)][i], i)
 			if g:
@@ -98,9 +99,12 @@ func _fight() -> void:
 				core_state = 2
 				core_timer = 150 if not angry else 200
 				core_shots = 0
+				spread_cd = 24
 		2:
-			if core_timer % (50 if not angry else 36) == 20:
+			spread_cd -= 1
+			if spread_cd <= 0:
 				_fire_spread(angry)
+				spread_cd = level.ates_arasi(64 if not angry else 44)
 			if core_timer <= 0:
 				core_state = 3
 				core_timer = 8
@@ -111,7 +115,7 @@ func _fight() -> void:
 	mortar_timer -= 1
 	if mortar_timer <= 0:
 		_mortar()
-		mortar_timer = 210 if not angry else 140
+		mortar_timer = level.ates_arasi(260 if not angry else 170)
 
 
 func _fire_spread(angry: bool) -> void:
@@ -122,7 +126,7 @@ func _fire_spread(angry: bool) -> void:
 	var base: Vector2 = (p.pos - from).normalized()
 	var spread := [-0.3, 0.0, 0.3] if not angry else [-0.45, -0.15, 0.15, 0.45]
 	for a in spread:
-		var b = level.spawn_enemy_bullet(from, base.rotated(a) * 1.5)
+		var b = level.spawn_enemy_bullet(from, base.rotated(a) * 1.25)
 		if b:
 			b.source = "boss_tank"
 			b.bullet_sprite = 0x31

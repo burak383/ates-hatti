@@ -17,14 +17,13 @@ const ACTIONS := {
 }
 ## Default gamepad buttons (SDL / Xbox layout): A or Y jump, X or B fire.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2, 1], "start": [6], "select": [4]}
-const CONTINUES := 3
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
 
 var level: Level
 var levels: Array = []          # [{"n": 1, "scene": PackedScene or "txt": path}]
 var level_i := 0
 var carry := {}
-var continues := CONTINUES
+var continues := 3
 var screen: Node = null         # title / game over / ending screen
 var args := {}
 var script_steps: Array = []
@@ -50,6 +49,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	_find_levels()
+	continues = int(Ayar.d("devam"))
 	if args.has("bolum"):
 		level_i = clampi(int(args.bolum) - 1, 0, max(levels.size() - 1, 0))
 		_start_level()
@@ -230,7 +230,7 @@ func _show_title() -> void:
 	add_child(root)
 	Ses.song("baslik")
 	carry = {}
-	continues = CONTINUES
+	continues = int(Ayar.d("devam"))
 	level_i = 0
 	while true:
 		await get_tree().physics_frame
@@ -260,7 +260,9 @@ func _game_over() -> void:
 	var score: int = level.score if level else 0
 	_text(root, "PUAN %d" % score, Vector2(128, 112), Color("fff2a0"))
 	var hint: Yazi
-	if continues > 0:
+	if continues < 0:
+		hint = _text(root, "START: DEVAM", Vector2(128, 140))
+	elif continues > 0:
 		hint = _text(root, "START: DEVAM (%d HAKKIN VAR)" % continues, Vector2(128, 140))
 	else:
 		hint = _text(root, "START: BAŞLIK EKRANI", Vector2(128, 140))
@@ -273,8 +275,9 @@ func _game_over() -> void:
 			return
 		hint.visible = (frame >> 4) & 1 == 0
 		if _pressed_start():
-			if continues > 0:
-				continues -= 1
+			if continues != 0:
+				if continues > 0:
+					continues -= 1
 				carry = {}
 				_start_level()
 			else:

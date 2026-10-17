@@ -200,6 +200,26 @@ def basla():
     return mix(*parts)
 
 
+def hasar():
+    """The player loses a heart (armour hit)."""
+    n = N(0.28)
+    x = pulse(sweep(660, 140, n), 0.25) * env_exp(n, 0.1) * 0.5
+    x += noise(9000, n) * env_exp(n, 0.04) * 0.35
+    x *= 1 + 0.5 * np.sign(np.sin(2 * np.pi * 30 * np.arange(n) / SR))
+    return x
+
+
+def kontrol():
+    """Checkpoint reached: two bright rising notes."""
+    parts = []
+    for i, m in enumerate((79, 84, 91)):
+        n = N(0.22 if i < 2 else 0.45)
+        x = pulse(np.full(n, note_freq(m)), 0.25) * env_exp(n, 0.12 if i < 2 else 0.2) * 0.4
+        x += pulse(np.full(n, note_freq(m - 12)), 0.5) * env_exp(n, 0.08) * 0.15
+        parts.append(at(x, i * 0.09))
+    return mix(*parts)
+
+
 def inis():
     """Landing thud (quiet)."""
     n = N(0.06)
@@ -211,13 +231,13 @@ EFFECTS = {
     'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
     'zirh': zirh, 'vurus': vurus, 'patlama': patlama, 'buyuk_patlama': buyuk_patlama,
     'olum': olum, 'silah_al': silah_al, 'kapi': kapi, 'uyari': uyari, 'duraklat': duraklat,
-    'menu': menu, 'basla': basla, 'inis': inis,
+    'menu': menu, 'basla': basla, 'inis': inis, 'hasar': hasar, 'kontrol': kontrol,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
          'ates_alev': 0.6, 'dusman_ates': 0.35, 'taret': 0.6, 'zirh': 0.45, 'vurus': 0.7,
          'patlama': 0.8, 'buyuk_patlama': 0.9, 'olum': 0.85, 'silah_al': 0.7, 'kapi': 0.55,
-         'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4}
+         'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7}
 
 
 def main():

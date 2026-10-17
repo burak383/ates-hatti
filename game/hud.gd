@@ -5,6 +5,7 @@ const WEAPON_LETTER := ["", "H", "Y", "L", "A"]
 
 var level
 var lives: Array[Sprite2D] = []
+var hearts: Array[Sprite2D] = []
 var weapon_label: Yazi
 var center: Yazi
 var sub: Yazi
@@ -21,6 +22,11 @@ func _ready() -> void:
 		s.position = Vector2(14 + i * 13, 14)
 		add_child(s)
 		lives.append(s)
+	for i in 5:
+		var h := Sprites.make_sprite()
+		h.position = Vector2(12 + i * 9, 27)
+		add_child(h)
+		hearts.append(h)
 	weapon_label = Yazi.new()
 	weapon_label.position = Vector2(10, 24)
 	weapon_label.color = Color("ffd060")
@@ -52,6 +58,13 @@ func refresh() -> void:
 	if level.score != shown_score:
 		shown_score = level.score
 		score_label.text = str(shown_score)
+	var show_hearts: bool = p.hp_max > 1 and p.state != 0
+	for i in hearts.size():
+		if show_hearts and i < p.hp_max:
+			Sprites.show(hearts[i], "hud_kalp" if i < p.hp else "hud_kalp_bos")
+		else:
+			hearts[i].visible = false
+	weapon_label.position = Vector2(10 + (p.hp_max * 9 + 4 if show_hearts else 0), 24)
 	var letter: String = WEAPON_LETTER[p.weapon]
 	if p.rapid:
 		letter += "+"

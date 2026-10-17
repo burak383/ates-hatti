@@ -19,7 +19,7 @@ func routine_step() -> void:
 	if routine == 1:
 		if screen().x >= 0xe0:
 			return
-		delay = 1
+		delay = level.ilk_ates(1)
 		routine = 2
 		return
 	if screen().x < 0x20:
@@ -33,4 +33,4 @@ func routine_step() -> void:
 	left -= 1
 	if left < 0:
 		left = per_volley
-		delay = 0x63
+		delay = level.ates_arasi(0x63)

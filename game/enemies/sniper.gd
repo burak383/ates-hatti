@@ -11,7 +11,7 @@ func init() -> void:
 	score = 300
 	shots = attrs & 3
 	shots_left = shots
-	firing_delay = 1
+	firing_delay = level.ilk_ates(1)
 	sprite_code = 0x24
 	snap_to_ground()
 
@@ -39,7 +39,7 @@ func routine_step() -> void:
 	shots_left -= 1
 	if shots_left <= 0:
 		shots_left = shots
-		firing_delay = 0x60
+		firing_delay = level.ates_arasi(0x60)
 
 
 

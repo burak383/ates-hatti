@@ -31,10 +31,90 @@ vwzZyoz
 """
 
 
+HEART = """
+.RR.RR.
+RrRRRRR
+RRRRRRR
+.RRRRR.
+..RRR..
+...R...
+"""
+HEART_PAL = {'R': hexc('e2483e'), 'r': hexc('ffc0b0')}
+HEART_EMPTY = {'R': hexc('3a3450'), 'r': hexc('5a5470')}
+
+# checkpoint flag: pole standing on the ground (origin = pole foot)
+POLE = """
+hh
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+MM
+"""
+FLAG_DOWN = """
+ff
+fF
+fF
+fF
+fF
+fF
+.f
+"""
+FLAG_UP = ["""
+cccccccc..
+cCbbbbbcc.
+cCbcccbccc
+cCbbbbbcc.
+cccccccc..
+""", """
+ccccccc...
+cCbbbbbcc.
+cCbcccbccc
+cCbbbbbccc
+ccccccccc.
+"""]
+FLAG_PAL = {'h': hexc('ffffff'), 'm': hexc('a8b2c2'), 'M': hexc('4c5468'),
+            'f': hexc('7c8496'), 'F': hexc('4c5468'),
+            'c': hexc('ff9a30'), 'C': hexc('c05a10'), 'b': hexc('fff2a0')}
+BASE = """
+.MMMM.
+MmmmmM
+"""
+
+
 def hud(sheet):
     cv = Canvas(16, 16, 8, 8)
     cv.put(Part(oyuncu.HEAD, oyuncu.PAL), -5, -4)
     sheet.add_canvas('hud_can', cv)
+    for key, pal in (('hud_kalp', HEART_PAL), ('hud_kalp_bos', HEART_EMPTY)):
+        cv = Canvas(16, 16, 8, 8)
+        cv.put(Part(HEART, pal), -3, -3)
+        sheet.add_canvas(key, cv)
+    # checkpoint flags: 0 waiting (flag down), 1-2 reached (waving)
+    for i in range(3):
+        cv = Canvas(32, 40, 8, 34)
+        cv.put(Part(BASE, FLAG_PAL), -3, -2)
+        cv.put(Part(POLE, FLAG_PAL), -1, -23)
+        if i == 0:
+            cv.put(Part(FLAG_DOWN, FLAG_PAL), 1, -21)
+        else:
+            cv.put(Part(FLAG_UP[i - 1], FLAG_PAL), 1, -22)
+        sheet.add_canvas('bayrak_%d' % i, cv)
 
 
 def sprites():

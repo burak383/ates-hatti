@@ -59,6 +59,9 @@ var m_fire_delay := 0
 var new_life_timer := 0
 var invincible_timer := 0  # B (barrier) weapon
 var lives := 3
+var hp := 1               # hits left in this life (difficulty "zirh")
+var hp_max := 1
+var _keep_life := false   # next spawn is a pit rescue, not a new life
 var sprite_code := 0
 var ctrl := 0
 var ctrl_diff := 0
@@ -116,8 +119,12 @@ func _state_spawn() -> void:
 	pos.y = level.cam.y + 0x60
 	pos.x = level.cam.x + 0x48 - (int(level.cam.x) & 0x0f)
 	pos.x = _find_drop_in_x(pos.x)
-	lives -= 1
-	new_life_timer = 0x80
+	if _keep_life:
+		_keep_life = false
+	else:
+		lives -= 1
+		hp = hp_max
+	new_life_timer = Ayar.d("dogus_koruma")
 	state = 2
 
 
@@ -197,8 +204,9 @@ func _state_dead() -> void:
 		sprite_code = 0
 		level.player_game_over(self)
 		return
-	weapon = Weapon.REGULAR
-	rapid = false
+	if not Ayar.d("silah_kalir"):
+		weapon = Weapon.REGULAR
+		rapid = false
 	state = 1
 
 
@@ -215,13 +223,25 @@ func _animate_death() -> void:
 func kill(cause := "") -> void:
 	if state != 2 or new_life_timer > 0 or invincible_timer > 0:
 		return
-	level.log_hit(self, cause)
+	var pit := cause == "dusme"
+	var fatal: bool = hp <= 1 or (pit and not Ayar.d("cukur_guvenli"))
+	level.log_hit(self, cause, fatal)
+	if not fatal:
+		# armour: lose a heart, blink for a moment; a pit puts you back on screen
+		hp -= 1
+		new_life_timer = 90
+		level.sound("player_hurt")
+		if pit:
+			_keep_life = true
+			state = 1
+		return
 	if level.god_mode:
-		# test mode: count the hit, then respawn like after a real death
-		# (same drop-in place, weapon lost) without using up a life
+		# test mode: count the death, then respawn like after a real one
+		# without using up a life
 		lives += 1
-		weapon = Weapon.REGULAR
-		rapid = false
+		if not Ayar.d("silah_kalir"):
+			weapon = Weapon.REGULAR
+			rapid = false
 		state = 1
 		return
 	state = 3

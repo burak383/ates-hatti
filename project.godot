@@ -15,6 +15,7 @@ config/custom_user_dir_name="AtesHatti"
 
 Sprites="*res://game/sprites.gd"
 Ses="*res://game/ses.gd"
+Ayar="*res://game/ayar.gd"
 
 [display]
 
