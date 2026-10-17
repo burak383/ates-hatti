@@ -13,10 +13,10 @@ extends RefCounted
 ## background and enemy colours. Header line "tema: fabrika".
 const TEMALAR := {
 	"gunbatimi": {"tiles": "res://assets/tiles.tres", "json": "res://assets/tiles.json",
-		"bg": "res://assets/bg", "dusman": "",
+		"bg": "res://assets/bg", "dusman": "", "sus_renk": Color(0.93, 0.85, 0.93),
 		"katman": [["gok", 0, 0.0, 0.0], ["daglar", 118, 0.12, 0.1], ["tepeler", 150, 0.3, 0.25]]},
 	"fabrika": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
-		"bg": "res://assets/fabrika/bg", "dusman": "f",
+		"bg": "res://assets/fabrika/bg", "dusman": "f", "sus_renk": Color(0.8, 0.72, 0.68),
 		"katman": [["gok", 0, 0.0, 0.0], ["daglar", 100, 0.15, 0.1], ["tepeler", 140, 0.35, 0.25]]},
 }
 
@@ -40,6 +40,19 @@ const DEKOR := {
 	"i": ["tabela_alt", "tabela_ust"], "l": ["lamba_alt", "lamba_ust"], "f": ["cit", ""],
 	"u": ["varil", ""], "y": ["cam_alt", "cam_ust"],
 }
+## big props from assets/cevre/cevre.png (v1.4): character -> [name, region]
+## drawn behind the ground, standing on the ground below the character
+const SUSLAR := {
+	"a": ["cam_buyuk", Rect2(7, 137, 88, 119)], "g": ["cam_ince", Rect2(105, 272, 47, 112)],
+	"h": ["cam_koyu", Rect2(202, 272, 47, 112)], "k": ["cam_karli", Rect2(5, 273, 56, 111)],
+	"d": ["kuru_agac", Rect2(294, 276, 59, 108)], "m": ["kaya_buyuk", Rect2(400, 171, 101, 69)],
+	"n": ["buz_kaya", Rect2(390, 271, 118, 102)], "p": ["agav", Rect2(130, 47, 93, 81)],
+	"q": ["agav_2", Rect2(226, 59, 92, 69)], "s": ["kaktus", Rect2(15, 11, 39, 117)],
+	"t": ["kaktus_2", Rect2(78, 8, 35, 120)], "v": ["kaktus_incir", Rect2(325, 66, 57, 62)],
+	"r": ["mercan_kirmizi", Rect2(130, 199, 57, 57)], "x": ["mercan_turuncu", Rect2(197, 211, 56, 45)],
+	"z": ["mercan_mor", Rect2(262, 216, 50, 40)],
+}
+const SUS_DOKU := "res://assets/cevre/cevre.png"
 const ARKA := {"W": "duvar", "n": "duvar_pencere", "v": "duvar_izgara", "s": "duvar_serit",
 	"t": "duvar_ust", "p": "duvar_boru"}
 const SOLID := "#/\\%&w"
@@ -187,6 +200,9 @@ func _make_scene(name: String) -> Node2D:
 		c.owner = root
 	var back := _layer("Arka")
 	_add(root, root, back)
+	var props := Node2D.new()
+	props.name = "Suslar"
+	_add(root, root, props)
 	var ground := _layer("Tiles")
 	_add(root, root, ground)
 	var decor := _layer("Dekor")
@@ -208,6 +224,8 @@ func _make_scene(name: String) -> Node2D:
 				continue
 			if _solid(ch) or ch in ["=", "-", "~"]:
 				_place_ground(ground, x, y, ch)
+			elif SUSLAR.has(ch):
+				_sus(root, props, x, y, ch)
 			elif DEKOR.has(ch):
 				var d: Array = DEKOR[ch]
 				_put(decor, x, y, d[0])
@@ -256,6 +274,22 @@ func _make_scene(name: String) -> Node2D:
 	if not root.has_node("PlayerStart"):
 		errors.append("oyuncu başlangıcı (*) yok")
 	return root
+
+
+## A big prop standing on the ground below cell (x, y), centred on the cell.
+func _sus(root: Node, parent: Node, x: int, y: int, ch: String) -> void:
+	var d: Array = SUSLAR[ch]
+	var r: Rect2 = d[1]
+	var s := Sprite2D.new()
+	s.name = "%s_%d" % [d[0], x]
+	s.texture = load(SUS_DOKU)
+	s.region_enabled = true
+	s.region_rect = r
+	s.centered = false
+	var gy := _ground_top_below(x, y)
+	s.position = Vector2(x * 16 + 8 - floorf(r.size.x / 2), gy + 3 - r.size.y)
+	s.modulate = tema.get("sus_renk", Color.WHITE)
+	_add(root, parent, s)
 
 
 func _add(root: Node, parent: Node, n: Node) -> void:

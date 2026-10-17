@@ -128,6 +128,15 @@ deco = [  # (x, char) on the ground in that column
     (155, 'l'), (161, 'u'), (167, 'l'), (173, 'u'), (174, 'u'), (183, 'l'), (195, 'l'),
 ]
 
+# v1.4: big props from assets/cevre/cevre.png (a big pine, g/h pines, d bare
+# tree, m rock), in columns no enemy or small decoration uses
+props = [
+    (0, 'h'), (9, 'a'), (16, 'g'), (43, 'd'),
+    (58, 'g'), (65, 'a'), (72, 'h'),
+    (85, 'd'), (93, 'a'), (99, 'm'), (108, 'd'),
+    (129, 'g'), (141, 'a'), (149, 'h'),
+]
+
 
 def top_row(x):
     for y in range(H):
@@ -136,7 +145,7 @@ def top_row(x):
     return H
 
 
-for x, ch in deco:
+for x, ch in deco + props:
     put(x, top_row(x) - 1, ch)
 
 # -------------------------------------------------------------- enemies ---
