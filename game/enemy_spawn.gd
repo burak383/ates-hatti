@@ -23,6 +23,7 @@ const PREVIEW := {
 	"soldier": "e_1c_3", "sniper": "e_24_1", "flying_capsule": "e_07_1",
 	"soldier_generator": "e_1c_1", "grenade_generator": "e_2a_2", "grenade_thrower": "e_27_1",
 	"sandbag_sniper": "e_26_1", "turret": "e_45_0", "boss_tank": "boss_hull_0",
+	"kontrol": "bayrak_1",
 }
 static var _atlas: Texture2D
 static var _index := {}

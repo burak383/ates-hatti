@@ -32,7 +32,6 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
   alt_baslik: DEMİR FABRİKA  başlığın altındaki yazı
   muzik: bolum2              assets/music/bolum2.ogg (yoksa bolum1 yaz)
   boss_muzik: boss           patron gelince çalan müzik
-  can: 3                     bu bölümden başlanırsa can sayısı
   asagi_kaydir: hayir        hayir = kamera sadece yukarı kayar (aşağı düşen
                              ölür). evet = kamera oyuncuyu aşağı da izler.
   arkaplan: gunbatimi        şimdilik tek arka plan var
@@ -83,6 +82,8 @@ Süs (sadece görüntü, üstünde durulmaz). Zeminin hemen üstündeki kareye k
 
 Oyuncu:
   *   başlangıç yeri (zeminin üstündeki kareye koy)
+  !   kontrol noktası bayrağı (zeminin üstüne). Oyun bitip "devam"
+      dendiğinde bölüm başından değil, geçilen son bayraktan başlanır.
 
 Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
   R   koşan robot (sağdan sola koşar)

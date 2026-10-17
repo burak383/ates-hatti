@@ -19,7 +19,21 @@ func _init(seed_value: int, dodge := 0.5) -> void:
 	skill = dodge
 
 
+var _frame := -1
+var _last := 0
+
+
 func input(level) -> int:
+	# the game may ask several times per frame; decide once per frame
+	var f := Engine.get_physics_frames()
+	if f == _frame:
+		return _last
+	_frame = f
+	_last = _decide(level)
+	return _last
+
+
+func _decide(level) -> int:
 	t += 1
 	if level == null or not is_instance_valid(level) or level.player == null or level.done:
 		return Player.START if t % 30 < 2 else 0

@@ -17,6 +17,8 @@ class_name Level
 extends Node2D
 
 signal finished(result: String)
+## A checkpoint flag was reached (x of the flag in world pixels).
+signal checkpoint(x: float)
 
 ## Shown when the level starts.
 @export var bolum_adi := "BÖLÜM 1"
@@ -89,7 +91,8 @@ var boss = null
 var cam_max_x := INF    # the boss arena stops the camera here
 var shake := 0
 var frame := 0
-var test_start_x := -1.0
+var test_start_x := -1.0  # start with the camera's left edge here (continue / test)
+var flags: Array = []        # checkpoints: {x, sprite, reached}
 
 
 func _ready() -> void:
@@ -165,10 +168,38 @@ func _collect_spawns() -> void:
 	for m in holder.get_children():
 		if m is Node2D:
 			var t := str(m.get("enemy_type"))
+			if t == "kontrol":
+				_add_flag(m.position)
+				m.visible = false
+				continue
 			spawns.append({"type": t, "attrs": int(m.get("attrs")), "pos": m.position, "done": false})
 			if t == "boss_tank":
 				has_boss = true
 		m.visible = false
+
+
+func _add_flag(p: Vector2) -> void:
+	var spr := Sprites.make_sprite()
+	spr.position = p
+	spr.z_index = -1
+	add_child(spr)
+	flags.append({"x": p.x, "sprite": spr, "reached": false})
+	flags.sort_custom(func(a, b): return a.x < b.x)
+
+
+## Flags at or behind the resume point start raised; passing a flag raises it.
+func _check_flags() -> void:
+	for f in flags:
+		if not f.reached and (f.x <= test_start_x + 0x48 + 1 or (player.alive() and player.pos.x >= f.x)):
+			f.reached = true
+			if f.x > test_start_x + 0x48 + 1:
+				sound("checkpoint")
+				hud.show_note("KONTROL NOKTASI")
+				checkpoint.emit(f.x)
+		var key := "bayrak_0"
+		if f.reached:
+			key = "bayrak_%d" % (1 + ((frame >> 3) & 1))
+		Sprites.show(f.sprite, key)
 
 
 # ---------------------------------------------------------------- frame --
@@ -209,6 +240,7 @@ func _physics_process(_delta: float) -> void:
 		shake -= 1
 		off = Vector2(0, 2 if (shake >> 1) & 1 else -2)
 	camera.position = cam.floor() + off
+	_check_flags()
 	hud.refresh()
 	if player.alive() and end_x > 0 and player.pos.x >= end_x:
 		level_clear()

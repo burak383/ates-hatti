@@ -73,6 +73,7 @@ func refresh() -> void:
 		title_timer -= 1
 		if title_timer == 0 and not level.paused:
 			center.text = ""
+			center.color = Color.WHITE
 			sub.text = ""
 	if warn_timer > 0:
 		warn_timer -= 1
@@ -89,6 +90,18 @@ func show_title(title: String, subtitle := "") -> void:
 	center.position = Vector2(128, 90)
 	sub.text = subtitle
 	title_timer = 150
+
+
+## A short line near the top of the screen (checkpoints and the like).
+func show_note(text: String) -> void:
+	if warn_timer > 0:
+		return
+	center.olcek = 1
+	center.color = Color("fff2a0")
+	center.position = Vector2(128, 56)
+	center.text = text
+	sub.text = ""
+	title_timer = 100
 
 
 func set_paused(on: bool) -> void:

@@ -194,6 +194,14 @@ func _make_scene(name: String) -> Node2D:
 				_put(decor, x, y, d[0])
 				if d[1] != "":
 					_put(decor, x, y - 1, d[1])
+			elif ch == "!":
+				var flag := Marker2D.new()
+				flag.set_script(spawn_script)
+				n += 1
+				flag.name = "kontrol_%d" % n
+				flag.set("enemy_type", "kontrol")
+				flag.position = Vector2(x * 16 + 8, _ground_top_below(x, y) + 6)
+				_add(root, enemies, flag)
 			elif ch == "*":
 				var start := Marker2D.new()
 				start.name = "PlayerStart"

@@ -23,6 +23,7 @@ var level: Level
 var levels: Array = []          # [{"n": 1, "scene": PackedScene or "txt": path}]
 var level_i := 0
 var carry := {}
+var resume := {}               # last checkpoint: {"level": index, "x": flag x}
 var continues := 3
 var screen: Node = null         # title / game over / ending screen
 var args := {}
@@ -141,6 +142,9 @@ func _start_level() -> void:
 	if args.has("x"):
 		level.test_start_x = float(args.x)
 		args.erase("x")
+	elif resume.get("level", -1) == level_i:
+		level.test_start_x = float(resume.x) - 0x48
+	level.checkpoint.connect(func(x): resume = {"level": level_i, "x": x})
 	level.input_source = _read_input
 	level.finished.connect(_on_finished)
 	if hit_log:
@@ -152,6 +156,7 @@ func _start_level() -> void:
 func _on_finished(result: String) -> void:
 	if result == "clear":
 		carry = level.state_for_next()
+		resume = {}
 		await _wait_frames(300)
 		level_i += 1
 		if level_i >= levels.size():
@@ -230,6 +235,7 @@ func _show_title() -> void:
 	add_child(root)
 	Ses.song("baslik")
 	carry = {}
+	resume = {}
 	continues = int(Ayar.d("devam"))
 	level_i = 0
 	while true:
