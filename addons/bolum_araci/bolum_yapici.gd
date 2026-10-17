@@ -18,6 +18,32 @@ const TEMALAR := {
 	"fabrika": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
 		"bg": "res://assets/fabrika/bg", "dusman": "f", "sus_renk": Color(0.8, 0.72, 0.68),
 		"katman": [["gok", 0, 0.0, 0.0], ["daglar", 100, 0.15, 0.1], ["tepeler", 140, 0.35, 0.25]]},
+	# v1.4: city skylines (CraftPix "City Backgrounds" pack the player added),
+	# steel tiles of the factory, ordinary red robots
+	"sehir1": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
+		"bg": "res://assets/sehir/sehir1", "dusman": "", "sus_renk": Color(0.73, 0.77, 0.85),
+		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.18, 0.09], ["4", -84, 0.3, 0.15], ["5", -84, 0.42, 0.2]]},
+	"sehir2": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
+		"bg": "res://assets/sehir/sehir2", "dusman": "", "sus_renk": Color(0.86, 0.81, 0.82),
+		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.15, 0.08], ["4", -84, 0.24, 0.12], ["5", -84, 0.33, 0.16], ["6", -84, 0.42, 0.2]]},
+	"sehir3": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
+		"bg": "res://assets/sehir/sehir3", "dusman": "", "sus_renk": Color(0.79, 0.84, 0.85),
+		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.18, 0.09], ["4", -84, 0.3, 0.15], ["5", -84, 0.42, 0.2]]},
+	"sehir4": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
+		"bg": "res://assets/sehir/sehir4", "dusman": "", "sus_renk": Color(0.89, 0.83, 0.82),
+		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.15, 0.08], ["4", -84, 0.24, 0.12], ["5", -84, 0.33, 0.16], ["7", -84, 0.42, 0.2]]},
+	"sehir5": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
+		"bg": "res://assets/sehir/sehir5", "dusman": "", "sus_renk": Color(0.74, 0.81, 0.86),
+		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.18, 0.09], ["4", -84, 0.3, 0.15], ["5", -84, 0.42, 0.2]]},
+	"sehir6": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
+		"bg": "res://assets/sehir/sehir6", "dusman": "", "sus_renk": Color(0.95, 0.87, 1.0),
+		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.15, 0.08], ["4", -84, 0.24, 0.12], ["5", -84, 0.33, 0.16], ["6", -84, 0.42, 0.2]]},
+	"sehir7": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
+		"bg": "res://assets/sehir/sehir7", "dusman": "", "sus_renk": Color(0.88, 0.83, 0.87),
+		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.18, 0.09], ["4", -84, 0.3, 0.15], ["5", -84, 0.42, 0.2]]},
+	"sehir8": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
+		"bg": "res://assets/sehir/sehir8", "dusman": "", "sus_renk": Color(0.78, 0.81, 0.84),
+		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.18, 0.09], ["4", -84, 0.3, 0.15], ["5", -84, 0.42, 0.2]]},
 }
 
 var tema: Dictionary = TEMALAR.gunbatimi
@@ -87,7 +113,7 @@ func make(txt_path: String) -> Node2D:
 		return null
 	var tname := str(info.get("tema", info.get("arkaplan", "gunbatimi"))).to_lower()
 	if not TEMALAR.has(tname):
-		errors.append("bilinmeyen tema '%s' (gunbatimi veya fabrika)" % tname)
+		errors.append("bilinmeyen tema '%s' (gunbatimi, fabrika, sehir1 ... sehir8)" % tname)
 		tname = "gunbatimi"
 	tema = TEMALAR[tname]
 	info["tema"] = tname
