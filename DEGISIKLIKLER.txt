@@ -1,6 +1,12 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.3.1
+------
+* Hata düzeltmesi: suda dalarken (suda aşağı basılıyken) mermi ve düşman
+  artık sana değmiyor. Önceden dalınca da vuruluyordun (hem 1. bölümün
+  nehrinde hem 2. bölümün zehirli havuzunda).
+
 v1.3
 ----
 * 1. bölüm patronu yeniden yapıldı: "Zehir Tankı" (senin eklediğin
@@ -92,3 +98,4 @@ Her adımdan önce projenin o anki hali ayrı bir zip olarak saklandı
 Eski sürümün oyunu: AtesHatti_v1.0_Windows.zip
 v1.3 adımlarının yedekleri: AtesHatti_yedekler_13-19.zip (13 = v1.2'nin
 geri yüklenmiş hali, 14-18 = bu turun adımları, 19 = belgeler).
+v1.3.1: 20 numaralı yedek (AtesHatti_yedek_20.zip).

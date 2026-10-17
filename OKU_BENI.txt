@@ -75,7 +75,8 @@ Hareketler:
   * Köprü ve kaya çıkıntılarına alttan zıplayarak çıkılır,
     aşağı + zıpla ile aşağı inilir.
   * Koşarken yukarı/aşağı basarak çapraz ateş edersin.
-  * Suda aşağı basınca dalarsın.
+  * Suda aşağı basınca dalarsın. Dalarken mermiler ve düşmanlar sana
+    değmez (ama ateş de edemezsin); başını çıkarınca yine hedefsin.
 
 Silahlar (uçan kapsülleri vur, düşen rozeti al):
   H  Hızlı ateş: tuşu basılı tut, seri atar

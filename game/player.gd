@@ -99,6 +99,12 @@ func dashing() -> bool:
 	return dash_timer > 0
 
 
+## Diving: in water holding down. Bullets and enemies pass over the player
+## (who can't shoot either); only coming up makes the player a target again.
+func submerged() -> bool:
+	return state == 2 and surface == 4 and (ctrl & DOWN) != 0 and jump_status == 0
+
+
 func alive() -> bool:
 	return state == 2
 
@@ -261,7 +267,7 @@ func kill(cause := "") -> void:
 	if state != 2 or new_life_timer > 0 or invincible_timer > 0:
 		return
 	var pit := cause == "dusme"
-	if dash_guard > 0 and not pit:
+	if (dash_guard > 0 or submerged()) and not pit:
 		return
 	var fatal: bool = hp <= 1 or (pit and not Ayar.d("cukur_guvenli"))
 	level.log_hit(self, cause, fatal)
