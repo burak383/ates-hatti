@@ -1,6 +1,12 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.4.2
+------
+* 1. bölümdeki kaya küçültüldü (101x69'dan 50x34 piksele, oyuncu boyunda).
+  Bölüm dosyalarında "m" artık bu küçük kaya; eski büyük kaya "j" harfiyle
+  duruyor.
+
 v1.4.1
 ------
 * Görüntü düzeltmesi: zeminin yürünen yüzeyi karonun 6 piksel aşağısında
@@ -132,3 +138,4 @@ v1.3.1: 20 numaralı yedek (AtesHatti_yedek_20.zip).
 v1.4 adımları: 21-25 (AtesHatti_yedekler_21-25.zip; 21 ağaçlar, 22
 mermiler, 23 şehirler, 24-25 belgeler).
 v1.4.1: 26 numaralı yedek (AtesHatti_yedek_26.zip).
+v1.4.2: 27 numaralı yedek (AtesHatti_yedek_27.zip).

@@ -66,12 +66,15 @@ const DEKOR := {
 	"i": ["tabela_alt", "tabela_ust"], "l": ["lamba_alt", "lamba_ust"], "f": ["cit", ""],
 	"u": ["varil", ""], "y": ["cam_alt", "cam_ust"],
 }
-## big props from assets/cevre/cevre.png (v1.4): character -> [name, region]
-## drawn behind the ground, standing on the ground below the character
+## big props from assets/cevre/cevre.png (v1.4): character -> [name, region,
+## optional other picture]; drawn behind the ground, standing on the ground
+## below the character
 const SUSLAR := {
 	"a": ["cam_buyuk", Rect2(7, 137, 88, 119)], "g": ["cam_ince", Rect2(105, 272, 47, 112)],
 	"h": ["cam_koyu", Rect2(202, 272, 47, 112)], "k": ["cam_karli", Rect2(5, 273, 56, 111)],
-	"d": ["kuru_agac", Rect2(294, 276, 59, 108)], "m": ["kaya_buyuk", Rect2(400, 171, 101, 69)],
+	"d": ["kuru_agac", Rect2(294, 276, 59, 108)],
+	"m": ["kaya", Rect2(0, 0, 50, 34), "res://assets/cevre/kaya_kucuk.png"],
+	"j": ["kaya_buyuk", Rect2(400, 171, 101, 69)],
 	"n": ["buz_kaya", Rect2(390, 271, 118, 102)], "p": ["agav", Rect2(130, 47, 93, 81)],
 	"q": ["agav_2", Rect2(226, 59, 92, 69)], "s": ["kaktus", Rect2(15, 11, 39, 117)],
 	"t": ["kaktus_2", Rect2(78, 8, 35, 120)], "v": ["kaktus_incir", Rect2(325, 66, 57, 62)],
@@ -319,7 +322,7 @@ func _sus(root: Node, parent: Node, x: int, y: int, ch: String) -> void:
 	var r: Rect2 = d[1]
 	var s := Sprite2D.new()
 	s.name = "%s_%d" % [d[0], x]
-	s.texture = load(SUS_DOKU)
+	s.texture = load(d[2] if d.size() > 2 else SUS_DOKU)
 	s.region_enabled = true
 	s.region_rect = r
 	s.centered = false

@@ -94,7 +94,8 @@ Büyük süsler (ağaç paketi; sadece görüntü, zeminin hemen üstündeki kar
 koy, resim o karenin ortasında zemine basar; komşu karelere taşar):
   a   büyük çam       g   ince çam        h   koyu çam
   k   karlı çam       d   kuru ağaç
-  m   büyük gri kaya  n   buz kayası
+  m   gri kaya (oyuncu boyunda)   j   büyük gri kaya
+  n   buz kayası
   s t kaktüsler       v   dikenli incir kaktüsü
   p q agavlar         r x z  kırmızı / turuncu / mor mercan
 Bunlar zeminin arkasında, oyuncunun ve düşmanların arkasında çizilir;
