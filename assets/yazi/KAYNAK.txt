@@ -1,0 +1,9 @@
+Yazı tipleri: "Jersey 10" ve "Jersey 15" (The Soft Type Project Authors,
+               https://github.com/scfried/soft-type-jersey)
+Google Fonts - https://fonts.google.com/specimen/Jersey+10
+               https://fonts.google.com/specimen/Jersey+15
+Lisans: SIL Open Font License 1.1 (OFL.txt)
+
+kucuk.png/json ve buyuk.png/json bu yazı tiplerinden
+araclar/grafik/yazi_tipi.py ile üretilir (doğal piksel boyutunda, harfler
+ve 1 piksellik çerçeve şeridi). ok.png menü oku, oyun için çizildi.

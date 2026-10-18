@@ -29,30 +29,48 @@ OYNAMAK
 -------
 AtesHatti.exe'yi çalıştır. Oyun tam ekran açılır.
   F11 veya Alt+Enter : tam ekran / pencere
-  Esc                : çıkış
+  Esc                : menünün alt sayfalarında (AYARLAR, KONTROLLER)
+                       geri; başka yerde çıkış
 
 Ekran 16:9. Oyun 426x240 piksellik bir resim olarak çizilip ekrana
 büyütülür: 4K televizyonda (3840x2160) tam 9 kat, 1440p'de 6 kat, 720p'de
 3 kat - her piksel kusursuz kare. 1080p'de 4,5 kat olur; orada da "keskin"
 büyütme pikselleri net ve eşit tutar. Sadece tam katlarla büyütmek
-istersen kontroller.cfg'de [ekran] olcek="tam" yaz (1080p'de kenarlarda
-ince siyah boşluk kalır).
+istersen AYARLAR menüsünde GÖRÜNTÜ: TAM seç (1080p'de kenarlarda ince
+siyah boşluk kalır).
 
 Klavye:  Yön tuşları hareket, Z zıpla, X ateş, C ya da Boşluk ATIL,
          Enter başla/duraklat, Shift = Select
 Oyun kolu: yön tuşları veya sol çubuk, A ya da Y zıpla, X ya da B ateş,
            LB / RB ya da tetikler ATIL, Start başla/duraklat, Back = Select
 
-Başlık ekranı: yukarı/aşağı ile satır seç, sol/sağ ile değiştir, Start ile
-başla.
+ANA MENÜ
+--------
+Yukarı/aşağı ile satır seç, sol/sağ ile değeri değiştir, Start (ya da zıpla
+tuşu) ile seç; Select (ya da ateş tuşu, ya da Esc) bir önceki sayfaya döner.
+Seçili satırın açıklaması ekranın altında yazar.
+  BAŞLA          oyuna başla
+  BÖLÜM          geçtiğin bölümlerden istediğini seçip oradan başla
+                 (bu satır bir bölümü geçince görünür; bölümün adı altta
+                 yazar).
   ZORLUK  KOLAY  : her canda 3 vuruş hakkı (kalpler), çukura düşmek
                    öldürmez (bir kalp gider), ölünce silah gitmez, düşman
                    mermileri yavaş ve seyrek, 5 can, sınırsız devam.
           NORMAL : klasik: tek vuruşta can gider, 3 can, 3 devam.
           ZOR    : hızlı mermiler, güçlü patron, tek devam.
-  BÖLÜM          geçtiğin bölümlerden istediğini seçip oradan başla
-                 (bu satır bir bölümü geçince görünür).
-Seçimler ve açılan bölümler kaydedilir (%APPDATA%\AtesHatti\ayarlar.cfg).
+  AYARLAR        MÜZİK ve EFEKT ses seviyesi (0-10; değiştirince hemen
+                 duyulur), MERMİLER (PARLAK / KLASİK), GÖRÜNTÜ (KESKİN:
+                 ekranı doldurur / TAM: sadece tam katlar), TAM EKRAN
+                 (AÇIK / KAPALI).
+  KONTROLLER     klavye ve oyun kolu tuşlarının listesi.
+  ÇIKIŞ          oyundan çık.
+Seçimler, ayarlar ve açılan bölümler kaydedilir
+(%APPDATA%\AtesHatti\ayarlar.cfg). Menüde değiştirdiğin ayarlar
+kontroller.cfg'deki aynı ayarların yerine geçer.
+
+Yazılar "Jersey 10" ve "Jersey 15" piksel yazı tipleriyle çiziliyor (açık
+lisanslı, SIL OFL; lisansı yazi_tipi_OFL.txt). Türkçe harflerin hepsi
+gerçek harf olarak var.
 
 Oyun sırasında Start ile duraklat; duraklatınca Select ana menüye döner.
 
@@ -61,9 +79,9 @@ kalkar. Canların bitip "devam" dersen bölüm başından değil, geçtiğin son
 bayraktan başlarsın.
 
 Kendi yaptığın kol yanlış tuşlara basıyorsa kontroller.cfg dosyasındaki
-numaraları değiştir (dosyanın içinde açıklama var). Atılma tuşu (dash),
-ekran büyütme, mermi görünümü (parlak / klasik), müzik ve efekt ses
-seviyesi ve can puanı da aynı dosyada.
+numaraları değiştir (dosyanın içinde açıklama var). Atılma tuşu (dash)
+ve can puanı da aynı dosyada. Ses, mermi ve görüntü ayarlarını artık ana
+menüdeki AYARLAR sayfasından yapmak daha kolay.
 Kolunda LB/RB yoksa aşağı + zıpla ile atılabilirsin.
 
 Hareketler:
@@ -117,8 +135,11 @@ Godot 4.4.1 ile aç (project.godot). Klasörler:
   game/        oyun kodu (GDScript)
   levels/      bölümler: bolumN.txt (metin) ve bolumN.tscn (sahne)
   assets/      grafikler (sprites.png, tiles.png, bg/), sesler (sfx/),
-               müzikler (music/), yazı tipi, craftpix/ (patron çizimleri:
-               aynı adla başka PNG koyarsan oyun onu kullanır)
+               müzikler (music/), yazı tipi (yazi/: Jersey 10 ve 15,
+               araclar/grafik/yazi_tipi.py ile hazırlanır), başlık logosu
+               (baslik.png, araclar/grafik/baslik_logo.py),
+               craftpix/ (patron çizimleri: aynı adla başka PNG koyarsan
+               oyun onu kullanır)
   addons/bolum_araci/   editör menüsü: Proje > Araçlar > "Ateş Hattı:
                bölümleri metinden oluştur" (levels/*.txt -> *.tscn)
   araclar/     grafik, ses ve müziği üreten Python araçları

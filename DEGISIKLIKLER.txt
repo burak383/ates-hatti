@@ -1,6 +1,33 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.5
+----
+* Yeni yazı tipi: bütün yazılar artık "Jersey 10" (küçük) ve "Jersey 15"
+  (büyük) piksel yazı tipleriyle çiziliyor. Harflerin kendi genişlikleri
+  var, küçük harfler ve Türkçe harfler (Ç Ğ İ Ö Ş Ü ç ğ ı ö ş ü) gerçek
+  harf, her harfin etrafında koyu bir çerçeve var; hangi arka planda olursa
+  olsun okunuyor. Yazı tipleri açık lisanslı (SIL OFL).
+* Yeni ana menü:
+  - ateş renginde büyük "ATEŞ HATTI" logosu (yukarıdan düşerek gelir),
+    altında "MAKİNE ORDUSUNA KARŞI TEK BAŞINA",
+  - arkada kayan dağlar ve tepeler, yükselen kıvılcımlar, çam ağaçları,
+    kayanın üstünde bekleyen kahraman,
+  - çerçeveli menü kutusu, seçili satırda ok ve parlak şerit, değerler
+    sağda (< NORMAL >), seçili satırın açıklaması altta,
+  - BAŞLA'ya basınca yanıp sönme ve kararma ile oyun başlar.
+* AYARLAR sayfası: müzik ve efekt sesi (0-10, çubukla, hemen duyulur),
+  mermiler (parlak / klasik), görüntü (keskin / tam), tam ekran açık /
+  kapalı. Ayarlar kaydedilir; artık bunun için kontroller.cfg'yi açman
+  gerekmiyor.
+* KONTROLLER sayfası: klavye ve oyun kolu tuşları yan yana.
+* Menüde Select (ya da ateş tuşu, ya da Esc) bir önceki sayfaya döner;
+  Esc ana menüde ve oyunda eskisi gibi çıkış.
+* Duraklatma ekranı: oyun karartılır, büyük "DURAKLATILDI" ve altında
+  "START: DEVAM / SELECT: ANA MENÜ".
+* Oyun bitti, bölüm başlığı, patron uyarısı ve son ekran yazıları büyük
+  yazı tipiyle.
+
 v1.4.2
 ------
 * 1. bölümdeki kaya küçültüldü (101x69'dan 50x34 piksele, oyuncu boyunda).
