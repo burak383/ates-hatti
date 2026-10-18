@@ -5,8 +5,8 @@ v1.4
 ----
 Eklediğin üç paket oyuna girdi:
 * Ağaç paketi (FreeEnvironment): 1. bölüme büyük çamlar, kuru ağaçlar ve
-  bir kaya yerleştirildi (gün batımı rengine hafif boyanmış, oyuncunun ve
-  düşmanların arkasında, zeminin önünde). Paketteki her şey kendi
+  bir kaya yerleştirildi (gün batımı rengine hafif boyanmış; zeminin,
+  oyuncunun ve düşmanların arkasında çizilir). Paketteki her şey kendi
   bölümlerin için harf olarak hazır: a d g h k çam ve ağaçlar, m n
   kayalar, s t v kaktüsler, p q agavlar, r x z mercanlar
   (BOLUM_REHBERI.txt, "Büyük süsler").
@@ -117,5 +117,5 @@ Eski sürümün oyunu: AtesHatti_v1.0_Windows.zip
 v1.3 adımlarının yedekleri: AtesHatti_yedekler_13-19.zip (13 = v1.2'nin
 geri yüklenmiş hali, 14-18 = bu turun adımları, 19 = belgeler).
 v1.3.1: 20 numaralı yedek (AtesHatti_yedek_20.zip).
-v1.4 adımları: 21-24 (AtesHatti_yedekler_21-24.zip; 21 ağaçlar, 22
-mermiler, 23 şehirler, 24 belgeler).
+v1.4 adımları: 21-25 (AtesHatti_yedekler_21-25.zip; 21 ağaçlar, 22
+mermiler, 23 şehirler, 24-25 belgeler).
