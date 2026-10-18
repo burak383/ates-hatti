@@ -267,22 +267,24 @@ def heavy_block(seed):
 
 
 def container(part):
-    """2x2 red cargo container (solid)."""
+    """2x2 red cargo container (solid), 32 px tall from the surface row; its
+    last 6 rows are the extra tile 'xl' / 'xr' over the floor cell below."""
     t = Tile()
     col, row = part[1], part[0]
+    bot = SURF + 31
     for y in range(T):
         for x in range(T):
             gx = x + (0 if col == 'l' else T)
-            gy = y + (0 if row == 't' else T)
-            if gy < SURF:
+            gy = y + {'t': 0, 'b': T, 'x': 2 * T}[row]
+            if gy < SURF or gy > bot:
                 continue
             c = C['r1'] if gx % 3 else C['r2']        # corrugation
-            if gx in (0, 31) or gy in (SURF, 31):
-                c = C['k'] if gy == 31 or gx == 31 else C['r3']
-            elif gy in (SURF + 1, 30) or gx in (1, 30):
+            if gx in (0, 31) or gy in (SURF, bot):
+                c = C['k'] if gy == bot or gx == 31 else C['r3']
+            elif gy in (SURF + 1, bot - 1) or gx in (1, 30):
                 c = C['r3']
-            if 12 <= gx <= 19 and 15 <= gy <= 22:     # stencil plate
-                c = C['y0'] if not (gx in (15, 16) and gy in (16, 17, 18, 19, 21)) else C['k']
+            if 12 <= gx <= 19 and 18 <= gy <= 25:     # stencil plate
+                c = C['y0'] if not (gx in (15, 16) and gy in (19, 20, 21, 22, 24)) else C['k']
             t.set(x, y, c)
     return t
 
@@ -541,6 +543,7 @@ def tiles():
             ('tas', gear(62), 0), ('tabela_ust', warning_sign('top'), 0), ('tabela_alt', warning_sign('bot'), 0),
             ('lamba_ust', beacon('top'), 0), ('lamba_alt', beacon('bot'), 0), ('cit', railing(64), 0),
             ('varil', toxic_barrel(0), 0), ('cam_ust', stack('top', 65), 0), ('cam_alt', stack('bot', 66), 0)]
+    out += [('sandik_alt_sol', container('xl'), 0), ('sandik_alt_sag', container('xr'), 0)]
     return out
 
 

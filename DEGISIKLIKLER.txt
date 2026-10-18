@@ -1,6 +1,18 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.4.1
+------
+* Görüntü düzeltmesi: zeminin yürünen yüzeyi karonun 6 piksel aşağısında
+  çiziliyor; arka duvarlar, kapılar, sandıklar ve büyük süsler ise karonun
+  üst kenarına göre duruyordu, aradan arka plan görünüp havada duruyormuş
+  gibi görünüyorlardı. Artık:
+  - arka duvar ve kapılar ([ARKA]) 6 piksel aşağı çiziliyor, yüzeye değiyor,
+  - sandıklar/konteynerler 6 piksel uzadı, altlarındaki zemin normal
+    yüzeyle çiziliyor (önceden sandığın altında basamak gibi duruyordu),
+  - ağaçlar ve kayalar yüzeye 2 piksel gömülü duruyor.
+  Çarpışma ve oynanış değişmedi; kendi bölüm dosyaların da otomatik düzelir.
+
 v1.4
 ----
 Eklediğin üç paket oyuna girdi:
@@ -119,3 +131,4 @@ geri yüklenmiş hali, 14-18 = bu turun adımları, 19 = belgeler).
 v1.3.1: 20 numaralı yedek (AtesHatti_yedek_20.zip).
 v1.4 adımları: 21-25 (AtesHatti_yedekler_21-25.zip; 21 ağaçlar, 22
 mermiler, 23 şehirler, 24-25 belgeler).
+v1.4.1: 26 numaralı yedek (AtesHatti_yedek_26.zip).

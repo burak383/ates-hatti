@@ -157,6 +157,10 @@ texture = ExtResource("1_8y8ej")
 11:3/0/custom_data_1 = "cam_ust"
 12:3/0 = 0
 12:3/0/custom_data_1 = "cam_alt"
+13:3/0 = 0
+13:3/0/custom_data_1 = "sandik_alt_sol"
+14:3/0 = 0
+14:3/0/custom_data_1 = "sandik_alt_sag"
 
 [resource]
 custom_data_layer_0/name = "col"

@@ -225,12 +225,18 @@ func _make_scene(name: String) -> Node2D:
 	for c in bg.get_children():
 		c.owner = root
 	var back := _layer("Arka")
+	# the walkable surface is 6 px below the top of a ground cell (like the
+	# Dekor layer, walls and doors are drawn 6 px lower so they reach it)
+	back.position = Vector2(0, 6)
 	_add(root, root, back)
 	var props := Node2D.new()
 	props.name = "Suslar"
 	_add(root, root, props)
 	var ground := _layer("Tiles")
 	_add(root, root, ground)
+	# bottoms of crates, over the open top of the floor cell below them
+	var crate_feet := _layer("SandikAlt")
+	_add(root, root, crate_feet)
 	var decor := _layer("Dekor")
 	decor.position = Vector2(0, 6)
 	_add(root, root, decor)
@@ -250,6 +256,11 @@ func _make_scene(name: String) -> Node2D:
 				continue
 			if _solid(ch) or ch in ["=", "-", "~"]:
 				_place_ground(ground, x, y, ch)
+				if ch == "&" and _z(x, y + 1) != "&" and _crate_row(x, y) == 1:
+					var lx := 0
+					while _z(x - lx - 1, y) == "&":
+						lx += 1
+					_put(crate_feet, x, y + 1, "sandik_alt_sol" if lx % 2 == 0 else "sandik_alt_sag")
 			elif SUSLAR.has(ch):
 				_sus(root, props, x, y, ch)
 			elif DEKOR.has(ch):
@@ -313,7 +324,8 @@ func _sus(root: Node, parent: Node, x: int, y: int, ch: String) -> void:
 	s.region_rect = r
 	s.centered = false
 	var gy := _ground_top_below(x, y)
-	s.position = Vector2(x * 16 + 8 - floorf(r.size.x / 2), gy + 3 - r.size.y)
+	# the surface is 6 px below the cell top; sink the foot 2 px into it
+	s.position = Vector2(x * 16 + 8 - floorf(r.size.x / 2), gy + 8 - r.size.y)
 	s.modulate = tema.get("sus_renk", Color.WHITE)
 	_add(root, parent, s)
 
@@ -362,9 +374,18 @@ func _slope_code(x: int, y: int) -> int:
 	return 0
 
 
+## 0 = top row of a crate, 1 = bottom row (crates are 2 cells high)
+func _crate_row(x: int, y: int) -> int:
+	var ly := 0
+	while _z(x, y - ly - 1) == "&":
+		ly += 1
+	return ly % 2
+
+
 func _place_ground(layer: TileMapLayer, x: int, y: int, ch: String) -> void:
 	var up := _z(x, y - 1)
-	var open_up := not _solid(up) and up != "~"
+	# a crate standing on this cell covers its open top, so draw the surface
+	var open_up := (not _solid(up) or (up == "&" and ch != "&")) and up != "~"
 	var open_l := not _solid(_z(x - 1, y)) and _z(x - 1, y) != "~"
 	var open_r := not _solid(_z(x + 1, y)) and _z(x + 1, y) != "~"
 	match ch:

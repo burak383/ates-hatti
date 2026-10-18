@@ -362,27 +362,31 @@ def door(part):
 
 
 def crate(part):
-    """2x2 wooden crate, solid. Top cells start at the surface row."""
+    """2x2 wooden crate, solid. Top cells start at the surface row; the crate
+    is 32 px tall, so its last 6 rows go into an extra tile (part 'xl' /
+    'xr') drawn over the open top of the floor cell below - the crate then
+    stands on the floor's surface instead of on the cell edge (v1.4.1)."""
     t = Tile()
     col, row = part[1], part[0]
+    bot = SURF + 31
     for y in range(T):
         for x in range(T):
             gx = x + (0 if col == 'l' else T)
-            gy = y + (0 if row == 't' else T)
-            if gy < SURF:
+            gy = y + {'t': 0, 'b': T, 'x': 2 * T}[row]
+            if gy < SURF or gy > bot:
                 continue
-            edge = gx in (0, 31) or gy in (SURF, 31)
+            edge = gx in (0, 31) or gy in (SURF, bot)
             plank = (gy - SURF) % 6 == 5
-            cross = abs((gx - 2) - (gy - SURF - 2) * 28 / 23) < 1.2 or \
-                abs((29 - gx) - (gy - SURF - 2) * 28 / 23) < 1.2
+            cross = abs((gx - 2) - (gy - SURF - 2) * 28 / 27) < 1.2 or \
+                abs((29 - gx) - (gy - SURF - 2) * 28 / 27) < 1.2
             c = C['b1']
             if plank:
                 c = C['b2']
-            if cross and 3 <= gx <= 28 and SURF + 3 <= gy <= 28:
+            if cross and 3 <= gx <= 28 and SURF + 3 <= gy <= bot - 3:
                 c = C['b0']
             if edge:
-                c = C['b3'] if gy == 31 or gx == 31 else C['b2']
-            if gx in (1, 30) or gy in (SURF + 1, 30):
+                c = C['b3'] if gy == bot or gx == 31 else C['b2']
+            if gx in (1, 30) or gy in (SURF + 1, bot - 1):
                 c = C['b2'] if not edge else c
             t.set(x, y, c)
     return t
@@ -563,6 +567,8 @@ def tiles():
             ('tas', rock(62), 0), ('tabela_ust', sign_post('top'), 0), ('tabela_alt', sign_post('bot'), 0),
             ('lamba_ust', lamp('top'), 0), ('lamba_alt', lamp('bot'), 0), ('cit', fence(64), 0),
             ('varil', barrel(0), 0), ('cam_ust', tree('top', 65), 0), ('cam_alt', tree('bot', 66), 0)]
+    # v1.4.1: the crate's bottom rows over the floor cell below it
+    out += [('sandik_alt_sol', crate('xl'), 0), ('sandik_alt_sag', crate('xr'), 0)]
     return out
 
 
