@@ -36,17 +36,17 @@ func _ready() -> void:
 		add_child(h)
 		hearts.append(h)
 	weapon_label = Yazi.new()
-	weapon_label.position = Vector2(10, 24)
+	weapon_label.position = Vector2(10, 22)
 	weapon_label.color = Color("ffd060")
 	add_child(weapon_label)
 	score_label = Yazi.new()
 	score_label.hiza = Yazi.Hiza.SAG
-	score_label.position = Vector2(W - 8, 10)
+	score_label.position = Vector2(W - 8, 5)
 	score_label.color = Color("fff2a0")
 	add_child(score_label)
 	next_label = Yazi.new()
 	next_label.hiza = Yazi.Hiza.SAG
-	next_label.position = Vector2(W - 8, 20)
+	next_label.position = Vector2(W - 8, 19)
 	next_label.color = Color("8fd89a")
 	add_child(next_label)
 	center = Yazi.new()
@@ -61,13 +61,13 @@ func _ready() -> void:
 	# boss health bar (top middle)
 	bar_back = ColorRect.new()
 	bar_back.color = Color("1a1020")
-	bar_back.position = Vector2(ORTA - BAR_W / 2 - 1, 13)
+	bar_back.position = Vector2(ORTA - BAR_W / 2 - 1, 16)
 	bar_back.size = Vector2(BAR_W + 2, 6)
 	bar_back.visible = false
 	add_child(bar_back)
 	bar_fill = ColorRect.new()
 	bar_fill.color = Color("ff5a4a")
-	bar_fill.position = Vector2(ORTA - BAR_W / 2, 14)
+	bar_fill.position = Vector2(ORTA - BAR_W / 2, 17)
 	bar_fill.size = Vector2(BAR_W, 4)
 	bar_fill.visible = false
 	add_child(bar_fill)
@@ -103,7 +103,7 @@ func refresh() -> void:
 			Sprites.show(hearts[i], "hud_kalp" if i < p.hp else "hud_kalp_bos")
 		else:
 			hearts[i].visible = false
-	weapon_label.position = Vector2(10 + (p.hp_max * 9 + 4 if show_hearts else 0), 24)
+	weapon_label.position = Vector2(10 + (p.hp_max * 9 + 4 if show_hearts else 0), 22)
 	var letter: String = WEAPON_LETTER[p.weapon]
 	if p.rapid:
 		letter += "+"
@@ -140,7 +140,7 @@ func _boss_bar() -> void:
 
 func show_title(title: String, subtitle := "") -> void:
 	center.text = title
-	center.olcek = 2
+	center.boyut = Yazi.BUYUK
 	center.position = Vector2(ORTA, 90)
 	sub.text = subtitle
 	title_timer = 150
@@ -154,7 +154,7 @@ func flash_lives() -> void:
 func show_note(text: String) -> void:
 	if warn_timer > 0:
 		return
-	center.olcek = 1
+	center.boyut = Yazi.KUCUK
 	center.color = Color("fff2a0")
 	center.position = Vector2(ORTA, 56)
 	center.text = text
@@ -163,7 +163,7 @@ func show_note(text: String) -> void:
 
 
 func set_paused(on: bool) -> void:
-	center.olcek = 1
+	center.boyut = Yazi.KUCUK
 	center.position = Vector2(ORTA, 104)
 	center.text = "DURAKLATILDI" if on else ""
 	center.color = Color.WHITE
@@ -171,7 +171,7 @@ func set_paused(on: bool) -> void:
 
 
 func warning() -> void:
-	center.olcek = 2
+	center.boyut = Yazi.BUYUK
 	center.position = Vector2(ORTA, 90)
 	center.color = Color("ff4a4a")
 	center.text = "DİKKAT!"
@@ -180,7 +180,7 @@ func warning() -> void:
 
 
 func show_clear() -> void:
-	center.olcek = 2
+	center.boyut = Yazi.BUYUK
 	center.color = Color.WHITE
 	center.visible = true
 	center.position = Vector2(ORTA, 84)

@@ -58,7 +58,7 @@ func init() -> void:
 	# v1.3: a blinking "!" announces every attack (like the other bosses)
 	warn = Yazi.new()
 	warn.text = "!"
-	warn.olcek = 2
+	warn.boyut = Yazi.BUYUK
 	warn.hiza = Yazi.Hiza.ORTA
 	warn.color = Color("ffe040")
 	warn.position = Vector2(-8, -128)

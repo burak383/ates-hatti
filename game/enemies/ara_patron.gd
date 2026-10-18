@@ -59,7 +59,7 @@ func init() -> void:
 	_arena(lock)
 	warn = Yazi.new()
 	warn.text = "!"
-	warn.olcek = 2
+	warn.boyut = Yazi.BUYUK
 	warn.hiza = Yazi.Hiza.ORTA
 	warn.color = Color("ffe040")
 	warn.visible = false
