@@ -17,6 +17,7 @@ var next_label: Yazi
 var lives_flash := 0
 var title_timer := 0
 var warn_timer := 0
+var perde: ColorRect     # dims the game while paused
 var bar_back: ColorRect
 var bar_fill: ColorRect
 var bar_name: Yazi
@@ -25,6 +26,11 @@ const BAR_W := 140.0
 
 func _ready() -> void:
 	layer = 5
+	perde = ColorRect.new()
+	perde.color = Color(0.03, 0.02, 0.08, 0.55)
+	perde.size = Level.VIEW
+	perde.visible = false
+	add_child(perde)
 	for i in 5:
 		var s := Sprites.make_sprite()
 		s.position = Vector2(14 + i * 13, 14)
@@ -139,6 +145,7 @@ func _boss_bar() -> void:
 
 
 func show_title(title: String, subtitle := "") -> void:
+	sub.position = Vector2(ORTA, 116)
 	center.text = title
 	center.boyut = Yazi.BUYUK
 	center.position = Vector2(ORTA, 90)
@@ -163,11 +170,13 @@ func show_note(text: String) -> void:
 
 
 func set_paused(on: bool) -> void:
-	center.boyut = Yazi.KUCUK
-	center.position = Vector2(ORTA, 104)
+	perde.visible = on
+	center.boyut = Yazi.BUYUK if on else Yazi.KUCUK
+	center.position = Vector2(ORTA, 96)
 	center.text = "DURAKLATILDI" if on else ""
-	center.color = Color.WHITE
-	sub.text = "SELECT: ANA MENÜ" if on else ""
+	center.color = Color("fff2a0") if on else Color.WHITE
+	sub.position = Vector2(ORTA, 122)
+	sub.text = "START: DEVAM     SELECT: ANA MENÜ" if on else ""
 
 
 func warning() -> void:
@@ -180,6 +189,7 @@ func warning() -> void:
 
 
 func show_clear() -> void:
+	sub.position = Vector2(ORTA, 116)
 	center.boyut = Yazi.BUYUK
 	center.color = Color.WHITE
 	center.visible = true

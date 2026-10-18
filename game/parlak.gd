@@ -1,23 +1,15 @@
 ## Glowing bullet pictures (v1.4): assets/mermi/<name>.png, chosen from the
 ## bullet pack the player added and shrunk by araclar/grafik/mermiler.py.
-## kontroller.cfg [ekran] mermiler="klasik" switches back to the old small
-## bullets (then `ac()` is false).
+## The AYARLAR menu (or kontroller.cfg [ekran] mermiler="klasik") switches
+## back to the old small bullets (then `ac()` is false).
 class_name Parlak
 extends RefCounted
 
 static var _cache := {}
-static var _ac := -1
 
 
 static func ac() -> bool:
-	if _ac < 0:
-		_ac = 1
-		var cfg := ConfigFile.new()
-		for path in [OS.get_executable_path().get_base_dir().path_join("kontroller.cfg"), "res://kontroller.cfg"]:
-			if cfg.load(path) == OK:
-				_ac = 0 if str(cfg.get_value("ekran", "mermiler", "parlak")).to_lower() == "klasik" else 1
-				break
-	return _ac == 1
+	return Ayar.mermi_parlak
 
 
 static func doku(name: String) -> Texture2D:

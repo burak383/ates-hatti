@@ -62,11 +62,19 @@ func _pencere_resmi(path: String, at_frame: int) -> void:
 
 
 func _ayar_oku() -> void:
-	var cfg := ConfigFile.new()
-	for path in [OS.get_executable_path().get_base_dir().path_join("kontroller.cfg"), "res://kontroller.cfg"]:
-		if cfg.load(path) == OK:
-			sadece_tam = str(cfg.get_value("ekran", "olcek", "keskin")).to_lower() == "tam"
-			break
+	sadece_tam = Ayar.olcek_tam
+	if not Ayar.degisti.is_connected(_ayar_degisti):
+		Ayar.degisti.connect(_ayar_degisti)
+
+
+func _ayar_degisti() -> void:
+	sadece_tam = Ayar.olcek_tam
+	_yerlestir()
+	if not OS.has_feature("editor"):
+		var w := get_window()
+		var want := Window.MODE_FULLSCREEN if Ayar.tam_ekran else Window.MODE_WINDOWED
+		if w.mode != want and (w.mode == Window.MODE_FULLSCREEN or w.mode == Window.MODE_WINDOWED):
+			w.mode = want
 
 
 ## Fits the game picture into the window, centred, keeping 16:9.
@@ -92,6 +100,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed):
 		var w := get_window()
 		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		Ayar.tam_ekran = w.mode == Window.MODE_FULLSCREEN
+		Ayar.kaydet()
 		get_viewport().set_input_as_handled()
-	elif event.keycode == KEY_ESCAPE and not OS.has_feature("editor"):
-		get_tree().quit()
+	elif event.keycode == KEY_ESCAPE:
+		# menus use Esc as "back"; elsewhere it quits (outside the editor)
+		var oyun: Node = vp.get_child(0) if vp.get_child_count() > 0 else null
+		if oyun and oyun.has_method("esc") and oyun.esc():
+			get_viewport().set_input_as_handled()
+		elif not OS.has_feature("editor"):
+			get_tree().quit()

@@ -35,6 +35,24 @@ var ekstra_can_ayar := 0  # from kontroller.cfg; 0 = use the difficulty's value
 ## kontroller.cfg [oyun] asagi_zipla_atil: down + jump on the ground dashes
 var asagi_zipla_atil := true
 
+## Settings menu (v1.5). Defaults come from kontroller.cfg; what is changed
+## in the game's AYARLAR menu is saved to user://ayarlar.cfg and wins.
+var ses_muzik := 7        # 0 (off) .. 10
+var ses_efekt := 9
+var mermi_parlak := true  # glowing bullets (false: the old small ones)
+var olcek_tam := false    # whole-number screen scaling only
+var tam_ekran := true
+signal degisti
+
+
+## Volume step 0..10 to decibels (3 dB per step, 0 = silent).
+static func db(n: int) -> float:
+	return -80.0 if n <= 0 else (n - 10) * 3.0
+
+
+static func _adim(db_value: float) -> int:
+	return clampi(roundi(10 + db_value / 3.0), 0, 10)
+
 
 func _ready() -> void:
 	var cfg := ConfigFile.new()
@@ -46,7 +64,17 @@ func _ready() -> void:
 		if k.load(path) == OK:
 			ekstra_can_ayar = maxi(0, int(k.get_value("oyun", "ekstra_can", 0)))
 			asagi_zipla_atil = str(k.get_value("oyun", "asagi_zipla_atil", "evet")).to_lower() in ["evet", "true", "1", "e"]
+			ses_muzik = _adim(float(k.get_value("ses", "muzik", -8)))
+			ses_efekt = _adim(float(k.get_value("ses", "efekt", -4)))
+			mermi_parlak = str(k.get_value("ekran", "mermiler", "parlak")).to_lower() != "klasik"
+			olcek_tam = str(k.get_value("ekran", "olcek", "keskin")).to_lower() == "tam"
 			break
+	if cfg.has_section("ayar"):
+		ses_muzik = clampi(int(cfg.get_value("ayar", "muzik", ses_muzik)), 0, 10)
+		ses_efekt = clampi(int(cfg.get_value("ayar", "efekt", ses_efekt)), 0, 10)
+		mermi_parlak = bool(cfg.get_value("ayar", "mermi_parlak", mermi_parlak))
+		olcek_tam = bool(cfg.get_value("ayar", "olcek_tam", olcek_tam))
+		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
 	# test option: --zorluk kolay|normal|zor (not saved)
 	var a := OS.get_cmdline_user_args()
 	var i := a.find("--zorluk")
@@ -73,7 +101,19 @@ func kaydet() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("oyun", "zorluk", zorluk)
 	cfg.set_value("oyun", "acik_bolum", acik_bolum)
+	cfg.set_value("ayar", "muzik", ses_muzik)
+	cfg.set_value("ayar", "efekt", ses_efekt)
+	cfg.set_value("ayar", "mermi_parlak", mermi_parlak)
+	cfg.set_value("ayar", "olcek_tam", olcek_tam)
+	cfg.set_value("ayar", "tam_ekran", tam_ekran)
 	cfg.save(PATH)
+
+
+## A setting was changed in the menu: apply it and save.
+func ayar_degisti() -> void:
+	Ses.ayarla()
+	kaydet()
+	degisti.emit()
 
 
 func bolum_acildi(n: int) -> void:

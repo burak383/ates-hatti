@@ -206,7 +206,13 @@ def main():
     karolar.build(os.path.join(ASSETS, 'tiles.png'), os.path.join(ASSETS, 'tiles.json'))
     arkaplan.build(os.path.join(ASSETS, 'bg'))
     yazi.build(os.path.join(ASSETS, 'font.png'), os.path.join(ASSETS, 'font.json'))
-    logo()
+    # v1.5: the title logo and the game fonts come from the Jersey fonts
+    import baslik_logo
+    import yazi_tipi
+    for n, (f, sz) in yazi_tipi.FONTS.items():
+        yazi_tipi.build(n, f, sz)
+    yazi_tipi.cursor()
+    baslik_logo.build()
     icon()
     print('sprites', len(index), atlas.size)
 

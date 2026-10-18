@@ -32,13 +32,9 @@ var loops := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	muted = OS.get_cmdline_user_args().has("--sessiz")
-	# [ses] muzik=-8 efekt=-4 (dB) in kontroller.cfg next to the game
-	var cfg := ConfigFile.new()
-	for path in [OS.get_executable_path().get_base_dir().path_join("kontroller.cfg"), "res://kontroller.cfg"]:
-		if cfg.load(path) == OK:
-			sfx_volume_db = float(cfg.get_value("ses", "efekt", sfx_volume_db))
-			music_volume_db = float(cfg.get_value("ses", "muzik", music_volume_db))
-			break
+	# volumes: kontroller.cfg [ses] or the AYARLAR menu (see Ayar)
+	sfx_volume_db = Ayar.db(Ayar.ses_efekt)
+	music_volume_db = Ayar.db(Ayar.ses_muzik)
 	if FileAccess.file_exists("res://assets/music/dongu.json"):
 		var d = JSON.parse_string(FileAccess.get_file_as_string("res://assets/music/dongu.json"))
 		if d is Dictionary:
@@ -127,3 +123,12 @@ func stop_song() -> void:
 
 func song_playing() -> bool:
 	return music.playing
+
+
+## Applies the volumes chosen in the AYARLAR menu.
+func ayarla() -> void:
+	sfx_volume_db = Ayar.db(Ayar.ses_efekt)
+	music_volume_db = Ayar.db(Ayar.ses_muzik)
+	for p in players:
+		p.volume_db = sfx_volume_db
+	music.volume_db = music_volume_db

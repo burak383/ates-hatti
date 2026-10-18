@@ -8,7 +8,8 @@
 ## Options (after "--"): --bolum N (start at level N), --god, --sessiz,
 ## --windowed, --bolum-yap (rebuild levels/*.tscn from the .txt files and quit)
 ## Test options: --input FILE (lines "FRAME A+RIGHT", "-" releases),
-## --frames N (quit), --shots DIR --shot-every N, --trace FILE.
+## --frames N (quit), --shots DIR --shot-every N, --trace FILE,
+## --ekran bitti|son (show the game-over / ending screen).
 extends Node
 
 const ACTIONS := {
@@ -20,7 +21,7 @@ const ACTIONS := {
 ## LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2, 1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v1.4.2"
+const SURUM := "v1.5"
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
 
@@ -48,7 +49,7 @@ var hit_log: FileAccess
 func _ready() -> void:
 	args = _parse_args()
 	_setup_input()
-	if not OS.has_feature("editor") and not args.has("windowed") and not args.has("input"):
+	if not OS.has_feature("editor") and not args.has("windowed") and not args.has("input") and Ayar.tam_ekran:
 		get_window().mode = Window.MODE_FULLSCREEN
 	if args.has("bolum-yap"):
 		print(BuilderScript.build_all())
@@ -56,7 +57,13 @@ func _ready() -> void:
 		return
 	_find_levels()
 	continues = int(Ayar.d("devam"))
-	if args.has("bolum"):
+	if args.has("ekran"):
+		# test option: --ekran bitti|son shows the game-over or ending screen
+		if args.ekran == "son":
+			_ending()
+		else:
+			_game_over()
+	elif args.has("bolum"):
 		level_i = clampi(int(args.bolum) - 1, 0, max(levels.size() - 1, 0))
 		_start_level()
 	else:
@@ -69,7 +76,7 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi"] and i + 1 < a.size():
+		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi", "ekran"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -210,22 +217,36 @@ func _backdrop() -> Node2D:
 	return n
 
 
-func _text(parent: Node, t: String, pos: Vector2, color := Color.WHITE, scale := 1) -> Yazi:
+func _text(parent: Node, t: String, pos: Vector2, color := Color.WHITE, buyuk := false) -> Yazi:
 	var y := Yazi.new()
 	y.text = t
 	y.position = pos
 	y.color = color
-	y.olcek = scale
+	y.boyut = Yazi.BUYUK if buyuk else Yazi.KUCUK
 	y.hiza = Yazi.Hiza.ORTA
 	parent.add_child(y)
 	return y
 
 
-const ZORLUK_ACIKLAMA := [
-	"HER CANDA 3 VURUŞ, ÇUKUR ÖLDÜRMEZ,\nSİLAH GİTMEZ, SINIRSIZ DEVAM",
-	"KLASİK: TEK VURUŞTA CAN GİDER,\n3 DEVAM HAKKI",
-	"HIZLI MERMİLER, GÜÇLÜ PATRON,\nTEK DEVAM HAKKI",
-]
+## "2. BÖLÜM: DEMİR FABRİKA" for the level at index i (title screen).
+func _level_adi(i: int) -> String:
+	var d: Dictionary = levels[i]
+	var ad := "BÖLÜM %d" % d.n
+	var alt := ""
+	if d.has("txt"):
+		for line in FileAccess.get_file_as_string(d.txt).split("\n"):
+			var l := line.strip_edges()
+			if l.begins_with("ad:"):
+				ad = l.substr(3).strip_edges()
+			elif l.begins_with("alt_baslik:"):
+				alt = l.substr(11).strip_edges()
+	elif ResourceLoader.exists(d.scene):
+		var st := (load(d.scene) as PackedScene).get_state()
+		for k in st.get_node_property_count(0):
+			match st.get_node_property_name(0, k):
+				"bolum_adi": ad = str(st.get_node_property_value(0, k))
+				"alt_baslik": alt = str(st.get_node_property_value(0, k))
+	return ad + (": " + alt if alt != "" else "")
 
 
 func _show_title() -> void:
@@ -233,32 +254,6 @@ func _show_title() -> void:
 	if level:
 		level.queue_free()
 		level = null
-	var root := Node2D.new()
-	root.add_child(_backdrop())
-	var logo := Sprite2D.new()
-	logo.texture = load("res://assets/baslik.png")
-	logo.position = Vector2(ORTA, 56)
-	root.add_child(logo)
-	# the hero on a rock, watching the sunset
-	var hero := Sprites.make_sprite()
-	hero.position = Vector2(ORTA, 182)
-	root.add_child(hero)
-	Sprites.show(hero, "p_08_0")
-	var floor := ColorRect.new()
-	floor.color = Color("1f3c3e")
-	floor.position = Vector2(0, 201)
-	floor.size = Vector2(W, 39)
-	root.add_child(floor)
-	var row_z := _text(root, "", Vector2(ORTA, 108))
-	var row_b := _text(root, "", Vector2(ORTA, 121))
-	var info := _text(root, "", Vector2(ORTA, 136), Color("c8b8e8"))
-	var press := _text(root, "START'A BAS", Vector2(ORTA, 210), Color("fff2a0"))
-	_text(root, "YUKARI/AŞAĞI: SEÇ  SOL/SAĞ: DEĞİŞTİR", Vector2(ORTA, 226), Color("a890d0"))
-	var ver := _text(root, SURUM, Vector2(W - 6, 4), Color("8070a0"))
-	ver.hiza = Yazi.Hiza.SAG
-	screen = root
-	add_child(root)
-	Ses.song("baslik")
 	carry = {}
 	resume = {}
 	# levels that can be picked: up to the highest one reached
@@ -267,47 +262,34 @@ func _show_title() -> void:
 		if levels[i].n <= Ayar.acik_bolum:
 			pickable = i
 	level_i = clampi(level_i, 0, pickable)
-	var row := 0
-	var held := _read_input()   # buttons still down from the previous screen don't count
-	while true:
-		var bold := Color("fff2a0")
-		row_z.text = ("> " if row == 0 else "  ") + "ZORLUK: < %s >" % Ayar.ad()
-		row_z.color = bold if row == 0 else Color.WHITE
-		var n: int = levels[level_i].n if not levels.is_empty() else 1
-		row_b.text = ("> " if row == 1 else "  ") + "BÖLÜM: < %d >" % n
-		row_b.color = bold if row == 1 else Color.WHITE
-		row_b.visible = pickable > 0
-		info.text = ZORLUK_ACIKLAMA[Ayar.zorluk]
-		await get_tree().physics_frame
-		if screen != root:
-			return
-		press.visible = (frame >> 4) & 1 == 0
-		var now := _read_input()
-		var hit := now & ~held
-		held = now
-		if hit & (Player.UP | Player.DOWN) and pickable > 0:
-			row = 1 - row
-			Ses.play("menu")
-		var step := (1 if hit & Player.RIGHT else 0) - (1 if hit & Player.LEFT else 0)
-		if hit & Player.SELECT:
-			step = 1
-			row = 0
-		if step != 0:
-			if row == 0:
-				Ayar.zorluk = wrapi(Ayar.zorluk + step, 0, Ayar.ADLAR.size())
-			else:
-				level_i = wrapi(level_i + step, 0, pickable + 1)
-			Ses.play("menu")
-		if hit & Player.START:
-			Ayar.kaydet()
-			continues = int(Ayar.d("devam"))
-			Ses.play("start")
-			Ses.stop_song()
-			for i in 40:
-				press.visible = (i >> 2) & 1 == 0
-				await get_tree().physics_frame
-			_start_level()
-			return
+	var b := BaslikEkrani.new()
+	b.input_source = _read_input
+	b.pickable = pickable
+	b.level_i = level_i
+	b.surum = SURUM
+	for i in pickable + 1:
+		b.level_adlari.append(_level_adi(i))
+	b.secim.connect(_baslik_secim.bind(b))
+	screen = b
+	add_child(b)
+	Ses.song("baslik")
+
+
+func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
+	if ne == "cikis":
+		get_tree().quit()
+		return
+	level_i = b.level_i
+	Ayar.kaydet()
+	continues = int(Ayar.d("devam"))
+	_start_level()
+
+
+## Esc from ekran.gd: menus use it as "back". True when handled.
+func esc() -> bool:
+	if screen is BaslikEkrani:
+		return screen.esc()
+	return false
 
 
 func _game_over() -> void:
@@ -319,7 +301,7 @@ func _game_over() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	layer.add_child(root)
-	_text(root, "OYUN BİTTİ", Vector2(ORTA, 80), Color("ff6a5a"), 2)
+	_text(root, "OYUN BİTTİ", Vector2(ORTA, 78), Color("ff6a5a"), true)
 	var score: int = level.score if level else 0
 	_text(root, "PUAN %d" % score, Vector2(ORTA, 112), Color("fff2a0"))
 	var hint: Yazi
@@ -354,7 +336,7 @@ func _ending() -> void:
 		level = null
 	var root := Node2D.new()
 	root.add_child(_backdrop())
-	_text(root, "TEBRİKLER!", Vector2(ORTA, 60), Color("fff2a0"), 2)
+	_text(root, "TEBRİKLER!", Vector2(ORTA, 56), Color("fff2a0"), true)
 	_text(root, "SINIR HATTI GÜVENDE.\nMAKİNE ORDUSU GERİ ÇEKİLDİ.", Vector2(ORTA, 100))
 	_text(root, "PUAN %d" % int(carry.get("score", 0)), Vector2(ORTA, 140), Color("ffc868"))
 	_text(root, "YENİ BÖLÜM YAPMAK İÇİN\nBOLUM_REHBERI.TXT DOSYASINA BAK", Vector2(ORTA, 170), Color("a890d0"))
