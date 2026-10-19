@@ -1,0 +1,13 @@
+3. bölüm (Proje Magma) için kullanıcının gönderdiği paketler. Ham dosyalar
+projenin dışında saklanıyor; kullanılan kareler assets/ altına alınacak.
+
+  Laser_Turret_Pack.zip            lazer tareti, 5 kare (256x72)
+  GB_Brawler_Military_Base.zip     askeri üs karoları (Game Boy paleti)
+  Soldier_Version_Four.rar         siyah, kırmızı vizörlü asker
+  Living_Tissue_Platform.zip       ansimuz - canlı doku karoları (ticari
+                                   kullanım serbest, tek başına dağıtılamaz)
+  cyberpunk_city_2.zip             ansimuz - cyberpunk şehir 2
+  oyuncu_kirmizi/mavi_sayfa.png    oyuncu askeri (kırmızı / mavi)
+  super_dead_gunner/               Emcee Flesher, OpenGameArt, OGA-BY 3.0
+                                   (isim belirtilmeli): Cyber-Tooth,
+                                   Spidbot, Reaperbot
