@@ -1,11 +1,12 @@
 ## Builds the TileSet of every theme: res://assets/tiles.tres (gün batımı)
-## and res://assets/fabrika/tiles.tres from their tiles.png + tiles.json.
+## res://assets/fabrika/tiles.tres and res://assets/magma/tiles.tres from
+## their tiles.png + tiles.json.
 ## Run after changing the tile art:
 ##   godot --headless --path . --script res://araclar/godot/karo_seti_yap.gd
 extends SceneTree
 
 
-const THEMES := ["res://assets", "res://assets/fabrika"]
+const THEMES := ["res://assets", "res://assets/fabrika", "res://assets/magma"]
 
 
 func _init() -> void:

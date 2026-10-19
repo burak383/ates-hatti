@@ -25,7 +25,9 @@ func _init(folder := "", frame_size := 96, scale_by := 2.0, anchor := Vector2(48
 
 
 static func doku(folder: String, name: String) -> Texture2D:
-	var path := "res://assets/craftpix/%s/%s.png" % [folder, name]
+	# a folder under assets/craftpix, or a full res:// path (v1.7)
+	var dir := folder if folder.begins_with("res://") else "res://assets/craftpix/" + folder
+	var path := "%s/%s.png" % [dir, name]
 	if not _cache.has(path):
 		_cache[path] = load(path) if ResourceLoader.exists(path) else null
 	return _cache[path]

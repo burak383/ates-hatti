@@ -115,6 +115,18 @@ func draw_sprite() -> void:
 ## Sprite key of a frame, using the level's enemy colour set when it has one.
 func sprite_key(code: int, attr: int) -> String:
 	var k := Sprites.enemy_key(code, attr)
+	if level and level.dusman_seti == "m":
+		# v1.7, level 3: black soldiers and Reaperbots with more frames than
+		# the codes have (magma.py)
+		if dying == 1 and Sprites.has("m_vurul"):
+			return "m_vurul"
+		var anim: int = ((level.frame >> 2) + get_instance_id() % 8) & 7
+		if code >= 0x1b and code <= 0x1f:
+			return "m_kos_%d" % anim
+		if code == 0x50 or code == 0x51:
+			return "m_uc_%d" % anim
+		if code == 0x52:
+			return "m_pike_%d" % anim
 	if level and level.dusman_seti != "":
 		var k2: String = level.dusman_seti + k.substr(1)
 		if Sprites.has(k2):

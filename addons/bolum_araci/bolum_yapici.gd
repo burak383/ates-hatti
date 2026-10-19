@@ -44,6 +44,16 @@ const TEMALAR := {
 	"sehir8": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
 		"bg": "res://assets/sehir/sehir8", "dusman": "", "sus_renk": Color(0.78, 0.81, 0.84),
 		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.18, 0.09], ["4", -84, 0.3, 0.15], ["5", -84, 0.42, 0.2]]},
+	# v1.7: level 3 "Proje Magma" - red canyon, the base's steel shaft and the
+	# lava reactor. Layers name the part of the level they belong to (the
+	# header line "bolgeler: kanyon 0, saft 100, reaktor 170" gives the
+	# columns where each part starts); "true" = the layer repeats up and down.
+	"magma": {"tiles": "res://assets/magma/tiles.tres", "json": "res://assets/magma/tiles.json",
+		"bg": "res://assets/magma/bg", "dusman": "m", "sus_renk": Color(0.95, 0.72, 0.66),
+		"katman": [["kanyon_gok", 0, 0.0, 0.0, "kanyon"], ["kanyon_mesa", 96, 0.08, 0.05, "kanyon"],
+			["kanyon_us", 150, 0.25, 0.12, "kanyon"],
+			["saft_duvar", 0, 0.2, 0.2, "saft", true], ["saft_kiris", 0, 0.45, 0.45, "saft", true],
+			["reaktor_doku", 0, 0.15, 0.15, "reaktor", true], ["reaktor_isik", 120, 0.0, 0.0, "reaktor"]]},
 }
 
 var tema: Dictionary = TEMALAR.gunbatimi
@@ -56,6 +66,7 @@ const DUSMAN := {
 	"G": ["grenade_thrower", 4], "H": ["grenade_generator", 1], "D": ["soldier_generator", 0],
 	"T": ["turret", 0], "@": ["boss_tank", 0], "U": ["drone", 0], "W": ["drone", 1],
 	"M": ["boss_mech", 0], "K": ["ara_kaya", 0], "O": ["ara_tirpan", 0],
+	"L": ["lazer_taret", 0], "Y": ["orumcek_bot", 0], "Q": ["ara_muhafiz", 0], "Z": ["boss_drake", 0],
 	"1": ["flying_capsule", 0], "2": ["flying_capsule", 1], "3": ["flying_capsule", 2],
 	"4": ["flying_capsule", 3], "5": ["flying_capsule", 4], "6": ["flying_capsule", 5],
 	"7": ["flying_capsule", 6],
@@ -84,7 +95,7 @@ const SUSLAR := {
 const SUS_DOKU := "res://assets/cevre/cevre.png"
 const ARKA := {"W": "duvar", "n": "duvar_pencere", "v": "duvar_izgara", "s": "duvar_serit",
 	"t": "duvar_ust", "p": "duvar_boru"}
-const SOLID := "#/\\%&w"
+const SOLID := "#/\\%&w$"
 
 var tiles := {}
 var errors: PackedStringArray = []
@@ -220,6 +231,13 @@ func _make_scene(name: String) -> Node2D:
 			var row := int(item.get_slice(":", 1))
 			cam.append(Vector2(cx * 16 - Level.TAKIP_X, row * 16 - 176))
 	root.set("camera_autoscroll", cam)
+	# "kamera_dur: 98:127" - the screen's left edge stops at column 98 until
+	# the player gets past column 127
+	var stops := PackedVector2Array()
+	for item in str(info.get("kamera_dur", "")).split(" ", false):
+		if item.contains(":"):
+			stops.append(Vector2(int(item.get_slice(":", 0)) * 16, int(item.get_slice(":", 1)) * 16))
+	root.set("camera_stops", stops)
 
 	root.set("tema", info.tema)
 	root.set("dusman_seti", tema.dusman)
@@ -240,6 +258,10 @@ func _make_scene(name: String) -> Node2D:
 	# bottoms of crates, over the open top of the floor cell below them
 	var crate_feet := _layer("SandikAlt")
 	_add(root, root, crate_feet)
+	# v1.7: lava ("^" surface, ";" below it): no ground, kills on touch
+	var lava := _layer("Lav")
+	lava.position = Vector2(0, 6)
+	_add(root, root, lava)
 	var decor := _layer("Dekor")
 	decor.position = Vector2(0, 6)
 	_add(root, root, decor)
@@ -257,7 +279,11 @@ func _make_scene(name: String) -> Node2D:
 			var ch := _z(x, y)
 			if ch == "." or ch == " ":
 				continue
-			if _solid(ch) or ch in ["=", "-", "~"]:
+			if ch == "^" or ch == ";":
+				_put(lava, x, y, "lav_ust" if ch == "^" else "lav")
+			elif ch == "+":
+				_put(ground, x, y, "titrek")
+			elif _solid(ch) or ch in ["=", "-", "~"]:
 				_place_ground(ground, x, y, ch)
 				if ch == "&" and _z(x, y + 1) != "&" and _crate_row(x, y) == 1:
 					var lx := 0
@@ -295,7 +321,7 @@ func _make_scene(name: String) -> Node2D:
 				m.set("attrs", e[1])
 				var gy := _ground_top_below(x, y)
 				var p := Vector2(x * 16 + 8, y * 16 + 8)
-				if e[0] == "boss_tank" or e[0] == "boss_mech":
+				if e[0] in ["boss_tank", "boss_mech", "boss_drake"]:
 					p.y = gy + 6
 				elif e[0] != "flying_capsule" and gy - (y + 1) * 16 < 8:
 					p.y = gy - 9
@@ -356,7 +382,7 @@ func _put(layer: TileMapLayer, x: int, y: int, tile: String) -> void:
 func _ground_top_below(x: int, y: int) -> int:
 	for yy in range(y + 1, h):
 		var ch := _z(x, yy)
-		if _solid(ch) or ch in ["=", "-", "~"]:
+		if _solid(ch) or ch in ["=", "-", "~", "+"]:
 			return yy * 16
 	return h * 16
 
@@ -426,6 +452,15 @@ func _place_ground(layer: TileMapLayer, x: int, y: int, ch: String) -> void:
 			var l := _z(x - 1, y) == "-"
 			var r := _z(x + 1, y) == "-"
 			_put(layer, x, y, "kaya" if l and r else "kaya_sol" if not l else "kaya_sag")
+		"$":
+			# living tissue: glowing crust on top, veins below it, dark inside
+			var top := "doku_ust_" if open_up else ("doku_alt_" if _z(x, y - 2) != "$" else "doku_")
+			if open_l:
+				_put(layer, x, y, top + "sol")
+			elif open_r:
+				_put(layer, x, y, top + "sag")
+			else:
+				_put(layer, x, y, top + (["a", "b"][(x * 7 + y) % 2] if top == "doku_" else _var(x, y)))
 		"~":
 			_put(layer, x, y, "su")
 		"w":
@@ -457,6 +492,14 @@ func _background() -> CanvasLayer:
 	var bg := CanvasLayer.new()
 	bg.name = "ArkaPlan"
 	bg.set_script(load("res://game/arka_plan.gd"))
+	# parts of the level: "bolgeler: kanyon 0, saft 100, reaktor 170"
+	var zones := []
+	for item in str(info.get("bolgeler", "")).split(",", false):
+		var parts := item.strip_edges().split(" ", false)
+		if parts.size() == 2:
+			zones.append([parts[0], int(parts[1]) * 16])
+	if not zones.is_empty():
+		bg.set_meta("bolgeler", zones)
 	for l in tema.katman:
 		var path: String = tema.bg.path_join("%s.png" % l[0])
 		if not ResourceLoader.exists(path):
@@ -467,5 +510,9 @@ func _background() -> CanvasLayer:
 		s.centered = false
 		s.position = Vector2(0, l[1])
 		s.set_meta("hiz", Vector2(l[2], l[3]))
+		if l.size() > 4:
+			s.set_meta("bolge", l[4])
+		if l.size() > 5 and l[5]:
+			s.set_meta("dikey", true)
 		bg.add_child(s)
 	return bg

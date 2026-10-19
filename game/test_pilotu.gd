@@ -140,6 +140,8 @@ func _boss_dodge(level, p, sx: float) -> int:
 	var b = level.boss
 	if b is AraPatron:
 		return _ara_dodge(level, p, b)
+	if b.kind() == "boss_drake":
+		return _drake_dodge(level, p, b)
 	if b.kind() != "boss_tank":
 		return -1
 	for e in level.enemies:
@@ -176,7 +178,7 @@ func _ara_dodge(level, p, b) -> int:
 	var danger := false
 	var reach := 0.0
 	match b.act:
-		"leap":
+		"leap", "sicra":
 			if b.adim <= 2:
 				dx = p.pos.x - b.target_x
 				away = Player.LEFT if dx < 0 else Player.RIGHT
@@ -185,6 +187,11 @@ func _ara_dodge(level, p, b) -> int:
 		"charge":
 			danger = b.adim <= 3
 			reach = 110.0
+		"hucum":
+			# a charge across the floor: dash through it when it comes
+			if b.adim == 2 and absf(dx) < 70 and p.dash_cool == 0:
+				return Player.DASH | (Player.RIGHT if dx < 0 else Player.LEFT)
+			return -1
 		"sweep", "walk":
 			danger = true
 			reach = 130.0
@@ -197,6 +204,24 @@ func _ara_dodge(level, p, b) -> int:
 	if p.dash_cool == 0 and absf(dx) < 80:
 		return Player.DASH | (Player.RIGHT if dx < 0 else Player.LEFT)
 	return 0
+
+
+## Against GİGA-DRAKE: lie down under the ram, get away from the marks of
+## the rockets and of the serpent's bite.
+func _drake_dodge(level, p, b) -> int:
+	if b.routine != 1 or not _plan("drake%d" % b.act_no):
+		return -1
+	match b.act:
+		"piston":
+			if b.adim >= 1 and b.adim <= 3 and p.jump_status == 0:
+				return Player.DOWN
+		"isir", "roket":
+			if b.adim <= 2:
+				for m in b.isaretler:
+					if m.visible and absf(m.global_position.x + 11 - p.pos.x) < 30:
+						var room: bool = p.pos.x - level.cam.x > 50
+						return Player.LEFT if room else Player.RIGHT
+	return -1
 
 
 func _closest_enemy(level, p):

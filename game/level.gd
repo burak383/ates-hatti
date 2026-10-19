@@ -42,6 +42,10 @@ signal checkpoint(x: float)
 ## Vertical auto-scroll: when the camera's X passes x, the camera glides 1 px
 ## per frame to Y = y (world pixels).
 @export var camera_autoscroll := PackedVector2Array()
+## v1.7: horizontal camera stops (x = left edge of the screen in pixels,
+## y = the stop holds until the player gets past this x). Used by the
+## shaft of level 3 so the whole shaft stays on screen while climbing.
+@export var camera_stops := PackedVector2Array()
 
 ## Size of the game screen in pixels (16:9). ekran.gd scales it to the window.
 const VIEW := Vector2(426, 240)
@@ -78,6 +82,10 @@ const ENEMY_SCRIPTS := {
 	"ara_kaya": preload("res://game/enemies/ara_kaya.gd"),
 	"ara_tirpan": preload("res://game/enemies/ara_tirpan.gd"),
 	"kaya_tasi": preload("res://game/enemies/kaya_tasi.gd"),
+	"lazer_taret": preload("res://game/enemies/lazer_taret.gd"),
+	"orumcek_bot": preload("res://game/enemies/orumcek_bot.gd"),
+	"ara_muhafiz": preload("res://game/enemies/ara_muhafiz.gd"),
+	"boss_drake": preload("res://game/enemies/boss_drake.gd"),
 }
 const MAX_ENEMIES := 20
 
@@ -104,10 +112,13 @@ var carry := {}         # lives / weapon / score from the previous level
 var has_boss := false
 var boss = null
 var cam_max_x := INF    # the boss arena stops the camera here
+var cam_kilit_y := -1.0 # v1.7: a boss can also hold the camera at this height
 var shake := 0
 var frame := 0
 var test_start_x := -1.0  # start with the camera's left edge here (continue / test)
 var flags: Array = []        # checkpoints: {x, sprite, reached}
+var lava := PackedByteArray() # v1.7: 1 where a "Lav" layer cell is (kills on touch)
+var titrek: Array = []       # v1.7: flickering platforms: {cells, atlas, phase}
 var ipucu := ""              # a hint shown once a little after the level starts
 
 
@@ -116,6 +127,7 @@ func _ready() -> void:
 		return
 	tiles = get_node("Tiles")
 	_build_grid()
+	_lav_ve_titrek()
 	_collect_spawns()
 	actors = Node2D.new()
 	actors.name = "Actors"
@@ -176,6 +188,59 @@ func _build_grid() -> void:
 		if td:
 			grid[c.y * gw + c.x] = int(td.get_custom_data("col"))
 	level_size = Vector2(gw * 16, gh * 16)
+
+
+## v1.7: lava cells (layer "Lav") and flickering platforms (tile "titrek").
+func _lav_ve_titrek() -> void:
+	lava.resize(gw * gh)
+	lava.fill(0)
+	var lav_layer := get_node_or_null("Lav") as TileMapLayer
+	if lav_layer:
+		for c in lav_layer.get_used_cells():
+			if c.x >= 0 and c.y >= 0 and c.x < gw and c.y < gh:
+				lava[c.y * gw + c.x] = 1
+	var runs := {}
+	for c in tiles.get_used_cells():
+		var td := tiles.get_cell_tile_data(c)
+		if td and str(td.get_custom_data("ad")) == "titrek":
+			# platforms side by side flicker together
+			var start := c
+			while tiles.get_cell_tile_data(start - Vector2i(1, 0)) != null \
+					and str(tiles.get_cell_tile_data(start - Vector2i(1, 0)).get_custom_data("ad")) == "titrek":
+				start -= Vector2i(1, 0)
+			if not runs.has(start):
+				runs[start] = []
+			runs[start].append(c)
+	for start in runs:
+		titrek.append({"cells": runs[start], "atlas": tiles.get_cell_atlas_coords(start),
+			"phase": (start.x * 37 + start.y * 11) % TITREK_DONGU, "on": true})
+
+
+const TITREK_DONGU := 260     # frames: solid, then blinking, then gone
+const TITREK_YOK := 70        # gone for this long at the end of the cycle
+const TITREK_UYARI := 50      # blinks this long before it goes
+
+
+func _titrek_isle() -> void:
+	for t in titrek:
+		var k: int = (frame + t.phase) % TITREK_DONGU
+		var solid := k < TITREK_DONGU - TITREK_YOK
+		var shown := solid and not (k >= TITREK_DONGU - TITREK_YOK - TITREK_UYARI and (k >> 2) & 1 == 1)
+		for c in t.cells:
+			grid[c.y * gw + c.x] = 1 if solid else 0
+			if shown:
+				tiles.set_cell(c, 0, t.atlas)
+			else:
+				tiles.erase_cell(c)
+
+
+## Is there lava at this point?
+func lav_mi(p: Vector2) -> bool:
+	var cx := floori(p.x) >> 4
+	var cy := floori(p.y) >> 4
+	if cx < 0 or cy < 0 or cx >= gw or cy >= gh:
+		return false
+	return lava[cy * gw + cx] == 1
 
 
 func _collect_spawns() -> void:
@@ -242,6 +307,11 @@ func _physics_process(_delta: float) -> void:
 		player.ctrl = input
 		return
 	player.step(input)
+	if not titrek.is_empty():
+		_titrek_isle()
+	# the lava surface is 11 px down its cell; feet 2 px into it burn
+	if player.alive() and player.state == 2 and lav_mi(player.pos + Vector2(0, 0x15 - 13)):
+		player.kill("lav")
 	_update_camera()
 	_spawn_enemies()
 	for i in range(bullets.size() - 1, -1, -1):
@@ -314,9 +384,15 @@ func _update_camera() -> void:
 		safe_x = p.pos.x
 	var s := p.pos - cam
 	if s.x > TAKIP_X:
-		cam.x = minf(p.pos.x - TAKIP_X, maxf(cam_max_x, cam.x))
+		var limit := maxf(cam_max_x, cam.x)
+		for st in camera_stops:
+			if cam.x <= st.x and p.pos.x < st.y:
+				limit = minf(limit, st.x)
+		cam.x = minf(p.pos.x - TAKIP_X, limit)
 	_run_autoscroll()
-	if s.y < 0x60:
+	if cam_kilit_y >= 0:
+		cam.y = move_toward(cam.y, cam_kilit_y, 2.0)
+	elif s.y < 0x60:
 		cam.y = p.pos.y - 0x60
 	elif s.y > 0xa0 and allow_scroll_down and p.state == 2:
 		cam.y = p.pos.y - 0xa0

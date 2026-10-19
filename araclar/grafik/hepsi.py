@@ -147,6 +147,13 @@ def sprites():
         sh.add(key, im, ox, oy)
     for key, (im, ox, oy) in boss2.frames().items():
         sh.add(key, im, ox, oy)
+    # v1.7: level 3 art from the packs the player added (magma.py)
+    import magma
+    import drake
+    for key, (im, ox, oy) in magma.frames().items():
+        sh.add(key, im, ox, oy)
+    for key, (im, ox, oy) in drake.frames().items():
+        sh.add(key, im, ox, oy)
     hud(sh)
     atlas, index = sh.build()
     atlas.save(os.path.join(ASSETS, 'sprites.png'))
@@ -215,6 +222,13 @@ def main():
     baslik_logo.build()
     import tank_hasar
     tank_hasar.build()
+    # v1.7: level 3 tiles, backgrounds and the mid-boss strips
+    import karolar_magma
+    import arkaplan_magma
+    import muhafiz
+    karolar_magma.build()
+    arkaplan_magma.build()
+    muhafiz.build()
     icon()
     print('sprites', len(index), atlas.size)
 

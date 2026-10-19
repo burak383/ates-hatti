@@ -95,9 +95,10 @@ func gizle_parlama() -> void:
 		parlama.visible = false
 
 
-## Flash over an atlas frame (Sprites): `key` is the boss's current frame,
-## `r` the part's box relative to the boss's origin.
-func parlat_atlas(key: String, r: Rect2) -> void:
+## Flash over an atlas frame (Sprites): `key` is the frame, drawn with its
+## origin at `at` (relative to the boss), `r` the part's box relative to
+## that origin.
+func parlat_atlas(key: String, r: Rect2, at := Vector2.ZERO) -> void:
 	var o = Sprites.index.get(key)
 	if flash <= 0 or not canli() or o == null:
 		parlama.visible = false
@@ -112,7 +113,7 @@ func parlat_atlas(key: String, r: Rect2) -> void:
 	parlama.offset = i.position
 	parlama.flip_h = false
 	parlama.scale = Vector2.ONE
-	parlama.position = Vector2.ZERO
+	parlama.position = at
 	parlama.modulate = Color(2.6, 2.6, 2.6) if flash > 2 else Color(1.8, 1.8, 1.8)
 	parlama.visible = true
 

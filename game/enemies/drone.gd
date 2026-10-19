@@ -20,6 +20,10 @@ func init() -> void:
 	hp = 2
 	score = 400
 	box = Rect2(-9, -6, 18, 12)
+	if level.dusman_seti == "m":
+		# level 3: the bigger Reaperbot
+		box = Rect2(-13, -16, 26, 30)
+		hp = 3
 	firing_delay = level.ilk_ates(70)
 	dive_timer = level.ates_arasi(200 if attrs & 1 == 0 else 130)
 	leave_at = 1100

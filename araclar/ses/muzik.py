@@ -73,6 +73,15 @@ def pad_bar(name, base=60, length='1'):
     return 'A0,%d,%d %s A0 ' % (iv[1], iv[2], n(root, length).strip())
 
 
+def power_bar(name, base=50, count=8):
+    """Chugging power chords (root, fifth, octave as a fast arpeggio) in 8ths."""
+    r, iv = chord(name)
+    root = base + ((r - base) % 12)
+    if root > base + 5:
+        root -= 12
+    return 'A0,7,12 ' + n(root, '8') * count + 'A0 '
+
+
 ROCK = 'k8 h8 s8 h8 k8 k8 s8 h8 '
 ROCK2 = 'k8 h8 s8 k8 h8 k8 s8 o8 '
 HALF = 'k4 h8 h8 s4 h8 h8 '
@@ -185,6 +194,62 @@ def boss2():
     return song(tracks, 176, loop_beat=0)
 
 
+def bolum3():
+    """Level 3 "Proje Magma": F# minor synth rock, 168 bpm - gallop bass and
+    chugging power chords. Intro 2 bars, then A A' B (24 bars, loop)."""
+    A = ['F#m', 'F#m', 'D', 'E', 'F#m', 'F#m', 'D', 'C#']
+    A2 = ['Bm', 'D', 'F#m', 'E', 'D', 'E', 'C#', 'C#']
+    B = ['D', 'E', 'F#m', 'F#m', 'Bm', 'C#', 'F#m', 'C#']
+    lead = """
+    v13 @0 l8
+    r1 r1
+    o5 f+4. c+ f+ g+ a4 | o5 g+ f+ e f+ c+4 r4 | o5 d4. o4 a o5 d e f+4 | o5 e d c+ d o4 b4 o5 e4 |
+    o5 f+4. c+ f+ g+ a4 | o5 b a g+ a b4 o6 c+4 | o6 d4 c+ o5 b a4 f+4 | o5 g+2 f4 g+4 |
+    o5 b4. f+ b o6 c+ d4 | o6 c+ o5 b a b f+4 r4 | o5 a4. f+ a b o6 c+4 | o5 b a g+ a e4 g+4 |
+    o5 f+ a o6 d4 c+ d f+4 | o6 e4. d c+4 o5 b4 | o5 g+ f g+ b o6 c+4 o5 g+4 | o5 g+2 @2 o5 c+8 f8 g+8 o6 c+8 @0 |
+    @1 o5 a2 f+4 a4 | o5 b2 g+4 b4 | o6 c+4. o5 b a4 g+4 | o5 f+2 c+2 |
+    o5 d f+ b4 a b o6 d4 | o6 c+4. o5 b g+4 f4 | o5 f+ a o6 c+4 o5 b a f+4 | o5 g+2 b4 o6 c+4 @0 |
+    """
+    bass = 'v15 @0 ' + bass_bar('F#m', 'drive', 33) * 2 + \
+        ''.join(bass_bar(c, 'gallop', 33) for c in A) + ''.join(bass_bar(c, 'drive', 33) for c in A2) + \
+        ''.join(bass_bar(c, 'gallop', 33) for c in B)
+    harm = 'v11 @0 ' + 'r1 ' + power_bar('F#m') + ''.join(power_bar(c) for c in A) + \
+        ''.join(arp_bar(c, 57, (0, 2, 1, 3, 2, 1)) for c in A2) + ''.join(power_bar(c) for c in B)
+    drums = 'v12 ' + 'k8 k8 k8 k8 s8 s8 s8 s8 ' + 's16 s16 s16 s16 t16 t16 t16 t16 u16 u16 u16 u16 s8 x8 ' + \
+        (GALLOP * 3 + FILL2 + GALLOP * 3 + FILL) + (ROCK2 * 3 + FILL + ROCK2 * 3 + FILL2) + \
+        (GALLOP * 3 + FILL + GALLOP * 2 + FILL2 + FILL)
+    tracks = [(lead, LEAD, 0.6), (harm, HARM, 0.5), (bass, BASS, 0.62), (drums, 'drums', 0.52)]
+    return song(tracks, 168, loop_beat=8)
+
+
+def boss3():
+    """Level 3 boss GİGA-DRAKE: industrial E phrygian, 184 bpm. A siren
+    (tritone wail) over chugging chords, then a 16th riff while the drums get
+    denser and denser. 24-bar loop."""
+    P1 = ['Em', 'Em', 'F', 'Em', 'Em', 'Em', 'F', 'G']
+    P2 = ['Em', 'Em', 'F', 'Em', 'C', 'B', 'Em', 'B']
+    P3 = ['Em', 'F', 'Em', 'F', 'C', 'D', 'B', 'B']
+    lead = """
+    v13 @1 l8
+    o5 e1 | o5 a+1 | o5 e1 | o5 a+1 | o5 e2 g2 | o5 f2 e2 | o5 a2 b2 | o6 c2 o5 b2 |
+    @2 o5 e16 e16 f16 e16 g16 e16 f16 e16 b8 a8 g8 f8 | o5 e16 e16 f16 e16 g16 e16 f16 e16 o6 c8 o5 b8 a8 b8 |
+    o5 f16 f16 g16 f16 a16 f16 g16 f16 o6 c8 o5 a8 g8 a8 | o5 g8 f8 e8 d8 e4 r4 |
+    o5 c16 e16 g16 o6 c16 o5 g16 e16 c16 e16 g8 a8 b8 o6 c8 | o5 b16 o6 d+16 f+16 b16 f+16 d+16 o5 b16 o6 d+16 f+8 e8 d+8 o5 b8 |
+    o6 e8 d8 o5 b8 g8 a8 b8 o6 c8 d8 | o5 b2 @0 o6 d+4 f+4 |
+    @0 o6 e4. d o5 b4 g4 | o6 f4. e c4 o5 a4 | o6 e4 g f e d4 | o6 f2 e4 d4 |
+    o6 c4. o5 b g4 e4 | o6 d4. c o5 a4 f+4 | o5 b4 o6 d+ f+ b4 a4 | o6 g4 f+ e d+2 |
+    """
+    siren = 'v10 @2 ' + 'o4 a+2 o5 e2 ' * 8 + 'r1 ' * 8 + 'o4 a+2 o5 e2 ' * 8
+    bass = 'v15 @0 ' + ''.join(bass_bar(c, 'drive', 36) for c in P1) + \
+        ''.join(bass_bar(c, 'gallop', 36) for c in P2 + P3)
+    harm = 'v11 @0 ' + ''.join(power_bar(c, 52) for c in P1 + P2 + P3)
+    drums = 'v12 ' + (ROCK2 * 3 + FILL2 + ROCK2 * 3 + FILL) + (GALLOP * 3 + FILL + GALLOP * 3 + FILL2) + \
+        (GALLOP * 2 + FILL + GALLOP + FILL2 + GALLOP + FILL + FILL2)
+    tracks = [(lead, LEAD, 0.58), (siren, HARM, 0.32), (harm, HARM, 0.42), (bass, BASS, 0.62),
+              (drums, 'drums', 0.54)]
+    return song(tracks, 184, loop_beat=0)
+
+
 def baslik():
     """Title: slow, wide E minor theme, 112 bpm."""
     P = ['Em', 'C', 'G', 'D', 'Em', 'C', 'Am', 'B']
@@ -239,7 +304,7 @@ def oyun_bitti():
 
 
 SONGS = {'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'boss2': boss2, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
-         'oyun_bitti': oyun_bitti}
+         'oyun_bitti': oyun_bitti, 'bolum3': bolum3, 'boss3': boss3}
 
 
 def main(names):

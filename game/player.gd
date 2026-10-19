@@ -266,7 +266,7 @@ func _animate_death() -> void:
 func kill(cause := "") -> void:
 	if state != 2 or new_life_timer > 0 or invincible_timer > 0:
 		return
-	var pit := cause == "dusme"
+	var pit := cause == "dusme" or cause == "lav"   # lava works like a pit
 	if (dash_guard > 0 or submerged()) and not pit:
 		return
 	var fatal: bool = hp <= 1 or (pit and not Ayar.d("cukur_guvenli"))

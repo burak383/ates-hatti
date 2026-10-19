@@ -15,6 +15,7 @@ script = ExtResource("1_c1aev")
 alt_baslik = "SINIR KARAKOLU"
 allow_scroll_down = false
 camera_autoscroll = PackedVector2Array(784, 272, 1232, 192, 2160, 160)
+camera_stops = PackedVector2Array()
 
 [node name="ArkaPlan" type="CanvasLayer" parent="."]
 script = ExtResource("2_8ujlu")
@@ -161,6 +162,10 @@ tile_set = ExtResource("6_v1x5k")
 
 [node name="SandikAlt" type="TileMapLayer" parent="."]
 tile_map_data = PackedByteArray("AACjABUAAAANAAMAAACkABUAAAAOAAMAAAA=")
+tile_set = ExtResource("6_v1x5k")
+
+[node name="Lav" type="TileMapLayer" parent="."]
+position = Vector2(0, 6)
 tile_set = ExtResource("6_v1x5k")
 
 [node name="Dekor" type="TileMapLayer" parent="."]
