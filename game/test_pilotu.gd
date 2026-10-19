@@ -70,12 +70,17 @@ func _decide(level) -> int:
 		if p.jump_status == 0 and jump_cool == 0 and rng.randf() < 0.3:
 			jump_hold = 14
 			jump_cool = 10
+		# keep 90-160 px from it on whichever side, facing it
 		var gap: float = level.boss.pos.x - p.pos.x
+		var toward := Player.RIGHT if gap > 0 else Player.LEFT
+		var away := Player.LEFT if gap > 0 else Player.RIGHT
 		bits &= ~(Player.RIGHT | Player.LEFT)
-		if gap > 160:
-			bits |= Player.RIGHT
-		elif gap < 120:
-			bits |= Player.LEFT
+		if absf(gap) > 160:
+			bits |= toward
+		elif absf(gap) < 90 and t % 24 < 12:
+			bits |= away
+		elif t % 8 == 0:
+			bits |= toward
 	elif boss_here and level.boss.has_method("hedef_nokta"):
 		var tp: Vector2 = level.boss.hedef_nokta()
 		var d: Vector2 = tp - (p.pos + Vector2(0, -13))

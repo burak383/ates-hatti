@@ -5,16 +5,46 @@ Yandan kaydırmalı aksiyon oyunu. Karakterler, düşmanlar, bölümler, müzik
 ve sesler bu oyun için sıfırdan yapıldı. Senin eklediğin paketlerden
 gelenler: tank, iri asker ve örümcek robot patronları (CraftPix "Factory
 Boss Enemies"), ağaçlar ve kayalar (FreeEnvironment), parlayan mermiler
-(Lasers Bullets 1-66) ve şehir arka planları (CraftPix "City
-Backgrounds"). Kaynakları KAYNAKLAR.txt dosyasında. Hiçbir ROM gerekmez.
+(Lasers Bullets 1-66), şehir arka planları (CraftPix "City
+Backgrounds") ve 3. bölümün paketleri: kara askerler (Soldier Version
+Four), lazer tareti (Laser Turret Pack), askeri üs (GB Brawler Military
+Base), canlı doku karoları (ansimuz "Living Tissue"), Reaperbot, Spidbot
+ve Cyber-Tooth (Emcee Flesher, "Super Dead Gunner"). Kaynakları
+KAYNAKLAR.txt dosyasında. Hiçbir ROM gerekmez.
 Kişisel kullanım içindir.
 
 Sınır karakolunu ele geçiren makine ordusuna karşı tek başına ilerle.
-2 bölüm var:
+3 bölüm var:
   1. Sınır Karakolu (gün batımı): ortada ara patron "Kaya", sonunda
      zehirli gaz tankı "Zehir Tankı".
   2. Demir Fabrika: dronlar, zehirli su, montaj salonunda ara patron
      "Tırpan" (tırpanlı örümcek robot), sonunda yürüyen dev "Çelik Dev".
+  3. Proje Magma: kızıl kanyondan düşman üssüne gir, lavın üstündeki
+     dikey şaftı çelik iskelelerden tırmanarak çık, tepede ara patron
+     "Ağır Muhafız", sonra lavlı reaktöre in; sonunda "GİGA-DRAKE".
+
+3. BÖLÜMÜN YENİLİKLERİ
+  * LAV: değmek öldürür (Kolay'da çukur gibi bir kalp götürür).
+  * TİTREYEN PLATFORMLAR: kırmızı ışıklı küçük platformlar bir süre
+    durur, yanıp söner ve kaybolur, sonra geri gelir.
+  * LAZER TARETİ: namlusu parlayınca ekran boyunca kırmızı ışın atar;
+    YERE YAT (aşağı), ışın üstünden geçer. 8 vuruşta patlar.
+  * Kara askerler (kırmızı vizörlü), arkadaki duvarda gezip ateş eden
+    örümcek robotlar, pike yapan Reaperbot'lar.
+  * AĞIR MUHAFIZ: önündeki kalkana ve zırhına mermi işlemez. Silahları:
+    kalkanın üstündeki TOP (önden vur) ve sırtındaki ÇEKİRDEK. Yavaş
+    döner: zıplayıp senin arkana indiğinde ya da hücum edip yanından
+    geçtiğinde sırtı sana döner, o an çekirdeğe ateş et. Hücumunda
+    ATIL (C / LB) ile içinden geç.
+  * GİGA-DRAKE: arenanın sağındaki reaktör duvarı ve önündeki lav
+    havuzunda yaşayan mekanik yılan. Silahları: tavandaki ROKET
+    bataryası (çapraz yukarı ya da üstteki iskeleden ateş et), göğsündeki
+    ÇEKİRDEK (sadece kapakları açıkken vurulur) ve yılanın kafası EJDER
+    (ısırıp yere indiğinde ya da ateş tükürürken vur; gövdesi zırh).
+    Isıracağı yer kırmızı çizgiyle, roketlerin düşeceği yerler kırmızı
+    işaretlerle görünür. Canı azalınca öfkelenir: zırhı patlar ve
+    yerden göğüs hizasında hidrolik bir şahmerdan fırlatır - yere yat ya
+    da üstteki iskeleye çık.
 
 Patronlar saldırılarını TEK TEK yapar. Her saldırıdan önce patronun
 üstünde sarı bir "!" yanıp söner, uyarı sesi gelir ve saldırının işareti

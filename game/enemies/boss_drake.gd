@@ -29,7 +29,7 @@ const CORE := Vector2(29, -89)
 const CORE_KUTU := Rect2(0, -110, 50, 42)  # the open socket (shots come in from the left)
 const PISTON := Vector2(13, -23)
 const HAVUZ_X := -24.0              # middle of the lava pool
-const SEG_N := 11
+const SEG_N := 36                  # enough to reach back into the lava
 const SEG_ARA := 13.0
 const KAFA_KUTU := Rect2(-18, -16, 36, 32)
 
@@ -690,6 +690,7 @@ func draw_sprite() -> void:
 		r.position = Vector2(x, PISTON.y)
 	p_roket.parlat_atlas("drake_roket", BAT_KUTU, BAT)
 	# the serpent
+	# glows hotter as it gets hurt
 	var heat := 2
 	if p_ejder.canli():
 		heat = 2 + (2 if p_ejder.hp * 3 <= p_ejder.max_hp else (1 if p_ejder.hp * 3 <= p_ejder.max_hp * 2 else 0))

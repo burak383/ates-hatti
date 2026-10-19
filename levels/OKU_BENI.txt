@@ -38,7 +38,9 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
   tema: gunbatimi            görünüm: gunbatimi (gün batımı, çimen, tank
                              patronlu dış mekân), fabrika (paslı çelik
                              fabrika içi, zehirli su, farklı renkli
-                             robotlar) ya da sehir1 ... sehir8 (8 farklı
+                             robotlar), magma (3. bölüm: kızıl kanyon,
+                             üs içi, lavlı reaktör, kara askerler; aşağıdaki
+                             "bolgeler" satırıyla) ya da sehir1 ... sehir8 (8 farklı
                              şehir manzarası arkada, zemin çelik çatılar,
                              kırmızı robotlar: sehir1 gece mavisi, sehir2
                              pembe, sehir3 sisli mavi, sehir4 kızıl,
@@ -48,6 +50,15 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
   kamera: 60:28 88:23        oyuncu 60. sütuna gelince kamera, 28. satırdaki
                              zemin ekranın altına gelecek şekilde yukarı kayar.
                              Bölüm yukarı tırmanıyorsa bunları ekle.
+  kamera_dur: 98:126         kamera 98. sütunda durur (ekranın sol kenarı),
+                             oyuncu 126. sütunu geçene kadar sağa kaymaz.
+                             Dikey tırmanılan şaftlar için: şaft ekrana
+                             sığar, yukarı çıkarken yanları kaybolmaz.
+  bolgeler: kanyon 0, saft 96, reaktor 158
+                             (magma teması) arka planın değiştiği sütunlar:
+                             kanyon = gün batımında kızıl kanyon ve düşman
+                             üssü, saft = üssün içi, reaktor = canlı doku ve
+                             lav ışığı. Arka plan kamera ilerledikçe geçer.
   dusman: X = sniper 2       kendi düşman harfini tanımla (aşağıya bak)
 
 Sütun ve satırlar 0'dan başlar (sol üst köşe 0:0).
@@ -65,6 +76,11 @@ Zemin:
   -   kaya çıkıntısı (köprü gibi davranır)
   ~   su yüzeyi (oyuncu içinde yüzer)
   w   derin su (su yüzeyinin altını w ile doldur)
+  ^   lav yüzeyi (değen ölür; altını ; ile doldur)
+  ;   derin lav
+  $   canlı doku zemini (magma temasında; diğer temalarda boş görünür)
+  +   titreyen platform: köprü gibidir ama bir süre sonra yanıp söner ve
+      kaybolur, biraz sonra geri gelir (yan yana olanlar birlikte)
   /   yokuş yukarı (sağa doğru)
   \   yokuş aşağı (sağa doğru)
 
@@ -131,6 +147,17 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
       reaktöründen ateş topu yelpazesi saçar; yarı canında zıplamaya
       başlar. Silahları tek tek patlatılır: TOP, ROKET, REAKTÖR; üçü de
       patlayınca ölür.
+  L   lazer tareti (zemine koy): namlusu parlayınca önüne ekran boyunca
+      ışın atar, yere yatan altından geçer. 8 vuruş.
+  Y   örümcek robot: arkadaki duvarda gezer, ikişer mermi atar (havaya
+      koy, şaftlarda iyi durur). 4 vuruş.
+  Q   ara patron "Ağır Muhafız" (kalkanlı robot): yukarıdan iner. Kalkan
+      topu ve sırtındaki çekirdek tek tek patlatılır; yavaş döner, arkasına
+      geçmek gerekir. Arenası ~25 kare düz zemin, tavansız olsun.
+  Z   patron "GİGA-DRAKE": reaktör duvarı + lav yılanı. Duvarın sol yüzünün
+      duracağı yere, zemine koy; önünde 3 karelik lav havuzu (^ ve ;),
+      altında ve sağında zemin olsun, bölüm duvarın 8 kare sağında bitsin.
+      Arenası en az 18 kare düz zemin; üstünde bir köprü iyi olur.
   K   ara patron "Kaya" (iri asker): sağdan atlayarak gelir. Sümük topu
       fırlatır, ineceği yeri kırmızı çizgiyle gösterip zıplar (şok
       dalgası), koşup yumruk atar. Arenası ~20 kare düz zemin olsun.
@@ -149,7 +176,8 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
 dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
   türler: soldier, sniper, sandbag_sniper, grenade_thrower,
           grenade_generator, soldier_generator, turret, flying_capsule,
-          drone, boss_tank, boss_mech, ara_kaya, ara_tirpan
+          drone, boss_tank, boss_mech, ara_kaya, ara_tirpan,
+          lazer_taret, orumcek_bot, ara_muhafiz, boss_drake
   sayı (davranış): soldier 0 sola koşar, 1 soldan girer, 2 oyuncuya döner;
   sniper 0-3 seri atış sayısı - 1; flying_capsule 0-6 silah türü
   (+16, +32, +48 farklı uçuş yolları); grenade_thrower 4, 8, 12 seri.

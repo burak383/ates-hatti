@@ -21,7 +21,7 @@ const ACTIONS := {
 ## LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2, 1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v1.6"
+const SURUM := "v1.7"
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
 
@@ -161,6 +161,8 @@ func _start_level() -> void:
 	level.input_source = _read_input
 	if levels[level_i].n == 1 and not resume.has("x"):
 		level.ipucu = "KAÇIŞ: C / LB-RB / AŞAĞI+ZIPLA = ATIL"
+	elif levels[level_i].n == 3 and not resume.has("x"):
+		level.ipucu = "LAZER IŞINI: YERE YAT, ALTINDAN GEÇER"
 	level.finished.connect(_on_finished)
 	if hit_log:
 		hit_log.store_line("#bolum,%d" % levels[level_i].n)

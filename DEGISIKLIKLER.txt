@@ -1,6 +1,35 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.7
+----
+* YENİ BÖLÜM 3: "PROJE MAGMA" (senin tasarım belgene göre).
+  - Kızıl Kanyon Girişi: gün batımında kızıl kanyon, kaktüsler, siperler,
+    tel örgüler, arkada düşman üssü (askeri üs paketi, gün batımına
+    boyandı). Kara askerler, siper nişancıları, bomba robotu, ilk lazer
+    tareti; Y ve L kapsülleri.
+  - Çelik İskele & Dikey Şaft: üssün içinde lav dolu bir şaft; sarı-siyah
+    çelik iskelelerden zıplayarak yukarı tırmanırsın (en üstte titreyen
+    platformlar). Lazer taretleri şaftı ışınla tarar, duvarda örümcek
+    robotlar gezer, Reaperbot'lar pike yapar. Tepede ara patron
+    "AĞIR MUHAFIZ".
+  - Reaktör / Magma Çekirdeği: canlı doku platformlarından lavın üstüne
+    in, titreyen platformları geç, sonunda "GİGA-DRAKE".
+* AĞIR MUHAFIZ (ara patron): kalkanlı ağır robot. Silahları kalkan topu
+  ve sırtındaki çekirdek; yavaş döndüğü için arkasına geçmek gerekir
+  (zıplayıp arkana iner, hücum edip yanından geçer).
+* GİGA-DRAKE (patron): reaktör duvarı ve önündeki lav havuzunda yaşayan
+  mekanik yılan (Cyber-Tooth). Roket bataryası, kapakları açılıp kapanan
+  çekirdek, ısıran ve ateş tüküren yılan kafası; öfkelenince zırhı
+  patlar ve hidrolik şahmerdan fırlatır.
+* Yeni düşmanlar: lazer tareti, örümcek robot; kara askerler ve
+  Reaperbot'lar 3. bölümün düşman setinde.
+* Yeni zemin türleri: lav (değen ölür), titreyen platform, canlı doku.
+* Yeni müzikler: 3. bölüm (F# minör synth-rock, 168 bpm) ve GİGA-DRAKE
+  (sirenli endüstriyel, 184 bpm).
+* Bölüm dosyalarına yeni satırlar: "bolgeler" (arka planın değiştiği
+  yerler) ve "kamera_dur" (dikey şaftlar için kamera durağı).
+
 v1.6
 ----
 * PATRONLARIN SİLAHLARI PATLATILABİLİR: patronlar artık silahları tek tek

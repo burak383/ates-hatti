@@ -1,0 +1,22 @@
+3. bölüm (Proje Magma) için oyuncunun eklediği paketler. Oyunun kullandığı
+kareler araclar/grafik/kaynak/ içindeki dosyalardan araclar/grafik/
+altındaki Python araçlarıyla üretilir (magma.py, karolar_magma.py,
+arkaplan_magma.py).
+
+  Kara asker          "Free Assets Soldier Version Four" (Black Soldier)
+                      -> 3. bölümün düşman askerleri
+  Lazer tareti        "Laser Turret Pack" -> lazer_taret
+  Askeri üs           "GB Brawler Tile Set - Military Base" -> kanyonun
+                      arkasındaki üs (gün batımı renklerine boyandı)
+  Canlı doku          "Living Tissue Platform" - Luis Zuno (ansimuz),
+                      ansimuz.com -> canlı doku karoları ve reaktör
+                      arka planı. Kişisel ve ticari kullanım serbest,
+                      paket tek başına dağıtılamaz.
+  Reaperbot, Spidbot, Cyber-Tooth
+                      Emcee Flesher, "Super Dead Gunner" için,
+                      OpenGameArt.org, lisans OGA-BY 3.0 (isim
+                      belirtilmeli) -> pike yapan robot, örümcek robot,
+                      GİGA-DRAKE'in yılanı
+
+Diğer her şey (karo düzeni, lav, kalkanlı Ağır Muhafız, GİGA-DRAKE'in
+duvarı, müzikler) bu oyun için çizildi / bestelendi.
