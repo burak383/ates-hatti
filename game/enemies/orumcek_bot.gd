@@ -44,7 +44,7 @@ func routine_step() -> void:
 	firing_delay -= 1
 	if firing_delay <= 0 and p and absf(screen().y - Level.VIEW.y / 2) < 110:
 		duruyor = 30
-		firing_delay = level.ates_arasi(150)
+		firing_delay = level.ates_arasi(200)
 
 
 func on_destroyed() -> void:

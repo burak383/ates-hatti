@@ -116,6 +116,7 @@ var cam_kilit_y := -1.0 # v1.7: a boss can also hold the camera at this height
 var shake := 0
 var frame := 0
 var test_start_x := -1.0  # start with the camera's left edge here (continue / test)
+var test_start_y := -1.0  # test option --y: start standing on this row
 var flags: Array = []        # checkpoints: {x, sprite, reached}
 var lava := PackedByteArray() # v1.7: 1 where a "Lav" layer cell is (kills on touch)
 var titrek: Array = []       # v1.7: flickering platforms: {cells, atlas, phase}
@@ -150,6 +151,8 @@ func _ready() -> void:
 			if col_at(x + 0x48, y * 16) != 0:
 				top = y * 16
 				break
+		if test_start_y >= 0:
+			top = test_start_y * 16
 		start = Vector2(x + 0x48, top - 176 + 0x60)
 		while _autoscroll_next < camera_autoscroll.size() and camera_autoscroll[_autoscroll_next].x <= x:
 			_autoscroll_next += 1

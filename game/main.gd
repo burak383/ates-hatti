@@ -8,7 +8,8 @@
 ## Options (after "--"): --bolum N (start at level N), --god, --sessiz,
 ## --windowed, --bolum-yap (rebuild levels/*.tscn from the .txt files and quit)
 ## Test options: --input FILE (lines "FRAME A+RIGHT", "-" releases),
-## --frames N (quit), --shots DIR --shot-every N, --trace FILE,
+## --frames N (quit), --shots DIR --shot-every N, --trace FILE, --x PX
+## (start further in) with --y ROW (standing on that row),
 ## --ekran bitti|son (show the game-over / ending screen).
 extends Node
 
@@ -76,7 +77,7 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi", "ekran"] and i + 1 < a.size():
+		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -155,6 +156,9 @@ func _start_level() -> void:
 	if args.has("x"):
 		level.test_start_x = float(args.x)
 		args.erase("x")
+		if args.has("y"):
+			level.test_start_y = float(args.y)
+			args.erase("y")
 	elif resume.get("level", -1) == level_i:
 		level.test_start_x = float(resume.x) - 0x48
 	level.checkpoint.connect(func(x): resume = {"level": level_i, "x": x})

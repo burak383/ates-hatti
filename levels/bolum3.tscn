@@ -191,7 +191,6 @@ enemy_type = "flying_capsule"
 position = Vector2(1896, 296)
 script = ExtResource("13_gse74")
 enemy_type = "drone"
-attrs = 1
 
 [node name="drone_11" type="Marker2D" parent="Enemies"]
 position = Vector2(2936, 344)
@@ -216,170 +215,165 @@ script = ExtResource("13_gse74")
 enemy_type = "flying_capsule"
 attrs = 4
 
-[node name="orumcek_bot_15" type="Marker2D" parent="Enemies"]
-position = Vector2(1704, 424)
-script = ExtResource("13_gse74")
-enemy_type = "orumcek_bot"
-
-[node name="drone_16" type="Marker2D" parent="Enemies"]
+[node name="drone_15" type="Marker2D" parent="Enemies"]
 position = Vector2(1768, 456)
 script = ExtResource("13_gse74")
 enemy_type = "drone"
 
-[node name="lazer_taret_17" type="Marker2D" parent="Enemies"]
+[node name="lazer_taret_16" type="Marker2D" parent="Enemies"]
 position = Vector2(1720, 487)
 script = ExtResource("13_gse74")
 enemy_type = "lazer_taret"
 
-[node name="lazer_taret_18" type="Marker2D" parent="Enemies"]
+[node name="lazer_taret_17" type="Marker2D" parent="Enemies"]
 position = Vector2(3016, 487)
 script = ExtResource("13_gse74")
 enemy_type = "lazer_taret"
 
-[node name="orumcek_bot_19" type="Marker2D" parent="Enemies"]
+[node name="orumcek_bot_18" type="Marker2D" parent="Enemies"]
 position = Vector2(1880, 504)
 script = ExtResource("13_gse74")
 enemy_type = "orumcek_bot"
 
-[node name="orumcek_bot_20" type="Marker2D" parent="Enemies"]
+[node name="orumcek_bot_19" type="Marker2D" parent="Enemies"]
 position = Vector2(3224, 504)
 script = ExtResource("13_gse74")
 enemy_type = "orumcek_bot"
 
-[node name="lazer_taret_21" type="Marker2D" parent="Enemies"]
+[node name="lazer_taret_20" type="Marker2D" parent="Enemies"]
 position = Vector2(1912, 535)
 script = ExtResource("13_gse74")
 enemy_type = "lazer_taret"
 
-[node name="flying_capsule_22" type="Marker2D" parent="Enemies"]
+[node name="flying_capsule_21" type="Marker2D" parent="Enemies"]
 position = Vector2(1240, 552)
 script = ExtResource("13_gse74")
 enemy_type = "flying_capsule"
 attrs = 2
 
-[node name="soldier_23" type="Marker2D" parent="Enemies"]
+[node name="soldier_22" type="Marker2D" parent="Enemies"]
 position = Vector2(3128, 551)
 script = ExtResource("13_gse74")
 
-[node name="drone_24" type="Marker2D" parent="Enemies"]
+[node name="drone_23" type="Marker2D" parent="Enemies"]
 position = Vector2(3448, 584)
 script = ExtResource("13_gse74")
 enemy_type = "drone"
 
-[node name="drone_25" type="Marker2D" parent="Enemies"]
+[node name="drone_24" type="Marker2D" parent="Enemies"]
 position = Vector2(1448, 600)
 script = ExtResource("13_gse74")
 enemy_type = "drone"
 
-[node name="flying_capsule_26" type="Marker2D" parent="Enemies"]
+[node name="flying_capsule_25" type="Marker2D" parent="Enemies"]
 position = Vector2(248, 616)
 script = ExtResource("13_gse74")
 enemy_type = "flying_capsule"
 attrs = 1
 
-[node name="sniper_27" type="Marker2D" parent="Enemies"]
+[node name="sniper_26" type="Marker2D" parent="Enemies"]
 position = Vector2(1112, 615)
 script = ExtResource("13_gse74")
 enemy_type = "sniper"
 attrs = 2
 
-[node name="soldier_28" type="Marker2D" parent="Enemies"]
+[node name="soldier_27" type="Marker2D" parent="Enemies"]
 position = Vector2(1032, 679)
 script = ExtResource("13_gse74")
 attrs = 1
 
-[node name="grenade_thrower_29" type="Marker2D" parent="Enemies"]
+[node name="grenade_thrower_28" type="Marker2D" parent="Enemies"]
 position = Vector2(1176, 679)
 script = ExtResource("13_gse74")
 enemy_type = "grenade_thrower"
 attrs = 4
 
-[node name="lazer_taret_30" type="Marker2D" parent="Enemies"]
+[node name="lazer_taret_29" type="Marker2D" parent="Enemies"]
 position = Vector2(1736, 679)
 script = ExtResource("13_gse74")
 enemy_type = "lazer_taret"
 
-[node name="sniper_31" type="Marker2D" parent="Enemies"]
+[node name="sniper_30" type="Marker2D" parent="Enemies"]
 position = Vector2(3336, 679)
 script = ExtResource("13_gse74")
 enemy_type = "sniper"
 attrs = 1
 
-[node name="kontrol_32" type="Marker2D" parent="Enemies"]
+[node name="kontrol_31" type="Marker2D" parent="Enemies"]
 position = Vector2(3384, 694)
 script = ExtResource("13_gse74")
 enemy_type = "kontrol"
 
-[node name="soldier_33" type="Marker2D" parent="Enemies"]
+[node name="soldier_32" type="Marker2D" parent="Enemies"]
 position = Vector2(472, 695)
 script = ExtResource("13_gse74")
 attrs = 2
 
-[node name="sandbag_sniper_34" type="Marker2D" parent="Enemies"]
+[node name="sandbag_sniper_33" type="Marker2D" parent="Enemies"]
 position = Vector2(536, 695)
 script = ExtResource("13_gse74")
 enemy_type = "sandbag_sniper"
 
-[node name="soldier_35" type="Marker2D" parent="Enemies"]
+[node name="soldier_34" type="Marker2D" parent="Enemies"]
 position = Vector2(600, 695)
 script = ExtResource("13_gse74")
 
-[node name="soldier_36" type="Marker2D" parent="Enemies"]
+[node name="soldier_35" type="Marker2D" parent="Enemies"]
 position = Vector2(1000, 695)
 script = ExtResource("13_gse74")
 
-[node name="soldier_37" type="Marker2D" parent="Enemies"]
+[node name="soldier_36" type="Marker2D" parent="Enemies"]
 position = Vector2(408, 711)
 script = ExtResource("13_gse74")
 attrs = 1
 
-[node name="soldier_38" type="Marker2D" parent="Enemies"]
+[node name="soldier_37" type="Marker2D" parent="Enemies"]
 position = Vector2(1336, 711)
 script = ExtResource("13_gse74")
 
-[node name="soldier_39" type="Marker2D" parent="Enemies"]
+[node name="soldier_38" type="Marker2D" parent="Enemies"]
 position = Vector2(168, 727)
 script = ExtResource("13_gse74")
 
-[node name="soldier_40" type="Marker2D" parent="Enemies"]
+[node name="soldier_39" type="Marker2D" parent="Enemies"]
 position = Vector2(312, 727)
 script = ExtResource("13_gse74")
 
-[node name="sniper_41" type="Marker2D" parent="Enemies"]
+[node name="sniper_40" type="Marker2D" parent="Enemies"]
 position = Vector2(712, 727)
 script = ExtResource("13_gse74")
 enemy_type = "sniper"
 attrs = 1
 
-[node name="soldier_42" type="Marker2D" parent="Enemies"]
+[node name="soldier_41" type="Marker2D" parent="Enemies"]
 position = Vector2(776, 727)
 script = ExtResource("13_gse74")
 
-[node name="kontrol_43" type="Marker2D" parent="Enemies"]
+[node name="kontrol_42" type="Marker2D" parent="Enemies"]
 position = Vector2(808, 742)
 script = ExtResource("13_gse74")
 enemy_type = "kontrol"
 
-[node name="lazer_taret_44" type="Marker2D" parent="Enemies"]
+[node name="lazer_taret_43" type="Marker2D" parent="Enemies"]
 position = Vector2(904, 727)
 script = ExtResource("13_gse74")
 enemy_type = "lazer_taret"
 
-[node name="sandbag_sniper_45" type="Marker2D" parent="Enemies"]
+[node name="sandbag_sniper_44" type="Marker2D" parent="Enemies"]
 position = Vector2(1368, 727)
 script = ExtResource("13_gse74")
 enemy_type = "sandbag_sniper"
 
-[node name="kontrol_46" type="Marker2D" parent="Enemies"]
+[node name="kontrol_45" type="Marker2D" parent="Enemies"]
 position = Vector2(1496, 742)
 script = ExtResource("13_gse74")
 enemy_type = "kontrol"
 
-[node name="soldier_47" type="Marker2D" parent="Enemies"]
+[node name="soldier_46" type="Marker2D" parent="Enemies"]
 position = Vector2(1624, 727)
 script = ExtResource("13_gse74")
 
-[node name="boss_drake_48" type="Marker2D" parent="Enemies"]
+[node name="boss_drake_47" type="Marker2D" parent="Enemies"]
 position = Vector2(3912, 742)
 script = ExtResource("13_gse74")
 enemy_type = "boss_drake"
