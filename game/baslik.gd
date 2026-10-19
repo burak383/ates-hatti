@@ -43,6 +43,7 @@ var dag: Sprite2D
 var tepe: Sprite2D
 var logo: Sprite2D
 var kahraman: Sprite2D
+var slogan: Yazi
 var kutu: Kutu
 var secili: ColorRect
 var ok: Sprite2D
@@ -107,9 +108,9 @@ func _ready() -> void:
 	logo.texture = load("res://assets/baslik.png")
 	logo.position = Vector2(ORTA, -60)
 	add_child(logo)
-	var alt := _yazi("MAKİNE ORDUSUNA KARŞI TEK BAŞINA", Vector2(ORTA, 84), Color("ffd0a8"))
-	alt.hiza = Yazi.Hiza.ORTA
-	alt.aralik = 1
+	slogan = _yazi("MAKİNE ORDUSUNA KARŞI TEK BAŞINA", Vector2(ORTA, 84), Color("ffd0a8"))
+	slogan.hiza = Yazi.Hiza.ORTA
+	slogan.aralik = 1
 	var ver := _yazi(surum, Vector2(W - 5, 4), Color(0.75, 0.68, 0.9, 0.7))
 	ver.hiza = Yazi.Hiza.SAG
 	var bant := ColorRect.new()
@@ -168,7 +169,7 @@ func _sahne() -> void:
 	kahraman = Sprites.make_sprite()
 	kahraman.position = Vector2(359, ZEMIN - 30 - 18)
 	add_child(kahraman)
-	Sprites.show(kahraman, "p_08_0", true)
+	Sprites.show(kahraman, Ayar.karakter_onek() + "_08_0", true)
 
 
 func _katman(path: String, y: float) -> Sprite2D:
@@ -201,6 +202,9 @@ func _sayfa_kur(ad: String) -> void:
 	satir = 0
 	# the wide controls panel covers the hero; hide him rather than ghost him
 	kahraman.visible = ad != "kontrol"
+	# the settings panel is tall: it takes the tagline's place
+	if slogan:
+		slogan.visible = ad != "ayar"
 	for c in sayfa_kok.get_children():
 		c.queue_free()
 	ids.clear()
@@ -210,6 +214,7 @@ func _sayfa_kur(ad: String) -> void:
 	var satirlar: Array = []
 	var genislik := 200.0
 	var ust := 100.0
+	var adim := 15.0
 	match ad:
 		"ana":
 			satirlar = [["basla", "BAŞLA"]]
@@ -218,12 +223,14 @@ func _sayfa_kur(ad: String) -> void:
 			satirlar += [["zorluk", "ZORLUK"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"], ["cikis", "ÇIKIŞ"]]
 		"ayar":
 			genislik = 236.0
-			satirlar = [["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"], ["olcek", "GÖRÜNTÜ"],
-				["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
+			satirlar = [["karakter", "KARAKTER"], ["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"],
+				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
+			ust = 94.0
+			adim = 14.0
 		"kontrol":
 			genislik = 380.0
 			satirlar = [["geri", "GERİ"]]
-	var yuk := satirlar.size() * 15 + 10
+	var yuk := roundi(satirlar.size() * adim + 10)
 	if ad == "kontrol":
 		yuk = 106
 		ust = 96.0
@@ -242,7 +249,7 @@ func _sayfa_kur(ad: String) -> void:
 	if ad == "kontrol":
 		_kontrol_yazilari(x0, ust)
 	for i in satirlar.size():
-		var y := ust + 6 + i * 15
+		var y := ust + 6 + i * adim
 		if ad == "kontrol":
 			y = ust + yuk - 17
 		ids.append(satirlar[i][0])
@@ -293,6 +300,8 @@ func _deger(id: String) -> String:
 			return "< TAM KAT >" if Ayar.olcek_tam else "< KESKİN >"
 		"tamekran":
 			return "< AÇIK >" if Ayar.tam_ekran else "< KAPALI >"
+		"karakter":
+			return "< %s >" % Ayar.KARAKTER_ADLARI[Ayar.karakter]
 	return ""
 
 
@@ -305,7 +314,7 @@ func _aciklama(id: String) -> String:
 		"zorluk":
 			return ZORLUK_ACIKLAMA[Ayar.zorluk]
 		"ayarlar":
-			return "Ses, mermi görünümü ve ekran ayarları."
+			return "Karakter, ses, mermi görünümü ve ekran."
 		"kontrol":
 			return "Tuşlar ve hareketler."
 		"cikis":
@@ -320,6 +329,8 @@ func _aciklama(id: String) -> String:
 			return "KESKİN: ekranı doldurur, pikseller net\nTAM KAT: sadece tam katlarla büyütür"
 		"tamekran":
 			return "F11 ya da Alt+Enter ile de değişir."
+		"karakter":
+			return "Oynadığın askerin görünümü:\nKIRMIZI, MAVİ ya da KLASİK."
 		"geri":
 			return "Ana menüye dön."
 	return ""
@@ -356,6 +367,8 @@ func _physics_process(_delta: float) -> void:
 	var parla := 0.95 + 0.05 * sin(t * 0.05)
 	logo.modulate = Color(parla, parla, parla)
 	kahraman.position.y = ZEMIN - 30 - 18 + (1 if (t / 40) % 2 == 1 else 0)
+	Sprites.show(kahraman, Ayar.karakter_onek() + "_08_0", true)
+	kahraman.visible = sayfa != "kontrol"
 	ok.position.x = kutu.position.x + 9 + (1 if (t >> 3) & 1 else 0)
 	if cikis > 0:
 		_cikis_adim()
@@ -403,6 +416,9 @@ func _degistir(id: String, step: int) -> void:
 			Ayar.ayar_degisti()
 		"tamekran":
 			Ayar.tam_ekran = not Ayar.tam_ekran
+			Ayar.ayar_degisti()
+		"karakter":
+			Ayar.karakter = wrapi(Ayar.karakter + step, 0, Ayar.KARAKTER_ADLARI.size())
 			Ayar.ayar_degisti()
 		_:
 			return

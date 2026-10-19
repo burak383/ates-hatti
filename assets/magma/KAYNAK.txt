@@ -20,3 +20,7 @@ arkaplan_magma.py).
 
 Diğer her şey (karo düzeni, lav, kalkanlı Ağır Muhafız, GİGA-DRAKE'in
 duvarı, müzikler) bu oyun için çizildi / bestelendi.
+
+v1.8: oyuncunun kırmızı ve mavi asker görünümü de oyuncunun eklediği
+karakter sayfalarından (araclar/grafik/kaynak/oyuncu_kirmizi.png ve
+oyuncu_mavi.png; araclar/grafik/oyuncu_asker.py ile karelere ayrılır).

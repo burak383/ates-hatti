@@ -105,8 +105,9 @@ Seçili satırın açıklaması ekranın altında yazar.
                    mermileri yavaş ve seyrek, 5 can, sınırsız devam.
           NORMAL : klasik: tek vuruşta can gider, 3 can, 3 devam.
           ZOR    : hızlı mermiler, güçlü patron, tek devam.
-  AYARLAR        MÜZİK ve EFEKT ses seviyesi (0-10; değiştirince hemen
-                 duyulur), MERMİLER (PARLAK / KLASİK), GÖRÜNTÜ (KESKİN:
+  AYARLAR        KARAKTER (KIRMIZI ya da MAVİ asker, KLASİK = eski
+                 kahraman), MÜZİK ve EFEKT ses seviyesi (0-10; değiştirince
+                 hemen duyulur), MERMİLER (PARLAK / KLASİK), GÖRÜNTÜ (KESKİN:
                  ekranı doldurur / TAM: sadece tam katlar), TAM EKRAN
                  (AÇIK / KAPALI).
   KONTROLLER     klavye ve oyun kolu tuşlarının listesi.

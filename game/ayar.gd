@@ -42,6 +42,11 @@ var ses_efekt := 9
 var mermi_parlak := true  # glowing bullets (false: the old small ones)
 var olcek_tam := false    # whole-number screen scaling only
 var tam_ekran := true
+## v1.8: the player's look: 0 classic hero, 1 red soldier, 2 blue soldier
+## (araclar/grafik/oyuncu_asker.py)
+var karakter := 1
+const KARAKTER_ADLARI := ["KLASİK", "KIRMIZI", "MAVİ"]
+const KARAKTER_ONEK := ["p", "pk", "pm"]
 signal degisti
 
 
@@ -75,13 +80,22 @@ func _ready() -> void:
 		mermi_parlak = bool(cfg.get_value("ayar", "mermi_parlak", mermi_parlak))
 		olcek_tam = bool(cfg.get_value("ayar", "olcek_tam", olcek_tam))
 		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
-	# test option: --zorluk kolay|normal|zor (not saved)
+		karakter = clampi(int(cfg.get_value("ayar", "karakter", karakter)), 0, 2)
+	# test options: --zorluk kolay|normal|zor, --karakter 0|1|2 (not saved)
 	var a := OS.get_cmdline_user_args()
+	var ki := a.find("--karakter")
+	if ki >= 0 and ki + 1 < a.size():
+		karakter = clampi(int(a[ki + 1]), 0, 2)
 	var i := a.find("--zorluk")
 	if i >= 0 and i + 1 < a.size():
 		var z := ADLAR.find(a[i + 1].to_upper())
 		if z >= 0:
 			zorluk = z
+
+
+## Sprite key prefix of the chosen look.
+func karakter_onek() -> String:
+	return KARAKTER_ONEK[karakter]
 
 
 func d(key: String):
@@ -106,6 +120,7 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "mermi_parlak", mermi_parlak)
 	cfg.set_value("ayar", "olcek_tam", olcek_tam)
 	cfg.set_value("ayar", "tam_ekran", tam_ekran)
+	cfg.set_value("ayar", "karakter", karakter)
 	cfg.save(PATH)
 
 

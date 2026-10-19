@@ -22,7 +22,7 @@ const ACTIONS := {
 ## LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2, 1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v1.7"
+const SURUM := "v1.8"
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
 
@@ -77,7 +77,7 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y"] and i + 1 < a.size():
+		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:

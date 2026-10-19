@@ -1,6 +1,20 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.8
+----
+* YENİ KARAKTER: gönderdiğin kırmızı ve mavi asker sayfaları oyuncunun
+  yeni görünümü oldu. AYARLAR > KARAKTER: KIRMIZI (yeni varsayılan), MAVİ
+  ya da KLASİK (eski kahraman). Başlık ekranındaki asker de seçtiğin
+  karakter olur.
+  - Koşarken 6 karelik akıcı koşu; ileri, çapraz yukarı ve çapraz aşağı
+    nişan alarak koşma, ateş ederken silahın geri tepmesi.
+  - Havada artık takla yerine nişan pozu: yukarı, çapraz, ileri, çapraz
+    aşağı ve aşağı nişanların hepsi ayrı kare.
+  - Ayakta yukarı nişan, çömelme, suda bele kadar durma, vurulma ve
+    düşme kareleri.
+  - Kalkan (ölümsüzlük) sırasında yanıp sönerken açık renkli görünür.
+
 v1.7
 ----
 * YENİ BÖLÜM 3: "PROJE MAGMA" (senin tasarım belgene göre).

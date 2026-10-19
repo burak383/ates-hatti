@@ -141,7 +141,35 @@ func _update_visual() -> void:
 	var pal := index
 	if invincible_timer > 0 and (Engine.get_physics_frames() >> 2) & 1:
 		pal = 1
-	Sprites.show(sprite, "p_%02x_%d" % [sprite_code, pal], facing_left)
+	Sprites.show(sprite, _anahtar(pal), facing_left)
+
+
+## v1.8: running rows of the soldier looks (6 frames each, see
+## araclar/grafik/oyuncu_asker.py) by the classic sprite code
+const KOS_SATIR := {0x01: "n", 0x02: "n", 0x03: "n", 0x04: "n", 0x05: "n",
+	0x06: "f", 0x07: "f", 0x08: "f", 0x09: "f", 0x0a: "f",
+	0x0c: "u", 0x0d: "u", 0x0e: "u", 0x0f: "u", 0x10: "u",
+	0x11: "d", 0x12: "d", 0x13: "d", 0x14: "d", 0x15: "d"}
+## aim direction -> letter of the in-air aiming frames
+const HAVA_NISAN := ["y", "u", "f", "d", "f", "f", "a", "f", "f", "d", "f", "u", "y"]
+
+
+## Sprite key for the current frame in the chosen look (AYARLAR > KARAKTER).
+func _anahtar(pal: int) -> String:
+	var pre: String = Ayar.karakter_onek()
+	if pre == "p":
+		return "p_%02x_%d" % [sprite_code, pal]
+	var shooting := recoil_timer > 0
+	if state == 2 and jump_status & 0x80 and surface != 4:
+		return "%s_%s_%s_%d" % [pre, "ziplaa" if shooting else "zipla", HAVA_NISAN[clampi(aim_dir, 0, 12)], pal]
+	var moving := (ctrl & (LEFT | RIGHT)) != 0
+	if state == 2 and moving and jump_status == 0 and dash_timer == 0 and surface != 4 \
+			and KOS_SATIR.has(sprite_code):
+		var row: String = KOS_SATIR[sprite_code]
+		if row == "f":
+			shooting = true
+		return "%s_%s_%s_%d_%d" % [pre, "kosa" if shooting else "kos", row, anim_frame % 6, pal]
+	return "%s_%02x_%d" % [pre, sprite_code, pal]
 
 
 # ------------------------------------------------------------ states ----

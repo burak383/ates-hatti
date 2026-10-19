@@ -154,6 +154,10 @@ def sprites():
         sh.add(key, im, ox, oy)
     for key, (im, ox, oy) in drake.frames().items():
         sh.add(key, im, ox, oy)
+    # v1.8: the red and the blue soldier (the player's other looks)
+    import oyuncu_asker
+    for key, (im, ox, oy) in oyuncu_asker.frames().items():
+        sh.add(key, im, ox, oy)
     hud(sh)
     atlas, index = sh.build()
     atlas.save(os.path.join(ASSETS, 'sprites.png'))
