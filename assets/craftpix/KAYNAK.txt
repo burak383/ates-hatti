@@ -6,6 +6,10 @@ https://craftpix.net/freebies/   (lisans: https://craftpix.net/file-licenses/)
   orumcek/  2. bölüm ara patronu "Tırpan"
   iri/      1. bölüm ara patronu "Kaya"
 
+tank/hasar_*/  tankın silahları patlayınca kullanılan hasarlı kopyalar
+               (namlusu kopmuş, gaz tüpleri yanmış, kapağı yanmış);
+               araclar/grafik/tank_hasar.py ile tank/ şeritlerinden üretilir.
+
 Her kare 96x96 piksel, yatay şeritler halinde. Oyunda 2 kat büyütülerek
 çiziliyor. Aynı adla, aynı kare düzeninde başka bir PNG koyarsan oyun
 onu kullanır.

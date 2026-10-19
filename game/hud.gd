@@ -22,6 +22,14 @@ var bar_back: ColorRect
 var bar_fill: ColorRect
 var bar_name: Yazi
 const BAR_W := 140.0
+## v1.6: one bar per boss weapon (boss.parcalar), name under each
+var seg_back: Array[ColorRect] = []
+var seg_fill: Array[ColorRect] = []
+var seg_name: Array[Yazi] = []
+var seg_flash: Array[int] = []
+var seg_hp: Array[int] = []
+const SEG_GAP := 8.0
+const SEG_W := 186.0       # all weapon bars together
 
 
 func _ready() -> void:
@@ -83,6 +91,23 @@ func _ready() -> void:
 	bar_name.color = Color("ffb0a0")
 	bar_name.visible = false
 	add_child(bar_name)
+	for i in 4:
+		var bk := ColorRect.new()
+		bk.color = Color("1a1020")
+		bk.visible = false
+		add_child(bk)
+		seg_back.append(bk)
+		var fl := ColorRect.new()
+		fl.visible = false
+		add_child(fl)
+		seg_fill.append(fl)
+		var y := Yazi.new()
+		y.hiza = Yazi.Hiza.ORTA
+		y.visible = false
+		add_child(y)
+		seg_name.append(y)
+		seg_flash.append(0)
+		seg_hp.append(-1)
 
 
 func refresh() -> void:
@@ -133,15 +158,49 @@ func _boss_bar() -> void:
 	var b = level.boss
 	var on: bool = b != null and is_instance_valid(b) and "max_hp" in b and b.max_hp > 0 and b.hp > 0 \
 		and not b.removed
-	bar_back.visible = on
-	bar_fill.visible = on
+	var parts: Array = b.parcalar if on and "parcalar" in b else []
+	bar_back.visible = on and parts.is_empty()
+	bar_fill.visible = on and parts.is_empty()
 	bar_name.visible = on
+	for i in seg_back.size():
+		var show := i < parts.size()
+		seg_back[i].visible = show
+		seg_fill[i].visible = show
+		seg_name[i].visible = show
 	if not on:
 		return
-	var f := clampf(float(b.hp) / b.max_hp, 0.0, 1.0)
-	bar_fill.size.x = roundf(BAR_W * f)
-	bar_fill.color = Color("ff5a4a") if f > 0.5 else (Color("ffb040") if f > 0.25 else Color("ffe060"))
 	bar_name.text = str(b.get("boss_adi")) if b.get("boss_adi") != null else ""
+	if parts.is_empty():
+		var f := clampf(float(b.hp) / b.max_hp, 0.0, 1.0)
+		bar_fill.size.x = roundf(BAR_W * f)
+		bar_fill.color = _bar_color(f)
+		return
+	# one short bar per weapon, side by side, its name under it
+	var n := parts.size()
+	var w := floorf((SEG_W - SEG_GAP * (n - 1)) / n)
+	var x0 := floorf(ORTA - (w * n + SEG_GAP * (n - 1)) / 2)
+	for i in n:
+		var pp = parts[i]
+		var x := x0 + i * (w + SEG_GAP)
+		if pp.hp < seg_hp[i]:
+			seg_flash[i] = 6
+		seg_hp[i] = pp.hp
+		if seg_flash[i] > 0:
+			seg_flash[i] -= 1
+		seg_back[i].position = Vector2(x - 1, 16)
+		seg_back[i].size = Vector2(w + 2, 6)
+		var f := clampf(float(pp.hp) / pp.max_hp, 0.0, 1.0)
+		seg_fill[i].position = Vector2(x, 17)
+		seg_fill[i].size = Vector2(roundf(w * f), 4)
+		seg_fill[i].color = Color("fff6e0") if seg_flash[i] > 0 else _bar_color(f)
+		seg_name[i].position = Vector2(x + floorf(w / 2), 25)
+		seg_name[i].text = pp.ad
+		seg_name[i].color = Color("ffd8c8") if pp.hp > 0 else Color("6a5a70")
+		seg_back[i].color = Color("1a1020") if pp.hp > 0 else Color("3a1a20")
+
+
+func _bar_color(f: float) -> Color:
+	return Color("ff5a4a") if f > 0.5 else (Color("ffb040") if f > 0.25 else Color("ffe060"))
 
 
 func show_title(title: String, subtitle := "") -> void:

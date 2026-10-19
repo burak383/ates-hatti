@@ -1,6 +1,29 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.6
+----
+* PATRONLARIN SİLAHLARI PATLATILABİLİR: patronlar artık silahları tek tek
+  patlatılarak öldürülüyor. Bütün silahları patlayınca patron ölür.
+  - Ekranın üstünde patronun adının altında her silahın kendi çubuğu ve
+    adı var; patlayan silahın çubuğu sönükleşir.
+  - Silaha isabet edince sadece o parça beyaz parlar ve yeni bir "vuruş"
+    sesi gelir. Gövdenin zırhına gelen mermi seker (tınlama sesi).
+  - Patlayan silah birkaç patlamayla parçalanır, sonra tütmeye, yanmaya ve
+    arada kıvılcım saçmaya devam eder; o saldırı bir daha gelmez.
+    Her silah +2500 puan.
+* Zehir Tankı: TOP (namlu kopar, geriye ağzı kızgın bir kütük kalır),
+  GAZ tüpleri (yanıp kararır, iki delik açılır), PİLOT (kapaktan
+  çıktığında vurulur; ölünce kapak yanık kalır). Mermiler artık tankın
+  kulesinin ve çerçevesinin içinden geçer, sadece paletlere ve alt gövdeye
+  gelen seker; böylece arkadaki gaz tüpleri de zıplayıp düz ateş ederek
+  vurulabiliyor. Tank silahsız kalana kadar hücum etmeye devam eder.
+* Çelik Dev: TOP (kol topu), ROKET (roketatar sırtından ön omzuna
+  taşındı ki vurulabilsin; artık ilk andan roket atar), REAKTÖR
+  (göğüsteki çekirdek; yeni saldırı: beyaz parlayıp ateş topu yelpazesi
+  saçar).
+* Test pilotu (geliştirme aracı) patron silahlarına nişan alıyor.
+
 v1.5
 ----
 * Yeni yazı tipi: bütün yazılar artık "Jersey 10" (küçük) ve "Jersey 15"

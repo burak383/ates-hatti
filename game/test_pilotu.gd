@@ -63,6 +63,31 @@ func _decide(level) -> int:
 		var dodge := _boss_dodge(level, p, sx)
 		if dodge >= 0:
 			return dodge | (bits & Player.B)
+	# --- aiming at a boss weapon (v1.6): walk to where a diagonal shot
+	# reaches it and fire up-right, or straight ahead when it is low
+	if boss_here and level.boss.has_method("hedef_zipla") and level.boss.hedef_zipla():
+		# level shots from the top of a jump, about 140 px in front of it
+		if p.jump_status == 0 and jump_cool == 0 and rng.randf() < 0.3:
+			jump_hold = 14
+			jump_cool = 10
+		var gap: float = level.boss.pos.x - p.pos.x
+		bits &= ~(Player.RIGHT | Player.LEFT)
+		if gap > 160:
+			bits |= Player.RIGHT
+		elif gap < 120:
+			bits |= Player.LEFT
+	elif boss_here and level.boss.has_method("hedef_nokta"):
+		var tp: Vector2 = level.boss.hedef_nokta()
+		var d: Vector2 = tp - (p.pos + Vector2(0, -13))
+		if d.y < -14:
+			var up := -d.y
+			bits &= ~(Player.RIGHT | Player.LEFT)
+			if d.x > up + 10:
+				bits |= Player.UP | Player.RIGHT
+			elif d.x < up - 24 and sx > 24:
+				bits |= Player.LEFT
+			else:
+				bits |= Player.UP | Player.RIGHT
 	# --- aiming at the closest enemy ahead
 	var target = null if boss_here else _closest_enemy(level, p)
 	if target:

@@ -122,12 +122,15 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
   @   patron: "Zehir Tankı". Tankın duracağı yere, zemine koy (ekranın
       sağ kenarına yakın durur). Sırayla ve önceden uyararak: top atışı
       (namlu kalkar, 3 mermi), zehirli gaz (yere yat ya da uzak dur),
-      hücum (100 piksel ileri atılır), pilot dışarı çıkıp bomba atar
-      (pilota isabet 3 kat hasar). Arenası en az 27 kare düz olsun.
+      hücum (100 piksel ileri atılır), pilot dışarı çıkıp bomba atar.
+      Silahları tek tek patlatılır: TOP, GAZ tüpleri, PİLOT; üçü de
+      patlayınca tank ölür. Arenası en az 27 kare düz olsun.
   M   patron: yürüyen dev robot "Çelik Dev". İneceği yere, zemine koy;
       arenanın sağ yarısında yürür, yere vurup şok dalgası çıkarır
-      (üstünden zıpla), yarı canında zıplamaya ve roket atmaya başlar.
-      Zayıf noktası göğsündeki çekirdek: zıplayarak ya da çapraz ateş et.
+      (üstünden zıpla), kol topuyla ateş eder, omzundan roket atar,
+      reaktöründen ateş topu yelpazesi saçar; yarı canında zıplamaya
+      başlar. Silahları tek tek patlatılır: TOP, ROKET, REAKTÖR; üçü de
+      patlayınca ölür.
   K   ara patron "Kaya" (iri asker): sağdan atlayarak gelir. Sümük topu
       fırlatır, ineceği yeri kırmızı çizgiyle gösterip zıplar (şok
       dalgası), koşup yumruk atar. Arenası ~20 kare düz zemin olsun.

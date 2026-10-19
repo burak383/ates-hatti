@@ -20,9 +20,26 @@ Patronlar saldırılarını TEK TEK yapar. Her saldırıdan önce patronun
 üstünde sarı bir "!" yanıp söner, uyarı sesi gelir ve saldırının işareti
 görünür (tankın namlusu kalkar, gaz tüpleri yeşil parlar, iri asker
 kolunu geri çeker, ineceği yere kırmızı çizgi çıkar...). Her saldırıdan
-sonra kısa bir nefes payı var. Ekranın üst ortasında patronun can
-çubuğu durur. Patron gelince ekrandaki sıradan düşmanlar patlar, dövüşe
-başkası karışmaz.
+sonra kısa bir nefes payı var. Patron gelince ekrandaki sıradan
+düşmanlar patlar, dövüşe başkası karışmaz.
+
+PATRONLARIN SİLAHLARI: patronu öldürmek için silahlarını tek tek
+patlatırsın. Ekranın üst ortasında patronun adı ve her silahın kendi
+çubuğu (adıyla) durur. Silaha isabet edince o parça beyaz parlar;
+gövdenin zırhına gelen mermi sekip gider (tınlama sesi). Patlayan silah
+tüter, yanar, kıvılcım saçar ve o saldırı bir daha gelmez (+2500 puan).
+Bütün silahları patlayınca patron ölür.
+  Zehir Tankı: TOP (namlu ve kulenin önü: zıplayıp düz ateş et),
+               GAZ (arkadaki iki gaz tüpü: top patladıktan sonra zıplayıp
+               düz ateş et, mermi kulenin içinden geçer),
+               PİLOT (sadece kapaktan çıktığında: tankın önüne yaklaşıp
+               çapraz yukarı ateş et).
+               Tankın paletlerine ve gövdesine gelen mermi seker.
+  Çelik Dev:   TOP (kol topu: zıplayıp düz ya da uzaktan çapraz ateş et),
+               ROKET (omzundaki roketatar: önüne yakın durup çapraz ateş et
+               ya da çömeldiğinde zıplayıp düz ateş et),
+               REAKTÖR (göğsündeki çekirdek; artık o da ateş eder: beyaz
+               parlayınca ateş topu yelpazesi gelir).
 
 
 OYNAMAK

@@ -101,6 +101,15 @@ def zirh():
     return x * 0.7
 
 
+def parca():
+    """A shot bites into a boss weapon (v1.6): a short metallic crunch."""
+    n = N(0.11)
+    x = noise(sweep(7000, 1800, n), n) * env_exp(n, 0.03) * 0.8
+    x += pulse(sweep(320, 110, n), 0.3) * env_exp(n, 0.045) * 0.5
+    x += sine(np.full(n, 1320.0)) * env_exp(n, 0.02) * 0.25
+    return lowpass_fast(x, 7000)
+
+
 def vurus():
     """An enemy is destroyed."""
     n = N(0.22)
@@ -307,19 +316,22 @@ EFFECTS = {
     'olum': olum, 'silah_al': silah_al, 'kapi': kapi, 'uyari': uyari, 'duraklat': duraklat,
     'menu': menu, 'basla': basla, 'inis': inis, 'hasar': hasar, 'kontrol': kontrol,
     'ekstra_can': ekstra_can, 'dalis': dalis, 'atil': atil, 'sarj': sarj, 'top_atis': top_atis,
-    'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan,
+    'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan, 'parca': parca,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
          'ates_alev': 0.6, 'dusman_ates': 0.35, 'taret': 0.6, 'zirh': 0.45, 'vurus': 0.7,
          'patlama': 0.8, 'buyuk_patlama': 0.9, 'olum': 0.85, 'silah_al': 0.7, 'kapi': 0.55,
          'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7, 'ekstra_can': 0.8, 'dalis': 0.5,
-         'atil': 0.55, 'sarj': 0.6, 'top_atis': 0.9, 'gaz': 0.55, 'yumruk': 0.8, 'tirpan': 0.6}
+         'atil': 0.55, 'sarj': 0.6, 'top_atis': 0.9, 'gaz': 0.55, 'yumruk': 0.8, 'tirpan': 0.6,
+         'parca': 0.6}
 
 
-def main():
+def main(only=None):
     os.makedirs(OUT, exist_ok=True)
     for name, fn in EFFECTS.items():
+        if only and name not in only:
+            continue
         x = fn()
         x = highpass_fast(x, 30)
         x = fade_tail(normalize(x, LEVEL[name]))
@@ -328,4 +340,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    main(sys.argv[1:] or None)   # python3 efektler.py parca  -> only that one

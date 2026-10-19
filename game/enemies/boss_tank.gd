@@ -13,22 +13,38 @@
 ##            it, or stay at the far left
 ##   ram    - the engine revs and the tank shakes, then it charges forward
 ##            about 100 px: get to the left third of the screen
-##   pilot  - the hatch opens, the pilot climbs out and throws grenades; shots
-##            that hit the pilot do triple damage
+##   pilot  - the hatch opens, the pilot climbs out and throws grenades
 ## Below half health the pauses are shorter, there is one more shot / grenade
-## and the order is mixed. The whole tank can be shot. The dash (C / LB)
-## passes through everything.
+## and the order is mixed. The dash (C / LB) passes through everything.
+##
+## v1.6: its three WEAPONS are what you destroy - the cannon (TOP), the two
+## gas tanks on its back (GAZ) and the pilot (PİLOT, only while he is out).
+## Each has its own bar in the HUD; shots on the hull just bounce off. A
+## destroyed weapon blows up, keeps smoking and its attack is gone (pictures:
+## araclar/grafik/tank_hasar.py). When all three are destroyed the tank dies;
+## until then it still rams.
 extends Enemy
 
 const KAT := 2.0
 const CAPA := Vector2(45, 96)           # tank centre on the floor (right-facing frame)
-const CORE_HP := 110                    # times the difficulty's patron_can
 const LOCK_SCREEN_X := Level.VIEW.x - 96.0
 const MUZZLE := [Vector2(-88, -76), Vector2(-82, -96), Vector2(-74, -106)]
 const IDLE := ["Idle", "Idle2", "Idle3"]
 const PILOT_BOX := Rect2(-18, -134, 36, 36)
 const RAM_DIST := 100.0
 const SHELL_G := 0.14
+## weapon hit points (times the difficulty's patron_can)
+const TOP_HP := 18
+const GAZ_HP := 20
+const PILOT_HP := 8
+## weapon boxes in the frame (original right-facing picture, 96x96)
+const TOP_KUTU := [Rect2(57, 52, 36, 16), Rect2(57, 44, 32, 24), Rect2(57, 39, 28, 29)]
+const GAZ_KUTU := Rect2(4, 28, 46, 25)
+const PILOT_KUTU := Rect2(34, 24, 26, 28)    # the pilot and the open hatch
+## where a wrecked weapon smokes (relative to the tank)
+const TOP_DUMAN := Vector2(-56, -72)
+const GAZ_DUMAN := Vector2(40, -112)
+const PILOT_DUMAN := Vector2(-8, -96)
 
 var boss_adi := "ZEHİR TANKI"
 var serit: Serit
@@ -56,11 +72,23 @@ var warn_t := 0
 var flash: Sprite2D
 var explosions_left := 0
 var angry := false
+var parcalar: Array = []
+var p_top: PatronParca
+var p_gaz: PatronParca
+var p_pilot: PatronParca
+var kirik := ""          # broken weapons: letters of t, g, p
 
 
 func init() -> void:
 	is_boss = true
-	max_hp = maxi(12, roundi(CORE_HP * float(Ayar.d("patron_can"))))
+	var k := float(Ayar.d("patron_can"))
+	p_top = PatronParca.new("TOP", maxi(4, roundi(TOP_HP * k)))
+	p_gaz = PatronParca.new("GAZ", maxi(4, roundi(GAZ_HP * k)))
+	p_pilot = PatronParca.new("PİLOT", maxi(3, roundi(PILOT_HP * k)))
+	parcalar = [p_top, p_gaz, p_pilot]
+	max_hp = 0
+	for pp in parcalar:
+		max_hp += pp.max_hp
 	hp = max_hp
 	score = 15000
 	no_player_hit = true
@@ -73,6 +101,8 @@ func init() -> void:
 	serit = Serit.new("tank", 96, KAT, CAPA)
 	add_child(serit)
 	mask = Serit.maske("tank", "Idle", 0)
+	for pp in parcalar:
+		pp.kur(self)
 	flash = Sprites.make_sprite()
 	flash.scale = Vector2(2, 2)
 	add_child(flash)
@@ -108,6 +138,11 @@ func routine_step() -> void:
 	if anim_t >= anim_speed:
 		anim_t = 0
 		anim_i += 1
+	p_top.position = TOP_DUMAN
+	p_gaz.position = GAZ_DUMAN
+	p_pilot.position = PILOT_DUMAN
+	for pp in parcalar:
+		pp.tick(level, pos)
 
 
 func _play(name: String, speed := 6, loop := true) -> void:
@@ -162,7 +197,18 @@ func _fight() -> void:
 		"pilot": _pilot()
 
 
+## Is the weapon this attack needs still there?
+func _var_mi(a: String) -> bool:
+	match a:
+		"shells": return p_top.canli()
+		"gas": return p_gaz.canli()
+		"pilot": return p_pilot.canli()
+	return true
+
+
 func _next_act() -> void:
+	while not queue.is_empty() and not _var_mi(queue[0]):
+		queue.pop_front()
 	if queue.is_empty():
 		if phase2():
 			queue = ["shells", "gas", "ram", "pilot"]
@@ -171,6 +217,7 @@ func _next_act() -> void:
 				queue.push_back(queue.pop_front())
 		else:
 			queue = ["shells", "gas", "pilot", "ram"]
+		queue = queue.filter(_var_mi)
 	act = queue.pop_front()
 	last_act = act
 	act_no += 1
@@ -240,7 +287,8 @@ func _gas() -> void:
 			t -= 1
 			if t <= 0:
 				tint = Color.WHITE
-				gas = level.spawn_enemy("zehir_gazi", pos + MUZZLE[0], int(pos.y))
+				var from: Vector2 = pos + (MUZZLE[0] if p_top.canli() else TOP_DUMAN)
+				gas = level.spawn_enemy("zehir_gazi", from, int(pos.y))
 				level.sound("gas")
 				adim = 2
 		2:
@@ -350,25 +398,76 @@ func _solid(rel: Vector2) -> bool:
 	return mask[int(fy) / 4 * 24 + int(fx) / 4] == 1
 
 
+## Point relative to the tank -> pixel of the (right-facing) frame.
+func _kare(rel: Vector2) -> Vector2:
+	return Vector2(CAPA.x - rel.x / KAT, rel.y / KAT + CAPA.y)
+
+
+## Which weapon a shot at `rel` hits: a PatronParca, true for the armoured
+## hull (deck and tracks), or null when it flies on. Shots pass through the
+## turret and the frame between the weapons, so the gas tanks on its back
+## can be reached with level shots from a jump.
+func _hedef(rel: Vector2):
+	var f := _kare(rel)
+	if p_pilot.canli() and pilot_out and PILOT_KUTU.has_point(f):
+		return p_pilot
+	if p_top.canli() and TOP_KUTU[elev if act == "shells" else 0].has_point(f) and (elev > 0 or _solid(rel)):
+		return p_top
+	if not _solid(rel):
+		return null
+	if p_gaz.canli() and (f.y < 53 or (f.x < 27 and f.y < 62)) and not (f.x >= 38 and f.x <= 60 and f.y >= 43):
+		return p_gaz
+	return true if f.y >= 66 else null
+
+
 func hit_by_bullet(b) -> bool:
 	if dying or routine >= 2:
 		return false
-	var rel: Vector2 = b.pos - pos
-	var dmg := 0
-	if routine == 1 and pilot_out and PILOT_BOX.has_point(rel):
-		dmg = 3
-	elif _solid(rel):
-		dmg = 1 if routine == 1 else 0
-	else:
+	var h = _hedef(b.pos - pos)
+	if h == null:
 		return false
-	level.sound("hit")
-	if dmg > 0:
-		hp -= dmg
-		hit_flash = 3
-		if hp <= 0:
-			hp = 0
-			_start_death()
+	if not (h is PatronParca) or routine != 1:
+		level.sound("hit")          # bounces off the hull
+		return true
+	level.sound("part_hit")
+	if h.vur(1):
+		_parca_patladi(h)
+	_hp_guncelle()
 	return true
+
+
+func _hp_guncelle() -> void:
+	hp = 0
+	for pp in parcalar:
+		hp += pp.hp
+
+
+## A weapon was shot to pieces.
+func _parca_patladi(pp: PatronParca) -> void:
+	level.add_score(2500)
+	level.shake = 10
+	level.sound("big_explosion")
+	_hp_guncelle()
+	kirik = ("t" if not p_top.canli() else "") + ("g" if not p_gaz.canli() else "") \
+		+ ("p" if not p_pilot.canli() else "")
+	serit.klasor = "tank/hasar_" + kirik
+	serit.anim = ""
+	mask = Serit.maske(serit.klasor, "Idle", 0)
+	if hp <= 0:
+		_start_death()
+		return
+	level.hud.show_note("%s PATLADI!" % pp.ad)
+	# the attack that used it stops
+	var stop: bool = (pp == p_top and act == "shells") or (pp == p_gaz and act == "gas" and adim < 2) \
+		or (pp == p_pilot and act == "pilot")
+	if pp == p_pilot:
+		pilot_out = false
+		level.spawn_explosion(pos + Vector2(0, -116), true)
+	if stop:
+		warn_t = 0
+		elev = 0
+		_play(IDLE[0])
+		_end_act()
 
 
 func touches_player(p) -> bool:
@@ -385,6 +484,22 @@ func cause_name() -> String:
 	return "zehir_tanki"
 
 
+## Test pilot: jump and shoot level (cannon, gas tanks), not diagonally.
+func hedef_zipla() -> bool:
+	return not (p_pilot.canli() and pilot_out)
+
+
+## Test pilot: the weapon worth shooting at now (world position).
+func hedef_nokta() -> Vector2:
+	if p_pilot.canli() and pilot_out:
+		return pos + Vector2(-10, -112)
+	if p_top.canli():
+		return pos + Vector2(-66, -74)
+	if p_gaz.canli():
+		return pos + Vector2(30, -108)
+	return pos + Vector2(0, -60)
+
+
 # ----------------------------------------------------------------- death --
 
 func _start_death() -> void:
@@ -397,7 +512,8 @@ func _start_death() -> void:
 	serit.position = Vector2.ZERO
 	no_player_hit = true
 	level.add_score(score)
-	_play("Death", 12, false)
+	elev = 0
+	_play(IDLE[0], 12)
 	for e in level.enemies:
 		if e is EnemyBullet or e.kind() in ["zehir_gazi", "tank_mermisi", "grenade"]:
 			e.remove()
@@ -413,6 +529,8 @@ func _die() -> void:
 	if explosions_left % 4 == 0:
 		level.sound("big_explosion")
 	explosions_left -= 1
+	var k := 1.0 - 0.6 * (1.0 - explosions_left / 28.0)
+	serit.modulate = Color(k, k * 0.9, k * 0.85)
 	if explosions_left <= 0:
 		routine = 3
 		delay = 90
@@ -430,3 +548,9 @@ func draw_sprite() -> void:
 		flash.position = MUZZLE[elev]
 	else:
 		flash.visible = false
+	p_top.parlat_serit(serit, TOP_KUTU[elev])
+	p_gaz.parlat_serit(serit, GAZ_KUTU)
+	if pilot_out:
+		p_pilot.parlat_serit(serit, PILOT_KUTU)
+	else:
+		p_pilot.gizle_parlama()

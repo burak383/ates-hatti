@@ -21,7 +21,7 @@ const ACTIONS := {
 ## LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2, 1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v1.5"
+const SURUM := "v1.6"
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
 
@@ -463,6 +463,17 @@ func _physics_process(_delta: float) -> void:
 	frame += 1
 
 
+## Test output: boss hit points (and each weapon's) and routine.
+func _boss_ozet(b) -> String:
+	if b == null or not is_instance_valid(b):
+		return "-"
+	var out := "%d/r%d" % [b.hp, b.routine]
+	if "parcalar" in b:
+		for pp in b.parcalar:
+			out += ",%s:%d" % [pp.ad, pp.hp]
+	return out
+
+
 func _process(_delta: float) -> void:
 	if shot_dir != "" and shot_every > 0 and frame % shot_every == 0 and frame > 0:
 		await RenderingServer.frame_post_draw
@@ -472,5 +483,5 @@ func _process(_delta: float) -> void:
 			print("RESULT frame=%d level=%d player=(%.2f,%.2f) state=%d lives=%d cam=(%.0f,%.0f) hits=%d score=%d boss=%s done=%s" % [
 				frame, levels[level_i].n, level.player.pos.x, level.player.pos.y, level.player.state,
 				level.player.lives, level.cam.x, level.cam.y, level.hits, level.score,
-				("%d/r%d" % [level.boss.hp, level.boss.routine]) if level.boss and is_instance_valid(level.boss) else "-", str(level.done)])
+				_boss_ozet(level.boss), str(level.done)])
 		get_tree().quit()

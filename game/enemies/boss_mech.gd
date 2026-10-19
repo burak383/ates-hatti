@@ -2,16 +2,28 @@
 ## ground where it should land. When the camera gets close the screen locks
 ## and the walker drops in from above. It walks around the right part of the
 ## arena and attacks in turns:
-##   cannon  - three aimed shots from the arm cannon
+##   cannon  - two (later three) aimed shots from the arm cannon
+##   rockets - lobs two rockets from the pod on its shoulder
+##   plasma  - the reactor core glows white, then sprays a fan of fire balls
 ##   stomp   - raises a foot, stamps: two shockwaves run along the floor (jump!)
 ## below half health it also
 ##   leaps   - crouches and jumps to another spot, shockwaves where it lands
-##   rockets - lobs two rockets from its back pod
-## Only the reactor core in its chest can be hurt; touching the body kills.
+##
+## v1.6: its three WEAPONS are what you destroy - the arm cannon (TOP), the
+## rocket pod (ROKET) and the reactor core (REAKTÖR). Each has its own bar
+## in the HUD; shots on the rest of the body bounce off. A destroyed weapon
+## blows up, keeps smoking and its attack is gone. When all three are
+## destroyed the walker dies. Touching the body kills.
 extends Enemy
 
 const LOCK_SCREEN_X := Level.VIEW.x - 72.0
-const CORE_HP := 38              # times the difficulty's patron_can
+## weapon hit points (times the difficulty's patron_can)
+const TOP_HP := 14
+const ROKET_HP := 9
+const REAKTOR_HP := 15
+## torso bottom y and arm cannon offset of each pose (araclar/grafik/boss2.py)
+const POZ := {"yuru_0": [-44, 0], "yuru_1": [-46, -1], "yuru_2": [-44, 0], "yuru_3": [-46, -1],
+	"ezme": [-48, -3], "comel": [-34, 2], "zipla": [-52, -2], "x": [-26, 6]}
 const BODY_BOX := Rect2(-30, -96, 56, 96)
 # around the core centre; reaches the front of the chest so shots at core
 # height hitting the torso from the left count
@@ -34,11 +46,23 @@ var land_y := 0.0
 var boss_adi := "ÇELİK DEV"
 var warn: Yazi
 var warn_t := 0
+var parcalar: Array = []
+var p_top: PatronParca
+var p_roket: PatronParca
+var p_reaktor: PatronParca
+var key := "mech_yuru_0"
 
 
 func init() -> void:
 	is_boss = true
-	max_hp = maxi(10, roundi(CORE_HP * float(Ayar.d("patron_can"))))
+	var k := float(Ayar.d("patron_can"))
+	p_top = PatronParca.new("TOP", maxi(4, roundi(TOP_HP * k)))
+	p_roket = PatronParca.new("ROKET", maxi(4, roundi(ROKET_HP * k)))
+	p_reaktor = PatronParca.new("REAKTÖR", maxi(4, roundi(REAKTOR_HP * k)))
+	parcalar = [p_top, p_roket, p_reaktor]
+	max_hp = 0
+	for pp in parcalar:
+		max_hp += pp.max_hp
 	hp = max_hp
 	score = 15000
 	no_player_hit = true
@@ -55,6 +79,8 @@ func init() -> void:
 	routine = 0
 	core_sprite = Sprites.make_sprite()
 	add_child(core_sprite)
+	for pp in parcalar:
+		pp.kur(self)
 	# v1.3: a blinking "!" announces every attack (like the other bosses)
 	warn = Yazi.new()
 	warn.text = "!"
@@ -92,6 +118,8 @@ func routine_step() -> void:
 			if delay <= 0:
 				level.level_clear()
 				routine = 10
+		11: _plasma()
+	_parcalari_isle()
 
 
 func _fall_in() -> void:
@@ -129,10 +157,13 @@ func _next_action() -> void:
 	pose = "yuru_0"
 	if delay > 0:
 		return
+	while not queue.is_empty() and not _var_mi(queue[0]):
+		queue.pop_front()
 	if queue.is_empty():
-		queue = ["walk", "cannon", "walk", "stomp"]
+		queue = ["walk", "cannon", "stomp", "walk", "rockets", "plasma"]
 		if phase2():
-			queue = ["walk", "cannon", "leap", "rockets", "walk", "stomp"]
+			queue = ["walk", "cannon", "leap", "rockets", "walk", "stomp", "plasma"]
+		queue = queue.filter(_var_mi)
 	var a: String = queue.pop_front()
 	match a:
 		"walk":
@@ -152,9 +183,22 @@ func _next_action() -> void:
 			delay = _uyar(30)
 			routine = 5
 		"rockets":
-			shots_left = 2
+			shots_left = 2 if not phase2() else 3
 			delay = _uyar(26)
 			routine = 7
+		"plasma":
+			shots_left = 1
+			delay = _uyar(40)
+			routine = 11
+
+
+## Is the weapon this attack needs still there?
+func _var_mi(a: String) -> bool:
+	match a:
+		"cannon": return p_top.canli()
+		"rockets": return p_roket.canli()
+		"plasma": return p_reaktor.canli()
+	return true
 
 
 func _uyar(n: int) -> int:
@@ -240,12 +284,12 @@ func _rockets() -> void:
 	if delay > 0:
 		return
 	var p = closest_player()
-	var from := pos + Vector2(26, -96)
+	var from := pos + Vector2(-24, _top() - 18)
 	var g = level.spawn_enemy("grenade", from, 0x02)
 	if g:
 		var dx: float = (p.pos.x if p else pos.x - 100) - from.x
 		var t := 2.0 * 4.2 / (0x14 / 256.0)
-		g.vel = Vector2(dx / t + (shots_left - 1.5) * 0.4, -4.2)
+		g.vel = Vector2(dx / t + (shots_left - 2.0) * 0.4, -4.2)
 	level.sound("fire_4")
 	shots_left -= 1
 	delay = 26
@@ -254,7 +298,46 @@ func _rockets() -> void:
 		routine = 1
 
 
+func _plasma() -> void:
+	pose = "yuru_0"
+	delay -= 1
+	if delay > 0:
+		return
+	var from := pos + _core_pos()
+	var p = closest_player()
+	var target: Vector2 = p.pos if p else from + Vector2(-100, 30)
+	var base := EnemyBullet.aimed_velocity(from, target, 1)
+	var n := 5 if phase2() else 3
+	for i in n:
+		var v := base.rotated(deg_to_rad((i - (n - 1) / 2.0) * 16.0))
+		var b = level.spawn_enemy_bullet(from, v)
+		if b:
+			b.source = "reaktor"
+	level.sound("enemy_fire")
+	level.shake = 3
+	delay = level.ates_arasi(46)
+	routine = 1
+
+
 # ----------------------------------------------------------------- hits --
+
+## Fighting (not falling in, not dying).
+func _savasta() -> bool:
+	return routine >= 1 and (routine < 8 or routine == 11)
+
+
+func _top() -> float:
+	return float(POZ.get(pose, POZ.yuru_0)[0]) - 40.0
+
+
+func _top_kutu() -> Rect2:
+	var gy: float = _top() + 14 + float(POZ.get(pose, POZ.yuru_0)[1])
+	return Rect2(-67, gy - 6, 39, 13)
+
+
+func _roket_kutu() -> Rect2:
+	return Rect2(-37, _top() - 19, 25, 20)
+
 
 func _core_pos() -> Vector2:
 	var by: float = {"yuru_1": -46, "yuru_3": -46, "ezme": -48, "comel": -34, "zipla": -52}.get(pose, -44)
@@ -262,24 +345,79 @@ func _core_pos() -> Vector2:
 
 
 func hit_by_bullet(b) -> bool:
-	if dying or routine >= 8 or routine == 0:
+	if dying or not _savasta():
 		return false
 	var rel: Vector2 = b.pos - pos
-	if CORE_BOX.has_point(rel - _core_pos()):
-		hp -= 1
-		hit_flash = 3
-		level.sound("hit")
-		if hp <= 0:
-			_start_death()
+	var h: PatronParca = null
+	if p_top.canli() and _top_kutu().has_point(rel):
+		h = p_top
+	elif p_roket.canli() and _roket_kutu().has_point(rel):
+		h = p_roket
+	elif p_reaktor.canli() and CORE_BOX.has_point(rel - _core_pos()):
+		h = p_reaktor
+	elif not BODY_BOX.has_point(rel) and not _roket_kutu().has_point(rel) and not _top_kutu().has_point(rel):
+		return false
+	if h == null:
+		level.sound("hit")       # bounces off the armour
 		return true
-	if BODY_BOX.has_point(rel):
-		level.sound("hit")
-		return true
-	return false
+	level.sound("part_hit")
+	if h.vur(1):
+		_parca_patladi(h)
+	hp = 0
+	for pp in parcalar:
+		hp += pp.hp
+	return true
+
+
+## A weapon was shot to pieces.
+func _parca_patladi(pp: PatronParca) -> void:
+	level.add_score(2500)
+	level.shake = 10
+	level.sound("big_explosion")
+	var left := 0
+	for q in parcalar:
+		left += q.hp
+	if left <= 0:
+		hp = 0
+		_start_death()
+		return
+	level.hud.show_note("%s PATLADI!" % pp.ad)
+	# the attack that used it stops
+	if (pp == p_top and routine == 3) or (pp == p_roket and routine == 7) or (pp == p_reaktor and routine == 11):
+		warn_t = 0
+		delay = 40
+		routine = 1
+
+
+## Test pilot: jump and shoot level (cannon, reactor); the pod needs
+## diagonal shots from close by.
+func hedef_zipla() -> bool:
+	return p_top.canli() or p_reaktor.canli()
+
+
+## Test pilot: the weapon worth shooting at now (world position).
+func hedef_nokta() -> Vector2:
+	if p_top.canli():
+		var k := _top_kutu()
+		return pos + Vector2(-56, k.position.y + 6)
+	if p_reaktor.canli():
+		return pos + _core_pos() + Vector2(-8, 0)
+	return pos + Vector2(-24, _top() - 12)
+
+
+## Smoke points follow the pose; the parts tick every frame.
+func _parcalari_isle() -> void:
+	var tk := _top_kutu()
+	p_top.position = Vector2(-42, tk.position.y + 6)
+	var rk := _roket_kutu()
+	p_roket.position = Vector2(-24, rk.position.y + 8)
+	p_reaktor.position = _core_pos()
+	for pp in parcalar:
+		pp.tick(level, pos)
 
 
 func touches_player(p) -> bool:
-	if routine >= 8 or no_player_hit:
+	if not _savasta() or no_player_hit:
 		return false
 	return BODY_BOX.grow_individual(2, 8, 2, 14).has_point(p.pos - pos)
 
@@ -314,15 +452,29 @@ func _die() -> void:
 func draw_sprite() -> void:
 	if warn_t > 0:
 		warn_t -= 1
-	warn.visible = warn_t > 0 and (warn_t >> 2) & 1 == 0 and routine < 8
-	Sprites.show(sprite, "mech_x" if wrecked else "mech_" + pose)
+	warn.visible = warn_t > 0 and (warn_t >> 2) & 1 == 0 and _savasta()
+	var suf := ""
+	if not p_top.canli():
+		suf += "t"
+	if not p_roket.canli():
+		suf += "r"
+	key = "mech_x" if wrecked else "mech_" + pose + ("_" + suf if suf != "" else "")
+	Sprites.show(sprite, key)
 	if wrecked:
 		Sprites.show(core_sprite, "mech_core_2")
 		core_sprite.position = Vector2(-1, -26 - 40 + 21)
+		for pp in parcalar:
+			pp.gizle_parlama()
 		return
-	var stage := 1 if hit_flash > 0 else 0
+	var stage := 0
+	if not p_reaktor.canli():
+		stage = 2
+	elif p_reaktor.flash > 0 or (routine == 11 and (delay >> 1) & 1 == 1):
+		stage = 1
 	Sprites.show(core_sprite, "mech_core_%d" % stage)
 	core_sprite.position = _core_pos()
+	p_top.parlat_atlas(key, _top_kutu())
+	p_roket.parlat_atlas(key, _roket_kutu())
 
 
 func step() -> void:
