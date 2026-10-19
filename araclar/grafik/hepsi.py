@@ -213,6 +213,8 @@ def main():
         yazi_tipi.build(n, f, sz)
     yazi_tipi.cursor()
     baslik_logo.build()
+    import tank_hasar
+    tank_hasar.build()
     icon()
     print('sprites', len(index), atlas.size)
 

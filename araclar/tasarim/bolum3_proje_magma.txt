@@ -1,0 +1,75 @@
+Bölüm Konsepti: Proje Magma (Yeraltı Üssü ve Jeotermal Çekirdek)
+
+Contra oyunlarının en büyük gücü açık havada başlayıp gitgide klostrofobik, mekanik ve cehennemi bir atmosfere evrilmesidir. Bu bölüm orman/dış mekândan endüstriyel bir yeraltı üssüne, oradan da lavlarla dolu reaktör çekirdeğine iner.
+1. Bölümün 3 Tempolu Yapısı
+Faz 1: "Kızıl Kanyon Girişi" (Hafif Eğimli Açık Alan)
+
+    Atmosfer: Gün batımı, sarp kayalıklar, askeri siperler ve dikenli teller.
+    Oynanış:
+        Koşarak ateş etme (run & gun) ritminin oturduğu yer.
+        Klasik Contra açılışı: Sağdan koşan piyadeler, siper arkasında çömelmiş tüfekçiler ve tepelerden bomba yuvarlayan ağır robotlar.
+        Uçan güç kapsülleri (özellikle Spread / Yayılım veya Lazer) oyuncuya burada sunulur.
+
+Faz 2: "Çelik İskele & Dikey Şaft" (Dikey Platforming)
+
+    Atmosfer: Paslı çelik kirişler, buhar püskürten borular, asansörler ve ölümcül boşluklar.
+    Oynanış:
+        Kamera yukarı veya kontrollü platform geçişlerine odaklanır (oyuncu 2-3 karelik köprülerden zıplayarak tırmanır).
+        Tavandan ve yerden çıkan taretler (oyuncunun 8 yöne ateş etme mekaniğini zorlar).
+        Havadan pike yapan saldırı dronları ve arkadan sızan hızlı düşmanlar.
+        Ara Boss: Bölümün ortasında geniş bir platformda mini bir karşılaşma.
+
+Faz 3: "Reaktör / Magma Çekirdeği" (Boss Arenası)
+
+    Atmosfer: Altta fokurdayan lav/zehir havuzu, neon kırmızı-turuncu reaktör ışıkları, titreyen metal platformlar.
+    Oynanış:
+        Dar, gergin zeminler; aşağı düşmenin anında ölüm getirdiği platformlar.
+        En sağda en az 25-30 kare genişliğinde düz/çift katlı geniş patron arenası.
+
+2. Düşman & Mini-Boss Tasarımları
+Düşman Tipi	Görsel/Asset Fikri	Davranış/Mekanik
+Piyade Robotu	Kırmızı vizörlü, hafif zırhlı mekanik asker	Düz koşar; oyuncuyu görünce tek zıplama yapıp ateşi üstüne çeker.
+Siper Nişancısı	Kum torbaları/metal levha arkasında siper	Belirli aralıklarla kafasını çıkarıp 2'li/3'lü hızlı mermi sıkar.
+Duvar/Tavan Tareti	Küre şeklinde, metal duvara monteli taret	Oyuncuya döner, 360 derece açı takibi yapar, 5-8 vuruşta patlar.
+Saldırı Dronu	4 pervaneli, parlak sarı gözlü	Üstte gezinir, oyuncu altından geçerken aniden aşağı pike yapar.
+Ara Boss: "Buldozer / Ağır Muhafız"	Çift bacaklı, önünde balistik kalkan olan orta boy robot	Önü kalkanken hasar almaz; sıçrayıp yere vurarak şok dalgası üretir. Oyuncu üstünden atlayıp arkasındaki çekirdeği vurmalıdır.
+3. Ana Boss: "GİGA-DRAKE: Termal Savunma Devi"
+
+Super Contra boss'ları genelde ekranın sağ yarısını kaplayan, parçalanabilir organları/taretleri olan devasa mekanik veya biyo-mekanik canavarlardır.
+Görsel Tasarım:
+
+    Ekranın sağ kenarına sabitlenmiş, 3 katlı devasa bir mecha-ejder/termal reaktör kafası.
+    Bileşenleri:
+        Üst Silah: Tavana bağlı roketatar bataryası.
+        Orta Kısım (Zayıf Nokta): Açılıp kapanan akkor çekirdek (zıplayarak ateş edilmesi gerekir).
+        Alt Kısım: Alev püskürten lav topu veya hidrolik pençe.
+
+Boss Fazları:
+
+    Faz 1 (Yaylım Ateşi):
+        Üst bataryadan oyuncunun durduğu konuma havadan kavisli 3 roket düşer.
+        Alt kısımdan yere doğru yayılan alev dalgası gelir (oyuncu köprülere/platformlara zıplamak zorunda kalır).
+    Faz 2 (Çekirdek Açılması - Kritik Hasar):
+        Göğüs zırhı açılır; dışarı enerji küreleri saçılırken zayıf nokta hedef alınabilir hale gelir.
+    Faz 3 (Öfke Modu - Son %30 Can):
+        Dış zırh patlar, kablolar ve dumanlar çıkar.
+        Ekran boyunca ileriye doğru hızlı bir hidrolik darbe (hücum) savurur; oyuncunun geri çekilip en tepeye tırmanması veya yere yatması gerekir.
+
+4. İhtiyacın Olacak Asset Listesi
+1. Tilemap (16x16 karo seti):
+
+    Zemin: Kırmızımsı kaya/toprak zeminler (üstü çimenli veya taş desenli), metal fabrika ızgaraları ve çelik kirişler.
+    Köprüler / Yarı-Platformlar: Üstünden geçilen, altından zıplanan sarı-siyah uyarı çizgili çelik iskeleler.
+    Tehlike: Fokurdayan lav yüzeyi veya toksik atık suyu (animasyonlu 2-3 kare).
+    Arka Plan: Paralaks için 3 katman (Uzak dağlar/volkan -> Fabrika boruları/duvarları -> Ön plan gölgeleri).
+
+2. Efektler & FX:
+
+    8 yönlü mermi izleri, parlak sarı Spread (yayılım) mermileri.
+    Metal patlama sprite'ı (Contra usulü parçalanan dişliler ve turuncu alev).
+    Yere çarpma şok dalgası halkası.
+
+3. Ses / Müzik İpuçları:
+
+    Bölüm Müziği: Yüksek tempolu 160+ BPM synth-rock, sert baslar ve distorsiyonlu gitarlar.
+    Boss Müziği: Sürekli ritim hızlanan, tehlike sirenleri içeren endüstriyel metal parça.
