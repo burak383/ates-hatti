@@ -1,6 +1,24 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.9.1
+------
+* Kırmızı ve mavi asker artık aşağı basınca çömelmiyor, YERE YATIYOR
+  (Contra'daki gibi yüzüstü, tüfek ileride). Yatarken ateş ederken de
+  aynı poz. (Asker sayfasında yatma karesi olmadığı için kask, omuz ve
+  tüfek çömelme karesinden alındı, gövde ve bacaklar sayfanın renkleriyle
+  çizildi.) Yokuşta çömelme aynı kaldı.
+* Düşman mermileri yavaşladı: her zorlukta eskisinin %75'i hızında.
+  Yeni ayar: AYARLAR > DÜŞMAN MERMİSİ
+    YAVAŞ   eskisinin %60'ı (kaçması en kolay)
+    NORMAL  eskisinin %75'i (varsayılan)
+    HIZLI   v1.9'a kadarki hız
+  Kara Akbaba'nın füzeleri de bu ayara göre yavaşlar / hızlanır.
+* Zehir Tankı daha çabuk ölüyor: silahlarının canı azaldı (TOP 18 -> 12,
+  GAZ 20 -> 12, PİLOT 8 -> 4). Pilot sırada ikinciye alındı (daha erken
+  çıkar) ve son silah o kaldığında daha uzun süre dışarıda kalır (iki
+  bomba daha atar), yani vurmak için daha çok fırsatın olur.
+
 v1.9
 ----
 * YENİ BÖLÜM 4: "NEON ŞEHİR" (senin gönderdiğin Cyberpunk City 2

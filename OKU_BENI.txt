@@ -136,7 +136,9 @@ Seçili satırın açıklaması ekranın altında yazar.
           ZOR    : hızlı mermiler, güçlü patron, tek devam.
   AYARLAR        KARAKTER (KIRMIZI ya da MAVİ asker, KLASİK = eski
                  kahraman), MÜZİK ve EFEKT ses seviyesi (0-10; değiştirince
-                 hemen duyulur), MERMİLER (PARLAK / KLASİK), GÖRÜNTÜ (KESKİN:
+                 hemen duyulur), MERMİLER (PARLAK / KLASİK), DÜŞMAN
+                 MERMİSİ (düşman mermilerinin hızı: YAVAŞ, NORMAL ya da
+                 HIZLI; HIZLI v1.9'a kadarki hızdır), GÖRÜNTÜ (KESKİN:
                  ekranı doldurur / TAM: sadece tam katlar), TAM EKRAN
                  (AÇIK / KAPALI).
   KONTROLLER     klavye ve oyun kolu tuşlarının listesi.

@@ -94,7 +94,7 @@ func _throw_ball() -> void:
 	var target: Vector2 = (p.pos + Vector2(0, 4)) if p else from + Vector2(-100 if facing_left else 100, 40)
 	var b = level.spawn_enemy("kaya_tasi", from, 0)
 	if b:
-		b.vel = (target - from).normalized() * 1.9 * float(Ayar.d("mermi_hiz"))
+		b.vel = (target - from).normalized() * 1.9 * Ayar.mermi_carpani()
 	level.sound("fire_4")
 
 

@@ -470,7 +470,7 @@ func spawn_enemy_bullet(p: Vector2, v: Vector2) -> EnemyBullet:
 	var e := EnemyBullet.new()
 	actors.add_child(e)
 	e.setup(self, p, 0)
-	e.vel = v * float(Ayar.d("mermi_hiz"))
+	e.vel = v * Ayar.mermi_carpani()
 	enemies.append(e)
 	return e
 

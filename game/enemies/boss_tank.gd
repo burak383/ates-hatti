@@ -34,9 +34,9 @@ const PILOT_BOX := Rect2(-18, -134, 36, 36)
 const RAM_DIST := 100.0
 const SHELL_G := 0.14
 ## weapon hit points (times the difficulty's patron_can)
-const TOP_HP := 18
-const GAZ_HP := 20
-const PILOT_HP := 8
+const TOP_HP := 12
+const GAZ_HP := 12
+const PILOT_HP := 4
 ## weapon boxes in the frame (original right-facing picture, 96x96)
 const TOP_KUTU := [Rect2(57, 52, 36, 16), Rect2(57, 44, 32, 24), Rect2(57, 39, 28, 29)]
 const GAZ_KUTU := Rect2(4, 28, 46, 25)
@@ -216,7 +216,7 @@ func _next_act() -> void:
 			if queue[0] == last_act:
 				queue.push_back(queue.pop_front())
 		else:
-			queue = ["shells", "gas", "pilot", "ram"]
+			queue = ["shells", "pilot", "gas", "ram"]
 		queue = queue.filter(_var_mi)
 	act = queue.pop_front()
 	last_act = act
@@ -350,6 +350,9 @@ func _pilot() -> void:
 			if anim_i >= 3:
 				pilot_out = true
 				shots_left = 3 if phase2() else 2
+				# the pilot is the last weapon left: he stays out longer
+				if not p_top.canli() and not p_gaz.canli():
+					shots_left += 2
 				t = 16
 				adim = 3
 		3:

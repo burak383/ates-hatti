@@ -28,6 +28,7 @@ var level_adlari: Array = []    # names of the levels that can be picked
 var pickable := 0               # last level index that can be picked
 var level_i := 0
 var surum := ""
+var satir_adim := 15.0          # row spacing of the current page
 
 var sayfa := "ana"              # ana / ayar / kontrol
 var satir := 0
@@ -224,12 +225,13 @@ func _sayfa_kur(ad: String) -> void:
 		"ayar":
 			genislik = 236.0
 			satirlar = [["karakter", "KARAKTER"], ["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"],
-				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
-			ust = 94.0
-			adim = 14.0
+				["dmermi", "DÜŞMAN MERMİSİ"], ["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
+			ust = 88.0
+			adim = 13.0
 		"kontrol":
 			genislik = 380.0
 			satirlar = [["geri", "GERİ"]]
+	satir_adim = adim
 	var yuk := roundi(satirlar.size() * adim + 10)
 	if ad == "kontrol":
 		yuk = 106
@@ -302,6 +304,8 @@ func _deger(id: String) -> String:
 			return "< AÇIK >" if Ayar.tam_ekran else "< KAPALI >"
 		"karakter":
 			return "< %s >" % Ayar.KARAKTER_ADLARI[Ayar.karakter]
+		"dmermi":
+			return "< %s >" % Ayar.MERMI_HIZI_ADLARI[Ayar.mermi_hizi]
 	return ""
 
 
@@ -314,7 +318,7 @@ func _aciklama(id: String) -> String:
 		"zorluk":
 			return ZORLUK_ACIKLAMA[Ayar.zorluk]
 		"ayarlar":
-			return "Karakter, ses, mermi görünümü ve ekran."
+			return "Karakter, ses, mermiler ve ekran."
 		"kontrol":
 			return "Tuşlar ve hareketler."
 		"cikis":
@@ -331,6 +335,8 @@ func _aciklama(id: String) -> String:
 			return "F11 ya da Alt+Enter ile de değişir."
 		"karakter":
 			return "Oynadığın askerin görünümü:\nKIRMIZI, MAVİ ya da KLASİK."
+		"dmermi":
+			return "Düşman mermilerinin hızı. YAVAŞ: kaçması\nkolay, HIZLI: eski (v1.9'a kadar) hız."
 		"geri":
 			return "Ana menüye dön."
 	return ""
@@ -347,7 +353,7 @@ func _guncelle() -> void:
 			c[1][k].color = Color("ffc060") if k < dolu else Color(1, 1, 1, 0.14)
 	var y: float = etiketler[satir].position.y
 	secili.position = Vector2(kutu.position.x + 4, y - 3)
-	secili.size = Vector2(kutu.boyut.x - 8, 15)
+	secili.size = Vector2(kutu.boyut.x - 8, minf(15.0, satir_adim + 1.0))
 	ok.position = Vector2(kutu.position.x + 9, y - 1)
 	bilgi.text = _aciklama(ids[satir])
 	bilgi.position.y = 211 if not bilgi.text.contains("\n") else 207
@@ -419,6 +425,9 @@ func _degistir(id: String, step: int) -> void:
 			Ayar.ayar_degisti()
 		"karakter":
 			Ayar.karakter = wrapi(Ayar.karakter + step, 0, Ayar.KARAKTER_ADLARI.size())
+			Ayar.ayar_degisti()
+		"dmermi":
+			Ayar.mermi_hizi = clampi(Ayar.mermi_hizi + step, 0, Ayar.MERMI_HIZI_ADLARI.size() - 1)
 			Ayar.ayar_degisti()
 		_:
 			return

@@ -47,6 +47,12 @@ var tam_ekran := true
 var karakter := 1
 const KARAKTER_ADLARI := ["KLASİK", "KIRMIZI", "MAVİ"]
 const KARAKTER_ONEK := ["p", "pk", "pm"]
+## v1.9.1: enemy bullet speed (AYARLAR > DÜŞMAN MERMİSİ), on top of the
+## difficulty's mermi_hiz: YAVAŞ, NORMAL (the default, slower than before
+## v1.9.1) or HIZLI (as fast as up to v1.9)
+var mermi_hizi := 1
+const MERMI_HIZI_ADLARI := ["YAVAŞ", "NORMAL", "HIZLI"]
+const MERMI_CARPAN := [0.6, 0.75, 1.0]
 signal degisti
 
 
@@ -81,6 +87,7 @@ func _ready() -> void:
 		olcek_tam = bool(cfg.get_value("ayar", "olcek_tam", olcek_tam))
 		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
 		karakter = clampi(int(cfg.get_value("ayar", "karakter", karakter)), 0, 2)
+		mermi_hizi = clampi(int(cfg.get_value("ayar", "mermi_hizi", mermi_hizi)), 0, 2)
 	# test options: --zorluk kolay|normal|zor, --karakter 0|1|2 (not saved)
 	var a := OS.get_cmdline_user_args()
 	var ki := a.find("--karakter")
@@ -102,6 +109,16 @@ func d(key: String):
 	return DEGER[zorluk][key]
 
 
+## Enemy bullet speed multiplier: the difficulty's and the menu's.
+func mermi_carpani() -> float:
+	return float(d("mermi_hiz")) * MERMI_CARPAN[mermi_hizi]
+
+
+## Only the menu's part (rockets and other projectiles with their own speed).
+func mermi_ayari() -> float:
+	return MERMI_CARPAN[mermi_hizi] / MERMI_CARPAN[1]
+
+
 ## Points needed for each extra life.
 func ekstra_can() -> int:
 	return ekstra_can_ayar if ekstra_can_ayar > 0 else int(d("ekstra_can"))
@@ -121,6 +138,7 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "olcek_tam", olcek_tam)
 	cfg.set_value("ayar", "tam_ekran", tam_ekran)
 	cfg.set_value("ayar", "karakter", karakter)
+	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
 	cfg.save(PATH)
 
 

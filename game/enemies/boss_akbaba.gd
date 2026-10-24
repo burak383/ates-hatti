@@ -331,7 +331,7 @@ func _fuze() -> void:
 				if r:
 					r.vel = Vector2(1.8 * yon, 0.6)
 					r.hedef = targets[shots]
-					r.hiz = 3.3 if phase2() else 2.8
+					r.hiz = (3.3 if phase2() else 2.8) * Ayar.mermi_ayari()
 				level.sound("fire_4")
 				shots += 1
 				t = 12

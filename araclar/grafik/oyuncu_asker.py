@@ -10,12 +10,17 @@ Keys (prefix pk = red, pm = blue; _0 normal, _1 the blink of the shield):
   <pre>_kosa_R_i_p     the same while shooting (gun recoil)
   <pre>_zipla_A_p      in the air, aiming: A = f, u, y, d, a
   <pre>_ziplaa_A_p     the same while shooting
+  (v1.9) <pre>_16_p / _17_p lying flat (the sheets only have a kneeling pose:
+                      the helmet, shoulder pad and rifle are taken from it,
+                      the body and legs are drawn in the sheet's colours)
 
     import oyuncu_asker; oyuncu_asker.frames() -> {key: (image, ox, oy)}
 """
 import os
 
 from PIL import Image, ImageDraw
+
+from piksel import outlined
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'kaynak')
@@ -99,7 +104,48 @@ def wet(fr, cut=10, ripple=0):
     return im, ox, oy
 
 
-def skin(path):
+# the sheet's colours (red look); the blue sheet swaps the three reds
+K, DG, LG, WH = (34, 34, 51), (102, 102, 119), (170, 170, 187), (255, 255, 255)
+R, DR, OR = (221, 51, 51), (153, 0, 0), (255, 136, 17)
+BLUE = {R: (68, 68, 255), DR: (0, 0, 204), OR: (119, 119, 255)}
+
+
+def prone(s, recoil, blue):
+    """Lying flat, aiming forward (40x13, feet on the bottom row)."""
+    duck = s.frame(*(R_DUCK if recoil else DUCK))[0]
+    W, H = 40, 13
+    c = (lambda col: BLUE.get(col, col)) if blue else (lambda col: col)
+    body = Image.new('RGBA', (W - 2, H - 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(body)
+
+    def r(x0, y0, x1, y1, col):
+        d.rectangle([x0, y0, x1, y1], fill=c(col) + (255,))
+
+    def p(x, y, col):
+        d.point((x, y), fill=c(col) + (255,))
+    # far leg with a grey knee plate, near leg lower with a white one
+    r(3, 5, 12, 7, DR); r(4, 5, 11, 5, R)
+    r(6, 5, 8, 6, DG); p(7, 5, LG)
+    r(2, 7, 13, 9, R); r(3, 7, 12, 7, OR); r(2, 9, 13, 9, DR)
+    r(7, 7, 9, 9, LG); r(7, 7, 9, 7, WH)
+    # boots, toes down
+    r(0, 5, 2, 7, DG); p(0, 5, LG); p(1, 5, LG)
+    r(0, 8, 2, 10, LG); r(0, 10, 2, 10, DR); p(0, 8, WH)
+    # hips and belt, the torso a little higher at the shoulders
+    r(13, 5, 15, 9, DG); r(13, 5, 15, 5, LG)
+    r(15, 4, 23, 10, R); r(16, 3, 23, 3, R)
+    r(16, 4, 22, 5, OR); r(15, 9, 23, 10, DR); r(18, 6, 19, 7, DR); r(21, 7, 22, 8, DR)
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    im.alpha_composite(outlined(body, K), (0, 0))
+    # helmet, shoulder pad and rifle from the kneeling frame
+    im.alpha_composite(duck.crop((3, 6, 10, 11)), (19, 3))
+    im.alpha_composite(duck.crop((8, 0, 19, 9)), (23, 0))
+    im.alpha_composite(duck.crop((17, 11, 32, 16)), (25, 5))
+    # origin: the muzzle ends 15 px in front, the feet row is FOOT below
+    return im, 24, H - 1 - FOOT
+
+
+def skin(path, blue=False):
     s = Sheet(path)
     f = {}
 
@@ -134,8 +180,8 @@ def skin(path):
         f['%02x' % c] = run['u'][[0, 1, 2, 3, 5][i]]
     for i, c in enumerate((0x11, 0x12, 0x13, 0x14, 0x15)):
         f['%02x' % c] = run['d'][[0, 1, 2, 3, 5][i]]
-    f['16'] = duck
-    f['17'] = F(R_DUCK)
+    f['16'] = prone(s, False, blue)
+    f['17'] = prone(s, True, blue)
     f['18'] = F(STAND_AIM['y'])
     f['19'] = F(R_STAND_AIM['y'])
     for i in range(4):
@@ -158,7 +204,7 @@ def skin(path):
 def frames():
     out = {}
     for pre, file in (('pk', 'oyuncu_kirmizi.png'), ('pm', 'oyuncu_mavi.png')):
-        for k, (im, ox, oy) in skin(os.path.join(SRC, file)).items():
+        for k, (im, ox, oy) in skin(os.path.join(SRC, file), pre == 'pm').items():
             out['%s_%s_0' % (pre, k)] = (im, ox, oy)
             out['%s_%s_1' % (pre, k)] = (flash(im), ox, oy)
     return out
@@ -167,7 +213,7 @@ def frames():
 if __name__ == '__main__':
     fr = frames()
     print(len(fr), 'frames')
-    keys = ['pk_08_0', 'pk_0b_0', 'pk_16_0', 'pk_18_0', 'pk_zipla_f_0', 'pk_zipla_u_0', 'pk_zipla_y_0',
+    keys = ['pk_08_0', 'pk_0b_0', 'pk_16_0', 'pm_16_0', 'pk_17_0', 'pk_18_0', 'pk_zipla_f_0', 'pk_zipla_u_0', 'pk_zipla_y_0',
             'pk_zipla_d_0', 'pk_zipla_a_0', 'pk_1e_0', 'pk_22_0', 'pk_25_0'] + \
         ['pk_kos_n_%d_0' % i for i in range(6)] + ['pm_kos_u_%d_0' % i for i in range(6)]
     out = Image.new('RGBA', (len(keys) * 40, 80), (60, 70, 90, 255))
