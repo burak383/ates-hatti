@@ -158,6 +158,13 @@ def sprites():
     import oyuncu_asker
     for key, (im, ox, oy) in oyuncu_asker.frames().items():
         sh.add(key, im, ox, oy)
+    # v1.9: level 4 robot cops and egg turrets (neon.py)
+    import neon
+    import komiser
+    import akbaba
+    for mod in (neon, komiser, akbaba):
+        for key, (im, ox, oy) in mod.frames().items():
+            sh.add(key, im, ox, oy)
     hud(sh)
     atlas, index = sh.build()
     atlas.save(os.path.join(ASSETS, 'sprites.png'))
@@ -233,6 +240,15 @@ def main():
     karolar_magma.build()
     arkaplan_magma.build()
     muhafiz.build()
+    # v1.9: level 4 tiles, backgrounds and neon signs
+    import karolar_neon
+    import arkaplan_neon
+    import neon
+    karolar_neon.build()
+    arkaplan_neon.build()
+    neon.props()
+    import komiser
+    komiser.build()
     icon()
     print('sprites', len(index), atlas.size)
 

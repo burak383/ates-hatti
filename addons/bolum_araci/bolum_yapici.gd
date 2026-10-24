@@ -54,6 +54,29 @@ const TEMALAR := {
 			["kanyon_us", 150, 0.25, 0.12, "kanyon"],
 			["saft_duvar", 0, 0.2, 0.2, "saft", true], ["saft_kiris", 0, 0.45, 0.45, "saft", true],
 			["reaktor_doku", 0, 0.15, 0.15, "reaktor", true], ["reaktor_isik", 120, 0.0, 0.0, "reaktor"]]},
+	# v1.9: level 4 "Neon Şehir" - rooftops at night ("Cyberpunk City 2" pack
+	# the player added), the face of the tower being climbed, the stormy top.
+	# Its big props are animated neon signs and roof tanks (NEON_SUSLAR).
+	"neon": {"tiles": "res://assets/neon/tiles.tres", "json": "res://assets/neon/tiles.json",
+		"bg": "res://assets/neon/bg", "dusman": "n", "sus_renk": Color.WHITE, "suslar": "neon",
+		"katman": [["cati_gok", 0, 0.0, 0.0, "cati"], ["cati_uzak", 80, 0.05, 0.03, "cati"],
+			["cati_orta", 80, 0.15, 0.08, "cati"], ["cati_on", 80, 0.35, 0.16, "cati"],
+			["kule_cephe", 0, 0.3, 0.3, "kule", true], ["kule_kablo", 0, 0.55, 0.55, "kule", true],
+			["zirve_gok", 0, 0.0, 0.0, "zirve"], ["zirve_sehir", 136, 0.04, 0.03, "zirve"]]},
+}
+## Big props of the neon theme (v1.9): the same letters as the trees and
+## rocks of the other themes; the 4th value is the number of frames of an
+## animated sign (a strip of frames side by side, game/sus_anim.gd).
+const NEON_SUSLAR := {
+	"a": ["ekran", Rect2(0, 0, 90, 60), "res://assets/neon/tabela/ekran.png", 4],
+	"g": ["hayat", Rect2(0, 0, 37, 60), "res://assets/neon/tabela/hayat.png", 4],
+	"h": ["harf", Rect2(0, 0, 54, 65), "res://assets/neon/tabela/harf.png", 4],
+	"k": ["kucuk", Rect2(0, 0, 43, 24), "res://assets/neon/tabela/kucuk.png", 4],
+	"d": ["dikey", Rect2(0, 0, 19, 38), "res://assets/neon/tabela/dikey.png", 4],
+	"m": ["isik", Rect2(0, 0, 55, 68), "res://assets/neon/tabela/isik.png", 4],
+	"j": ["depo", Rect2(0, 0, 71, 74), "res://assets/neon/tabela/depo.png"],
+	"n": ["depo_2", Rect2(0, 0, 60, 82), "res://assets/neon/tabela/depo_2.png"],
+	"p": ["blok", Rect2(0, 0, 107, 64), "res://assets/neon/tabela/blok.png"],
 }
 
 var tema: Dictionary = TEMALAR.gunbatimi
@@ -67,6 +90,7 @@ const DUSMAN := {
 	"T": ["turret", 0], "@": ["boss_tank", 0], "U": ["drone", 0], "W": ["drone", 1],
 	"M": ["boss_mech", 0], "K": ["ara_kaya", 0], "O": ["ara_tirpan", 0],
 	"L": ["lazer_taret", 0], "Y": ["orumcek_bot", 0], "Q": ["ara_muhafiz", 0], "Z": ["boss_drake", 0],
+	"E": ["yumurta_taret", 0], "P": ["ara_komiser", 0], "A": ["boss_akbaba", 0],
 	"1": ["flying_capsule", 0], "2": ["flying_capsule", 1], "3": ["flying_capsule", 2],
 	"4": ["flying_capsule", 3], "5": ["flying_capsule", 4], "6": ["flying_capsule", 5],
 	"7": ["flying_capsule", 6],
@@ -127,7 +151,7 @@ func make(txt_path: String) -> Node2D:
 		return null
 	var tname := str(info.get("tema", info.get("arkaplan", "gunbatimi"))).to_lower()
 	if not TEMALAR.has(tname):
-		errors.append("bilinmeyen tema '%s' (gunbatimi, fabrika, sehir1 ... sehir8)" % tname)
+		errors.append("bilinmeyen tema '%s' (gunbatimi, fabrika, magma, neon, sehir1 ... sehir8)" % tname)
 		tname = "gunbatimi"
 	tema = TEMALAR[tname]
 	info["tema"] = tname
@@ -290,7 +314,7 @@ func _make_scene(name: String) -> Node2D:
 					while _z(x - lx - 1, y) == "&":
 						lx += 1
 					_put(crate_feet, x, y + 1, "sandik_alt_sol" if lx % 2 == 0 else "sandik_alt_sag")
-			elif SUSLAR.has(ch):
+			elif _suslar().has(ch):
 				_sus(root, props, x, y, ch)
 			elif DEKOR.has(ch):
 				var d: Array = DEKOR[ch]
@@ -342,9 +366,18 @@ func _make_scene(name: String) -> Node2D:
 	return root
 
 
+## The big props of the current theme.
+func _suslar() -> Dictionary:
+	if tema.get("suslar", "") == "neon":
+		var out := SUSLAR.duplicate()
+		out.merge(NEON_SUSLAR, true)
+		return out
+	return SUSLAR
+
+
 ## A big prop standing on the ground below cell (x, y), centred on the cell.
 func _sus(root: Node, parent: Node, x: int, y: int, ch: String) -> void:
-	var d: Array = SUSLAR[ch]
+	var d: Array = _suslar()[ch]
 	var r: Rect2 = d[1]
 	var s := Sprite2D.new()
 	s.name = "%s_%d" % [d[0], x]
@@ -352,6 +385,11 @@ func _sus(root: Node, parent: Node, x: int, y: int, ch: String) -> void:
 	s.region_enabled = true
 	s.region_rect = r
 	s.centered = false
+	if d.size() > 3 and int(d[3]) > 1:
+		# an animated neon sign: the strip of frames, stepped by sus_anim.gd
+		s.region_rect = Rect2(r.position, Vector2(r.size.x * int(d[3]), r.size.y))
+		s.hframes = int(d[3])
+		s.set_script(load("res://game/sus_anim.gd"))
 	var gy := _ground_top_below(x, y)
 	# the surface is 6 px below the cell top; sink the foot 2 px into it
 	s.position = Vector2(x * 16 + 8 - floorf(r.size.x / 2), gy + 8 - r.size.y)

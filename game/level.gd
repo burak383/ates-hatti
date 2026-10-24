@@ -86,6 +86,10 @@ const ENEMY_SCRIPTS := {
 	"orumcek_bot": preload("res://game/enemies/orumcek_bot.gd"),
 	"ara_muhafiz": preload("res://game/enemies/ara_muhafiz.gd"),
 	"boss_drake": preload("res://game/enemies/boss_drake.gd"),
+	"yumurta_taret": preload("res://game/enemies/yumurta_taret.gd"),
+	"ara_komiser": preload("res://game/enemies/ara_komiser.gd"),
+	"boss_akbaba": preload("res://game/enemies/boss_akbaba.gd"),
+	"akbaba_fuze": preload("res://game/enemies/akbaba_fuze.gd"),
 }
 const MAX_ENEMIES := 20
 

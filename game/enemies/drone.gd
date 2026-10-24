@@ -20,7 +20,7 @@ func init() -> void:
 	hp = 2
 	score = 400
 	box = Rect2(-9, -6, 18, 12)
-	if level.dusman_seti == "m":
+	if level.dusman_seti in ["m", "n"]:
 		# level 3: the bigger Reaperbot
 		box = Rect2(-13, -16, 26, 30)
 		hp = 3
