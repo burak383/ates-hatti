@@ -16,16 +16,23 @@ const ADLAR := ["KOLAY", "NORMAL", "ZOR"]
 ##   dogus_koruma  frames of blinking invulnerability after a new life
 ##   cukur_guvenli falling into a pit costs a heart instead of a life
 ##   patron_can    boss hit points multiplier
+##   dusman_can    v1.9.2: hit points multiplier of the other enemies that
+##                 take more than one hit (turrets, drones, spider robots...)
 ##   devam         continues after game over (-1 = unlimited)
 ##   ekstra_can    points for each extra life (kontroller.cfg [oyun]
 ##                 ekstra_can=N overrides it for every difficulty)
 const DEGER := [
-	{"can": 5, "zirh": 3, "silah_kalir": true, "mermi_hiz": 0.75, "ates_arasi": 1.6, "ilk_ates": 45,
-		"dogus_koruma": 0xc0, "cukur_guvenli": true, "patron_can": 0.6, "devam": -1, "ekstra_can": 20000},
-	{"can": 3, "zirh": 1, "silah_kalir": false, "mermi_hiz": 1.0, "ates_arasi": 1.0, "ilk_ates": 0,
-		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.0, "devam": 3, "ekstra_can": 30000},
+	# v1.9.2 (easier): KOLAY 4 hearts (was 3), NORMAL 2 (was 1); enemies and
+	# bosses need fewer hits; a little more time between enemy volleys
+	{"can": 5, "zirh": 4, "silah_kalir": true, "mermi_hiz": 0.75, "ates_arasi": 1.7, "ilk_ates": 45,
+		"dogus_koruma": 0xc0, "cukur_guvenli": true, "patron_can": 0.45, "dusman_can": 0.5,
+		"devam": -1, "ekstra_can": 20000},
+	{"can": 3, "zirh": 2, "silah_kalir": false, "mermi_hiz": 1.0, "ates_arasi": 1.1, "ilk_ates": 0,
+		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 0.7, "dusman_can": 0.55,
+		"devam": 3, "ekstra_can": 30000},
 	{"can": 3, "zirh": 1, "silah_kalir": false, "mermi_hiz": 1.2, "ates_arasi": 0.8, "ilk_ates": 0,
-		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.3, "devam": 1, "ekstra_can": 50000},
+		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.05, "dusman_can": 0.8,
+		"devam": 1, "ekstra_can": 50000},
 ]
 const PATH := "user://ayarlar.cfg"
 

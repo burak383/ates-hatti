@@ -1,6 +1,32 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.9.2
+------
+* 2. bölümün yeşil sıvısı artık ASİT: içine düşen yanar (cızırtı, yeşil
+  alev ve buhar), çukura düşmüş gibi sayılır (KOLAY'da sadece bir kalp
+  gider ve kenara geri konursun). Yürüyen düşman askerler de düşerse
+  yanar. Havuzun üstünden ara ara buhar kabarcıkları yükselir, tehlikeli
+  olduğu belli olsun diye.
+* Asit havuzunun platformları yeniden dizildi: bir satır alçakta, aralar
+  daha kısa (eski 3 karelik boşluklar ancak kenarın son pikselinden
+  zıplayınca geçiliyordu), sondaki boşluğa bir basamak daha eklendi.
+* Mermiler daha etkili: birden çok vuruşla ölen düşmanların canı azaldı
+  (NORMAL'de yaklaşık yarı yarıya). Örnek, NORMAL:
+    taret 10 -> 6 vuruş, lazer taret 8 -> 5, kum torbası nişancısı 5 -> 3,
+    yumurta taret 6 -> 4, örümcek robot 4 -> 3
+  (KOLAY'da daha da az, ZOR'da biraz az.)
+* Patronlar ve ara patronlar daha çabuk ölüyor (NORMAL'de canları %30 az;
+  örn. Tırpan 80 -> 56 vuruş). Otomatik oyuncuyla ölçülen savaş süreleri
+  (NORMAL): Tırpan 20-32 sn -> ~11 sn, Çelik Dev 29-44 sn -> 18-29 sn,
+  Kaya 16-20 sn -> 11-14 sn, Zehir Tankı 20-29 sn -> 14-20 sn.
+* Zorluk biraz kolaylaştı:
+    KOLAY   her canda 4 vuruş (önce 3), düşmanlar biraz daha seyrek ateş
+            eder, patronların canı %45'e indi (önce %60)
+    NORMAL  her canda 2 vuruş (önce tek vuruşta ölüyordun), düşmanlar
+            biraz daha seyrek ateş eder
+    ZOR     klasik tek vuruş kaldı; patronlar %130 yerine %105 can
+
 v1.9.1
 ------
 * Kırmızı ve mavi asker artık aşağı basınca çömelmiyor, YERE YATIYOR

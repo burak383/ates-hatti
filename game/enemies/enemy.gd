@@ -70,6 +70,10 @@ func setup(lv, p: Vector2, a: int) -> void:
 	pos = p
 	attrs = a
 	init()
+	# v1.9.2: enemies that take several hits need fewer of them (the
+	# difficulty's dusman_can; bosses use patron_can)
+	if not is_boss and hp > 1 and hp < 0xf0 and lv != null:
+		hp = maxi(1, ceili(hp * float(Ayar.d("dusman_can"))))
 
 
 ## Called once after placement (routine 0 of most enemies).

@@ -19,8 +19,9 @@ Sınır karakolunu ele geçiren makine ordusuna karşı tek başına ilerle.
 4 bölüm var:
   1. Sınır Karakolu (gün batımı): ortada ara patron "Kaya", sonunda
      zehirli gaz tankı "Zehir Tankı".
-  2. Demir Fabrika: dronlar, zehirli su, montaj salonunda ara patron
-     "Tırpan" (tırpanlı örümcek robot), sonunda yürüyen dev "Çelik Dev".
+  2. Demir Fabrika: dronlar, asit havuzu (düşen yanar), montaj salonunda
+     ara patron "Tırpan" (tırpanlı örümcek robot), sonunda yürüyen dev
+     "Çelik Dev".
   3. Proje Magma: kızıl kanyondan düşman üssüne gir, lavın üstündeki
      dikey şaftı çelik iskelelerden tırmanarak çık, tepede ara patron
      "Ağır Muhafız", sonra lavlı reaktöre in; sonunda "GİGA-DRAKE".
@@ -129,11 +130,13 @@ Seçili satırın açıklaması ekranın altında yazar.
   BÖLÜM          geçtiğin bölümlerden istediğini seçip oradan başla
                  (bu satır bir bölümü geçince görünür; bölümün adı altta
                  yazar).
-  ZORLUK  KOLAY  : her canda 3 vuruş hakkı (kalpler), çukura düşmek
-                   öldürmez (bir kalp gider), ölünce silah gitmez, düşman
-                   mermileri yavaş ve seyrek, 5 can, sınırsız devam.
-          NORMAL : klasik: tek vuruşta can gider, 3 can, 3 devam.
-          ZOR    : hızlı mermiler, güçlü patron, tek devam.
+  ZORLUK  KOLAY  : her canda 4 vuruş hakkı (kalpler), çukura ya da
+                   asite düşmek öldürmez (bir kalp gider), ölünce silah
+                   gitmez, düşman mermileri yavaş ve seyrek, düşmanlar ve
+                   patronlar en az mermiyle ölür, 5 can, sınırsız devam.
+          NORMAL : her canda 2 vuruş hakkı, 3 can, 3 devam.
+          ZOR    : klasik: tek vuruşta can gider, hızlı mermiler,
+                   güçlü patronlar, tek devam.
   AYARLAR        KARAKTER (KIRMIZI ya da MAVİ asker, KLASİK = eski
                  kahraman), MÜZİK ve EFEKT ses seviyesi (0-10; değiştirince
                  hemen duyulur), MERMİLER (PARLAK / KLASİK), DÜŞMAN

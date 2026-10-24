@@ -18,9 +18,9 @@ const SARI := Color("fff2a0")
 const SOLUK := Color("d6cdee")
 const DEGER := Color("ffc868")
 const ZORLUK_ACIKLAMA := [
-	"Her canda 3 vuruş, çukur öldürmez, silah gitmez,\nsınırsız devam.",
-	"Klasik: tek vuruşta can gider, 3 devam hakkı.",
-	"Hızlı mermiler, daha güçlü patronlar,\ntek devam hakkı.",
+	"Her canda 4 vuruş, çukur öldürmez, silah gitmez,\nsınırsız devam.",
+	"Her canda 2 vuruş, 3 can, 3 devam hakkı.",
+	"Klasik: tek vuruşta can gider, hızlı mermiler,\ngüçlü patronlar, tek devam hakkı.",
 ]
 
 var input_source: Callable

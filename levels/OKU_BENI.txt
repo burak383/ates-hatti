@@ -35,6 +35,11 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
   boss_muzik: boss           patron gelince çalan müzik
   asagi_kaydir: hayir        hayir = kamera sadece yukarı kayar (aşağı düşen
                              ölür). evet = kamera oyuncuyu aşağı da izler.
+  su: asit                   (v1.9.2) bölümdeki su (~) asit olur: düşen
+                             yanar, çukura düşmüş gibi sayılır (KOLAY'da bir
+                             kalp gider). Yürüyen düşmanlar da yanar. Yazmazsan
+                             ya da "su: normal" yazarsan içinde yüzülür.
+                             2. bölümün yeşil sıvısı asittir.
   tema: gunbatimi            görünüm: gunbatimi (gün batımı, çimen, tank
                              patronlu dış mekân), fabrika (paslı çelik
                              fabrika içi, zehirli su, farklı renkli
@@ -81,7 +86,7 @@ Zemin:
   =   çelik köprü: üstünden yürünür, alttan zıplayarak çıkılır,
       aşağı + zıpla ile aşağı inilir
   -   kaya çıkıntısı (köprü gibi davranır)
-  ~   su yüzeyi (oyuncu içinde yüzer)
+  ~   su yüzeyi (oyuncu içinde yüzer; başlıkta "su: asit" varsa yakar)
   w   derin su (su yüzeyinin altını w ile doldur)
   ^   lav yüzeyi (değen ölür; altını ; ile doldur)
   ;   derin lav
