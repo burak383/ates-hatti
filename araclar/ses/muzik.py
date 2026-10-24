@@ -250,6 +250,33 @@ def boss3():
     return song(tracks, 184, loop_beat=0)
 
 
+def boss4():
+    """Level 4 boss KARA AKBABA: night-drive B minor, 180 bpm. Octave bass
+    and power chords, a 16th-note riff in the middle part, a long lead to
+    close. 24-bar loop."""
+    P1 = ['Bm', 'Bm', 'G', 'A', 'Bm', 'Bm', 'G', 'F#']
+    P2 = ['Em', 'G', 'Bm', 'A', 'G', 'A', 'F#', 'F#']
+    P3 = ['Bm', 'D', 'A', 'G', 'Em', 'F#', 'Bm', 'F#']
+    lead = """
+    v13 @0 l8
+    o5 b4 f+ b o6 d4 c+ o5 b | o5 a b a f+ e4 f+4 | o5 g4 d g b4 a g | o5 a2 c+4 e4 |
+    o5 b4 f+ b o6 d4 e f+ | o6 e d c+ o5 b a4 b4 | o6 d4 c+ o5 b g4 b4 | o5 a+2 c+4 f+4 |
+    @2 o5 e16 e16 g16 e16 b16 e16 g16 e16 o6 c+8 o5 b8 a8 g8 | o5 g16 g16 b16 g16 o6 d16 o5 g16 b16 g16 o6 e8 d8 o5 b8 a8 |
+    o5 f+16 f+16 b16 f+16 o6 d16 o5 f+16 b16 f+16 o6 f+8 e8 d8 c+8 | o5 a16 a16 o6 c+16 o5 a16 o6 e16 o5 a16 o6 c+16 o5 a16 o6 e8 d8 c+8 o5 a8 |
+    o5 g8 b8 o6 d8 g8 f+8 e8 d8 o5 b8 | o5 a8 o6 c+8 e8 a8 g8 f+8 e8 c+8 | o6 f+4. e d4 c+4 | o5 a+2 @0 o6 c+4 f+4 |
+    @0 o6 f+4. e d4 o5 b4 | o6 d4. e f+4 a4 | o6 e4 c+ o5 a o6 c+4 e4 | o6 d4 o5 b g b4 o6 d4 |
+    o5 b4 g e g4 b4 | o5 a+4 c+ f+ a+4 o6 c+4 | o6 d2 o5 b4 o6 d4 | o6 c+2 o5 a+4 f+4 |
+    """
+    bass = 'v15 @0 ' + ''.join(bass_bar(c, 'drive', 35) for c in P1) + \
+        ''.join(bass_bar(c, 'gallop', 35) for c in P2) + ''.join(bass_bar(c, 'drive', 35) for c in P3)
+    harm = 'v11 @0 ' + ''.join(power_bar(c, 52) for c in P1) + \
+        ''.join(arp_bar(c, 59, (0, 2, 1, 3, 2, 1)) for c in P2) + ''.join(power_bar(c, 52) for c in P3)
+    drums = 'v12 ' + (ROCK2 * 3 + FILL2 + ROCK2 * 3 + FILL) + (GALLOP * 3 + FILL + GALLOP * 3 + FILL2) + \
+        (GALLOP * 2 + FILL + GALLOP + FILL2 + GALLOP + FILL + FILL2)
+    tracks = [(lead, LEAD, 0.58), (harm, HARM, 0.42), (bass, BASS, 0.62), (drums, 'drums', 0.54)]
+    return song(tracks, 180, loop_beat=0)
+
+
 def baslik():
     """Title: slow, wide E minor theme, 112 bpm."""
     P = ['Em', 'C', 'G', 'D', 'Em', 'C', 'Am', 'B']
@@ -304,7 +331,7 @@ def oyun_bitti():
 
 
 SONGS = {'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'boss2': boss2, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
-         'oyun_bitti': oyun_bitti, 'bolum3': bolum3, 'boss3': boss3}
+         'oyun_bitti': oyun_bitti, 'bolum3': bolum3, 'boss3': boss3, 'boss4': boss4}
 
 
 def main(names):

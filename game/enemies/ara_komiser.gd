@@ -6,11 +6,12 @@
 ##   kos   - stamps, then runs across the roof: get up on the catwalk or
 ##           dash (C / LB) through him
 ##   sicra - leaps over to your side; shockwaves run from where he lands
-##   siren - the beacon on his helmet flashes and two Reaperbots come to help
-##           (while the beacon is left)
+##   siren - the siren drone above his shoulder wails and two Reaperbots come
+##           to help (while the drone is left)
 ## His two weapons are destroyed one by one (v1.6 rules): the TÜFEK (rifle,
-## shoot it from the front) and the SİREN on his helmet (diagonal shots, or
-## from the catwalk). Both destroyed: he falls apart and the way is open.
+## shoot it from the front) and the SİREN, a small drone hovering over his
+## shoulder (shoot up at it, or from the catwalk). Both destroyed: he falls
+## apart and the way is open.
 extends AraPatron
 
 const KLASOR := "res://assets/neon/komiser"
@@ -27,6 +28,7 @@ var parcalar: Array = []
 var p_tufek: PatronParca
 var p_siren: PatronParca
 var siren: Sprite2D
+var siren_yer := Vector2.ZERO   # the siren drone (world position)
 var tepe := {}            # strip -> helmet tops (komiser.json)
 var mark: ColorRect
 var target_x := 0.0
@@ -121,9 +123,15 @@ func _tepe() -> Vector2:
 	return Vector2(a[0], a[1])
 
 
+## The siren drone, in the world.
 func _siren_kutu() -> Rect2:
-	var t := _tepe()
-	return _kutu(Rect2(t.x - 5, t.y - 7, 10, 9))
+	return Rect2(siren_yer - Vector2(15, 11), Vector2(30, 22))
+
+
+## Where the siren drone wants to hover: above his front shoulder, bobbing.
+func _siren_hedef() -> Vector2:
+	var front := -1.0 if facing_left else 1.0
+	return pos + Vector2(front * 24.0, -132.0 + sin(level.frame * 0.07) * 5.0)
 
 
 # ---------------------------------------------------------------- attacks --
@@ -266,7 +274,7 @@ func hit_by_bullet(b) -> bool:
 	var h: PatronParca = null
 	if p_tufek.canli() and dunya(_kutu(_tufek_kare())).has_point(b.pos):
 		h = p_tufek
-	elif p_siren.canli() and dunya(_siren_kutu()).has_point(b.pos):
+	elif p_siren.canli() and _siren_kutu().has_point(b.pos):
 		h = p_siren
 	elif not dunya(govde).has_point(b.pos):
 		return false
@@ -301,7 +309,7 @@ func _parca_patladi(pp: PatronParca) -> void:
 func hedef_nokta() -> Vector2:
 	if p_tufek.canli():
 		return dunya(_kutu(_tufek_kare())).get_center()
-	return dunya(_siren_kutu()).get_center()
+	return _siren_kutu().get_center()
 
 
 func _start_death() -> void:
@@ -312,16 +320,20 @@ func _start_death() -> void:
 
 func draw_sprite() -> void:
 	super.draw_sprite()
-	var top := _yer(_tepe())
+	if siren_yer == Vector2.ZERO:
+		siren_yer = _siren_hedef()
 	if p_siren.canli():
-		var on := ((level.frame >> 3) & 1) if not (act == "siren" and adim == 1) else ((level.frame >> 1) & 1)
+		siren_yer = siren_yer.lerp(_siren_hedef(), 0.1)
+		var on: int = ((level.frame >> 3) & 1) if not (act == "siren" and adim == 1) else ((level.frame >> 1) & 1)
 		Sprites.show(siren, "siren_%d" % on, facing_left)
 	else:
+		# shot down: it falls onto the roof and lies there smoking
+		siren_yer.y = minf(siren_yer.y + 2.5, floor_y - 6)
 		Sprites.show(siren, "siren_x", facing_left)
-	siren.position = top
+	siren.position = (siren_yer - pos).floor()
 	siren.scale = Vector2(KAT, KAT)
 	p_tufek.position = dunya(_kutu(_tufek_kare())).get_center() - pos
-	p_siren.position = top + Vector2(0, -6)
+	p_siren.position = siren_yer - pos
 	for pp in parcalar:
 		pp.tick(level, pos)
 	p_tufek.parlat_serit(serit, _tufek_kare())

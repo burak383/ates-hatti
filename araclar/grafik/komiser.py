@@ -4,9 +4,9 @@ two weapons that can be shot to pieces:
 
   TÜFEK   his rifle. Strips with the rifle blown off (barrel gone, a
           glowing stump left in his hands) are written into hasar_t/.
-  SİREN   a police beacon on his helmet (drawn by the game from the atlas
-          frames siren_0, siren_1 and siren_x at the helmet top given in
-          komiser.json for every frame).
+  SİREN   a small siren drone that hovers over his shoulder and calls
+          Reaperbots (atlas frames siren_0, siren_1 and siren_x).
+          komiser.json gives the helmet top of every frame.
 
 Strips of 64x64 frames at 1x, facing right, origin = between the feet
 (31, 63); the game draws them 2x (game/enemies/ara_komiser.gd):
@@ -92,30 +92,34 @@ def break_gun(im, strip):
 
 
 def beacon(state):
-    """Police beacon, 8x6, origin = middle of its base. 0/1 flash, 2 broken."""
-    im = Image.new('RGBA', (8, 6), (0, 0, 0, 0))
+    """The siren drone that hovers over his shoulder: a small grey hover pod
+    with a red-blue light bar. 0/1 flash, 2 broken. Origin = its middle."""
+    im = Image.new('RGBA', (22, 13), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     k = (26, 5, 33, 255)
+    body = (120, 116, 140, 255) if state < 2 else (52, 44, 60, 255)
+    d.rounded_rectangle([3, 5, 18, 10], 2, fill=body, outline=k)
+    d.line([5, 6, 16, 6], fill=(180, 176, 200, 255) if state < 2 else (70, 60, 76, 255))
+    # side rotors
+    for x in (0, 17):
+        d.rectangle([x, 4, x + 4, 5], fill=(60, 56, 80, 255))
+    d.point((10, 9), fill=(255, 210, 120, 255) if state < 2 else EMBER[2] + (255,))
     if state == 2:
-        d.rectangle([1, 3, 6, 5], fill=(40, 30, 46, 255), outline=k)
-        d.point((3, 2), fill=EMBER[1] + (255,))
-        d.point((5, 3), fill=EMBER[2] + (255,))
+        d.rectangle([7, 2, 14, 4], fill=(40, 30, 46, 255), outline=k)
+        d.point((9, 3), fill=EMBER[1] + (255,))
+        d.point((12, 2), fill=EMBER[2] + (255,))
         return im
     red, blue = (255, 40, 60), (40, 120, 255)
-    lit = (255, 210, 220) if state == 0 else (200, 230, 255)
     a, b = (red, blue) if state == 0 else (blue, red)
-    d.rectangle([0, 5, 7, 5], fill=(90, 90, 110, 255))
-    d.rectangle([1, 1, 3, 4], fill=a + (255,))
-    d.rectangle([4, 1, 6, 4], fill=b + (255,))
-    d.point((2 if state == 0 else 5, 2), fill=lit + (255,))
-    d.rectangle([0, 0, 7, 5], outline=k)
-    d.point((0, 0), fill=(0, 0, 0, 0))
-    d.point((7, 0), fill=(0, 0, 0, 0))
+    d.rectangle([6, 1, 15, 4], fill=k)
+    d.rectangle([7, 2, 10, 4], fill=a + (255,))
+    d.rectangle([11, 2, 14, 4], fill=b + (255,))
+    d.point((8 if state == 0 else 13, 2), fill=(255, 240, 250, 255))
     return im
 
 
 def frames():
-    return {'siren_%d' % i: (beacon(i), 4, 5) for i in range(3)} | {'siren_x': (beacon(2), 4, 5)}
+    return {'siren_%d' % i: (beacon(i), 11, 6) for i in range(2)} | {'siren_x': (beacon(2), 11, 6)}
 
 
 def build():
@@ -145,7 +149,7 @@ if __name__ == '__main__':
             hx, hy = head_top(c)
             for row, im in enumerate((c, break_gun(c, strip))):
                 im = im.copy()
-                im.alpha_composite(beacon(row * 2), (hx - 4, hy - 5))
+                im.alpha_composite(beacon(row * 2), (hx - 11, max(0, hy - 14)))
                 out.alpha_composite(im.resize((F * 2, F * 2), Image.NEAREST), (i * F * 2, row * F * 2))
             i += 1
     out.save(os.path.join(os.environ.get('TMPDIR', '/tmp'), 'komiser.png'))

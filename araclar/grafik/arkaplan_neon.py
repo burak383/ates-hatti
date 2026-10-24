@@ -173,8 +173,23 @@ def storm(w=426, h=240):
 
 
 def city_below():
-    """The city far below the top of the tower: the far skyline, darker."""
+    """The city far below the top of the tower: the far skyline, darker, its
+    glowing base fading down into the dark streets."""
     src = layer('arka_uzak.png', 0.5).crop((0, 30, 96, 160))
+    px = src.load()
+    base = None
+    for y in range(src.height):
+        if all(px[x, y][:3] == px[0, y][:3] for x in range(src.width)) and px[0, y][0] > 100:
+            base = y
+            break
+    if base is not None:
+        top, bottom = (126, 6, 32), (16, 2, 22)
+        for y in range(base, src.height):
+            u = (y - base) / max(1, src.height - base - 1)
+            for x in range(src.width):
+                uu = u + (0.07 if (x + y) % 2 else -0.07)
+                q = round(max(0, min(1, uu)) * 5) / 5
+                px[x, y] = tuple(int(a + (b - a) * q) for a, b in zip(top, bottom)) + (255,)
     return src
 
 
