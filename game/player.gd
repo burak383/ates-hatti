@@ -72,6 +72,7 @@ var lives := 3
 var hp := 1               # hits left in this life (difficulty "zirh")
 var hp_max := 1
 var _keep_life := false   # next spawn is a pit rescue, not a new life
+var _eridi := false       # v1.9.2: burnt up in acid - no body left to lie there
 var sprite_code := 0
 var dash_timer := 0       # frames left in the current dash
 var dash_dir := 1.0
@@ -208,6 +209,7 @@ func _init_attributes() -> void:
 	dash_cool = 0
 	dash_guard = 0
 	air_dash_used = false
+	_eridi = false
 
 
 ## Drop-in X: the last X if there is ground below, else the first ground from
@@ -279,7 +281,10 @@ func _dead_on_ground() -> void:
 
 ## state 5: lying on the ground, then a new life or game over
 func _state_dead() -> void:
-	_animate_death()
+	if _eridi:
+		sprite_code = 0
+	else:
+		_animate_death()
 	vel = Vector2.ZERO
 	state_timer -= 1
 	if state_timer > 0:
@@ -308,7 +313,7 @@ func _animate_death() -> void:
 func kill(cause := "") -> void:
 	if state != 2 or new_life_timer > 0 or invincible_timer > 0:
 		return
-	var pit := cause == "dusme" or cause == "lav"   # lava works like a pit
+	var pit := cause in ["dusme", "lav", "asit"]   # lava and acid work like a pit
 	if (dash_guard > 0 or submerged()) and not pit:
 		return
 	var fatal: bool = hp <= 1 or (pit and not Ayar.d("cukur_guvenli"))
@@ -331,8 +336,14 @@ func kill(cause := "") -> void:
 			rapid = false
 		state = 1
 		return
-	state = 3
 	level.sound("player_death")
+	if cause == "asit":
+		# burnt up: nothing falls back, the steam rises, then a new life
+		_eridi = true
+		sprite_code = 0
+		_dead_on_ground()
+		return
+	state = 3
 
 
 # ---------------------------------------------------------- movement ----

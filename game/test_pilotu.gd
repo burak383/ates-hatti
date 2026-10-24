@@ -251,8 +251,9 @@ func _pit_ahead(level, p) -> bool:
 		var y: float = p.pos.y + 0x15
 		var found := false
 		while y < level.cam.y + Level.VIEW.y + 32:
-			if level.col_at(x, y) != 0:
-				found = true
+			var c: int = level.col_at(x, y)
+			if c != 0:
+				found = not (level.asit and c == 4)   # v1.9.2: acid is a pit
 				break
 			y += 16
 		if not found:

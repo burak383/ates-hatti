@@ -35,6 +35,10 @@ signal checkpoint(x: float)
 @export var end_x := 0.0
 ## Whether the camera follows the player back down.
 @export var allow_scroll_down := true
+## v1.9.2: the level's water is acid (level 2's green liquid, header line
+## "su: asit"): falling in burns the player up like lava. Not ground to
+## stand on, to drop in on or to come back to after a fall.
+@export var asit := false
 ## Player bullets and enemy bullets stop at inclines.
 @export var incline_bullet_collision := true
 ## Lives including the first one (when the level is started on its own).
@@ -112,6 +116,7 @@ var paused := false
 var done := false
 var sound_player: Callable
 var god_mode := false   # test option: the player cannot be killed
+var dusmansiz := false  # test option --dusmansiz: no enemies (jump tests)
 var carry := {}         # lives / weapon / score from the previous level
 var has_boss := false
 var boss = null
@@ -143,6 +148,7 @@ func _ready() -> void:
 	camera.make_current()
 	var start := Vector2(0x48, level_size.y - VIEW.y + 0x60)
 	god_mode = OS.get_cmdline_user_args().has("--god")
+	dusmansiz = OS.get_cmdline_user_args().has("--dusmansiz")
 	var marker := get_node_or_null("PlayerStart")
 	if marker:
 		start = marker.position
@@ -319,6 +325,8 @@ func _physics_process(_delta: float) -> void:
 	# the lava surface is 11 px down its cell; feet 2 px into it burn
 	if player.alive() and player.state == 2 and lav_mi(player.pos + Vector2(0, 0x15 - 13)):
 		player.kill("lav")
+	if asit:
+		_asit_isle()
 	_update_camera()
 	_spawn_enemies()
 	for i in range(bullets.size() - 1, -1, -1):
@@ -329,6 +337,9 @@ func _physics_process(_delta: float) -> void:
 		if e.removed:
 			continue
 		e.step()
+		if asit and not e.removed and not e.dying and e.kind() in ASIT_YANAR \
+				and col_at(e.pos.x, e.pos.y + 0x12) == 4:
+			_dusman_eridi(e)
 		if not e.removed:
 			_enemy_collisions(e)
 	for i in range(enemies.size() - 1, -1, -1):
@@ -386,7 +397,7 @@ func _update_camera() -> void:
 			p.pos.x = cam.x + 0x14
 	if p.state == 0:
 		return
-	if p.state == 2 and p.jump_status == 0 and p.surface != 0:
+	if p.state == 2 and p.jump_status == 0 and p.surface != 0 and not (asit and p.surface == 4):
 		safe_cam_y = cam.y
 		safe_x = p.pos.x
 	var s := p.pos - cam
@@ -436,6 +447,8 @@ func _run_autoscroll() -> void:
 
 ## Enemies appear as the camera reaches their spawn point
 func _spawn_enemies() -> void:
+	if dusmansiz:
+		return
 	for s in spawns:
 		if s.done:
 			continue
@@ -570,6 +583,80 @@ func extra_life() -> void:
 
 
 var _popups: Array = []
+var _buhar: Array = []     # v1.9.2: acid steam puffs [Sprite2D, pos, vel, life, max life, flame]
+
+
+## v1.9.2: the player touched the acid: a sizzle and a burst of green steam,
+## then it counts like a fall into a pit (on easy: a heart and back on the
+## edge). Spawn protection does not help, as with pits.
+func _asit_isle() -> void:
+	var p := player
+	if p.alive() and p.state == 2 and p.surface == 4:
+		var at := Vector2(p.pos.x, floorf((p.pos.y + 0x15) / 16.0) * 16.0 + 2)
+		sound("acid")
+		for k in 12:
+			buhar(at + Vector2(randf_range(-9, 9), randf_range(-2, 2)),
+				Vector2(randf_range(-0.5, 0.5), randf_range(-1.1, -0.35)), randi_range(30, 56))
+		for k in 5:
+			buhar(at + Vector2(-10 + k * 5, randf_range(-3, 1)),
+				Vector2(randf_range(-0.1, 0.1), randf_range(-0.6, -0.2)), randi_range(16, 26), true)
+		p.new_life_timer = 0
+		p.invincible_timer = 0
+		p.kill("asit")
+	# now and then a bubble of steam rises from the acid on screen
+	if frame % 6 == 0:
+		var x := cam.x + randf() * VIEW.x
+		var y := floorf(cam.y / 16.0) * 16.0
+		while y < cam.y + VIEW.y:
+			if col_at(x, y) == 4 and col_at(x, y - 16) == 0:
+				buhar(Vector2(x, y + 3), Vector2(randf_range(-0.1, 0.1), -0.3), 40)
+				break
+			y += 16
+	_buhar_isle()
+
+
+## v1.9.2: enemies that run on the ground burn up in the acid too.
+const ASIT_YANAR := ["soldier", "grenade_thrower"]
+
+
+func _dusman_eridi(e) -> void:
+	var at := Vector2(e.pos.x, floorf((e.pos.y + 0x12) / 16.0) * 16.0 + 2)
+	for k in 8:
+		buhar(at + Vector2(randf_range(-7, 7), randf_range(-2, 2)),
+			Vector2(randf_range(-0.4, 0.4), randf_range(-0.9, -0.3)), randi_range(26, 46))
+	var sp: Vector2 = e.pos - cam
+	if sp.x > -8 and sp.x < VIEW.x + 8 and sp.y < VIEW.y + 8:
+		sound("acid")
+	e.removed = true
+
+
+func buhar(at: Vector2, v: Vector2, life: int, alev := false) -> void:
+	if _buhar.size() >= 48:
+		return
+	var s := Sprites.make_sprite()
+	s.z_index = 6 if alev else 5
+	s.modulate = Color(0.85, 1.0, 0.45) if alev else Color(0.62, 1.0, 0.38, 0.85)
+	actors.add_child(s)
+	_buhar.append([s, at, v, 0, life, alev])
+
+
+func _buhar_isle() -> void:
+	for i in range(_buhar.size() - 1, -1, -1):
+		var d: Array = _buhar[i]
+		d[3] += 1
+		if d[3] >= d[4]:
+			d[0].queue_free()
+			_buhar.remove_at(i)
+			continue
+		d[1] += d[2]
+		d[2].y *= 0.985
+		var k: float = float(d[3]) / d[4]
+		d[0].position = d[1].floor()
+		d[0].modulate.a = 0.85 * (1.0 - k * k)
+		if d[5]:
+			Sprites.show(d[0], "alev_%d" % ((d[3] >> 2) % 3))
+		else:
+			Sprites.show(d[0], "duman_%d" % mini(3, int(k * 4.0)))
 
 
 ## Floating text that rises and fades (world position).
@@ -707,8 +794,9 @@ func head_blocked(x: float, y: float) -> bool:
 func ground_below(x: float, y: float) -> bool:
 	var ty := y + 0x15
 	while ty < cam.y + VIEW.y:
-		if col_at(x, ty) != 0:
-			return true
+		var c := col_at(x, ty)
+		if c != 0:
+			return not (asit and c == 4)   # v1.9.2: acid is no place to land
 		ty += 16
 	return false
 

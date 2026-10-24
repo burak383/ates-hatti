@@ -309,6 +309,20 @@ def tirpan():
     return x
 
 
+def asit():
+    """v1.9.2: falling into the acid of level 2: a sizzle and a few bubbles."""
+    n = N(0.7)
+    x = noise(11000, n) * env_adsr(n, 0.005, 0.12, 0.45, 0.4) * 0.55
+    x = highpass_fast(x, 2500)
+    rnd = np.random.RandomState(7)
+    for k in range(6):
+        m = N(0.07)
+        f0 = 260 + rnd.randint(0, 220)
+        b = sine(sweep(f0, f0 * 2.6, m)) * env_exp(m, 0.03) * 0.35
+        x = mix(x, at(b, 0.04 + k * 0.09 + rnd.uniform(0, 0.03)))
+    return x
+
+
 EFFECTS = {
     'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
     'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
@@ -316,7 +330,7 @@ EFFECTS = {
     'olum': olum, 'silah_al': silah_al, 'kapi': kapi, 'uyari': uyari, 'duraklat': duraklat,
     'menu': menu, 'basla': basla, 'inis': inis, 'hasar': hasar, 'kontrol': kontrol,
     'ekstra_can': ekstra_can, 'dalis': dalis, 'atil': atil, 'sarj': sarj, 'top_atis': top_atis,
-    'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan, 'parca': parca,
+    'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan, 'parca': parca, 'asit': asit,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
@@ -324,7 +338,7 @@ LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_l
          'patlama': 0.8, 'buyuk_patlama': 0.9, 'olum': 0.85, 'silah_al': 0.7, 'kapi': 0.55,
          'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7, 'ekstra_can': 0.8, 'dalis': 0.5,
          'atil': 0.55, 'sarj': 0.6, 'top_atis': 0.9, 'gaz': 0.55, 'yumruk': 0.8, 'tirpan': 0.6,
-         'parca': 0.6}
+         'parca': 0.6, 'asit': 0.7}
 
 
 def main(only=None):

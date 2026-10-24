@@ -72,15 +72,20 @@ ground(0, 27, G)
 block(10, 11, G - 2, G - 1, '&')
 block(16, 17, G - 2, G - 1, '&')
 block(18, 19, G - 4, G - 1, '&')
-# B: coolant pool crossed on hanging platforms and a catwalk
+# B: acid pool (v1.9.2: falling in burns, header "su: asit") crossed on
+#    hanging platforms and a catwalk
 for x in range(28, 57):
     put(x, G + 1, '~')
     for y in range(G + 2, H):
         put(x, y, 'w')
-row_of(30, 32, G - 2, '-')
-row_of(36, 38, G - 2, '-')
-row_of(42, 44, G - 2, '-')
+# v1.9.2: the platforms hang one row above the floor (two rows above the
+# acid) with short gaps: from row G-2 with 3-tile gaps a jump only worked
+# off the very edge, and a miss now burns
+row_of(29, 33, G - 1, '-')
+row_of(36, 39, G - 1, '-')
+row_of(42, 44, G - 1, '-')
 row_of(46, 51, G - 4, '=')
+row_of(53, 56, G - 1, '-')             # last step, up to the far floor
 # C: the climb: zigzag catwalks up to the upper floor (row 18)
 ground(57, 84, G)
 row_of(62, 68, 27, '=')
@@ -172,6 +177,8 @@ tema: fabrika
 muzik: bolum2
 boss_muzik: boss2
 asagi_kaydir: evet
+# v1.9.2: fabrikanın yeşil sıvısı asit: düşen yanar (lav gibi)
+su: asit
 """
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, '..', '..', 'levels', 'bolum2.txt')

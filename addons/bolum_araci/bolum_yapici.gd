@@ -248,6 +248,9 @@ func _make_scene(name: String) -> Node2D:
 	root.set("boss_muzik", info.get("boss_muzik", "boss"))
 	root.set("start_lives", int(info.get("can", "3")))
 	root.set("allow_scroll_down", str(info.get("asagi_kaydir", "hayir")).to_lower() in ["evet", "true", "1"])
+	# v1.9.2: "su: asit" - the level's water burns (like lava) instead of
+	# being swum in
+	root.set("asit", str(info.get("su", "normal")).to_lower() in ["asit", "zehir", "evet"])
 	var cam := PackedVector2Array()
 	for item in str(info.get("kamera", "")).split(" ", false):
 		if item.contains(":"):

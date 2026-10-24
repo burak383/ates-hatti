@@ -12,7 +12,7 @@ const EFEKT := {
 	"pause": "duraklat", "turret": "taret", "warning": "uyari", "land": "",
 	"menu": "menu", "start": "basla", "door": "kapi", "enemy_fire": "dusman_ates", "player_hurt": "hasar", "checkpoint": "kontrol",
 	"extra_life": "ekstra_can", "dive": "dalis", "dash": "atil", "charge": "sarj",
-	"cannon": "top_atis", "gas": "gaz", "punch": "yumruk", "scythe": "tirpan", "part_hit": "parca",
+	"cannon": "top_atis", "gas": "gaz", "punch": "yumruk", "scythe": "tirpan", "part_hit": "parca", "acid": "asit",
 }
 const VOICES := 8
 
