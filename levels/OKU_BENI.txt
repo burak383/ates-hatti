@@ -40,7 +40,11 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                              fabrika içi, zehirli su, farklı renkli
                              robotlar), magma (3. bölüm: kızıl kanyon,
                              üs içi, lavlı reaktör, kara askerler; aşağıdaki
-                             "bolgeler" satırıyla) ya da sehir1 ... sehir8 (8 farklı
+                             "bolgeler" satırıyla), neon (4. bölüm: gece
+                             çatıları, mor beton ve çelik, robot polisler,
+                             büyük süsler yerine neon tabelalar; lav yerine
+                             pembe plazma, titreyen platform yerine
+                             hologram) ya da sehir1 ... sehir8 (8 farklı
                              şehir manzarası arkada, zemin çelik çatılar,
                              kırmızı robotlar: sehir1 gece mavisi, sehir2
                              pembe, sehir3 sisli mavi, sehir4 kızıl,
@@ -59,6 +63,9 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                              kanyon = gün batımında kızıl kanyon ve düşman
                              üssü, saft = üssün içi, reaktor = canlı doku ve
                              lav ışığı. Arka plan kamera ilerledikçe geçer.
+                             (neon teması) cati = gece çatılar ve şehir,
+                             kule = gökdelenin cephesi, zirve = fırtınalı
+                             gökyüzü ve aşağıda şehir.
   dusman: X = sniper 2       kendi düşman harfini tanımla (aşağıya bak)
 
 Sütun ve satırlar 0'dan başlar (sol üst köşe 0:0).
@@ -114,6 +121,12 @@ koy, resim o karenin ortasında zemine basar; komşu karelere taşar):
   n   buz kayası
   s t kaktüsler       v   dikenli incir kaktüsü
   p q agavlar         r x z  kırmızı / turuncu / mor mercan
+neon temasında bu harflerin bazıları şehir süsüdür (yanıp sönen neon
+tabelalar ve çatı depoları):
+  a   büyük ekran tabela      g   dikey "LIFE" tabelası
+  h   "R" harfli kutu tabela  k   küçük kırmızı tabela
+  d   küçük dikey tabela      m   ışık paneli
+  j   su deposu   n   uzun depo   p   çatı odası
 Bunlar zeminin arkasında, oyuncunun ve düşmanların arkasında çizilir;
 yokuş yerine düz zemine koy. Aynı karede hem süs hem düşman olamaz.
 
@@ -154,6 +167,15 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
   Q   ara patron "Ağır Muhafız" (kalkanlı robot): yukarıdan iner. Kalkan
       topu ve sırtındaki çekirdek tek tek patlatılır; yavaş döner, arkasına
       geçmek gerekir. Arenası ~25 kare düz zemin, tavansız olsun.
+  E   yumurta taret: kapalıyken zırhlı, açılınca 3 mermi atar; açıkken
+      vurulur (6 vuruş). Yanından geçmek zarar vermez.
+  P   ara patron "Demir Komiser" (dev robot polis): çatıya atlayarak
+      iner. TÜFEK ve SİREN dronu tek tek patlatılır. Arenası ~25 kare
+      düz zemin olsun; üstünde 4 kare yukarıda bir köprü iyi olur.
+  A   patron "Kara Akbaba" (savaş helikopteri): pistin üstüne koy,
+      bölümün sağ ucuna yakın. Sağdan uçarak gelir, pistin üstünde
+      süzülür. TOP, FÜZE ve PROJEKTÖR tek tek patlatılır. Pist en az
+      26 kare düz zemin, tavansız olsun.
   Z   patron "GİGA-DRAKE": reaktör duvarı + lav yılanı. Duvarın sol yüzünün
       duracağı yere, zemine koy; önünde 3 karelik lav havuzu (^ ve ;),
       altında ve sağında zemin olsun, bölüm duvarın 8 kare sağında bitsin.
@@ -167,7 +189,8 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
   Ara patron gelince ekran kilitlenir, ölünce yol açılır ("YOL AÇIK!").
   Patron ya da ara patron dövüşürken başka düşman çıkmaz.
   Patron olan bölüm, patron ölünce biter. Patron yoksa sağ kenarda biter.
-  Patron müziği için boss_muzik: boss veya boss2 yaz.
+  Patron müziği için boss_muzik: boss, boss2, boss3 ya da boss4 yaz.
+  Bölüm müziği: bolum1 ... bolum4.
   1-7 uçan kapsül; vurunca silah düşürür:
       1 H hızlı ateş   2 Y yayılım   3 L lazer   4 A alev
       5 T turbo (mermiler hızlanır)   6 K kalkan (bir süre ölümsüz)
@@ -177,7 +200,8 @@ dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
   türler: soldier, sniper, sandbag_sniper, grenade_thrower,
           grenade_generator, soldier_generator, turret, flying_capsule,
           drone, boss_tank, boss_mech, ara_kaya, ara_tirpan,
-          lazer_taret, orumcek_bot, ara_muhafiz, boss_drake
+          lazer_taret, orumcek_bot, ara_muhafiz, boss_drake,
+          yumurta_taret, ara_komiser, boss_akbaba
   sayı (davranış): soldier 0 sola koşar, 1 soldan girer, 2 oyuncuya döner;
   sniper 0-3 seri atış sayısı - 1; flying_capsule 0-6 silah türü
   (+16, +32, +48 farklı uçuş yolları); grenade_thrower 4, 8, 12 seri.

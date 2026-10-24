@@ -1,0 +1,20 @@
+4. bölüm (Neon Şehir) için oyuncunun eklediği paket:
+
+  "Cyberpunk City 2" - Luis Zuno (ansimuz), https://ansimuz.com
+  Lisans: kişisel ve ticari projelerde kullanılabilir, değiştirilebilir,
+  dağıtılabilir; isim belirtmek zorunlu değil (araclar/grafik/kaynak/neon/
+  LISANS_ansimuz.txt).
+    karolar        -> çatı, çelik çatı ve iskele karoları (karolar_neon.py)
+    arka plan      -> çatılar bölgesindeki uzak / orta / yakın şehir
+                      katmanları ve zirvedeki aşağıdaki şehir
+                      (arkaplan_neon.py)
+    tabelalar      -> yanıp sönen neon tabelalar, çatı depoları
+                      (neon.py -> tabela/)
+    polis          -> robot polisler ("n" düşman seti) ve iki kat büyük
+                      ara patron Demir Komiser (komiser.py -> komiser/)
+    egg turret     -> yumurta taret
+    müzik          -> assets/music/bolum4.ogg ("cyberpunk city 2")
+
+Diğer her şey (gökyüzü, gökdelen cephesi, fırtına, siren dronu, Kara
+Akbaba helikopteri, patron müziği boss4) bu oyun için çizildi /
+bestelendi.

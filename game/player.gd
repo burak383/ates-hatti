@@ -210,16 +210,30 @@ func _init_attributes() -> void:
 	air_dash_used = false
 
 
-## Drop-in X: the last X if there is ground below, else the first ground from the left
+## Drop-in X: the last X if there is ground below, else the first ground from
+## the left. v1.9: not right at the edge of a pit (a player holding right
+## while dropping in would drift into it): ground a little to the right too.
 func _find_drop_in_x(x: float) -> float:
-	if level.ground_below(x, pos.y):
+	if _safe_drop(x):
 		return x
 	var sx := 0x28 - (int(level.cam.x) & 0x0f)
+	while sx < Level.VIEW.x - 0x20:
+		if _safe_drop(level.cam.x + sx):
+			return level.cam.x + sx
+		sx += 0x10
+	if level.ground_below(x, pos.y):
+		return x
+	sx = 0x28 - (int(level.cam.x) & 0x0f)
 	while sx < Level.VIEW.x - 0x20:
 		if level.ground_below(level.cam.x + sx, pos.y):
 			return level.cam.x + sx
 		sx += 0x10
 	return x
+
+
+func _safe_drop(x: float) -> bool:
+	return level.ground_below(x, pos.y) and level.ground_below(x + 16, pos.y) \
+		and level.ground_below(x + 30, pos.y) and level.ground_below(x - 8, pos.y)
 
 
 ## state 2: normal alive state

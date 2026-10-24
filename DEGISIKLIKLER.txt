@@ -1,6 +1,33 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.9
+----
+* YENİ BÖLÜM 4: "NEON ŞEHİR" (senin gönderdiğin Cyberpunk City 2
+  paketiyle).
+  - Çatılar: gece, dev pembe ay, kırmızı şehir ışıkları. Neon tabelalı
+    çatılarda binadan binaya atla; çatı kapılarından robot polisler
+    çıkar, bariyer arkasından ateş ederler, dronlar pike yapar.
+  - Ara patron DEMİR KOMİSER: iki kat büyük robot polis. TÜFEK ve
+    omzunun üstünde süzülen SİREN dronu tek tek patlatılır; siren öterse
+    iki Reaperbot yardıma gelir. Çatıda üstüne çıkılacak bir iskele var.
+  - Kule: gökdelenin cephesinde yangın merdivenleri ve hologram
+    platformlarla yukarı tırmanış; yumurta taretler, lazer tareti,
+    duvarda örümcek robotlar.
+  - Zirve: fırtınalı gökyüzü, projektör ışınları, aşağıda şehir; hologram
+    köprü, sonra helikopter pisti.
+  - Patron KARA AKBABA: savaş helikopteri. Silahları: burun TOPU, FÜZE
+    bölmesi ve PROJEKTÖR. Makineli tüfek ateşi, kırmızı işaretli yerlere
+    dalan füzeler, seni yakalarsa bomba yağdıran projektör ve kırmızı
+    çizgiyle gösterilen alçak dalış (yere yat). Bütün silahları
+    patlayınca dönerek piste çakılır.
+* Yeni düşman: YUMURTA TARET (kapalıyken zırhlı, açılınca ateş eder).
+* Yeni müzikler: 4. bölümde paketin kendi şarkısı "Cyberpunk City 2",
+  patronda yeni beste (B minör, 180 bpm).
+* Düzeltme: canın gidince yeniden düştüğün yer artık bir çukurun tam
+  kenarı olmuyor (sağa basılı tutarken boşluğa kayıp tekrar ölmüyorsun).
+* Bölüm dosyalarına yeni tema: "tema: neon"; yeni harfler E, P, A.
+
 v1.8
 ----
 * YENİ KARAKTER: gönderdiğin kırmızı ve mavi asker sayfaları oyuncunun

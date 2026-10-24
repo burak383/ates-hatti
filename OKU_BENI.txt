@@ -9,12 +9,14 @@ Boss Enemies"), ağaçlar ve kayalar (FreeEnvironment), parlayan mermiler
 Backgrounds") ve 3. bölümün paketleri: kara askerler (Soldier Version
 Four), lazer tareti (Laser Turret Pack), askeri üs (GB Brawler Military
 Base), canlı doku karoları (ansimuz "Living Tissue"), Reaperbot, Spidbot
-ve Cyber-Tooth (Emcee Flesher, "Super Dead Gunner"). Kaynakları
-KAYNAKLAR.txt dosyasında. Hiçbir ROM gerekmez.
+ve Cyber-Tooth (Emcee Flesher, "Super Dead Gunner"), 4. bölümün şehri
+(ansimuz "Cyberpunk City 2": karolar, arka plan, neon tabelalar, robot
+polis, yumurta taret ve bölüm şarkısı) ve oyuncunun kırmızı / mavi asker
+görünümü. Kaynakları KAYNAKLAR.txt dosyasında. Hiçbir ROM gerekmez.
 Kişisel kullanım içindir.
 
 Sınır karakolunu ele geçiren makine ordusuna karşı tek başına ilerle.
-3 bölüm var:
+4 bölüm var:
   1. Sınır Karakolu (gün batımı): ortada ara patron "Kaya", sonunda
      zehirli gaz tankı "Zehir Tankı".
   2. Demir Fabrika: dronlar, zehirli su, montaj salonunda ara patron
@@ -22,6 +24,11 @@ Sınır karakolunu ele geçiren makine ordusuna karşı tek başına ilerle.
   3. Proje Magma: kızıl kanyondan düşman üssüne gir, lavın üstündeki
      dikey şaftı çelik iskelelerden tırmanarak çık, tepede ara patron
      "Ağır Muhafız", sonra lavlı reaktöre in; sonunda "GİGA-DRAKE".
+  4. Neon Şehir: gece, neon tabelalı çatılarda binadan binaya atla
+     (aradaki boşluklara düşen ölür), ara patron "Demir Komiser", sonra
+     gökdelenin cephesindeki yangın merdivenlerinden ve hologram
+     platformlardan yukarı tırman; tepedeki helikopter pistinde "Kara
+     Akbaba".
 
 3. BÖLÜMÜN YENİLİKLERİ
   * LAV: değmek öldürür (Kolay'da çukur gibi bir kalp götürür).
@@ -52,6 +59,28 @@ görünür (tankın namlusu kalkar, gaz tüpleri yeşil parlar, iri asker
 kolunu geri çeker, ineceği yere kırmızı çizgi çıkar...). Her saldırıdan
 sonra kısa bir nefes payı var. Patron gelince ekrandaki sıradan
 düşmanlar patlar, dövüşe başkası karışmaz.
+
+4. BÖLÜMÜN YENİLİKLERİ
+  * Robot polisler (gümüş, sarı gözlü), çatı kapılarından çıkan
+    polisler, bariyer arkasından ateş eden polisler.
+  * YUMURTA TARET: kapalıyken kabuğu zırhtır, mermi seker. Arada yükselip
+    açılır ve 3 mermi atar: AÇIKKEN vur (6 vuruş). Yanından geçmek
+    zarar vermez.
+  * HOLOGRAM PLATFORMLAR: mavi ışıklı platformlar bir süre durur, yanıp
+    söner ve kaybolur, sonra geri gelir.
+  * DEMİR KOMİSER (ara patron): iki kat büyük robot polis. Silahları:
+    TÜFEK (önden vur) ve omzunun üstünde süzülen SİREN dronu (çapraz
+    yukarı ateş et ya da çatıdaki iskeleye çıkıp zıplayarak vur). Siren
+    öterse yardıma iki Reaperbot gelir. Koşarak hücum ettiğinde
+    iskeleye çık ya da ATIL; zıplayıp indiği yerden şok dalgası çıkar.
+  * KARA AKBABA (patron): savaş helikopteri, pistin üstünde süzülür.
+    Silahları gövdesinin altında: burundaki TOP, kanadın altındaki FÜZE
+    bölmesi ve karnındaki PROJEKTÖR - yukarı / çapraz yukarı ateş et,
+    gövdesi zırh. Füzelerin düşeceği yerler kırmızı işaretlerle görünür
+    (füzeler vurulabilir). Projektör seni bir süre aydınlatırsa ışık
+    kırmızıya döner ve oraya bomba yağar: koşmaya devam et. Arada
+    gözden kaybolup alçaktan geçer: kırmızı çizgi ne kadar alçaktan
+    geleceğini gösterir, YERE YAT (aşağı) ya da ATIL.
 
 PATRONLARIN SİLAHLARI: patronu öldürmek için silahlarını tek tek
 patlatırsın. Ekranın üst ortasında patronun adı ve her silahın kendi

@@ -2,7 +2,7 @@
 ## player added). A white egg on three legs facing the player. Shut, its
 ## shell is armour: shots bounce off. Every few seconds it rises, opens a
 ## slot and fires three aimed shots, then shuts again - shoot it while it is
-## open. 6 hits destroy it.
+## open. 6 hits destroy it. Touching it does not hurt.
 extends Enemy
 
 const BEKLE := 120        # frames shut between bursts
@@ -19,6 +19,8 @@ func init() -> void:
 	hp = 6
 	score = 800
 	box = Rect2(-15, -52, 30, 52)
+	# a turret pod: walking past it is safe, its shots are not
+	no_player_hit = true
 	snap_to_ground(0)
 	_yon()
 	t = level.ilk_ates(50)
