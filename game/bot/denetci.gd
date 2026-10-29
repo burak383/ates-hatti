@@ -258,16 +258,24 @@ func dusman_vuruldu(level, e) -> void:
 	if e.is_boss or e.hp >= 0xf0:
 		return
 	var id: int = e.get_instance_id()
+	# only hits while it is well on the screen (some enemies stay shut,
+	# armoured, at the screen's edge - like the egg turret - by design)
+	var sx: float = e.pos.x - level.cam.x
+	if sx < 40 or sx > Level.VIEW.x - 40:
+		_vurus.erase(id)
+		return
 	if not _vurus.has(id):
-		_vurus[id] = [0, e.hp]
+		_vurus[id] = [0, e.hp, level.frame]
 	var v: Array = _vurus[id]
 	v[0] += 1
 	if e.hp != v[1]:
 		_vurus.erase(id)
 		return
-	if v[0] == 80:
+	# hit for 10 seconds (a spread shot is 5 hits at once) without damage
+	if v[0] >= 60 and level.frame - v[2] >= 600:
+		_vurus.erase(id)
 		bulgu(level, "ÖLMEYEN DÜŞMAN", HATA,
-			"%s 80 kez vuruldu ama canı hiç azalmadı." % e.kind(), e.pos, true, "olmez_" + e.kind())
+			"%s 10 saniye boyunca %d kez vuruldu ama canı hiç azalmadı." % [e.kind(), v[0]], e.pos, true, "olmez_" + e.kind())
 
 
 func isinlandi(level, nereden: Vector2, nereye: Vector2, neden: String) -> void:
@@ -550,6 +558,7 @@ func rapor_yaz() -> String:
 	h.append("<section><h2>Haritadaki işaretler</h2><p class=lejant><span style='color:#39e6ff'>■</span> botun yolu &nbsp; <span style='color:#ff3040'>✕</span> ölüm &nbsp; <span style='color:#ffa040'>●</span> vurulma (ölmeden) &nbsp; <span style='color:#ffe14a'>□</span> bulgu &nbsp; <span style='color:#e05cff'>■</span> botun ışınlandığı yer (takılınca) &nbsp; ┆ patron / bölüm sonu &nbsp; <span style='color:#ff6a1a'>■</span> lav &nbsp; <span style='color:#2f6fd6'>■</span> su &nbsp; <span style='color:#49d23c'>■</span> asit</p>")
 	h.append("<p class=alt>Bot ölümsüz modda oynar: ölümler sayılır ama can bitmez, böylece bölümün tamamı denenir. Bot takılırsa bunu yazar ve oyuncuyu biraz ileri taşıyıp devam eder (mor çizgi). İLERLEYEMEDİ ve YOL BULUNAMADI bulguları bazen botun kendi becerisizliğinden olabilir; resimlere bakıp karar ver.</p></section>")
 	h.append("</main></body></html>")
+	_resimleri_temizle()
 	var yol := klasor.path_join("index.html")
 	var f := FileAccess.open(yol, FileAccess.WRITE)
 	if f:
@@ -557,6 +566,21 @@ func rapor_yaz() -> String:
 		f.close()
 	_ozet_yaz(loglar, biten, hata, uyari, olum)
 	return yol
+
+
+## Screenshots taken for jumps that did not become findings: delete.
+func _resimleri_temizle() -> void:
+	var kullanilan := {}
+	for bb in bolumler:
+		for f in bb.bulgular:
+			if f.resim != "":
+				kullanilan[f.resim] = true
+	var dir := DirAccess.open(klasor)
+	if dir == null:
+		return
+	for ad in dir.get_files():
+		if ad.begins_with("resim_") and ad.ends_with(".png") and not kullanilan.has(ad):
+			dir.remove(ad)
 
 
 func _bolum_html(bb: Dictionary) -> String:
