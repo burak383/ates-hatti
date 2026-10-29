@@ -1,0 +1,8 @@
+TEST_BOTU.bat ve TEST_BOTU_IZLE.bat, oyunun Windows paketinde AtesHatti.exe'nin
+yanına konur (bkz. OKU_BENI.txt, "TEST BOTU"). Botun kodu: game/bot/
+  bot_fizik.gd   oyuncunun hareketinin kopyası (player.gd değişirse bunu da güncelle)
+  bot_harita.gd  basılabilir yerler, hareketler, bölüm sonuna yol (A*)
+  test_botu.gd   oynayan bot (savaş + patronlar için game/test_pilotu.gd)
+  denetci.gd     hata kontrolleri, ekran görüntüleri, HTML rapor
+Geliştirirken: godot --headless --fixed-fps 60 --path . -- --test-botu --sessiz
+  (--bot-iz: her hamleyi yazar, --bot-iz-kare A,B: o karelerde her kareyi yazar)

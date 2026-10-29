@@ -566,6 +566,8 @@ func _bolum_html(bb: Dictionary) -> String:
 	h.append("<p class=alt>Oyun süresi %s · ölüm %d · vurulma %d · en çok nesne %d · en yavaş kare %.1f ms%s · ışınlanma %d · bot %d hamle denedi</p>" % [
 		_sure(bb.kare), bb.olumler.size(), bb.vurulmalar.size(), bb.en_cok_nesne, bb.en_yavas,
 		(" · en düşük FPS %d" % int(bb.en_dusuk_fps)) if bb.en_dusuk_fps < 999 else "", bb.isinlar.size(), bb.sim])
+	if bb.fizik_farki > 0:
+		h.append("<p class=alt>Botun hareket kopyası %d kez gerçek oyuncudan farklı sonuç verdi (player.gd değiştiyse bot_fizik.gd de güncellenmeli).</p>" % bb.fizik_farki)
 	if bb.has("harita"):
 		h.append("<div class=harita><img src='%s' alt='bölüm haritası'></div>" % bb.harita)
 	var ol := {}

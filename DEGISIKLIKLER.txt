@@ -1,6 +1,31 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v1.9.3
+------
+* YENİ: TEST BOTU. Oyunu senin yerine 4 bölümün hepsinde baştan sona
+  oynar ve bulduğu hataları ekran görüntülü bir raporda toplar
+  (test_raporu\<tarih>\index.html). Başlatmak için TEST_BOTU.bat (hızlı)
+  ya da TEST_BOTU_IZLE.bat (normal hızda izle) ya da ana menüde
+  TEST BOTU. Ayrıntılar OKU_BENI.txt "TEST BOTU" bölümünde.
+  - Bölüm haritasını oyuncunun hareket kodunun bir kopyasıyla tarar,
+    bölüm sonuna yol bulur; tırmanışları, köprüleri, asit havuzunu,
+    titreyen platformları kendisi geçer, patronlarla savaşır.
+  - Takılma, duvara gömülme, ekrandan çıkma, silinmeyen / ölmeyen
+    düşman, hasar almayan patron, bitmeyen bölüm, dar ve ölümcül
+    zıplamalar, aynı yerde tekrar tekrar ölme, yavaş kareler ve oyun
+    kodundaki hata satırları için rapor yazar; her bölümün küçük
+    haritasına botun yolunu, ölümleri ve bulguları çizer.
+* DÜZELTME (bot buldu): 3. bölümde şaftın, 4. bölümde gökdelenin
+  tepesine çıkınca oyuncu ekranın sağ kenarında takılıyordu, kamera
+  açılmıyordu. Bu iki bölüm baştan oynanınca BİTİRİLEMİYORDU. Artık oyuncu
+  ekranın sağ kenarına varıp orada yere basınca kamera devam ediyor.
+  (Önceki testler o noktanın ilerisinden başladığı için görülmemişti.)
+* Bot, 2. bölümün asit havuzunun bugünkü düzeltmeden önceki hâlini de
+  doğru yakaladı: "kalkış yeri 12 piksel, ıskalayan ölüyor" - senin
+  fark ettiğin zorluğun ta kendisi.
+* Test seçeneği: --konum X,Y (oyuncu bu noktadan başlar).
+
 v1.9.2
 ------
 * 2. bölümün yeşil sıvısı artık ASİT: içine düşen yanar (cızırtı, yeşil

@@ -60,7 +60,9 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                              zemin ekranın altına gelecek şekilde yukarı kayar.
                              Bölüm yukarı tırmanıyorsa bunları ekle.
   kamera_dur: 98:126         kamera 98. sütunda durur (ekranın sol kenarı),
-                             oyuncu 126. sütunu geçene kadar sağa kaymaz.
+                             oyuncu 126. sütunu geçene ya da ekranın sağ
+                             kenarına varıp orada yere basana kadar sağa
+                             kaymaz (v1.9.3).
                              Dikey tırmanılan şaftlar için: şaft ekrana
                              sığar, yukarı çıkarken yanları kaybolmaz.
   bolgeler: kanyon 0, saft 96, reaktor 158

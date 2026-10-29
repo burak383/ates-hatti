@@ -145,6 +145,8 @@ Seçili satırın açıklaması ekranın altında yazar.
                  ekranı doldurur / TAM: sadece tam katlar), TAM EKRAN
                  (AÇIK / KAPALI).
   KONTROLLER     klavye ve oyun kolu tuşlarının listesi.
+  TEST BOTU      bot oyunu senin yerine baştan sona oynar ve bulduğu
+                 hataları raporlar (aşağıdaki TEST BOTU bölümüne bak).
   ÇIKIŞ          oyundan çık.
 Seçimler, ayarlar ve açılan bölümler kaydedilir
 (%APPDATA%\AtesHatti\ayarlar.cfg). Menüde değiştirdiğin ayarlar
@@ -201,6 +203,50 @@ Komut satırı seçenekleri (AtesHatti.exe -- ... şeklinde):
   --sessiz     ses yok
 
 
+TEST BOTU
+---------
+Bot, oyunu senin yerine 4 bölümün hepsinde baştan sona oynar; oynarken
+gördüğü hataları ekran görüntüsüyle not eder ve sonunda bir rapor açar.
+Başlatmak için:
+  * TEST_BOTU.bat         4 kat hızlı, pencerede, sessiz (~3 dakika)
+  * TEST_BOTU_IZLE.bat    normal hızda, sesli: oynayışını izlemek için
+  * ya da ana menüde TEST BOTU satırı (oyun koluyla da seçilir)
+Durdurmak için Select (ya da Esc): o ana kadarki rapor yazılır.
+Rapor oyunun yanındaki test_raporu\<tarih_saat>\ klasörüne yazılır
+(index.html tarayıcıda açılır, ozet.txt kısa özet). Klasöre yazılamıyorsa
+%APPDATA%\AtesHatti\test_raporu\ kullanılır.
+
+Bot nasıl oynar: bölüm haritasındaki her basılabilir yeri ve oradan
+yapılabilecek yürüme / zıplama / düşme / platformdan inme hareketlerini,
+oyuncunun hareket kodunun bir kopyasıyla dener ve bölüm sonuna en kısa
+yolu bulur. Her zıplamayı yapmadan önce o anki yerinden kopyada dener;
+düşmanlara ateş eder, patronlarla eski test pilotunun yöntemiyle savaşır.
+Ölümsüz oynar (ölümleri sayar ama canı bitmez) ki bölümün tamamı denensin.
+Takılırsa bunu yazar ve oyuncuyu biraz ileri taşıyıp devam eder.
+
+Raporda neler var:
+  * her bölüm: bitti mi, oyun süresi, ölüm / vurulma, patron süreleri,
+    bölümün küçük haritası (botun yolu, ölümler, vurulmalar, bulgular)
+  * HATA: İLERLEYEMEDİ (bir yerde takıldı; kamera, harita ya da bir engel),
+    YOL BULUNAMADI, OYUNCU DUVARA GÖMÜLDÜ, OYUNCU HARİTA DIŞINDA,
+    OYUNCU EKRANDA YOK, ÖLMEYEN DÜŞMAN, PATRON HASAR ALMIYOR, BÖLÜM SONU
+    GELMEDİ, BÖLÜM SÜRE İÇİNDE BİTMEDİ, oyun kodundaki hata satırları
+  * UYARI: DAR ZIPLAMA (kalkış yeri çok dar ve ıskalayan ölüyor, başka yol
+    yok), ZOR NOKTA (aynı yerde 3+ ölüm), DOĞAR DOĞMAZ ÖLÜM, SİLİNMEYEN
+    DÜŞMAN, DÜŞMAN DUVARA GÖMÜLDÜ, DÜŞMAN DUVARIN İÇİNDE, PATRON SAVAŞI ÇOK
+    UZUN, ÇOK FAZLA NESNE, YAVAŞ KARE
+İLERLEYEMEDİ ve YOL BULUNAMADI bazen botun kendi beceriksizliğinden
+olabilir; yanındaki resme bakıp karar ver.
+
+Komut satırından (AtesHatti.exe -- --test-botu ...):
+  --bolumler 2,3   sadece bu bölümler (kendi yaptığın bölümü denemek için)
+  --hiz 4          4 kat hızlı (1-16)
+  --gercek         canlar sayılır, oyun biterse sıradaki bölüme geçer
+  --bot-sure 10    bir bölüme en fazla 10 dakika (oyun süresi)
+  --rapor KLASÖR   raporu başka yere yaz
+  --acma           sonunda raporu açma
+
+
 YENİ BÖLÜM YAPMAK
 -----------------
 Bölümler düz metin dosyasıdır; her karakter bir karedir. Not Defteri
@@ -209,6 +255,9 @@ yeterli. Ayrıntılar BOLUM_REHBERI.txt dosyasında. Kısaca:
   2. adını bolum3.txt yap (sonrakiler bolum4.txt, bolum5.txt ...),
   3. haritayı değiştir, oyunu aç. Yeni bölüm 2. bölümden sonra gelir.
      Hemen denemek için: AtesHatti.exe -- --bolum 3
+  4. Botla denemek için: AtesHatti.exe -- --test-botu --bolumler 3
+     (geçilemeyen yer, çok dar zıplama, duvara gömülen düşman gibi
+     hataları raporlar).
 
 
 GODOT PROJESİ (AtesHatti_Proje.zip)

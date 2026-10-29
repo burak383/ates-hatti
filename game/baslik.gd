@@ -224,8 +224,8 @@ func _sayfa_kur(ad: String) -> void:
 			satirlar += [["zorluk", "ZORLUK"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"],
 				["testbotu", "TEST BOTU"], ["cikis", "ÇIKIŞ"]]
 			if satirlar.size() >= 7:
-				adim = 14.0
-				ust = 94.0
+				adim = 13.5
+				ust = 97.0
 		"ayar":
 			genislik = 236.0
 			satirlar = [["karakter", "KARAKTER"], ["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"],
