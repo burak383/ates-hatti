@@ -117,6 +117,8 @@ var done := false
 var sound_player: Callable
 var god_mode := false   # test option: the player cannot be killed
 var dusmansiz := false  # test option --dusmansiz: no enemies (jump tests)
+var denetci = null      # v1.9.3: the test bot's inspector (Denetci), when it runs
+var son_kare_usec := 0  # how long the last game frame took (for the test bot)
 var carry := {}         # lives / weapon / score from the previous level
 var has_boss := false
 var boss = null
@@ -337,6 +339,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	frame += 1
 	var input: int = input_source.call() if input_source.is_valid() else 0
+	var t0 := Time.get_ticks_usec()   # the game's own work (not the test bot's thinking)
 	if input & Player.START and not (player.ctrl & Player.START) and player.alive():
 		paused = not paused
 		player.ctrl = input
@@ -389,6 +392,7 @@ func _physics_process(_delta: float) -> void:
 		hud.show_note(ipucu)
 	_update_popups()
 	hud.refresh()
+	son_kare_usec = Time.get_ticks_usec() - t0
 	if player.alive() and end_x > 0 and player.pos.x >= end_x:
 		level_clear()
 
@@ -409,6 +413,8 @@ func level_clear() -> void:
 func _enemy_collisions(e: Enemy) -> void:
 	for b in bullets:
 		if b.can_hit() and e.hit_by_bullet(b):
+			if denetci:
+				denetci.dusman_vuruldu(self, e)
 			b.explode()
 			if e.removed or e.dying:
 				break
@@ -585,6 +591,8 @@ func log_hit(p: Player, cause: String, fatal := true) -> void:
 	hits += 1
 	if fatal:
 		deaths += 1
+	if denetci:
+		denetci.oyuncu_vuruldu(self, p, cause, fatal)
 	if hit_log:
 		hit_log.store_line("%d,%d,%d,%s,%d" % [frame, int(p.pos.x), int(p.pos.y), cause, int(fatal)])
 		hit_log.flush()

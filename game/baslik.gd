@@ -221,7 +221,11 @@ func _sayfa_kur(ad: String) -> void:
 			satirlar = [["basla", "BAŞLA"]]
 			if pickable > 0:
 				satirlar.append(["bolum", "BÖLÜM"])
-			satirlar += [["zorluk", "ZORLUK"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"], ["cikis", "ÇIKIŞ"]]
+			satirlar += [["zorluk", "ZORLUK"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"],
+				["testbotu", "TEST BOTU"], ["cikis", "ÇIKIŞ"]]
+			if satirlar.size() >= 7:
+				adim = 14.0
+				ust = 94.0
 		"ayar":
 			genislik = 236.0
 			satirlar = [["karakter", "KARAKTER"], ["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"],
@@ -323,6 +327,8 @@ func _aciklama(id: String) -> String:
 			return "Tuşlar ve hareketler."
 		"cikis":
 			return "Oyundan çık."
+		"testbotu":
+			return "Bot oyunu senin yerine baştan sona oynar ve\nbulduğu hataları raporlar (Select: durdur)."
 		"muzik":
 			return "Müzik sesi (0 = kapalı)."
 		"efekt":
@@ -443,6 +449,9 @@ func _sec(id: String) -> void:
 			cikis = 50
 		"cikis":
 			secim.emit("cikis")
+		"testbotu":
+			Ses.play("start")
+			secim.emit("testbotu")
 		"ayarlar":
 			Ses.play("menu")
 			_sayfa_kur("ayar")

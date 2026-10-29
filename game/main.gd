@@ -10,7 +10,13 @@
 ## Test options: --input FILE (lines "FRAME A+RIGHT", "-" releases),
 ## --frames N (quit), --shots DIR --shot-every N, --trace FILE, --x PX
 ## (start further in) with --y ROW (standing on that row),
-## --ekran bitti|son (show the game-over / ending screen).
+## --ekran bitti|son (show the game-over / ending screen), --konum X,Y[,CAMX]
+## (the player starts at that world point).
+## Test bot (v1.9.3): --test-botu plays all the levels by itself and writes a
+## report of the bugs it finds (game/bot/). Options: --bolumler 1,3 (only
+## these), --hiz N (N times faster), --gercek (lives count; default: the bot
+## cannot run out of lives), --rapor DIR, --bot-sure MINUTES (per level),
+## --acma (do not open the report at the end).
 extends Node
 
 const ACTIONS := {
@@ -45,6 +51,10 @@ var frame := 0
 var trace_file: FileAccess
 var pilot: TestPilotu
 var hit_log: FileAccess
+var bot: TestBotu              # v1.9.3: --test-botu
+var denetci: Denetci
+var bot_bolumler: Array = []   # level numbers the bot plays, in order
+var bot_gercek := false
 
 
 func _ready() -> void:
@@ -58,6 +68,9 @@ func _ready() -> void:
 		return
 	_find_levels()
 	continues = int(Ayar.d("devam"))
+	if args.has("test-botu"):
+		_bot_kur()
+		return
 	if args.has("ekran"):
 		# test option: --ekran bitti|son shows the game-over or ending screen
 		if args.ekran == "son":
@@ -77,7 +90,8 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum"] and i + 1 < a.size():
+		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
+				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -178,9 +192,16 @@ func _start_level() -> void:
 		hit_log.store_line("#bolum,%d" % levels[level_i].n)
 		level.hit_log = hit_log
 	add_child(level)
+	if bot:
+		level.god_mode = not bot_gercek
+		level.ipucu = ""
+		denetci.bolum_basladi(level, levels[level_i].n, _level_adi(level_i))
 
 
 func _on_finished(result: String) -> void:
+	if bot:
+		_bot_bolum_bitti(result)
+		return
 	if result == "menu":
 		_show_title()
 		return
@@ -291,6 +312,10 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 	if ne == "cikis":
 		get_tree().quit()
 		return
+	if ne == "testbotu":
+		Ayar.kaydet()
+		_bot_kur()
+		return
 	level_i = b.level_i
 	Ayar.kaydet()
 	continues = int(Ayar.d("devam"))
@@ -299,6 +324,9 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 
 ## Esc from ekran.gd: menus use it as "back". True when handled.
 func esc() -> bool:
+	if bot:
+		_bot_durdur()
+		return true
 	if screen is BaslikEkrani:
 		return screen.esc()
 	return false
@@ -429,6 +457,8 @@ func _load_pad_config() -> Dictionary:
 
 
 func _read_input() -> int:
+	if bot:
+		return bot.input(level if level and is_instance_valid(level) else null)
 	if pilot:
 		return pilot.input(level if level and is_instance_valid(level) else null)
 	if not script_steps.is_empty():
@@ -442,6 +472,104 @@ func _read_input() -> int:
 	if bits & Player.UP and bits & Player.DOWN:
 		bits &= ~(Player.UP | Player.DOWN)
 	return bits
+
+
+# ----------------------------------------------------------- test bot ----
+
+func _bot_kur() -> void:
+	bot = TestBotu.new(int(args.get("tohum", "1")))
+	bot_gercek = args.has("gercek")
+	var hiz := clampi(int(args.get("hiz", "1")), 1, 16)
+	Engine.physics_ticks_per_second = 60 * hiz
+	Engine.max_physics_steps_per_frame = maxi(8, hiz * 2)
+	var kok := ""
+	if args.has("rapor"):
+		kok = str(args.rapor)
+	elif not OS.has_feature("editor"):
+		kok = OS.get_executable_path().get_base_dir().path_join("test_raporu")
+	else:
+		kok = ProjectSettings.globalize_path("user://test_raporu")
+	var ad := Time.get_datetime_string_from_system(false, true).replace(":", "-").replace(" ", "_")
+	var klasor := kok.path_join(ad)
+	if DirAccess.make_dir_recursive_absolute(klasor) != OK:
+		klasor = ProjectSettings.globalize_path("user://test_raporu").path_join(ad)
+	denetci = Denetci.new(klasor, SURUM)
+	denetci.bot = bot
+	denetci.hiz = hiz
+	denetci.mod = "gerçek (canlar sayılır)" if bot_gercek else "ölümsüz"
+	if args.has("bot-sure"):
+		denetci.sure_siniri = int(float(args["bot-sure"]) * 3600)
+	bot.denetci = denetci
+	for i in levels.size():
+		bot_bolumler.append(levels[i].n)
+	if args.has("bolumler"):
+		bot_bolumler = []
+		for n in str(args.bolumler).split(",", false):
+			bot_bolumler.append(int(n))
+	print("TEST BOTU: bölümler %s, hız %dx, rapor %s" % [str(bot_bolumler), hiz, klasor])
+	if not _bot_bolume_gec(0):
+		_bot_bitir()
+
+
+## Starts the first level in bot_bolumler from position `sira` on that
+## exists. False when there is none left.
+func _bot_bolume_gec(sira: int) -> bool:
+	for j in range(sira, bot_bolumler.size()):
+		for i in levels.size():
+			if levels[i].n == bot_bolumler[j]:
+				level_i = i
+				_start_level()
+				return true
+	return false
+
+
+func _bot_bolum_bitti(result: String) -> void:
+	denetci.bolum_bitti(level, result)
+	carry = level.state_for_next() if result == "clear" else {}
+	resume = {}
+	var n: int = levels[level_i].n
+	await _wait_frames(90)
+	var sira := bot_bolumler.find(n) + 1
+	if _bot_bitti:
+		return
+	if not _bot_bolume_gec(sira):
+		_bot_bitir()
+
+
+var _bot_bitti := false
+
+
+## Esc / Select while the bot plays: stop and write the report so far.
+func _bot_durdur() -> void:
+	if _bot_bitti:
+		return
+	if level and is_instance_valid(level) and not level.done:
+		level.done = true
+		denetci.bolum_bitti(level, "durduruldu")
+	_bot_bitir()
+
+
+func _bot_bitir() -> void:
+	if _bot_bitti:
+		return
+	_bot_bitti = true
+	if level:
+		level.queue_free()
+		level = null
+	var yol := denetci.rapor_yaz()
+	var tam := ProjectSettings.globalize_path(yol)
+	print("TEST BOTU RAPORU: " + tam)
+	var root := Node2D.new()
+	root.add_child(_backdrop())
+	_text(root, "TEST BOTU BİTTİ", Vector2(ORTA, 70), Color("fff2a0"), true)
+	_text(root, "RAPOR TARAYICIDA AÇILIYOR", Vector2(ORTA, 110))
+	_text(root, "test_raporu klasöründe index.html", Vector2(ORTA, 130), Color("a890d0"))
+	screen = root
+	add_child(root)
+	if DisplayServer.get_name() != "headless" and not args.has("acma"):
+		OS.shell_open(tam)
+		await _wait_frames(240)
+	get_tree().quit()
 
 
 # ------------------------------------------------------------ testing ----
@@ -468,6 +596,16 @@ func _physics_process(_delta: float) -> void:
 	while script_next < script_steps.size() and script_steps[script_next][0] <= frame:
 		script_held = script_steps[script_next][1]
 		script_next += 1
+	if bot and Input.is_action_just_pressed("select"):
+		_bot_durdur()
+	if bot and level and is_instance_valid(level) and not level.done:
+		denetci.kare(level)
+		if denetci.sure_doldu(level):
+			denetci.bulgu(level, "BÖLÜM SÜRE İÇİNDE BİTMEDİ", Denetci.HATA,
+				"Bot bölümü %d dakikada bitiremedi; sıradaki bölüme geçiliyor." % (denetci.sure_siniri / 3600),
+				level.player.pos)
+			level.done = true
+			_on_finished("sure")
 	if trace_file and level and is_instance_valid(level) and level.player:
 		var p := level.player
 		trace_file.store_line("%d,%.3f,%.3f,%.1f,%.1f,%d,%d,%d" % [frame, p.pos.x, p.pos.y, level.cam.x,
