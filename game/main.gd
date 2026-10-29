@@ -77,7 +77,7 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter"] and i + 1 < a.size():
+		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -153,7 +153,13 @@ func _start_level() -> void:
 		_message_screen("BÖLÜM %d OKUNAMADI" % levels[level_i].n, "bolum dosyasini kontrol et")
 		return
 	level.carry = carry
-	if args.has("x"):
+	if args.has("konum"):
+		var k := str(args.konum).split(",")
+		level.test_konum = Vector2(float(k[0]), float(k[1]))
+		if k.size() > 2:
+			level.test_konum_kamera = float(k[2])
+		args.erase("konum")
+	elif args.has("x"):
 		level.test_start_x = float(args.x)
 		args.erase("x")
 		if args.has("y"):

@@ -126,6 +126,8 @@ var shake := 0
 var frame := 0
 var test_start_x := -1.0  # start with the camera's left edge here (continue / test)
 var test_start_y := -1.0  # test option --y: start standing on this row
+var test_konum := Vector2(-1, -1)  # test option --konum X,Y[,CAMX]: the player starts here
+var test_konum_kamera := -1.0
 var flags: Array = []        # checkpoints: {x, sprite, reached}
 var lava := PackedByteArray() # v1.7: 1 where a "Lav" layer cell is (kills on touch)
 var titrek: Array = []       # v1.7: flickering platforms: {cells, atlas, phase}
@@ -166,7 +168,15 @@ func _ready() -> void:
 		start = Vector2(x + 0x48, top - 176 + 0x60)
 		while _autoscroll_next < camera_autoscroll.size() and camera_autoscroll[_autoscroll_next].x <= x:
 			_autoscroll_next += 1
-	cam = (start - Vector2(0x48, 0x60)).clamp(Vector2.ZERO, (level_size - VIEW).max(Vector2.ZERO))
+	if test_konum.x >= 0:
+		# test option (--konum X,Y): the player starts at this world point,
+		# the camera with it at the usual place on the screen
+		start = test_konum
+		while _autoscroll_next < camera_autoscroll.size() and camera_autoscroll[_autoscroll_next].x <= start.x - TAKIP_X:
+			_autoscroll_next += 1
+		cam = (start - Vector2(TAKIP_X, 0x60)).clamp(Vector2.ZERO, (level_size - VIEW).max(Vector2.ZERO))
+	else:
+		cam = (start - Vector2(0x48, 0x60)).clamp(Vector2.ZERO, (level_size - VIEW).max(Vector2.ZERO))
 	safe_cam_y = cam.y
 	if end_x <= 0 and not has_boss:
 		end_x = level_size.x - 0x60
@@ -180,12 +190,35 @@ func _ready() -> void:
 	score = carry.get("score", 0)
 	player.state = 1
 	actors.add_child(player)
+	if test_konum.x >= 0:
+		isinla(test_konum)
+		if test_konum_kamera >= 0:
+			cam.x = test_konum_kamera
+			camera.position = cam.floor()
+		player.lives -= 1
+		player.new_life_timer = Ayar.d("dogus_koruma")
 	hud = preload("res://game/hud.gd").new()
 	hud.level = self
 	add_child(hud)
 	camera.position = cam
 	hud.show_title(bolum_adi, alt_baslik)
 	Ses.song(muzik)
+
+
+## Test option --konum and the test bot (when it is stuck): put the player at
+## a world point, falling, with the camera at the usual place around it.
+func isinla(p: Vector2) -> void:
+	player.pos = p
+	player.vel = Vector2.ZERO
+	player.state = 2
+	player.jump_status = 0x40
+	player.jump_input = 0
+	player.dash_timer = 0
+	cam = (p - Vector2(TAKIP_X, 0x60)).clamp(Vector2.ZERO, (level_size - VIEW).max(Vector2.ZERO))
+	safe_cam_y = cam.y
+	safe_x = p.x
+	if camera:
+		camera.position = cam.floor()
 
 
 func _build_grid() -> void:
@@ -404,7 +437,13 @@ func _update_camera() -> void:
 	if s.x > TAKIP_X:
 		var limit := maxf(cam_max_x, cam.x)
 		for st in camera_stops:
-			if cam.x <= st.x and p.pos.x < st.y:
+			# v1.9.3: the hold also ends when the player stands at the right
+			# edge of the held screen. Before, only passing column st.y ended
+			# it, but the screen's edge stops the player first: at the top of
+			# the shaft (level 3) and of the tower (level 4) the player was
+			# stuck for good (found by the test bot).
+			var kenar := st.x + VIEW.x - 0x20
+			if cam.x <= st.x and p.pos.x < st.y and (p.pos.x < kenar or p.jump_status != 0):
 				limit = minf(limit, st.x)
 		cam.x = minf(p.pos.x - TAKIP_X, limit)
 	_run_autoscroll()
