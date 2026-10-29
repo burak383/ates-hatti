@@ -94,6 +94,10 @@ func bolum_bitti(level, sonuc: String) -> void:
 		b.fizik_farki = bot.fizik_farki
 	_zor_noktalar()
 	_dar_ziplamalar()
+	if b.yavas > 60:
+		b.bulgular.append({"tur": "YAVAŞ KARE", "ciddiyet": UYARI,
+			"aciklama": "Bu bölümde %d oyun karesi 16 ms'den uzun sürdü (en yavaşı %.0f ms); oyun takılmış gibi görünebilir." % [b.yavas, b.en_yavas],
+			"x": 0.0, "y": 0.0, "kare": 0, "resim": ""})
 	b.harita = _harita_resmi(level)
 	b.erase("level")
 
@@ -244,6 +248,7 @@ func oyuncu_vuruldu(level, p, sebep: String, olumcul: bool) -> void:
 	var kayit := {"kare": level.frame, "x": p.pos.x, "y": p.pos.y, "sebep": sebep, "olum": olumcul}
 	b.vurulmalar.append(kayit)
 	if olumcul:
+		kayit["resim"] = _ekran_resmi(level)   # kept only if it becomes a finding
 		b.olumler.append(kayit)
 		if not b.patronlar.is_empty() and b.patronlar[-1].sure < 0:
 			b.patronlar[-1].olum += 1
@@ -338,9 +343,14 @@ func _zor_noktalar() -> void:
 			var yazi := []
 			for s in sebepler:
 				yazi.append("%s ×%d" % [_sebep_adi(s), sebepler[s]])
+			var resim := ""
+			for k in range(j, i - 1, -1):
+				if str(ol[k].get("resim", "")) != "":
+					resim = ol[k].resim
+					break
 			b.bulgular.append({"tur": "ZOR NOKTA", "ciddiyet": UYARI,
-				"aciklama": "Aynı yerde %d ölüm: %s." % [j - i + 1, ", ".join(yazi)],
-				"x": ol[i].x, "y": ol[i].y, "kare": ol[i].kare, "resim": ""})
+				"aciklama": "Aynı yerde %d ölüm: %s. (Resim: son ölüm anı.)" % [j - i + 1, ", ".join(yazi)],
+				"x": ol[i].x, "y": ol[i].y, "kare": ol[i].kare, "resim": resim})
 		i = j + 1
 
 
@@ -518,8 +528,9 @@ func rapor_yaz() -> String:
 	var sure_sn := (Time.get_ticks_msec() - baslangic_ms) / 1000
 	var h := PackedStringArray()
 	h.append(_html_bas())
-	h.append("<header><h1>Ateş Hattı · Test Botu Raporu</h1><p class=alt>%s · %s · mod: %s · hız: %dx · test süresi %d dk %d sn</p></header>" % [
-		surum, Time.get_datetime_string_from_system(false, true), mod, hiz, sure_sn / 60, sure_sn % 60])
+	h.append("<header><h1>Ateş Hattı · Test Botu Raporu</h1><p class=alt>%s · %s · zorluk: %s · düşman mermisi: %s · mod: %s · hız: %dx · test süresi %d dk %d sn</p></header>" % [
+		surum, Time.get_datetime_string_from_system(false, true), Ayar.ADLAR[Ayar.zorluk],
+		Ayar.MERMI_HIZI_ADLARI[Ayar.mermi_hizi], mod, hiz, sure_sn / 60, sure_sn % 60])
 	h.append("<section class=kartlar>")
 	h.append(_kart("Biten bölüm", "%d / %d" % [biten, bolumler.size()], "iyi" if biten == bolumler.size() else "kotu"))
 	h.append(_kart("Hata", str(hata), "kotu" if hata > 0 else "iyi"))
@@ -618,6 +629,8 @@ func _bolum_html(bb: Dictionary) -> String:
 func _ozet_yaz(loglar: Array, biten: int, hata: int, uyari: int, olum: int) -> void:
 	var t := PackedStringArray()
 	t.append("ATEŞ HATTI - TEST BOTU RAPORU (%s, %s)" % [surum, Time.get_datetime_string_from_system(false, true)])
+	t.append("Zorluk: %s   Düşman mermisi: %s   Mod: %s   Hız: %dx" % [Ayar.ADLAR[Ayar.zorluk],
+		Ayar.MERMI_HIZI_ADLARI[Ayar.mermi_hizi], mod, hiz])
 	t.append("Biten bölüm: %d / %d   Hata: %d   Uyarı: %d   Ölüm: %d" % [biten, bolumler.size(), hata, uyari, olum])
 	t.append("")
 	for bb in bolumler:
