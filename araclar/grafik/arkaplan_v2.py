@@ -357,6 +357,20 @@ def tren(out):
         d.ellipse([x, 112 - r, x + r * 2, 112 + r], fill=hexc('341a30') + (255,))
     d.rectangle([0, 112, 300, 120], fill=hexc('341a30') + (255,))
     poles.save(os.path.join(out, 'tren_direk.png'))
+    # the track rushing past under the cars: gravel bed, sleepers, rail
+    ray = Image.new('RGBA', (96, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ray)
+    rnd = random.Random(8)
+    d.rectangle([0, 8, 95, 23], fill=hexc('3a3036') + (255,))
+    for _ in range(160):
+        x, y = rnd.randrange(96), rnd.randrange(9, 24)
+        d.point((x, y), fill=hexc(rnd.choice(['5a4e52', '2a2228', '6e6266'])) + (255,))
+    for x in range(0, 96, 16):
+        d.rectangle([x + 2, 7, x + 11, 11], fill=hexc('4a3426') + (255,), outline=hexc('241812') + (255,))
+    d.rectangle([0, 3, 95, 6], fill=hexc('7a7c8a') + (255,))
+    d.line([0, 3, 95, 3], fill=hexc('c8ccd8') + (255,))
+    d.line([0, 6, 95, 6], fill=hexc('3a3c48') + (255,))
+    ray.save(os.path.join(out, 'tren_ray.png'))
 
 
 # ------------------------------------------------------------------- uzay --

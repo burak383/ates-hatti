@@ -87,6 +87,10 @@ func _karar(level) -> int:
 	if p.pos.x >= harita.hedef_x:
 		son_ilerleme = t
 		return pilot._decide(level)
+	# v2.0: a signal gantry coming over the train roof: lie down and wait
+	if p.jump_status == 0 and yapilan == null and _kiris_geliyor(level, p):
+		son_ilerleme = t
+		return DOWN | (B if t & 2 else 0)
 	var bits := _yuru(level, p)
 	var hareket := bits
 	bits = _savas(level, p, bits)
@@ -96,6 +100,15 @@ func _karar(level) -> int:
 			p.jump_status, hareket, bits, str(plan.map(func(e): return [e.tip, e.to])) if plan.size() < 4 else "%d hamle" % plan.size(),
 			"evet" if yapilan != null else "-"])
 	return bits
+
+
+func _kiris_geliyor(level, p: Player) -> bool:
+	for e in level.enemies:
+		if e.kind() != "kiris" or e.removed:
+			continue
+		if e.routine == 1 or (e.routine == 2 and e.pos.x > p.pos.x - 30.0):
+			return true
+	return false
 
 
 func _yeni_bolum(level) -> void:

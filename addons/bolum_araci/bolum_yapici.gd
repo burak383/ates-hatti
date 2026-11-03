@@ -86,7 +86,7 @@ const TEMALAR := {
 	"tren": {"tiles": "res://assets/tren/tiles.tres", "json": "res://assets/tren/tiles.json",
 		"bg": "res://assets/tren/bg", "dusman": "t", "sus_renk": Color(1.0, 0.9, 0.86),
 		"katman": [["tren_gok", 0, 0.0, 0.0, "", false, 0.15], ["tren_tepe", 80, 0.0, 0.05, "", false, 1.2],
-			["tren_direk", 92, 0.0, 0.1, "", false, 5.0]]},
+			["tren_direk", 92, 0.0, 0.1, "", false, 5.0], ["tren_ray", 218, 0.0, 0.0, "", false, 7.0]]},
 	"uzay": {"tiles": "res://assets/uzay/tiles.tres", "json": "res://assets/uzay/tiles.json",
 		"bg": "res://assets/uzay/bg", "dusman": "u", "sus_renk": Color(0.9, 0.95, 1.0),
 		"katman": [["ic_duvar", 0, 0.2, 0.1, "ic"],

@@ -306,6 +306,88 @@ def biyo_cekirdek():
     write('biyo_cekirdek', idle, idle, attack, death(idle))
 
 
+def _rivets(d, x0, x1, y, col, step=6):
+    for x in range(x0, x1, step):
+        d.point((x, y), fill=col)
+
+
+def loco(frame, glow, light):
+    """LOKOMOTİF, 208 x 208 (drawn facing right; the game turns it to face
+    the player): the armoured engine pulling the rocket train. Boiler with
+    Demir Zihin's red eye, smokestack mortar, a gun turret on the cab roof,
+    a searchlight at the back of the cab, big driving wheels."""
+    k = 208
+    im = Image.new('RGBA', (k, k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    K = (14, 12, 22, 255)
+    steel = [(150, 156, 176), (104, 110, 132), (70, 74, 96), (44, 46, 64)]
+    red = [(220, 60, 50), (160, 30, 34), (100, 16, 24)]
+    by = k - 1                      # rails / feet
+    # chassis and wheels
+    d.rectangle([6, by - 40, 202, by - 26], fill=steel[3] + (255,), outline=K)
+    d.line([8, by - 39, 200, by - 39], fill=steel[2] + (255,))
+    rot = frame * math.pi / 4
+    for cx in (34, 74, 114, 154, 186):
+        r = 16 if cx < 170 else 11
+        cy = by - r
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=steel[2] + (255,), outline=K)
+        d.ellipse([cx - r + 3, cy - r + 3, cx + r - 3, cy + r - 3], fill=steel[3] + (255,))
+        for a in range(4):
+            aa = rot + a * math.pi / 2
+            d.line([cx, cy, cx + math.cos(aa) * (r - 3), cy + math.sin(aa) * (r - 3)], fill=steel[1] + (255,))
+        d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=red[1] + (255,))
+    # connecting rod
+    ox = math.cos(rot) * 8
+    oy = math.sin(rot) * 8
+    d.line([34 + ox, by - 16 + oy, 154 + ox, by - 16 + oy], fill=steel[0] + (255,), width=3)
+    # boiler
+    d.rounded_rectangle([12, by - 104, 140, by - 40], radius=26, fill=steel[2] + (255,), outline=K)
+    d.rounded_rectangle([16, by - 100, 136, by - 84], radius=12, fill=steel[1] + (255,))
+    d.line([20, by - 96, 132, by - 96], fill=steel[0] + (255,))
+    for x in (40, 72, 104):
+        d.rectangle([x, by - 104, x + 5, by - 40], fill=red[1] + (255,), outline=K)
+    _rivets(d, 18, 136, by - 46, steel[0] + (255,))
+    # the red eye on the boiler front... here on its flank
+    ex, ey = 88, by - 72
+    eye = (255, 70, 60) if not glow else (255, 220, 200)
+    d.ellipse([ex - 15, ey - 13, ex + 15, ey + 13], fill=K)
+    d.ellipse([ex - 12, ey - 10, ex + 12, ey + 10], fill=red[2] + (255,))
+    d.ellipse([ex - 8, ey - 7, ex + 8, ey + 7], fill=eye + (255,))
+    d.ellipse([ex - 3, ey - 6, ex + 3, ey + 6], fill=K)
+    # smokestack (the mortar) near the cab
+    sx = 110
+    d.rectangle([sx - 9, by - 140, sx + 9, by - 102], fill=steel[3] + (255,), outline=K)
+    d.rectangle([sx - 13, by - 150, sx + 13, by - 138], fill=steel[2] + (255,), outline=K)
+    d.line([sx - 11, by - 148, sx + 11, by - 148], fill=steel[0] + (255,))
+    if glow:
+        d.ellipse([sx - 8, by - 158, sx + 8, by - 146], fill=(255, 190, 80, 255))
+    # cab
+    d.rectangle([142, by - 128, 200, by - 40], fill=steel[2] + (255,), outline=K)
+    d.rectangle([146, by - 124, 196, by - 112], fill=steel[1] + (255,))
+    d.rectangle([150, by - 104, 192, by - 96], fill=K)                      # window slit
+    d.line([152, by - 101, 190, by - 101], fill=(255, 120, 60, 255) if glow else (180, 50, 40, 255))
+    d.rectangle([142, by - 70, 200, by - 64], fill=red[1] + (255,), outline=K)
+    _rivets(d, 146, 198, by - 116, steel[0] + (255,), 5)
+    _rivets(d, 146, 198, by - 46, steel[0] + (255,), 5)
+    # turret on the cab roof, gun pointing back (right)
+    d.rectangle([152, by - 146, 188, by - 128], fill=steel[1] + (255,), outline=K)
+    d.rectangle([156, by - 142, 184, by - 136], fill=steel[0] + (255,))
+    d.rectangle([186, by - 140, 206, by - 134], fill=steel[3] + (255,), outline=K)
+    if glow:
+        d.ellipse([200, by - 143, 207, by - 131], fill=(255, 230, 140, 255))
+    # searchlight on the back of the cab
+    d.rectangle([194, by - 86, 205, by - 72], fill=steel[3] + (255,), outline=K)
+    lamp = (255, 250, 200) if light else (190, 170, 110)
+    d.ellipse([197, by - 84, 205, by - 74], fill=lamp + (255,))
+    return im
+
+
+def lokomotif():
+    idle = [loco(f, False, False) for f in range(8)]
+    attack = [loco(0, True, True), loco(1, True, True)]
+    write('lokomotif', idle, idle, attack, death(idle[:3]))
+
+
 def build():
     mech('kar_mekanigi', mech_ice)
     mech('son_muhafiz', mech_dark)
@@ -315,7 +397,8 @@ def build():
     hover()
     ship()
     biyo_cekirdek()
-    print('patronlar_v2: 8')
+    lokomotif()
+    print('patronlar_v2: 9')
 
 
 if __name__ == '__main__':

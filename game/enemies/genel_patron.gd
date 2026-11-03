@@ -652,8 +652,7 @@ func hedef_nokta() -> Vector2:
 
 func touches_player(p) -> bool:
 	if ucan and act == "dalis" and adim == 2:
-		return kutu_dunya(Rect2(serit.capa - Vector2(serit.kare * 0.3, serit.kare * 0.5),
-			Vector2(serit.kare * 0.6, serit.kare * 0.5))).intersects(oyuncu_kutusu(p))
+		return dunya(govde.grow(-4)).intersects(oyuncu_kutusu(p))
 	if act == "hucum" and adim == 2:
 		return dunya(govde.grow(-4)).intersects(oyuncu_kutusu(p))
 	return super.touches_player(p)
