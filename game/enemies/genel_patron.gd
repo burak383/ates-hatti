@@ -286,7 +286,9 @@ func _yelpaze() -> void:
 				var v := float(_a("yelpaze", "v", 1.6)) * Ayar.mermi_ayari()
 				for i in n:
 					var a: float = ana + (i - (n - 1) / 2.0) * aci
-					level.spawn_enemy_bullet(from, Vector2.from_angle(a) * v)
+					var eb = level.spawn_enemy_bullet(from, Vector2.from_angle(a) * v)
+					if eb:
+						eb.source = kind()
 				level.sound("enemy_fire")
 				_kalan -= 1
 				t = 34 if not phase2() else 26

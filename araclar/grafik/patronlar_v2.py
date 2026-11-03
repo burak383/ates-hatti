@@ -388,6 +388,54 @@ def lokomotif():
     write('lokomotif', idle, idle, attack, death(idle[:3]))
 
 
+def laser_gun(phase, glow):
+    """YÖRÜNGE LAZERİ, 208 x 208 (drawn facing right): the station's big
+    gun - a long barrel with coils and a lens, two capacitor batteries above
+    and below it, the power plant of the "Sideview Sci-Fi" props behind."""
+    k = 208
+    im = Image.new('RGBA', (k, k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    K = (8, 10, 20, 255)
+    steel = [(200, 210, 230), (140, 150, 176), (90, 98, 124), (52, 58, 80)]
+    by = k - 1
+    comp = _arka('prop_big-computer')
+    srv = _arka('prop_server-gabinetes')
+    im.alpha_composite(comp, (0, by - 123))
+    im.alpha_composite(srv, (40, by - 55))
+    # the mount
+    d.polygon([(70, by), (110, by - 70), (130, by - 70), (120, by)], fill=steel[3] + (255,), outline=K)
+    d.rectangle([60, by - 12, 150, by], fill=steel[2] + (255,), outline=K)
+    # barrel
+    cy = by - 96
+    d.rectangle([80, cy - 16, 194, cy + 16], fill=steel[2] + (255,), outline=K)
+    d.rectangle([80, cy - 14, 194, cy - 8], fill=steel[1] + (255,))
+    d.line([82, cy - 12, 192, cy - 12], fill=steel[0] + (255,))
+    for i, x in enumerate(range(96, 186, 14)):
+        c = (80, 220, 255) if (i + phase) % 4 == 0 or glow else (40, 110, 160)
+        d.rectangle([x, cy - 19, x + 6, cy + 19], fill=steel[3] + (255,), outline=K)
+        d.line([x + 3, cy - 17, x + 3, cy + 17], fill=c + (255,))
+    # lens at the muzzle
+    lens = (255, 255, 255) if glow else (120, 230, 255)
+    d.ellipse([186, cy - 18, 206, cy + 18], fill=steel[3] + (255,), outline=K)
+    d.ellipse([191, cy - 13, 205, cy + 13], fill=lens + (255,))
+    d.ellipse([195, cy - 7, 201, cy + 1], fill=(255, 255, 255, 255))
+    # batteries above and below
+    for y0 in (cy - 58, cy + 28):
+        d.rounded_rectangle([96, y0, 160, y0 + 30], radius=8, fill=steel[2] + (255,), outline=K)
+        for j in range(4):
+            on = (j + phase) % 4 != 3 or glow
+            c = (255, 210, 80) if on else (120, 90, 40)
+            d.rectangle([102 + j * 14, y0 + 6, 110 + j * 14, y0 + 24], fill=c + (255,), outline=K)
+        d.line([128, y0 + (30 if y0 < cy else 0), 128, cy + (-16 if y0 < cy else 16)], fill=steel[3] + (255,), width=4)
+    return im
+
+
+def yorunge_lazeri():
+    idle = [laser_gun(p, False) for p in range(4)]
+    attack = [laser_gun(0, True), laser_gun(2, True)]
+    write('yorunge_lazeri', idle, idle, attack, death(idle[:3]))
+
+
 def build():
     mech('kar_mekanigi', mech_ice)
     mech('son_muhafiz', mech_dark)
@@ -398,7 +446,8 @@ def build():
     ship()
     biyo_cekirdek()
     lokomotif()
-    print('patronlar_v2: 9')
+    yorunge_lazeri()
+    print('patronlar_v2: 10')
 
 
 if __name__ == '__main__':

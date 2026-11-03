@@ -122,6 +122,8 @@ const ENEMY_SCRIPTS := {
 	"boss_biyo_cekirdek": preload("res://game/enemies/boss_biyo_cekirdek.gd"),
 	"ara_avci_gemisi": preload("res://game/enemies/ara_avci_gemisi.gd"),
 	"boss_lokomotif": preload("res://game/enemies/boss_lokomotif.gd"),
+	"ara_savas_gemisi": preload("res://game/enemies/ara_savas_gemisi.gd"),
+	"boss_yorunge_lazeri": preload("res://game/enemies/boss_yorunge_lazeri.gd"),
 }
 const MAX_ENEMIES := 20
 

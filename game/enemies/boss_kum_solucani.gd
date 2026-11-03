@@ -227,7 +227,9 @@ func _tukur() -> void:
 					var n := int(_a("yelpaze", "adet", 5))
 					for i in n:
 						var a: float = ana + (i - (n - 1) / 2.0) * 0.2
-						level.spawn_enemy_bullet(from, Vector2.from_angle(a) * 1.5 * Ayar.mermi_ayari())
+						var eb = level.spawn_enemy_bullet(from, Vector2.from_angle(a) * 1.5 * Ayar.mermi_ayari())
+						if eb:
+							eb.source = kind()
 					level.sound("gas")
 				else:
 					level.sound("punch")
