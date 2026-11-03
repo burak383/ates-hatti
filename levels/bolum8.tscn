@@ -105,12 +105,13 @@ attrs = 1
 position = Vector2(936, 104)
 script = ExtResource("8_ud8or")
 enemy_type = "flying_capsule"
+attrs = 8
 
 [node name="flying_capsule_6" type="Marker2D" parent="Enemies"]
 position = Vector2(3176, 104)
 script = ExtResource("8_ud8or")
 enemy_type = "flying_capsule"
-attrs = 1
+attrs = 7
 
 [node name="soldier_7" type="Marker2D" parent="Enemies"]
 position = Vector2(152, 151)

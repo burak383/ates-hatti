@@ -47,6 +47,7 @@ var asagi_zipla_atil := true
 var ses_muzik := 7        # 0 (off) .. 10
 var ses_efekt := 9
 var mermi_parlak := true  # glowing bullets (false: the old small ones)
+var otomatik_ates := false # v2.0: holding fire keeps firing (like holding TURBO)
 var olcek_tam := false    # whole-number screen scaling only
 var tam_ekran := true
 ## v1.8: the player's look: 0 classic hero, 1 red soldier, 2 blue soldier
@@ -95,6 +96,7 @@ func _ready() -> void:
 		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
 		karakter = clampi(int(cfg.get_value("ayar", "karakter", karakter)), 0, 2)
 		mermi_hizi = clampi(int(cfg.get_value("ayar", "mermi_hizi", mermi_hizi)), 0, 2)
+		otomatik_ates = bool(cfg.get_value("ayar", "otomatik_ates", otomatik_ates))
 	# test options: --zorluk kolay|normal|zor, --karakter 0|1|2 (not saved)
 	var a := OS.get_cmdline_user_args()
 	var ki := a.find("--karakter")
@@ -146,6 +148,7 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "tam_ekran", tam_ekran)
 	cfg.set_value("ayar", "karakter", karakter)
 	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
+	cfg.set_value("ayar", "otomatik_ates", otomatik_ates)
 	cfg.save(PATH)
 
 

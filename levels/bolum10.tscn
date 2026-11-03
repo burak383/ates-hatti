@@ -111,6 +111,7 @@ enemy_type = "drone"
 position = Vector2(552, 136)
 script = ExtResource("10_ydaqg")
 enemy_type = "flying_capsule"
+attrs = 7
 
 [node name="drone_5" type="Marker2D" parent="Enemies"]
 position = Vector2(1064, 136)
@@ -133,7 +134,7 @@ enemy_type = "orumcek_bot"
 position = Vector2(2008, 152)
 script = ExtResource("10_ydaqg")
 enemy_type = "flying_capsule"
-attrs = 1
+attrs = 8
 
 [node name="soldier_9" type="Marker2D" parent="Enemies"]
 position = Vector2(1832, 183)

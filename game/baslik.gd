@@ -229,8 +229,9 @@ func _sayfa_kur(ad: String) -> void:
 		"ayar":
 			genislik = 236.0
 			satirlar = [["karakter", "KARAKTER"], ["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"],
-				["dmermi", "DÜŞMAN MERMİSİ"], ["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
-			ust = 88.0
+				["otoates", "OTOMATİK ATEŞ"], ["dmermi", "DÜŞMAN MERMİSİ"], ["olcek", "GÖRÜNTÜ"],
+				["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
+			ust = 82.0
 			adim = 13.0
 		"kontrol":
 			genislik = 380.0
@@ -238,8 +239,8 @@ func _sayfa_kur(ad: String) -> void:
 	satir_adim = adim
 	var yuk := roundi(satirlar.size() * adim + 10)
 	if ad == "kontrol":
-		yuk = 106
-		ust = 96.0
+		yuk = 118
+		ust = 90.0
 	kutu = Kutu.new()
 	kutu.boyut = Vector2(genislik, yuk)
 	kutu.position = Vector2(floorf(ORTA - genislik / 2), ust)
@@ -280,13 +281,15 @@ func _kontrol_yazilari(x0: float, ust: float) -> void:
 	var sag := x0 + 196
 	_yazi("KLAVYE", Vector2(sol, ust + 6), SARI, sayfa_kok)
 	_yazi("OYUN KOLU", Vector2(sag, ust + 6), SARI, sayfa_kok)
-	var k := ["Yön tuşları: hareket", "Z: zıpla     X: ateş", "C / Boşluk: atıl", "Enter: başla, duraklat"]
-	var p := ["Sol çubuk / yön: hareket", "A, Y: zıpla   X, B: ateş", "LB, RB, tetik: atıl", "Start: başla, duraklat"]
+	var k := ["Yön tuşları: hareket", "Z: zıpla     X: ateş", "V: TURBO ateş", "C / Boşluk: atıl",
+		"Enter: başla, duraklat"]
+	var p := ["Sol çubuk / yön: hareket", "A, Y: zıpla   X: ateş", "B: TURBO ateş", "LB, RB, tetik: atıl",
+		"Start: başla, duraklat"]
 	for i in k.size():
 		_yazi(k[i], Vector2(sol, ust + 20 + i * 12), SOLUK, sayfa_kok)
 		_yazi(p[i], Vector2(sag, ust + 20 + i * 12), SOLUK, sayfa_kok)
 	var h := _yazi("Aşağı: yat  •  suda aşağı: dal  •  aşağı + zıpla: köprüden in",
-		Vector2(ORTA, ust + 70), Color("bfe8c8"), sayfa_kok)
+		Vector2(ORTA, ust + 82), Color("bfe8c8"), sayfa_kok)
 	h.hiza = Yazi.Hiza.ORTA
 
 
@@ -302,6 +305,8 @@ func _deger(id: String) -> String:
 			return "%d" % Ayar.ses_efekt
 		"mermi":
 			return "< PARLAK >" if Ayar.mermi_parlak else "< KLASİK >"
+		"otoates":
+			return "< AÇIK >" if Ayar.otomatik_ates else "< KAPALI >"
 		"olcek":
 			return "< TAM KAT >" if Ayar.olcek_tam else "< KESKİN >"
 		"tamekran":
@@ -335,6 +340,8 @@ func _aciklama(id: String) -> String:
 			return "Efekt sesi (0 = kapalı)."
 		"mermi":
 			return "PARLAK: yeni parlayan mermiler\nKLASİK: eski küçük mermiler"
+		"otoates":
+			return "AÇIK: ateş tuşunu basılı tut, silah\nkendi hızında sürekli ateş etsin"
 		"olcek":
 			return "KESKİN: ekranı doldurur, pikseller net\nTAM KAT: sadece tam katlarla büyütür"
 		"tamekran":
@@ -422,6 +429,9 @@ func _degistir(id: String, step: int) -> void:
 			Ayar.ayar_degisti()
 		"mermi":
 			Ayar.mermi_parlak = not Ayar.mermi_parlak
+			Ayar.ayar_degisti()
+		"otoates":
+			Ayar.otomatik_ates = not Ayar.otomatik_ates
 			Ayar.ayar_degisti()
 		"olcek":
 			Ayar.olcek_tam = not Ayar.olcek_tam

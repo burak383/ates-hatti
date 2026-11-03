@@ -354,6 +354,31 @@ def zihin():
     return t.resim(arka_plan(hexc('2a0a10'), hexc('060208'), 2, 9), cerceve=False)
 
 
+def parazit():
+    """The unknown signal: a face lost in TV static, one red eye."""
+    rnd = random.Random(17)
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 255))
+    px = im.load()
+    for y in range(H):
+        band = rnd.random() < 0.1
+        for x in range(W):
+            v = rnd.randint(30, 170) + (50 if band else 0)
+            # a head-and-shoulders shape, darker
+            nx, ny = (x - 36) / 15.0, (y - 34) / 19.0
+            if nx * nx + ny * ny < 1 or (y > 52 and abs(x - 36) < 26 - (y - 52) * -0.6):
+                v = int(v * 0.45)
+            px[x, y] = (v, v, min(255, int(v * 1.08)), 255)
+    for y in range(0, H, 3):
+        for x in range(W):
+            r, g, b, a = px[x, y]
+            px[x, y] = (r * 3 // 4, g * 3 // 4, b * 3 // 4, a)
+    for dx in range(-2, 3):
+        for dy in range(-1, 2):
+            px[30 + dx, 32 + dy] = (255, 40, 40, 255)
+    px[30, 32] = (255, 220, 200, 255)
+    return im
+
+
 def build():
     os.makedirs(OUT, exist_ok=True)
     out = {
@@ -363,6 +388,7 @@ def build():
         'general': general(),
         'siborg': general(True),
         'zihin': zihin(),
+        'parazit': parazit(),
     }
     for k, im in out.items():
         im.save(os.path.join(OUT, 'portre_%s.png' % k))

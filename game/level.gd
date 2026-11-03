@@ -614,12 +614,14 @@ func spawn_explosion(p: Vector2, big := false) -> void:
 	enemies.append(e)
 
 
-func spawn_player_bullet(p: Player, s_index: int, on_incline: bool) -> void:
+func spawn_player_bullet(p: Player, s_index: int, on_incline: bool, from := Vector2.INF, silah := -1) -> void:
 	atis += 1
 	var b := PlayerBullet.new()
 	b.level = self
 	actors.add_child(b)
-	b.setup(p, s_index, on_incline)
+	b.setup(p, s_index, on_incline, silah)
+	if from != Vector2.INF:
+		b.pos = from     # v2.0: the helper drone's shots
 	bullets.append(b)
 
 

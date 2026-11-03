@@ -498,8 +498,278 @@ def parazit():
     return kaydet(im, 'parazit')
 
 
+# ------------------------------------------------- levels 6-10, the end --
+
+def _bg(tema, ad):
+    return os.path.join(A, tema, 'bg', ad + '.png')
+
+
+def _patron(ad, anim='Idle', kare=0):
+    s = resim(os.path.join(A, 'v2', 'patron', ad, anim + '.png'))
+    k = s.height
+    return s.crop((kare * k, 0, kare * k + k, k))
+
+
+def _yer(im, y, renk, ust):
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, y, im.width, im.height], fill=renk)
+    d.line([0, y, im.width, y], fill=ust)
+
+
+def buzul_verici():
+    w = 436
+    im = Image.new('RGBA', (w, H))
+    katman(im, _bg('buzul', 'kar_gok'), y=-40)
+    katman(im, _bg('buzul', 'kar_dag'), y=-10, karart=0.2)
+    _yer(im, 122, (214, 226, 240), (250, 252, 255))
+    d = ImageDraw.Draw(im)
+    # the relay mast, broken in two and burning
+    k = (30, 34, 50)
+    d.line([300, 122, 300, 70], fill=k, width=5)
+    d.line([300, 70, 352, 112], fill=k, width=5)
+    for y in range(78, 122, 8):
+        d.line([294, y, 306, y + 6], fill=(70, 80, 100), width=2)
+    d.polygon([(340, 104), (366, 96), (362, 112)], fill=(60, 66, 86))
+    ates_isigi(im, 330, 100, 100, guc=0.6)
+    patlama(im, 334, 108, 2, 0.8)
+    patlama(im, 300, 76, 1, 0.5)
+    for i in range(4):
+        koy(im, 'duman_%d' % i, 320 + i * 8, 64 - i * 10, 2, alfa=0.55)
+    koy(im, 'pk_02_0', 90, 122, 2)
+    koy(im, 'pm_02_0', 130, 122, 2, ayna=True)
+    return kaydet(im, 'buzul_verici')
+
+
+def gizli_dosya():
+    im = gradyan(W, H, (12, 14, 22), (4, 4, 8))
+    ekran(im, 12, 10, 382, 124, (120, 200, 255))
+    g = portre('general', 1)
+    yapistir(im, g, 24, 22)
+    d = ImageDraw.Draw(im)
+    d.rectangle([24, 22, 24 + g.width - 1, 22 + g.height - 1], outline=(120, 200, 255))
+    satir = ['PROJE: DEMİR ZİHİN', 'SAVAŞ YAPAY ZEKÂSI - ORDU MALI', 'SORUMLU: GEN. K. DEMİRTAŞ',
+             'DURUM: KONTROL DIŞI', 'İTİRAZ: ALB. AKSOY (SUSTURULDU)']
+    for i, t in enumerate(satir):
+        metin(im, t, 110, 20 + i * 18, 16, (150, 220, 255) if i != 3 else (255, 110, 100), None)
+    with Ortu(im) as o:
+        o.rectangle([300, 16, 384, 46], outline=(255, 40, 40, 220), width=3)
+    metin(im, 'GİZLİ', 342, 18, 24, (255, 60, 60), None, orta=True)
+    return kaydet(im, 'gizli_dosya')
+
+
+def rafineri_yangin():
+    w = 436
+    im = Image.new('RGBA', (w, H))
+    katman(im, _bg('col', 'rafineri_gok'), y=-50)
+    katman(im, _bg('col', 'rafineri_kule'), y=-6, karart=0.3)
+    _yer(im, 124, (120, 80, 50), (220, 170, 110))
+    for x, s in ((220, 1.1), (300, 0.9), (370, 1.2)):
+        ates_isigi(im, x, 110, 90, guc=0.5)
+        patlama(im, x, 116, 2, s * 0.8)
+    kivilcim(im, 300, 100, 110, 4, 120)
+    for i in range(6):
+        koy(im, 'duman_%d' % (i % 4), 220 + i * 26, 50 - (i % 3) * 8, 3, alfa=0.5)
+    koy(im, 'pk_02_0', 70, 124, 2)
+    return kaydet(im, 'rafineri_yangin')
+
+
+def general_ekran():
+    im = gradyan(W, H, (30, 6, 10), (8, 2, 4))
+    ekran(im, 90, 6, 226, 132, (255, 90, 80))
+    g = portre('general', 2)
+    yapistir(im, g, 203 - g.width // 2, 138 - g.height)
+    with Ortu(im) as o:
+        for yy in range(6, 138, 2):
+            o.line([90, yy, 315, yy], fill=(255, 40, 40, 30))
+    goz = saydam(portre('zihin', 1), 0.35)
+    yapistir(im, goz, 324, 70)
+    yapistir(im, goz, 10, 70)
+    metin(im, 'GENERAL K. DEMİRTAŞ', 203, 116, 16, (255, 220, 200), orta=True)
+    return kaydet(im, 'general_ekran')
+
+
+def lab_enkaz():
+    w = 436
+    im = Image.new('RGBA', (w, H))
+    katman(im, _bg('orman', 'lab_duvar'), y=-60)
+    katman(im, _bg('orman', 'lab_tup'), y=-60, karart=0.3)
+    _yer(im, 126, (40, 50, 60), (90, 110, 130))
+    vat = koyulas(_patron('biyo_cekirdek'), 0.35)
+    yapistir(im, vat, 250, 126 - 176 + 4)
+    with Ortu(im) as o:
+        o.ellipse([210, 118, 420, 138], fill=(80, 220, 120, 140))
+    patlama(im, 340, 70, 3, 0.7)
+    for i in range(4):
+        koy(im, 'duman_%d' % i, 320 + i * 10, 40 - i * 6, 2, alfa=0.5)
+    koy(im, 'pm_02_0', 80, 126, 2)
+    return kaydet(im, 'lab_enkaz')
+
+
+def tren_kacis():
+    w = 476
+    im = Image.new('RGBA', (w, H))
+    katman(im, _bg('tren', 'tren_gok'), y=-30)
+    katman(im, _bg('tren', 'tren_tepe'), y=30)
+    d = ImageDraw.Draw(im)
+    # far off: the launch tower and the rocket
+    d.rectangle([430, 40, 436, 120], fill=(40, 20, 40))
+    for y in range(44, 120, 8):
+        d.line([424, y, 442, y + 6], fill=(40, 20, 40))
+    d.polygon([(448, 30), (454, 20), (460, 30), (460, 110), (448, 110)], fill=(220, 220, 230), outline=(30, 20, 30))
+    # the train: cars and the engine, rushing right
+    d.rectangle([0, 124, w, H], fill=(52, 40, 48))
+    for x in range(-10, 250, 64):
+        d.rectangle([x, 92, x + 58, 124], fill=(60, 66, 90), outline=(14, 12, 22))
+        d.line([x + 2, 96, x + 56, 96], fill=(140, 150, 176))
+        d.rectangle([x, 108, x + 58, 112], fill=(160, 30, 34))
+    loco = _patron('lokomotif')
+    yapistir(im, loco.resize((156, 156), Image.NEAREST), 250, 124 - 156 + 8)
+    with Ortu(im) as o:
+        rnd = random.Random(3)
+        for _ in range(40):
+            y = rnd.randint(70, 140)
+            x = rnd.randint(0, w)
+            o.line([x, y, x - rnd.randint(20, 60), y], fill=(255, 255, 255, 60))
+    return kaydet(im, 'tren_kacis')
+
+
+def roket():
+    h = 174
+    im = gradyan(W, h, (20, 30, 70), (240, 140, 90))
+    d = ImageDraw.Draw(im)
+    # launch tower
+    d.rectangle([150, 40, 162, h], fill=(40, 30, 50))
+    for y in range(44, h, 10):
+        d.line([150, y, 162, y + 8], fill=(80, 60, 90))
+    # the rocket going up, flame and smoke below
+    rx = 204
+    d.polygon([(rx, 6), (rx + 10, 22), (rx + 10, 96), (rx - 10, 96), (rx - 10, 22)], fill=(230, 230, 240), outline=(30, 24, 40))
+    d.line([rx - 6, 30, rx - 6, 92], fill=(255, 255, 255))
+    d.rectangle([rx - 10, 60, rx + 10, 66], fill=(180, 30, 40))
+    d.polygon([(rx - 10, 84), (rx - 20, 100), (rx - 10, 96)], fill=(160, 30, 40))
+    d.polygon([(rx + 10, 84), (rx + 20, 100), (rx + 10, 96)], fill=(160, 30, 40))
+    ates_isigi(im, rx, 110, 70, (255, 200, 120), 0.9)
+    for k, (c, r) in enumerate((((255, 250, 220), 6), ((255, 200, 90), 9), ((255, 120, 40), 12))):
+        d.polygon([(rx - r, 96), (rx + r, 96), (rx, 96 + r * 4 - k * 4)], fill=c)
+    for i in range(10):
+        koy(im, 'duman_%d' % (i % 4), rx - 70 + i * 16, h - 6 - (i % 3) * 6, 3, alfa=0.7)
+    return kaydet(im, 'roket')
+
+
+def yorunge():
+    w = 436
+    im = Image.new('RGBA', (w, H))
+    katman(im, _bg('uzay', 'dis_gok'), y=-40)
+    katman(im, _bg('uzay', 'dis_yildiz'), y=-40)
+    katman(im, _bg('uzay', 'dis_gezegen'), y=-120)
+    d = ImageDraw.Draw(im)
+    # the station: a ring, modules, solar panels and the big gun
+    cx, cy = 300, 64
+    d.ellipse([cx - 60, cy - 22, cx + 60, cy + 22], outline=(180, 190, 210), width=4)
+    d.rectangle([cx - 14, cy - 30, cx + 14, cy + 30], fill=(150, 160, 186), outline=(20, 24, 40))
+    for sx in (-100, 70):
+        d.rectangle([cx + sx, cy - 8, cx + sx + 30, cy + 8], fill=(40, 70, 140), outline=(20, 24, 40))
+        for x in range(cx + sx + 4, cx + sx + 30, 6):
+            d.line([x, cy - 7, x, cy + 7], fill=(90, 140, 220))
+    d.rectangle([cx - 4, cy + 30, cx + 4, cy + 64], fill=(120, 130, 156), outline=(20, 24, 40))
+    ates_isigi(im, cx, cy + 66, 30, (120, 230, 255), 0.9)
+    with Ortu(im) as o:
+        o.line([cx, cy + 66, cx - 40, H], fill=(140, 240, 255, 160), width=3)
+    return kaydet(im, 'yorunge')
+
+
+def general_koltuk():
+    h = 154
+    im = gradyan(W, h, (10, 12, 18), (2, 2, 4))
+    for x in (40, 290):
+        ekran(im, x, 16, 76, 50, (90, 160, 255))
+    ates_isigi(im, 203, 60, 160, (90, 140, 255), 0.25)
+    d = ImageDraw.Draw(im)
+    # the chair seen from behind, a still figure in a general's cap
+    d.rectangle([160, 54, 246, 140], fill=(28, 24, 34), outline=(8, 6, 12))
+    d.rectangle([176, 140, 230, 150], fill=(20, 18, 24))
+    d.ellipse([186, 30, 220, 60], fill=(60, 54, 50))           # the head, dry and grey
+    d.polygon([(180, 34), (226, 34), (232, 24), (174, 24)], fill=(52, 64, 44), outline=(8, 6, 12))
+    d.rectangle([186, 22, 220, 26], fill=(220, 180, 70))
+    d.line([150, 100, 168, 90], fill=(70, 64, 60), width=3)      # an arm hanging
+    koy(im, 'pm_02_0', 70, 150, 2)
+    return kaydet(im, 'general_koltuk')
+
+
+def zihin_yuz():
+    im = gradyan(W, H, (60, 6, 14), (10, 0, 4))
+    yuz = _patron('demir_zihin', 'Attack')
+    yapistir(im, yuz.crop((0, 10, 208, 154)), W // 2 - 104, 0)
+    sib = portre('siborg', 2)
+    yapistir(im, saydam(sib, 0.8), 6, H - sib.height)
+    with Ortu(im) as o:
+        rnd = random.Random(21)
+        for _ in range(18):
+            y = rnd.randint(0, H)
+            o.rectangle([0, y, W, y + rnd.randint(1, 3)], fill=(255, 40, 60, rnd.randint(20, 60)))
+    return kaydet(im, 'zihin_yuz')
+
+
+def cekirdek_harita():
+    h = 152
+    im = gradyan(W, h, (12, 18, 14), (4, 6, 4))
+    harita = resim(os.path.join(OUT, 'harita.png'))
+    ekran(im, 150, 8, 244, 136, (255, 90, 90))
+    parca = harita.crop((196 - 122, 96 - 68, 196 + 122, 96 + 68))
+    yapistir(im, koyulas(parca, 0.3), 150, 8)
+    d = ImageDraw.Draw(im)
+    for r in (22, 14, 6):
+        d.ellipse([272 - r, 76 - r, 272 + r, 76 + r], outline=(255, 60, 60))
+    d.ellipse([268, 72, 276, 80], fill=(255, 220, 200))
+    metin(im, 'ÇEKİRDEK: SINIR KARAKOLU ALTINDA', 272, 124, 16, (255, 200, 190), orta=True)
+    p = portre('aksoy', 2)
+    yapistir(im, p, 2, h - p.height)
+    return kaydet(im, 'cekirdek_harita')
+
+
+def cekirdek_patlama():
+    im = gradyan(W, H, (255, 200, 160), (120, 20, 30))
+    ates_isigi(im, W // 2, H // 2, 240, (255, 255, 230), 0.9)
+    yuz = _patron('demir_zihin_hasar', 'Attack')
+    yapistir(im, yuz.crop((0, 20, 208, 164)), W // 2 - 104, 0)
+    for x, y, k, s in ((140, 70, 4, 1.2), (260, 50, 5, 1.0), (210, 110, 3, 1.4), (320, 100, 6, 0.9), (90, 120, 2, 0.8)):
+        patlama(im, x, y, k, s)
+    hiz_cizgileri(im, W // 2, H // 2, (255, 255, 255), 60, 3, 90)
+    return kaydet(im, 'cekirdek_patlama')
+
+
+def son_safak():
+    w = 446
+    im = gradyan(w, H, (255, 150, 110), (255, 230, 180))
+    katman(im, os.path.join(A, 'bg', 'gok.png'), y=-60)
+    katman(im, os.path.join(A, 'bg', 'daglar.png'), y=40)
+    katman(im, os.path.join(A, 'bg', 'tepeler.png'), y=72)
+    _yer(im, 128, (90, 60, 40), (120, 200, 80))
+    ates_isigi(im, 340, 60, 160, (255, 230, 160), 0.35)
+    koy(im, 'bayrak_1', 230, 128, 2)
+    koy(im, 'pk_02_0', 200, 128, 2)
+    koy(im, 'pm_02_0', 262, 128, 2, ayna=True)
+    return kaydet(im, 'son_safak')
+
+
+def yedek():
+    im = Image.new('RGBA', (W, H), (4, 2, 6, 255))
+    d = ImageDraw.Draw(im)
+    # a forgotten server rack in the dark, one light still on
+    d.rectangle([300, 20, 360, 140], fill=(16, 14, 20), outline=(30, 26, 36))
+    for y in range(28, 136, 12):
+        d.rectangle([306, y, 354, y + 8], fill=(22, 20, 28), outline=(36, 32, 44))
+        d.point((310, y + 4), fill=(40, 120, 60))
+    ates_isigi(im, 340, 64, 40, (255, 40, 40), 0.9)
+    d.ellipse([336, 60, 344, 68], fill=(255, 60, 60))
+    metin(im, 'YEDEK ÇEKİRDEK: %1 ... YÜKLENİYOR', 30, 112, 16, (255, 70, 70), None)
+    return kaydet(im, 'yedek')
+
+
 KARELER = [giris_gece, giris_ordu, karargah, ikili, karakol_safak, cip, fabrika_enkaz, terminal_magma,
-           reaktor_sonu, sehir_harita, cati_enkaz, parazit]
+           reaktor_sonu, sehir_harita, cati_enkaz, parazit,
+           buzul_verici, gizli_dosya, rafineri_yangin, general_ekran, lab_enkaz, tren_kacis, roket, yorunge,
+           general_koltuk, zihin_yuz, cekirdek_harita, cekirdek_patlama, son_safak, yedek]
 
 
 def build(sadece=None):

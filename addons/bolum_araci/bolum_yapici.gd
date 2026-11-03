@@ -130,6 +130,8 @@ const DUSMAN := {
 	"1": ["flying_capsule", 0], "2": ["flying_capsule", 1], "3": ["flying_capsule", 2],
 	"4": ["flying_capsule", 3], "5": ["flying_capsule", 4], "6": ["flying_capsule", 5],
 	"7": ["flying_capsule", 6],
+	# v2.0: G homing missiles, R rockets, D helper drone
+	"8": ["flying_capsule", 7], "9": ["flying_capsule", 8], "0": ["flying_capsule", 9],
 }
 ## decoration character -> [tile, tile above it or ""]
 const DEKOR := {

@@ -1,6 +1,53 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v2.0
+----
+* 10 BÖLÜM: altı yeni bölüm, her birinin kendi görünümü, askerleri, ara
+  patronu ve patronu var:
+   5. Buzul Üssü        kuzey ışıkları altında karlı geçit, kaygan buz,
+                        düşen buz sarkıtları, üssün içi, pist.
+                        Kar Mekaniği, Buzul Tankı.
+   6. Çöl Rafinerisi    kum tepeleri, öldüren ham petrol, yerden alev
+                        püskürten ağızlar. İki Ayaklı, Kum Solucanı
+                        (kumun altından fırlayan makine solucan).
+   7. Bataklık Ormanı   uzun orman, yüzülen bataklık, zehirli gaz bacaları,
+                        sürünen yaratıklar, gizli laboratuvar.
+                        Bataklık Yaratığı, Biyo-Çekirdek.
+   8. Zırhlı Tren       hızla kayan manzara, vagondan vagona atla,
+                        sinyal köprülerinin altına yat. Avcı Gemisi,
+                        Lokomotif.
+   9. Yörünge İstasyonu istasyonun içi, gövdenin dışında zayıf yerçekimi
+                        (uzun zıplayışlar), çekirdek koridoru.
+                        Savaş Gemisi, Yörünge Lazeri.
+  10. Makine Çekirdeği  kızıl enerji, elektrikli zeminler; Son Muhafız ve
+                        iki aşamalı son patron Demir Zihin.
+* HİKÂYE: her bölümden önce çizgi roman kareleriyle anlatılan, sürprizli
+  bir hikâye (Albay Aksoy, General Demirtaş, gizemli sinyal...). Yazılar
+  harf harf çıkar; ATEŞ/ZIPLA ilerletir, START atlar.
+* DÜNYA HARİTASI: her bölümden önce haritada rota çizilir, sıradaki yer
+  yanıp söner.
+* ZAFER EKRANI: bölüm sonunda puan, süre, ölüm, düşman, isabet sayılır,
+  harf notu (S/A/B/C) ve toplam puana göre rütbe verilir.
+* SON VE JENERİK: oyunun sonunda kaynakların ve müziklerin yazdığı jenerik.
+* TURBO ATEŞ (NES kollarındaki turbo tuşu gibi): oyun kolunda B, klavyede
+  V basılı tutulunca silah kendi hızında sürekli ateş eder. İstersen
+  AYARLAR > OTOMATİK ATEŞ: AÇIK ile normal ateş tuşu da hep turbo olur.
+* YENİ SİLAHLAR (kapsüllerden): G GÜDÜMLÜ FÜZE (en yakın düşmana kendisi
+  döner), R ROKETATAR (yavaş başlar, hızlanır; çarptığı yerde patlar,
+  çevredekilere de hasar verir, patronlara iki kat vurur), D YARDIMCI
+  DRON (yanında uçar, her ateş ettiğinde o da ateş eder; can gidince
+  kaçar).
+* 10 yeni şarkı ve patron müziği (6'sı ansimuz'un CC0 şarkıları, 2'si bu
+  oyun için bestelendi).
+* DÜZELTME: 3. ve 4. bölümün pike yapan Reaperbot'larının her sekizinci
+  karesinde mor bir kare görünüyordu (çizim sayfası yanlış kesiliyordu).
+* Test botu yeni bölümleri de oynuyor: güdümlü saldırılara yatmayı,
+  sinyal köprülerinin altına yatmayı, iki yöne nişan almayı öğrendi.
+* Bölüm dosyalarına yeni anahtarlar ve karakterler: hava (kar, kum,
+  yaprak, kıvılcım), yercekimi, su: petrol, _ (buz), 8 9 0 (yeni
+  kapsüller), yeni düşman türleri. Hepsi BOLUM_REHBERI.txt'de.
+
 v1.9.3
 ------
 * YENİ: TEST BOTU. Oyunu senin yerine 4 bölümün hepsinde baştan sona

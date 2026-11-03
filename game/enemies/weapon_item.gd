@@ -1,5 +1,6 @@
 ## Weapon item: pops up, falls onto the ground and flashes.
-## attrs: 0 M, 1 S, 2 L, 3 F, 4 R (rapid), 5 B (barrier), 6 falcon
+## attrs: 0 M, 1 S, 2 L, 3 F, 4 R (rapid), 5 B (barrier), 6 falcon,
+## v2.0: 7 G (homing missiles), 8 R (rockets), 9 D (helper drone)
 extends Enemy
 
 
@@ -12,8 +13,13 @@ func init() -> void:
 	routine = 1
 
 
+const YENI := {7: "G", 8: "R", 9: "D"}
+
+
 func routine_step() -> void:
 	sprite_code = 0x08 + (attrs & 0x0f)
+	if YENI.has(attrs & 0x0f):
+		sprite_code = 0x08
 	sprite_attr = (Engine.get_physics_frames() >> 1) & 3
 	if routine == 1:
 		apply_velocity()
@@ -48,6 +54,17 @@ func picked_up(p) -> void:
 		4: p.rapid = true
 		5: p.invincible_timer = 0x400
 		6: level.destroy_all_enemies()
+		7: p.weapon = Player.Weapon.G
+		8: p.weapon = Player.Weapon.R
+		9: p.dron_al()
 	level.add_score(1000)
 	level.sound("power_up")
 	remove()
+
+
+func draw_sprite() -> void:
+	var t := attrs & 0x0f
+	if YENI.has(t) and not dying:
+		Sprites.show(sprite, "silah_%s_%d" % [YENI[t], (Engine.get_physics_frames() >> 1) & 3])
+		return
+	super.draw_sprite()

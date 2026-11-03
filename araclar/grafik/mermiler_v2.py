@@ -169,6 +169,81 @@ def alien():
     return f
 
 
+# ------------------------------------------------- v2.0 player weapons --
+
+def missile(roket):
+    """Classic-mode bullets: a homing missile (G) and a rocket (R), pointing
+    right; origin in the middle."""
+    w, h = (14, 7) if roket else (11, 5)
+    im, d = _new(w, h)
+    body = (230, 236, 244, 255) if not roket else (120, 128, 140, 255)
+    tip = (90, 230, 160, 255) if not roket else (230, 60, 40, 255)
+    d.rectangle([3, 1, w - 3, h - 2], fill=body, outline=K)
+    d.polygon([(w - 3, 1), (w - 1, h // 2), (w - 3, h - 2)], fill=tip, outline=K)
+    d.polygon([(3, 0), (6, 1), (3, 2)], fill=tip)
+    d.polygon([(3, h - 1), (6, h - 2), (3, h - 3)], fill=tip)
+    d.line([0, h // 2, 2, h // 2], fill=(255, 200, 80, 255))
+    return im, w // 2, h // 2
+
+
+def helper(f):
+    """The helper drone (D): a small round robot with rotors and a red eye."""
+    im, d = _new(16, 12)
+    d.ellipse([3, 3, 12, 11], fill=(150, 160, 180, 255), outline=K)
+    d.ellipse([5, 4, 9, 7], fill=(220, 230, 240, 255))
+    d.ellipse([9, 6, 12, 9], fill=(255, 70, 60, 255), outline=K)
+    span = 7 if f == 0 else 4
+    d.line([7 - span, 1, 7 + span, 1], fill=(200, 210, 230, 255))
+    d.line([7, 1, 7, 3], fill=K)
+    return im, 8, 7
+
+
+def items():
+    import dusmanlar
+    dusmanlar.LETTERS.update({
+        'G': [".XXX.", "X....", "X.XXX", "X...X", ".XXX."],
+        'R': ["XXXX.", "X...X", "XXXX.", "X..X.", "X...X"],
+        'D': ["XXXX.", "X...X", "X...X", "X...X", "XXXX."],
+    })
+    f = {}
+    for letter in 'GRD':
+        for st in range(4):
+            cv = dusmanlar.item(letter, st)
+            f['silah_%s_%d' % (letter, st)] = (cv.im, cv.ox, cv.oy)
+    return f
+
+
+def glows(out_dir):
+    """Glowing pictures for the AYARLAR "PARLAK" bullets (assets/mermi)."""
+    import math as m
+    os.makedirs(out_dir, exist_ok=True)
+
+    def glow(w, h, core, edge, roket):
+        im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        px = im.load()
+        for y in range(h):
+            for x in range(w):
+                nx = (x - w * 0.62) / (w * 0.42)
+                ny = (y - h / 2 + 0.5) / (h * 0.5)
+                dd = m.sqrt(nx * nx * (0.6 if x < w * 0.62 else 1.6) + ny * ny)
+                if dd >= 1:
+                    continue
+                k = (1 - dd) ** 1.6
+                c = tuple(int(edge[i] + (core[i] - edge[i]) * k) for i in range(3))
+                px[x, y] = c + (int(255 * min(1, k * 1.8)),)
+        return im
+    glow(20, 10, (230, 255, 240), (40, 220, 140), False).save(os.path.join(out_dir, 'oyuncu_gudumlu.png'))
+    glow(24, 12, (255, 250, 220), (255, 110, 30), True).save(os.path.join(out_dir, 'oyuncu_roket.png'))
+    puff = Image.new('RGBA', (10, 10), (0, 0, 0, 0))
+    pp = puff.load()
+    for y in range(10):
+        for x in range(10):
+            dd = m.hypot(x - 4.5, y - 4.5) / 5
+            if dd < 1:
+                pp[x, y] = (200, 196, 190, int(160 * (1 - dd)))
+    puff.save(os.path.join(out_dir, 'duman_iz.png'))
+
+
 def frames():
     f = {'saplit': icicle(), 'dusen_1': plate(), 'dusen_2': drop(), 'jet_agiz': vent(),
          'elektrik_kapali': plates_off()}
@@ -181,6 +256,12 @@ def frames():
         f['baca_%d' % i] = gas_vent(i)
         f['kiris_%d' % i] = gantry(i)
     f.update(alien())
+    f['mermi_g'] = missile(False)
+    f['mermi_r'] = missile(True)
+    for i in range(2):
+        f['yardimci_%d' % i] = helper(i)
+    f.update(items())
+    glows(os.path.join(HERE, '..', '..', 'assets', 'mermi'))
     return f
 
 

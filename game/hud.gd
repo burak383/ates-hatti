@@ -1,7 +1,7 @@
 ## In-level HUD: lives, the current weapon, level title, pause and messages.
 extends CanvasLayer
 
-const WEAPON_LETTER := ["", "H", "Y", "L", "A"]
+const WEAPON_LETTER := ["", "H", "Y", "L", "A", "G", "R"]
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
 
@@ -138,6 +138,8 @@ func refresh() -> void:
 	var letter: String = WEAPON_LETTER[p.weapon]
 	if p.rapid:
 		letter += "+"
+	if p.dron and is_instance_valid(p.dron):
+		letter += " D"
 	weapon_label.text = letter
 	if title_timer > 0:
 		title_timer -= 1

@@ -244,7 +244,15 @@ func hit_by_bullet(b) -> bool:
 	if hp >= 0xf0:
 		level.sound("hit")
 		return true
-	hp -= 1
+	hasar_al(b.hasar if "hasar" in b else 1)
+	return true
+
+
+## Loses `n` hit points (a bullet, or a rocket's blast - v2.0).
+func hasar_al(n: int) -> void:
+	if hp >= 0xf0 or dying or bullets_pass:
+		return
+	hp -= n
 	if hp <= 0:
 		hp = 0
 		level.add_score(score)
@@ -255,7 +263,6 @@ func hit_by_bullet(b) -> bool:
 	else:
 		hit_flash = 3
 		level.sound("hit")
-	return true
 
 
 func touches_player(p) -> bool:

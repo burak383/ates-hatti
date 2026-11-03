@@ -275,7 +275,7 @@ func hit_by_bullet(b) -> bool:
 				level.sound("hit")
 				return true
 			level.sound("part_hit")
-			if pp.vur(1):
+			if pp.vur(b.hasar if "hasar" in b else 1):
 				_parca_patladi(pp)
 			_hp_topla()
 			return true

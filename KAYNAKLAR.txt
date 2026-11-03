@@ -1,0 +1,79 @@
+ATEŞ HATTI - DIŞ PAKETLERİN KAYNAKLARI
+=====================================
+
+Oyunun kendi grafikleri, müzikleri ve sesleri sıfırdan yapıldı. Aşağıdakiler
+senin eklediğin paketlerden geliyor:
+
+1) Patronlar: "Free Factory Boss Enemies Asset Pack for Cyberpunk"
+   CraftPix.net - https://craftpix.net/freebies/
+   Lisans: https://craftpix.net/file-licenses/
+     tank     1. bölüm patronu "Zehir Tankı" (silahları patlayınca
+              görünen hasarlı hâlleri bu çizimlerden üretildi)
+     iri      1. bölüm ara patronu "Kaya"
+     örümcek  2. bölüm ara patronu "Tırpan"
+
+2) Ağaçlar ve süsler: "FreeEnvironment" paketi (FreePack.png)
+   Çamlar, kuru ağaç, kayalar, kaktüsler, agavlar, mercanlar.
+
+3) Mermiler: "Sprites - Lasers Bullets 1-66 v2.5"
+   Seçilenler oyun boyutuna küçültüldü. Ana menü > AYARLAR > MERMİLER:
+   KLASİK ile eski mermilere dönülür.
+
+4) Şehir arka planları: "Free City Backgrounds Pixel Art"
+   CraftPix.net - lisans: https://craftpix.net/file-licenses/
+   Bölüm dosyasında "tema: sehir1" ... "tema: sehir8".
+
+5) Yazı tipleri: "Jersey 10" ve "Jersey 15"
+   The Soft Type Project Authors - https://github.com/scfried/soft-type-jersey
+   (Google Fonts). Lisans: SIL Open Font License 1.1, metni
+   yazi_tipi_OFL.txt dosyasında. Oyundaki bütün yazılar.
+
+6) 3. bölüm (Proje Magma) paketleri:
+   - Kara asker: "Free Assets Soldier Version Four" (Black Soldier) -
+     3. bölümün düşman askerleri.
+   - "Laser Turret Pack" - lazer tareti.
+   - "GB Brawler Tile Set - Military Base" - kanyonun arkasındaki düşman
+     üssü (gün batımı renklerine boyandı).
+   - "Living Tissue Platform" - Luis Zuno (ansimuz), https://ansimuz.com
+     Canlı doku karoları ve reaktör arka planı. Kişisel ve ticari kullanım
+     serbest; paket tek başına dağıtılamaz.
+   - Reaperbot, Spidbot, Cyber-Tooth - Emcee Flesher ("Super Dead
+     Gunner" için), OpenGameArt.org, lisans OGA-BY 3.0. Pike yapan robot,
+     örümcek robot ve GİGA-DRAKE'in yılanı.
+
+7) Oyuncu karakteri (v1.8): senin gönderdiğin kırmızı ve mavi asker
+   sayfaları. AYARLAR > KARAKTER: KIRMIZI, MAVİ ya da KLASİK.
+
+8) 4. bölüm (Neon Şehir, v1.9): "Cyberpunk City 2" - Luis Zuno
+   (ansimuz), https://ansimuz.com. Kişisel ve ticari kullanım serbest,
+   değiştirilebilir ve dağıtılabilir. Çatı ve iskele karoları, şehir
+   arka plan katmanları, neon tabelalar, çatı depoları, robot polisler
+   (ve iki kat büyük ara patron Demir Komiser), yumurta taret ve 4.
+   bölümün şarkısı.
+
+9) 5-10. bölümler (v2.0), OpenGameArt.org'dan - hepsi CC0 (kamu malı;
+   izin ya da isim vermek gerekmez, yine de teşekkürle yazıldı):
+   - "Sideview Sci-Fi - Patreon Collection" - ansimuz
+     https://opengameart.org/content/sideview-sci-fi-patreon-collection
+     Uzay askerleri (her cephe için yeniden boyandı: kar, çöl, orman,
+     tren, uzay, çekirdek askerleri), bataklık yaratıkları ve eşek
+     arıları, patronlar Kar Mekaniği / Son Muhafız (mech), Buzul Tankı,
+     İki Ayaklı, Savaş Gemisi, Bataklık Yaratığı; istasyon, laboratuvar,
+     koridor ve çöl arka planları, bilgisayar aksesuarları.
+   - "Gothicvania Rocky Pass", "Gothicvania Junk Wasteland",
+     "SunnyLand Tall Forest", "Warped Sci-Fi Lab", "Warped Space
+     Shooter", "Warped Vehicles", "MegaBot Areas Pack 1" - ansimuz
+     (arka planlar, Avcı Gemisi, kırmızı avcı uçakları, klonlama tüpleri)
+   - "Dark Winter Background" - dlsxjvb1 (5. bölümün karlı ağaçları)
+   - Müzikler (assets/music): bolum5 "Chiptune: Exploration", bolum6 "Up
+     and Right", bolum7 "Dark Happy World", bolum8 "Cyber Runner Music",
+     bolum9 "Going Up - adventure Chiptune", boss5 "Boss Fight 2" -
+     hepsi ansimuz, CC0.
+   Kum Solucanı, Biyo-Çekirdek, Lokomotif, Yörünge Lazeri, Demir Zihin,
+   hikâye kareleri, portreler, dünya haritası, karolar, kuzey ışıkları,
+   bolum10 ve boss_son şarkıları bu oyun için yapıldı.
+
+Godot projesinde her paketin dosyaları assets/craftpix, assets/cevre,
+assets/mermi, assets/sehir, assets/yazi, assets/magma, assets/neon ve assets/v2 (ayrıca her temanın
+kendi klasörü) klasörlerinde (kaynak çizimler araclar/grafik/kaynak altında); aynı adla
+başka bir PNG koyarsan oyun onu kullanır.

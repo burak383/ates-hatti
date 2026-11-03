@@ -15,10 +15,17 @@ const POS_DIR_INCLINE := [
 	[6, -8, 0x10, 0x42], [3, -8, 0x0c, 0x42], [-2, -8, 0x10, 0x42], [-11, -6, 0x14, 0x42],
 	[-16, -2, 0x18, 0x42]]
 const S_DIR_ADJ := [0x00, 0xfc, 0x04, 0xf8, 0x08]
-const SPEED_CODE := [0, 0, 0, 0, 1, 2]           # bullet speed class by weapon
-const SPRITE := [0x05, 0x19, 0x06, 0x00, 0x1a]  # by weapon: normal, M, S, L, F
+const SPEED_CODE := [0, 0, 0, 0, 1, 0, 0]        # bullet speed class by weapon
+const SPRITE := [0x05, 0x19, 0x06, 0x00, 0x1a, 0x05, 0x05]  # by weapon: normal, M, S, L, F, G, R
 ## glowing pictures by weapon (assets/mermi, see Parlak)
-const PARLAK := ["oyuncu_normal", "oyuncu_hizli", "oyuncu_yayilim", "oyuncu_lazer", "oyuncu_alev"]
+const PARLAK := ["oyuncu_normal", "oyuncu_hizli", "oyuncu_yayilim", "oyuncu_lazer", "oyuncu_alev",
+	"oyuncu_gudumlu", "oyuncu_roket"]
+## v2.0: homing missiles (G) and rockets (R)
+const G_HIZ := 3.4
+const G_DONUS := 0.11          # radians a homing missile can turn per frame
+const R_HIZ_BAS := 2.4
+const R_HIZ_SON := 5.6
+const R_ALAN := 36.0           # the rocket's blast radius
 # velocity tables (x, y) in pixels per frame: 32 directions at 1x, 1.375x
 # and 1.75x speed, then 8 directions for each speed on inclines
 const VEL_TABLES := [
@@ -41,6 +48,9 @@ var attr := 0x02
 var sprite_code := 0x05
 var sprite: Sprite2D
 var glow: Sprite2D
+## damage per hit (rockets hit twice as hard)
+var hasar := 1
+var hedef = null               # what a homing missile is after
 
 
 func _ready() -> void:
@@ -50,9 +60,9 @@ func _ready() -> void:
 	add_child(glow)
 
 
-func setup(p: Player, s_index: int, on_incline: bool) -> void:
+func setup(p: Player, s_index: int, on_incline: bool, silah := -1) -> void:
 	owner_player = p
-	weapon = p.weapon
+	weapon = p.weapon if silah < 0 else silah
 	var row: Array = (POS_DIR_INCLINE if on_incline else POS_DIR)[p.aim_dir]
 	pos = p.pos + Vector2(row[1], row[0])
 	attr = row[3]
@@ -63,6 +73,11 @@ func setup(p: Player, s_index: int, on_incline: bool) -> void:
 	if weapon != Player.Weapon.L:
 		code = min(SPEED_CODE[weapon] + (1 if p.rapid else 0), 2)
 	vel = _velocity(code, dir, on_incline)
+	if weapon == Player.Weapon.G:
+		vel = vel.normalized() * G_HIZ
+	elif weapon == Player.Weapon.R:
+		vel = vel.normalized() * R_HIZ_BAS
+		hasar = 2
 	sprite_code = SPRITE[weapon]
 	if weapon == Player.Weapon.L:
 		sprite_code = [0x15, 0x17, 0x16, 0x18, 0x16, 0x16, 0x15, 0x16, 0x16, 0x18, 0x16, 0x17, 0x15][p.aim_dir]
@@ -90,6 +105,14 @@ func step() -> bool:
 		Sprites.show(sprite, "e_04_2")
 		return timer > 0
 	timer += 1
+	if weapon == Player.Weapon.G:
+		_gudum()
+		if timer > 110:
+			return false
+	elif weapon == Player.Weapon.R:
+		vel = vel.normalized() * minf(R_HIZ_SON, vel.length() + 0.09)
+		if timer % 3 == 0 and Parlak.ac():
+			_iz()
 	pos += vel
 	var s: Vector2 = pos - level.cam
 	if s.y >= 0xf0 or s.y < -8 or s.x < 8 or s.x >= Level.VIEW.x:
@@ -107,6 +130,10 @@ func step() -> bool:
 		if weapon == Player.Weapon.F:
 			glow.scale = Vector2.ONE * (1.0 + 0.15 * sin(timer * 0.8))
 		return true
+	if weapon >= Player.Weapon.G:
+		Sprites.show(sprite, "mermi_g" if weapon == Player.Weapon.G else "mermi_r")
+		sprite.rotation = vel.angle()
+		return true
 	var pal := attr
 	if weapon == Player.Weapon.F:
 		pal = (attr & 0xc0) | ((timer >> 2) & 3)
@@ -115,8 +142,65 @@ func step() -> bool:
 
 
 func explode() -> void:
+	if state == 1 and weapon == Player.Weapon.R:
+		call_deferred("_patla")
 	state = 2
 	timer = 6
+	sprite.rotation = 0.0
+
+
+## v2.0, G: turn toward the nearest enemy ahead (a boss's weapon if it has one).
+func _gudum() -> void:
+	if hedef == null or not is_instance_valid(hedef) or hedef.removed or hedef.dying:
+		hedef = null
+		var en := 260.0
+		for e in level.enemies:
+			if e.removed or e.dying or e is EnemyBullet or e.has_method("picked_up") or e.bullets_pass:
+				continue
+			if e.hp >= 0xf0 and not e.is_boss:
+				continue
+			var d: Vector2 = e.pos - pos
+			if d.length() < en and d.dot(vel) > -0.2 * d.length() * vel.length():
+				en = d.length()
+				hedef = e
+	if hedef == null:
+		return
+	var tp: Vector2 = hedef.hedef_nokta() if hedef.has_method("hedef_nokta") else hedef.pos
+	var istenen := (tp - pos).angle()
+	var a := vel.angle()
+	a += clampf(wrapf(istenen - a, -PI, PI), -G_DONUS, G_DONUS)
+	vel = Vector2.from_angle(a) * G_HIZ
+
+
+## A puff of smoke behind a rocket.
+func _iz() -> void:
+	var s := Parlak.sprite()
+	s.texture = Parlak.doku("duman_iz")
+	if s.texture == null:
+		return
+	s.visible = true
+	s.position = pos - vel * 2.0
+	s.modulate.a = 0.7
+	level.actors.add_child(s)
+	var tw := s.create_tween()
+	tw.tween_property(s, "modulate:a", 0.0, 0.35)
+	tw.parallel().tween_property(s, "scale", Vector2(1.8, 1.8), 0.35)
+	tw.tween_callback(s.queue_free)
+
+
+## v2.0, R: the blast hurts everything around it.
+func _patla() -> void:
+	if level == null or not is_instance_valid(level):
+		return
+	level.spawn_explosion(pos, true)
+	level.shake = maxi(level.shake, 4)
+	for e in level.enemies.duplicate():
+		if e.removed or e.dying or e is EnemyBullet or e.has_method("picked_up") or e.is_boss:
+			continue
+		if e.hp >= 0xf0 or e.bullets_pass:
+			continue
+		if (e.pos - pos).length() < R_ALAN:
+			e.hasar_al(1)
 
 
 func can_hit() -> bool:

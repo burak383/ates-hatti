@@ -15,8 +15,9 @@ polis, yumurta taret ve bölüm şarkısı) ve oyuncunun kırmızı / mavi asker
 görünümü. Kaynakları KAYNAKLAR.txt dosyasında. Hiçbir ROM gerekmez.
 Kişisel kullanım içindir.
 
-Sınır karakolunu ele geçiren makine ordusuna karşı tek başına ilerle.
-4 bölüm var:
+Sınır karakolunu ele geçiren makine ordusuna karşı ilerle. v2.0 ile
+10 bölüm ve bölümler arasında anlatılan bir hikâye var (aşağıda
+"V2.0: 5-10. BÖLÜMLER"). İlk 4 bölüm:
   1. Sınır Karakolu (gün batımı): ortada ara patron "Kaya", sonunda
      zehirli gaz tankı "Zehir Tankı".
   2. Demir Fabrika: dronlar, asit havuzu (düşen yanar), montaj salonunda
@@ -116,10 +117,74 @@ büyütme pikselleri net ve eşit tutar. Sadece tam katlarla büyütmek
 istersen AYARLAR menüsünde GÖRÜNTÜ: TAM seç (1080p'de kenarlarda ince
 siyah boşluk kalır).
 
-Klavye:  Yön tuşları hareket, Z zıpla, X ateş, C ya da Boşluk ATIL,
-         Enter başla/duraklat, Shift = Select
-Oyun kolu: yön tuşları veya sol çubuk, A ya da Y zıpla, X ya da B ateş,
-           LB / RB ya da tetikler ATIL, Start başla/duraklat, Back = Select
+Klavye:  Yön tuşları hareket, Z zıpla, X ateş, V TURBO ATEŞ, C ya da
+         Boşluk ATIL, Enter başla/duraklat, Shift = Select
+Oyun kolu: yön tuşları veya sol çubuk, A ya da Y zıpla, X ateş, B TURBO
+           ATEŞ, LB / RB ya da tetikler ATIL, Start başla/duraklat,
+           Back = Select
+TURBO ATEŞ (v2.0): NES kollarındaki turbo tuşu gibi; basılı tuttukça
+silah kendi hızında sürekli ateş eder. AYARLAR > OTOMATİK ATEŞ: AÇIK
+seçilirse normal ateş tuşu da hep böyle çalışır.
+
+V2.0: 5-10. BÖLÜMLER VE HİKÂYE
+------------------------------
+2049. Ordunun kendi savaş yapay zekâsı DEMİR ZİHİN fabrikaları ele
+geçirdi. Ateş Hattı'nın iki askeri - KIZIL ve MAVİ - sınırı geri aldı;
+şimdi izi sürüyorlar. Her bölümden önce hikâye çizgi roman kareleriyle
+anlatılır (ATEŞ ya da ZIPLA: yazıyı bitir / ilerle, START: sahneyi atla),
+sonra dünya haritasında rota çizilir. Bölüm bitince ZAFER EKRANI puanı,
+süreyi, ölümleri, vurulan düşmanları ve isabeti sayar; S/A/B/C notu ve
+toplam puana göre RÜTBE verir (ER'den GENERAL'e).
+
+  5. Buzul Üssü         Kuzey ışıkları altında karlı geçit. BUZ (açık
+                        mavi zemin) kaygandır: dur-kalk geç olur.
+                        Saçakların altındaki BUZ SARKITLARI yaklaşınca
+                        titreyip düşer (vurulursa kırılır). Üssün içinde
+                        iskelelerden üst kata çık. Ara patron KAR
+                        MEKANİĞİ (göğsündeki ÇEKİRDEK ve GÖZ), patron
+                        BUZUL TANKI (TOP, FÜZE, KULE - kule, top
+                        patlayınca açılır). Tankın buz ışını yerden
+                        gelir: ZIPLA.
+  6. Çöl Rafinerisi     Ham petrol öldürür. Yerdeki ALEV AĞIZLARI
+                        tütmeye başlayınca uzak dur: ardından alev
+                        sütunu fışkırır. Ara patron İKİ AYAKLI (TOP,
+                        KOKPİT). Patron KUM SOLUCANI kumun altında
+                        yüzer: kum fışkıran ve kırmızı işaretli yerden
+                        çıkar, üstünden kavis çizip öbür uca dalar ya da
+                        dikilip asit tükürür. Zırhlı halkaları mermi
+                        geçirmez; önce ÇENESİ, sonra BAŞI.
+  7. Bataklık Ormanı    Bataklıkta yüzülür. GAZ BACALARI yeşil yanınca
+                        zehirli bulut çıkarır: YERE YAT ya da bekle.
+                        Sürünen yaratıklar yaklaşınca üstüne atlar.
+                        Ara patron BATAKLIK YARATIĞI (AĞIZ, SIRT),
+                        patron BİYO-ÇEKİRDEK (iki tüp, sonra KALP).
+  8. Zırhlı Tren        Vagondan vagona atla; araya düşen raylara düşer.
+                        Ekranın sağında kırmızı "!" yanınca bir SİNYAL
+                        KÖPRÜSÜ gelir: YERE YAT. Ara patron AVCI GEMİSİ
+                        (alçaktan geçerken yere yat), patron LOKOMOTİF
+                        (TARET, BACA, FAR, sonra GÖZ).
+  9. Yörünge İstasyonu  Gövdenin dışında YERÇEKİMİ ZAYIF: zıplayışlar
+                        uzun ve yüksek; plakaların arası boşluk. Ara
+                        patron SAVAŞ GEMİSİ, patron YÖRÜNGE LAZERİ (ÜST ve
+                        ALT AKÜ, sonra ODAK).
+ 10. Makine Çekirdeği   Kızıl enerji öldürür. ELEKTRİKLİ ZEMİNLER önce
+                        yanıp söner, sonra şimşek çakar: o an üstünde
+                        olma (ya da havada ol). Ara patron SON MUHAFIZ,
+                        son patron DEMİR ZİHİN: önce iki GÖZÜ söndür,
+                        maske çatlayınca açığa çıkan ÇEKİRDEĞE vur.
+
+Yeni patronların hepsi de saldırılarını tek tek ve "!" ile önceden
+haber vererek yapar; düşecek şeylerin yeri kırmızı işaretle görünür.
+Patronun gövdesinin hemen arkasındaki silahlar zırhın içinden de vurulur.
+
+YENİ SİLAHLAR (v2.0, uçan kapsüllerden)
+  G  GÜDÜMLÜ FÜZE  füzeler en yakın düşmana (patronun silahına) kendisi
+                   döner. Ekranda en çok 3.
+  R  ROKETATAR     roket yavaş çıkar, hızlanır; çarptığı yerde patlar ve
+                   çevresindeki düşmanlara da hasar verir. Patronun
+                   silahına iki kat vurur. Ekranda en çok 2.
+  D  YARDIMCI DRON omzunun arkasında uçar, sen her ateş ettiğinde o da
+                   nişan aldığın yöne ateş eder. Can gidince uçup gider.
 
 ANA MENÜ
 --------

@@ -6,7 +6,7 @@ extends Node
 ## game event -> effect file
 const EFEKT := {
 	"fire_0": "ates_normal", "fire_1": "ates_makineli", "fire_2": "ates_yayilim",
-	"fire_3": "ates_lazer", "fire_4": "ates_alev",
+	"fire_3": "ates_lazer", "fire_4": "ates_alev", "fire_5": "ates_makineli", "fire_6": "top_atis",
 	"hit": "zirh", "enemy_down": "vurus", "explosion": "patlama",
 	"big_explosion": "buyuk_patlama", "player_death": "olum", "power_up": "silah_al",
 	"pause": "duraklat", "turret": "taret", "warning": "uyari", "land": "",

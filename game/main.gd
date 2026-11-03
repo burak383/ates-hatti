@@ -22,13 +22,13 @@ extends Node
 const ACTIONS := {
 	"right": Player.RIGHT, "left": Player.LEFT, "down": Player.DOWN, "up": Player.UP,
 	"start": Player.START, "select": Player.SELECT, "fire": Player.B, "jump": Player.A,
-	"dash": Player.DASH,
+	"dash": Player.DASH, "turbo": Player.TURBO | Player.B,
 }
-## Default gamepad buttons (SDL / Xbox layout): A or Y jump, X or B fire,
-## LB or RB (or a trigger) dash.
-const DEFAULT_PAD := {"jump": [0, 3], "fire": [2, 1], "start": [6], "select": [4], "dash": [9, 10]}
+## Default gamepad buttons (SDL / Xbox layout): A or Y jump, X fire, B turbo
+## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
+const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v1.9.3"
+const SURUM := "v2.0"
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
 
@@ -93,7 +93,7 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
+		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "silah", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
 				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
@@ -170,6 +170,9 @@ func _start_level() -> void:
 		_message_screen("BÖLÜM %d OKUNAMADI" % levels[level_i].n, "bolum dosyasini kontrol et")
 		return
 	level.carry = carry
+	if args.has("silah"):
+		# test option (v2.0): --silah G|R|D|M|S|L|F gives that weapon at the start
+		_test_silah.call_deferred(str(args.silah).to_upper())
 	if args.has("konum"):
 		var k := str(args.konum).split(",")
 		level.test_konum = Vector2(float(k[0]), float(k[1]))
@@ -463,23 +466,15 @@ func _ending() -> void:
 	if level:
 		level.queue_free()
 		level = null
-	var root := Node2D.new()
-	root.add_child(_backdrop())
-	_text(root, "TEBRİKLER!", Vector2(ORTA, 56), Color("fff2a0"), true)
-	_text(root, "SINIR HATTI GÜVENDE.\nMAKİNE ORDUSU GERİ ÇEKİLDİ.", Vector2(ORTA, 100))
-	_text(root, "PUAN %d" % int(carry.get("score", 0)), Vector2(ORTA, 140), Color("ffc868"))
-	_text(root, "YENİ BÖLÜM YAPMAK İÇİN\nBOLUM_REHBERI.TXT DOSYASINA BAK", Vector2(ORTA, 170), Color("a890d0"))
-	screen = root
-	add_child(root)
-	Ses.song("bolum_sonu", false)
-	await _wait_frames(120)
-	while true:
-		await get_tree().physics_frame
-		if screen != root:
-			return
-		if _pressed_start():
-			_show_title()
-			return
+	# v2.0: the credits roll (game/sahne/jenerik.gd)
+	var j := Jenerik.new()
+	j.puan = int(carry.get("score", 0))
+	j.input_source = _read_input
+	screen = j
+	add_child(j)
+	await j.bitti
+	if screen == j:
+		_show_title()
 
 
 func _message_screen(title: String, sub: String) -> void:
@@ -499,7 +494,7 @@ func _pressed_start() -> bool:
 func _setup_input() -> void:
 	var keys := {"right": [KEY_RIGHT], "left": [KEY_LEFT], "down": [KEY_DOWN], "up": [KEY_UP],
 		"jump": [KEY_Z], "fire": [KEY_X], "start": [KEY_ENTER], "select": [KEY_BACKSLASH, KEY_SHIFT],
-		"dash": [KEY_C, KEY_SPACE]}
+		"dash": [KEY_C, KEY_SPACE], "turbo": [KEY_V]}
 	var pad := _load_pad_config()
 	var dpad := {"right": JOY_BUTTON_DPAD_RIGHT, "left": JOY_BUTTON_DPAD_LEFT,
 		"down": JOY_BUTTON_DPAD_DOWN, "up": JOY_BUTTON_DPAD_UP}
@@ -530,7 +525,7 @@ func _setup_input() -> void:
 
 
 ## kontroller.cfg next to the game (or in the project) remaps gamepad buttons:
-## [gamepad] jump="0,3"  fire="2,1"  start="6"  select="4"  dash="9,10"
+## [gamepad] jump="0,3"  fire="2"  turbo="1"  start="6"  select="4"  dash="9,10"
 ## (Godot / SDL button numbers)
 func _load_pad_config() -> Dictionary:
 	var out := DEFAULT_PAD.duplicate(true)
@@ -663,9 +658,30 @@ func _bot_bitir() -> void:
 
 # ------------------------------------------------------------ testing ----
 
+func _test_silah(s: String) -> void:
+	await _wait_frames(5)
+	if level == null or level.player == null:
+		return
+	var p: Player = level.player
+	match s:
+		"G": p.weapon = Player.Weapon.G
+		"R": p.weapon = Player.Weapon.R
+		"M": p.weapon = Player.Weapon.M
+		"S": p.weapon = Player.Weapon.S
+		"L": p.weapon = Player.Weapon.L
+		"F": p.weapon = Player.Weapon.F
+		"D": p.dron_al()
+		"GD": 
+			p.weapon = Player.Weapon.G
+			p.dron_al()
+		"RD":
+			p.weapon = Player.Weapon.R
+			p.dron_al()
+
+
 func _load_script(path: String) -> void:
 	var names := {"A": Player.A, "B": Player.B, "SELECT": Player.SELECT, "START": Player.START, "C": Player.DASH,
-		"UP": Player.UP, "DOWN": Player.DOWN, "LEFT": Player.LEFT, "RIGHT": Player.RIGHT}
+		"UP": Player.UP, "DOWN": Player.DOWN, "LEFT": Player.LEFT, "RIGHT": Player.RIGHT, "T": Player.TURBO | Player.B}
 	for line in FileAccess.get_file_as_string(path).split("\n"):
 		line = line.strip_edges()
 		if line == "" or line.begins_with("#"):

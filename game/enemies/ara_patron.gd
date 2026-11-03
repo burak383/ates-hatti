@@ -253,7 +253,7 @@ func hit_by_bullet(b) -> bool:
 		return false
 	level.sound("hit")
 	if routine == 1:
-		hp -= 1
+		hp -= b.hasar if "hasar" in b else 1
 		hit_flash = 3
 		if hp <= 0:
 			hp = 0

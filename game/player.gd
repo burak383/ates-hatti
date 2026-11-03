@@ -15,8 +15,11 @@ const LEFT := 0x02
 const RIGHT := 0x01
 ## Dash (escape) button: C / Space on the keyboard, LB / RB on a gamepad.
 const DASH := 0x100
+## v2.0: the TURBO fire button (like the NES Advantage's turbo B): held
+## together with B, the weapon keeps firing at its own pace
+const TURBO := 0x200
 
-enum Weapon { REGULAR, M, S, L, F }
+enum Weapon { REGULAR, M, S, L, F, G, R }
 
 const GRAVITY := 0x23 / 256.0
 const JUMP_VEL := -4.0625          # jump take-off speed (px/frame)
@@ -68,6 +71,8 @@ var action_state := 0xff
 var weapon := Weapon.REGULAR
 var rapid := false
 var m_fire_delay := 0
+var oto_ates := 0          # v2.0: frames until autofire shoots again
+var dron = null            # v2.0: the helper drone (D capsule), YardimciDron
 var new_life_timer := 0
 var invincible_timer := 0  # B (barrier) weapon
 var lives := 3
@@ -299,6 +304,7 @@ func _state_dead() -> void:
 	if not Ayar.d("silah_kalir"):
 		weapon = Weapon.REGULAR
 		rapid = false
+		dron_kaybet()
 	state = 1
 
 
@@ -336,6 +342,7 @@ func kill(cause := "") -> void:
 		if not Ayar.d("silah_kalir"):
 			weapon = Weapon.REGULAR
 			rapid = false
+			dron_kaybet()
 		state = 1
 		return
 	level.sound("player_death")
@@ -667,15 +674,44 @@ func _handle_weapon_fire() -> void:
 				_create_bullets()
 		_:
 			if ctrl_diff & B:
+				oto_ates = OTO_ARA[weapon]
 				_create_bullets()
+			elif (Ayar.otomatik_ates or ctrl & TURBO) and ctrl & B:
+				# v2.0 turbo: holding fire keeps firing at the weapon's own pace
+				oto_ates -= 1
+				if oto_ates <= 0:
+					oto_ates = OTO_ARA[weapon]
+					_create_bullets()
+
+
+## Frames between autofire shots, by weapon (REGULAR, M, S, L, F, G, R).
+const OTO_ARA := [6, 6, 10, 10, 10, 12, 20]
+## Bullets on screen at most, by weapon.
+const MERMI_SINIR := [4, 6, 10, 5, 2, 3, 2]
 
 
 func _create_bullets() -> void:
 	recoil_timer = 0x11 if surface == 4 or ctrl & (LEFT | RIGHT) else 0x05
 	var on_incline := weapon != Weapon.S and surface >= 6 and surface <= 0x0b
 	var count := 5 if weapon == Weapon.S or weapon == Weapon.L else 1
-	var limit: int = [4, 6, 10, 5, 2][weapon]
+	var limit: int = MERMI_SINIR[weapon]
 	for i in count:
 		if level.player_bullet_count(self) >= limit:
 			break
 		level.spawn_player_bullet(self, i, on_incline)
+	if dron and is_instance_valid(dron):
+		dron.ates()
+
+
+## v2.0: the helper drone (D capsule) - lost when the player dies.
+func dron_al() -> void:
+	if dron and is_instance_valid(dron):
+		return
+	dron = YardimciDron.new()
+	dron.kur(level, self)
+
+
+func dron_kaybet() -> void:
+	if dron and is_instance_valid(dron):
+		dron.git()
+	dron = null

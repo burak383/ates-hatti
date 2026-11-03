@@ -211,7 +211,7 @@ enemy_type = "dusen"
 position = Vector2(2232, 168)
 script = ExtResource("12_qxr6m")
 enemy_type = "flying_capsule"
-attrs = 2
+attrs = 7
 
 [node name="dusen_8" type="Marker2D" parent="Enemies"]
 position = Vector2(920, 184)
