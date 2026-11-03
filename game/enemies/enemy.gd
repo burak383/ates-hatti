@@ -119,23 +119,24 @@ func draw_sprite() -> void:
 ## Sprite key of a frame, using the level's enemy colour set when it has one.
 func sprite_key(code: int, attr: int) -> String:
 	var k := Sprites.enemy_key(code, attr)
-	if level and level.dusman_seti in ["m", "n"]:
+	var ds: String = level.dusman_seti if level else ""
+	if ds != "" and Sprites.kos_sayisi(ds) > 0:
 		# v1.7, level 3: black soldiers and Reaperbots with more frames than
-		# the codes have (magma.py); v1.9, level 4: robot cops (neon.py),
-		# the same Reaperbots
-		var ds: String = level.dusman_seti
+		# the codes have (magma.py); v1.9, level 4: robot cops (neon.py);
+		# v2.0, levels 5-10: soldiers of each front (dusmanlar_v2.py)
 		if dying == 1 and Sprites.has(ds + "_vurul"):
 			return ds + "_vurul"
+		var ucan: String = Sprites.ucan_seti(ds)
 		var anim: int = ((level.frame >> 2) + get_instance_id() % 8) & 7
 		if code >= 0x1b and code <= 0x1f:
-			var n := 10 if ds == "n" else 8
+			var n := Sprites.kos_sayisi(ds)
 			return "%s_kos_%d" % [ds, ((level.frame >> 2) + get_instance_id() % n) % n]
 		if code == 0x50 or code == 0x51:
-			return "m_uc_%d" % anim
+			return "%s_uc_%d" % [ucan, anim]
 		if code == 0x52:
-			return "m_pike_%d" % anim
-	if level and level.dusman_seti != "":
-		var k2: String = level.dusman_seti + k.substr(1)
+			return "%s_pike_%d" % [ucan, anim]
+	if ds != "":
+		var k2: String = ds + k.substr(1)
 		if Sprites.has(k2):
 			return k2
 	return k

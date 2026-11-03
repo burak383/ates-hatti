@@ -1,0 +1,44 @@
+v2.0 (bölüm 5-10) için OpenGameArt.org'dan alınan kaynaklar
+==========================================================
+Hepsi CC0 (kamu malı): izin ya da isim vermek gerekmez; yine de teşekkür
+olarak oyunun jeneriğinde ve KAYNAKLAR.txt'de adları yazılı.
+
+Görseller
+  Sideview Sci-Fi - Patreon Collection   ansimuz      CC0
+      https://opengameart.org/content/sideview-sci-fi-patreon-collection
+      (uzay askeri, uzaylılar, mekanik, tank, iki ayaklı, uzay gemisi,
+       ortam katmanları, aksesuarlar)
+  Gothicvania Rocky Pass Environment      ansimuz      CC0
+      https://opengameart.org/content/gothicvania-rocky-pass-environment
+  SunnyLand Tall Forest Environment       ansimuz      CC0
+      https://opengameart.org/content/sunnyland-tall-forest-environment
+  Warped Sci-Fi Lab                       ansimuz      CC0
+      https://opengameart.org/content/warped-sci-fi-lab
+  Gothicvania Junk Wasteland Environment  ansimuz      CC0
+      https://opengameart.org/content/gothicvania-junk-wasteland-environment
+  MegaBot Areas Pack 1                    ansimuz      CC0
+      https://opengameart.org/content/megabot-areas-pack-1
+  Warped Space Shooter                    ansimuz      CC0
+      https://opengameart.org/content/warped-space-shooter
+  Warped Vehicles                         ansimuz      CC0
+      https://opengameart.org/content/warped-vehicles
+  Dark Winter Background                  dlsxjvb1     CC0
+      https://opengameart.org/content/dark-winter-background
+  2D Platformer Snow Pack                 Tio Aimar    CC0  (incelendi, kullanılmadı)
+      https://opengameart.org/content/2d-platformer-snow-pack
+
+Müzikler (assets/music/)
+  bolum5.ogg  Chiptune: Exploration            ansimuz  CC0
+      https://opengameart.org/content/chiptune-exploration
+  bolum6.ogg  Up and Right                     ansimuz  CC0
+      https://opengameart.org/content/up-and-right
+  bolum7.ogg  Dark Happy World                 ansimuz  CC0
+      https://opengameart.org/content/dark-happy-world
+  bolum8.ogg  Cyber Runner Music               ansimuz  CC0
+      https://opengameart.org/content/cyber-runner-music
+  bolum9.ogg  Going Up - adventure Chiptune    ansimuz  CC0
+      https://opengameart.org/content/going-up-adventure-chiptune
+  boss5.ogg   Boss Fight 2                     ansimuz  CC0
+      https://opengameart.org/content/boss-fight-2
+
+Lisans sayfaları 2026-11-03'te kontrol edildi.

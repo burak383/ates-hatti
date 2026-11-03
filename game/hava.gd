@@ -2,14 +2,14 @@
 ## snow falling and swaying, sand blown sideways, leaves drifting, sparks
 ## rising. Drawn over the level (under the HUD); the flakes move with the
 ## camera a little so they feel like they are in the scene. Only between
-## the given columns (fading in and out at the ends).
+## the given columns (fading in and out at the ends); several ranges can be
+## given: "hava: kar 0:100 172:260".
 class_name Hava
 extends CanvasLayer
 
 var level
 var tur := "kar"
-var x0 := -INF
-var x1 := INF
+var araliklar: Array = []      # [x0, x1] in pixels; empty = everywhere
 var parca: Array = []           # [x, y, vx, vy, phase, size, colour index]
 var rng := RandomNumberGenerator.new()
 var cizim: Node2D
@@ -27,9 +27,9 @@ func kur(lv, tanim: String) -> void:
 	level = lv
 	var p := tanim.split(" ", false)
 	tur = p[0] if p.size() > 0 else "kar"
-	if p.size() > 1 and p[1].contains(":"):
-		x0 = float(p[1].get_slice(":", 0)) * 16.0
-		x1 = float(p[1].get_slice(":", 1)) * 16.0
+	for k in range(1, p.size()):
+		if p[k].contains(":"):
+			araliklar.append([float(p[k].get_slice(":", 0)) * 16.0, float(p[k].get_slice(":", 1)) * 16.0])
 	rng.seed = 11
 	var n: int = {"kar": 90, "kum": 70, "yaprak": 26, "kivilcim": 40}.get(tur, 60)
 	for i in n:
@@ -63,8 +63,13 @@ func _yeni(her_yer: bool) -> Array:
 func guc() -> float:
 	if level == null:
 		return 0.0
+	if araliklar.is_empty():
+		return 1.0
 	var x: float = level.cam.x + Level.VIEW.x / 2.0
-	return clampf(minf(x - x0, x1 - x) / 96.0, 0.0, 1.0)
+	var g := 0.0
+	for r in araliklar:
+		g = maxf(g, clampf(minf(x - r[0], r[1] - x) / 96.0, 0.0, 1.0))
+	return g
 
 
 func _process(_delta: float) -> void:

@@ -50,5 +50,29 @@
  "harita": {
   "dongu_basi": 4.4444,
   "sure": 22.222
+ },
+ "bolum5": {
+  "dongu_basi": 0.0,
+  "sure": 44.308
+ },
+ "bolum6": {
+  "dongu_basi": 0.0,
+  "sure": 80.0
+ },
+ "bolum7": {
+  "dongu_basi": 0.0,
+  "sure": 96.0
+ },
+ "bolum8": {
+  "dongu_basi": 0.0,
+  "sure": 98.0
+ },
+ "bolum9": {
+  "dongu_basi": 0.0,
+  "sure": 55.0
+ },
+ "boss5": {
+  "dongu_basi": 0.0,
+  "sure": 88.615
  }
 }

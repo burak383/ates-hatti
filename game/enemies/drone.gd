@@ -20,9 +20,9 @@ func init() -> void:
 	hp = 2
 	score = 400
 	box = Rect2(-9, -6, 18, 12)
-	if level.dusman_seti in ["m", "n"]:
-		# level 3: the bigger Reaperbot
-		box = Rect2(-13, -16, 26, 30)
+	if level.dusman_seti != "" and Sprites.kos_sayisi(level.dusman_seti) > 0:
+		# level 3 on: the bigger Reaperbot (or the front's own flyer)
+		box = Sprites.ucan_kutu(level.dusman_seti)
 		hp = 3
 	firing_delay = level.ilk_ates(70)
 	dive_timer = level.ates_arasi(200 if attrs & 1 == 0 else 130)

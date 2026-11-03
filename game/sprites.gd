@@ -43,6 +43,35 @@ func make_sprite() -> Sprite2D:
 	return s
 
 
+## v2.0: enemy art sets. Frames of the set's running soldier (0 = the set
+## only recolours some frames, see Enemy.sprite_key).
+var _kos := {}
+
+
+func kos_sayisi(ds: String) -> int:
+	if not _kos.has(ds):
+		var n := 0
+		while has("%s_kos_%d" % [ds, n]):
+			n += 1
+		_kos[ds] = n
+	return _kos[ds]
+
+
+## The set whose flying frames ("<set>_uc_0..7", "<set>_pike_0..7") a set's
+## drones use: its own, else level 3's Reaperbot.
+func ucan_seti(ds: String) -> String:
+	return ds if has(ds + "_uc_0") else "m"
+
+
+## A set's drone body box.
+func ucan_kutu(ds: String) -> Rect2:
+	var u := ucan_seti(ds)
+	if u == "m":
+		return Rect2(-13, -16, 26, 30)
+	var o = index.get(u + "_uc_0")
+	return Rect2(-o[4] + 3, -o[5] + 3, o[2] - 6, o[3] - 6)
+
+
 func has(key: String) -> bool:
 	return index.has(key)
 

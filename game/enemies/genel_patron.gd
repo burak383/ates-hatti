@@ -33,8 +33,13 @@ var ayar := {}                 # attack -> {numbers}
 var saldiri_1: Array = []      # attack order
 var saldiri_2: Array = []      # below half health (shuffled)
 var yardimci := "drone"        # what "cagir" calls
-var yagmur_tur := "kaya_tasi"  # what "yagmur" drops
+var yagmur_tur := "dusen"      # what "yagmur" drops
+var yagmur_attrs := 1          # (dusen: 1 icicle, 2 steel plate, 3 acid drop)
 var hasar_klasor := ""         # strips used once the first weapon is gone ("" = same)
+var giris_tur := "dus"         # dus: drops from above, sur: drives in from the right,
+                               # yerinde: rises out of the floor where it stands
+var sabit_yon := false         # always faces left (machines built into the arena)
+var kilit := {}                # PatronParca -> [parts that must go first]
 var _sway := 0.0
 var _isaretler: Array = []
 var _isin: ColorRect
@@ -82,12 +87,32 @@ func init() -> void:
 		_isaretler.append(m)
 
 
+var _giris_x := 0.0
+
+
 func _giris_basla() -> void:
 	if ucan:
 		pos.y = level.cam.y - 40
 		air = false
 		return
+	match giris_tur:
+		"sur":
+			_giris_x = pos.x
+			pos.x = level.cam.x + Level.VIEW.x + 140
+			air = false
+			return
+		"yerinde":
+			air = false
+			_giris_x = 90.0
+			return
 	super._giris_basla()
+
+
+func _giris_bitti() -> void:
+	routine = 1
+	no_player_hit = false
+	act = "rest"
+	t = 40
 
 
 func _giris() -> void:
@@ -95,12 +120,46 @@ func _giris() -> void:
 		pos.y = move_toward(pos.y, floor_y + ucus_y, 1.6)
 		_play("Idle", 6)
 		if absf(pos.y - (floor_y + ucus_y)) < 1.0:
-			routine = 1
-			no_player_hit = false
-			act = "rest"
-			t = 40
+			_giris_bitti()
 		return
+	match giris_tur:
+		"sur":
+			_play("Walk", 4)
+			pos.x = move_toward(pos.x, _giris_x, 1.4)
+			if level.frame % 10 == 0:
+				level.shake = 2
+			if absf(pos.x - _giris_x) < 0.5:
+				_landed()
+				_giris_bitti()
+			return
+		"yerinde":
+			# shaking and glowing into life
+			_play("Idle", 8)
+			_giris_x -= 1.0
+			alpha = clampf(1.0 - _giris_x / 90.0, 0.0, 1.0)
+			if int(_giris_x) % 12 == 0:
+				level.shake = 3
+				level.sound("charge")
+			if _giris_x <= 0:
+				alpha = 1.0
+				_landed()
+				_giris_bitti()
+			return
 	super._giris()
+
+
+func face_player() -> void:
+	if sabit_yon:
+		facing_left = true
+		return
+	super.face_player()
+
+
+## Strips a boss has no art for fall back to Idle.
+func _play(name: String, speed := 6, loop := true) -> void:
+	if serit and Serit.doku(serit.klasor, name) == null:
+		name = "Idle"
+	super._play(name, speed, loop)
 
 
 func _sira(phase2: bool) -> Array:
@@ -144,7 +203,7 @@ func _fight() -> void:
 
 ## A point in the frame (right-facing picture) -> world.
 func nokta(v: Vector2) -> Vector2:
-	var d := (v - serit.capa) * KAT
+	var d := (v - serit.capa) * serit.scale.x
 	if facing_left:
 		d.x = -d.x
 	return pos + d + serit.position
@@ -465,7 +524,7 @@ func _yagmur() -> void:
 				m.modulate.a = 0.4 + 0.6 * float((level.frame >> 2) & 1)
 			if t <= 0:
 				for x in _hedefler:
-					var r = level.spawn_enemy(yagmur_tur, Vector2(x, level.cam.y - 10), 0)
+					var r = level.spawn_enemy(yagmur_tur, Vector2(x, level.cam.y - 10), yagmur_attrs)
 					if r and "vel" in r:
 						r.vel = Vector2(0, 2.0)
 				for m in _isaretler:
@@ -510,11 +569,15 @@ func hit_by_bullet(b) -> bool:
 	if dying or routine == 2:
 		return false
 	var h: PatronParca = null
+	var zirh := false
 	for pp in parcalar:
 		if pp.canli() and kutu_dunya(kutu[pp]).has_point(b.pos):
+			if not _acik(pp):
+				zirh = true
+				continue
 			h = pp
 			break
-	if h == null and not dunya(govde).has_point(b.pos):
+	if h == null and not zirh and not dunya(govde).has_point(b.pos):
 		return false
 	if h == null or routine != 1:
 		level.sound("hit")
@@ -523,6 +586,14 @@ func hit_by_bullet(b) -> bool:
 	if h.vur(1):
 		_parca_patladi(h)
 	_hp_topla()
+	return true
+
+
+## Can this weapon be hit yet (all the parts in front of it gone)?
+func _acik(pp: PatronParca) -> bool:
+	for k in kilit.get(pp, []):
+		if k.canli():
+			return false
 	return true
 
 
@@ -554,7 +625,7 @@ func _parca_patladi(pp: PatronParca) -> void:
 ## For the test pilot: the weapon worth shooting at.
 func hedef_nokta() -> Vector2:
 	for pp in parcalar:
-		if pp.canli():
+		if pp.canli() and _acik(pp):
 			return kutu_dunya(kutu[pp]).get_center()
 	return dunya(govde).get_center()
 

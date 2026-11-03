@@ -88,12 +88,14 @@ def frames():
     im, ox, oy = _sandbag(sheet)
     for p in range(4):
         f['m_26_%d' % p] = (im, ox, oy)
-    # Reaperbot: 8 frames per row, 48x44 cells; row 1 upright, row 0 diving
-    reaper = _sheet_cells(os.path.join(SRC, 'reaperbot.png'), 48, 44, 8, 3)
+    # Reaperbot: 8 frames per row, 42x44 cells (v2.0: they were cut 48 wide,
+    # so the frames slid sideways and the 8th was the sheet's purple label);
+    # row 1 upright, row 0 diving
+    reaper = _sheet_cells(os.path.join(SRC, 'reaperbot.png'), 42, 44, 8, 3)
     # the art faces left; enemy frames face right (the game mirrors them)
     for i in range(8):
-        f['m_uc_%d' % i] = (reaper[1][i].transpose(Image.FLIP_LEFT_RIGHT), 23, 22)
-        f['m_pike_%d' % i] = (reaper[0][i].transpose(Image.FLIP_LEFT_RIGHT), 23, 22)
+        f['m_uc_%d' % i] = (reaper[1][i].transpose(Image.FLIP_LEFT_RIGHT), 20, 22)
+        f['m_pike_%d' % i] = (reaper[0][i].transpose(Image.FLIP_LEFT_RIGHT), 20, 22)
     # Spidbot (purple), 5 frames of 44x42
     spid = _sheet_cells(os.path.join(SRC, 'spidbot.png'), 44, 42, 5, 1)
     for i in range(5):

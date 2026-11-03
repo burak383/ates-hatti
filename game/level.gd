@@ -107,6 +107,15 @@ const ENEMY_SCRIPTS := {
 	"ara_komiser": preload("res://game/enemies/ara_komiser.gd"),
 	"boss_akbaba": preload("res://game/enemies/boss_akbaba.gd"),
 	"akbaba_fuze": preload("res://game/enemies/akbaba_fuze.gd"),
+	# v2.0: levels 5-10
+	"dusen": preload("res://game/enemies/dusen.gd"),
+	"alev_jeti": preload("res://game/enemies/alev_jeti.gd"),
+	"gaz_bacasi": preload("res://game/enemies/gaz_bacasi.gd"),
+	"kiris": preload("res://game/enemies/kiris.gd"),
+	"elektrik_zemin": preload("res://game/enemies/elektrik_zemin.gd"),
+	"uzayli": preload("res://game/enemies/uzayli.gd"),
+	"ara_kar_mekanigi": preload("res://game/enemies/ara_kar_mekanigi.gd"),
+	"boss_buzul_tanki": preload("res://game/enemies/boss_buzul_tanki.gd"),
 }
 const MAX_ENEMIES := 20
 
