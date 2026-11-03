@@ -22,6 +22,8 @@ const GRAVITY := 0x23 / 256.0
 const JUMP_VEL := -4.0625          # jump take-off speed (px/frame)
 const JUMP_VEL_WATER := -3.0
 const MAX_FALL := 5.0
+const BUZ_IVME := 0.045             # v2.0: on ice: speeding up (px/frame²)
+const BUZ_SURTUNME := 0.022         # and slowing down with nothing pressed
 const LANDING_TEST := 0x15         # feet test point below the sprite origin
 
 # Dash: a quick dodge along the ground or through the air (once per jump).
@@ -396,8 +398,14 @@ func _handle_movement() -> void:
 				idx = r
 			elif ctrl & LEFT:
 				idx = l
-			vel.x = VEL_TBL[idx]
-			vel.y = VEL_TBL[idx + 2]
+			if surface < 6 and level.buzda(pos.x, pos.y + LANDING_TEST):
+				# v2.0: ice: speed builds up and dies away slowly
+				var hedef: float = VEL_TBL[idx]
+				vel.x = move_toward(vel.x, hedef, BUZ_IVME if hedef != 0.0 else BUZ_SURTUNME)
+				vel.y = 0.0
+			else:
+				vel.x = VEL_TBL[idx]
+				vel.y = VEL_TBL[idx + 2]
 	else:
 		lr = _apply_gravity_and_air_control()
 	# @set_player_sprite_attr: face the pressed direction (right wins)
@@ -481,9 +489,11 @@ func _update_ghosts() -> void:
 
 
 func _apply_gravity_and_air_control() -> int:
-	vel.y += GRAVITY
-	if vel.y >= MAX_FALL:
-		vel.y = MAX_FALL
+	var k: float = level.yercekimi_k(pos.x)
+	vel.y += GRAVITY * k
+	var en_cok := MAX_FALL if k >= 1.0 else MAX_FALL * 0.7
+	if vel.y >= en_cok:
+		vel.y = en_cok
 	if ctrl & (LEFT | RIGHT):
 		jump_input = ctrl & (LEFT | RIGHT)
 	vel.x = 1.0 if jump_input & RIGHT else (-1.0 if jump_input & LEFT else 0.0)

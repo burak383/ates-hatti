@@ -119,7 +119,7 @@ const SUSLAR := {
 const SUS_DOKU := "res://assets/cevre/cevre.png"
 const ARKA := {"W": "duvar", "n": "duvar_pencere", "v": "duvar_izgara", "s": "duvar_serit",
 	"t": "duvar_ust", "p": "duvar_boru"}
-const SOLID := "#/\\%&w$"
+const SOLID := "#/\\%&w$_"
 
 var tiles := {}
 var errors: PackedStringArray = []
@@ -250,7 +250,14 @@ func _make_scene(name: String) -> Node2D:
 	root.set("allow_scroll_down", str(info.get("asagi_kaydir", "hayir")).to_lower() in ["evet", "true", "1"])
 	# v1.9.2: "su: asit" - the level's water burns (like lava) instead of
 	# being swum in
-	root.set("asit", str(info.get("su", "normal")).to_lower() in ["asit", "zehir", "evet"])
+	root.set("asit", str(info.get("su", "normal")).to_lower() in ["asit", "zehir", "evet", "petrol"])
+	# v2.0: "hava: kar" / "hava: kum 0:90" - weather drawn over the level
+	# (snow, blowing sand, leaves, sparks), optionally only between columns
+	root.set("hava", str(info.get("hava", "")))
+	# v2.0: "kaygan: evet" - the theme's ground is icy (see level.buzda);
+	# "yercekimi: 0.55 140:190" - weaker gravity between those columns
+	root.set("kaygan", str(info.get("kaygan", "hayir")).to_lower() in ["evet", "true", "1"])
+	root.set("yercekimi", str(info.get("yercekimi", "")))
 	var cam := PackedVector2Array()
 	for item in str(info.get("kamera", "")).split(" ", false):
 		if item.contains(":"):
@@ -506,6 +513,12 @@ func _place_ground(layer: TileMapLayer, x: int, y: int, ch: String) -> void:
 			_put(layer, x, y, "su")
 		"w":
 			_put(layer, x, y, "su_derin")
+		"_":
+			# v2.0: ice (slippery; themes without ice tiles draw metal)
+			var ad := ("buz_ust_sol" if open_l else "buz_ust_sag" if open_r else "buz_ust") if open_up else "buz_blok"
+			if not tiles.has(ad):
+				ad = ("metal_ust" if open_up else "metal_blok")
+			_put(layer, x, y, ad)
 
 
 func _crate(col: int, row: int) -> String:
@@ -555,5 +568,7 @@ func _background() -> CanvasLayer:
 			s.set_meta("bolge", l[4])
 		if l.size() > 5 and l[5]:
 			s.set_meta("dikey", true)
+		if l.size() > 6:
+			s.set_meta("kayma", float(l[6]))
 		bg.add_child(s)
 	return bg

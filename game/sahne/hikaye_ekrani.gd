@@ -30,6 +30,7 @@ var _bitti := false
 var eski: Sprite2D               # the panel sliding out
 var yeni: Sprite2D               # the panel shown
 var portre: Sprite2D
+var portre_arka: ColorRect
 var ad: Yazi
 var yazi: Yazi
 var ok: Yazi
@@ -45,6 +46,11 @@ func _ready() -> void:
 	yeni = _kare_sprite()
 	cizim = Cerceve.new()
 	add_child(cizim)
+	portre_arka = ColorRect.new()
+	portre_arka.color = Color("05030a")
+	portre_arka.position = KUTU.position + Vector2(2, 2)
+	portre_arka.size = Vector2(73, 73)
+	add_child(portre_arka)
 	portre = Sprite2D.new()
 	portre.centered = false
 	portre.position = Vector2(KUTU.position.x + 3, KUTU.position.y + 3)
@@ -119,6 +125,7 @@ func _satir_kur() -> void:
 	ad.color = Color(bilgi[1])
 	var p := "res://assets/hikaye/portre_%s.png" % bilgi[0]
 	portre.texture = load(p) if bilgi[0] != "" and ResourceLoader.exists(p) else null
+	portre_arka.visible = portre.texture != null
 	var x := YAZI_X if portre.texture else KUTU.position.x + 10.0
 	ad.position.x = x
 	yazi.position.x = x
@@ -213,4 +220,3 @@ class Cerceve extends Node2D:
 		draw_rect(b, Color(0.07, 0.04, 0.12))
 		draw_rect(b.grow(2), koyu, false, 1.0)
 		draw_rect(b.grow(1), acik, false, 1.0)
-		draw_rect(Rect2(b.position + Vector2(2, 2), Vector2(73, 73)), koyu)

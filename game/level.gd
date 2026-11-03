@@ -39,6 +39,19 @@ signal checkpoint(x: float)
 ## "su: asit"): falling in burns the player up like lava. Not ground to
 ## stand on, to drop in on or to come back to after a fall.
 @export var asit := false
+## v2.0: weather over the level: "kar", "kum", "yaprak", "kivilcim" (header
+## "hava: kar", or "hava: kar 0:120" for those columns only)
+@export var hava := ""
+## v2.0: header "kaygan: evet" (kept for the level files; ice comes from
+## the "buz" tiles, see buzda)
+@export var kaygan := false
+## v2.0: header "yercekimi: 0.55 140:190" - gravity times 0.55 between
+## columns 140 and 190 (outside the orbital station)
+@export var yercekimi := ""
+var buz := PackedByteArray()   # 1 where an icy tile is (slippery to walk on)
+var _g_k := 1.0
+var _g_x0 := -1.0
+var _g_x1 := -1.0
 ## Player bullets and enemy bullets stop at inclines.
 @export var incline_bullet_collision := true
 ## Lives including the first one (when the level is started on its own).
@@ -205,6 +218,10 @@ func _ready() -> void:
 			camera.position = cam.floor()
 		player.lives -= 1
 		player.new_life_timer = Ayar.d("dogus_koruma")
+	if hava != "":
+		var hv := Hava.new()
+		add_child(hv)
+		hv.kur(self, hava)
 	hud = preload("res://game/hud.gd").new()
 	hud.level = self
 	add_child(hud)
@@ -248,6 +265,18 @@ func _build_grid() -> void:
 func _lav_ve_titrek() -> void:
 	lava.resize(gw * gh)
 	lava.fill(0)
+	buz.resize(gw * gh)
+	buz.fill(0)
+	for c in tiles.get_used_cells():
+		var td2 := tiles.get_cell_tile_data(c)
+		if td2 and str(td2.get_custom_data("ad")).begins_with("buz") and c.x >= 0 and c.y >= 0:
+			buz[c.y * gw + c.x] = 1
+	var gp := yercekimi.split(" ", false)
+	if gp.size() >= 1:
+		_g_k = float(gp[0])
+		if gp.size() >= 2 and gp[1].contains(":"):
+			_g_x0 = float(gp[1].get_slice(":", 0)) * 16.0
+			_g_x1 = float(gp[1].get_slice(":", 1)) * 16.0
 	var lav_layer := get_node_or_null("Lav") as TileMapLayer
 	if lav_layer:
 		for c in lav_layer.get_used_cells():
@@ -286,6 +315,22 @@ func _titrek_isle() -> void:
 				tiles.set_cell(c, 0, t.atlas)
 			else:
 				tiles.erase_cell(c)
+
+
+## v2.0: is the ground under these feet icy?
+func buzda(x: float, feet_y: float) -> bool:
+	var cx := floori(x) >> 4
+	var cy := floori(feet_y) >> 4
+	if cx < 0 or cy < 0 or cx >= gw or cy >= gh:
+		return false
+	return buz[cy * gw + cx] == 1
+
+
+## v2.0: gravity multiplier at this x (1.0 almost everywhere).
+func yercekimi_k(x: float) -> float:
+	if _g_x0 < 0:
+		return _g_k
+	return _g_k if x >= _g_x0 and x < _g_x1 else 1.0
 
 
 ## Is there lava at this point?

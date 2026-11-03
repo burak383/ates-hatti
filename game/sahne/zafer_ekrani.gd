@@ -59,12 +59,12 @@ func _ready() -> void:
 	baslik.hiza = Yazi.Hiza.ORTA
 	var alt := _yazi(Vector2(213, 40), Hikaye.bolum_adi(bolum), Color("c8c0e0"))
 	alt.hiza = Yazi.Hiza.ORTA
-	asker = Sprite2D.new()
+	asker = Sprites.make_sprite()
 	asker.position = Vector2(84, 150)
 	asker.scale = Vector2(3, 3)
 	add_child(asker)
 	var on: String = Ayar.KARAKTER_ONEK[clampi(karakter, 0, 2)]
-	Sprites.show(asker, "%s_kos_u_0" % on if on != "p" else "p_02")
+	Sprites.show(asker, "%s_02_0" % on)
 	var sure: int = int(ist.get("sure", 0)) / 60
 	var isabet := 0
 	if int(ist.get("atis", 0)) > 0:

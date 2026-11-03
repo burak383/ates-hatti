@@ -7,6 +7,8 @@
 ## v1.7: a level can have parts with their own layers: the ArkaPlan's
 ## metadata "bolgeler" lists [name, x where it starts] and each layer's
 ## "bolge" names its part; the layers fade over as the camera moves on.
+## v2.0: a layer's "kayma" (px per frame) slides it on by itself (the
+## landscape rushing past the armoured train, drifting clouds).
 @tool
 class_name ArkaPlan
 extends CanvasLayer
@@ -49,7 +51,8 @@ func _process(_delta: float) -> void:
 			c.region_rect = Rect2(floorf(cam.x * hiz.x), floorf(cam.y * hiz.y), Level.VIEW.x, Level.VIEW.y)
 			c.position = Vector2.ZERO
 			continue
-		c.region_rect.position.x = floorf(cam.x * hiz.x)
+		var kay: float = c.get_meta("kayma", 0.0) * float(level.frame)
+		c.region_rect.position.x = floorf(cam.x * hiz.x + kay)
 		c.position.y = floorf(base.y + (bottom - cam.y) * hiz.y)
 
 
