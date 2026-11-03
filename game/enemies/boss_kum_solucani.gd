@@ -40,8 +40,8 @@ func _kur() -> void:
 	govde = Rect2(-8, -44, 120, 84)
 	lock_screen_x = Level.VIEW.x / 2.0
 	# boxes around the head at 2x, for the head facing right
-	cene = parca("ÇENE", 16, Rect2(10, 2, 100, 34))
-	kafa = parca("BAŞ", 22, Rect2(-6, -48, 120, 84))      # the whole head
+	cene = parca("ÇENE", 22, Rect2(10, 2, 100, 34))
+	kafa = parca("BAŞ", 30, Rect2(-6, -48, 120, 84))      # the whole head
 	kilit = {kafa: [cene]}
 	ayar = {"yelpaze": {"adet": 5, "aci": 0.2, "v": 1.5}}
 	yagmur_attrs = 2

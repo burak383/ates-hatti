@@ -118,6 +118,8 @@ const ENEMY_SCRIPTS := {
 	"boss_buzul_tanki": preload("res://game/enemies/boss_buzul_tanki.gd"),
 	"ara_iki_ayakli": preload("res://game/enemies/ara_iki_ayakli.gd"),
 	"boss_kum_solucani": preload("res://game/enemies/boss_kum_solucani.gd"),
+	"ara_bataklik_yaratigi": preload("res://game/enemies/ara_bataklik_yaratigi.gd"),
+	"boss_biyo_cekirdek": preload("res://game/enemies/boss_biyo_cekirdek.gd"),
 }
 const MAX_ENEMIES := 20
 

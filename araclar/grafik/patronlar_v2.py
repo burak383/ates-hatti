@@ -17,7 +17,9 @@ the anchor are in PATRON (the game reads them from the boss scripts).
     python3 patronlar_v2.py
 """
 import colorsys
+import math
 import os
+import random
 
 from PIL import Image, ImageDraw, ImageEnhance
 
@@ -202,7 +204,8 @@ def alien():
     walk = [hsv_map(f, swamp) for f in cut(_img('sideview', 'alien-enemy-walk.png'), 57, flip=True)]
     idle = [hsv_map(f, swamp) for f in cut(_img('sideview', 'alien-enemy-idle.png'), 48, flip=True)]
     walk = square(walk, 60)
-    idle = square(idle, 60)
+    # the idle frames are narrower: line their heads up with the walk's
+    idle = [shift(f, 5, 0) for f in square(idle, 60)]
     attack = [shift(walk[2], 0, 0), shift(walk[3], 1, 0)]
     write('bataklik_yaratigi', idle, walk, attack, death([idle[0]] * 3))
 
@@ -228,6 +231,81 @@ def ship():
     write('savas_gemisi', fr, fr, attack, death(fr))
 
 
+# ------------------------------------------------- built bosses (1x) --
+
+def _arka(name):
+    return Image.open(os.path.join(SRC, 'arka', name + '.png')).convert('RGBA')
+
+
+def _blob(d, cx, cy, r, pulse, pal):
+    """The biomass heart: a lumpy organic ball with veins and an eye."""
+    for k, c in enumerate(pal):
+        rr = r - k * 3 + pulse
+        pts = []
+        for i in range(20):
+            a = i / 20 * math.tau
+            w = rr + 2.5 * math.sin(a * 3 + k) + 1.5 * math.sin(a * 5 + pulse)
+            pts.append((cx + math.cos(a) * w, cy + math.sin(a) * w * 1.1))
+        d.polygon(pts, fill=c + (255,))
+
+
+def biyo(pulse, glow):
+    """BİYO-ÇEKİRDEK, 176 x 176: two cloning tubes from the lab pack and a
+    big vat with the biomass heart between them, on a steel base."""
+    k = 176
+    im = Image.new('RGBA', (k, k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    tube_l = _arka('lab_tank-1')
+    tube_r = _arka('lab_tank-1').transpose(Image.FLIP_LEFT_RIGHT)
+    base_y = k - 16
+    # steel base and cables
+    d.rectangle([4, base_y, k - 4, k - 1], fill=(28, 40, 58, 255), outline=(10, 14, 24, 255))
+    for x in range(8, k - 8, 12):
+        d.rectangle([x, base_y + 4, x + 6, base_y + 8], fill=(60, 86, 110, 255))
+    im.alpha_composite(tube_l, (0, base_y - 122 + 6))
+    im.alpha_composite(tube_r, (k - 48, base_y - 122 + 6))
+    for y, col in ((60, (40, 70, 60)), (84, (30, 52, 46))):
+        d.line([40, y, 64, y + 6], fill=col + (255,), width=4)
+        d.line([k - 40, y, k - 64, y + 6], fill=col + (255,), width=4)
+    # the vat
+    x0, x1, y0, y1 = 46, k - 46, 22, base_y
+    d.rectangle([x0 - 4, y0 - 14, x1 + 4, y0], fill=(30, 46, 70, 255), outline=(10, 14, 24, 255))
+    for x in range(x0, x1, 8):
+        d.line([x, y0 - 10, x, y0 - 4], fill=(90, 130, 160, 255))
+    d.rectangle([x0 - 4, y1 - 14, x1 + 4, y1], fill=(30, 46, 70, 255), outline=(10, 14, 24, 255))
+    liquid = (40, 150, 90) if not glow else (90, 220, 120)
+    d.rectangle([x0, y0, x1, y1 - 14], fill=liquid + (255,), outline=(10, 14, 24, 255))
+    # glass shine
+    d.rectangle([x0 + 4, y0 + 4, x0 + 7, y1 - 20], fill=(170, 255, 220, 255))
+    d.rectangle([x1 - 8, y0 + 6, x1 - 7, y1 - 22], fill=(120, 220, 180, 255))
+    # bubbles
+    rnd = random.Random(pulse * 3 + 1)
+    for _ in range(9):
+        bx = rnd.randint(x0 + 8, x1 - 8)
+        by = rnd.randint(y0 + 6, y1 - 20)
+        d.ellipse([bx, by, bx + 3, by + 3], outline=(200, 255, 220, 255))
+    # the heart, its tentacles to the walls of the vat
+    cx, cy = k // 2, 82
+    for a in (0.3, 1.2, 2.0, 2.9, 3.6, 4.4, 5.3):
+        ex = cx + math.cos(a) * 40
+        ey = cy + math.sin(a) * 50
+        d.line([cx, cy, ex, ey], fill=(120, 40, 90, 255), width=3)
+        d.line([cx, cy, ex, ey], fill=(190, 80, 140, 255), width=1)
+    _blob(d, cx, cy, 24, pulse, [(70, 20, 60), (140, 40, 100), (200, 80, 150), (240, 140, 190)])
+    # its eye
+    eye = (255, 230, 80) if not glow else (255, 255, 220)
+    d.ellipse([cx - 9, cy - 7, cx + 9, cy + 7], fill=(30, 10, 20, 255))
+    d.ellipse([cx - 6, cy - 5, cx + 6, cy + 5], fill=eye + (255,))
+    d.ellipse([cx - 2, cy - 4, cx + 2, cy + 4], fill=(30, 10, 20, 255))
+    return im
+
+
+def biyo_cekirdek():
+    idle = [biyo(p, False) for p in (0, 1, 2, 1)]
+    attack = [biyo(2, True), biyo(1, True)]
+    write('biyo_cekirdek', idle, idle, attack, death(idle))
+
+
 def build():
     mech('kar_mekanigi', mech_ice)
     mech('son_muhafiz', mech_dark)
@@ -236,7 +314,8 @@ def build():
     alien()
     hover()
     ship()
-    print('patronlar_v2: 7')
+    biyo_cekirdek()
+    print('patronlar_v2: 8')
 
 
 if __name__ == '__main__':

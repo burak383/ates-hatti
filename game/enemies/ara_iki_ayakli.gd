@@ -13,8 +13,8 @@ func _kur() -> void:
 	# only the legs and the hull's belly stop bullets
 	govde = Rect2(-34, -70, 68, 70)
 	hiz = 1.5
-	var top := parca("TOP", 18, Rect2(48, 45, 18, 12), Vector2(64, 51))
-	var kok := parca("KOKPİT", 22, Rect2(35, 24, 25, 18), Vector2(52, 30))
+	var top := parca("TOP", 22, Rect2(48, 45, 18, 12), Vector2(64, 51))
+	var kok := parca("KOKPİT", 28, Rect2(35, 24, 25, 18), Vector2(52, 30))
 	gerek = {"ates": top, "yelpaze": kok}
 	ayar = {"ates": {"sayi": 4, "ara": 8, "hiz": 2}, "yelpaze": {"adet": 5, "aci": 0.24, "tekrar": 2}}
 	saldiri_1 = ["ates", "sicra", "yelpaze", "hucum"]

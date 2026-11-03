@@ -329,8 +329,9 @@ def orman(out):
     pad_top(sky, 240, 'auto').save(os.path.join(out, 'bataklik_gok.png'))
     tw = hsv_map(src('baska_towers'), lambda h, s, v: (h + 8, s * 0.9, v * 0.7))
     tw.save(os.path.join(out, 'bataklik_harabe.png'))
-    pad_top(src('lab_back'), 240).save(os.path.join(out, 'lab_duvar.png'))
-    src('lab_middle').save(os.path.join(out, 'lab_tup.png'))
+    dim = lambda h, s, v: (h, s * 0.9, v * 0.62)
+    pad_top(hsv_map(src('lab_back'), dim), 240).save(os.path.join(out, 'lab_duvar.png'))
+    hsv_map(src('lab_middle'), dim).save(os.path.join(out, 'lab_tup.png'))
 
 
 # ------------------------------------------------------------------- tren --
