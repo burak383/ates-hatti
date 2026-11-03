@@ -119,6 +119,11 @@ var god_mode := false   # test option: the player cannot be killed
 var dusmansiz := false  # test option --dusmansiz: no enemies (jump tests)
 var denetci = null      # v1.9.3: the test bot's inspector (Denetci), when it runs
 var son_kare_usec := 0  # how long the last game frame took (for the test bot)
+## v2.0: the numbers shown when the level is cleared
+var atis := 0           # player bullets fired
+var isabet := 0         # of them that hit an enemy
+var oldurulen := 0      # enemies destroyed
+var bas_puan := 0       # score when the level started
 var carry := {}         # lives / weapon / score from the previous level
 var has_boss := false
 var boss = null
@@ -190,6 +195,7 @@ func _ready() -> void:
 	player.weapon = carry.get("weapon", Player.Weapon.REGULAR)
 	player.rapid = carry.get("rapid", false)
 	score = carry.get("score", 0)
+	bas_puan = score
 	player.state = 1
 	actors.add_child(player)
 	if test_konum.x >= 0:
@@ -413,6 +419,7 @@ func level_clear() -> void:
 func _enemy_collisions(e: Enemy) -> void:
 	for b in bullets:
 		if b.can_hit() and e.hit_by_bullet(b):
+			isabet += 1
 			if denetci:
 				denetci.dusman_vuruldu(self, e)
 			b.explode()
@@ -544,6 +551,7 @@ func spawn_explosion(p: Vector2, big := false) -> void:
 
 
 func spawn_player_bullet(p: Player, s_index: int, on_incline: bool) -> void:
+	atis += 1
 	var b := PlayerBullet.new()
 	b.level = self
 	actors.add_child(b)
@@ -778,6 +786,12 @@ func player_game_over(_p: Player) -> void:
 	done = true
 	Ses.song("oyun_bitti", false)
 	finished.emit("game_over")
+
+
+## v2.0: the level's numbers for the clear screen.
+func istatistik() -> Dictionary:
+	return {"puan": score - bas_puan, "sure": frame, "olum": deaths, "oldurulen": oldurulen,
+		"atis": atis, "isabet": isabet}
 
 
 func state_for_next() -> Dictionary:

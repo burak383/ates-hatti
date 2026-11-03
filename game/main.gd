@@ -71,6 +71,9 @@ func _ready() -> void:
 	if args.has("test-botu"):
 		_bot_kur()
 		return
+	if args.has("sahne"):
+		_sahne_testi(str(args.sahne))
+		return
 	if args.has("ekran"):
 		# test option: --ekran bitti|son shows the game-over or ending screen
 		if args.ekran == "son":
@@ -91,7 +94,7 @@ func _parse_args() -> Dictionary:
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
 		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
-				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk"] and i + 1 < a.size():
+				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -206,19 +209,105 @@ func _on_finished(result: String) -> void:
 		_show_title()
 		return
 	if result == "clear":
+		var n: int = levels[level_i].n
+		var ist: Dictionary = level.istatistik()
 		carry = level.state_for_next()
 		resume = {}
 		if level_i + 1 < levels.size():
 			Ayar.bolum_acildi(levels[level_i + 1].n)
-		await _wait_frames(300)
+		await _wait_frames(150 if not _sahnesiz() else 300)
+		if not _sahnesiz():
+			if level:
+				level.queue_free()
+				level = null
+			# v2.0: the numbers, then (after the last level) the end of the story
+			await _zafer_goster(n, ist, int(carry.get("score", 0)))
+			if n == 10:
+				await _hikaye_goster(Hikaye.SAHNE.get("son", []))
 		level_i += 1
 		if level_i >= levels.size():
 			_ending()
 		else:
-			_start_level()
+			_bolume_git(level_i)
 	else:
 		await _wait_frames(150)
 		_game_over()
+
+
+# ----------------------------------------------- story and map (v2.0) ----
+
+func _sahnesiz() -> bool:
+	return bot != null or args.has("sahnesiz")
+
+
+## Before a level (from the menu, or after the one before): its part of the
+## story, the map with the way there, then the level.
+func _bolume_git(i: int) -> void:
+	level_i = i
+	var n: int = levels[i].n
+	if not _sahnesiz():
+		await _hikaye_goster(Hikaye.brifing(n))
+		await _harita_goster(n)
+	_start_level()
+
+
+## A story / map / clear screen, in its own layer above a level (whose
+## camera would move it).
+func _sahne_ekle(node: Node) -> void:
+	_clear_screen()
+	var cl := CanvasLayer.new()
+	cl.layer = 15
+	cl.add_child(node)
+	screen = cl
+	add_child(cl)
+
+
+func _hikaye_goster(sahne: Array) -> void:
+	if sahne.is_empty():
+		return
+	var h := HikayeEkrani.new()
+	h.sahne = sahne
+	h.input_source = _read_input
+	_sahne_ekle(h)
+	await h.bitti
+
+
+func _harita_goster(n: int) -> void:
+	if not HaritaEkrani.YER.has(n):
+		return
+	var h := HaritaEkrani.new()
+	h.hedef = n
+	h.input_source = _read_input
+	_sahne_ekle(h)
+	await h.bitti
+
+
+func _zafer_goster(n: int, ist: Dictionary, toplam: int) -> void:
+	var z := ZaferEkrani.new()
+	z.bolum = n
+	z.ist = ist
+	z.toplam = toplam
+	z.karakter = Ayar.karakter
+	z.input_source = _read_input
+	_sahne_ekle(z)
+	await z.bitti
+
+
+## Test option --sahne hikaye:brifing_5 | harita:5 | zafer:3 | son
+func _sahne_testi(s: String) -> void:
+	var p := s.split(":")
+	match p[0]:
+		"hikaye":
+			await _hikaye_goster(Hikaye.SAHNE.get(p[1], []))
+		"harita":
+			await _harita_goster(int(p[1]))
+		"zafer":
+			await _zafer_goster(int(p[1]), {"puan": 24300, "sure": 9000, "olum": 1, "oldurulen": 57,
+				"atis": 420, "isabet": 260}, 128400)
+		"son":
+			_ending()
+			return
+	get_tree().quit()
 
 
 func _wait_frames(n: int) -> void:
@@ -319,7 +408,7 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 	level_i = b.level_i
 	Ayar.kaydet()
 	continues = int(Ayar.d("devam"))
-	_start_level()
+	_bolume_git(level_i)
 
 
 ## Esc from ekran.gd: menus use it as "back". True when handled.

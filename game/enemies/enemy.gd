@@ -247,6 +247,7 @@ func hit_by_bullet(b) -> bool:
 	if hp <= 0:
 		hp = 0
 		level.add_score(score)
+		level.oldurulen += 1
 		bullets_pass = true
 		no_player_hit = true
 		on_destroyed()

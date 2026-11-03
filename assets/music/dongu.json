@@ -42,5 +42,13 @@
  "bolum4": {
   "dongu_basi": 0.0,
   "sure": 64.0
+ },
+ "hikaye": {
+  "dongu_basi": 5.7143,
+  "sure": 28.571
+ },
+ "harita": {
+  "dongu_basi": 4.4444,
+  "sure": 22.222
  }
 }

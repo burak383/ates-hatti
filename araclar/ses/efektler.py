@@ -323,6 +323,14 @@ def asit():
     return x
 
 
+def yazi():
+    """v2.0: one letter typed on the story screen: a soft click."""
+    n = N(0.025)
+    x = noise(7000, n) * env_exp(n, 0.006) * 0.5
+    x += sine(sweep(1900, 1400, n)) * env_exp(n, 0.008) * 0.3
+    return x
+
+
 EFFECTS = {
     'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
     'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
@@ -330,7 +338,7 @@ EFFECTS = {
     'olum': olum, 'silah_al': silah_al, 'kapi': kapi, 'uyari': uyari, 'duraklat': duraklat,
     'menu': menu, 'basla': basla, 'inis': inis, 'hasar': hasar, 'kontrol': kontrol,
     'ekstra_can': ekstra_can, 'dalis': dalis, 'atil': atil, 'sarj': sarj, 'top_atis': top_atis,
-    'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan, 'parca': parca, 'asit': asit,
+    'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan, 'parca': parca, 'asit': asit, 'yazi': yazi,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
@@ -338,7 +346,7 @@ LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_l
          'patlama': 0.8, 'buyuk_patlama': 0.9, 'olum': 0.85, 'silah_al': 0.7, 'kapi': 0.55,
          'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7, 'ekstra_can': 0.8, 'dalis': 0.5,
          'atil': 0.55, 'sarj': 0.6, 'top_atis': 0.9, 'gaz': 0.55, 'yumruk': 0.8, 'tirpan': 0.6,
-         'parca': 0.6, 'asit': 0.7}
+         'parca': 0.6, 'asit': 0.7, 'yazi': 0.28}
 
 
 def main(only=None):

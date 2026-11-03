@@ -330,7 +330,41 @@ def oyun_bitti():
     return song(tracks, 84)
 
 
-SONGS = {'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'boss2': boss2, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
+def hikaye():
+    """Story screens (v2.0): slow and tense, D minor, 84 bpm."""
+    P = ['Dm', 'Bb', 'Gm', 'A', 'Dm', 'F', 'C', 'A']
+    lead = """
+    v12 @1 l4
+    r1 r1
+    o5 d2 f4 e4 | o5 d2. c4 | o4 a+2 o5 d4 c4 | o4 a1 |
+    o5 d2 f4 a4 | o5 g2. f4 | o5 e4 g4 f4 e4 | o5 c+1 |
+    """
+    harm = 'v10 @1 ' + pad_bar('Dm', 57, '1') * 2 + ''.join(pad_bar(c, 57, '1') for c in P)
+    bass = 'v14 @1 ' + bass_bar('Dm', 'whole') * 2 + ''.join(bass_bar(c, 'half') for c in P)
+    drums = 'v8 ' + 'k2 r2 ' * 2 + ('k4 r4 s4 r4 ' * 3 + 'k4 r4 s8 s8 s4 ') * 2
+    tracks = [(lead, LEAD, 0.55), (harm, HARM, 0.5), (bass, BASS, 0.5), (drums, 'drums', 0.35)]
+    return song(tracks, 84, loop_beat=8)
+
+
+def harita():
+    """World map (v2.0): a march with snare rolls, G minor, 108 bpm."""
+    P = ['Gm', 'Eb', 'Bb', 'F', 'Gm', 'Eb', 'Cm', 'D']
+    lead = """
+    v13 @0 l8
+    r1 r1
+    o5 g4. g a+4 a g | o5 f2 d+4 d4 | o5 d4. d f4 g a | o5 a+2 a2 |
+    o5 g4. g a+4 o6 c d | o6 d+2 d4 c4 | o5 a+4 a g4 f+ g | o5 a1 |
+    """
+    harm = 'v10 @2 ' + ''.join(arp_bar('Gm', 62, (0, 1, 2, 1))) * 2 + \
+        ''.join(arp_bar(c, 62, (0, 1, 2, 1)) for c in P)
+    bass = 'v15 @1 ' + bass_bar('Gm', 'drive') * 2 + ''.join(bass_bar(c, 'drive') for c in P)
+    march = 's8 s16 s16 s8 k8 s8 s16 s16 k8 s8 '
+    drums = 'v11 ' + march * 2 + (march * 7 + FILL) * 1
+    tracks = [(lead, LEAD, 0.6), (harm, HARM, 0.45), (bass, BASS, 0.5), (drums, 'drums', 0.45)]
+    return song(tracks, 108, loop_beat=8)
+
+
+SONGS = {'hikaye': hikaye, 'harita': harita, 'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'boss2': boss2, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
          'oyun_bitti': oyun_bitti, 'bolum3': bolum3, 'boss3': boss3, 'boss4': boss4}
 
 
