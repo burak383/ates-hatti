@@ -436,6 +436,80 @@ def yorunge_lazeri():
     write('yorunge_lazeri', idle, idle, attack, death(idle[:3]))
 
 
+def zihin(phase, glow, broken):
+    """DEMİR ZİHİN, 208 x 208: the machine's face - a steel mask with two red
+    eyes and a grille mouth, cables and pipes round it. `broken`: the eyes
+    put out, the mask cracked and the mouth torn open on the white-hot
+    core."""
+    k = 208
+    im = Image.new('RGBA', (k, k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    K = (10, 6, 12, 255)
+    steel = [(170, 160, 176), (120, 110, 130), (78, 70, 90), (46, 40, 56), (28, 22, 34)]
+    red = [(255, 230, 220), (255, 120, 110), (230, 40, 60), (140, 16, 34), (70, 8, 20)]
+    by = k - 1
+    # cables and pipes behind
+    for i, x in enumerate((30, 50, 158, 178)):
+        d.line([x, 20, x + (8 if i < 2 else -8), by], fill=steel[4] + (255,), width=7)
+        d.line([x, 20, x + (8 if i < 2 else -8), by], fill=steel[3] + (255,), width=3)
+    for x in range(40, 170, 16):
+        d.rectangle([x, 6, x + 8, 34], fill=steel[3] + (255,), outline=K)
+        d.point((x + 4, 12 + (x + phase * 5) % 14), fill=red[2] + (255,))
+    # the mask
+    mask = [(30, 40), (104, 24), (178, 40), (186, 120), (160, 196), (104, 206), (48, 196), (22, 120)]
+    d.polygon(mask, fill=steel[2] + (255,), outline=K)
+    d.polygon([(40, 46), (104, 32), (168, 46), (174, 110), (104, 96), (34, 110)], fill=steel[1] + (255,))
+    d.polygon([(56, 50), (104, 38), (150, 50), (104, 60)], fill=steel[0] + (255,))
+    # brow ridge
+    d.line([44, 70, 96, 80], fill=K, width=4)
+    d.line([164, 70, 112, 80], fill=K, width=4)
+    # eyes
+    for cx in (70, 138):
+        d.ellipse([cx - 19, 92 - 15, cx + 19, 92 + 15], fill=K)
+        if broken:
+            d.ellipse([cx - 14, 92 - 10, cx + 14, 92 + 10], fill=steel[4] + (255,))
+            d.line([cx - 10, 86, cx + 6, 98], fill=red[3] + (255,), width=2)
+        else:
+            e = red[0] if glow else red[1]
+            d.ellipse([cx - 15, 92 - 11, cx + 15, 92 + 11], fill=red[3] + (255,))
+            d.ellipse([cx - 11, 92 - 8, cx + 11, 92 + 8], fill=red[2] + (255,))
+            d.ellipse([cx - 6, 92 - 5 + (phase % 2), cx + 6, 92 + 5], fill=e + (255,))
+    # cheeks: vents
+    for x0 in (36, 152):
+        for y in range(118, 168, 8):
+            d.line([x0, y, x0 + 20, y + 3], fill=steel[4] + (255,), width=2)
+    # mouth / core
+    if broken:
+        d.polygon([(70, 128), (138, 128), (148, 176), (104, 196), (60, 176)], fill=K)
+        for r, c in ((26, red[3]), (20, red[2]), (14, red[1]), (8, red[0])):
+            rr = r + (2 if glow else 0) + (phase % 2)
+            d.ellipse([104 - rr, 156 - rr, 104 + rr, 156 + rr], fill=c + (255,))
+        # cracks across the mask
+        for pts in ([(104, 34), (96, 60), (108, 82), (100, 126)], [(150, 50), (160, 80), (176, 96)],
+                    [(40, 140), (56, 150), (52, 176)], [(70, 92), (60, 112), (66, 124)]):
+            d.line(pts, fill=K, width=2)
+            d.line(pts, fill=red[2] + (255,), width=1)
+    else:
+        d.rounded_rectangle([72, 134, 136, 178], radius=6, fill=steel[4] + (255,), outline=K)
+        glowc = red[1] if glow else red[3]
+        for y in range(140, 176, 6):
+            d.line([76, y, 132, y], fill=steel[2] + (255,), width=2)
+            d.line([78, y + 3, 130, y + 3], fill=glowc + (255,))
+    # chin plate and base
+    d.rectangle([62, 196, 146, by], fill=steel[3] + (255,), outline=K)
+    d.line([64, 199, 144, 199], fill=steel[1] + (255,))
+    return im
+
+
+def demir_zihin():
+    idle = [zihin(p, False, False) for p in range(4)]
+    attack = [zihin(0, True, False), zihin(1, True, False)]
+    write('demir_zihin', idle, idle, attack, death(idle[:3]))
+    idle2 = [zihin(p, False, True) for p in range(4)]
+    attack2 = [zihin(0, True, True), zihin(1, True, True)]
+    write('demir_zihin_hasar', idle2, idle2, attack2, death(idle2[:3]))
+
+
 def build():
     mech('kar_mekanigi', mech_ice)
     mech('son_muhafiz', mech_dark)
@@ -447,7 +521,8 @@ def build():
     biyo_cekirdek()
     lokomotif()
     yorunge_lazeri()
-    print('patronlar_v2: 10')
+    demir_zihin()
+    print('patronlar_v2: 12')
 
 
 if __name__ == '__main__':

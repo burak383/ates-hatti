@@ -35,7 +35,8 @@ var saldiri_2: Array = []      # below half health (shuffled)
 var yardimci := "drone"        # what "cagir" calls
 var yagmur_tur := "dusen"      # what "yagmur" drops
 var yagmur_attrs := 1          # (dusen: 1 icicle, 2 steel plate, 3 acid drop)
-var hasar_klasor := ""         # strips used once the first weapon is gone ("" = same)
+var hasar_klasor := ""         # strips used once weapons are gone ("" = same)
+var hasar_esik := 1            # ... this many of them
 var giris_tur := "dus"         # dus: drops from above, sur: drives in from the right,
                                # yerinde: rises out of the floor where it stands
 var sabit_yon := false         # always faces left (machines built into the arena)
@@ -623,9 +624,12 @@ func _parca_patladi(pp: PatronParca) -> void:
 	level.add_score(2500)
 	level.shake = 10
 	level.sound("big_explosion")
-	if hasar_klasor != "":
+	var giden := parcalar.filter(func(q): return not q.canli()).size()
+	if hasar_klasor != "" and giden >= hasar_esik and serit.klasor != hasar_klasor:
 		serit.klasor = hasar_klasor
 		serit.anim = ""
+		level.shake = 20
+		level.hud.show_note("ÇEKİRDEK AÇIKTA!")
 	_hp_topla()
 	if hp <= 0:
 		_start_death()

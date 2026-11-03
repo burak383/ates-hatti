@@ -364,8 +364,66 @@ def harita():
     return song(tracks, 108, loop_beat=8)
 
 
+def bolum10():
+    """Level 10 "Makine Çekirdeği" (v2.0): inside the machine, C minor,
+    150 bpm. A pulsing 16th arpeggio like a heartbeat of circuits, a cold
+    lead that climbs, then the riff of the whole game's last stretch.
+    24-bar loop after a 2-bar intro."""
+    P1 = ['Cm', 'Cm', 'Ab', 'Ab', 'Fm', 'Fm', 'G', 'G']
+    P2 = ['Cm', 'Bb', 'Ab', 'G', 'Fm', 'Ab', 'Bb', 'G']
+    P3 = ['Ab', 'Bb', 'Cm', 'Cm', 'Ab', 'Bb', 'G', 'G']
+    lead = """
+    v13 @1 l8
+    r1 r1
+    o5 c4. d+ g4 f d+ | o5 d2 c4 o4 g4 | o4 g+4. o5 c d+4 d c | o4 a+2 g+4 g4 |
+    o5 f4. g g+4 g f | o5 d+2 d4 c4 | o5 d4 d+ f g4 f d | o4 b2 o5 d4 g4 |
+    @2 o5 c16 d+16 g16 o6 c16 o5 g16 d+16 c16 d+16 g8 g+8 g8 f8 | o5 d16 f16 a+16 o6 d16 o5 a+16 f16 d16 f16 a+8 o6 c8 o5 a+8 g+8 |
+    o5 c16 d+16 g+16 o6 c16 o5 g+16 d+16 c16 d+16 g+8 g8 f8 d+8 | o5 d8 f8 g8 b8 o6 d4 o5 b4 |
+    o5 c4 f g+ o6 c4 o5 a+4 | o5 g+4 f d+ c4 d4 | o5 d+4 g a+ o6 d4 c4 | o5 b2 @0 o6 d4 g4 |
+    @0 o6 c4. o5 a+ g+4 g4 | o5 a+4. g+ g4 f4 | o6 c4 d d+ f4 d+4 | o6 d2 o5 b4 g4 |
+    o5 g+4 o6 c d+ g+4 g4 | o6 f4 d+ d c4 d4 | o5 b4 o6 d f g4 f4 | o6 d2 o5 b2 |
+    """
+    pulse = 'v10 @0 ' + arp_bar('Cm', 60, (0, 2, 1, 3)) * 2 + \
+        ''.join(arp_bar(c, 60, (0, 2, 1, 3)) for c in P1 + P2) + ''.join(power_bar(c, 50) for c in P3)
+    bass = 'v15 @0 ' + bass_bar('Cm', 'half', 36) * 2 + ''.join(bass_bar(c, 'drive', 36) for c in P1) + \
+        ''.join(bass_bar(c, 'gallop', 36) for c in P2 + P3)
+    drums = 'v11 ' + HALF * 2 + (ROCK * 3 + FILL2 + ROCK * 3 + FILL) + (GALLOP * 3 + FILL + GALLOP * 3 + FILL2) + \
+        (GALLOP * 3 + FILL + GALLOP * 2 + FILL2 + FILL)
+    tracks = [(lead, LEAD, 0.56), (pulse, HARM, 0.4), (bass, BASS, 0.62), (drums, 'drums', 0.5)]
+    return song(tracks, 150, loop_beat=8)
+
+
+def boss_son():
+    """The last boss, DEMİR ZİHİN (v2.0): A phrygian at 196 bpm, everything
+    at once - siren, gallop bass, 16th riff, a lead that will not let go.
+    24-bar loop."""
+    P1 = ['Am', 'Am', 'A#', 'Am', 'Am', 'Am', 'A#', 'C']
+    P2 = ['Am', 'F', 'G', 'Am', 'F', 'G', 'E', 'E']
+    P3 = ['Dm', 'A#', 'C', 'Am', 'Dm', 'A#', 'E', 'E']
+    lead = """
+    v13 @2 l16
+    o5 a a o6 c o5 a o6 e o5 a o6 c o5 a o6 f8 e8 d8 c8 | o5 a a o6 c o5 a o6 e o5 a o6 c o5 a o6 g8 f8 e8 d8 |
+    o5 a+ a+ o6 d o5 a+ o6 f o5 a+ o6 d o5 a+ o6 a8 g8 f8 d8 | o6 e8 d8 c8 o5 b8 a4 r4 |
+    o5 a a o6 c o5 a o6 e o5 a o6 c o5 a o6 f8 e8 d8 c8 | o5 a a o6 c o5 a o6 e o5 a o6 c o5 a o6 a8 g8 e8 c8 |
+    o5 a+ a+ o6 d o5 a+ o6 f o5 a+ o6 d o5 a+ o6 a+8 a8 g8 f8 | o6 e4 g4 o7 c4 o6 b4 |
+    @0 l8 o6 a4. g f4 e4 | o6 f4. e d4 c4 | o6 d4 e f g4 a4 | o6 e2 c4 o5 a4 |
+    o6 c4. d e4 f4 | o6 d4 e f g4 e4 | o6 e4 f+ g+ b4 a4 | o6 g+2 e2 |
+    @1 o6 f4. e d4 a4 | o6 a+4 a g f4 d4 | o6 e4 f g a4 g4 | o6 e2 c4 e4 |
+    o6 f4 a o7 c d4 c4 | o6 a+4 a g f4 d4 | o6 e4 g+ b o7 e4 d4 | o6 b2 g+2 |
+    """
+    siren = 'v10 @2 ' + 'o5 a2 o6 d+2 ' * 8 + 'r1 ' * 8 + 'o5 a2 o6 d+2 ' * 8
+    bass = 'v15 @0 ' + ''.join(bass_bar(c, 'gallop', 33) for c in P1 + P2 + P3)
+    harm = 'v11 @0 ' + ''.join(power_bar(c, 52) for c in P1) + \
+        ''.join(arp_bar(c, 57, (0, 1, 2, 3, 2, 1)) for c in P2) + ''.join(power_bar(c, 52) for c in P3)
+    drums = 'v12 ' + (GALLOP * 3 + FILL) * 2 + (GALLOP * 3 + FILL2) * 2 + (GALLOP * 2 + FILL + FILL2) * 2
+    tracks = [(lead, LEAD, 0.56), (siren, HARM, 0.28), (harm, HARM, 0.42), (bass, BASS, 0.62),
+              (drums, 'drums', 0.55)]
+    return song(tracks, 196, loop_beat=0)
+
+
 SONGS = {'hikaye': hikaye, 'harita': harita, 'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'boss2': boss2, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
-         'oyun_bitti': oyun_bitti, 'bolum3': bolum3, 'boss3': boss3, 'boss4': boss4}
+         'oyun_bitti': oyun_bitti, 'bolum3': bolum3, 'boss3': boss3, 'boss4': boss4,
+         'bolum10': bolum10, 'boss_son': boss_son}
 
 
 def main(names):

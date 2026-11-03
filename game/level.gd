@@ -124,6 +124,8 @@ const ENEMY_SCRIPTS := {
 	"boss_lokomotif": preload("res://game/enemies/boss_lokomotif.gd"),
 	"ara_savas_gemisi": preload("res://game/enemies/ara_savas_gemisi.gd"),
 	"boss_yorunge_lazeri": preload("res://game/enemies/boss_yorunge_lazeri.gd"),
+	"ara_son_muhafiz": preload("res://game/enemies/ara_son_muhafiz.gd"),
+	"boss_demir_zihin": preload("res://game/enemies/boss_demir_zihin.gd"),
 }
 const MAX_ENEMIES := 20
 

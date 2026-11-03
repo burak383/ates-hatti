@@ -74,5 +74,13 @@
  "boss5": {
   "dongu_basi": 0.0,
   "sure": 88.615
+ },
+ "bolum10": {
+  "dongu_basi": 3.2,
+  "sure": 41.6
+ },
+ "boss_son": {
+  "dongu_basi": 0.0,
+  "sure": 29.388
  }
 }
