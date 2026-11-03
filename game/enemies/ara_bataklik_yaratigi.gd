@@ -12,8 +12,8 @@ func _kur() -> void:
 	add_child(serit)
 	govde = Rect2(-42, -60, 84, 60)
 	hiz = 1.6
-	var agiz := parca("AĞIZ", 34, Rect2(33, 29, 15, 14), Vector2(46, 37))
-	var sirt := parca("SIRT", 36, Rect2(18, 27, 15, 13), Vector2(25, 30))
+	var agiz := parca("AĞIZ", 54, Rect2(33, 29, 15, 14), Vector2(46, 37))
+	var sirt := parca("SIRT", 58, Rect2(18, 27, 15, 13), Vector2(25, 30))
 	gerek = {"yelpaze": agiz, "cagir": sirt}
 	ayar = {"yelpaze": {"adet": 5, "aci": 0.26, "v": 1.6, "tekrar": 2}}
 	yardimci = "drone"

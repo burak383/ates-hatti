@@ -208,8 +208,10 @@ Seçili satırın açıklaması ekranın altında yazar.
                  MERMİSİ (düşman mermilerinin hızı: YAVAŞ, NORMAL ya da
                  HIZLI; HIZLI v1.9'a kadarki hızdır), GÖRÜNTÜ (KESKİN:
                  ekranı doldurur / TAM: sadece tam katlar), TAM EKRAN
-                 (AÇIK / KAPALI).
-  KONTROLLER     klavye ve oyun kolu tuşlarının listesi.
+                 (AÇIK / KAPALI), OTOMATİK ATEŞ (AÇIK: ateş tuşunu basılı
+                 tutunca silah sürekli ateş eder; KAPALI: her basışta bir
+                 atış, sürekli ateş için TURBO tuşu).
+  KONTROLLER     klavye ve oyun kolu tuşlarının listesi (TURBO dahil).
   TEST BOTU      bot oyunu senin yerine baştan sona oynar ve bulduğu
                  hataları raporlar (aşağıdaki TEST BOTU bölümüne bak).
   ÇIKIŞ          oyundan çık.
@@ -270,10 +272,10 @@ Komut satırı seçenekleri (AtesHatti.exe -- ... şeklinde):
 
 TEST BOTU
 ---------
-Bot, oyunu senin yerine 4 bölümün hepsinde baştan sona oynar; oynarken
+Bot, oyunu senin yerine 10 bölümün hepsinde baştan sona oynar; oynarken
 gördüğü hataları ekran görüntüsüyle not eder ve sonunda bir rapor açar.
 Başlatmak için:
-  * TEST_BOTU.bat         4 kat hızlı, pencerede, sessiz (~3 dakika)
+  * TEST_BOTU.bat         4 kat hızlı, pencerede, sessiz (~7 dakika)
   * TEST_BOTU_IZLE.bat    normal hızda, sesli: oynayışını izlemek için
   * ya da ana menüde TEST BOTU satırı (oyun koluyla da seçilir)
 Durdurmak için Select (ya da Esc): o ana kadarki rapor yazılır.
@@ -317,10 +319,10 @@ YENİ BÖLÜM YAPMAK
 Bölümler düz metin dosyasıdır; her karakter bir karedir. Not Defteri
 yeterli. Ayrıntılar BOLUM_REHBERI.txt dosyasında. Kısaca:
   1. bolumler klasöründeki ORNEK_bolum.txt dosyasını kopyala,
-  2. adını bolum3.txt yap (sonrakiler bolum4.txt, bolum5.txt ...),
-  3. haritayı değiştir, oyunu aç. Yeni bölüm 2. bölümden sonra gelir.
-     Hemen denemek için: AtesHatti.exe -- --bolum 3
-  4. Botla denemek için: AtesHatti.exe -- --test-botu --bolumler 3
+  2. adını bolum11.txt yap (sonrakiler bolum12.txt, bolum13.txt ...),
+  3. haritayı değiştir, oyunu aç. Yeni bölüm 10. bölümden sonra gelir.
+     Hemen denemek için: AtesHatti.exe -- --bolum 11
+  4. Botla denemek için: AtesHatti.exe -- --test-botu --bolumler 11
      (geçilemeyen yer, çok dar zıplama, duvara gömülen düşman gibi
      hataları raporlar).
 

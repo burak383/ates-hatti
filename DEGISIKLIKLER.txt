@@ -38,7 +38,7 @@ v2.0
   çevredekilere de hasar verir, patronlara iki kat vurur), D YARDIMCI
   DRON (yanında uçar, her ateş ettiğinde o da ateş eder; can gidince
   kaçar).
-* 10 yeni şarkı ve patron müziği (6'sı ansimuz'un CC0 şarkıları, 2'si bu
+* 8 yeni şarkı ve patron müziği (6'sı ansimuz'un CC0 şarkıları, 2'si bu
   oyun için bestelendi).
 * DÜZELTME: 3. ve 4. bölümün pike yapan Reaperbot'larının her sekizinci
   karesinde mor bir kare görünüyordu (çizim sayfası yanlış kesiliyordu).

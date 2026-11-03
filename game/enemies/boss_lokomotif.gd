@@ -18,10 +18,10 @@ func _kur() -> void:
 	sabit_yon = true
 	geri_sicra = 0.0
 	lock_screen_x = Level.VIEW.x - 110.0
-	var taret := parca("TARET", 30, Rect2(150, 60, 57, 22), Vector2(205, 70))
-	var baca := parca("BACA", 26, Rect2(96, 56, 28, 50), Vector2(110, 56))
-	var far := parca("FAR", 24, Rect2(190, 118, 17, 20), Vector2(204, 128))
-	var goz := parca("GÖZ", 40, Rect2(72, 120, 32, 30), Vector2(88, 135))
+	var taret := parca("TARET", 34, Rect2(150, 60, 57, 22), Vector2(205, 70))
+	var baca := parca("BACA", 28, Rect2(96, 56, 28, 50), Vector2(110, 56))
+	var far := parca("FAR", 26, Rect2(190, 118, 17, 20), Vector2(204, 128))
+	var goz := parca("GÖZ", 44, Rect2(72, 120, 32, 30), Vector2(88, 135))
 	kilit = {goz: [taret, far]}
 	gerek = {"ates": taret, "yelpaze": taret, "bomba": baca, "lazer": far}
 	ayar = {"ates": {"sayi": 6, "ara": 8, "hiz": 2}, "yelpaze": {"adet": 5, "aci": 0.2, "tekrar": 2},

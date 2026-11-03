@@ -20,9 +20,9 @@ func _kur() -> void:
 	lock_screen_x = Level.VIEW.x - 110.0
 	hasar_klasor = "res://assets/v2/patron/demir_zihin_hasar"
 	hasar_esik = 2
-	var sol := parca("SOL GÖZ", 34, Rect2(50, 76, 40, 32), Vector2(70, 92))
-	var sag := parca("SAĞ GÖZ", 34, Rect2(118, 76, 40, 32), Vector2(138, 92))
-	var cek := parca("ÇEKİRDEK", 64, Rect2(76, 132, 56, 50), Vector2(104, 156))
+	var sol := parca("SOL GÖZ", 54, Rect2(50, 76, 40, 32), Vector2(70, 92))
+	var sag := parca("SAĞ GÖZ", 54, Rect2(118, 76, 40, 32), Vector2(138, 92))
+	var cek := parca("ÇEKİRDEK", 100, Rect2(76, 132, 56, 50), Vector2(104, 156))
 	kilit = {cek: [sol, sag]}
 	gerek = {"lazer": sol, "yelpaze": sag, "fuze": cek, "bomba": cek}
 	ayar = {"yelpaze": {"adet": 7, "aci": 0.2, "v": 1.6, "tekrar": 3}, "fuze": {"sayi": 4},

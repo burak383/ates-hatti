@@ -19,9 +19,9 @@ func _kur() -> void:
 	sabit_yon = true
 	geri_sicra = 0.0
 	lock_screen_x = Level.VIEW.x - 130.0
-	var top := parca("TOP", 15, Rect2(78, 89, 32, 12), Vector2(108, 94))
-	var fuze := parca("FÜZE", 13, Rect2(24, 68, 36, 12), Vector2(40, 70))
-	var kule := parca("KULE", 16, Rect2(44, 78, 26, 20), Vector2(60, 86))
+	var top := parca("TOP", 30, Rect2(78, 89, 32, 12), Vector2(108, 94))
+	var fuze := parca("FÜZE", 26, Rect2(24, 68, 36, 12), Vector2(40, 70))
+	var kule := parca("KULE", 32, Rect2(44, 78, 26, 20), Vector2(60, 86))
 	kilit = {kule: [top]}
 	gerek = {"bomba": top, "lazer": kule, "fuze": fuze}
 	ayar = {"lazer": {"alcak": true}, "bomba": {"sayi": 3}, "fuze": {"sayi": 3}}

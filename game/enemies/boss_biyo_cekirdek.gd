@@ -18,9 +18,9 @@ func _kur() -> void:
 	sabit_yon = true
 	geri_sicra = 0.0
 	lock_screen_x = Level.VIEW.x - 100.0
-	var sol := parca("SOL TÜP", 30, Rect2(6, 60, 34, 58), Vector2(23, 80))
-	var sag := parca("SAĞ TÜP", 30, Rect2(136, 60, 34, 58), Vector2(153, 80))
-	var kalp := parca("KALP", 42, Rect2(64, 58, 48, 50), Vector2(88, 82))
+	var sol := parca("SOL TÜP", 46, Rect2(6, 60, 34, 58), Vector2(23, 80))
+	var sag := parca("SAĞ TÜP", 46, Rect2(136, 60, 34, 58), Vector2(153, 80))
+	var kalp := parca("KALP", 64, Rect2(64, 58, 48, 50), Vector2(88, 82))
 	kilit = {kalp: [sol, sag]}
 	gerek = {"yelpaze": kalp}
 	ayar = {"yelpaze": {"adet": 6, "aci": 0.22, "v": 1.5, "tekrar": 3}, "lazer": {"alcak": false}}

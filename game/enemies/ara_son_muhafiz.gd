@@ -12,8 +12,8 @@ func _kur() -> void:
 	add_child(serit)
 	govde = Rect2(-40, -128, 80, 128)
 	hiz = 1.7
-	var goz := parca("GÖZ", 30, Rect2(39, 31, 16, 13), Vector2(47, 40))
-	var cek := parca("ÇEKİRDEK", 38, Rect2(40, 45, 16, 14), Vector2(49, 51))
+	var goz := parca("GÖZ", 46, Rect2(39, 31, 16, 13), Vector2(47, 40))
+	var cek := parca("ÇEKİRDEK", 58, Rect2(40, 45, 16, 14), Vector2(49, 51))
 	gerek = {"ates": cek, "fuze": goz, "yagmur": goz}
 	ayar = {"ates": {"sayi": 7, "ara": 7, "hiz": 2}, "fuze": {"sayi": 3}}
 	yagmur_attrs = 2

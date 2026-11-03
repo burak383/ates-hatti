@@ -10,10 +10,10 @@ Bir bölümü oynamanın iki yolu var:
 
  1) Godot OLMADAN (sadece oyun ve Not Defteri):
     Oyunun (AtesHatti.exe) yanına "bolumler" adında bir klasör aç, dosyanı
-    oraya bolum2.txt (veya bolum3.txt ...) adıyla koy. Oyun açılırken bu
-    dosyayı okur. Aynı numarada bir bölüm zaten varsa seninki onun yerine
-    geçer. Hızlı deneme için oyunu şöyle başlatabilirsin:
-        AtesHatti.exe -- --bolum 2
+    oraya bolum11.txt (veya bolum12.txt ...) adıyla koy. Oyun açılırken bu
+    dosyayı okur. Aynı numarada bir bölüm zaten varsa (1-10) seninki onun
+    yerine geçer. Hızlı deneme için oyunu şöyle başlatabilirsin:
+        AtesHatti.exe -- --bolum 11
 
  2) Godot editörüyle:
     Dosyayı projedeki levels/ klasörüne koy, sonra menüden
@@ -55,6 +55,14 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                              pembe, sehir3 sisli mavi, sehir4 kızıl,
                              sehir5 bulutlu gündüz, sehir6 neon mor,
                              sehir7 pembe akşam, sehir8 yeşilimsi gece).
+                             v2.0 temaları (5-10. bölümler; her birinin
+                             kendi askerleri, karoları ve arka planı var):
+                             buzul (kar, buz üssü, pist), col (çöl,
+                             rafineri, tank çiftliği), orman (orman,
+                             bataklık, gizli laboratuvar), tren (hızla
+                             kayan manzara, vagonların üstü), uzay (yörünge
+                             istasyonu: iç, dış gövde, çekirdek), cekirdek
+                             (düşman kalesi, koridor, makine çekirdeği).
                              Aynı harita her temada çizilir.
   kamera: 60:28 88:23        oyuncu 60. sütuna gelince kamera, 28. satırdaki
                              zemin ekranın altına gelecek şekilde yukarı kayar.
@@ -73,6 +81,24 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                              (neon teması) cati = gece çatılar ve şehir,
                              kule = gökdelenin cephesi, zirve = fırtınalı
                              gökyüzü ve aşağıda şehir.
+                             v2.0 temalarının bölge adları:
+                               buzul    : kar, us, pist
+                               col      : col, rafineri, depo, avlu
+                               orman    : orman, bataklik, lab
+                               uzay     : ic, dis, cekirdek
+                               cekirdek : inis, koridor, cekirdek
+                             (tren temasında bölge yok; manzara hep akar.)
+  hava: kar 0:100 140:262    (v2.0) bölümün üstüne yağan hava: kar, kum
+                             (savrulan kum), yaprak (düşen yapraklar) ya da
+                             kivilcim (uçuşan kıvılcımlar). Arkasına
+                             "başlangıç:bitiş" sütun aralıkları yazılırsa
+                             sadece o sütunlar arasında yağar; yazılmazsa
+                             bütün bölümde.
+  yercekimi: 0.55 80:175     (v2.0) 80. ile 175. sütun arasında yerçekimi
+                             0,55 katına düşer: oyuncu daha yüksek ve uzun
+                             zıplar (9. bölümün dış gövdesi).
+  su: petrol                 (v2.0) "su: asit" gibi yakar, ama ham petrol
+                             olarak çizilir (6. bölüm).
   dusman: X = sniper 2       kendi düşman harfini tanımla (aşağıya bak)
 
 Sütun ve satırlar 0'dan başlar (sol üst köşe 0:0).
@@ -88,13 +114,17 @@ Zemin:
   =   çelik köprü: üstünden yürünür, alttan zıplayarak çıkılır,
       aşağı + zıpla ile aşağı inilir
   -   kaya çıkıntısı (köprü gibi davranır)
-  ~   su yüzeyi (oyuncu içinde yüzer; başlıkta "su: asit" varsa yakar)
+  ~   su yüzeyi (oyuncu içinde yüzer; başlıkta "su: asit" ya da
+      "su: petrol" varsa yakar)
   w   derin su (su yüzeyinin altını w ile doldur)
   ^   lav yüzeyi (değen ölür; altını ; ile doldur)
   ;   derin lav
   $   canlı doku zemini (magma temasında; diğer temalarda boş görünür)
   +   titreyen platform: köprü gibidir ama bir süre sonra yanıp söner ve
       kaybolur, biraz sonra geri gelir (yan yana olanlar birlikte)
+  _   buz (v2.0): üstünde kayılır, durmak ve dönmek zorlaşır. Buzu
+      olmayan temalarda metal zemin olarak çizilir. Tek başına buz
+      kütlesi olarak da kullanılabilir (donmuş gölde buz kalıpları).
   /   yokuş yukarı (sağa doğru)
   \   yokuş aşağı (sağa doğru)
 
@@ -196,12 +226,19 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
   Ara patron gelince ekran kilitlenir, ölünce yol açılır ("YOL AÇIK!").
   Patron ya da ara patron dövüşürken başka düşman çıkmaz.
   Patron olan bölüm, patron ölünce biter. Patron yoksa sağ kenarda biter.
-  Patron müziği için boss_muzik: boss, boss2, boss3 ya da boss4 yaz.
-  Bölüm müziği: bolum1 ... bolum4.
-  1-7 uçan kapsül; vurunca silah düşürür:
+  Patron müziği için boss_muzik: boss, boss2, boss3, boss4, boss5 ya da
+  boss_son (son patronun müziği) yaz.
+  Bölüm müziği: bolum1 ... bolum10.
+  1-9 ve 0 uçan kapsül; vurunca silah düşürür:
       1 H hızlı ateş   2 Y yayılım   3 L lazer   4 A alev
       5 T turbo (mermiler hızlanır)   6 K kalkan (bir süre ölümsüz)
       7 bomba (ekrandaki düşmanları yok eder)
+      8 G güdümlü füze (v2.0): en yakın düşmana döner
+      9 R roket (v2.0): yavaş çıkar, hızlanır, çarptığı yerde patlar
+        (çift hasar); patlama çevresindeki düşmanlara da vurur
+        (patronlara sadece doğrudan isabet işler)
+      0 D yardımcı dron (v2.0): oyuncunun yanında uçar, onunla birlikte
+        ateş eder; oyuncu ölünce gider. Silahı değiştirmez.
 
 dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
   türler: soldier, sniper, sandbag_sniper, grenade_thrower,
@@ -209,6 +246,35 @@ dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
           drone, boss_tank, boss_mech, ara_kaya, ara_tirpan,
           lazer_taret, orumcek_bot, ara_muhafiz, boss_drake,
           yumurta_taret, ara_komiser, boss_akbaba
+  v2.0 türleri (5-10. bölümler):
+    dusen 0          buz sarkıtı: saçağın altına koy; oyuncu yaklaşınca
+                     titrer ve düşer (tek atışta kırılır)
+    alev_jeti N      yerdeki alev ağzı: aralıklı alev püskürtür, yok
+                     edilemez. N = başlama gecikmesi (N x 24 kare), yan
+                     yana olanlar sırayla çalışsın diye
+    gaz_bacasi N     bataklık gaz bacası: soluna zehirli bulut salar;
+                     altına yat ya da bekle. N = gecikme (N x 30 kare)
+    kiris 0          tren üstünde alçak sinyal kirişi: ekranın sağında
+                     kırmızı "!" yanıp söner, sonra kiriş baş hizasında
+                     geçer; aşağı basılı tutarak yat
+    elektrik_zemin N yerdeki elektrik plakaları (işaretten sağa doğru):
+                     lambalar yanıp söner, sonra şimşek çakar; üstünde
+                     durma ya da zıpla. N = genişlik (1-15 kare, 0 = 4)
+                     + 16 x gecikme (ör. 38 = 6 kare, 2. sırada)
+    uzayli 0         bataklık yaratığı: sürünerek gelir, yakına gelince
+                     sıçrar (4 vuruş)
+    ara patronlar  : ara_kar_mekanigi, ara_iki_ayakli,
+                     ara_bataklik_yaratigi, ara_avci_gemisi,
+                     ara_savas_gemisi, ara_son_muhafiz
+    patronlar      : boss_buzul_tanki, boss_kum_solucani,
+                     boss_biyo_cekirdek, boss_lokomotif,
+                     boss_yorunge_lazeri, boss_demir_zihin
+    (ara patronu ve patronu zemine koy, arenanın sağ ucuna yakın; arena
+    en az ~25 kare düz zemin olsun. Avcı Gemisi ve Savaş Gemisi uçar.
+    Bölümlerdeki örnekler: 5. bölümde I/M/@, 6.'da F/X/M/@, 7.'de
+    C/Z/X/Y/M/@, 8.'de K/M/@, 9.'da M/@, 10.'da X/Q/M/@.)
+  Bu türlerin çoğu her temada çalışır; askerler, robotlar ve dronlar
+  temanın kendi renginde çizilir.
   sayı (davranış): soldier 0 sola koşar, 1 soldan girer, 2 oyuncuya döner;
   sniper 0-3 seri atış sayısı - 1; flying_capsule 0-6 silah türü
   (+16, +32, +48 farklı uçuş yolları); grenade_thrower 4, 8, 12 seri.
@@ -231,6 +297,11 @@ dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
   yüksek duvarlar zıplanarak aşılamaz; araya basamak koy.
 * Kamera sadece yukarı kayıyorsa (asagi_kaydir: hayir) ekranın altından
   düşen oyuncu ölür. Çukurlar böyle yapılır: o sütunlarda hiç zemin bırakma.
+  Bölümde yüksek bir yerden alçak bir zemine inmek gerekiyorsa
+  "asagi_kaydir: evet" yaz; yoksa oyuncu inerken ölür.
+* 5-10. bölümlerin haritaları araclar/bolum/bolum5_tasarla.py ...
+  bolum10_tasarla.py ile çizildi (Python). Elle düzenlemek de olur; ama
+  betiği yeniden çalıştırırsan elle yaptığın değişiklik gider.
 * Ekranın üstünde 3-4 kareden yüksek atlama platformu koyarsan kamera
   yukarı kayar ve alttaki zemin ekrandan çıkabilir. Dikkatli ol.
 * Haritayı düzenli tutmak için Not Defteri yerine sabit genişlikli yazı

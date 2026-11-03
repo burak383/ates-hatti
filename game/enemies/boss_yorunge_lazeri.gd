@@ -17,9 +17,9 @@ func _kur() -> void:
 	sabit_yon = true
 	geri_sicra = 0.0
 	lock_screen_x = Level.VIEW.x - 110.0
-	var ust := parca("ÜST AKÜ", 30, Rect2(96, 53, 64, 30), Vector2(128, 68))
-	var alt := parca("ALT AKÜ", 30, Rect2(96, 139, 64, 30), Vector2(128, 154))
-	var odak := parca("ODAK", 44, Rect2(182, 92, 26, 38), Vector2(205, 111))
+	var ust := parca("ÜST AKÜ", 36, Rect2(96, 53, 64, 30), Vector2(128, 68))
+	var alt := parca("ALT AKÜ", 36, Rect2(96, 139, 64, 30), Vector2(128, 154))
+	var odak := parca("ODAK", 52, Rect2(182, 92, 26, 38), Vector2(205, 111))
 	kilit = {odak: [ust, alt]}
 	gerek = {"yelpaze": odak}
 	ayar = {"yelpaze": {"adet": 7, "aci": 0.18, "v": 1.6, "tekrar": 2}, "lazer": {"alcak": false}}

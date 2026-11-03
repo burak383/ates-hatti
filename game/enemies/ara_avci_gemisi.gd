@@ -14,9 +14,9 @@ func _kur() -> void:
 	ucan = true
 	ucus_y = -96.0
 	hiz = 1.8
-	var top := parca("TOP", 26, Rect2(138, 72, 22, 28), Vector2(158, 86))
-	var kok := parca("KOKPİT", 26, Rect2(92, 63, 46, 20), Vector2(112, 64))
-	var motor := parca("MOTOR", 30, Rect2(60, 86, 26, 20), Vector2(72, 104))
+	var top := parca("TOP", 30, Rect2(138, 72, 22, 28), Vector2(158, 86))
+	var kok := parca("KOKPİT", 30, Rect2(92, 63, 46, 20), Vector2(112, 64))
+	var motor := parca("MOTOR", 34, Rect2(60, 86, 26, 20), Vector2(72, 104))
 	gerek = {"ates": top, "fuze": kok, "bomba": motor}
 	ayar = {"ates": {"sayi": 6, "ara": 7, "hiz": 2}, "fuze": {"sayi": 3}, "bomba": {"sayi": 3},
 		"dalis": {"yukseklik": 46}}
