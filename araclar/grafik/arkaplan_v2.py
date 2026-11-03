@@ -117,14 +117,19 @@ def stars(im, n, seed, y1=None, cols=('ffffff', 'c8d8ff', 'fff0c0')):
 
 
 def pad_top(im, h, color=None):
-    """Extends a layer upward to height h with its top row's colour (or
-    transparent)."""
+    """Extends a layer upward to height h: with a colour, or 'auto' (a
+    gradient darkening up from the layer's top row), or transparent."""
     if im.height >= h:
         return im.crop((0, im.height - h, im.width, im.height))
     out = Image.new('RGBA', (im.width, h), (0, 0, 0, 0))
-    if color is not None:
+    extra = h - im.height
+    if color == 'auto':
+        top = im.getpixel((0, 0))[:3]
+        dark = '%02x%02x%02x' % tuple(int(c * 0.4) for c in top)
+        out.alpha_composite(grad(im.width, extra, [(0, dark), (1, '%02x%02x%02x' % top)]), (0, 0))
+    elif color is not None:
         ImageDraw.Draw(out).rectangle([0, 0, im.width, h], fill=hexc(color) + (255,))
-    out.alpha_composite(im, (0, h - im.height))
+    out.alpha_composite(im, (0, extra))
     return out
 
 
@@ -261,9 +266,12 @@ def buzul(out):
 
 def col(out):
     sky = src('col_sky')
-    pad_top(sky, 240, None).save(os.path.join(out, 'col_gok.png'))
+    pad_top(sky, 240, 'auto').save(os.path.join(out, 'col_gok.png'))
     back = src('col_back')
     back.save(os.path.join(out, 'col_kaya.png'))
+    # the worm's sand yard at the end: the open desert again
+    pad_top(sky, 240, 'auto').save(os.path.join(out, 'avlu_gok.png'))
+    back.save(os.path.join(out, 'avlu_kaya.png'))
     # refinery at sunset: the bay sky, towers and flare stacks in silhouette
     koy = src('koy')
     koy.crop((0, 0, koy.width, 200)).save(os.path.join(out, 'rafineri_gok.png'))
@@ -318,7 +326,7 @@ def orman(out):
     src('orman_middle').save(os.path.join(out, 'orman_orta.png'))
     sky = src('baska_sky')
     sky = hsv_map(sky, lambda h, s, v: (h + 8, s * 0.9, v * 0.78))
-    pad_top(sky, 240, None).save(os.path.join(out, 'bataklik_gok.png'))
+    pad_top(sky, 240, 'auto').save(os.path.join(out, 'bataklik_gok.png'))
     tw = hsv_map(src('baska_towers'), lambda h, s, v: (h + 8, s * 0.9, v * 0.7))
     tw.save(os.path.join(out, 'bataklik_harabe.png'))
     pad_top(src('lab_back'), 240).save(os.path.join(out, 'lab_duvar.png'))

@@ -189,7 +189,7 @@ THEMES = {
     'col': {
         'zemin': _col_zemin, 'metal': _col_metal,
         'kapak': (['ffe6a8', 'f0c878', 'd09a50', '8a5a2a'], 6, 'kum'),
-        'su': lambda h, s, v: (280 + (h % 30), 0.25, v * 0.22),
+        'su': lambda h, s, v: (28 + (h % 20), 0.45, 0.1 + v * 0.3),
         'lav': ['ffffd0', 'ffd860', 'ff9a20', 'e04a10', '901a08', '400a04'],
         'titrek': (255, 190, 90),
         'buz': ['fff4d8', 'f0d8a0', 'c8a060', '6a4a20'],

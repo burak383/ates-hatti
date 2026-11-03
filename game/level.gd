@@ -116,6 +116,8 @@ const ENEMY_SCRIPTS := {
 	"uzayli": preload("res://game/enemies/uzayli.gd"),
 	"ara_kar_mekanigi": preload("res://game/enemies/ara_kar_mekanigi.gd"),
 	"boss_buzul_tanki": preload("res://game/enemies/boss_buzul_tanki.gd"),
+	"ara_iki_ayakli": preload("res://game/enemies/ara_iki_ayakli.gd"),
+	"boss_kum_solucani": preload("res://game/enemies/boss_kum_solucani.gd"),
 }
 const MAX_ENEMIES := 20
 

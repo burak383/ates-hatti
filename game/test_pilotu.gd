@@ -105,10 +105,14 @@ func _decide(level) -> int:
 				bits |= geri
 			else:
 				bits |= Player.UP | yon
-		elif d.x < -8:
-			# low and behind: turn round
-			bits &= ~Player.RIGHT
-			bits |= Player.LEFT
+		else:
+			# level with the gun or below: face it and fire (tap toward it
+			# to turn round without walking into it)
+			var yon2 := Player.RIGHT if d.x >= 0 else Player.LEFT
+			var bakiyor: bool = (d.x >= 0) != p.facing_left
+			bits &= ~(Player.RIGHT | Player.LEFT)
+			if not bakiyor or (absf(d.x) > 150 and t % 3 == 0):
+				bits |= yon2
 	# --- aiming at the closest enemy ahead
 	var target = null if boss_here else _closest_enemy(level, p)
 	if target:

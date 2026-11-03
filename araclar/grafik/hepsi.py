@@ -168,7 +168,8 @@ def sprites():
     # v2.0: soldiers and flyers of levels 5-10, their projectiles and hazards
     import dusmanlar_v2
     import mermiler_v2
-    for mod in (dusmanlar_v2, mermiler_v2):
+    import solucan
+    for mod in (dusmanlar_v2, mermiler_v2, solucan):
         for key, (im, ox, oy) in mod.frames().items():
             sh.add(key, im, ox, oy)
     hud(sh)
