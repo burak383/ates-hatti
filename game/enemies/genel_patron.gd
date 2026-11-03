@@ -490,9 +490,11 @@ func _cagir() -> void:
 				for e in level.enemies:
 					if e.kind() == yardimci and not e.removed and not e.dying:
 						n += 1
-				if n < 3:
-					level.spawn_enemy(yardimci, cam + Vector2(Level.VIEW.x + 24, 50), 1)
-					level.spawn_enemy(yardimci, cam + Vector2(-24, 70), 0)
+				# one helper at a time, never more than two about
+				if n < 2:
+					var sag := act_no % 2 == 0
+					level.spawn_enemy(yardimci, cam + Vector2(Level.VIEW.x + 24 if sag else -24, 50 + 20 * n),
+						1 if sag else 0)
 				adim = 2
 				t = 30
 		2:
@@ -579,6 +581,18 @@ func hit_by_bullet(b) -> bool:
 			break
 	if h == null and not zirh and not dunya(govde).has_point(b.pos):
 		return false
+	if h == null and not zirh and "vel" in b:
+		# the bullet is at the armour: does its path lead into a weapon just
+		# behind it? (weapons sit inside the body box)
+		var v: Vector2 = b.vel.normalized() * 4.0
+		for k in range(1, 20):
+			var q: Vector2 = b.pos + v * k
+			for pp in parcalar:
+				if pp.canli() and _acik(pp) and kutu_dunya(kutu[pp]).grow(3).has_point(q):
+					h = pp
+					break
+			if h != null:
+				break
 	if h == null or routine != 1:
 		level.sound("hit")
 		return true
@@ -624,10 +638,16 @@ func _parca_patladi(pp: PatronParca) -> void:
 
 ## For the test pilot: the weapon worth shooting at.
 func hedef_nokta() -> Vector2:
+	# the lowest weapon that can be hit (the easiest to reach)
+	var best := Vector2.ZERO
+	var var_ := false
 	for pp in parcalar:
 		if pp.canli() and _acik(pp):
-			return kutu_dunya(kutu[pp]).get_center()
-	return dunya(govde).get_center()
+			var c := kutu_dunya(kutu[pp]).get_center()
+			if not var_ or c.y > best.y:
+				best = c
+				var_ = true
+	return best if var_ else dunya(govde).get_center()
 
 
 func touches_player(p) -> bool:

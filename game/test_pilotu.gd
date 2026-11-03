@@ -85,14 +85,30 @@ func _decide(level) -> int:
 		var tp: Vector2 = level.boss.hedef_nokta()
 		var d: Vector2 = tp - (p.pos + Vector2(0, -13))
 		if d.y < -14:
+			# v2.0: on whichever side the boss is (they move about now)
 			var up := -d.y
+			var sag := d.x >= 0
+			var yon := Player.RIGHT if sag else Player.LEFT
+			var geri := Player.LEFT if sag else Player.RIGHT
+			var arka_bos: bool = sx > 24 if sag else sx < Level.VIEW.x - 24
 			bits &= ~(Player.RIGHT | Player.LEFT)
-			if d.x > up + 10:
-				bits |= Player.UP | Player.RIGHT
-			elif d.x < up - 24 and sx > 24:
-				bits |= Player.LEFT
+			if absf(d.x) > up + 10 and absf(d.x) < 180 and up > 30:
+				# too high to reach with a diagonal from here (a wide boss
+				# in the way): jump and fire level from the top of the jump
+				bits |= yon
+				if p.jump_status == 0 and jump_cool == 0:
+					jump_hold = 14
+					jump_cool = 16
+			elif absf(d.x) > up + 10:
+				bits |= Player.UP | yon
+			elif absf(d.x) < up - 24 and arka_bos:
+				bits |= geri
 			else:
-				bits |= Player.UP | Player.RIGHT
+				bits |= Player.UP | yon
+		elif d.x < -8:
+			# low and behind: turn round
+			bits &= ~Player.RIGHT
+			bits |= Player.LEFT
 	# --- aiming at the closest enemy ahead
 	var target = null if boss_here else _closest_enemy(level, p)
 	if target:
@@ -200,6 +216,14 @@ func _ara_dodge(level, p, b) -> int:
 		"sweep", "walk":
 			danger = true
 			reach = 130.0
+		"lazer":
+			# v2.0 (GenelPatron): jump a beam along the floor, lie under a high one
+			if b.adim == 1 and b.t < 14 or b.adim == 2:
+				var alcak: bool = b._isin_y > b.floor_y - 16
+				if alcak:
+					return Player.A if p.jump_status == 0 else 0
+				return Player.DOWN if p.jump_status == 0 else 0
+			return -1
 	if not danger:
 		return -1
 	if reach > 0 and absf(dx) > reach:

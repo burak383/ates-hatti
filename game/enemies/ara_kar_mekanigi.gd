@@ -13,8 +13,8 @@ func _kur() -> void:
 	add_child(serit)
 	govde = Rect2(-40, -128, 80, 128)
 	hiz = 1.3
-	var goz := parca("GÖZ", 11, Rect2(39, 31, 16, 13), Vector2(47, 40))
-	var cek := parca("ÇEKİRDEK", 15, Rect2(40, 45, 16, 14), Vector2(49, 51))
+	var goz := parca("GÖZ", 16, Rect2(39, 31, 16, 13), Vector2(47, 40))
+	var cek := parca("ÇEKİRDEK", 22, Rect2(40, 45, 16, 14), Vector2(49, 51))
 	gerek = {"ates": cek, "yagmur": goz}
 	ayar = {"ates": {"sayi": 5, "ara": 10, "hiz": 1}}
 	saldiri_1 = ["ates", "yagmur", "sicra", "ates", "hucum"]

@@ -13,7 +13,8 @@ func _kur() -> void:
 	score = 15000
 	serit = Serit.new("res://assets/v2/patron/buzul_tanki", 128, 2.0, Vector2(62, 127))
 	add_child(serit)
-	govde = Rect2(-104, -110, 216, 110)
+	# only the hull stops bullets; above it shots fly on to the weapons
+	govde = Rect2(-104, -58, 216, 58)
 	giris_tur = "sur"
 	sabit_yon = true
 	geri_sicra = 0.0
@@ -25,5 +26,5 @@ func _kur() -> void:
 	gerek = {"bomba": top, "lazer": kule, "fuze": fuze}
 	ayar = {"lazer": {"alcak": true}, "bomba": {"sayi": 3}, "fuze": {"sayi": 3}}
 	yardimci = "drone"
-	saldiri_1 = ["bomba", "fuze", "lazer", "cagir", "bomba"]
-	saldiri_2 = ["bomba", "fuze", "lazer", "lazer", "cagir"]
+	saldiri_1 = ["bomba", "fuze", "lazer", "bomba"]
+	saldiri_2 = ["bomba", "fuze", "lazer", "cagir", "lazer"]
