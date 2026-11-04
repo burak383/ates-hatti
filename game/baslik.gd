@@ -1,3 +1,6 @@
+## v3.6 redesign: a "START'A BAS" page, metal-framed panels with a title
+## plate, an animated selection bar, button hints, a shine running over
+## the logo, drifting clouds, a flash on start.
 ## Title screen (v1.5): a living sunset scene (drifting mountains and hills,
 ## rising sparks, the hero on a rock), the fire logo and a menu:
 ##   BAŞLA, BÖLÜM (once a later level is unlocked), ZORLUK, AYARLAR,
@@ -46,29 +49,147 @@ var logo: Sprite2D
 var kahraman: Sprite2D
 var slogan: Yazi
 var kutu: Kutu
-var secili: ColorRect
 var ok: Sprite2D
 var bilgi: Yazi
 var sayfa_kok: Node2D
 var karanlik: ColorRect
 var kivilcim: Kivilcim
+var bulut: Sprite2D
+var basbar: Yazi                # "START'A BAS" on the first page
+var ipucu: Ipucu                # button hints in the bottom band
+var serit: SecimSeridi                # the selection bar
+var giris_atla := false         # main.gd: --menu skips the START page
+var acilis := 0                 # frames since the panel was opened (slide in)
+var flas: ColorRect
+
+const LOGO_SHADER := """
+shader_type canvas_item;
+uniform float sweep = -1.0;
+void fragment() {
+	vec2 px = floor(UV / TEXTURE_PIXEL_SIZE);
+	vec2 size = 1.0 / TEXTURE_PIXEL_SIZE;
+	float d = (px.x + px.y * 0.6) / (size.x + size.y * 0.6) - sweep;
+	vec4 c = texture(TEXTURE, UV);
+	float band = step(abs(d), 0.018) + 0.5 * step(abs(d - 0.04), 0.008);
+	COLOR = vec4(mix(c.rgb, vec3(1.0, 0.98, 0.85), band * 0.75 * c.a), c.a) * COLOR;
+}
+"""
 
 
-## Rounded dark panel with a warm frame.
+## Panel (v3.6): drop shadow, a dark violet gradient, a double frame (dark
+## outside, a warm bevel inside: light on top, dark at the bottom), rivets
+## in the corners and a title plate on the top edge.
 class Kutu extends Node2D:
 	var boyut := Vector2(200, 100)
+	var baslik := ""
 
 	func _draw() -> void:
-		var r := Rect2(Vector2.ZERO, boyut)
-		draw_rect(r.grow(-1), Color(0.06, 0.03, 0.11, 0.8))
-		var c := Color(1.0, 0.68, 0.36, 0.85)
-		draw_rect(Rect2(2, 0, boyut.x - 4, 1), c)
-		draw_rect(Rect2(2, boyut.y - 1, boyut.x - 4, 1), c)
-		draw_rect(Rect2(0, 2, 1, boyut.y - 4), c)
-		draw_rect(Rect2(boyut.x - 1, 2, 1, boyut.y - 4), c)
-		for p in [Vector2(1, 1), Vector2(boyut.x - 2, 1), Vector2(1, boyut.y - 2), Vector2(boyut.x - 2, boyut.y - 2)]:
-			draw_rect(Rect2(p, Vector2.ONE), c)
-		draw_rect(Rect2(3, 2, boyut.x - 6, 1), Color(1, 1, 1, 0.08))
+		var w := boyut.x
+		var h := boyut.y
+		draw_rect(Rect2(3, 3, w, h), Color(0, 0, 0, 0.35))
+		var n := int(h)
+		for y in n:
+			var k := float(y) / maxf(1.0, h - 1.0)
+			draw_rect(Rect2(2, y, w - 4, 1), Color(0.12, 0.06, 0.2, 0.9).lerp(Color(0.04, 0.02, 0.08, 0.92), k))
+		for y in range(3, n - 3, 3):
+			draw_rect(Rect2(3, y, w - 6, 1), Color(1, 1, 1, 0.025))
+		var koyu := Color(0.03, 0.01, 0.06)
+		draw_rect(Rect2(2, 0, w - 4, 1), koyu)
+		draw_rect(Rect2(2, h - 1, w - 4, 1), koyu)
+		draw_rect(Rect2(0, 2, 1, h - 4), koyu)
+		draw_rect(Rect2(w - 1, 2, 1, h - 4), koyu)
+		draw_rect(Rect2(1, 1, 1, 1), koyu)
+		draw_rect(Rect2(w - 2, 1, 1, 1), koyu)
+		draw_rect(Rect2(1, h - 2, 1, 1), koyu)
+		draw_rect(Rect2(w - 2, h - 2, 1, 1), koyu)
+		var ust := Color(1.0, 0.86, 0.55)
+		var alt := Color(0.72, 0.34, 0.22)
+		draw_rect(Rect2(2, 1, w - 4, 1), ust)
+		draw_rect(Rect2(2, h - 2, w - 4, 1), alt)
+		for y in range(2, n - 2):
+			var c := ust.lerp(alt, float(y) / h)
+			draw_rect(Rect2(1, y, 1, 1), c)
+			draw_rect(Rect2(w - 2, y, 1, 1), c.darkened(0.15))
+		draw_rect(Rect2(3, 2, w - 6, 1), Color(1, 1, 1, 0.1))
+		for p in [Vector2(4, 4), Vector2(w - 6, 4), Vector2(4, h - 6), Vector2(w - 6, h - 6)]:
+			draw_rect(Rect2(p, Vector2(2, 2)), Color(0.55, 0.3, 0.22))
+			draw_rect(Rect2(p, Vector2(1, 1)), Color(1.0, 0.85, 0.6))
+		if baslik != "":
+			var tw := Yazi.width_of(baslik) + 14
+			var x0 := floorf((w - tw) / 2.0)
+			draw_rect(Rect2(x0 - 1, -6, tw + 2, 12), koyu)
+			draw_rect(Rect2(x0, -5, tw, 10), Color(0.72, 0.34, 0.22))
+			draw_rect(Rect2(x0, -5, tw, 1), ust)
+			draw_rect(Rect2(x0 + 1, -4, tw - 2, 8), Color(0.42, 0.16, 0.14))
+
+
+## The bar under the chosen row: a warm gradient, a light running along it.
+class SecimSeridi extends Node2D:
+	var boyut := Vector2(100, 13)
+	var t := 0
+
+	func _draw() -> void:
+		var w := int(boyut.x)
+		for x in w:
+			var k := float(x) / maxf(1.0, w - 1.0)
+			draw_rect(Rect2(x, 0, 1, boyut.y), Color(1.0, 0.62, 0.25, 0.34 * (1.0 - k * 0.85)))
+		draw_rect(Rect2(0, 0, w, 1), Color(1.0, 0.9, 0.6, 0.35))
+		draw_rect(Rect2(0, boyut.y - 1, w, 1), Color(0.5, 0.2, 0.1, 0.4))
+		draw_rect(Rect2(0, 0, 2, boyut.y), Color(1.0, 0.9, 0.55, 0.9))
+		var sx := (t * 3) % (w + 60) - 30
+		for i in 10:
+			var x := sx + i
+			if x >= 0 and x < w:
+				draw_rect(Rect2(x, 1, 1, boyut.y - 2), Color(1, 1, 1, 0.05 + 0.012 * (10 - absi(i - 5) * 2)))
+
+
+## Button hints: coloured buttons with their letters, then what they do.
+class Ipucu extends Node2D:
+	var ogeler: Array = []      # [button text, colour, label]
+	var yazilar: Array = []
+
+	func kur(liste: Array) -> void:
+		ogeler = liste
+		for y in yazilar:
+			y.queue_free()
+		yazilar.clear()
+		var genis := 0.0
+		for o in ogeler:
+			genis += maxf(9.0, Yazi.width_of(o[0]) + 5) + 3 + Yazi.width_of(o[2]) + 12
+		var x := -floorf((genis - 12) / 2.0)
+		for o in ogeler:
+			var bw := maxf(9.0, Yazi.width_of(o[0]) + 5)
+			var b := Yazi.new()
+			b.text = o[0]
+			b.hiza = Yazi.Hiza.ORTA
+			b.position = Vector2(x + floorf(bw / 2.0), -1)
+			b.color = Color(0.05, 0.03, 0.08)
+			b.cerceve = false
+			add_child(b)
+			yazilar.append(b)
+			var e := Yazi.new()
+			e.text = o[2]
+			e.position = Vector2(x + bw + 3, -1)
+			e.color = Color("d6cdee")
+			add_child(e)
+			yazilar.append(e)
+			o.append(x)
+			o.append(bw)
+			x += bw + 3 + Yazi.width_of(o[2]) + 12
+		queue_redraw()
+
+	func _draw() -> void:
+		for o in ogeler:
+			if o.size() < 5:
+				continue
+			var x: float = o[3]
+			var bw: float = o[4]
+			var c: Color = o[1]
+			draw_rect(Rect2(x + 1, -1, bw - 2, 11), c.darkened(0.5))
+			draw_rect(Rect2(x, 0, bw, 9), c.darkened(0.5))
+			draw_rect(Rect2(x + 1, 0, bw - 2, 9), c)
+			draw_rect(Rect2(x + 2, 0, bw - 4, 1), c.lightened(0.45))
+			draw_rect(Rect2(x + 1, 8, bw - 2, 1), c.darkened(0.25))
 
 
 ## Sparks rising from the ground.
@@ -108,6 +229,10 @@ func _ready() -> void:
 	logo = Sprite2D.new()
 	logo.texture = load("res://assets/baslik.png")
 	logo.position = Vector2(ORTA, -60)
+	var sm := ShaderMaterial.new()
+	sm.shader = Shader.new()
+	sm.shader.code = LOGO_SHADER
+	logo.material = sm
 	add_child(logo)
 	slogan = _yazi("MAKİNE ORDUSUNA KARŞI TEK BAŞINA", Vector2(ORTA, 84), Color("ffd0a8"))
 	slogan.hiza = Yazi.Hiza.ORTA
@@ -119,16 +244,34 @@ func _ready() -> void:
 	bant.position = Vector2(0, 207)
 	bant.size = Vector2(W, H - 207)
 	add_child(bant)
-	bilgi = _yazi("", Vector2(ORTA, 211), Color("e8def8"))
+	bant.color = Color(0.03, 0.02, 0.07, 0.72)
+	var cizgi := ColorRect.new()
+	cizgi.color = Color(1.0, 0.7, 0.4, 0.5)
+	cizgi.position = Vector2(0, 207)
+	cizgi.size = Vector2(W, 1)
+	add_child(cizgi)
+	bilgi = _yazi("", Vector2(ORTA, 210), Color("e8def8"))
 	bilgi.hiza = Yazi.Hiza.ORTA
+	ipucu = Ipucu.new()
+	ipucu.position = Vector2(ORTA, 229)
+	add_child(ipucu)
+	basbar = _yazi("START'A BAS", Vector2(ORTA, 132), SARI)
+	basbar.hiza = Yazi.Hiza.ORTA
+	basbar.boyut = Yazi.BUYUK
+	basbar.golge = true
+	basbar.visible = false
 	sayfa_kok = Node2D.new()
 	add_child(sayfa_kok)
+	flas = ColorRect.new()
+	flas.color = Color(1, 0.95, 0.85, 0)
+	flas.size = Vector2(W, H)
+	add_child(flas)
 	karanlik = ColorRect.new()
 	karanlik.color = Color(0, 0, 0, 1)
 	karanlik.size = Vector2(W, H)
 	add_child(karanlik)
 	held = input_source.call() if input_source.is_valid() else 0
-	_sayfa_kur("ana")
+	_sayfa_kur("ana" if giris_atla else "giris")
 
 
 func _yazi(s: String, p: Vector2, c := Color.WHITE, parent: Node = null) -> Yazi:
@@ -146,6 +289,8 @@ func _sahne() -> void:
 	gok.texture = load("res://assets/bg/gok.png")
 	gok.centered = false
 	add_child(gok)
+	bulut = _katman("res://assets/tren/bg/tren_bulut_uzak.png", 20)
+	bulut.modulate = Color(1.0, 0.62, 0.66, 0.5)
 	dag = _katman("res://assets/bg/daglar.png", 118)
 	tepe = _katman("res://assets/bg/tepeler.png", 150)
 	kivilcim = Kivilcim.new()
@@ -208,6 +353,21 @@ func _sayfa_kur(ad: String) -> void:
 		slogan.visible = ad != "ayar"
 	for c in sayfa_kok.get_children():
 		c.queue_free()
+	acilis = 0
+	serit = null
+	basbar.visible = ad == "giris"
+	if ad == "giris":
+		ids.clear()
+		etiketler.clear()
+		degerler.clear()
+		cubuklar.clear()
+		bilgi.text = "Ölümsüz makine ordusu sınırı geçti..."
+		ipucu.kur([["START", Color("ffc060"), "BAŞLA"]])
+		return
+	if ad == "ana":
+		ipucu.kur([["A", Color("60d070"), "SEÇ"], ["<>", Color("80b0ff"), "DEĞİŞTİR"]])
+	else:
+		ipucu.kur([["A", Color("60d070"), "SEÇ"], ["B", Color("ff6060"), "GERİ"], ["<>", Color("80b0ff"), "DEĞİŞTİR"]])
 	ids.clear()
 	etiketler.clear()
 	degerler.clear()
@@ -244,10 +404,13 @@ func _sayfa_kur(ad: String) -> void:
 	kutu = Kutu.new()
 	kutu.boyut = Vector2(genislik, yuk)
 	kutu.position = Vector2(floorf(ORTA - genislik / 2), ust)
+	kutu.baslik = {"ayar": "AYARLAR", "kontrol": "KONTROLLER"}.get(ad, "")
 	sayfa_kok.add_child(kutu)
-	secili = ColorRect.new()
-	secili.color = Color(1, 0.85, 0.5, 0.13)
-	sayfa_kok.add_child(secili)
+	if kutu.baslik != "":
+		var bt := _yazi(kutu.baslik, Vector2(ORTA, ust - 5), Color("ffe6b0"), sayfa_kok)
+		bt.hiza = Yazi.Hiza.ORTA
+	serit = SecimSeridi.new()
+	sayfa_kok.add_child(serit)
 	ok = Sprite2D.new()
 	ok.texture = load("res://assets/yazi/ok.png")
 	ok.centered = false
@@ -368,9 +531,13 @@ func _guncelle() -> void:
 		var dolu: int = Ayar.ses_muzik if ids[c[0]] == "muzik" else Ayar.ses_efekt
 		for k in 10:
 			c[1][k].color = Color("ffc060") if k < dolu else Color(1, 1, 1, 0.14)
+	if ids.is_empty():
+		return
 	var y: float = etiketler[satir].position.y
-	secili.position = Vector2(kutu.position.x + 4, y - 3)
-	secili.size = Vector2(kutu.boyut.x - 8, minf(15.0, satir_adim + 1.0))
+	serit.position = Vector2(kutu.position.x + 4, y - 3)
+	serit.boyut = Vector2(kutu.boyut.x - 8, minf(14.0, satir_adim))
+	for i in etiketler.size():
+		etiketler[i].position.x = kutu.position.x + 24 + (2 if i == satir else 0)
 	ok.position = Vector2(kutu.position.x + 9, y - 1)
 	bilgi.text = _aciklama(ids[satir])
 	bilgi.position.y = 211 if not bilgi.text.contains("\n") else 207
@@ -383,6 +550,20 @@ func _physics_process(_delta: float) -> void:
 	kivilcim.adim()
 	dag.region_rect.position.x += 0.12
 	tepe.region_rect.position.x += 0.3
+	bulut.region_rect.position.x += 0.06
+	# the shine runs over the logo every 4 seconds
+	var sw := float(t % 240) / 60.0 - 0.6
+	(logo.material as ShaderMaterial).set_shader_parameter("sweep", sw if t > 50 else -1.0)
+	if serit:
+		serit.t = t
+		serit.queue_redraw()
+	if basbar.visible:
+		basbar.modulate.a = 1.0 if (t / 24) % 2 == 0 else 0.25
+	flas.color.a = maxf(0.0, flas.color.a - 0.05)
+	# a panel slides up into place when it opens
+	acilis += 1
+	sayfa_kok.position.y = floorf(maxf(0.0, 12.0 - acilis * 2.0))
+	sayfa_kok.modulate.a = clampf(acilis / 6.0, 0.0, 1.0)
 	# logo drops in, then glows softly
 	var k := clampf(t / 40.0, 0.0, 1.0)
 	var e := 1.0 + 2.70158 * pow(k - 1.0, 3) + 1.70158 * pow(k - 1.0, 2)
@@ -392,7 +573,8 @@ func _physics_process(_delta: float) -> void:
 	kahraman.position.y = ZEMIN - 30 - 18 + (1 if (t / 40) % 2 == 1 else 0)
 	Sprites.show(kahraman, Ayar.karakter_onek() + "_08_0", true)
 	kahraman.visible = sayfa != "kontrol"
-	ok.position.x = kutu.position.x + 9 + (1 if (t >> 3) & 1 else 0)
+	if ok and is_instance_valid(ok) and sayfa != "giris":
+		ok.position.x = kutu.position.x + 9 + (1 if (t >> 3) & 1 else 0)
 	if cikis > 0:
 		_cikis_adim()
 		return
@@ -401,6 +583,12 @@ func _physics_process(_delta: float) -> void:
 	var hit := now & ~held
 	held = now
 	if t < 12:
+		return
+	if sayfa == "giris":
+		if hit & (Player.START | Player.A) and t > 20:
+			Ses.play("menu")
+			flas.color.a = 0.45
+			_sayfa_kur("ana")
 		return
 	if hit & Player.UP:
 		satir = wrapi(satir - 1, 0, ids.size())
@@ -463,6 +651,7 @@ func _sec(id: String) -> void:
 		"basla":
 			Ses.play("start")
 			Ses.stop_song()
+			flas.color.a = 0.85
 			cikis = 50
 		"cikis":
 			secim.emit("cikis")
@@ -493,6 +682,8 @@ func _geri() -> void:
 func esc() -> bool:
 	if cikis > 0:
 		return true
+	if sayfa == "giris":
+		return false
 	if sayfa != "ana":
 		_geri()
 		return true

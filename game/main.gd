@@ -29,6 +29,7 @@ const ACTIONS := {
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
 const SURUM := "v3.6"
+var ilk_baslik := true        # v3.6: the START page only on the first title screen
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
 
@@ -394,6 +395,8 @@ func _show_title() -> void:
 	b.pickable = pickable
 	b.level_i = level_i
 	b.surum = SURUM
+	b.giris_atla = args.has("menu") or not ilk_baslik
+	ilk_baslik = false
 	for i in pickable + 1:
 		b.level_adlari.append(_level_adi(i))
 	b.secim.connect(_baslik_secim.bind(b))
