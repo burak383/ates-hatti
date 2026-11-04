@@ -3,8 +3,8 @@
 ad: BÖLÜM 15
 alt_baslik: KOVAN MAĞARASI
 tema: magara
-muzik: bolum3
-boss_muzik: boss_kovan
+muzik: magara
+boss_muzik: boss_yaratik
 asagi_kaydir: evet
 dusman: C = yaratik 0
 dusman: F = yaratik 1

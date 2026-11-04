@@ -3,7 +3,7 @@
 ad: BÖLÜM 19
 alt_baslik: ANA GEMİ
 tema: anagemi
-muzik: istila
+muzik: ana_gemi
 boss_muzik: boss4
 asagi_kaydir: evet
 dusman: C = yaratik 0

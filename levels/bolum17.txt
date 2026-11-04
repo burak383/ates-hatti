@@ -3,7 +3,7 @@
 ad: BÖLÜM 17
 alt_baslik: KADİM KALINTI
 tema: kalinti
-muzik: bolum8
+muzik: kalinti
 boss_muzik: boss_kovan
 asagi_kaydir: evet
 hava: kum

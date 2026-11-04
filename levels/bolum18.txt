@@ -4,7 +4,7 @@ ad: BÖLÜM 18
 alt_baslik: YÖRÜNGE ASANSÖRÜ
 tema: asansor
 muzik: bolum9
-boss_muzik: boss5
+boss_muzik: boss_derin
 asagi_kaydir: evet
 yercekimi: 0.6 0:240
 dusman: Q = yaratik 7

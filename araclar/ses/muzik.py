@@ -151,6 +151,16 @@ def bolum2():
         '@1 v12 ' + ''.join(pad_bar(c, 60) for c in B)
     drums = 'v12 ' + 'k8 h8 k8 h8 k8 h8 s16 s16 s16 s16 ' + 'k8 h8 k8 h8 s16 s16 t16 t16 u8 x8 ' + \
         (ROCK2 * 3 + FILL2 + ROCK2 * 3 + FILL) + (GALLOP * 3 + FILL + GALLOP * 3 + FILL2)
+    # v3.7: a third 8-bar section, the loop was only 27 s
+    C = ['F', 'G', 'Am', 'Am', 'F', 'G', 'E', 'E']
+    lead += """
+    @2 o5 a16 o6 c16 f16 a16 f16 c16 o5 a16 o6 c16 f4 e4 | o5 b16 o6 d16 g16 b16 g16 d16 o5 b16 o6 d16 g4 f4 |
+    o6 e4 c o5 a o6 c4 e4 | o6 a2 e4 c4 |
+    @0 o6 c4. o5 a f4 a4 | o5 b4. g d4 g4 | o5 g+4 b o6 e g+4 e4 | o6 e2 o5 b2 @1 |
+    """
+    bass += ''.join(bass_bar(c, 'drive', 33) for c in C)
+    harm += '@0 v11 ' + ''.join(arp_bar(c, 57, (0, 2, 1, 3, 2, 1)) for c in C)
+    drums += ROCK * 3 + FILL2 + ROCK2 * 3 + FILL
     tracks = [(lead, LEAD, 0.6), (harm, HARM, 0.5), (bass, BASS, 0.6), (drums, 'drums', 0.5)]
     return song(tracks, 160, loop_beat=8)
 
@@ -172,6 +182,15 @@ def boss():
     bass = 'v15 @0 ' + ''.join(bass_bar(c, 'gallop', 38) for c in P + ['Dm', 'A', 'Bb', 'A'])
     harm = 'v11 @1 ' + ''.join(pad_bar(c, 62, '2') + pad_bar(c, 62, '2') for c in P + ['Dm', 'A', 'Bb', 'A'])
     drums = 'v12 ' + (GALLOP * 3 + FILL) * 3
+    # v3.7: one more 8-bar section, the loop was only 17 s
+    Q = ['Gm', 'Gm', 'Dm', 'Dm', 'A#', 'C', 'A', 'A']
+    lead_full += """
+    @1 o5 a+4. a g4 d4 | o5 g4 a a+ o6 c4 d4 | o6 d4. c o5 a4 f4 | o5 a4 g f e4 d4 |
+    o5 f4 a+ o6 d f4 d4 | o6 e4 c o5 g o6 c4 e4 | o6 e4 c+ o5 a o6 c+4 e4 | o6 e2 c+2 @0 |
+    """
+    bass += ''.join(bass_bar(c, 'gallop', 38) for c in Q)
+    harm += '@0 ' + ''.join(arp_bar(c, 62) for c in Q) + '@1 '
+    drums += ROCK2 * 3 + FILL2 + GALLOP * 3 + FILL
     tracks = [(lead_full, LEAD, 0.6), (harm, HARM, 0.45), (bass, BASS, 0.62), (drums, 'drums', 0.5)]
     return song(tracks, 168, loop_beat=0)
 
@@ -190,6 +209,15 @@ def boss2():
     harm = 'v11 @1 ' + ''.join(pad_bar(c, 60, '2') + pad_bar(c, 60, '2') for c in P[:8]) + \
         '@0 ' + ''.join(arp_bar(c, 60, (0, 1, 2, 3, 2, 1)) for c in P[8:])
     drums = 'v12 ' + (GALLOP * 3 + FILL2) + (ROCK2 * 3 + FILL) + (GALLOP * 3 + FILL) + (ROCK2 * 2 + FILL2 + FILL)
+    # v3.7: one more 8-bar section, the loop was only 22 s
+    E = ['Fm', 'Fm', 'Cm', 'Cm', 'G#', 'A#', 'G', 'G']
+    lead += """
+    @1 o5 g+4. g f4 c4 | o5 f4 g g+ a+4 o6 c4 | o6 d+4. d c4 o5 g4 | o5 g4 a+ o6 c d+4 g4 |
+    o6 g+4 g f d+4 c4 | o6 d4 o5 a+ f a+4 o6 d4 | o6 d4 o5 b g b4 o6 d4 | o6 g2 d2 @0 |
+    """
+    bass += ''.join(bass_bar(c, 'gallop', 36) for c in E)
+    harm += ''.join(power_bar(c, 50) for c in E)
+    drums += GALLOP * 3 + FILL + ROCK2 * 3 + FILL2
     tracks = [(lead, LEAD, 0.6), (harm, HARM, 0.45), (bass, BASS, 0.62), (drums, 'drums', 0.5)]
     return song(tracks, 176, loop_beat=0)
 
@@ -476,9 +504,163 @@ def boss_kovan():
     return song(tracks, 184, loop_beat=0)
 
 
+# ---------------------------------------------------- v3.7: 2. aşama ------
+def kanal():
+    """Level 13 "Kanallar" (v3.7): D minor, 144 bpm - dripping arpeggios over
+    a walking bass, the lead echoing down the tunnels. 2-bar intro + 24."""
+    A = ['Dm', 'Dm', 'A#', 'C', 'Dm', 'Dm', 'Gm', 'A']
+    B = ['F', 'C', 'Dm', 'A#', 'Gm', 'A#', 'A', 'A']
+    C = ['Dm', 'F', 'C', 'Gm', 'A#', 'C', 'A', 'A']
+    lead = """
+    v13 @0 l8
+    r1 r1
+    o5 d4 f a g4 f e | o5 d2 r4 a4 | o5 a+4 a g f4 d4 | o5 e2. r4 |
+    o5 d4 f a o6 d4 c o5 a | o5 a+4. a g4 f4 | o5 g4 a+ a g4 f4 | o5 c+2 e2 |
+    @1 o5 f4. a o6 c4 o5 a4 | o5 g4. e c4 e4 | o5 f4 e d a2 | o5 a+4 a g f2 |
+    o5 g4 a+ o6 d d4 c4 | o6 d4 c o5 a+ a4 f4 | o5 e4 f g a2 | o5 a2 c+4 e4 |
+    @2 o5 d16 f16 a16 o6 d16 o5 a16 f16 d16 f16 a4 g4 | o5 f16 a16 o6 c16 f16 c16 o5 a16 f16 a16 o6 c4 o5 a4 |
+    o5 c16 e16 g16 o6 c16 o5 g16 e16 c16 e16 g4 e4 | o5 g16 a+16 o6 d16 g16 d16 o5 a+16 g16 a+16 o6 d4 o5 a+4 |
+    @0 o5 a+4. a g4 f4 | o5 e4. f g4 c4 | o5 a4 g f e4 c+4 | o5 d2 @1 o4 a4 o5 c+4 @0 |
+    """
+    harm = 'v10 @0 ' + 'r1 r1 ' + ''.join(arp_bar(c, 62, (0, 1, 2, 1)) for c in A + B) + \
+        '@1 v11 ' + ''.join(pad_bar(c, 62) for c in C)
+    bass = 'v15 @0 ' + bass_bar('Dm', 'half', 38) * 2 + ''.join(bass_bar(c, 'drive', 38) for c in A) + \
+        ''.join(bass_bar(c, 'gallop', 38) for c in B + C)
+    drums = 'v11 ' + HALF * 2 + (ROCK * 7 + FILL) + (ROCK2 * 7 + FILL2) + (GALLOP * 7 + FILL)
+    tracks = [(lead, LEAD, 0.58), (harm, HARM, 0.42), (bass, BASS, 0.62), (drums, 'drums', 0.5)]
+    return song(tracks, 144, loop_beat=8)
+
+
+def magara():
+    """Level 15 "Kovan Mağarası" (v3.7): B minor, 132 bpm - heavy and slow,
+    the hive's walls breathing; picks up into a chugging chorus."""
+    A = ['Bm', 'Bm', 'G', 'G', 'Em', 'Em', 'F#', 'F#']
+    B = ['Bm', 'A', 'G', 'F#', 'Em', 'G', 'F#', 'F#']
+    C = ['G', 'A', 'Bm', 'Bm', 'G', 'A', 'F#', 'F#']
+    lead = """
+    v13 @0 l8
+    r1 r1
+    o5 b2 f+4 d4 | o5 e4. f+ g2 | o5 g4 f+ e d4 o4 b4 | o5 d2. r4 |
+    o5 e4 g b o6 e4 d4 | o6 c+4. o5 b a4 g4 | o5 f+4 e f+ a+4 o6 c+4 | o5 f+2. r4 |
+    o5 b4 o6 d f+ e4 d4 | o6 c+4 o5 a b o6 c+4 o5 a4 | o5 b4. a g4 b4 | o5 a+2 f+4 a+4 |
+    o5 g4 b o6 e d4 c+4 | o5 b4 o6 d g f+4 e4 | o6 c+4. o5 b a+4 f+4 | o5 f+2 @2 o5 f+8 a+8 o6 c+8 e8 @0 |
+    @1 o6 d4. c+ o5 b4 g4 | o5 a4. b o6 c+4 e4 | o6 d4 c+ o5 b f+4 d4 | o5 b2 o6 d4 f+4 |
+    o6 g4. f+ e4 d4 | o6 e4 d c+ o5 a4 o6 c+4 | o6 d4 c+ o5 b a+4 f+4 | o5 f+2 a+2 @0 |
+    """
+    harm = 'v11 @1 ' + 'r1 r1 ' + ''.join(pad_bar(c, 59) for c in A) + \
+        '@0 v10 ' + ''.join(arp_bar(c, 59, (0, 1, 2, 3, 2, 1)) for c in B) + ''.join(power_bar(c, 47) for c in C)
+    bass = 'v15 @0 ' + bass_bar('Bm', 'half', 35) * 2 + ''.join(bass_bar(c, 'half', 35) for c in A) + \
+        ''.join(bass_bar(c, 'drive', 35) for c in B) + ''.join(bass_bar(c, 'gallop', 35) for c in C)
+    drums = 'v12 ' + HALF * 2 + (HALF * 7 + FILL2) + (ROCK * 7 + FILL) + (GALLOP * 3 + FILL + GALLOP * 3 + FILL2)
+    tracks = [(lead, LEAD, 0.58), (harm, HARM, 0.45), (bass, BASS, 0.64), (drums, 'drums', 0.5)]
+    return song(tracks, 132, loop_beat=8)
+
+
+def kalinti():
+    """Level 17 "Kadim Kalıntı" (v3.7): A minor with a flat second (Bb) and a
+    raised seventh - an old, dry desert tune at 150 bpm."""
+    A = ['Am', 'A#', 'Am', 'A#', 'Am', 'G', 'F', 'E']
+    B = ['Dm', 'Dm', 'Am', 'Am', 'A#', 'C', 'E', 'E']
+    C = ['F', 'G', 'Am', 'Am', 'F', 'G', 'E', 'E']
+    lead = """
+    v13 @0 l8
+    r1 r1
+    o5 a4 a+ a g+4 a4 | o5 a+4. a g4 f4 | o5 e4 a o6 c e4 d4 | o6 d4 c o5 a+ a2 |
+    o5 a4 o6 c e a4 g+4 | o6 g4. f e4 d4 | o6 c4 o5 a+ a f4 a4 | o5 g+2 e2 |
+    o5 d4 f a o6 d4 c4 | o6 d4. c o5 a4 f4 | o5 e4 a o6 c e4 c4 | o5 a2 r4 e4 |
+    o5 f4 a+ o6 d f4 d4 | o6 e4 c o5 g o6 c4 e4 | o6 e4 d c o5 b4 g+4 | o5 e2 @2 o5 e8 g+8 b8 o6 d8 @0 |
+    @1 o6 c4. o5 a f4 a4 | o5 b4. g d4 g4 | o5 a4 o6 c e a4 g+4 | o6 a2 e2 |
+    o6 f4 e d c4 o5 a4 | o5 b4 o6 d e f4 d4 | o6 e4 d c o5 b4 g+4 | o5 a2 g+2 @0 |
+    """
+    harm = 'v10 @0 ' + 'r1 r1 ' + ''.join(arp_bar(c, 57, (0, 1, 2, 3, 2, 1)) for c in A) + \
+        '@1 v11 ' + ''.join(pad_bar(c, 60) for c in B) + '@0 ' + ''.join(power_bar(c, 50) for c in C)
+    bass = 'v15 @0 ' + bass_bar('Am', 'half', 33) * 2 + ''.join(bass_bar(c, 'drive', 33) for c in A) + \
+        ''.join(bass_bar(c, 'gallop', 33) for c in B + C)
+    drums = 'v12 ' + HALF * 2 + (ROCK2 * 7 + FILL) + (GALLOP * 7 + FILL2) + (ROCK * 3 + FILL2 + GALLOP * 3 + FILL)
+    tracks = [(lead, LEAD, 0.58), (harm, HARM, 0.45), (bass, BASS, 0.62), (drums, 'drums', 0.5)]
+    return song(tracks, 150, loop_beat=8)
+
+
+def ana_gemi():
+    """Level 19 "Ana Gemi" (v3.7): F minor, 160 bpm - the mothership's march,
+    cold power chords under a lead that climbs toward the end."""
+    A = ['Fm', 'Fm', 'C#', 'D#', 'Fm', 'Fm', 'A#m', 'C']
+    B = ['C#', 'D#', 'Fm', 'Fm', 'C#', 'D#', 'C', 'C']
+    C = ['A#m', 'A#m', 'Fm', 'Fm', 'C#', 'D#', 'C', 'C']
+    lead = """
+    v13 @0 l8
+    r1 r1
+    o5 f4 g+ o6 c f4 d+4 | o6 c+4. c o5 a+4 g+4 | o5 a+4 g+ g f4 c+4 | o5 d+2 g4 a+4 |
+    o5 f4 g+ o6 c f4 g4 | o6 g+4. g f4 c4 | o6 c+4 c o5 a+ o6 c+4 f4 | o6 e2 c2 |
+    o6 c+4 o5 g+ f g+4 o6 c+4 | o6 c4 o5 a+ g a+4 o6 d+4 | o6 c4 o5 g+ f g+4 o6 c4 | o6 f2 d+4 c4 |
+    o6 c+4. c o5 a+4 g+4 | o5 a+4 g d+ g4 a+4 | o6 c4 o5 a+ g+ g4 e4 | o5 c2 @2 o5 c8 e8 g8 a+8 @0 |
+    @1 o5 a+4 o6 c+ f a+4 g+4 | o6 f4. d+ c+4 o5 a+4 | o6 c4 f g+ o7 c4 o6 a+4 | o6 g+2 f2 |
+    o6 f4 d+ c+ c4 o5 g+4 | o5 a+4 o6 c c+ d+4 g4 | o6 g4. f e4 c4 | o6 c2 o5 g2 @0 |
+    """
+    harm = 'v11 @0 ' + 'r1 r1 ' + ''.join(power_bar(c, 50) for c in A) + \
+        ''.join(arp_bar(c, 60, (0, 1, 2, 3, 2, 1)) for c in B) + '@1 ' + ''.join(pad_bar(c, 60) for c in C)
+    bass = 'v15 @0 ' + bass_bar('Fm', 'half', 36) * 2 + ''.join(bass_bar(c, 'gallop', 36) for c in A) + \
+        ''.join(bass_bar(c, 'drive', 36) for c in B) + ''.join(bass_bar(c, 'gallop', 36) for c in C)
+    drums = 'v12 ' + HALF * 2 + (GALLOP * 7 + FILL) + (ROCK2 * 7 + FILL2) + (GALLOP * 3 + FILL + GALLOP * 3 + FILL2)
+    tracks = [(lead, LEAD, 0.58), (harm, HARM, 0.42), (bass, BASS, 0.62), (drums, 'drums', 0.52)]
+    return song(tracks, 160, loop_beat=8)
+
+
+def boss_yaratik():
+    """Creature bosses of the second stage (v3.7): G minor, 180 bpm - a
+    frantic 16th-note lead, then a wide melody, then both together. 24 bars."""
+    P1 = ['Gm', 'Gm', 'D#', 'D', 'Gm', 'Gm', 'Cm', 'D']
+    P2 = ['D#', 'F', 'Gm', 'Gm', 'D#', 'F', 'D', 'D']
+    P3 = ['Cm', 'D', 'Gm', 'D#', 'Cm', 'D', 'D', 'D']
+    lead = """
+    v13 @2 l16
+    o5 g g a+ g o6 d o5 g a+ g o6 d+8 d8 c8 o5 a+8 | o5 g g a+ g o6 d o5 g a+ g o6 f8 d+8 d8 c8 |
+    o5 d+ d+ g d+ a+ d+ g d+ o6 d+8 d8 c8 o5 a+8 | o5 a8 f+8 d8 f+8 a4 r4 |
+    o5 g g a+ g o6 d o5 g a+ g o6 d+8 d8 c8 o5 a+8 | o5 g g a+ g o6 d o5 g a+ g o6 g8 f8 d+8 d8 |
+    o5 c c d+ c g c d+ c o6 c8 o5 a+8 g8 d+8 | o5 f+4 a4 o6 c4 d4 |
+    @0 l8 o6 d+4. d c4 o5 a+4 | o6 c4. o5 a+ a4 f4 | o5 g4 a a+ o6 c4 d4 | o6 d2 o5 a+4 g4 |
+    o6 d+4. f g4 d+4 | o6 f4. d+ d4 c4 | o6 d4 c o5 a+ a4 f+4 | o5 a2 o6 d2 |
+    @1 o6 c4. d d+4 g4 | o6 f+4. d o5 a4 o6 d4 | o6 g4 f d+ d4 o5 a+4 | o6 d+4. d c4 o5 g4 |
+    o6 c4 d+ g o7 c4 o6 a+4 | o6 a4 f+ d a4 o7 d4 | o7 c4 o6 a+ a f+4 d4 | o6 d2 f+2 |
+    """
+    bass = 'v15 @0 ' + ''.join(bass_bar(c, 'gallop', 31) for c in P1) + \
+        ''.join(bass_bar(c, 'drive', 31) for c in P2) + ''.join(bass_bar(c, 'gallop', 31) for c in P3)
+    harm = 'v11 @0 ' + ''.join(power_bar(c, 50) for c in P1) + '@1 ' + ''.join(pad_bar(c, 62) for c in P2) + \
+        '@0 ' + ''.join(arp_bar(c, 62, (0, 1, 2, 3, 2, 1)) for c in P3)
+    drums = 'v12 ' + (GALLOP * 3 + FILL) * 2 + (ROCK2 * 3 + FILL2) * 2 + (GALLOP * 3 + FILL) + (GALLOP * 2 + FILL2 + FILL)
+    tracks = [(lead, LEAD, 0.56), (harm, HARM, 0.42), (bass, BASS, 0.62), (drums, 'drums', 0.55)]
+    return song(tracks, 180, loop_beat=0)
+
+
+def boss_derin():
+    """Bosses of the deep (v3.7, the sunken base and the orbital lift):
+    C# minor, 172 bpm - a dark rolling gallop. 24 bars."""
+    P1 = ['C#m', 'C#m', 'A', 'B', 'C#m', 'C#m', 'F#m', 'G#']
+    P2 = ['A', 'B', 'C#m', 'C#m', 'A', 'B', 'G#', 'G#']
+    P3 = ['F#m', 'G#', 'C#m', 'A', 'F#m', 'B', 'G#', 'G#']
+    lead = """
+    v13 @0 l8
+    o5 c+4 e g+ o6 c+4 o5 b4 | o5 g+4. e c+4 e4 | o5 a4 g+ f+ e4 c+4 | o5 d+2 f+4 b4 |
+    o5 c+4 e g+ o6 c+4 e4 | o6 d+4. c+ o5 b4 g+4 | o5 a4 g+ f+ a4 o6 c+4 | o5 g+2 o6 c4 d+4 |
+    @1 o6 c+4. o5 b a4 e4 | o5 f+4. g+ a4 b4 | o6 c+4 o5 b o6 c+ e4 g+4 | o6 g+2 e4 c+4 |
+    o6 c+4 e a o7 c+4 o6 a4 | o6 b4 a g+ f+4 d+4 | o6 d+4 c o5 g+ o6 c4 d+4 | o6 g+2 @2 o6 g+8 f+8 e8 d+8 @1 |
+    @0 o5 a4 o6 c+ f+ a4 f+4 | o6 g+4. f+ d+4 c4 | o6 c+4 e g+ o7 c+4 o6 b4 | o6 a2 e2 |
+    o6 f+4 e d+ c+4 o5 a4 | o5 b4 o6 d+ f+ b4 a4 | o6 g+4 f+ d+ c4 o5 g+4 | o5 g+2 o6 c2 |
+    """
+    bass = 'v15 @0 ' + ''.join(bass_bar(c, 'gallop', 37) for c in P1) + \
+        ''.join(bass_bar(c, 'drive', 37) for c in P2) + ''.join(bass_bar(c, 'gallop', 37) for c in P3)
+    harm = 'v11 @1 ' + ''.join(pad_bar(c, 61, '2') + pad_bar(c, 61, '2') for c in P1) + \
+        '@0 ' + ''.join(arp_bar(c, 61, (0, 2, 1, 3, 2, 1)) for c in P2) + ''.join(power_bar(c, 49) for c in P3)
+    drums = 'v12 ' + (GALLOP * 3 + FILL2) * 2 + (ROCK * 3 + FILL) * 2 + (GALLOP * 3 + FILL) + (GALLOP * 2 + FILL + FILL2)
+    tracks = [(lead, LEAD, 0.56), (harm, HARM, 0.44), (bass, BASS, 0.64), (drums, 'drums', 0.55)]
+    return song(tracks, 172, loop_beat=0)
+
+
 SONGS = {'istila': istila, 'boss_kovan': boss_kovan, 'hikaye': hikaye, 'harita': harita, 'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'boss2': boss2, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
          'oyun_bitti': oyun_bitti, 'bolum3': bolum3, 'boss3': boss3, 'boss4': boss4,
-         'bolum10': bolum10, 'boss_son': boss_son}
+         'bolum10': bolum10, 'boss_son': boss_son,
+         'kanal': kanal, 'magara': magara, 'kalinti': kalinti, 'ana_gemi': ana_gemi,
+         'boss_yaratik': boss_yaratik, 'boss_derin': boss_derin}
 
 
 def main(names):
