@@ -48,6 +48,18 @@ var _frame := -1
 var _last := 0
 
 
+## v3.6 co-op: which player this bot plays (1 or 2)
+var no := 1:
+	set(v):
+		no = v
+		if pilot:
+			pilot.no = v
+
+
+func _oyuncu(level) -> Player:
+	return level.player2 if no == 2 and level.player2 else level.player
+
+
 func _init(seed_value := 1) -> void:
 	pilot = TestPilotu.new(seed_value, 0.6)
 	var a := OS.get_cmdline_user_args()
@@ -68,11 +80,11 @@ func input(level) -> int:
 
 func _karar(level) -> int:
 	t += 1
-	if level == null or not is_instance_valid(level) or level.player == null or level.done:
+	if level == null or not is_instance_valid(level) or _oyuncu(level) == null or level.done:
 		return START if t % 30 < 2 else 0
 	if level != lv:
 		_yeni_bolum(level)
-	var p: Player = level.player
+	var p: Player = _oyuncu(level)
 	if p.state != 2:
 		# dying is no progress: dying again and again at one place is stuck
 		yapilan = null
@@ -434,7 +446,7 @@ func _isinla(level, p: Player, neden: String) -> void:
 		return
 	if denetci:
 		denetci.isinlandi(level, p.pos, to, neden)
-	level.isinla(to + Vector2(0, -4))
+	level.isinla(to + Vector2(0, -4), p)
 	yapilan = null
 	plan = []
 	en_iyi_kalan = INF
@@ -443,7 +455,7 @@ func _isinla(level, p: Player, neden: String) -> void:
 
 func _sagdaki_zemin(level, x0: float) -> Vector2:
 	var cx0 := floori(x0 / 16.0)
-	var p: Player = level.player
+	var p: Player = _oyuncu(level)
 	var en_iyi := Vector2(-1, -1)
 	var en_iyi_d := 1e9
 	for cx in range(cx0, mini(cx0 + 20, level.gw)):

@@ -64,6 +64,7 @@ var jump_input := 0
 var surface := 0
 var anim_frame := 0
 var kos_sayac := 0      # v3.6: ticks of running, for looks with 8 running frames
+var no := 1             # v3.6 co-op: player 1 or 2
 var tirman := false     # v3.6: holding on to a ladder or a rope
 var tirman_adim := 0    # climbing animation ticks
 var platform = null     # v3.6: the moving platform / belt under the feet
@@ -106,6 +107,46 @@ func _ready() -> void:
 		ghosts.append([g, 0])
 	sprite = Sprites.make_sprite()
 	add_child(sprite)
+	if no == 2:
+		# v3.6 co-op: player 2 wears green armour with yellow pads
+		sprite.material = Player.ikinci_renk()
+		for g in ghosts:
+			g[0].material = sprite.material
+
+
+static var _ikinci: ShaderMaterial
+
+
+## The colour swap of player 2: blues turn green, reds turn yellow.
+static func ikinci_renk() -> ShaderMaterial:
+	if _ikinci == null:
+		var sh := Shader.new()
+		sh.code = """
+shader_type canvas_item;
+vec3 hsv(vec3 c) {
+	vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+	vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+	vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+	float d = q.x - min(q.w, q.y);
+	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);
+}
+vec3 rgb(vec3 c) {
+	vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+	return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
+}
+void fragment() {
+	vec4 t = texture(TEXTURE, UV);
+	vec3 h = hsv(t.rgb);
+	if (h.y > 0.22) {
+		if (h.x > 0.5 && h.x < 0.8) h.x -= 0.27;          // blue -> green
+		else if (h.x < 0.06 || h.x > 0.93) h.x = 0.12;     // red -> yellow
+	}
+	COLOR = vec4(rgb(h), t.a) * COLOR;
+}
+"""
+		_ikinci = ShaderMaterial.new()
+		_ikinci.shader = sh
+	return _ikinci
 
 
 func dashing() -> bool:
@@ -204,7 +245,7 @@ func _state_spawn() -> void:
 	_init_attributes()
 	level.before_respawn()
 	pos.y = level.cam.y + 0x60
-	pos.x = level.cam.x + 0x48 - (int(level.cam.x) & 0x0f)
+	pos.x = level.cam.x + 0x48 - (int(level.cam.x) & 0x0f) + (0x18 if no == 2 else 0)
 	if _keep_life and level.safe_x >= 0:
 		# pit rescue: back where the player last stood, a step away from the edge
 		var back := clampf(level.safe_x - 20, level.cam.x + 0x18, level.cam.x + Level.VIEW.x - 0x20)

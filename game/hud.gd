@@ -90,37 +90,57 @@ class Ust extends Node2D:
 	func _ready() -> void:
 		for p in ["p", "pk", "pm", "pg"]:
 			portre[p] = load("res://assets/v36/hud/portre_%s.png" % p)
+			portre[p + "_2"] = load("res://assets/v36/hud/portre_%s_2.png" % p)
+
+	var sag := false            # v3.6 co-op: player 2's cluster, mirrored at the right
+	var no := 1
+	var puan_yeri := "sag"      # "sag" (one player), "orta" (two), "" (not here)
+	var golge := true
+	var disarida := false       # out of lives: "START: KATIL"
+	var kare := 0
+	var boss_var := false
 
 	func _draw() -> void:
 		# a soft shade along the top (no boxes over the game)
-		for y in 30:
-			var a := 0.5 * pow(1.0 - y / 30.0, 1.6)
-			draw_rect(Rect2(0, y, Level.VIEW.x, 1), Color(0.02, 0.01, 0.06, a))
-		if not gorunur:
+		if golge:
+			for y in 30:
+				var a := 0.5 * pow(1.0 - y / 30.0, 1.6)
+				draw_rect(Rect2(0, y, Level.VIEW.x, 1), Color(0.02, 0.01, 0.06, a))
+		var W := Level.VIEW.x
+		if gorunur or disarida:
+			# x of something `w` wide that sits `x` from this cluster's edge
+			var X := func(x: float, w: float) -> float: return (W - x - w) if sag else x
+			_portre(Vector2(X.call(4.0, 22.0), 4))
+			var etiket := "%dP" % no
+			if disarida:
+				if (kare >> 4) & 1 == 0:
+					Mini.yaz(self, "START", Vector2(X.call(30.0, Mini.genislik("START")), 5), Color("ffe060"))
+				Mini.yaz(self, etiket, Vector2(X.call(30.0, Mini.genislik(etiket)), 14), Color(0.6, 0.55, 0.7))
+			else:
+				var ust_satir := etiket + " x" + str(can)
+				var ux: float = X.call(30.0, Mini.genislik(ust_satir))
+				Mini.yaz(self, etiket, Vector2(ux, 5), Color("ff6a50") if no == 1 else Color("8ae060"))
+				if not can_yanip:
+					Mini.yaz(self, "x", Vector2(ux + 12, 5), Color("c8bce0"))
+					Mini.yaz(self, str(can), Vector2(ux + 18, 5), Color("ffffff"))
+				if hp_max > 1:
+					for i in hp_max:
+						var pip_x: float = X.call(30.0 + i * 7, 5.0)
+						_pip(Vector2(pip_x, 14), (i < hp) if not sag else (hp_max - 1 - i < hp))
+				var ex := 30.0 + maxf(30.0, hp_max * 7.0 if hp_max > 1 else 0.0) + 6.0
+				_amblem(Vector2(X.call(ex, 20.0), 4), renkler[silah], harfler[silah])
+				var ix: float = X.call(ex + 28.0, 4.0)
+				if hizli:
+					Mini.yaz(self, "+", Vector2(ix, 5), Color("ffe060"))
+				if dron:
+					Mini.yaz(self, "D", Vector2(ix, 13), Color("8ae0ff"))
+		if puan_yeri == "" or (puan_yeri == "orta" and boss_var):
 			return
-		_portre(Vector2(4, 4))
-		# 1P and the lives
-		Mini.yaz(self, "1P", Vector2(30, 5), Color("ff6a50"))
-		if not can_yanip:
-			Mini.yaz(self, "x", Vector2(42, 5), Color("c8bce0"))
-			Mini.yaz(self, str(can), Vector2(48, 5), Color("ffffff"))
-		# health pips
-		if hp_max > 1:
-			for i in hp_max:
-				_pip(Vector2(30 + i * 7, 14), i < hp)
-		# the weapon emblem and what goes with it
-		var ex := 30.0 + maxf(30.0, hp_max * 7.0 if hp_max > 1 else 0.0) + 6.0
-		_amblem(Vector2(ex, 4), renkler[silah], harfler[silah])
-		var ix := ex + 28.0
-		if hizli:
-			Mini.yaz(self, "+", Vector2(ix, 5), Color("ffe060"))
-		if dron:
-			Mini.yaz(self, "D", Vector2(ix, 13), Color("8ae0ff"))
 		# the score: digits (leading zeros dim), the next-life bar under them
 		var s := "%07d" % puan
 		var o := 2
 		var sw := Mini.genislik(s, o)
-		var sx := Level.VIEW.x - 6 - sw
+		var sx := (W - 6 - sw) if puan_yeri == "sag" else floorf((W - sw) / 2.0)
 		var sifir := 0
 		while sifir < s.length() - 1 and s[sifir] == "0":
 			sifir += 1
@@ -142,9 +162,10 @@ class Ust extends Node2D:
 			var k := y / r.size.y
 			draw_rect(Rect2(r.position.x, r.position.y + y, r.size.x, 1),
 				Color(0.22, 0.15, 0.36).lerp(Color(0.07, 0.04, 0.13), k))
-		var tex: Texture2D = portre.get(pre, portre["pg"])
+		var tex: Texture2D = portre.get(pre + ("_2" if no == 2 else ""), portre["pg"])
 		if tex:
-			draw_texture_rect_region(tex, Rect2(p.x + 2, p.y + 3, 18, 16), Rect2(0, 0, 18, 16))
+			draw_texture_rect_region(tex, Rect2(p.x + 2, p.y + 3, 18, 16), Rect2(0, 0, 18, 16),
+				Color(1, 1, 1, 0.35) if disarida else Color.WHITE)
 		var acik := Color(1.0, 0.86, 0.55)
 		var koyu := Color(0.6, 0.3, 0.18)
 		draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1), acik)
@@ -238,6 +259,7 @@ class Kurdele extends Node2D:
 
 var level
 var ust: Ust
+var ust2: Ust              # v3.6 co-op: player 2
 var center: Yazi
 var sub: Yazi
 var kurdele: Kurdele
@@ -272,6 +294,16 @@ func _ready() -> void:
 	ust.renkler = SILAH_RENK
 	ust.harfler = WEAPON_LETTER
 	add_child(ust)
+	if level and level.player2:
+		ust.puan_yeri = "orta"
+		ust2 = Ust.new()
+		ust2.renkler = SILAH_RENK
+		ust2.harfler = WEAPON_LETTER
+		ust2.sag = true
+		ust2.no = 2
+		ust2.golge = false
+		ust2.puan_yeri = ""
+		add_child(ust2)
 	cubuk_ciz = Cubuklar.new()
 	add_child(cubuk_ciz)
 	kurdele = Kurdele.new()
@@ -310,17 +342,26 @@ func _ready() -> void:
 		seg_hp.append(-1)
 
 
+func _ust_doldur(u: Ust, p) -> void:
+	u.pre = Ayar.karakter_onek()
+	u.gorunur = p.state != 0
+	u.disarida = p.state == 0 and p.lives <= 0 and level.player2 != null
+	u.kare = level.frame
+	u.can = maxi(0, p.lives)
+	u.can_yanip = lives_flash > 0 and (lives_flash >> 3) & 1 == 1
+	u.hp = p.hp
+	u.hp_max = p.hp_max
+	u.silah = clampi(p.weapon, 0, SILAH_RENK.size() - 1)
+	u.hizli = p.rapid
+	u.dron = p.dron != null and is_instance_valid(p.dron)
+	u.boss_var = bar_name.visible
+	u.queue_redraw()
+
+
 func refresh() -> void:
-	var p = level.player
-	ust.pre = Ayar.karakter_onek()
-	ust.gorunur = p.state != 0
-	ust.can = maxi(0, p.lives)
-	ust.can_yanip = lives_flash > 0 and (lives_flash >> 3) & 1 == 1
-	ust.hp = p.hp
-	ust.hp_max = p.hp_max
-	ust.silah = clampi(p.weapon, 0, SILAH_RENK.size() - 1)
-	ust.hizli = p.rapid
-	ust.dron = p.dron != null and is_instance_valid(p.dron)
+	_ust_doldur(ust, level.player)
+	if ust2 and level.player2:
+		_ust_doldur(ust2, level.player2)
 	# the score rolls up to the real one
 	if gosterilen_puan < level.score:
 		gosterilen_puan = minf(level.score, gosterilen_puan + maxf(7.0, (level.score - gosterilen_puan) * 0.18))

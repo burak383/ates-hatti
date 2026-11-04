@@ -34,11 +34,14 @@ func input(level) -> int:
 	return _last
 
 
+var no := 1      # v3.6 co-op: the player this pilot plays
+
+
 func _decide(level) -> int:
 	t += 1
-	if level == null or not is_instance_valid(level) or level.player == null or level.done:
+	if level == null or not is_instance_valid(level) or (level.player2 if no == 2 and level.player2 else level.player) == null or level.done:
 		return Player.START if t % 30 < 2 else 0
-	var p: Player = level.player
+	var p: Player = level.player2 if no == 2 and level.player2 else level.player
 	if p.state != 2:
 		return 0
 	var bits := 0

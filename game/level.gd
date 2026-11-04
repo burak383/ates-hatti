@@ -157,6 +157,11 @@ var gw := 0
 var gh := 0
 var level_size := Vector2()
 var player: Player
+## v3.6 co-op: the second player (null when one plays) and both in a list
+var player2: Player = null
+var oyuncular: Array = []
+var input_source2: Callable
+var iki_oyuncu := false
 var actors: Node2D
 var enemies: Array = []
 var bullets: Array = []
@@ -256,6 +261,19 @@ func _ready() -> void:
 	bas_puan = score
 	player.state = 1
 	actors.add_child(player)
+	oyuncular = [player]
+	if iki_oyuncu:
+		player2 = Player.new()
+		player2.no = 2
+		player2.level = self
+		player2.lives = carry.get("lives2", Ayar.d("can"))
+		player2.hp_max = Ayar.d("zirh")
+		player2.hp = player2.hp_max
+		player2.weapon = carry.get("weapon2", Player.Weapon.REGULAR)
+		player2.rapid = carry.get("rapid2", false)
+		player2.state = 1
+		actors.add_child(player2)
+		oyuncular.append(player2)
 	if test_konum.x >= 0:
 		isinla(test_konum)
 		if test_konum_kamera >= 0:
@@ -312,13 +330,22 @@ func _ready() -> void:
 
 ## Test option --konum and the test bot (when it is stuck): put the player at
 ## a world point, falling, with the camera at the usual place around it.
-func isinla(p: Vector2) -> void:
-	player.pos = p
-	player.vel = Vector2.ZERO
-	player.state = 2
-	player.jump_status = 0x40
-	player.jump_input = 0
-	player.dash_timer = 0
+func isinla(p: Vector2, kim: Player = null) -> void:
+	var o: Player = kim if kim else player
+	o.pos = p
+	o.vel = Vector2.ZERO
+	o.state = 2
+	o.jump_status = 0x40
+	o.jump_input = 0
+	o.dash_timer = 0
+	o.tirman = false
+	# v3.6 co-op: the partner comes along (else the screen could not move on)
+	for diger in oyuncular:
+		if diger != o and diger.state == 2:
+			diger.pos = p
+			diger.vel = Vector2.ZERO
+			diger.jump_status = 0x40
+			diger.tirman = false
 	cam = (p - Vector2(TAKIP_X, 0x60)).clamp(Vector2.ZERO, (level_size - VIEW).max(Vector2.ZERO))
 	safe_cam_y = cam.y
 	safe_x = p.x
@@ -451,7 +478,7 @@ func _add_flag(p: Vector2) -> void:
 ## Flags at or behind the resume point start raised; passing a flag raises it.
 func _check_flags() -> void:
 	for f in flags:
-		if not f.reached and (f.x <= test_start_x + 0x48 + 1 or (player.alive() and player.pos.x >= f.x)):
+		if not f.reached and (f.x <= test_start_x + 0x48 + 1 or _biri_gecti(f.x)):
 			f.reached = true
 			if f.x > test_start_x + 0x48 + 1:
 				sound("checkpoint")
@@ -470,28 +497,38 @@ func _physics_process(_delta: float) -> void:
 		return
 	frame += 1
 	var input: int = input_source.call() if input_source.is_valid() else 0
+	var input2: int = input_source2.call() if player2 and input_source2.is_valid() else 0
 	var t0 := Time.get_ticks_usec()   # the game's own work (not the test bot's thinking)
-	if input & Player.START and not (player.ctrl & Player.START) and player.alive():
-		paused = not paused
-		player.ctrl = input
-		hud.set_paused(paused)
-		sound("pause")
-		Ses.pause_song(paused)
-	if paused:
-		if input & Player.SELECT and not (player.ctrl & Player.SELECT):
+	var girdiler := [input, input2]
+	for i in oyuncular.size():
+		var o: Player = oyuncular[i]
+		var g: int = girdiler[i]
+		if g & Player.START and not (o.ctrl & Player.START):
+			if o.alive():
+				paused = not paused
+				hud.set_paused(paused)
+				sound("pause")
+				Ses.pause_song(paused)
+			elif not paused and o.state == 0 and oyuncular.size() > 1:
+				_can_odunc(o)
+		if paused and g & Player.SELECT and not (o.ctrl & Player.SELECT):
 			# pause menu: SELECT goes back to the title screen
 			paused = false
 			Ses.pause_song(false)
 			done = true
 			finished.emit("menu")
-		player.ctrl = input
+	if paused or done:
+		for i in oyuncular.size():
+			oyuncular[i].ctrl = girdiler[i]
 		return
-	player.step(input)
+	for i in oyuncular.size():
+		oyuncular[i].step(girdiler[i])
 	if not titrek.is_empty():
 		_titrek_isle()
 	# the lava surface is 11 px down its cell; feet 2 px into it burn
-	if player.alive() and player.state == 2 and lav_mi(player.pos + Vector2(0, 0x15 - 13)):
-		player.kill("lav")
+	for o in oyuncular:
+		if o.alive() and o.state == 2 and lav_mi(o.pos + Vector2(0, 0x15 - 13)):
+			o.kill("lav")
 	if asit:
 		_asit_isle()
 	_update_camera()
@@ -524,8 +561,10 @@ func _physics_process(_delta: float) -> void:
 	_update_popups()
 	hud.refresh()
 	son_kare_usec = Time.get_ticks_usec() - t0
-	if player.alive() and end_x > 0 and player.pos.x >= end_x:
-		level_clear()
+	for o in oyuncular:
+		if o.alive() and end_x > 0 and o.pos.x >= end_x:
+			level_clear()
+			break
 
 
 func level_clear() -> void:
@@ -535,7 +574,8 @@ func level_clear() -> void:
 		hit_log.store_line("#boss,%d,%d" % [frame - boss_frame, deaths])
 		hit_log.flush()
 	done = true
-	player.ctrl = 0
+	for o in oyuncular:
+		o.ctrl = 0
 	Ses.song("bolum_sonu", false)
 	hud.show_clear()
 	finished.emit("clear")
@@ -557,23 +597,27 @@ func _enemy_collisions(e: Enemy) -> void:
 			b.explode()
 			if e.removed or e.dying:
 				break
-	if player.alive() and e.touches_player(player):
-		if e.has_method("picked_up"):
-			e.picked_up(player)
-		else:
-			player.kill(e.cause_name())
+	for o in oyuncular:
+		if e.removed:
+			break
+		if o.alive() and e.touches_player(o):
+			if e.has_method("picked_up"):
+				e.picked_up(o)
+			else:
+				o.kill(e.cause_name())
 
 
 ## Keeps the player at the horizontal centre while scrolling right (never
 ## back left), scrolls up when the player climbs above $60 and down below $a0.
 func _update_camera() -> void:
-	var p := player
+	var p := _onde_olan()
 	if boss != null and cam.x < cam_max_x:
-		# a boss locked the screen ahead: glide there, pushing the player along
+		# a boss locked the screen ahead: glide there, pushing the players along
 		cam.x = minf(cam.x + 2.0, cam_max_x)
-		if p.state == 2 and p.pos.x < cam.x + 0x14:
-			p.pos.x = cam.x + 0x14
-	if p.state == 0:
+		for o in oyuncular:
+			if o.state == 2 and o.pos.x < cam.x + 0x14:
+				o.pos.x = cam.x + 0x14
+	if p == null or p.state == 0:
 		return
 	if p.state == 2 and p.jump_status == 0 and p.surface != 0 and not (asit and p.surface == 4):
 		safe_cam_y = cam.y
@@ -590,6 +634,11 @@ func _update_camera() -> void:
 			var kenar := st.x + VIEW.x - 0x20
 			if cam.x <= st.x and p.pos.x < st.y and (p.pos.x < kenar or p.jump_status != 0):
 				limit = minf(limit, st.x)
+		# v3.6 co-op: the screen waits for a partner at its left edge (as in
+		# the NES game)
+		for o in oyuncular:
+			if o != p and o.state == 2:
+				limit = minf(limit, maxf(cam.x, o.pos.x - 0x14))
 		cam.x = minf(p.pos.x - TAKIP_X, limit)
 	_run_autoscroll()
 	if cam_kilit_y >= 0:
@@ -599,6 +648,45 @@ func _update_camera() -> void:
 	elif s.y > 0xa0 and allow_scroll_down and p.state == 2:
 		cam.y = p.pos.y - 0xa0
 	cam = cam.clamp(Vector2.ZERO, (level_size - VIEW).max(Vector2.ZERO))
+
+
+## v3.6 co-op: has any player got to this x?
+func _biri_gecti(x: float) -> bool:
+	for o in oyuncular:
+		if o.alive() and o.pos.x >= x:
+			return true
+	return false
+
+
+## v3.6 co-op: the camera follows the player furthest on (alive, else any)
+func _onde_olan() -> Player:
+	var en: Player = null
+	for o in oyuncular:
+		if o.state == 0 or o.state >= 3:
+			continue
+		if en == null or o.pos.x > en.pos.x:
+			en = o
+	if en == null:
+		en = player
+		for o in oyuncular:
+			if o.state != 0:
+				en = o
+				break
+	return en
+
+
+## v3.6 co-op: a player out of lives presses START to take one from the
+## partner (who must keep one).
+func _can_odunc(o: Player) -> void:
+	for d in oyuncular:
+		if d != o and d.lives > 1:
+			d.lives -= 1
+			o.lives = 1
+			o.hp = o.hp_max
+			o.state = 1
+			sound("extra_life")
+			hud.flash_lives()
+			return
 
 
 var safe_cam_y := -1.0   # camera height the last time the player stood on something
@@ -722,8 +810,17 @@ func clear_player_bullets(p: Player) -> void:
 			bullets.remove_at(i)
 
 
-func closest_player(_from: Vector2):
-	return player if player.alive() else null
+func closest_player(from: Vector2):
+	var en = null
+	var en_d := INF
+	for o in oyuncular:
+		if not o.alive():
+			continue
+		var d: float = absf(o.pos.x - from.x) + absf(o.pos.y - from.y) * 0.5
+		if d < en_d:
+			en_d = d
+			en = o
+	return en
 
 
 func destroy_all_enemies() -> void:
@@ -768,20 +865,23 @@ func add_score(n: int) -> void:
 	var before := score
 	score += n
 	var step := Ayar.ekstra_can()
-	if player and player.state != 0:
+	if player and (player.state != 0 or (player2 and player2.state != 0)):
 		for i in score / step - before / step:
 			extra_life()
 
 
 ## +1 life (every Ayar.ekstra_can() points); on easy the hearts refill too.
 func extra_life() -> void:
-	player.lives += 1
-	var refill: bool = player.hp < player.hp_max
-	player.hp = player.hp_max
 	sound("extra_life")
-	popup("+1 CAN", player.pos + Vector2(0, -30), Color("7dff8a"))
-	if refill:
-		popup("KALPLER DOLDU", player.pos + Vector2(0, -42), Color("ff9a9a"))
+	for o in oyuncular:
+		if o.state == 0 and o.lives <= 0 and oyuncular.size() > 1:
+			continue
+		o.lives += 1
+		var refill: bool = o.hp < o.hp_max
+		o.hp = o.hp_max
+		popup("+1 CAN", o.pos + Vector2(0, -30), Color("7dff8a"))
+		if refill:
+			popup("KALPLER DOLDU", o.pos + Vector2(0, -42), Color("ff9a9a"))
 	hud.flash_lives()
 
 
@@ -793,7 +893,21 @@ var _buhar: Array = []     # v1.9.2: acid steam puffs [Sprite2D, pos, vel, life,
 ## then it counts like a fall into a pit (on easy: a heart and back on the
 ## edge). Spawn protection does not help, as with pits.
 func _asit_isle() -> void:
-	var p := player
+	for p in oyuncular:
+		_asit_oyuncu(p)
+	# now and then a bubble of steam rises from the acid on screen
+	if frame % 6 == 0:
+		var x := cam.x + randf() * VIEW.x
+		var y := floorf(cam.y / 16.0) * 16.0
+		while y < cam.y + VIEW.y:
+			if col_at(x, y) == 4 and col_at(x, y - 16) == 0:
+				buhar(Vector2(x, y + 3), Vector2(randf_range(-0.1, 0.1), -0.3), 40)
+				break
+			y += 16
+	_buhar_isle()
+
+
+func _asit_oyuncu(p: Player) -> void:
 	if p.alive() and p.state == 2 and p.surface == 4:
 		var at := Vector2(p.pos.x, floorf((p.pos.y + 0x15) / 16.0) * 16.0 + 2)
 		sound("acid")
@@ -806,16 +920,6 @@ func _asit_isle() -> void:
 		p.new_life_timer = 0
 		p.invincible_timer = 0
 		p.kill("asit")
-	# now and then a bubble of steam rises from the acid on screen
-	if frame % 6 == 0:
-		var x := cam.x + randf() * VIEW.x
-		var y := floorf(cam.y / 16.0) * 16.0
-		while y < cam.y + VIEW.y:
-			if col_at(x, y) == 4 and col_at(x, y - 16) == 0:
-				buhar(Vector2(x, y + 3), Vector2(randf_range(-0.1, 0.1), -0.3), 40)
-				break
-			y += 16
-	_buhar_isle()
 
 
 ## v1.9.2: enemies that run on the ground burn up in the acid too.
@@ -932,6 +1036,11 @@ func lock_arena(want: float) -> float:
 
 
 func player_game_over(_p: Player) -> void:
+	# v3.6 co-op: the game is over when nobody is left (a partner out of
+	# lives can still take one: START)
+	for o in oyuncular:
+		if o.state != 0 or o.lives > 0:
+			return
 	done = true
 	Ses.song("oyun_bitti", false)
 	finished.emit("game_over")
@@ -944,8 +1053,15 @@ func istatistik() -> Dictionary:
 
 
 func state_for_next() -> Dictionary:
-	return {"lives": player.lives + (1 if player.state == 2 else 0), "weapon": player.weapon,
+	var out := {"lives": player.lives + (1 if player.state == 2 else 0), "weapon": player.weapon,
 		"rapid": player.rapid, "score": score}
+	if player2:
+		out["lives2"] = maxi(1, player2.lives + (1 if player2.state == 2 else 0))
+		out["weapon2"] = player2.weapon
+		out["rapid2"] = player2.rapid
+		if out["lives"] <= 0:
+			out["lives"] = 1
+	return out
 
 
 # -------------------------------------------------------------- collision --

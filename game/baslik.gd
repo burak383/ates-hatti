@@ -378,12 +378,15 @@ func _sayfa_kur(ad: String) -> void:
 	var adim := 15.0
 	match ad:
 		"ana":
-			satirlar = [["basla", "BAŞLA"]]
+			satirlar = [["basla", "BAŞLA"], ["oyuncu", "OYUNCU"]]
 			if pickable > 0:
 				satirlar.append(["bolum", "BÖLÜM"])
 			satirlar += [["zorluk", "ZORLUK"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"],
 				["testbotu", "TEST BOTU"], ["cikis", "ÇIKIŞ"]]
-			if satirlar.size() >= 7:
+			if satirlar.size() >= 8:
+				adim = 12.5
+				ust = 94.0
+			elif satirlar.size() >= 7:
 				adim = 13.5
 				ust = 97.0
 		"ayar":
@@ -462,6 +465,8 @@ func _deger(id: String) -> String:
 			return "< %d >" % (level_i + 1)
 		"zorluk":
 			return "< %s >" % Ayar.ad()
+		"oyuncu":
+			return "< %d >" % Ayar.oyuncu_sayisi
 		"muzik":
 			return "%d" % Ayar.ses_muzik
 		"efekt":
@@ -491,6 +496,10 @@ func _aciklama(id: String) -> String:
 			return level_adlari[level_i] if level_i < level_adlari.size() else ""
 		"zorluk":
 			return ZORLUK_ACIKLAMA[Ayar.zorluk]
+		"oyuncu":
+			if Ayar.oyuncu_sayisi == 2:
+				return "1P: ok tuşları + Z X C, ya da 1. kol\n2P: I J K L + U O P, ya da 2. kol"
+			return "Tek kişi. 2 seçersen bir arkadaşın katılır."
 		"ayarlar":
 			return "Karakter, ses, mermiler ve ekran."
 		"kontrol":
@@ -613,6 +622,9 @@ func _degistir(id: String, step: int) -> void:
 			level_i = wrapi(level_i + step, 0, pickable + 1)
 		"zorluk":
 			Ayar.zorluk = wrapi(Ayar.zorluk + step, 0, Ayar.ADLAR.size())
+		"oyuncu":
+			Ayar.oyuncu_sayisi = 2 if Ayar.oyuncu_sayisi == 1 else 1
+			Ayar.ayar_degisti()
 		"muzik":
 			Ayar.ses_muzik = clampi(Ayar.ses_muzik + step, 0, 10)
 			Ayar.ayar_degisti()

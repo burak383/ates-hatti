@@ -53,6 +53,7 @@ var trace_file: FileAccess
 var pilot: TestPilotu
 var hit_log: FileAccess
 var bot: TestBotu              # v1.9.3: --test-botu
+var bot2: TestBotu             # v3.6 co-op: the second player's bot (--iki-oyuncu)
 var denetci: Denetci
 var bot_bolumler: Array = []   # level numbers the bot plays, in order
 var bot_gercek := false
@@ -190,6 +191,9 @@ func _start_level() -> void:
 		level.test_start_x = float(resume.x) - 0x48
 	level.checkpoint.connect(func(x): resume = {"level": level_i, "x": x})
 	level.input_source = _read_input
+	if _iki_oyuncu():
+		level.iki_oyuncu = true
+		level.input_source2 = _read_input2
 	if levels[level_i].n == 1 and not resume.has("x"):
 		level.ipucu = "KAÇIŞ: C / LB-RB / AŞAĞI+ZIPLA = ATIL"
 	elif levels[level_i].n == 3 and not resume.has("x"):
@@ -546,6 +550,70 @@ func _load_pad_config() -> Dictionary:
 	return out
 
 
+func _iki_oyuncu() -> bool:
+	if bot:
+		return bot2 != null
+	return Ayar.oyuncu_sayisi == 2 or args.has("iki-oyuncu")
+
+
+## v3.6 co-op: the buttons of one player when two play: player 1 the
+## keyboard's arrows / Z X C V and the first gamepad, player 2 I J K L /
+## U O P Y and the second gamepad.
+const TUSLAR_2P := [
+	{"right": KEY_RIGHT, "left": KEY_LEFT, "down": KEY_DOWN, "up": KEY_UP, "jump": KEY_Z, "fire": KEY_X,
+		"dash": KEY_C, "turbo": KEY_V, "start": KEY_ENTER, "select": KEY_BACKSLASH},
+	{"right": KEY_L, "left": KEY_J, "down": KEY_K, "up": KEY_I, "jump": KEY_U, "fire": KEY_O,
+		"dash": KEY_P, "turbo": KEY_Y, "start": KEY_7, "select": KEY_8},
+]
+var _pad_ayar := {}
+
+
+func _oyuncu_tuslari(i: int) -> int:
+	var bits := 0
+	for action in TUSLAR_2P[i]:
+		if Input.is_physical_key_pressed(TUSLAR_2P[i][action]):
+			bits |= ACTIONS[action]
+	var pads := Input.get_connected_joypads()
+	if i < pads.size():
+		var dev: int = pads[i]
+		if _pad_ayar.is_empty():
+			_pad_ayar = _load_pad_config()
+		for action in _pad_ayar:
+			for b in _pad_ayar[action]:
+				if Input.is_joy_button_pressed(dev, b):
+					bits |= ACTIONS[action]
+		var dp := {JOY_BUTTON_DPAD_RIGHT: Player.RIGHT, JOY_BUTTON_DPAD_LEFT: Player.LEFT,
+			JOY_BUTTON_DPAD_DOWN: Player.DOWN, JOY_BUTTON_DPAD_UP: Player.UP}
+		for b in dp:
+			if Input.is_joy_button_pressed(dev, b):
+				bits |= dp[b]
+		var ax := Input.get_joy_axis(dev, JOY_AXIS_LEFT_X)
+		var ay := Input.get_joy_axis(dev, JOY_AXIS_LEFT_Y)
+		if ax > 0.5:
+			bits |= Player.RIGHT
+		elif ax < -0.5:
+			bits |= Player.LEFT
+		if ay > 0.5:
+			bits |= Player.DOWN
+		elif ay < -0.5:
+			bits |= Player.UP
+		if Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_RIGHT) > 0.5 or Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_LEFT) > 0.5:
+			bits |= Player.DASH
+	if bits & Player.LEFT and bits & Player.RIGHT:
+		bits &= ~(Player.LEFT | Player.RIGHT)
+	if bits & Player.UP and bits & Player.DOWN:
+		bits &= ~(Player.UP | Player.DOWN)
+	return bits
+
+
+func _read_input2() -> int:
+	if bot2:
+		return bot2.input(level if level and is_instance_valid(level) else null)
+	if bot or pilot or not script_steps.is_empty():
+		return 0
+	return _oyuncu_tuslari(1)
+
+
 func _read_input() -> int:
 	if bot:
 		return bot.input(level if level and is_instance_valid(level) else null)
@@ -553,6 +621,8 @@ func _read_input() -> int:
 		return pilot.input(level if level and is_instance_valid(level) else null)
 	if not script_steps.is_empty():
 		return script_held
+	if level and is_instance_valid(level) and level.iki_oyuncu and not level.done:
+		return _oyuncu_tuslari(0)
 	var bits := 0
 	for action in ACTIONS:
 		if Input.is_action_pressed(action):
@@ -568,6 +638,10 @@ func _read_input() -> int:
 
 func _bot_kur() -> void:
 	bot = TestBotu.new(int(args.get("tohum", "1")))
+	if args.has("iki-oyuncu") or Ayar.oyuncu_sayisi == 2:
+		# v3.6 co-op: a second bot plays player 2 at the same time
+		bot2 = TestBotu.new(int(args.get("tohum", "1")) + 7)
+		bot2.no = 2
 	bot_gercek = args.has("gercek")
 	var hiz := clampi(int(args.get("hiz", "1")), 1, 16)
 	Engine.physics_ticks_per_second = 60 * hiz
@@ -590,6 +664,9 @@ func _bot_kur() -> void:
 	if args.has("bot-sure"):
 		denetci.sure_siniri = int(float(args["bot-sure"]) * 3600)
 	bot.denetci = denetci
+	if bot2:
+		bot2.denetci = denetci
+		denetci.mod += ", 2 oyuncu (iki bot)"
 	for i in levels.size():
 		bot_bolumler.append(levels[i].n)
 	if args.has("bolumler"):

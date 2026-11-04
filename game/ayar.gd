@@ -54,6 +54,7 @@ var tam_ekran := true
 ## v1.8: the player's look: 0 classic hero, 1 red soldier, 2 blue soldier
 ## (araclar/grafik/oyuncu_asker.py)
 var karakter := 3          # v3.6: KOMANDO (the new look) by default
+var oyuncu_sayisi := 1     # v3.6 co-op: 1 or 2 players (title menu)
 const KARAKTER_ADLARI := ["KLASİK", "KIRMIZI", "MAVİ", "KOMANDO"]
 const KARAKTER_ONEK := ["p", "pk", "pm", "pg"]
 ## v1.9.1: enemy bullet speed (AYARLAR > DÜŞMAN MERMİSİ), on top of the
@@ -97,6 +98,7 @@ func _ready() -> void:
 		olcek_tam = bool(cfg.get_value("ayar", "olcek_tam", olcek_tam))
 		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
 		karakter = clampi(int(cfg.get_value("ayar", "karakter", karakter)), 0, KARAKTER_ADLARI.size() - 1)
+		oyuncu_sayisi = clampi(int(cfg.get_value("ayar", "oyuncu_sayisi", 1)), 1, 2)
 		# v3.6: everyone meets the new commando once (the choice stays in AYARLAR)
 		if not cfg.has_section_key("ayar", "komando_v36"):
 			karakter = 3
@@ -107,7 +109,7 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var ki := a.find("--karakter")
 	if ki >= 0 and ki + 1 < a.size():
-		karakter = clampi(int(a[ki + 1]), 0, 2)
+		karakter = clampi(int(a[ki + 1]), 0, KARAKTER_ADLARI.size() - 1)
 	# --grafik hd|klasik (test, not saved)
 	var gi := a.find("--grafik")
 	if gi >= 0 and gi + 1 < a.size():
@@ -157,6 +159,7 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "olcek_tam", olcek_tam)
 	cfg.set_value("ayar", "tam_ekran", tam_ekran)
 	cfg.set_value("ayar", "karakter", karakter)
+	cfg.set_value("ayar", "oyuncu_sayisi", oyuncu_sayisi)
 	cfg.set_value("ayar", "komando_v36", true)
 	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
 	cfg.set_value("ayar", "otomatik_ates", otomatik_ates)
