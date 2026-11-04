@@ -63,6 +63,7 @@ var jump_status := 0      # 0 on ground, 0x40 fell off a ledge, 0x80 jumping
 var jump_input := 0
 var surface := 0
 var anim_frame := 0
+var kos_sayac := 0      # v3.6: ticks of running, for looks with 8 running frames
 var anim_timer := 0
 var recoil_timer := 0
 var facing_left := false
@@ -176,7 +177,8 @@ func _anahtar(pal: int) -> String:
 		var row: String = KOS_SATIR[sprite_code]
 		if row == "f":
 			shooting = true
-		return "%s_%s_%s_%d_%d" % [pre, "kosa" if shooting else "kos", row, anim_frame % 6, pal]
+		var kare := (kos_sayac / 5) % 8 if pre == "pg" else anim_frame % 6
+		return "%s_%s_%s_%d_%d" % [pre, "kosa" if shooting else "kos", row, kare, pal]
 	return "%s_%02x_%d" % [pre, sprite_code, pal]
 
 
@@ -603,6 +605,7 @@ func _calc_sprite() -> void:
 		code = 0x01
 	else:
 		if ctrl & (LEFT | RIGHT):
+			kos_sayac += 1
 			anim_timer += 1
 			if anim_timer >= 6:
 				anim_timer = 0

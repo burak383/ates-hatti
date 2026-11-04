@@ -53,9 +53,9 @@ var grafik_hd := true     # v3.0: HD-2D picture (lights, glow, depth); false: cl
 var tam_ekran := true
 ## v1.8: the player's look: 0 classic hero, 1 red soldier, 2 blue soldier
 ## (araclar/grafik/oyuncu_asker.py)
-var karakter := 1
-const KARAKTER_ADLARI := ["KLASİK", "KIRMIZI", "MAVİ"]
-const KARAKTER_ONEK := ["p", "pk", "pm"]
+var karakter := 3          # v3.6: KOMANDO (the new look) by default
+const KARAKTER_ADLARI := ["KLASİK", "KIRMIZI", "MAVİ", "KOMANDO"]
+const KARAKTER_ONEK := ["p", "pk", "pm", "pg"]
 ## v1.9.1: enemy bullet speed (AYARLAR > DÜŞMAN MERMİSİ), on top of the
 ## difficulty's mermi_hiz: YAVAŞ, NORMAL (the default, slower than before
 ## v1.9.1) or HIZLI (as fast as up to v1.9)
@@ -96,7 +96,10 @@ func _ready() -> void:
 		mermi_parlak = bool(cfg.get_value("ayar", "mermi_parlak", mermi_parlak))
 		olcek_tam = bool(cfg.get_value("ayar", "olcek_tam", olcek_tam))
 		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
-		karakter = clampi(int(cfg.get_value("ayar", "karakter", karakter)), 0, 2)
+		karakter = clampi(int(cfg.get_value("ayar", "karakter", karakter)), 0, KARAKTER_ADLARI.size() - 1)
+		# v3.6: everyone meets the new commando once (the choice stays in AYARLAR)
+		if not cfg.has_section_key("ayar", "komando_v36"):
+			karakter = 3
 		mermi_hizi = clampi(int(cfg.get_value("ayar", "mermi_hizi", mermi_hizi)), 0, 2)
 		otomatik_ates = bool(cfg.get_value("ayar", "otomatik_ates", otomatik_ates))
 		grafik_hd = bool(cfg.get_value("ayar", "grafik_hd", grafik_hd))
@@ -154,6 +157,7 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "olcek_tam", olcek_tam)
 	cfg.set_value("ayar", "tam_ekran", tam_ekran)
 	cfg.set_value("ayar", "karakter", karakter)
+	cfg.set_value("ayar", "komando_v36", true)
 	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
 	cfg.set_value("ayar", "otomatik_ates", otomatik_ates)
 	cfg.set_value("ayar", "grafik_hd", grafik_hd)

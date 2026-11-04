@@ -158,6 +158,11 @@ def sprites():
     import oyuncu_asker
     for key, (im, ox, oy) in oyuncu_asker.frames().items():
         sh.add(key, im, ox, oy)
+    # v3.6: the commando (the new main look, oyuncu_gunner.py)
+    import oyuncu_gunner
+    for key, (im, ox, oy) in oyuncu_gunner.frames().items():
+        sh.add(key, im.crop(im.getbbox()) if im.getbbox() else im,
+               ox - (im.getbbox() or (0, 0))[0], oy - (im.getbbox() or (0, 0))[1])
     # v1.9: level 4 robot cops and egg turrets (neon.py)
     import neon
     import komiser
