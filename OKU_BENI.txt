@@ -403,7 +403,7 @@ yeterli. Ayrıntılar BOLUM_REHBERI.txt dosyasında. Kısaca:
 
 GODOT PROJESİ (AtesHatti_Proje.zip)
 -----------------------------------
-Godot 4.4.1 ile aç (project.godot). Klasörler:
+Godot 4.7.2 ile aç (project.godot). Klasörler:
   game/        oyun kodu (GDScript)
   levels/      bölümler: bolumN.txt (metin) ve bolumN.tscn (sahne)
   assets/      grafikler (sprites.png, tiles.png, bg/), sesler (sfx/),
