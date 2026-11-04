@@ -550,6 +550,8 @@ func _guncelle() -> void:
 	ok.position = Vector2(kutu.position.x + 9, y - 1)
 	bilgi.text = _aciklama(ids[satir])
 	bilgi.position.y = 211 if not bilgi.text.contains("\n") else 207
+	# a two-line description takes the button hints' place
+	ipucu.visible = not bilgi.text.contains("\n")
 
 
 # ------------------------------------------------------------------ input --
