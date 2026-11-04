@@ -38,9 +38,13 @@ v3.6
 * BAŞLIK EKRANI: önce "START'A BAS", sonra menü; metal çerçeveli panel,
   hareketli seçim çubuğu, düğme ipuçları (A SEÇ, B GERİ...), logonun
   üstünden geçen parlama, kayan bulutlar, başlarken flaş.
-* HUD: 1P plakası (canlar, kalpler, silah rozeti), yuvarlanarak artan
-  7 haneli puan, patron çubuklarında çerçeve, çentikler ve az önce
-  verilen hasarı gösteren açık renkli iz; duraklatma paneli.
+* HUD baştan çizildi: oyunun üstünde kutu yok, sadece hafif bir gölge;
+  çerçeveli asker portresi, "1P x3", yeşil can pip'leri, silahın kendi
+  renginde kanatlı yuvası ve harfi, küçük piksel yazıyla 7 haneli puan
+  (baştaki sıfırlar soluk), sonraki cana dolan çubuk. Patron çubukları
+  parlak, az önce verilen hasar açık renkli iz bırakıyor. Mesajlar ve
+  bölüm başlığı kurdele üstünde açılıyor; duraklatma ve istihbarat
+  kartı çerçeveli panelde.
 * Motor Godot 4.7.2'ye yükseltildi.
 
 v3.5

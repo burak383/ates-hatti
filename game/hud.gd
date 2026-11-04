@@ -1,39 +1,194 @@
 ## In-level HUD: lives, the current weapon, level title, pause and messages.
-## v3.6: framed plates (1P with lives, hearts and a weapon badge; the score
-## rolling up with leading zeros), boss bars with a frame, a bevel, tick
-## marks and a pale "chip" showing the damage just taken.
+## v3.6 (second pass): no boxes - a soft shade along the top of the screen,
+## the hero's portrait in a bevelled frame, "1P x3", health as pips, the
+## weapon as a winged emblem in its colour with its letter, the score in a
+## small pixel font (leading zeros dim) rolling up, a bar filling towards
+## the next extra life. Boss bars with a gloss and a "chip" of the damage
+## just taken; messages and titles on ribbons; a framed pause panel.
 extends CanvasLayer
 
-## A dark see-through plate with a thin warm edge.
-class Plaka extends Node2D:
-	var boyut := Vector2(90, 30)
+const WEAPON_LETTER := ["", "H", "Y", "L", "A", "G", "R"]
+const SILAH_RENK := [Color("a8a2b8"), Color("ff9a3a"), Color("ff4a5a"), Color("4ad8ff"), Color("ffc030"),
+	Color("6ae06a"), Color("c070ff")]
+const W := Level.VIEW.x
+const ORTA := Level.VIEW.x / 2
+const KOYU := Color(0.03, 0.01, 0.06)
+
+
+## A tiny pixel font (4x6) for the HUD's numbers and labels.
+class Mini:
+	const G := {
+		"0": ".##.#..##..##..##..#.##.", "1": ".#..##...#...#...#..###.",
+		"2": ".##.#..#..#..#..#...####", "3": "###....#.##....#...####.",
+		"4": "#..##..#####...#...#...#", "5": "#####...###....#...####.",
+		"6": ".##.#...###.#..##..#.##.", "7": "####...#..#..#...#...#..",
+		"8": ".##.#..#.##.#..##..#.##.", "9": ".##.#..##..#.###...#.##.",
+		"P": "###.#..##..####.#...#...", "U": "#..##..##..##..##..#.##.",
+		"A": ".##.#..##..######..##..#", "N": "#..###.##.###..##..##..#",
+		"x": "........#..#.##..##.#..#", "H": "#..##..######..##..##..#",
+		"Y": "#..##..#.##..#...#...#..", "L": "#...#...#...#...#...####",
+		"G": ".##.#...#.###..##..#.##.", "R": "###.#..##..####.#.#.#..#",
+		"D": "###.#..##..##..##..####.", "S": ".####....##....#...####.",
+		"T": "####.#...#...#...#...#..", "B": "###.#..####.#..##..####.",
+		"O": ".##.#..##..##..##..#.##.", "-": "........####............",
+		"+": ".....#..###..#..........", " ": "........................",
+		"E": "#####...###.#...#...####", "K": "#..##.#.##..#.#.#..##..#",
+	}
+
+	static func genislik(s: String, o := 1) -> int:
+		return s.length() * 5 * o - o
+
+	## Draws `s` at p (top-left) with a dark outline; o = pixel size.
+	static func yaz(ci: CanvasItem, s: String, p: Vector2, renk: Color, o := 1, cerceve := true) -> void:
+		for gec in ([0, 1] if cerceve else [1]):
+			var x := p.x
+			for ch in s:
+				var g: String = G.get(ch, G[" "])
+				for i in 24:
+					if g[i] != "#":
+						continue
+					var gx := x + (i % 4) * o
+					var gy := p.y + (i / 4) * o
+					if gec == 0:
+						ci.draw_rect(Rect2(gx - 1, gy - 1, o + 2, o + 2), KOYU)
+					else:
+						ci.draw_rect(Rect2(gx, gy, o, o), renk)
+				x += 5 * o
+
+
+## The top of the screen: portrait, lives, pips, weapon, score.
+class Ust extends Node2D:
+	const AMBLEM := [
+		"#...............#",
+		"##.............##",
+		"###...........###",
+		".###...###...###.",
+		".####.#####.####.",
+		"..#############..",
+		"..#############..",
+		"...###########...",
+		"....#########....",
+		".....#######.....",
+		"......#####......",
+		".......###.......",
+	]
+	var portre := {}
+	var pre := "pg"
+	var can := 3
+	var can_yanip := false
+	var hp := 1
+	var hp_max := 1
+	var silah := 0
+	var hizli := false
+	var dron := false
+	var puan := 0
+	var sonraki := 0.0
+	var gorunur := true
+	var renkler: Array = []
+	var harfler: Array = []
+
+	func _ready() -> void:
+		for p in ["p", "pk", "pm", "pg"]:
+			portre[p] = load("res://assets/v36/hud/portre_%s.png" % p)
 
 	func _draw() -> void:
-		var w := boyut.x
-		var h := boyut.y
-		draw_rect(Rect2(1, 0, w - 2, h), Color(0.02, 0.01, 0.05, 0.6))
-		draw_rect(Rect2(0, 1, w, h - 2), Color(0.02, 0.01, 0.05, 0.6))
-		draw_rect(Rect2(1, 1, w - 2, h - 2), Color(0.1, 0.05, 0.16, 0.55))
-		draw_rect(Rect2(2, 1, w - 4, 1), Color(1.0, 0.82, 0.55, 0.55))
-		draw_rect(Rect2(2, h - 2, w - 4, 1), Color(0.6, 0.3, 0.2, 0.45))
-		draw_rect(Rect2(1, 2, 1, h - 4), Color(1.0, 0.82, 0.55, 0.3))
+		# a soft shade along the top (no boxes over the game)
+		for y in 30:
+			var a := 0.5 * pow(1.0 - y / 30.0, 1.6)
+			draw_rect(Rect2(0, y, Level.VIEW.x, 1), Color(0.02, 0.01, 0.06, a))
+		if not gorunur:
+			return
+		_portre(Vector2(4, 4))
+		# 1P and the lives
+		Mini.yaz(self, "1P", Vector2(30, 5), Color("ff6a50"))
+		if not can_yanip:
+			Mini.yaz(self, "x", Vector2(42, 5), Color("c8bce0"))
+			Mini.yaz(self, str(can), Vector2(48, 5), Color("ffffff"))
+		# health pips
+		if hp_max > 1:
+			for i in hp_max:
+				_pip(Vector2(30 + i * 7, 14), i < hp)
+		# the weapon emblem and what goes with it
+		var ex := 30.0 + maxf(30.0, hp_max * 7.0 if hp_max > 1 else 0.0) + 6.0
+		_amblem(Vector2(ex, 4), renkler[silah], harfler[silah])
+		var ix := ex + 28.0
+		if hizli:
+			Mini.yaz(self, "+", Vector2(ix, 5), Color("ffe060"))
+		if dron:
+			Mini.yaz(self, "D", Vector2(ix, 13), Color("8ae0ff"))
+		# the score: digits (leading zeros dim), the next-life bar under them
+		var s := "%07d" % puan
+		var o := 2
+		var sw := Mini.genislik(s, o)
+		var sx := Level.VIEW.x - 6 - sw
+		var sifir := 0
+		while sifir < s.length() - 1 and s[sifir] == "0":
+			sifir += 1
+		Mini.yaz(self, s.substr(0, sifir), Vector2(sx, 4), Color(0.55, 0.5, 0.68), o)
+		Mini.yaz(self, s.substr(sifir), Vector2(sx + sifir * 5 * o, 4), Color("fff2a0"), o)
+		var by := 19.0
+		draw_rect(Rect2(sx - 1, by - 1, sw + 2, 5), KOYU)
+		draw_rect(Rect2(sx, by, sw, 3), Color(0.16, 0.1, 0.24))
+		var fw := roundf(sw * clampf(sonraki, 0.0, 1.0))
+		if fw > 0:
+			draw_rect(Rect2(sx, by, fw, 3), Color("e09a30"))
+			draw_rect(Rect2(sx, by, fw, 1), Color("ffe08a"))
+		Mini.yaz(self, "1UP", Vector2(sx - 18, by - 1), Color(0.75, 0.68, 0.9), 1)
 
+	func _portre(p: Vector2) -> void:
+		var r := Rect2(p, Vector2(22, 20))
+		draw_rect(r.grow(1), KOYU)
+		for y in int(r.size.y):
+			var k := y / r.size.y
+			draw_rect(Rect2(r.position.x, r.position.y + y, r.size.x, 1),
+				Color(0.22, 0.15, 0.36).lerp(Color(0.07, 0.04, 0.13), k))
+		var tex: Texture2D = portre.get(pre, portre["pg"])
+		if tex:
+			draw_texture_rect_region(tex, Rect2(p.x + 2, p.y + 3, 18, 16), Rect2(0, 0, 18, 16))
+		var acik := Color(1.0, 0.86, 0.55)
+		var koyu := Color(0.6, 0.3, 0.18)
+		draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1), acik)
+		draw_rect(Rect2(r.position.x, r.position.y, 1, r.size.y), acik)
+		draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), koyu)
+		draw_rect(Rect2(r.end.x - 1, r.position.y, 1, r.size.y), koyu)
+		draw_rect(Rect2(r.position.x + 1, r.position.y + 1, r.size.x - 2, 1), Color(1, 1, 1, 0.12))
 
-## The weapon badge: a bevelled hexagon in the weapon's colour.
-class Rozet extends Node2D:
-	var renk := Color("9a94a8")
+	func _pip(p: Vector2, dolu: bool) -> void:
+		draw_rect(Rect2(p.x - 1, p.y - 1, 7, 6), KOYU)
+		if dolu:
+			draw_rect(Rect2(p, Vector2(5, 4)), Color("4ac850"))
+			draw_rect(Rect2(p, Vector2(5, 1)), Color("b8ff90"))
+			draw_rect(Rect2(p.x, p.y + 3, 5, 1), Color("2a8a3a"))
+		else:
+			draw_rect(Rect2(p, Vector2(5, 4)), Color(0.2, 0.12, 0.26))
 
-	func _draw() -> void:
-		var k := renk.darkened(0.55)
-		var pts := PackedVector2Array([Vector2(4, 0), Vector2(12, 0), Vector2(16, 4), Vector2(16, 11),
-			Vector2(12, 15), Vector2(4, 15), Vector2(0, 11), Vector2(0, 4)])
-		draw_colored_polygon(pts, k)
-		var ic := PackedVector2Array([Vector2(4, 1), Vector2(12, 1), Vector2(15, 4), Vector2(15, 11),
-			Vector2(12, 14), Vector2(4, 14), Vector2(1, 11), Vector2(1, 4)])
-		draw_colored_polygon(ic, renk)
-		draw_rect(Rect2(4, 1, 8, 1), renk.lightened(0.5))
-		draw_rect(Rect2(2, 3, 2, 1), renk.lightened(0.35))
-		draw_rect(Rect2(4, 13, 8, 1), renk.darkened(0.3))
+	## The weapon: a framed slot like the portrait, tinted with the
+	## weapon's colour, little wings at its sides and the big letter.
+	func _amblem(p: Vector2, renk: Color, harf: String) -> void:
+		var r := Rect2(p, Vector2(20, 20))
+		# wings behind the slot
+		for y in AMBLEM.size():
+			var row: String = AMBLEM[y]
+			for x in row.length():
+				if row[x] == "#" and (x < 5 or x > 11):
+					var wx := p.x - 6 + (x if x < 5 else x + 15)
+					draw_rect(Rect2(wx - 1, p.y + y + 1, 3, 3), KOYU)
+		for y in AMBLEM.size():
+			var row: String = AMBLEM[y]
+			var c := renk.lightened(0.3 - y * 0.05) if y < 6 else renk.darkened((y - 5) * 0.08)
+			for x in row.length():
+				if row[x] == "#" and (x < 5 or x > 11):
+					var wx := p.x - 6 + (x if x < 5 else x + 15)
+					draw_rect(Rect2(wx, p.y + y + 2, 1, 1), c)
+		draw_rect(r.grow(1), KOYU)
+		for y in 20:
+			draw_rect(Rect2(p.x, p.y + y, 20, 1), renk.darkened(0.55).lerp(renk.darkened(0.8), y / 20.0))
+		draw_rect(Rect2(p.x, p.y, 20, 1), renk.lightened(0.4))
+		draw_rect(Rect2(p.x, p.y, 1, 20), renk.lightened(0.2))
+		draw_rect(Rect2(p.x, p.y + 19, 20, 1), renk.darkened(0.6))
+		draw_rect(Rect2(p.x + 19, p.y, 1, 20), renk.darkened(0.6))
+		var h := harf if harf != "" else "-"
+		Mini.yaz(self, h, Vector2(p.x + 6, p.y + 4), renk.lightened(0.45) if harf != "" else Color(0.7, 0.66, 0.8), 2)
 
 
 ## Boss bars: [x, y, w, fill, chip, flash, dead] each.
@@ -48,59 +203,57 @@ class Cubuklar extends Node2D:
 			var f: float = b[3]
 			var chip: float = b[4]
 			var dead: bool = b[6]
-			draw_rect(Rect2(x - 2, y - 1, w + 4, 8), Color(0.02, 0.01, 0.04, 0.85))
-			draw_rect(Rect2(x - 1, y - 2, w + 2, 10), Color(0.02, 0.01, 0.04, 0.85))
-			draw_rect(Rect2(x - 1, y - 1, w + 2, 1), Color(1.0, 0.8, 0.55, 0.6))
-			draw_rect(Rect2(x - 1, y + 6, w + 2, 1), Color(0.5, 0.25, 0.2, 0.6))
-			draw_rect(Rect2(x, y, w, 6), Color("3a1a20") if dead else Color("1a1020"))
+			draw_rect(Rect2(x - 1, y - 1, w + 2, 7), KOYU)
+			draw_rect(Rect2(x, y, w, 5), Color("3a1a20") if dead else Color(0.14, 0.08, 0.18))
+			draw_rect(Rect2(x, y + 4, w, 1), Color(0, 0, 0, 0.3))
 			if chip > f:
-				draw_rect(Rect2(x + roundf(w * f), y, roundf(w * (chip - f)), 6), Color(1.0, 0.95, 0.8, 0.85))
-			var c: Color = Color("fff6e0") if b[5] else (Color("ff5a4a") if f > 0.5 else (Color("ffb040") if f > 0.25 else Color("ffe060")))
+				draw_rect(Rect2(x + roundf(w * f), y, roundf(w * (chip - f)), 5), Color(1.0, 0.95, 0.85, 0.9))
+			var c: Color = Color("fff6e0") if b[5] else (Color("ff4a50") if f > 0.5 else (Color("ffa030") if f > 0.25 else Color("ffe060")))
 			var fw := roundf(w * f)
 			if fw > 0:
-				draw_rect(Rect2(x, y, fw, 6), c.darkened(0.25))
-				draw_rect(Rect2(x, y, fw, 4), c)
-				draw_rect(Rect2(x, y, fw, 1), c.lightened(0.45))
-			for k in range(1, 10):
-				var tx := x + roundf(w * k / 10.0)
-				draw_rect(Rect2(tx, y + 4, 1, 2), Color(0, 0, 0, 0.35))
+				draw_rect(Rect2(x, y, fw, 5), c.darkened(0.3))
+				draw_rect(Rect2(x, y, fw, 3), c)
+				draw_rect(Rect2(x, y, fw, 1), c.lightened(0.5))
+				draw_rect(Rect2(x + fw - 1, y, 1, 5), c.lightened(0.3))
+			for k in range(1, 8):
+				draw_rect(Rect2(x + roundf(w * k / 8.0), y + 3, 1, 2), Color(0, 0, 0, 0.35))
 
-const WEAPON_LETTER := ["", "H", "Y", "L", "A", "G", "R"]
-const W := Level.VIEW.x
-const ORTA := Level.VIEW.x / 2
+
+## A ribbon behind a message: dark band, thin warm lines, fading ends.
+class Kurdele extends Node2D:
+	var genis := 100.0
+	var yuk := 14.0
+	var renk := Color(1.0, 0.8, 0.45)
+
+	func _draw() -> void:
+		var x0 := -genis / 2.0 - 24.0
+		var n := int(genis + 48.0)
+		for i in n:
+			var kenar := minf(float(i), float(n - 1 - i)) / 24.0
+			var a := clampf(kenar, 0.0, 1.0)
+			draw_rect(Rect2(x0 + i, 0, 1, yuk), Color(0.02, 0.01, 0.06, 0.72 * a))
+			draw_rect(Rect2(x0 + i, 0, 1, 1), Color(renk, 0.8 * a))
+			draw_rect(Rect2(x0 + i, yuk - 1, 1, 1), Color(renk.darkened(0.4), 0.7 * a))
+
 
 var level
-var lives: Array[Sprite2D] = []
-var hearts: Array[Sprite2D] = []
-var weapon_label: Yazi
+var ust: Ust
 var center: Yazi
 var sub: Yazi
-var score_label: Yazi
-var shown_score := -1
-var next_label: Yazi
+var kurdele: Kurdele
+var kurdele2: Kurdele
+var gosterilen_puan := 0.0
 var lives_flash := 0
 var title_timer := 0
 var warn_timer := 0
 var perde: ColorRect     # dims the game while paused
-var sol_plaka: Plaka
-var sag_plaka: Plaka
-var rozet: Rozet
-var rozet_harf: Yazi
-var oyuncu_etiket: Yazi
-var puan_etiket: Yazi
+var durak: Node2D
 var cubuk_ciz: Cubuklar
-var gosterilen_puan := 0.0
+var bar_name: Yazi
 var chip_tek := 1.0
 var chip_seg: Array[float] = [1.0, 1.0, 1.0, 1.0]
-const SILAH_RENK := [Color("9a94a8"), Color("ff9a3a"), Color("ff4a4a"), Color("4ad8ff"), Color("ffb020"),
-	Color("6ae06a"), Color("c070ff")]
-var bar_back: ColorRect
-var bar_fill: ColorRect
-var bar_name: Yazi
-const BAR_W := 140.0
+const BAR_W := 150.0
 ## v1.6: one bar per boss weapon (boss.parcalar), name under each
-var seg_back: Array[ColorRect] = []
-var seg_fill: Array[ColorRect] = []
 var seg_name: Array[Yazi] = []
 var seg_flash: Array[int] = []
 var seg_hp: Array[int] = []
@@ -115,56 +268,23 @@ func _ready() -> void:
 	perde.size = Level.VIEW
 	perde.visible = false
 	add_child(perde)
-	sol_plaka = Plaka.new()
-	sol_plaka.position = Vector2(3, 3)
-	add_child(sol_plaka)
-	sag_plaka = Plaka.new()
-	sag_plaka.boyut = Vector2(104, 30)
-	sag_plaka.position = Vector2(W - 3 - 104, 3)
-	add_child(sag_plaka)
-	oyuncu_etiket = Yazi.new()
-	oyuncu_etiket.text = "1P"
-	oyuncu_etiket.position = Vector2(8, 6)
-	oyuncu_etiket.color = Color("ff7a5a")
-	add_child(oyuncu_etiket)
-	for i in 5:
-		var s := Sprites.make_sprite()
-		s.position = Vector2(30 + i * 12, 13)
-		add_child(s)
-		lives.append(s)
-	for i in 5:
-		var h := Sprites.make_sprite()
-		h.position = Vector2(12 + i * 9, 26)
-		add_child(h)
-		hearts.append(h)
-	rozet = Rozet.new()
-	add_child(rozet)
-	rozet_harf = Yazi.new()
-	rozet_harf.hiza = Yazi.Hiza.ORTA
-	rozet_harf.color = Color.WHITE
-	rozet_harf.cerceve_renk = Color(0.08, 0.04, 0.1)
-	add_child(rozet_harf)
-	weapon_label = Yazi.new()
-	weapon_label.position = Vector2(10, 22)
-	weapon_label.color = Color("ffd060")
-	add_child(weapon_label)
-	puan_etiket = Yazi.new()
-	puan_etiket.text = "PUAN"
-	puan_etiket.position = Vector2(W - 102, 6)
-	puan_etiket.color = Color("c8b8e0")
-	add_child(puan_etiket)
-	score_label = Yazi.new()
-	score_label.hiza = Yazi.Hiza.SAG
-	score_label.position = Vector2(W - 8, 6)
-	score_label.color = Color("fff2a0")
-	add_child(score_label)
-	next_label = Yazi.new()
-	next_label.hiza = Yazi.Hiza.SAG
-	next_label.position = Vector2(W - 8, 18)
-	next_label.color = Color("8fd89a")
-	add_child(next_label)
+	ust = Ust.new()
+	ust.renkler = SILAH_RENK
+	ust.harfler = WEAPON_LETTER
+	add_child(ust)
 	cubuk_ciz = Cubuklar.new()
 	add_child(cubuk_ciz)
+	kurdele = Kurdele.new()
+	kurdele.visible = false
+	add_child(kurdele)
+	kurdele2 = Kurdele.new()
+	kurdele2.visible = false
+	add_child(kurdele2)
+	durak = BaslikEkrani.Kutu.new()
+	durak.boyut = Vector2(230, 58)
+	durak.position = Vector2(ORTA - 115, 92)
+	durak.visible = false
+	add_child(durak)
 	center = Yazi.new()
 	center.hiza = Yazi.Hiza.ORTA
 	center.position = Vector2(ORTA, 96)
@@ -174,35 +294,13 @@ func _ready() -> void:
 	sub.position = Vector2(ORTA, 116)
 	sub.color = Color("ffc868")
 	add_child(sub)
-	# boss health bar (top middle)
-	bar_back = ColorRect.new()
-	bar_back.color = Color("1a1020")
-	bar_back.position = Vector2(ORTA - BAR_W / 2 - 1, 16)
-	bar_back.size = Vector2(BAR_W + 2, 6)
-	bar_back.visible = false
-	add_child(bar_back)
-	bar_fill = ColorRect.new()
-	bar_fill.color = Color("ff5a4a")
-	bar_fill.position = Vector2(ORTA - BAR_W / 2, 17)
-	bar_fill.size = Vector2(BAR_W, 4)
-	bar_fill.visible = false
-	add_child(bar_fill)
 	bar_name = Yazi.new()
 	bar_name.hiza = Yazi.Hiza.ORTA
-	bar_name.position = Vector2(ORTA, 3)
+	bar_name.position = Vector2(ORTA, 1)
 	bar_name.color = Color("ffb0a0")
 	bar_name.visible = false
 	add_child(bar_name)
 	for i in 4:
-		var bk := ColorRect.new()
-		bk.color = Color("1a1020")
-		bk.visible = false
-		add_child(bk)
-		seg_back.append(bk)
-		var fl := ColorRect.new()
-		fl.visible = false
-		add_child(fl)
-		seg_fill.append(fl)
 		var y := Yazi.new()
 		y.hiza = Yazi.Hiza.ORTA
 		y.visible = false
@@ -214,67 +312,62 @@ func _ready() -> void:
 
 func refresh() -> void:
 	var p = level.player
-	var shown := 0 if p.state == 0 else mini(p.lives, 5)
-	for i in lives.size():
-		if i < shown:
-			Sprites.show(lives[i], "hud_can")
-			if i == shown - 1 and lives_flash > 0 and (lives_flash >> 3) & 1:
-				lives[i].visible = false
-		else:
-			lives[i].visible = false
+	ust.pre = Ayar.karakter_onek()
+	ust.gorunur = p.state != 0
+	ust.can = maxi(0, p.lives)
+	ust.can_yanip = lives_flash > 0 and (lives_flash >> 3) & 1 == 1
+	ust.hp = p.hp
+	ust.hp_max = p.hp_max
+	ust.silah = clampi(p.weapon, 0, SILAH_RENK.size() - 1)
+	ust.hizli = p.rapid
+	ust.dron = p.dron != null and is_instance_valid(p.dron)
 	# the score rolls up to the real one
 	if gosterilen_puan < level.score:
 		gosterilen_puan = minf(level.score, gosterilen_puan + maxf(7.0, (level.score - gosterilen_puan) * 0.18))
 	else:
 		gosterilen_puan = level.score
-	var gp := int(gosterilen_puan)
-	if gp != shown_score:
-		shown_score = gp
-		score_label.text = "%07d" % shown_score
-		var step: int = Ayar.ekstra_can()
-		next_label.text = "+1 CAN %d" % ((level.score / step + 1) * step)
-	_boss_bar()
+	ust.puan = int(gosterilen_puan)
+	var step: int = Ayar.ekstra_can()
+	ust.sonraki = float(level.score % step) / step
+	ust.queue_redraw()
 	if lives_flash > 0:
 		lives_flash -= 1
-	var show_hearts: bool = p.hp_max > 1 and p.state != 0
-	for i in hearts.size():
-		if show_hearts and i < p.hp_max:
-			Sprites.show(hearts[i], "hud_kalp" if i < p.hp else "hud_kalp_bos")
-		else:
-			hearts[i].visible = false
-	# 1P plate: lives on top, hearts under them, the weapon badge on the right
-	var sol_w := 30.0 + maxi(shown, 2) * 12.0
-	if show_hearts:
-		sol_w = maxf(sol_w, 10.0 + p.hp_max * 9.0)
-	sol_w += 20.0
-	sol_plaka.boyut = Vector2(sol_w, 30)
-	sol_plaka.queue_redraw()
-	var silah: int = clampi(p.weapon, 0, SILAH_RENK.size() - 1)
-	rozet.renk = SILAH_RENK[silah]
-	rozet.position = Vector2(3 + sol_w - 21, 10)
-	rozet.queue_redraw()
-	rozet_harf.text = WEAPON_LETTER[silah] if silah > 0 else "-"
-	rozet_harf.position = Vector2(rozet.position.x + 8, rozet.position.y + 3)
-	var ek := ""
-	if p.rapid:
-		ek += "+"
-	if p.dron and is_instance_valid(p.dron):
-		ek += "D"
-	weapon_label.text = ek
-	weapon_label.position = Vector2(rozet.position.x + 1, rozet.position.y - 9)
+	_boss_bar()
 	if title_timer > 0:
 		title_timer -= 1
 		if title_timer == 0 and not level.paused:
-			center.text = ""
-			center.color = Color.WHITE
-			sub.text = ""
+			_mesaj_bitti()
 	if warn_timer > 0:
 		warn_timer -= 1
 		center.visible = (warn_timer >> 3) & 1 == 0
+		kurdele.visible = center.visible
 		if warn_timer == 0:
 			center.visible = true
-			center.text = ""
-			center.color = Color.WHITE
+			_mesaj_bitti()
+	# ribbons open out in the first frames of a message
+	if kurdele.visible:
+		kurdele.scale.x = minf(1.0, kurdele.scale.x + 0.2)
+	if kurdele2.visible:
+		kurdele2.scale.x = minf(1.0, kurdele2.scale.x + 0.2)
+
+
+func _mesaj_bitti() -> void:
+	center.text = ""
+	center.color = Color.WHITE
+	sub.text = ""
+	kurdele.visible = false
+	kurdele2.visible = false
+
+
+## A ribbon behind text whose top is at `y`.
+func _kurdele(k: Kurdele, metin: String, boyut: int, y: float, renk := Color(1.0, 0.8, 0.45)) -> void:
+	k.genis = float(Yazi.width_of(metin, boyut)) + 16.0
+	k.yuk = Yazi.line_height(boyut) + 4.0
+	k.position = Vector2(ORTA, y - 3.0)
+	k.renk = renk
+	k.scale.x = 0.2
+	k.visible = metin != ""
+	k.queue_redraw()
 
 
 func _boss_bar() -> void:
@@ -282,28 +375,23 @@ func _boss_bar() -> void:
 	var on: bool = b != null and is_instance_valid(b) and "max_hp" in b and b.max_hp > 0 and b.hp > 0 \
 		and not b.removed
 	var parts: Array = b.parcalar if on and "parcalar" in b else []
-	bar_back.visible = false
-	bar_fill.visible = false
 	bar_name.visible = on
+	for i in seg_name.size():
+		seg_name[i].visible = i < parts.size()
 	var liste: Array = []
-	for i in seg_back.size():
-		var show := i < parts.size()
-		seg_back[i].visible = false
-		seg_fill[i].visible = false
-		seg_name[i].visible = show
+	cubuk_ciz.liste = liste
+	# the player's part of the top gives way to the boss's name and bars
 	if not on:
-		cubuk_ciz.liste = []
 		cubuk_ciz.queue_redraw()
 		chip_tek = 1.0
 		for i in chip_seg.size():
 			chip_seg[i] = 1.0
 		return
-	cubuk_ciz.liste = liste
 	bar_name.text = str(b.get("boss_adi")) if b.get("boss_adi") != null else ""
 	if parts.is_empty():
 		var f := clampf(float(b.hp) / b.max_hp, 0.0, 1.0)
 		chip_tek = maxf(f, chip_tek - 0.006) if chip_tek > f else f
-		liste.append([ORTA - BAR_W / 2, 16.0, BAR_W, f, chip_tek, false, false])
+		liste.append([ORTA - BAR_W / 2, 17.0, BAR_W, f, chip_tek, false, false])
 		cubuk_ciz.queue_redraw()
 		return
 	# one short bar per weapon, side by side, its name under it
@@ -325,23 +413,22 @@ func _boss_bar() -> void:
 			seg_flash[i] -= 1
 		var f := clampf(float(pp.hp) / pp.max_hp, 0.0, 1.0)
 		chip_seg[i] = maxf(f, chip_seg[i] - 0.008) if chip_seg[i] > f else f
-		liste.append([x, 16.0, w, f, chip_seg[i], seg_flash[i] > 0, pp.hp <= 0])
-		seg_name[i].position = Vector2(x + floorf(w / 2), 25)
+		liste.append([x, 17.0, w, f, chip_seg[i], seg_flash[i] > 0, pp.hp <= 0])
+		seg_name[i].position = Vector2(x + floorf(w / 2), 24)
 		seg_name[i].text = pp.ad
 		seg_name[i].color = Color("ffd8c8") if pp.hp > 0 else Color("6a5a70")
 	cubuk_ciz.queue_redraw()
 
 
-func _bar_color(f: float) -> Color:
-	return Color("ff5a4a") if f > 0.5 else (Color("ffb040") if f > 0.25 else Color("ffe060"))
-
-
 func show_title(title: String, subtitle := "") -> void:
-	sub.position = Vector2(ORTA, 116)
 	center.text = title
 	center.boyut = Yazi.BUYUK
-	center.position = Vector2(ORTA, 90)
+	center.color = Color.WHITE
+	center.position = Vector2(ORTA, 88)
+	sub.position = Vector2(ORTA, 114)
 	sub.text = subtitle
+	_kurdele(kurdele, title, Yazi.BUYUK, 88)
+	_kurdele(kurdele2, subtitle, Yazi.KUCUK, 114, Color("ffc868"))
 	title_timer = 150
 
 
@@ -358,29 +445,24 @@ func show_note(text: String) -> void:
 		kart_t = 20
 	center.boyut = Yazi.KUCUK
 	center.color = Color("fff2a0")
-	center.position = Vector2(ORTA, 56)
+	center.position = Vector2(ORTA, 52)
 	center.text = text
 	sub.text = ""
+	_kurdele(kurdele, text, Yazi.KUCUK, 52)
+	kurdele2.visible = false
 	title_timer = 100
-
-
-var durak_plaka: Plaka
 
 
 func set_paused(on: bool) -> void:
 	perde.visible = on
-	if durak_plaka == null:
-		durak_plaka = Plaka.new()
-		durak_plaka.boyut = Vector2(220, 52)
-		durak_plaka.position = Vector2(ORTA - 110, 86)
-		add_child(durak_plaka)
-		move_child(durak_plaka, perde.get_index() + 1)
-	durak_plaka.visible = on
+	durak.visible = on
+	kurdele.visible = false
+	kurdele2.visible = false
 	center.boyut = Yazi.BUYUK if on else Yazi.KUCUK
-	center.position = Vector2(ORTA, 96)
+	center.position = Vector2(ORTA, 99)
 	center.text = "DURAKLATILDI" if on else ""
 	center.color = Color("fff2a0") if on else Color.WHITE
-	sub.position = Vector2(ORTA, 122)
+	sub.position = Vector2(ORTA, 127)
 	sub.text = "START: DEVAM     SELECT: ANA MENÜ" if on else ""
 
 
@@ -390,17 +472,21 @@ func warning() -> void:
 	center.color = Color("ff4a4a")
 	center.text = "DİKKAT!"
 	sub.text = ""
+	_kurdele(kurdele, "DİKKAT!", Yazi.BUYUK, 90, Color("ff5a4a"))
+	kurdele2.visible = false
 	warn_timer = 120
 
 
 func show_clear() -> void:
-	sub.position = Vector2(ORTA, 116)
 	center.boyut = Yazi.BUYUK
 	center.color = Color.WHITE
 	center.visible = true
 	center.position = Vector2(ORTA, 84)
 	center.text = "BÖLÜM TAMAM!"
+	sub.position = Vector2(ORTA, 112)
 	sub.text = "PUAN %d" % level.score
+	_kurdele(kurdele, center.text, Yazi.BUYUK, 84, Color("ffe080"))
+	_kurdele(kurdele2, sub.text, Yazi.KUCUK, 112, Color("ffc868"))
 	warn_timer = 0
 	title_timer = 0
 
@@ -420,17 +506,13 @@ func dosya_goster(b) -> void:
 	if kart == null:
 		kart = Node2D.new()
 		add_child(kart)
-		var r := ColorRect.new()
+		var r := BaslikEkrani.Kutu.new()
 		r.name = "Zemin"
-		r.color = Color(0.03, 0.02, 0.07, 0.78)
 		kart.add_child(r)
-		var c := ColorRect.new()
-		c.name = "Cizgi"
-		kart.add_child(c)
 		for i in 3:
 			var y := Yazi.new()
 			y.hiza = Yazi.Hiza.ORTA
-			y.position = Vector2(ORTA, 48 + i * 14)
+			y.position = Vector2(ORTA, 50 + i * 14)
 			kart.add_child(y)
 			_kart_satir.append(y)
 	var taraf: String = d[0]
@@ -444,14 +526,11 @@ func dosya_goster(b) -> void:
 	var w := 0.0
 	for y in _kart_satir:
 		w = maxf(w, Yazi.width_of(y.text))
-	w = minf(w + 20.0, W - 8.0)
-	var zemin: ColorRect = kart.get_node("Zemin")
-	zemin.position = Vector2(ORTA - w / 2.0, 44)
-	zemin.size = Vector2(w, 46 if h != "" else 32)
-	var cizgi: ColorRect = kart.get_node("Cizgi")
-	cizgi.color = _kart_satir[0].color
-	cizgi.position = zemin.position
-	cizgi.size = Vector2(w, 1)
+	w = minf(w + 24.0, W - 8.0)
+	var zemin = kart.get_node("Zemin")
+	zemin.position = Vector2(floorf(ORTA - w / 2.0), 46)
+	zemin.boyut = Vector2(w, 48 if h != "" else 34)
+	zemin.queue_redraw()
 	kart_t = KART_SURE
 	kart.visible = true
 
