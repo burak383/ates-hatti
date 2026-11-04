@@ -68,7 +68,7 @@ senin eklediğin paketlerden geliyor:
    - Müzikler (assets/music): bolum5 "Chiptune: Exploration", bolum6 "Up
      and Right", bolum7 "Dark Happy World", bolum8 "Cyber Runner Music",
      bolum9 "Going Up - adventure Chiptune", boss5 "Boss Fight 2" -
-     hepsi ansimuz, CC0.
+     hepsi ansimuz, CC0. (v3.7: ses seviyeleri eşitlendi, içerik aynı.)
    Kum Solucanı, Biyo-Çekirdek, Lokomotif, Yörünge Lazeri, Demir Zihin,
    hikâye kareleri, portreler, dünya haritası, karolar, kuzey ışıkları,
    bolum10 ve boss_son şarkıları bu oyun için yapıldı.
@@ -114,3 +114,9 @@ Godot projesinde her paketin dosyaları assets/craftpix, assets/cevre,
 assets/mermi, assets/sehir, assets/yazi, assets/magma, assets/neon ve assets/v2 (ayrıca her temanın
 kendi klasörü) klasörlerinde (kaynak çizimler araclar/grafik/kaynak altında); aynı adla
 başka bir PNG koyarsan oyun onu kullanır.
+
+v3.7) Bu oyun için yapılanlar: kanal, magara, kalinti, ana_gemi,
+   boss_yaratik, boss_derin şarkıları (araclar/ses/muzik.py) ve yeni ses
+   efektleri (carpma, bant, asansor, durak, merdiven, zipla_d, gorev -
+   araclar/ses/efektler.py); temaların zemin kaplamaları ve sıvıları
+   (araclar/grafik/kaplama_v37.py).

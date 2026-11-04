@@ -349,6 +349,14 @@ Komut satırı seçenekleri (AtesHatti.exe -- ... şeklinde):
   --sessiz     ses yok
 
 
+v3.7 (KISACA)
+-------------
+Ses, oynanış ve grafik analizinin bulguları düzeltildi: yengeçler artık
+ayakta vurulabiliyor, 2. aşamanın 11, 13, 15, 17 ve 20. bölümlerinde ara
+patron var, 2. aşamaya 4 yeni bölüm ve 2 yeni patron müziği, preslere /
+asansörlere / bantlara / merdivenlere ses, her temanın kendi zemini.
+Ayrıntılar DEGISIKLIKLER.txt dosyasında.
+
 OYUN BAŞLARKEN (v3.6)
 ---------------------
 Önce KONTROLLER ekranı gelir: hangi tuş / düğme ne işe yarar (2 oyuncuda

@@ -1,6 +1,71 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v3.7
+----
+Ayrıntılı analizin bulguları (ses, oynanış, grafik) düzeltildi.
+
+OYNANIŞ
+* YENGEÇ: vuruş kutusu artık resminin tamamı (eskiden sadece bacaklardı,
+  ayakta atılan mermi kabuğun içinden geçiyordu; yalnızca yatarak
+  vurulabiliyordu). Saldırı koşusu oyuncudan hızlıydı (1.9), artık 1.45.
+  Yumurtalar 2.5 sn yerine 4 sn'de bir yengeç çıkarıyor. Test botunda
+  yengeç ölümleri 40'tan birkaça indi (13. bölüm: 18 ölüm -> 1).
+* DAR ZIPLAMALAR: 11. bölüm (sütun 45) ve 12. bölüm (sütun 13 ve 156)
+  köprüsüz 3 karoluk çukurlar 2 karoya indi.
+* KUM SOLUCANI: dalışın uyarısı daha uzun (44 -> 58 kare).
+* Patronların çağırdığı yardımcı drone'lar artık aynı anda en çok 1
+  (Demir Zihin ve Kovan Zihni önündeki yığılmalar).
+* KISA PATRONLAR güçlendi: Ağır Muhafız (3. bölüm), Tohum Kovanı (11),
+  Kurbağa Kral (14).
+* 2. AŞAMAYA ARA PATRONLAR: 11 Avcı Gemisi, 13 Bataklık Yaratığı,
+  15 Kristal Dev, 17 İki Ayaklı, 20 Son Muhafız (her biri için düz bir
+  arena ve kontrol noktası eklendi). 2. aşamada karşılaşılan ara
+  patronların canı 1.6 kat.
+* KOMANDO'nun miğferi eski kahramanlardan 4 piksel yüksek: kafasına gelen
+  isabetler de sayılıyor (mermi artık kafanın içinden geçmiyor).
+* EĞİTİM: "Uçan kapsülü vur" görevi kapsül gelmezse 40 sn sonra kendiliğinden
+  geçiliyor (panel ekranda sonsuza dek kalmıyor).
+* 1. bölüm ipucu ve kontroller ekranı "AŞAĞI+ZIPLA ile atıl"ı yalnızca
+  bu ayar açıkken gösteriyor.
+
+SES
+* Yeni efektler: ağır çarpma (presler ve yere inen ara patronlar - eskiden
+  sessizdi), konveyör tıkırtısı, asansör / platform motoru ve duruşu,
+  merdiven basamağı, yaratık zıplaması (artık oyuncunun atılma sesini
+  kullanmıyor), eğitim görevi tamam.
+* Efekt seviyeleri dengelendi: patron uyarı sirenı, duraklatma ve ölüm
+  sesi kısıldı; zırha isabet, kapı ve yazı sesleri duyulur oldu.
+* Müzik seviyeleri eşitlendi: bolum5 ve bolum9 parçaları ~9 dB kısıktı
+  (5, 9, 16 ve 18. bölümlerde müzik kayboluyordu); boss5 ve bolum7 biraz
+  kısıldı, tepe noktaları sınırlandı.
+* Kısa döngüler uzadı: patron (17 -> 29 sn), patron 2 (22 -> 33 sn),
+  2. bölüm (27 -> 39 sn).
+* 2. AŞAMAYA YENİ MÜZİKLER: "Kanal" (13), "Mağara" (15), "Kalıntı" (17),
+  "Ana Gemi" (19); yeni patron müzikleri "Yaratık" (13, 15) ve "Derin"
+  (14, 18).
+
+GRAFİK
+* Her temanın kendi zemini: tren, uzay, çekirdek ve 2. aşamanın 10
+  temasında "%" zemini artık aynı gri fabrika plakası değil: paslı vagon
+  çatısı, ışık şeritli gövde panelleri, kızıl devre yollu siyah plakalar,
+  karantina şeritli beton, yosunlu ıslak tuğla, mercanlı paslı levhalar,
+  çelik oluk, mor kitin, et zar, kristalli kaya, yanık enkaz, oymalı kum
+  taşı, yosunlu kök (araclar/grafik/kaplama_v37.py).
+* Sıvılar (lav, asit, sümük): çapraz çizgiler yerine yuvarlanan kabarcıklar.
+* 17. bölüm arka planı: kanyonlardaki pembe-yeşil noktalı gürültü yerine
+  düz kum taşı katmanları.
+* 18. bölüm: gökyüzü aydınlatıldı, bulutsu eklendi, asansör kulesinin
+  kafes direkleri ve ışıkları.
+* Patron can çubukları HUD'ın köşelerine binmiyor; uzun parça adları iki
+  sıraya diziliyor; patlamış parçaların adı okunuyor.
+* Zehir gazı bulutu yarı saydam, biterken inceliyor ve düşmanların /
+  mermilerin arkasında kalıyor.
+
+TEST BOTU
+* 2 oyunculu raporda "DOĞAR DOĞMAZ ÖLÜM" artık vurulan oyuncunun kendi
+  doğuşuna göre ölçülüyor (eskiden hep 1. oyuncununkine bakıyordu).
+
 v3.6
 ----
 * PİKSEL DETAYI: kodla çizilen patronlar (Tohum Kovanı, Derin Kraken,
