@@ -108,9 +108,44 @@ func kenarlar(k: int) -> Array:
 			var n := f.oyna(plan, 220)
 			if n >= 0:
 				_ekle(out, k, {"tip": "in", "kalkis": d.x, "plan": plan, "kare": n, "atil": false}, f)
+	if not lv.tirmanma.is_empty():
+		_merdiven_kenarlari(k, out)
 	_titrek_geri(eski)
 	d.kenar = out.values()
 	return d.kenar
+
+
+## v3.6: up a ladder / rope from its foot to the floor at its top, and down
+## from that floor to its foot ("tirman": hold up or down until there).
+func _merdiven_kenarlari(k: int, out: Dictionary) -> void:
+	var cx := sutun(k)
+	var r := satir(k)
+	var px := cx * 16 + 8.0
+	if lv.tirmanma.has(Vector2i(cx, r - 1)):
+		var y := r - 1
+		while lv.tirmanma.has(Vector2i(cx, y - 1)):
+			y -= 1
+		var ust := y - 1
+		var c: int = lv.col_at(px, ust * 16 + 8)
+		if c != 0 and c != 4:
+			_merdiven_ekle(k, out, px, ust, Player.UP, r - ust)
+	if lv.tirmanma.has(Vector2i(cx, r + 1)):
+		var y := r + 1
+		while lv.tirmanma.has(Vector2i(cx, y + 1)):
+			y += 1
+		var c: int = lv.col_at(px, (y + 1) * 16 + 8)
+		if c != 0 and c != 4:
+			_merdiven_ekle(k, out, px, y + 1, Player.DOWN, y + 1 - r)
+
+
+func _merdiven_ekle(k: int, out: Dictionary, px: float, satir_: int, yon: int, boy: int) -> void:
+	var to := dugum(px, satir_ * 16.0 + 9.0 - Player.LANDING_TEST)
+	if to == k or not dugumler.has(to):
+		return
+	var e := {"tip": "tirman", "to": to, "kalkis": px, "yon": yon, "plan": [[0, yon]], "kare": boy * 16.0,
+		"atil": false, "inis": Vector2(dugumler[to].x, dugumler[to].y), "maliyet": boy * 16.0 + 10.0}
+	if not out.has(to) or out[to].maliyet > e.maliyet:
+		out[to] = e
 
 
 func _atilli(plan: Array) -> bool:

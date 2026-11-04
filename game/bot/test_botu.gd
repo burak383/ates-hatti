@@ -94,6 +94,8 @@ func _karar(level) -> int:
 	var bits := _yuru(level, p)
 	var hareket := bits
 	bits = _savas(level, p, bits)
+	if yapilan != null and yapilan.e.tip == "tirman":
+		bits = (bits & B) | int(yapilan.e.yon)   # v3.6: only fire while climbing
 	_takilma(level, p)
 	if iz_yaz and _iz_aralik.size() == 2 and level.frame >= _iz_aralik[0] and level.frame <= _iz_aralik[1]:
 		print("BOT %d x=%.2f y=%.2f js=%d hareket=%d bits=%d plan=%s yapilan=%s" % [level.frame, p.pos.x, p.pos.y,
@@ -144,6 +146,8 @@ func _hedef(level) -> float:
 func _yuru(level, p: Player) -> int:
 	if yapilan != null:
 		return _hamle_devam(level, p)
+	if p.tirman:
+		return A          # v3.6: grabbed a ladder by accident (aiming up): let go
 	if p.jump_status != 0:
 		if not plan.is_empty() and plan[0].tip == "dus":
 			# walked off the ledge as planned: the rest of the move in the air
@@ -166,6 +170,13 @@ func _yuru(level, p: Player) -> int:
 		"yuru":
 			return e.yon
 		"dus":
+			return e.yon
+		"tirman":
+			# v3.6: to the ladder's column, then hold up / down on it
+			var dxm: float = e.kalkis - p.pos.x
+			if absf(dxm) > 1.0:
+				return RIGHT if dxm > 0 else LEFT
+			yapilan = {"e": e, "k": 0, "bas": k}
 			return e.yon
 		_:
 			var dx: float = e.kalkis - p.pos.x
@@ -302,7 +313,7 @@ func _hamle_devam(level, p: Player) -> int:
 			bits = s[1]
 	y.k += 1
 	# landed: the move is over
-	if y.k > 2 and p.jump_status == 0 and p.dash_timer == 0:
+	if y.k > 2 and p.jump_status == 0 and p.dash_timer == 0 and not p.tirman:
 		var simdi := harita.dugum(p.pos.x, p.pos.y)
 		if iz_yaz:
 			print("BOT %d indi x=%.2f y=%.2f dugum %d hedef %d" % [lv.frame, p.pos.x, p.pos.y, simdi, e.to])
@@ -314,7 +325,7 @@ func _hamle_devam(level, p: Player) -> int:
 				_ceza(y.bas, e.to, 250.0)
 			plan = []
 		return 0
-	if y.k > 260:
+	if y.k > (900 if e.tip == "tirman" else 260):
 		yapilan = null
 		plan = []
 	return bits

@@ -331,11 +331,10 @@ func _tirmanma() -> void:
 		anim_frame = 0
 		return
 	var dy := 0.0
-	if recoil_timer == 0:
-		if ctrl & UP:
-			dy = -TIRMAN_HIZ
-		elif ctrl & DOWN:
-			dy = TIRMAN_HIZ
+	if ctrl & UP:
+		dy = -TIRMAN_HIZ
+	elif ctrl & DOWN:
+		dy = TIRMAN_HIZ
 	var ayak := pos.y + LANDING_TEST
 	if dy < 0.0:
 		var bacak := ayak - 10.0
