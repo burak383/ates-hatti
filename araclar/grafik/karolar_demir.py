@@ -166,6 +166,36 @@ def build():
     for name, (cx, cy) in (('kapi_tl', (0, 0)), ('kapi_tr', (1, 0)), ('kapi_ml', (0, 1)), ('kapi_mr', (1, 1)),
                            ('kapi_bl', (0, 2)), ('kapi_br', (1, 2))):
         replace(name, dark(door, 0.8).crop((cx * T, cy * T, cx * T + T, cy * T + T)))
+    # acid "~" / "w": glowing toxic green with a moving surface and bubbles
+    import math as _m
+    su = index['su']
+    for f in range(4):
+        im = Image.new('RGBA', (T, T), (0, 0, 0, 0))
+        for x in range(T):
+            top = 1 + round(_m.sin((x + f * 4) * _m.tau / 16) * 1.0)
+            for y in range(top, T):
+                k = (y - top) / (T - top)
+                c = (int(90 - 60 * k), int(230 - 120 * k), int(80 - 30 * k + 20 * k))
+                if y == top:
+                    c = (200, 255, 150)
+                elif y == top + 1:
+                    c = (120, 240, 90) if (x + f) % 3 else (170, 255, 120)
+                elif (x * 5 + y * 3 + f) % 23 == 0:
+                    c = (60, 170, 60)
+                im.putpixel((x, y), c + (255,))
+        for bx, by0 in ((3, 14), (11, 10), (7, 18)):        # bubbles rising
+            by = by0 - f * 3
+            if 2 < by < T - 1:
+                im.putpixel((bx, by), (200, 255, 170, 255))
+                im.putpixel((bx + 1, by), (90, 200, 80, 255))
+        sheet.paste(Image.new('RGBA', (T, T), (0, 0, 0, 0)), ((su['x'] + f) * T, su['y'] * T))
+        sheet.alpha_composite(im, ((su['x'] + f) * T, su['y'] * T))
+    deep = Image.new('RGBA', (T, T))
+    for y in range(T):
+        for x in range(T):
+            c = (30, 110, 60) if (x * 7 + y * 5) % 19 else (50, 150, 70)
+            deep.putpixel((x, y), c + (255,))
+    replace('su_derin', deep)
     sheet.save(os.path.join(out_dir, 'tiles.png'))
     with open(os.path.join(out_dir, 'tiles.json'), 'w') as f:
         json.dump(index, f, sort_keys=True)
