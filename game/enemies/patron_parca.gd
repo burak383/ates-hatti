@@ -124,13 +124,14 @@ func parlat_serit(serit: Serit, r: Rect2) -> void:
 	if flash <= 0 or not canli() or serit.texture == null or not serit.visible:
 		parlama.visible = false
 		return
+	var k := float(serit.hd)
 	parlama.texture = serit.texture
 	parlama.region_enabled = true
-	parlama.region_rect = Rect2(serit.frame * serit.kare + r.position.x, r.position.y, r.size.x, r.size.y)
+	parlama.region_rect = Rect2((serit.frame * serit.kare + r.position.x) * k, r.position.y * k, r.size.x * k, r.size.y * k)
 	parlama.flip_h = serit.sola
 	parlama.scale = serit.scale
 	var ox := serit.capa.x + 1 - r.position.x - r.size.x if serit.sola else -serit.capa.x + r.position.x
-	parlama.offset = Vector2(ox, -serit.capa.y + r.position.y)
+	parlama.offset = Vector2(ox, -serit.capa.y + r.position.y) * k
 	parlama.position = serit.position
 	parlama.modulate = Color(2.6, 2.6, 2.6) if flash > 2 else Color(1.8, 1.8, 1.8)
 	parlama.visible = true

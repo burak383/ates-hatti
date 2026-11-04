@@ -71,9 +71,18 @@ func cause_name() -> String:
 	return "alev_jeti"
 
 
+var _isik: PointLight2D      # v3.0 HD-2D: the flame lights the walls
+
+
 func draw_sprite() -> void:
 	Sprites.show(sprite, "jet_agiz")
 	alev.visible = evre == 2
+	if _isik == null and HDIsik.hd():
+		_isik = HDIsik.isik_ekle(self, Color(1.0, 0.55, 0.2), 1.3, 0.0, Vector2(0, -30))
+	if _isik:
+		_isik.energy = (1.3 + 0.2 * sin(level.frame * 0.9)) if evre == 2 else (0.25 if evre == 1 else 0.0)
+		if evre == 2 and level.frame % 3 == 0:
+			Parcacik.kor(pos + Vector2(0, -40), 1)
 	if evre == 2:
 		Sprites.show(alev, "jet_alev_%d" % ((level.frame >> 2) & 3))
 		var k := clampf(t / 14.0, 0.2, 1.0) if t < 14 else minf(1.0, (YAN - t) / 6.0 + 0.3)

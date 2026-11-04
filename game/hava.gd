@@ -101,6 +101,27 @@ class Cizim extends Node2D:
 		if a <= 0.0:
 			return
 		var renk: Array = Hava.RENK.get(hava.tur, Hava.RENK.kar)
+		# v3.0 HD-2D: soft round flakes, streaks and leaves at screen resolution
+		if HDIsik.hd() and Ekran.ic > 1:
+			for p in hava.parca:
+				var c: Color = renk[p[6]]
+				c.a *= a
+				var s: float = float(p[5])
+				var q := Vector2(p[0], p[1])
+				match hava.tur:
+					"kum":
+						draw_line(q, q + Vector2(3.5, 0.4), c, 0.6)
+					"yaprak":
+						var d := Vector2.from_angle(p[4]) * 1.3
+						draw_line(q - d, q + d, c, 1.1)
+					"kivilcim":
+						var c2 := c
+						c2.a *= 0.35
+						draw_circle(q, s * 0.9, c2)
+						draw_circle(q, s * 0.35, c)
+					_:
+						draw_circle(q, s * 0.55, c)
+			return
 		for p in hava.parca:
 			var c: Color = renk[p[6]]
 			c.a *= a

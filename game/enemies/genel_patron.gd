@@ -204,7 +204,7 @@ func _fight() -> void:
 
 ## A point in the frame (right-facing picture) -> world.
 func nokta(v: Vector2) -> Vector2:
-	var d := (v - serit.capa) * serit.scale.x
+	var d := (v - serit.capa) * serit.kat
 	if facing_left:
 		d.x = -d.x
 	return pos + d + serit.position
@@ -408,6 +408,9 @@ func _lazer() -> void:
 			var p = closest_player()
 			if p and p.alive() and oyuncu_kutusu(p).intersects(Rect2(_isin.position, _isin.size)):
 				p.kill(kind() + ":lazer")
+			# v3.0 HD-2D: the beam lights the arena
+			for i in 3:
+				HDIsik.parla(Vector2(level.cam.x + 70.0 + i * 140.0, _isin_y), Color(1.0, 0.3, 0.25), 1.4, 2, 1.1)
 			if t <= 0:
 				_isin.visible = false
 				_end_act()
@@ -733,3 +736,11 @@ func draw_sprite() -> void:
 		pp.position = kutu_dunya(kutu[pp]).get_center() - pos
 		pp.tick(level, pos)
 		pp.parlat_serit(serit, kutu[pp])
+		# v3.0 HD-2D: a weak point glows while it lives (and you can hit it)
+		if HDIsik.hd():
+			var l: PointLight2D = pp.get_meta("isik") if pp.has_meta("isik") else null
+			if l == null and pp.canli():
+				l = HDIsik.isik_ekle(pp, Color(1.0, 0.4, 0.3), 0.7, 0.0)
+				pp.set_meta("isik", l)
+			if l:
+				l.energy = (0.35 + 0.25 * sin(level.frame * 0.12)) * (1.0 if _acik(pp) else 0.35) if pp.canli() else 0.0

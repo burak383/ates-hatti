@@ -1,0 +1,2 @@
+v2/patron/son_muhafiz klasörünün Scale2x ile büyütülmüş kopyası (araclar/grafik/olcekle_hd.py).
+Lisans ve kaynak: asıl klasördeki KAYNAK.txt.

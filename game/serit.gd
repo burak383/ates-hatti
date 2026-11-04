@@ -7,6 +7,7 @@ class_name Serit
 extends Sprite2D
 
 static var _cache := {}
+var _klasor_son := ""
 
 var klasor := ""
 var kare := 96
@@ -14,12 +15,19 @@ var capa := Vector2(48, 96)
 var sola := true
 var anim := ""
 var adet := 1          # frames in the current strip
+## v3.0 (retro review G1): the size the art is drawn at (2 = twice as big).
+## When "<folder>_hd" exists (araclar/grafik/olcekle_hd.py, Scale2x/3x) its
+## strips are drawn at 1x instead: same size on screen, but the edges have
+## the same pixel size as the rest of the game. `hd` is then = kat.
+var kat := 1.0
+var hd := 1
 
 
 func _init(folder := "", frame_size := 96, scale_by := 2.0, anchor := Vector2(48, 96)) -> void:
 	klasor = folder
 	kare = frame_size
 	capa = anchor
+	kat = scale_by
 	scale = Vector2(scale_by, scale_by)
 	centered = false
 
@@ -35,21 +43,30 @@ static func doku(folder: String, name: String) -> Texture2D:
 
 ## Shows frame `i` (wraps around) of strip `name`.
 func goster(name: String, i: int) -> void:
-	if name != anim:
+	if name != anim or _klasor_son != klasor:
 		anim = name
-		texture = doku(klasor, name)
+		_klasor_son = klasor
+		hd = 1
+		texture = null
+		if kat > 1.0 and roundf(kat) == kat:
+			texture = doku(klasor + "_hd", name)
+			if texture:
+				hd = int(kat)
+		if texture == null:
+			texture = doku(klasor, name)
 		if texture == null:
 			visible = false
 			return
-		adet = maxi(1, texture.get_width() / kare)
+		scale = Vector2.ONE * (kat / float(hd))
+		adet = maxi(1, texture.get_width() / (kare * hd))
 		hframes = adet
-		vframes = maxi(1, texture.get_height() / kare)
+		vframes = maxi(1, texture.get_height() / (kare * hd))
 	if texture == null:
 		return
 	visible = true
 	frame = posmod(i, adet)
 	flip_h = sola
-	offset = Vector2(-(kare - 1 - capa.x) if sola else -capa.x, -capa.y)
+	offset = Vector2(-(kare - 1 - capa.x) * hd if sola else -capa.x * hd, -capa.y * hd)
 
 
 ## Frames in strip `name`.

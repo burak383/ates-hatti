@@ -237,6 +237,11 @@ func _ready() -> void:
 			camera.position = cam.floor()
 		player.lives -= 1
 		player.new_life_timer = Ayar.d("dogus_koruma")
+	# v3.0 (retro review G4): back walls a step darker than the floors you
+	# stand on, so it is always clear what is solid
+	var arka := get_node_or_null("Arka") as CanvasItem
+	if arka:
+		arka.modulate = Color(0.72, 0.7, 0.78)
 	# v3.0 HD-2D: lights, depth haze and HD particles
 	HDIsik.aktif = null
 	Parcacik.aktif = null
@@ -245,6 +250,12 @@ func _ready() -> void:
 		add_child(isik)
 		isik.kur(self)
 		add_child(Parcacik.new())
+	# v3.0: the armoured train's cars get wheels and details
+	if tema == "tren":
+		var tv := TrenVagon.new()
+		add_child(tv)
+		move_child(tv, tiles.get_index() + 1)
+		tv.kur(self)
 	if hava != "":
 		var hv := Hava.new()
 		add_child(hv)

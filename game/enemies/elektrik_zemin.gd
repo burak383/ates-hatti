@@ -69,8 +69,17 @@ func cause_name() -> String:
 	return "elektrik_zemin"
 
 
+var _isik: PointLight2D      # v3.0 HD-2D: the arcs light up the floor
+
+
 func draw_sprite() -> void:
 	sprite.visible = false
+	if _isik == null and HDIsik.hd():
+		_isik = HDIsik.isik_ekle(self, Color(0.55, 0.75, 1.0), 0.6 + genis * 0.25, 0.0, Vector2(genis * 8, -8))
+	if _isik:
+		_isik.energy = (1.1 + 0.5 * randf()) if evre == 2 else (0.2 if evre == 1 and (t >> 2) & 1 == 0 else 0.0)
+		if evre == 2 and level.frame % 4 == 0:
+			Parcacik.kivilcim(pos + Vector2(randf() * genis * 16, -4), Vector2.UP, 2, Color(0.7, 0.85, 1.0))
 	for i in parcalar.size():
 		var s: Sprite2D = parcalar[i]
 		if evre == 2:
