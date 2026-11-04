@@ -257,6 +257,17 @@ func _next_act() -> void:
 			if queue[0] == last_act:
 				queue.push_back(queue.pop_front())
 		queue = queue.filter(_var_mi)
+	# v3.0 (retro review O1): never two dives in a row - while it is off
+	# screen the player can only wait
+	if queue[0] == "dalis" and last_act == "dalis":
+		var baska := queue.filter(func(a): return a != "dalis")
+		if baska.is_empty():
+			act = "rest"
+			last_act = "rest"
+			t = 70
+			return
+		queue.erase(baska[0])
+		queue.push_front(baska[0])
 	act = queue.pop_front()
 	last_act = act
 	act_no += 1
@@ -407,14 +418,14 @@ func _dalis() -> void:
 				_dolas(0.4)
 				return
 			# climb out of sight beyond the edge it will come back from
-			var ex: float = (x_max + 150) if swoop_dir < 0 else (x_min - 150)
-			pos.x = move_toward(pos.x, ex, 3.2)
-			pos.y = move_toward(pos.y, level.cam.y - 70, 2.4)
+			var ex: float = (x_max + 130) if swoop_dir < 0 else (x_min - 130)
+			pos.x = move_toward(pos.x, ex, 4.8)
+			pos.y = move_toward(pos.y, level.cam.y - 70, 3.8)
 			yon = -swoop_dir
 			if absf(pos.x - ex) < 1 and pos.y <= level.cam.y - 69:
 				pos.y = floor_y + SWOOP
 				yon = swoop_dir
-				t = 46
+				t = 36
 				adim = 2
 		2:
 			# the red line shows how low it will sweep: lie down under it
@@ -430,7 +441,7 @@ func _dalis() -> void:
 			pos.x += swoop_dir * (4.4 if phase2() else 3.8)
 			if tt % 6 == 0:
 				level.shake = 2
-			var gone: bool = (pos.x < x_min - 150) if swoop_dir < 0 else (pos.x > x_max + 150)
+			var gone: bool = (pos.x < x_min - 120) if swoop_dir < 0 else (pos.x > x_max + 120)
 			if gone:
 				no_player_hit = true
 				pos.y = floor_y + HOVER - 40
@@ -440,9 +451,9 @@ func _dalis() -> void:
 				t = 0
 		4:
 			# flies back in over the pad
-			_dolas(2.6)
+			_dolas(3.6)
 			t += 1
-			if absf(pos.x - hedef_x) < 6 or t > 160:
+			if absf(pos.x - hedef_x) < 6 or t > 110:
 				_end_act()
 
 

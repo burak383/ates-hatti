@@ -81,10 +81,13 @@ hut(33, 39, G - 2)
 SH0, SH1 = 103, 124
 tower(SH1 + 1, SH1 + 2, T + 1, '%')   # the tower's edge (climb past its top)
 row_of(102, 106, G - 2, '=')          # first catwalk next to the roof
-steps = [(5, 108, 113), (8, 115, 120), (11, 109, 114), (14, 104, 108), (17, 110, 115),
-         (20, 117, 122), (23, 111, 116), (26, 105, 110), (29, 112, 117), (32, 118, 123)]
+# v3.0 (retro review O2): every catwalk overlaps the next one by 2-3
+# columns, so each step is a straight jump up instead of a full-height
+# diagonal one, and only one of them flickers
+steps = [(5, 107, 113), (8, 112, 118), (11, 108, 114), (14, 104, 110), (17, 108, 114),
+         (20, 113, 119), (23, 109, 115), (26, 106, 112), (29, 111, 117), (32, 116, 122)]
 for i, (dy, a, b) in enumerate(steps):
-    ch = '+' if i in (4, 7) else '='
+    ch = '+' if i == 4 else '='
     row_of(a, b, G - dy, ch)
 
 # ------------------------------------------------------ C: the summit ---
@@ -118,7 +121,7 @@ enemies = [
     (96, 'P'),
     # B: the climb, bottom to top
     (100, '!', G - 3), (110, 'E', G - 6), (119, 'Y', G - 13), (104, 'U', G - 14), (112, 'L', G - 12),
-    (121, 'Y', G - 24), (119, 'E', G - 21), (114, 'U', G - 30), (108, '2', G - 31),
+    (121, 'Y', G - 24), (114, 'U', G - 30), (108, '2', G - 31),
     (115, 'E', G - 30),
     # C: the summit
     (128, '!', T - 1), (133, 'R', T - 1), (138, 'E', T - 1), (144, 'D', T - 1), (150, 'S', T - 1),

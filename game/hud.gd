@@ -259,3 +259,67 @@ func show_clear() -> void:
 	sub.text = "PUAN %d" % level.score
 	warn_timer = 0
 	title_timer = 0
+
+
+# ------------------------------------------- v3.0: the boss's dossier card --
+var kart: Node2D
+var kart_t := 0
+var _kart_satir: Array[Yazi] = []
+const KART_SURE := 300
+
+
+## Shows boss `b`'s intelligence card (game/sahne/dosya.gd) under its bars.
+func dosya_goster(b) -> void:
+	var d := Dosya.bilgi(b.kind())
+	if d.is_empty():
+		return
+	if kart == null:
+		kart = Node2D.new()
+		add_child(kart)
+		var r := ColorRect.new()
+		r.name = "Zemin"
+		r.color = Color(0.03, 0.02, 0.07, 0.78)
+		kart.add_child(r)
+		var c := ColorRect.new()
+		c.name = "Cizgi"
+		kart.add_child(c)
+		for i in 3:
+			var y := Yazi.new()
+			y.hiza = Yazi.Hiza.ORTA
+			y.position = Vector2(ORTA, 48 + i * 14)
+			kart.add_child(y)
+			_kart_satir.append(y)
+	var taraf: String = d[0]
+	_kart_satir[0].text = "İSTİHBARAT · " + taraf
+	_kart_satir[0].color = Color(Dosya.TARAF_RENK.get(taraf, "ffffff"))
+	_kart_satir[1].text = d[1]
+	_kart_satir[1].color = Color("e8e4f4")
+	var h := Dosya.hedefler(b)
+	_kart_satir[2].text = ("HEDEF: " + h) if h != "" else ""
+	_kart_satir[2].color = Color("ffe070")
+	var w := 0.0
+	for y in _kart_satir:
+		w = maxf(w, Yazi.width_of(y.text))
+	w = minf(w + 20.0, W - 8.0)
+	var zemin: ColorRect = kart.get_node("Zemin")
+	zemin.position = Vector2(ORTA - w / 2.0, 44)
+	zemin.size = Vector2(w, 46 if h != "" else 32)
+	var cizgi: ColorRect = kart.get_node("Cizgi")
+	cizgi.color = _kart_satir[0].color
+	cizgi.position = zemin.position
+	cizgi.size = Vector2(w, 1)
+	kart_t = KART_SURE
+	kart.visible = true
+
+
+func _physics_process(_delta: float) -> void:
+	if kart == null or kart_t <= 0:
+		return
+	if level and level.get("paused"):
+		return
+	kart_t -= 1
+	var giris := clampf(float(KART_SURE - kart_t) / 12.0, 0.0, 1.0)
+	kart.modulate.a = minf(giris, clampf(kart_t / 30.0, 0.0, 1.0))
+	kart.position.y = -6.0 * (1.0 - giris)
+	if kart_t <= 0:
+		kart.visible = false

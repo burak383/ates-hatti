@@ -858,6 +858,7 @@ func boss_appears(b) -> void:
 	cam_max_x = cam.x
 	Ses.song(boss_muzik)
 	hud.warning()
+	hud.dosya_goster(b)
 	sound("warning")
 
 
