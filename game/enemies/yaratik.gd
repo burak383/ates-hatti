@@ -36,7 +36,9 @@ func init() -> void:
 	t = randi() % 40
 	match tur:
 		YENGEC:
-			hp = 3; score = 300; box = Rect2(-14, -2, 28, 17); snap_to_ground()
+			# v3.7: the box now covers the whole picture (it was only the legs, so a
+			# standing shot went through the shell)
+			hp = 3; score = 300; box = Rect2(-13, -10, 26, 25); snap_to_ground()
 		SICRAYAN:
 			hp = 3; score = 400; box = Rect2(-12, -6, 24, 21); snap_to_ground(); t = 30 + randi() % 50
 		AHTAPOT:
@@ -121,7 +123,7 @@ func _yengec(p) -> void:
 	if p:
 		sola = p.pos.x < pos.x
 	var yakin: bool = p != null and absf(p.pos.x - pos.x) < 48
-	_yuru(1.9 if yakin else 0.85)
+	_yuru(1.45 if yakin else 0.8)   # v3.7: was 1.9 (faster than the player)
 
 
 func _sicrayan(p) -> void:
@@ -265,7 +267,7 @@ func _balik(p) -> void:
 
 func _yumurta(p) -> void:
 	cocuklar = cocuklar.filter(func(c): return is_instance_valid(c) and not c.removed and not c.dying)
-	if p and t > 150 and absf(p.pos.x - pos.x) < 180 and cocuklar.size() < 2:
+	if p and t > 240 and absf(p.pos.x - pos.x) < 180 and cocuklar.size() < 2:   # v3.7: was 150
 		t = 0
 		evre = 20
 		var c = level.spawn_enemy("yaratik", pos + Vector2(0, -2), YENGEC)
