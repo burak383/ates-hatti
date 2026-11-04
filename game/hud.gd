@@ -461,7 +461,9 @@ func _boss_bar() -> void:
 		var f := clampf(float(pp.hp) / pp.max_hp, 0.0, 1.0)
 		chip_seg[i] = maxf(f, chip_seg[i] - 0.008) if chip_seg[i] > f else f
 		liste.append([x, 17.0, w, f, chip_seg[i], seg_flash[i] > 0, pp.hp <= 0])
-		seg_name[i].position = Vector2(x + floorf(w / 2), 24)
+		# v3.7: names wider than their bar take turns on two rows
+		var iki_sira := en_uzun > w + SEG_GAP - 2
+		seg_name[i].position = Vector2(x + floorf(w / 2), 24 + (8 if iki_sira and i % 2 == 1 else 0))
 		seg_name[i].text = pp.ad
 		# v3.7: a broken part's name stays readable (it was too dark)
 		seg_name[i].color = Color("ffd8c8") if pp.hp > 0 else Color(0.6, 0.52, 0.64)

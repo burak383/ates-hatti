@@ -297,10 +297,52 @@ def yaban(out):
                                                      lambda h, s, v: (h, s, v * 0.85))))
 
 
+def duzle(im, renkler, kenar):
+    """v3.7: a dithered silhouette -> flat bands of `renkler` (light to dark,
+    by the smoothed brightness and the depth under the top edge), a lit rim
+    along the top. Keeps the shape (alpha)."""
+    im = im.convert('RGBA')
+    w, h = im.size
+    px = im.load()
+    lum = [[0.0] * w for _ in range(h)]
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            lum[y][x] = (r * 0.3 + g * 0.59 + b * 0.11) if a else -1
+    pal = [K.hexc(c) for c in renkler]
+    rim = K.hexc(kenar)
+    out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    po = out.load()
+    for x in range(w):
+        ust = None
+        for y in range(h):
+            if px[x, y][3] < 128:
+                ust = None
+                continue
+            if ust is None:
+                ust = y
+            # 5x5 average of the brightness (ignores the dither)
+            t = n = 0
+            for yy in range(max(0, y - 2), min(h, y + 3)):
+                for xx in range(max(0, x - 2), min(w, x + 3)):
+                    if lum[yy][xx] >= 0:
+                        t += lum[yy][xx]
+                        n += 1
+            l = t / max(1, n) / 255.0
+            derin = min(1.0, (y - ust) / 60.0)
+            k = (1.0 - l) * 0.6 + derin * 0.6
+            i = max(0, min(len(pal) - 1, int(k * len(pal))))
+            c = rim if y - ust < 1 else pal[i]
+            po[x, y] = c + (255,)
+    return out
+
+
 def kalinti(out):
     kaydet(out, 'kalinti_gok', src('col2_gok').crop((0, 50, 448, 290)))
-    kaydet(out, 'kalinti_uzak', A.hsv_map(src('kanyon_uzak'), lambda h, s, v: (h + 10, s * 0.8, v * 0.9)))
-    kaydet(out, 'kalinti_orta', A.hsv_map(src('kanyon_orta'), lambda h, s, v: (h + 5, s, v * 0.8)))
+    # v3.7: the canyon art is dithered in two far-apart colours; recoloured
+    # that showed as pink-green grain - smooth it into flat sandstone bands
+    kaydet(out, 'kalinti_uzak', duzle(src('kanyon_uzak'), ['b8a0a8', 'a08890', '86707c', '6c5a68'], 'e0ccc8'))
+    kaydet(out, 'kalinti_orta', duzle(src('kanyon_orta'), ['a0684a', '86543c', '6c4230', '503024'], 'c89060'))
     # the ancient towers of the first visitors: dark monoliths with glyphs
     kule = Image.new('RGBA', (426, 160), (0, 0, 0, 0))
     d = ImageDraw.Draw(kule)
@@ -315,7 +357,29 @@ def kalinti(out):
 
 
 def asansor(out):
-    kaydet(out, 'asansor_gok', A.pad_top(src('uzay3_bg'), 240, 'auto'))
+    # v3.7: the sky was nearly black - lift it and add a soft nebula
+    gok = A.hsv_map(A.pad_top(src('uzay3_bg'), 240, 'auto'), lambda h, s, v: (h, s, min(1.0, v * 1.4 + 0.05)))
+    neb = Image.new('RGBA', gok.size, (0, 0, 0, 0))
+    pn = neb.load()
+    rnd = random.Random(18)
+    bulutlar = [(rnd.uniform(0, gok.width), rnd.uniform(20, 200), rnd.uniform(40, 90),
+                 rnd.choice([(90, 60, 170), (50, 90, 170), (140, 60, 140)])) for _ in range(6)]
+    for y in range(gok.height):
+        for x in range(gok.width):
+            a = 0.0
+            col = (0, 0, 0)
+            for bx, by, r, c in bulutlar:
+                for ox in (-gok.width, 0, gok.width):          # wraps left-right
+                    d = ((x - bx - ox) ** 2 + ((y - by) * 1.6) ** 2) ** 0.5 / r
+                    if d < 1:
+                        k = (1 - d) ** 2 * 0.45
+                        if k > a:
+                            a, col = k, c
+            if a > 0.02:
+                # stepped, so it stays pixel art
+                pn[x, y] = col + (int(round(a * 4) / 4 * 255 * 0.6),)
+    gok.alpha_composite(neb)
+    kaydet(out, 'asansor_gok', gok)
     st = src('uzay3_yildiz')
     yildiz = Image.new('RGBA', (272, 240), (0, 0, 0, 0))
     yildiz.alpha_composite(st, (0, 0))
@@ -331,6 +395,18 @@ def asansor(out):
     for y in range(6, 240, 30):
         d.rectangle([298, y, 317, y + 2], fill=(60, 66, 80, 255))
         d.point((307, y + 1), fill=(255, 180, 90, 255))
+    # v3.7: the elevator's trusses either side (it looked empty): two lattice
+    # towers with lit windows; they repeat up and down with the cable
+    for x0, w, koyu, isik in ((268, 16, (48, 54, 72), (120, 200, 255)), (330, 16, (48, 54, 72), (120, 200, 255)),
+                              (70, 10, (34, 38, 54), (90, 150, 200)), (150, 8, (30, 34, 48), (255, 170, 90))):
+        d.rectangle([x0, 0, x0 + 1, 240], fill=koyu)
+        d.rectangle([x0 + w - 2, 0, x0 + w - 1, 240], fill=koyu)
+        for y in range(0, 240, w):
+            d.line([x0, y, x0 + w - 1, y + w], fill=koyu)
+            d.line([x0 + w - 1, y, x0, y + w], fill=koyu)
+            d.line([x0, y, x0 + w - 1, y], fill=koyu)
+        for y in range(w // 2, 240, w * 3):
+            d.rectangle([x0 + w // 2 - 1, y, x0 + w // 2, y + 1], fill=isik)
     kaydet(out, 'asansor_kablo', kablo)
 
 
