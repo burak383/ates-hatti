@@ -229,10 +229,10 @@ func _sayfa_kur(ad: String) -> void:
 		"ayar":
 			genislik = 236.0
 			satirlar = [["karakter", "KARAKTER"], ["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"],
-				["otoates", "OTOMATİK ATEŞ"], ["dmermi", "DÜŞMAN MERMİSİ"], ["olcek", "GÖRÜNTÜ"],
-				["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
-			ust = 82.0
-			adim = 13.0
+				["otoates", "OTOMATİK ATEŞ"], ["dmermi", "DÜŞMAN MERMİSİ"], ["grafik", "GRAFİK"],
+				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
+			ust = 78.0
+			adim = 12.5
 		"kontrol":
 			genislik = 380.0
 			satirlar = [["geri", "GERİ"]]
@@ -309,6 +309,8 @@ func _deger(id: String) -> String:
 			return "< AÇIK >" if Ayar.otomatik_ates else "< KAPALI >"
 		"olcek":
 			return "< TAM KAT >" if Ayar.olcek_tam else "< KESKİN >"
+		"grafik":
+			return "< HD-2D >" if Ayar.grafik_hd else "< KLASİK >"
 		"tamekran":
 			return "< AÇIK >" if Ayar.tam_ekran else "< KAPALI >"
 		"karakter":
@@ -342,6 +344,8 @@ func _aciklama(id: String) -> String:
 			return "PARLAK: yeni parlayan mermiler\nKLASİK: eski küçük mermiler"
 		"otoates":
 			return "AÇIK: ateş tuşunu basılı tut, silah\nkendi hızında sürekli ateş etsin"
+		"grafik":
+			return "HD-2D: ışık, parlama, derinlik, HD efektler\nKLASİK: sadece pikseller, efektsiz"
 		"olcek":
 			return "KESKİN: ekranı doldurur, pikseller net\nTAM KAT: sadece tam katlarla büyütür"
 		"tamekran":
@@ -435,6 +439,9 @@ func _degistir(id: String, step: int) -> void:
 			Ayar.ayar_degisti()
 		"olcek":
 			Ayar.olcek_tam = not Ayar.olcek_tam
+			Ayar.ayar_degisti()
+		"grafik":
+			Ayar.grafik_hd = not Ayar.grafik_hd
 			Ayar.ayar_degisti()
 		"tamekran":
 			Ayar.tam_ekran = not Ayar.tam_ekran

@@ -7,6 +7,13 @@
 ## kontroller.cfg [ekran] olcek="tam" uses only whole-number scaling (black
 ## borders on 1080p), olcek="keskin" (default) fills the screen.
 ## F11 / Alt+Enter toggles fullscreen, Esc quits (outside the editor).
+## v3.0 HD-2D: the game's 426x240 picture is rendered at a whole multiple of
+## its size, as close to the screen as possible (720p 3x, 1080p 4x, 1440p
+## 6x, 4K 9x): pixel art stays pixel art, but turned / scaled things,
+## lights, glows and particles are drawn at screen resolution. The final
+## shader (hd2d.gdshader) adds bloom, a colour grade and a vignette.
+## AYARLAR > GRAFİK: KLASİK renders at 426x240 without effects.
+class_name Ekran
 extends Node
 
 const OYUN := Vector2i(426, 240)
@@ -15,6 +22,13 @@ var vp: SubViewport
 var resim: TextureRect
 var mat: ShaderMaterial
 var sadece_tam := false
+## Internal render scale (1 = classic 426x240). Other code reads Ekran.ic.
+static var ic := 1
+## v3.0: the in-level HUD is drawn into its own transparent viewport on top,
+## so lights, glow and the colour grade never touch it.
+static var arayuz_vp: SubViewport
+var arayuz: TextureRect
+var mat_ui: ShaderMaterial
 
 
 func _ready() -> void:
@@ -27,6 +41,8 @@ func _ready() -> void:
 	vp = SubViewport.new()
 	vp.name = "Oyun"
 	vp.size = OYUN
+	vp.size_2d_override = OYUN
+	vp.size_2d_override_stretch = true
 	vp.disable_3d = true
 	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	vp.snap_2d_transforms_to_pixel = true
@@ -40,10 +56,33 @@ func _ready() -> void:
 	resim.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	resim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mat = ShaderMaterial.new()
-	mat.shader = preload("res://game/keskin.gdshader")
+	mat.shader = preload("res://game/hd2d.gdshader")
 	mat.set_shader_parameter("kaynak", Vector2(OYUN))
+	mat.set_shader_parameter("oyun", Vector2(OYUN))
 	resim.material = mat
 	add_child(resim)
+	arayuz_vp = SubViewport.new()
+	arayuz_vp.name = "Arayuz"
+	arayuz_vp.size = OYUN
+	arayuz_vp.size_2d_override = OYUN
+	arayuz_vp.size_2d_override_stretch = true
+	arayuz_vp.disable_3d = true
+	arayuz_vp.transparent_bg = true
+	arayuz_vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	arayuz_vp.snap_2d_transforms_to_pixel = true
+	arayuz_vp.snap_2d_vertices_to_pixel = true
+	arayuz_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(arayuz_vp)
+	arayuz = TextureRect.new()
+	arayuz.texture = arayuz_vp.get_texture()
+	arayuz.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	arayuz.stretch_mode = TextureRect.STRETCH_SCALE
+	arayuz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mat_ui = ShaderMaterial.new()
+	mat_ui.shader = preload("res://game/hd2d.gdshader")
+	mat_ui.set_shader_parameter("oyun", Vector2(OYUN))
+	arayuz.material = mat_ui
+	add_child(arayuz)
 	vp.add_child(preload("res://game/main.tscn").instantiate())
 	get_viewport().size_changed.connect(_yerlestir)
 	_yerlestir()
@@ -88,10 +127,24 @@ func _yerlestir() -> void:
 	var boyut := (Vector2(OYUN) * k).round()
 	resim.size = boyut
 	resim.position = ((pencere - boyut) / 2.0).floor()
-	mat.set_shader_parameter("olcek", maxf(k, 1.0))
+	# HD-2D: render at the biggest whole multiple that fits (max 9x = 4K)
+	var yeni := clampi(int(floorf(k + 0.01)), 1, 9) if Ayar.grafik_hd else 1
+	if yeni != ic or vp.size != OYUN * yeni:
+		ic = yeni
+		vp.size = OYUN * ic
+		arayuz_vp.size = OYUN * ic
+	var kalan := k / float(ic)
+	mat.set_shader_parameter("kaynak", Vector2(OYUN * ic))
+	mat.set_shader_parameter("olcek", maxf(kalan, 1.0))
+	mat.set_shader_parameter("efekt", 1.0 if Ayar.grafik_hd else 0.0)
+	arayuz.size = resim.size
+	arayuz.position = resim.position
+	mat_ui.set_shader_parameter("kaynak", Vector2(OYUN * ic))
+	mat_ui.set_shader_parameter("olcek", maxf(kalan, 1.0))
 	# whole-number scale (720p, 1440p, 4K): plain nearest pixels, exact
-	var tam := k == roundf(k)
+	var tam := absf(kalan - roundf(kalan)) < 0.01
 	resim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if tam else CanvasItem.TEXTURE_FILTER_LINEAR
+	arayuz.texture_filter = resim.texture_filter
 
 
 func _unhandled_input(event: InputEvent) -> void:

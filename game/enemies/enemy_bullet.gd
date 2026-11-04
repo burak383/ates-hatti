@@ -16,6 +16,9 @@ var glow: Sprite2D
 func init() -> void:
 	glow = Parlak.sprite()
 	add_child(glow)
+	# v3.0 HD-2D: a warm halo (it lights up the walls it passes)
+	if HDIsik.hd():
+		add_child(HDIsik.hale_sprite(Color(1.0, 0.35, 0.22, 0.7), 20.0))
 	coll = 1
 	bullets_pass = true
 	sprite_attr = 0x02

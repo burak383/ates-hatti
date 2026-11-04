@@ -237,12 +237,23 @@ func _ready() -> void:
 			camera.position = cam.floor()
 		player.lives -= 1
 		player.new_life_timer = Ayar.d("dogus_koruma")
+	# v3.0 HD-2D: lights, depth haze and HD particles
+	HDIsik.aktif = null
+	Parcacik.aktif = null
+	if HDIsik.hd():
+		var isik := HDIsik.new()
+		add_child(isik)
+		isik.kur(self)
+		add_child(Parcacik.new())
 	if hava != "":
 		var hv := Hava.new()
 		add_child(hv)
 		hv.kur(self, hava)
 	hud = preload("res://game/hud.gd").new()
 	hud.level = self
+	# v3.0: drawn into the HUD's own viewport (no lights or glow on it)
+	if Ekran.arayuz_vp != null:
+		hud.custom_viewport = Ekran.arayuz_vp
 	add_child(hud)
 	camera.position = cam
 	hud.show_title(bolum_adi, alt_baslik)
@@ -482,8 +493,15 @@ func level_clear() -> void:
 
 func _enemy_collisions(e: Enemy) -> void:
 	for b in bullets:
+		var once: int = e.hp
 		if b.can_hit() and e.hit_by_bullet(b):
 			isabet += 1
+			# v3.0: armour sends sparks back ("tink"), flesh and metal flash
+			if e.hp == once and not e.dying:
+				Parcacik.kivilcim(b.pos, -b.vel, 5, Color(1.0, 0.95, 0.7))
+				HDIsik.parla(b.pos, Color(1.0, 0.9, 0.6), 0.35, 5, 0.9)
+			else:
+				Parcacik.kivilcim(b.pos, -b.vel, 3, Color(1.0, 0.55, 0.3))
 			if denetci:
 				denetci.dusman_vuruldu(self, e)
 			b.explode()
@@ -612,6 +630,9 @@ func spawn_explosion(p: Vector2, big := false) -> void:
 	e.circular_explosion = big
 	e.start_explosion()
 	enemies.append(e)
+	HDIsik.parla(p, Color(1.0, 0.62, 0.28), 2.4 if big else 1.4, 24 if big else 14, 1.7 if big else 1.2)
+	Parcacik.kor(p, 12 if big else 5)
+	Parcacik.duman(p, 4 if big else 1)
 
 
 func spawn_player_bullet(p: Player, s_index: int, on_incline: bool, from := Vector2.INF, silah := -1) -> void:
@@ -623,6 +644,8 @@ func spawn_player_bullet(p: Player, s_index: int, on_incline: bool, from := Vect
 	if from != Vector2.INF:
 		b.pos = from     # v2.0: the helper drone's shots
 	bullets.append(b)
+	if s_index == 0:
+		HDIsik.parla(b.pos, PlayerBullet.renk(b.weapon), 0.6, 4, 0.9)
 
 
 func player_bullet_count(p: Player) -> int:

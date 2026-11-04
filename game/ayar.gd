@@ -49,6 +49,7 @@ var ses_efekt := 9
 var mermi_parlak := true  # glowing bullets (false: the old small ones)
 var otomatik_ates := false # v2.0: holding fire keeps firing (like holding TURBO)
 var olcek_tam := false    # whole-number screen scaling only
+var grafik_hd := true     # v3.0: HD-2D picture (lights, glow, depth); false: classic pixels only
 var tam_ekran := true
 ## v1.8: the player's look: 0 classic hero, 1 red soldier, 2 blue soldier
 ## (araclar/grafik/oyuncu_asker.py)
@@ -87,6 +88,7 @@ func _ready() -> void:
 			ses_efekt = _adim(float(k.get_value("ses", "efekt", -4)))
 			mermi_parlak = str(k.get_value("ekran", "mermiler", "parlak")).to_lower() != "klasik"
 			olcek_tam = str(k.get_value("ekran", "olcek", "keskin")).to_lower() == "tam"
+			grafik_hd = str(k.get_value("ekran", "grafik", "hd")).to_lower() != "klasik"
 			break
 	if cfg.has_section("ayar"):
 		ses_muzik = clampi(int(cfg.get_value("ayar", "muzik", ses_muzik)), 0, 10)
@@ -97,11 +99,16 @@ func _ready() -> void:
 		karakter = clampi(int(cfg.get_value("ayar", "karakter", karakter)), 0, 2)
 		mermi_hizi = clampi(int(cfg.get_value("ayar", "mermi_hizi", mermi_hizi)), 0, 2)
 		otomatik_ates = bool(cfg.get_value("ayar", "otomatik_ates", otomatik_ates))
+		grafik_hd = bool(cfg.get_value("ayar", "grafik_hd", grafik_hd))
 	# test options: --zorluk kolay|normal|zor, --karakter 0|1|2 (not saved)
 	var a := OS.get_cmdline_user_args()
 	var ki := a.find("--karakter")
 	if ki >= 0 and ki + 1 < a.size():
 		karakter = clampi(int(a[ki + 1]), 0, 2)
+	# --grafik hd|klasik (test, not saved)
+	var gi := a.find("--grafik")
+	if gi >= 0 and gi + 1 < a.size():
+		grafik_hd = a[gi + 1].to_lower() != "klasik"
 	var i := a.find("--zorluk")
 	if i >= 0 and i + 1 < a.size():
 		var z := ADLAR.find(a[i + 1].to_upper())
@@ -149,6 +156,7 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "karakter", karakter)
 	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
 	cfg.set_value("ayar", "otomatik_ates", otomatik_ates)
+	cfg.set_value("ayar", "grafik_hd", grafik_hd)
 	cfg.save(PATH)
 
 

@@ -48,6 +48,10 @@ var attr := 0x02
 var sprite_code := 0x05
 var sprite: Sprite2D
 var glow: Sprite2D
+var _hale: Sprite2D           # v3.0 HD-2D: the bullet's light halo
+## v3.0: each weapon's light colour (halo, muzzle flash)
+const RENK := [Color(0.55, 0.85, 1.0), Color(0.6, 1.0, 0.75), Color(1.0, 0.55, 0.45), Color(0.5, 0.75, 1.0),
+	Color(1.0, 0.6, 0.2), Color(0.75, 1.0, 0.5), Color(1.0, 0.7, 0.35)]
 ## damage per hit (rockets hit twice as hard)
 var hasar := 1
 var hedef = null               # what a homing missile is after
@@ -58,11 +62,24 @@ func _ready() -> void:
 	add_child(sprite)
 	glow = Parlak.sprite()
 	add_child(glow)
+	if HDIsik.hd():
+		_hale = HDIsik.hale_sprite(Color(0.5, 0.85, 1.0, 0.8), 18.0)
+		add_child(_hale)
+
+
+static func renk(w: int) -> Color:
+	return RENK[clampi(w, 0, RENK.size() - 1)]
 
 
 func setup(p: Player, s_index: int, on_incline: bool, silah := -1) -> void:
 	owner_player = p
 	weapon = p.weapon if silah < 0 else silah
+	if _hale:
+		var c := renk(weapon)
+		c.a = 0.75
+		_hale.modulate = c
+		if weapon == Player.Weapon.F or weapon == Player.Weapon.R:
+			_hale.scale *= 1.6
 	var row: Array = (POS_DIR_INCLINE if on_incline else POS_DIR)[p.aim_dir]
 	pos = p.pos + Vector2(row[1], row[0])
 	attr = row[3]
@@ -147,6 +164,8 @@ func explode() -> void:
 	state = 2
 	timer = 6
 	sprite.rotation = 0.0
+	if _hale:
+		_hale.visible = false
 
 
 ## v2.0, G: turn toward the nearest enemy ahead (a boss's weapon if it has one).
