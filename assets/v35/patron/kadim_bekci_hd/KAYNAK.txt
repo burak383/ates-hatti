@@ -1,0 +1,2 @@
+v35/patron/kadim_bekci klasörünün Scale3x ile büyütülmüş kopyası (araclar/grafik/olcekle_hd.py).
+Lisans ve kaynak: asıl klasördeki KAYNAK.txt.

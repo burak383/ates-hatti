@@ -21,6 +21,10 @@ KLASORLER = {
     'v2/patron/kar_mekanigi': 2, 'v2/patron/buzul_tanki': 2, 'v2/patron/iki_ayakli': 2,
     'v2/patron/savas_gemisi': 2, 'v2/patron/son_muhafiz': 2,
     'v2/patron/bataklik_yaratigi': 3,
+    # v3.5, 2. aşama
+    'v35/patron/kristal_dev': 2, 'v35/patron/yuruyen_kovan': 2, 'v35/patron/kurbaga_kral': 3,
+    'v35/patron/ana_yengec': 4, 'v35/patron/orman_ruhu': 2, 'v35/patron/dev_salyangoz': 4,
+    'v35/patron/kadim_bekci': 3, 'v35/patron/ele_gecmis_avci': 2, 'v35/patron/kovan_muhafizi': 2,
 }
 
 

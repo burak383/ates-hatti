@@ -1,0 +1,2 @@
+v35/patron/dev_salyangoz klasörünün Scale4x ile büyütülmüş kopyası (araclar/grafik/olcekle_hd.py).
+Lisans ve kaynak: asıl klasördeki KAYNAK.txt.
