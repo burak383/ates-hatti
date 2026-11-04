@@ -126,6 +126,13 @@ TURBO ATEŞ (v2.0): NES kollarındaki turbo tuşu gibi; basılı tuttukça
 silah kendi hızında sürekli ateş eder. AYARLAR > OTOMATİK ATEŞ: AÇIK
 seçilirse normal ateş tuşu da hep böyle çalışır.
 
+V3.6: PİKSEL DETAYI
+-------------------
+Kodla çizilen patronlar elle boyanmış piksel sanatı gibi cilalandı: ışık
+yönüne göre dither'lı gölge, sıcak/soğuk renk kayması, renkli kontur,
+doku ve parlama noktaları. HD patron şeritleri ve kovan yumurtaları da
+hafif cila aldı. (Araç: araclar/grafik/piksel_cila.py ve piksel_isle.py.)
+
 V3.5: 2. AŞAMA "İSTİLA" (11-20. BÖLÜMLER)
 -----------------------------------------
 10. bölüm bitince hikâye sürer: Demir Zihin'in son sinyali yıldızlara
