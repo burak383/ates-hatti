@@ -21,6 +21,8 @@ import os
 
 from PIL import Image, ImageDraw
 
+import piksel_cila
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'kaynak', 'v35', 'yaratik')
 FOOT = 15
@@ -79,7 +81,7 @@ def yumurta(i, acik=False):
         d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=(130, 70, 130, 255))
         d.ellipse([cx - rr + 2, cy - rr + 1, cx + rr - 3, cy + rr - 4], fill=(170, 110, 170, 255))
         d.ellipse([cx - 2, cy - 1, cx + 2, cy + 3], fill=(255, 150, 230, 255 if puls else 180))
-    return im
+    return piksel_cila.isle(im, 'organik', 0.9, seed=3, dis_hat=False)   # v3.6 pixel finish
 
 
 def frames():

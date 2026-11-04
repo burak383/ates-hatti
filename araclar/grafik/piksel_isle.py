@@ -1,4 +1,4 @@
-"""v3.6: runs the pixel finish (piksel.py) over the drawn and the enlarged
+"""v3.6: runs the pixel finish (piksel_cila.py) over the drawn and the enlarged
 boss strips, the drawn creatures and the train's wheel. Order of the art
 tools: patronlar_v2.py / patronlar_v35.py -> olcekle_hd.py -> piksel_isle.py.
 (Each strip is finished frame by frame, in place.)
@@ -9,7 +9,7 @@ import os
 
 from PIL import Image
 
-import piksel
+import piksel_cila
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = os.path.join(HERE, '..', '..', 'assets')
@@ -40,7 +40,7 @@ def serit(path, kare, doku, guc, hat):
     out = Image.new('RGBA', im.size, (0, 0, 0, 0))
     for i in range(n):
         f = im.crop((i * kare, 0, i * kare + kare, im.height))
-        out.paste(piksel.isle(f, doku, guc, seed=i + 1, dis_hat=hat), (i * kare, 0))
+        out.paste(piksel_cila.isle(f, doku, guc, seed=i + 1, dis_hat=hat), (i * kare, 0))
     out.save(path)
 
 
