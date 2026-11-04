@@ -176,6 +176,25 @@ tabelalar ve çatı depoları):
 Bunlar zeminin arkasında, oyuncunun ve düşmanların arkasında çizilir;
 yokuş yerine düz zemine koy. Aynı karede hem süs hem düşman olamaz.
 
+Mekanizmalar (v3.6; oyun hep soldan sağa akmasın diye):
+  |   merdiven: üstüne gelip yukarı basınca tutunulur; yukarı / aşağı
+      tırmanılır, sola / sağa ateş edilir, zıplayınca bırakılır. Üstü
+      bir köprüye (=) ya da zemine çıkmalı, altı zemine basmalı.
+      Üstteki köprüde aşağı basınca merdivenden inilir.
+  :   ip / sarmaşık: merdiven gibidir, ip olarak çizilir
+  [   asansör: 3 kare genişliğinde; altta bekler, yukarı çıkar, bekler,
+      iner. "[" asansörün altta beklediği yerin en sol karesine konur.
+      Kaç kare çıkacağı: "dusman: [ = asansor 11" (varsayılan 6)
+  ]   kayan platform: 3 kare genişliğinde, sağa gidip geri gelir.
+      "dusman: ] = yatay_platform 8" ile kaç kare gideceği (varsayılan 6)
+  >   konveyör bandı (sağa iter), <  sola iten bant. Zeminin üst
+      sırasına, "#" yerine yazılır; yan yana olanlar tek bant olur.
+  }   pres: bir tavanın hemen altındaki kareye koy; aşağıdaki zemine
+      tekrar tekrar iner. İnmeden önce sallanır ve tıslar: yukarıdayken
+      geç. Kırılmaz.
+  2. bölümde hepsi var; 16. bölümde sarmaşık, 18. bölümde kayan
+  platform, 19. bölümde pres ve ters bant.
+
 Oyuncu:
   *   başlangıç yeri (zeminin üstündeki kareye koy)
   !   kontrol noktası bayrağı (zeminin üstüne). Oyun bitip "devam"

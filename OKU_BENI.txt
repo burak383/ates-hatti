@@ -135,6 +135,11 @@ hafif cila aldı. 5-20. bölümlerde zeminin üst katmanına (çim, kar, kum,
 çakıl, panel, kovan, kristal...) elle çizilmiş detay ve metal platformlara
 aşınma eklendi. (Araçlar: araclar/grafik/piksel_cila.py, piksel_isle.py,
 kapak_detay.py.)
+Ayrıca: yeni ana karakter KOMANDO (AYARLAR > KARAKTER'den eskileri
+seçilebilir), 2. bölüm yeni fabrika görünümüyle, yeni başlık ekranı ve
+HUD, merdiven / ip / asansör / kayan platform / konveyör / pres
+mekanizmaları (bölüm dosyasında | : [ ] < > } karakterleri, bkz.
+levels/OKU_BENI.txt). Motor: Godot 4.7.2.
 
 V3.5: 2. AŞAMA "İSTİLA" (11-20. BÖLÜMLER)
 -----------------------------------------

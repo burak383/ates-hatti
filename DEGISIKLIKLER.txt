@@ -21,6 +21,27 @@ v3.6
   damlayan sümük, yanık çatlaklar ve közler, su birikintisi yansımaları,
   mercan dalları, kristal kırıkları.
 * Metal platformlarda aşınma: dökülmüş boya, kenar parlaması, çizikler, kir.
+* 1-4. BÖLÜM ZEMİNİ: toprak artık rastgele nokta gürültüsü değil: ışık
+  alan kesekler, gölgeli taşlar, kökler; çimen üç tonlu, çiçekli, toprağa
+  gölge düşürüyor (bu toprak 5-20. bölümlerin de temeli).
+* 2. BÖLÜM YENİDEN GİYDİRİLDİ: "Demir Fabrika" CraftPix "Industrial Zone"
+  paketiyle: perçinli çelik plakalar, sürgülü kapılar, gün batımında
+  fabrika silüetleri, parlayan yeşil asit.
+* YENİ ANA KARAKTER "KOMANDO" (Open Gunner): 8 kareli koşu, her yöne
+  nişan, gerçek yatma pozu, merdiven tırmanma ve merdivende ateş. Eski
+  görünümler AYARLAR > KARAKTER'de duruyor.
+* YENİ MEKANİZMALAR (oyun hep soldan sağa akmasın): merdiven ve ip
+  (tırman, merdivende ateş et, zıplayıp bırak), asansör, kayan platform,
+  konveyör bantları, hidrolik presler. 2, 16, 18 ve 19. bölümlerde;
+  kendi bölümlerinde de kullanabilirsin (levels/OKU_BENI.txt). Test botu
+  merdivenleri de kullanıyor.
+* BAŞLIK EKRANI: önce "START'A BAS", sonra menü; metal çerçeveli panel,
+  hareketli seçim çubuğu, düğme ipuçları (A SEÇ, B GERİ...), logonun
+  üstünden geçen parlama, kayan bulutlar, başlarken flaş.
+* HUD: 1P plakası (canlar, kalpler, silah rozeti), yuvarlanarak artan
+  7 haneli puan, patron çubuklarında çerçeve, çentikler ve az önce
+  verilen hasarı gösteren açık renkli iz; duraklatma paneli.
+* Motor Godot 4.7.2'ye yükseltildi.
 
 v3.5
 ----

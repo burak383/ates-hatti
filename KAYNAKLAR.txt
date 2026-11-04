@@ -99,6 +99,17 @@ senin eklediğin paketlerden geliyor:
    Zihni, sporlar, yumurtalar, 2. aşama hikâye kareleri, karolar ve
    "istila" / "boss_kovan" şarkıları bu oyun için yapıldı.
 
+11) v3.6:
+   - "Industrial Zone Tileset" - CraftPix.net 2D Game Assets, OGA-BY 3.0
+     (2. bölüm Demir Fabrika'nın karoları ve arka planı; asansör,
+     konveyör ve pres çizimleri).
+     https://opengameart.org/content/industrial-zone-tileset
+   - "Open Gunner Hero Version 2" - Master484, CC-BY 3.0 (yeni ana
+     karakter KOMANDO: koşu, nişan, yatma, merdiven tırmanma ve ateş).
+     https://opengameart.org/content/open-gunner-starter-kit
+   - Oyun motoru: Godot Engine 4.7.2 (MIT lisansı).
+   Merdiven, ip, başlık ekranı ve arayüz çizimleri bu oyun için yapıldı.
+
 Godot projesinde her paketin dosyaları assets/craftpix, assets/cevre,
 assets/mermi, assets/sehir, assets/yazi, assets/magma, assets/neon ve assets/v2 (ayrıca her temanın
 kendi klasörü) klasörlerinde (kaynak çizimler araclar/grafik/kaynak altında); aynı adla
