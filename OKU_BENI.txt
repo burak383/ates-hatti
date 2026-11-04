@@ -131,7 +131,10 @@ V3.6: PİKSEL DETAYI
 Kodla çizilen patronlar elle boyanmış piksel sanatı gibi cilalandı: ışık
 yönüne göre dither'lı gölge, sıcak/soğuk renk kayması, renkli kontur,
 doku ve parlama noktaları. HD patron şeritleri ve kovan yumurtaları da
-hafif cila aldı. (Araç: araclar/grafik/piksel_cila.py ve piksel_isle.py.)
+hafif cila aldı. 5-20. bölümlerde zeminin üst katmanına (çim, kar, kum,
+çakıl, panel, kovan, kristal...) elle çizilmiş detay ve metal platformlara
+aşınma eklendi. (Araçlar: araclar/grafik/piksel_cila.py, piksel_isle.py,
+kapak_detay.py.)
 
 V3.5: 2. AŞAMA "İSTİLA" (11-20. BÖLÜMLER)
 -----------------------------------------

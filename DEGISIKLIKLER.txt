@@ -13,6 +13,14 @@ v3.6
 * Büyütülmüş (HD) patron şeritlerine hafif cila: kenar ışığı, gölge
   tarafı, doku; büyütmenin bıraktığı düz renk alanları kırıldı.
 * Kovan yumurtaları da aynı cilayı aldı.
+* ZEMİN KAPAKLARI (5-20. bölümler): toprağın üst katmanı düz bantlar
+  yerine elle çizilmiş gibi: girintili, ışık alan üst kenar, toprağa düşen
+  gölge; çim yaprakları ve çiçekler, kar birikintisi, parıltı ve buz
+  sarkıtları, kum dalgaları ve çakıllar, ayrı ayrı taşlar, perçinli ve
+  dikişli paneller, devre yolları ve LED'ler, parlak kovan kabarcıkları ve
+  damlayan sümük, yanık çatlaklar ve közler, su birikintisi yansımaları,
+  mercan dalları, kristal kırıkları.
+* Metal platformlarda aşınma: dökülmüş boya, kenar parlaması, çizikler, kir.
 
 v3.5
 ----
