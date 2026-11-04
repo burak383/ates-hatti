@@ -404,7 +404,8 @@ func _make_scene(name: String) -> Node2D:
 			elif ch == "<" or ch == ">":
 				# v3.6: a conveyor belt on top of the ground: the cell is ground,
 				# the first cell of a run places the belt (its length, + 100 = left)
-				_place_ground(ground, x, y, "#")
+				# a flat metal top under the belt (not the theme's grass or slime)
+				_put(ground, x, y, "metal_ust")
 				if _z(x - 1, y) != ch:
 					var n_bant := 1
 					while _z(x + n_bant, y) == ch:
