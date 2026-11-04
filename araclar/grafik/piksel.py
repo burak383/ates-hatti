@@ -1,190 +1,162 @@
-"""Small pixel-art toolkit: ASCII drawings -> PIL images.
+"""v3.6: pixel-art finishing for the pictures drawn in code (bosses, eggs,
+spores, wheels, story panels...). Drawn shapes came out flat, like vector
+art; this gives them what a pixel artist would:
 
-Each drawing is a block of text where every character is one pixel. '.' and
-' ' are transparent, other characters are looked up in a palette dict
-(char -> (r, g, b)). Parts can be outlined automatically and composited at
-offsets relative to an origin, which is how the characters are built.
+  * volume: light from the upper left - each shape gets a lit rim, a core
+    tone and a shadow side, in a few clean bands with Bayer dithering
+    between them (no smooth gradients),
+  * hue shifting: highlights move toward warm yellow, shadows toward cool
+    violet-blue (not just lighter / darker),
+  * selective outline ("selout"): the outer edge is a dark version of the
+    colour next to it instead of black, and colour areas inside get a
+    one-pixel darker seam where they meet,
+  * texture: a little speckle in large flat areas (organic or metal),
+  * specular dots on the brightest, roundest spots.
+
+    import piksel
+    im = piksel.isle(im, doku='organik')     # 'organik', 'metal', 'tas', None
 """
+import colorsys
+
+import numpy as np
 from PIL import Image
+from scipy import ndimage
 
-OUTLINE = (14, 12, 22)
-
-
-def hexc(s):
-    s = s.lstrip('#')
-    return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
 
 
-def rows(text):
-    lines = [l.rstrip('\n') for l in text.strip('\n').split('\n')]
-    # allow indentation in source: strip common leading whitespace
-    pad = min((len(l) - len(l.lstrip(' ')) for l in lines if l.strip()), default=0)
-    lines = [l[pad:] for l in lines]
-    w = max(len(l) for l in lines)
-    return [l.ljust(w, '.') for l in lines]
+def _hsv(rgb):
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    mx = rgb.max(-1)
+    mn = rgb.min(-1)
+    d = mx - mn
+    h = np.zeros_like(mx)
+    m = d > 1e-6
+    rc = np.where(m, (mx - r) / np.where(m, d, 1), 0)
+    gc = np.where(m, (mx - g) / np.where(m, d, 1), 0)
+    bc = np.where(m, (mx - b) / np.where(m, d, 1), 0)
+    h = np.where(r == mx, bc - gc, np.where(g == mx, 2.0 + rc - bc, 4.0 + gc - rc))
+    h = (h / 6.0) % 1.0
+    h = np.where(m, h, 0)
+    s = np.where(mx > 1e-6, d / np.where(mx > 1e-6, mx, 1), 0)
+    return h, s, mx
 
 
-class Part:
-    """A drawing with an anchor: pixel (ax, ay) of the drawing is placed at
-    the requested position when composited."""
+def _rgb(h, s, v):
+    i = np.floor(h * 6).astype(int) % 6
+    f = h * 6 - np.floor(h * 6)
+    p = v * (1 - s)
+    q = v * (1 - s * f)
+    t = v * (1 - s * (1 - f))
+    out = np.stack([
+        np.choose(i, [v, q, p, p, t, v]),
+        np.choose(i, [t, v, v, q, p, p]),
+        np.choose(i, [p, p, t, v, v, q])], -1)
+    return out
 
-    def __init__(self, text, pal, anchor=(0, 0), outline=True):
-        self.rows = rows(text)
-        self.pal = pal
-        self.anchor = anchor
-        self.outline = outline
 
-    def image(self):
-        h = len(self.rows)
-        w = len(self.rows[0])
-        im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-        px = im.load()
-        for y, r in enumerate(self.rows):
-            for x, ch in enumerate(r):
-                if ch in '. ':
-                    continue
-                if ch not in self.pal:
-                    raise KeyError('palette has no %r' % ch)
-                c = self.pal[ch]
-                px[x, y] = (c[0], c[1], c[2], 255)
+def _hue_toward(h, target, k):
+    d = ((target - h + 0.5) % 1.0) - 0.5
+    return (h + d * k) % 1.0
+
+
+def isle(im, doku='organik', guc=1.0, seed=1, isik=(-0.6, -0.8), dis_hat=True, ic_hat=True):
+    a = np.asarray(im.convert('RGBA')).astype(np.float64) / 255.0
+    rgb = a[..., :3].copy()
+    al = a[..., 3]
+    mask = al > 0.5
+    if not mask.any():
         return im
+    H, W = mask.shape
+    h, s, v = _hsv(rgb)
 
-    def flipped(self):
-        p = Part('\n'.join(r[::-1] for r in self.rows), self.pal,
-                 (len(self.rows[0]) - 1 - self.anchor[0], self.anchor[1]), self.outline)
-        return p
+    # --- volume from the silhouette: a height field from the distance to
+    # the edge, its slope against the light
+    dist = ndimage.distance_transform_edt(mask)
+    alt = np.minimum(dist, 10.0) / 10.0
+    # ... and from each colour area (an eye, a plate, a lobe gets its own
+    # roundness): distance to the nearest colour change
+    q8 = np.round(rgb * 15).astype(int)
+    key = q8[..., 0] * 256 + q8[..., 1] * 16 + q8[..., 2]
+    sinir = ~mask.copy()
+    for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+        sinir |= key != np.roll(np.roll(key, dy, 0), dx, 1)
+    bolge = ndimage.distance_transform_edt(~sinir)
+    alt = 0.6 * alt + 0.4 * np.minimum(bolge, 6.0) / 6.0
+    alt = ndimage.gaussian_filter(alt, 1.2)
+    gy, gx = np.gradient(alt)
+    lx, ly = isik
+    dot = -(gx * lx + gy * ly)                        # >0 lit, <0 shadow
+    nrm = np.sqrt(gx * gx + gy * gy) + 1e-6
+    sh = np.clip(dot / (nrm.max() * 0.6 + 1e-6), -1, 1)
+    # broad: the shadow side of the whole shape darker; rim light on the lit edge
+    edge = np.clip(1.0 - dist / 6.0, 0, 1)
+    sh = sh * (0.35 + 0.65 * edge)
+    # quantise into bands with ordered dithering
+    by = BAYER[np.arange(H)[:, None] % 4, np.arange(W)[None, :] % 4]
+    steps = 3.0
+    q = np.floor(sh * steps + (by - 0.5) * 0.9 + 0.5) / steps
+    q = np.clip(q, -1, 1) * guc
 
+    light = q > 0
+    dark = q < 0
+    k = np.abs(q)
+    # hue shift: light toward warm yellow (0.14), dark toward cool violet (0.7)
+    h2 = np.where(light, _hue_toward(h, 0.14, 0.18 * k), np.where(dark, _hue_toward(h, 0.70, 0.22 * k), h))
+    s2 = np.where(light, s * (1 - 0.18 * k), np.where(dark, np.minimum(1, s * (1 + 0.15 * k) + 0.04 * k), s))
+    v2 = np.where(light, v + (1 - v) * 0.42 * k, np.where(dark, v * (1 - 0.42 * k), v))
 
-def outlined(im, color=OUTLINE, diagonal=False):
-    """1 px outline around the opaque pixels (grows the image by 1 on each side)."""
-    w, h = im.size
-    out = Image.new('RGBA', (w + 2, h + 2), (0, 0, 0, 0))
-    out.paste(im, (1, 1))
-    src = out.load()
-    res = out.copy()
-    dst = res.load()
-    nb = [(-1, 0), (1, 0), (0, -1), (0, 1)]
-    if diagonal:
-        nb += [(-1, -1), (1, -1), (-1, 1), (1, 1)]
-    for y in range(h + 2):
-        for x in range(w + 2):
-            if src[x, y][3]:
-                continue
-            for dx, dy in nb:
-                xx, yy = x + dx, y + dy
-                if 0 <= xx < w + 2 and 0 <= yy < h + 2 and src[xx, yy][3]:
-                    dst[x, y] = color + (255,)
-                    break
-    return res
+    # --- texture in large flat areas
+    if doku:
+        rnd = np.random.RandomState(seed)
+        noise = rnd.rand(H, W)
+        flat = ndimage.uniform_filter(v, 3)
+        ici = (dist >= 3)
+        if doku == 'organik':
+            pore = (noise < 0.05) & ici
+            v2 = np.where(pore, v2 * 0.8, v2)
+            spec = (noise > 0.985) & ici & (q >= 0)
+            v2 = np.where(spec, np.minimum(1, v2 + 0.12), v2)
+        elif doku == 'metal':
+            scr = (noise < 0.03) & ici
+            v2 = np.where(scr, np.minimum(1, v2 * 1.15 + 0.03), v2)
+            dent = (noise > 0.975) & ici
+            v2 = np.where(dent, v2 * 0.82, v2)
+        elif doku == 'tas':
+            sp = (noise < 0.08) & ici
+            v2 = np.where(sp, v2 * 0.86, v2)
+            sp2 = (noise > 0.95) & ici
+            v2 = np.where(sp2, np.minimum(1, v2 * 1.1), v2)
+        del flat
 
+    # --- seams between colour areas (inside)
+    if ic_hat:
+        lum = 0.3 * rgb[..., 0] + 0.59 * rgb[..., 1] + 0.11 * rgb[..., 2]
+        # a pixel next to a clearly brighter neighbour (below/right) gets darker
+        nb = np.maximum(np.roll(lum, -1, 0), np.roll(lum, -1, 1))
+        seam = mask & ((nb - lum) > 0.16) & (dist >= 2)
+        v2 = np.where(seam, v2 * 0.72, v2)
+        h2 = np.where(seam, _hue_toward(h2, 0.7, 0.1), h2)
 
-class Canvas:
-    """A frame being built around an origin (ox, oy) inside a w x h image."""
+    # --- selective outline: the edge pixels become a dark tone of themselves
+    if dis_hat:
+        rim = mask & (dist <= 1.01)
+        h2 = np.where(rim, _hue_toward(h, 0.72, 0.25), h2)
+        s2 = np.where(rim, np.minimum(1, s * 0.9 + 0.25), s2)
+        v2 = np.where(rim, v * 0.32, v2)
 
-    def __init__(self, w=64, h=64, ox=32, oy=32):
-        self.im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-        self.ox = ox
-        self.oy = oy
+    # --- specular dots on the most lit round spots
+    hi = mask & (q >= 0.99 * guc) & (dist >= 3) & (dist <= 5)
+    if hi.any():
+        lab, n = ndimage.label(hi)
+        for i in range(1, min(n, 40) + 1):
+            ys, xs = np.nonzero(lab == i)
+            if len(ys) >= 3:
+                j = np.argmin(ys + xs)
+                s2[ys[j], xs[j]] = s2[ys[j], xs[j]] * 0.3
+                v2[ys[j], xs[j]] = 1.0
 
-    def put(self, part, x, y, flip=False):
-        """Composite `part` with its anchor at (x, y) relative to the origin."""
-        if flip:
-            part = part.flipped()
-        im = part.image()
-        ax, ay = part.anchor
-        if part.outline:
-            im = outlined(im)
-            ax += 1
-            ay += 1
-        self.im.alpha_composite(im, (self.ox + x - ax, self.oy + y - ay))
-        return self
-
-    def paste_image(self, im, x, y):
-        self.im.alpha_composite(im, (self.ox + x, self.oy + y))
-        return self
-
-    def pixel(self, x, y, c):
-        self.im.putpixel((self.ox + x, self.oy + y), tuple(c) + (255,))
-
-
-def recolor(im, mapping):
-    """Swap exact colours (rgb -> rgb)."""
-    im = im.copy()
-    px = im.load()
-    for y in range(im.size[1]):
-        for x in range(im.size[0]):
-            r, g, b, a = px[x, y]
-            if a and (r, g, b) in mapping:
-                c = mapping[(r, g, b)]
-                px[x, y] = (c[0], c[1], c[2], a)
-    return im
-
-
-def bbox_trim(im, ox, oy):
-    """Crop transparent borders; returns (image, new origin)."""
-    b = im.getbbox()
-    if b is None:
-        return Image.new('RGBA', (1, 1), (0, 0, 0, 0)), (0, 0)
-    return im.crop(b), (ox - b[0], oy - b[1])
-
-
-class Sheet:
-    """Packs frames into one atlas. Frames keep their own size and origin."""
-
-    def __init__(self, width=1024):
-        self.width = width
-        self.frames = {}   # key -> (image, ox, oy)
-
-    def add(self, key, im, ox=32, oy=32, trim=True):
-        if trim:
-            im, (ox, oy) = bbox_trim(im, ox, oy)
-        self.frames[key] = (im, ox, oy)
-
-    def add_canvas(self, key, cv):
-        self.add(key, cv.im, cv.ox, cv.oy)
-
-    def build(self):
-        # shelf packing, tallest first; identical images share one region
-        items = sorted(self.frames.items(), key=lambda kv: (-kv[1][0].size[1], kv[0]))
-        x = y = shelf = 0
-        placed = {}
-        index = {}
-        regions = []
-        for key, (im, ox, oy) in items:
-            sig = (im.size, im.tobytes())
-            if sig in placed:
-                px_, py_ = placed[sig]
-            else:
-                w, h = im.size
-                if x + w > self.width:
-                    x = 0
-                    y += shelf + 1
-                    shelf = 0
-                px_, py_ = x, y
-                placed[sig] = (x, y)
-                regions.append((im, x, y))
-                x += w + 1
-                shelf = max(shelf, h)
-            index[key] = [px_, py_, im.size[0], im.size[1], ox, oy]
-        total_h = y + shelf + 1
-        h2 = 1
-        while h2 < total_h:
-            h2 *= 2
-        atlas = Image.new('RGBA', (self.width, h2), (0, 0, 0, 0))
-        for im, x, y in regions:
-            atlas.paste(im, (x, y))
-        return atlas, index
-
-
-def preview(frames, scale=4, cols=8, cell=(64, 64), bg=(70, 90, 110)):
-    """Grid preview of canvases/images (for checking the art by eye)."""
-    n = len(frames)
-    r = (n + cols - 1) // cols
-    W, H = cell
-    out = Image.new('RGBA', (cols * W, r * H), bg + (255,))
-    for i, im in enumerate(frames):
-        if isinstance(im, Canvas):
-            im = im.im
-        out.alpha_composite(im.crop((0, 0, min(W, im.size[0]), min(H, im.size[1]))),
-                            ((i % cols) * W, (i // cols) * H))
-    return out.resize((out.size[0] * scale, out.size[1] * scale), Image.NEAREST)
+    out = _rgb(np.clip(h2, 0, 1), np.clip(s2, 0, 1), np.clip(v2, 0, 1))
+    res = np.concatenate([out, al[..., None]], -1)
+    res[~mask] = a[~mask]
+    return Image.fromarray(np.round(res * 255).astype(np.uint8), 'RGBA')

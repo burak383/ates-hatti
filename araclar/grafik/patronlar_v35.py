@@ -183,6 +183,24 @@ def eye(d, cx, cy, r, glow=False, col=(255, 220, 60), look=0):
     d.point((cx - r // 2, cy - r // 2), fill=(255, 255, 255, 255))
 
 
+def damarlar(d, cx, cy, rx, ry, renk, seed, n=7):
+    """Veins branching over a blob (detail for the pixel finish)."""
+    rnd = random.Random(seed)
+    for _ in range(n):
+        a = rnd.random() * math.tau
+        x, y = cx + math.cos(a) * rx * 0.25, cy + math.sin(a) * ry * 0.25
+        for i in range(rnd.randint(4, 8)):
+            a += rnd.uniform(-0.6, 0.6)
+            nx, ny = x + math.cos(a) * 4, y + math.sin(a) * 4
+            if ((nx - cx) / rx) ** 2 + ((ny - cy) / ry) ** 2 > 0.8:
+                break
+            d.line([x, y, nx, ny], fill=renk + (255,))
+            if rnd.random() < 0.25:
+                b = a + rnd.choice((-1.1, 1.1))
+                d.line([nx, ny, nx + math.cos(b) * 3, ny + math.sin(b) * 3], fill=renk + (255,))
+            x, y = nx, ny
+
+
 def tendril(d, x, y, a, n, w, col, seed, phase=0.0):
     rnd = random.Random(seed)
     for i in range(n):
@@ -212,6 +230,7 @@ def tohum(pulse, glow):
             d.line([x0 + side * 10, y, x0 + side * (50 - j * 6), y - 10], fill=(255, 120, 40, 255) if (j + pulse) % 2 else (200, 70, 30, 255), width=2)
     # the core in the opening
     blob(d, 88, base - 70, 26, 40, pulse, [(60, 10, 70), (130, 40, 150), (190, 90, 210), (230, 150, 240)])
+    damarlar(d, 88, base - 70, 26, 40, (120, 40, 140), 3)
     eye(d, 88, base - 74, 10, glow, (255, 120, 230))
     return im
 
@@ -234,6 +253,10 @@ def kraken(phase, glow):
         tendril(d, x, base - 20, a, n, w, (140, 70, 160) if i < 2 else (110, 50, 130), i + 3, phase * 0.8)
     # the head
     blob(d, 104, base - 70, 58, 62, phase % 2, [(40, 10, 50), (100, 40, 120), (150, 80, 170), (180, 120, 200)], 4, 2)
+    damarlar(d, 104, base - 70, 58, 62, (110, 50, 130), 5, 10)
+    for k in range(9):                 # warts on the head
+        wx, wy = 104 + math.cos(k * 0.9 + 0.4) * 36, base - 70 + math.sin(k * 0.9 + 0.4) * 40
+        d.ellipse([wx - 2, wy - 2, wx + 2, wy + 2], fill=(200, 150, 220, 255))
     for x in (70, 104, 138):
         d.ellipse([x - 6, base - 128, x + 6, base - 116], fill=(220, 160, 230, 255))
     eye(d, 104, base - 72, 16, glow, (120, 255, 200), int(math.sin(phase) * 3))
@@ -298,6 +321,7 @@ def kalp_ciz(phase, glow):
         d.ellipse([x - 5, 115, x + 5, 125], fill=(255, 230, 200, 255) if glow else (255, 160, 120, 255))
     # the heart
     blob(d, 104, 110, 44, 50, phase % 3, [(50, 6, 16), (140, 20, 40), (210, 60, 80), (250, 130, 140)], 2, 9)
+    damarlar(d, 104, 110, 44, 50, (150, 30, 50), 7, 10)
     eye(d, 104, 104, 14, glow, (255, 80, 80))
     d.rectangle([60, base - 8, 148, base], fill=(40, 10, 18, 255))
     return im
@@ -320,6 +344,7 @@ def zihin(phase, glow, kirik):
     # the brain: two lobes (parts)
     for side in (-1, 1):
         blob(d, 104 + side * 38, 82, 44, 54, phase % 2, [(60, 10, 40), (150, 50, 110), (210, 110, 170), (240, 170, 210)], 5, side)
+        damarlar(d, 104 + side * 38, 82, 44, 54, (170, 70, 130), 11 + side, 6)
         for j in range(6):
             y = 46 + j * 12
             d.arc([104 + side * 38 - 30, y - 6, 104 + side * 38 + 30, y + 10], 200, 340, fill=(110, 30, 80, 255), width=2)
