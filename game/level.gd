@@ -250,6 +250,11 @@ func _ready() -> void:
 		add_child(isik)
 		isik.kur(self)
 		add_child(Parcacik.new())
+	# v3.0: posts under bridges and catwalks (they no longer float)
+	var ds := Destek.new()
+	add_child(ds)
+	move_child(ds, tiles.get_index())
+	ds.kur(self)
 	# v3.0: the armoured train's cars get wheels and details
 	if tema == "tren":
 		var tv := TrenVagon.new()

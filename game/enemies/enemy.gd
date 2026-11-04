@@ -324,6 +324,22 @@ func start_explosion() -> void:
 	bullets_pass = true
 	no_player_hit = true
 	level.sound("explosion")
+	_olum_efekti()
+
+
+## v3.0 HD-2D: what is left of it - machines spray sparks and smoke, lab
+## creatures green goo; a flash of light either way.
+func _olum_efekti() -> void:
+	if not HDIsik.hd() or self is EnemyBullet or has_method("picked_up"):
+		return
+	var k := kind()
+	if k in ["uzayli", "ara_bataklik_yaratigi", "boss_biyo_cekirdek", "ara_kaya"]:
+		Parcacik.kivilcim(pos + Vector2(0, -6), Vector2.UP, 10, Color(0.55, 1.0, 0.35))
+		HDIsik.parla(pos, Color(0.5, 1.0, 0.4), 0.9, 10, 0.9)
+	else:
+		Parcacik.kivilcim(pos + Vector2(0, -6), Vector2.UP, 7, Color(1.0, 0.85, 0.5))
+		Parcacik.duman(pos + Vector2(0, -6), 1)
+		HDIsik.parla(pos, Color(1.0, 0.6, 0.3), 0.9, 10, 1.0)
 
 
 func _explode_step() -> void:
