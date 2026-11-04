@@ -206,7 +206,8 @@ func _start_level() -> void:
 	if level.egitim:
 		pass   # the training tasks teach the moves (no hint line then)
 	elif levels[level_i].n == 1 and not resume.has("x"):
-		level.ipucu = "KAÇIŞ: C / LB-RB / AŞAĞI+ZIPLA = ATIL"
+		# v3.7: the down + jump shortcut only when it is on (AYARLAR / kontroller.cfg)
+		level.ipucu = "KAÇIŞ: C / LB-RB" + (" / AŞAĞI+ZIPLA" if Ayar.asagi_zipla_atil else "") + " = ATIL"
 	elif levels[level_i].n == 3 and not resume.has("x"):
 		level.ipucu = "LAZER IŞINI: YERE YAT, ALTINDAN GEÇER"
 	level.finished.connect(_on_finished)

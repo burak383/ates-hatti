@@ -114,7 +114,11 @@ func _ready() -> void:
 		_tuslar(r[1], Vector2(c_k1, y + 1))
 		if iki:
 			_tuslar(r[2], Vector2(c_k2, y + 1))
-		_yazi_sol(r[3], Vector2(c_kol, y), Color("ffc868"))
+		var kol: String = r[3]
+		# v3.7: the down + jump dash shortcut, when it is on
+		if r[0] == "ATIL (KAÇ)" and Ayar.asagi_zipla_atil:
+			kol = "LB/RB, AŞAĞI+A"
+		_yazi_sol(kol, Vector2(c_kol, y), Color("ffc868"))
 	_yazi("Merdivene yukarı basarak tutun, zıplayınca bırakırsın.", Vector2(ORTA, 186), Color("bfe8c8"))
 	_cubuk = Cubuk.new()
 	_cubuk.position = Vector2(ORTA - 110, 208)

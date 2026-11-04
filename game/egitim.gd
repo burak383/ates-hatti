@@ -28,6 +28,8 @@ var bitis := 0                # frames of the "all done" banner
 var _bas_x := -1.0
 var _yat := 0
 var _ates0 := 0
+var _bekleme := 0             # v3.7: frames the current task has been waiting
+const SILAH_SURE := 2400      # the weapon task gives way after 40 s (no capsule came)
 var _yazi: Yazi
 var _tus: Yazi
 var _ilerleme: Yazi
@@ -70,6 +72,15 @@ func _physics_process(_delta: float) -> void:
 	t += 1
 	if simdi >= 0 or tik > 0:
 		_bak()
+	# v3.7: no capsule in sight for long: drop the weapon task (no points)
+	if simdi >= 0 and tik == 0 and GOREVLER[simdi][0] == "silah":
+		_bekleme += 1
+		if _bekleme > SILAH_SURE:
+			yapildi["silah"] = true
+			_bekleme = 0
+			_sonraki()
+	else:
+		_bekleme = 0
 	if tik > 0:
 		tik -= 1
 		if tik == 0:

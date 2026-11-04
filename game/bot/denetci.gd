@@ -52,6 +52,8 @@ var _patron_bas := 0
 var _patron_olu_kare := -1
 var _dogus_kare := -100000
 var _onceki_durum := 0
+## v3.7: per player (co-op): instance id -> [spawn frame, last state]
+var _dogus := {}
 
 
 func _init(rapor_klasoru: String, surum_: String) -> void:
@@ -81,6 +83,7 @@ func bolum_basladi(level, n: int, ad: String) -> void:
 	_patron = null
 	_patron_olu_kare = -1
 	_dogus_kare = -100000
+	_dogus.clear()
 
 
 func bolum_bitti(level, sonuc: String) -> void:
@@ -118,6 +121,13 @@ func kare(level) -> void:
 	if p.state == 2 and _onceki_durum != 2:
 		_dogus_kare = f
 	_onceki_durum = p.state
+	for o in level.oyuncular:
+		var k: int = o.get_instance_id()
+		var d: Array = _dogus.get(k, [-100000, 0])
+		if o.state == 2 and d[1] != 2:
+			d[0] = f
+		d[1] = o.state
+		_dogus[k] = d
 	if p.state == 2 and f % IZ_ARALIK == 0:
 		b.iz.append(p.pos)
 	_oyuncu(level, p)
@@ -252,9 +262,11 @@ func oyuncu_vuruldu(level, p, sebep: String, olumcul: bool) -> void:
 		b.olumler.append(kayit)
 		if not b.patronlar.is_empty() and b.patronlar[-1].sure < 0:
 			b.patronlar[-1].olum += 1
-		if level.frame - _dogus_kare < 90 and sebep not in ["dusme"]:
+		# v3.7: the spawn of the player who was hit (it was always player 1's)
+		var dk: int = _dogus.get(p.get_instance_id(), [_dogus_kare])[0]
+		if level.frame - dk < 90 and sebep not in ["dusme"]:
 			bulgu(level, "DOĞAR DOĞMAZ ÖLÜM", UYARI,
-				"Oyuncu geri geldikten %d kare sonra öldü (%s). Doğuş yeri tehlikeli olabilir." % [level.frame - _dogus_kare, sebep],
+				"Oyuncu geri geldikten %d kare sonra öldü (%s). Doğuş yeri tehlikeli olabilir." % [level.frame - dk, sebep],
 				p.pos, true, "dogus_%d" % floori(p.pos.x / 96.0))
 
 
