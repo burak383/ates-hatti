@@ -1,16 +1,17 @@
 # ÖRNEK BÖLÜM - kendi bölümünü yapmak için bu dosyayı kopyala.
-# Oynamak için "bolumler" klasörüne bolum11.txt adıyla koy: oyunun 10
-# bölümünden sonra oynanır. (bolum1 ... bolum10 adını verirsen oyunun o
-# bölümünün yerine geçer.) Hızlı deneme: AtesHatti.exe -- --bolum 11
+# Oynamak için "bolumler" klasörüne bolum21.txt adıyla koy: oyunun 20
+# bölümünden sonra oynanır. (bolum1 ... bolum20 adını verirsen oyunun o
+# bölümünün yerine geçer.) Hızlı deneme: AtesHatti.exe -- --bolum 21
 # Tüm karakterlerin anlamı BOLUM_REHBERI.txt dosyasında.
-ad: BÖLÜM 11
+ad: BÖLÜM 21
 alt_baslik: BENİM BÖLÜMÜM
 muzik: bolum1
 boss_muzik: boss
 can: 3
 asagi_kaydir: hayir
 tema: gunbatimi
-# (tema: fabrika, magma, neon, buzul, col, orman, tren, uzay ya da cekirdek
+# (tema: fabrika, magma, neon, buzul, col, orman, tren, uzay, cekirdek, dusus,
+# karantina, kanal, batik, magara, yaban, kalinti, asansor, anagemi ya da kalp
 # yazarsan aynı harita o görünümde çizilir)
 # a, d, g, m harfleri büyük süslerdir: çam, kuru ağaç, kaya (rehbere bak)
 

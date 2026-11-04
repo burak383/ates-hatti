@@ -73,6 +73,32 @@ senin eklediğin paketlerden geliyor:
    hikâye kareleri, portreler, dünya haritası, karolar, kuzey ışıkları,
    bolum10 ve boss_son şarkıları bu oyun için yapıldı.
 
+10) 11-20. bölümler, 2. aşama "İstila" (v3.5), OpenGameArt.org'dan:
+   CC0 (ansimuz): "Warped Caves" (mağara arka planı, yengeç, sıçrayan,
+   ahtapot), "Underwater Diving Pack" (deniz arka planı, balıklar,
+   mayınlar), "Bulkhead Walls Hangar" (kanallar), "Space Background"
+   (asansör), "Warped Zone 202" (ana gemi), "Industrial Parallax
+   Background" (karantina şehri), "Horror Tile Set", "Sideview Sci-Fi"
+   (alien environment, another world), ayrıca
+   "Desert moon background" (kadim kalıntı göğü ve kanyonlar).
+   Atıf gerektirenler (CC-BY 3.0 / 4.0 ya da OGA-BY 3.0):
+   - "Dark Fantasy Platformer Bestiary" - derleyen Emcee Flesher;
+     çizerler: Stephen Challener (Redshrike), Balmer, Calciumtrice, surt,
+     Evert, Puffalotti, William.Thompsonj. Kullanılanlar: Andromalius
+     (Orman Ruhu), golem (Kristal Dev, Kadim Bekçi), kurbağa adam
+     (kurbağalar, Kurbağa Kral), göz-arı (2. aşamanın dronları),
+     tükürgen salyangoz (salyangozlar, Dev Salyangoz), toprak solucanı.
+     https://opengameart.org/content/dark-fantasy-platformer-bestiary
+   - "Space Merc Redux: Giant Jungle Environment" - Emcee Flesher
+     (ansimuz, surt, KnoblePersona ve Glitch kaynaklarından; yaban orman
+     arka planı). https://opengameart.org/content/space-merc-redux-giant-jungle-environment
+   - "Super Dead Gunner Batch 2" - Emcee Flesher (incelendi).
+     Redshrike'ın istediği atıf: "Stephen Challener (Redshrike), hosted
+     by OpenGameArt.org".
+   Tohum Kovanı, Derin Kraken, Asansör Kapısı, Kovan Çekirdeği, Kovan
+   Zihni, sporlar, yumurtalar, 2. aşama hikâye kareleri, karolar ve
+   "istila" / "boss_kovan" şarkıları bu oyun için yapıldı.
+
 Godot projesinde her paketin dosyaları assets/craftpix, assets/cevre,
 assets/mermi, assets/sehir, assets/yazi, assets/magma, assets/neon ve assets/v2 (ayrıca her temanın
 kendi klasörü) klasörlerinde (kaynak çizimler araclar/grafik/kaynak altında); aynı adla

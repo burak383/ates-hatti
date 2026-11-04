@@ -126,6 +126,36 @@ TURBO ATEŞ (v2.0): NES kollarındaki turbo tuşu gibi; basılı tuttukça
 silah kendi hızında sürekli ateş eder. AYARLAR > OTOMATİK ATEŞ: AÇIK
 seçilirse normal ateş tuşu da hep böyle çalışır.
 
+V3.5: 2. AŞAMA "İSTİLA" (11-20. BÖLÜMLER)
+-----------------------------------------
+10. bölüm bitince hikâye sürer: Demir Zihin'in son sinyali yıldızlara
+ulaşmış, KOVAN Dünya'ya iniyor. 2. aşama on bölüm daha:
+ 11. Düşüş Bölgesi     yanan orman, meteorlar. Patron: TOHUM KOVANI.
+ 12. Karantina Şehri   ele geçirilmiş askerler, spor bacaları. KRİSTAL DEV,
+                       YÜRÜYEN KOVAN.
+ 13. Kanallar          yüzülen sular, kurbağa adamlar, asit damlaları.
+                       KANAL YİYİCİ.
+ 14. Batık Üs          mayınlar, sıçrayan balıklar. KURBAĞA KRAL, DERİN
+                       KRAKEN.
+ 15. Kovan Mağarası    yengeçler, yumurtalar, sarkıtlar. ANA YENGEÇ.
+ 16. Yaban Orman       sporlar, salyangozlar. DEV SALYANGOZ, ORMAN RUHU.
+ 17. Kadim Kalıntı     çölde kovanın eski izleri, enerji levhaları.
+                       KADİM BEKÇİ.
+ 18. Yörünge Asansörü  düşük yerçekimi, geçen kirişler (yat).
+                       ELE GEÇMİŞ AVCI, ASANSÖR KAPISI.
+ 19. Ana Gemi          canlı-makine koridorlar. KOVAN MUHAFIZI, KOVAN
+                       ÇEKİRDEĞİ.
+ 20. Kızıl Kalp        son savaş: KOVAN ZİHNİ (ve içindeki tanıdık yüz).
+Yeni düşmanlar (her birinin bir mantığı var, BOLUM_REHBERI.txt'de):
+yengeç (sana doğru koşar), sıçrayan (bekler, sıçrar), ahtapot (havada
+süzülür, aşağı spor bırakır), salyangoz (yaklaşınca 3'lü asit tükürür),
+toprak solucanı (yerin altında saklanır, üstünden geçerken çıkıp ısırır;
+saklıyken vurulmaz), kurbağa adam (sıçrar, zıpkınla dürter), balık
+(sudan kavis çizerek fırlar), spor (sana doğru süzülür; vurunca ya da
+yaklaşınca 6 parçaya patlar), yumurta (yakınındayken yengeç çıkarır),
+mayın (suda yüzer, değme). Askerler kovanın sporuyla ele geçirilmiş (mor),
+dronlar göz-arı. Zorluk 11. bölümden itibaren yavaş yavaş artar.
+
 V3.0: HD-2D GÖRÜNTÜ
 -------------------
 Oyun dünyası yine 426x240 piksellik bir retro dünya, ama artık ekranın
@@ -306,10 +336,10 @@ Komut satırı seçenekleri (AtesHatti.exe -- ... şeklinde):
 
 TEST BOTU
 ---------
-Bot, oyunu senin yerine 10 bölümün hepsinde baştan sona oynar; oynarken
+Bot, oyunu senin yerine 20 bölümün hepsinde baştan sona oynar; oynarken
 gördüğü hataları ekran görüntüsüyle not eder ve sonunda bir rapor açar.
 Başlatmak için:
-  * TEST_BOTU.bat         4 kat hızlı, pencerede, sessiz (~7 dakika)
+  * TEST_BOTU.bat         4 kat hızlı, pencerede, sessiz (~15 dakika)
   * TEST_BOTU_IZLE.bat    normal hızda, sesli: oynayışını izlemek için
   * ya da ana menüde TEST BOTU satırı (oyun koluyla da seçilir)
 Durdurmak için Select (ya da Esc): o ana kadarki rapor yazılır.
@@ -353,10 +383,10 @@ YENİ BÖLÜM YAPMAK
 Bölümler düz metin dosyasıdır; her karakter bir karedir. Not Defteri
 yeterli. Ayrıntılar BOLUM_REHBERI.txt dosyasında. Kısaca:
   1. bolumler klasöründeki ORNEK_bolum.txt dosyasını kopyala,
-  2. adını bolum11.txt yap (sonrakiler bolum12.txt, bolum13.txt ...),
-  3. haritayı değiştir, oyunu aç. Yeni bölüm 10. bölümden sonra gelir.
-     Hemen denemek için: AtesHatti.exe -- --bolum 11
-  4. Botla denemek için: AtesHatti.exe -- --test-botu --bolumler 11
+  2. adını bolum21.txt yap (sonrakiler bolum22.txt, bolum23.txt ...),
+  3. haritayı değiştir, oyunu aç. Yeni bölüm 20. bölümden sonra gelir.
+     Hemen denemek için: AtesHatti.exe -- --bolum 21
+  4. Botla denemek için: AtesHatti.exe -- --test-botu --bolumler 21
      (geçilemeyen yer, çok dar zıplama, duvara gömülen düşman gibi
      hataları raporlar).
 

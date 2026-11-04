@@ -10,10 +10,10 @@ Bir bölümü oynamanın iki yolu var:
 
  1) Godot OLMADAN (sadece oyun ve Not Defteri):
     Oyunun (AtesHatti.exe) yanına "bolumler" adında bir klasör aç, dosyanı
-    oraya bolum11.txt (veya bolum12.txt ...) adıyla koy. Oyun açılırken bu
-    dosyayı okur. Aynı numarada bir bölüm zaten varsa (1-10) seninki onun
+    oraya bolum21.txt (veya bolum22.txt ...) adıyla koy. Oyun açılırken bu
+    dosyayı okur. Aynı numarada bir bölüm zaten varsa (1-20) seninki onun
     yerine geçer. Hızlı deneme için oyunu şöyle başlatabilirsin:
-        AtesHatti.exe -- --bolum 11
+        AtesHatti.exe -- --bolum 21
 
  2) Godot editörüyle:
     Dosyayı projedeki levels/ klasörüne koy, sonra menüden
@@ -63,6 +63,15 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                              kayan manzara, vagonların üstü), uzay (yörünge
                              istasyonu: iç, dış gövde, çekirdek), cekirdek
                              (düşman kalesi, koridor, makine çekirdeği).
+                             v3.5 (2. aşama "İstila") temaları: dusus
+                             (gece, yanan orman, meteorlar), karantina
+                             (şehir), kanal (kanalizasyon), batik (su
+                             basmış deniz üssü), magara (mor mağaralar),
+                             yaban (dev uzaylı ormanı), kalinti (çöl ve
+                             kadim kuleler), asansor (uzay asansörü), anagemi
+                             (ana geminin içi), kalp (kovanın kızıl kalbi).
+                             Bu temalarda askerler kovanın ele geçirdiği
+                             mor askerler, dronlar göz-arıdır.
                              Aynı harita her temada çizilir.
   kamera: 60:28 88:23        oyuncu 60. sütuna gelince kamera, 28. satırdaki
                              zemin ekranın altına gelecek şekilde yukarı kayar.
@@ -228,7 +237,8 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
   Patron olan bölüm, patron ölünce biter. Patron yoksa sağ kenarda biter.
   Patron müziği için boss_muzik: boss, boss2, boss3, boss4, boss5 ya da
   boss_son (son patronun müziği) yaz.
-  Bölüm müziği: bolum1 ... bolum10.
+  Bölüm müziği: bolum1 ... bolum10, istila (2. aşama). boss_kovan: 2.
+  aşamanın patron müziği.
   1-9 ve 0 uçan kapsül; vurunca silah düşürür:
       1 H hızlı ateş   2 Y yayılım   3 L lazer   4 A alev
       5 T turbo (mermiler hızlanır)   6 K kalkan (bir süre ölümsüz)
@@ -263,6 +273,30 @@ dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
                      + 16 x gecikme (ör. 38 = 6 kare, 2. sırada)
     uzayli 0         bataklık yaratığı: sürünerek gelir, yakına gelince
                      sıçrar (4 vuruş)
+  v3.5 türleri (11-20. bölümler):
+    yaratik N        kovanın canlıları, N türü seçer:
+                       0 yengeç   sana doğru koşar, son adımları hızlı (3)
+                       1 sıçrayan bekler, sana doğru kavisle sıçrar (3)
+                       2 ahtapot  havada süzülür (havaya koy), altına
+                                  spor bırakır (4)
+                       3 salyangoz yerinde durur, yaklaşınca 3'lü asit
+                                  tükürür (6)
+                       4 solucan  yerin altında saklanır (vurulmaz),
+                                  üstünden geçerken çıkıp ısırır (4)
+                       5 kurbağa  devriye gezer, sıçrar, zıpkınla dürter (5)
+                       6 balık    suyun yüzeyine koy: kavisle fırlar (2)
+                       7 spor     sana doğru süzülür; vurunca ya da
+                                  yaklaşınca 6 parçaya patlar (1)
+                       8 yumurta  yakınındayken yengeç çıkarır (8)
+                       9 mayın    suda yüzer; değen ölür (3)
+    ara patronlar  : ara_kristal_dev, ara_kurbaga_kral, ara_dev_salyangoz,
+                     ara_ele_gecmis_avci, ara_kovan_muhafizi
+    patronlar      : boss_tohum_kovani, boss_yuruyen_kovan,
+                     boss_kanal_yiyici, boss_derin_kraken, boss_ana_yengec,
+                     boss_orman_ruhu, boss_kadim_bekci, boss_asansor_kapisi,
+                     boss_kovan_cekirdegi, boss_kovan_zihni
+    11-20. bölümlerin haritaları araclar/bolum/asama2_bolumler.py ile
+    çizildi (C F O Z X K I Q P A harfleri yukarıdaki yaratıklar).
     ara patronlar  : ara_kar_mekanigi, ara_iki_ayakli,
                      ara_bataklik_yaratigi, ara_avci_gemisi,
                      ara_savas_gemisi, ara_son_muhafiz

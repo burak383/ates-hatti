@@ -74,7 +74,7 @@ class Bolum:
         if kopru:
             # stepping stones of catwalk over it
             for k in range(1, n - 1, 4):
-                self.h.kopru(self.x + k, self.x + min(k + 1, n - 2), G - 2)
+                self.h.kopru(self.x + k, self.x + min(k + 2, n - 2), G - 2)
         self.x += n
 
     def basamak(self, n, dusman=(), ust=()):
@@ -100,13 +100,14 @@ class Bolum:
         self.x += n
 
     def adalar(self, n, dusman=()):
-        """A chain of islands over a pit: 4 wide, 3 apart, stepping up and down."""
+        """A chain of islands over a pit: 5 wide, 2 apart, a row up or down
+        at a time (bot report: narrower ones left too little run-up)."""
         x = self.x
-        ys = [G - 1, G - 3, G - 2, G - 4, G - 2]
+        ys = [G - 1, G - 2, G - 3, G - 2, G - 1]
         i = 0
-        while x + 4 <= self.x + n:
+        while x + 5 <= self.x + n:
             y = ys[i % len(ys)]
-            self.h.kopru(x, x + 3, y)
+            self.h.kopru(x, x + 4, y)
             if i < len(dusman) and dusman[i]:
                 self.d.append((x + 2, dusman[i], y - 1))
             x += 7

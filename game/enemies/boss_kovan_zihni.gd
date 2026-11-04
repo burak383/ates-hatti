@@ -18,13 +18,13 @@ func _kur() -> void:
 	lock_screen_x = Level.VIEW.x - 110.0
 	hasar_klasor = "res://assets/v35/patron/kovan_zihni_hasar"
 	hasar_esik = 2
-	var sol := parca("SOL LOB", 56, Rect2(24, 30, 62, 86), Vector2(56, 70))
-	var sag := parca("SAĞ LOB", 56, Rect2(122, 30, 62, 86), Vector2(152, 70))
-	var goz := parca("ZİHİN", 110, Rect2(76, 92, 56, 58), Vector2(104, 120))
+	var sol := parca("SOL LOB", 46, Rect2(20, 36, 70, 100), Vector2(56, 70))
+	var sag := parca("SAĞ LOB", 46, Rect2(118, 36, 70, 100), Vector2(152, 70))
+	var goz := parca("ZİHİN", 90, Rect2(74, 90, 60, 64), Vector2(104, 120))
 	kilit = {goz: [sol, sag]}
 	gerek = {"ates": sol, "fuze": sag, "yelpaze": goz, "lazer": goz, "bomba": goz}
-	ayar = {"ates": {"sayi": 6, "ara": 8, "hiz": 2}, "fuze": {"sayi": 4}, "bomba": {"sayi": 4},
+	ayar = {"ates": {"sayi": 5, "ara": 9, "hiz": 2}, "fuze": {"sayi": 3}, "bomba": {"sayi": 3},
 		"yelpaze": {"adet": 9, "aci": 0.17, "v": 1.6, "tekrar": 3}, "lazer": {"alcak": false}}
 	yagmur_attrs = 3
-	saldiri_1 = ["ates", "fuze", "yagmur", "cagir", "ates"]
-	saldiri_2 = ["yelpaze", "lazer", "bomba", "yagmur", "fuze", "lazer", "cagir"]
+	saldiri_1 = ["ates", "yagmur", "fuze", "ates", "cagir"]
+	saldiri_2 = ["yelpaze", "lazer", "bomba", "yagmur", "lazer", "cagir"]
