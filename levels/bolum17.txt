@@ -5,7 +5,7 @@ alt_baslik: KADİM KALINTI
 tema: kalinti
 muzik: bolum8
 boss_muzik: boss_kovan
-asagi_kaydir: hayir
+asagi_kaydir: evet
 hava: kum
 dusman: C = yaratik 0
 dusman: F = yaratik 1

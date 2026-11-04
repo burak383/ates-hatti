@@ -65,8 +65,8 @@ def metal(hue, sat, val, accent):
 
 TEMALAR = {
     'dusus': {
-        'zemin': zemin((18, 0.45, 0.42), (28, 0.5, 0.45)), 'metal': metal(220, 0.5, 0.8, 18),
-        'kapak': (['5a4a3a', '3a2c22', '22180f', '120a06'], 4, 'yanik'),
+        'zemin': zemin((18, 0.45, 0.6), (28, 0.5, 0.55)), 'metal': metal(220, 0.5, 0.85, 18),
+        'kapak': (['7a6448', '54402e', '2e2016', '160c06'], 4, 'yanik'),
         'su': lambda h, s, v: (220, s * 0.6, v * 0.45),
         'lav': ['ffffd0', 'ffd060', 'ff8020', 'd03810', '801808', '300804'],
         'titrek': (255, 150, 60), 'buz': ['f0f6ff', 'c0d4ec', '8098c0', '303c58']},

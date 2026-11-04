@@ -5,7 +5,7 @@ alt_baslik: KOVAN MAĞARASI
 tema: magara
 muzik: bolum3
 boss_muzik: boss_kovan
-asagi_kaydir: hayir
+asagi_kaydir: evet
 dusman: C = yaratik 0
 dusman: F = yaratik 1
 dusman: O = yaratik 2

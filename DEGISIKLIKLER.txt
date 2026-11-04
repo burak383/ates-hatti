@@ -1,6 +1,28 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v3.5
+----
+* 2. AŞAMA "İSTİLA": 10. bölümden sonra on bölüm daha (toplam 20).
+  Demir Zihin'in son sinyali yıldızlara ulaştı; KOVAN Dünya'ya iniyor.
+  11 Düşüş Bölgesi, 12 Karantina Şehri, 13 Kanallar, 14 Batık Üs, 15 Kovan
+  Mağarası, 16 Yaban Orman, 17 Kadim Kalıntı, 18 Yörünge Asansörü, 19 Ana
+  Gemi, 20 Kızıl Kalp. Her birinin kendi teması, arka planı ve ışığı var.
+* 15 yeni patron ve ara patron: Tohum Kovanı, Kristal Dev, Yürüyen Kovan,
+  Kanal Yiyici, Kurbağa Kral, Derin Kraken, Ana Yengeç, Dev Salyangoz,
+  Orman Ruhu, Kadim Bekçi, Ele Geçmiş Avcı, Asansör Kapısı, Kovan
+  Muhafızı, Kovan Çekirdeği ve son patron Kovan Zihni (içinde Demir
+  Zihin'in yedeğiyle, iki aşamalı).
+* 10 yeni canlı türü, her birinin bir davranış mantığı var: yengeç,
+  sıçrayan, ahtapot, salyangoz, toprak solucanı, kurbağa adam, balık, spor,
+  yumurta, mayın. Askerler kovanın ele geçirdiği mor askerler, dronlar
+  göz-arı.
+* Hikâye: 2. aşama başlık kartı, 10 yeni brifing ve 15 yeni kare; dünya
+  haritasında yeni yerler; yeni son ve jenerik (20. bölümden sonra).
+* İki yeni şarkı: "istila" (2. aşama bölüm müziği) ve "boss_kovan".
+* İSTİHBARAT kartında yeni taraflar: KOVAN ve ELE GEÇMİŞ.
+* Kendi bölümlerin artık bolum21.txt'den başlıyor.
+
 v3.0
 ----
 * HD-2D GÖRÜNTÜ: piksel dünya ekranın çözünürlüğünde çiziliyor (4K'da 9

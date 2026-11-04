@@ -18,7 +18,6 @@ muzik = "istila"
 boss_muzik = "boss_kovan"
 tema = "dusus"
 dusman_seti = "x"
-allow_scroll_down = false
 hava = "kivilcim"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()

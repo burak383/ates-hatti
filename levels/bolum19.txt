@@ -5,7 +5,7 @@ alt_baslik: ANA GEMİ
 tema: anagemi
 muzik: istila
 boss_muzik: boss4
-asagi_kaydir: hayir
+asagi_kaydir: evet
 dusman: C = yaratik 0
 dusman: P = yaratik 8
 dusman: O = yaratik 2

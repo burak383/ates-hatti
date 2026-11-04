@@ -5,7 +5,7 @@ alt_baslik: KARANTİNA ŞEHRİ
 tema: karantina
 muzik: bolum4
 boss_muzik: boss3
-asagi_kaydir: hayir
+asagi_kaydir: evet
 hava: yaprak
 dusman: Z = yaratik 3
 dusman: Q = yaratik 7

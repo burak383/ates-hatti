@@ -5,7 +5,7 @@ alt_baslik: KIZIL KALP
 tema: kalp
 muzik: bolum10
 boss_muzik: boss_son
-asagi_kaydir: hayir
+asagi_kaydir: evet
 dusman: C = yaratik 0
 dusman: F = yaratik 1
 dusman: O = yaratik 2

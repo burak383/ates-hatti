@@ -207,7 +207,7 @@ def b11():
     d['@'] = 'boss_tohum_kovani 0'
     b.yaz(11, baslik(11, 'DÜŞÜŞ BÖLGESİ', 'dusus', 'istila', 'boss_kovan',
                      'yanan orman, meteor kraterleri, ilk tohumlar. E: kraterlerin alev ağızları.', d,
-                     'asagi_kaydir: hayir\nhava: kivilcim'))
+                     'asagi_kaydir: evet\nhava: kivilcim'))
 
 
 def b12():
@@ -241,7 +241,7 @@ def b12():
     d['@'] = 'boss_yuruyen_kovan 0'
     b.yaz(12, baslik(12, 'KARANTİNA ŞEHRİ', 'karantina', 'bolum4', 'boss3',
                      'boşaltılmış şehir; spor bacaları (E), tükürgen salyangozlar, sporlar.', d,
-                     'asagi_kaydir: hayir\nhava: yaprak'))
+                     'asagi_kaydir: evet\nhava: yaprak'))
 
 
 def b13():
@@ -271,7 +271,7 @@ def b13():
     d['@'] = 'boss_kanal_yiyici 0'
     b.yaz(13, baslik(13, 'KANALLAR', 'kanal', 'bolum7', 'boss_kovan',
                      'kanalizasyon: yüzülen sular, tavandan damlayan asit (E), kurbağa adamlar.', d,
-                     'asagi_kaydir: hayir'))
+                     'asagi_kaydir: evet'))
 
 
 def b14():
@@ -302,7 +302,7 @@ def b14():
     d['@'] = 'boss_derin_kraken 0'
     b.yaz(14, baslik(14, 'BATIK ÜS', 'batik', 'bolum6', 'boss4',
                      'su basmış deniz üssü: mayınlar (A), sıçrayan balıklar (I), kısa devre zeminler (E).', d,
-                     'asagi_kaydir: hayir'))
+                     'asagi_kaydir: evet'))
 
 
 def b15():
@@ -334,7 +334,7 @@ def b15():
     d['@'] = 'boss_ana_yengec 0'
     b.yaz(15, baslik(15, 'KOVAN MAĞARASI', 'magara', 'bolum3', 'boss_kovan',
                      'mor mağaralar: kristal sarkıtlar (E), sıçrayanlar, yengeçler, yumurtalar.', d,
-                     'asagi_kaydir: hayir'))
+                     'asagi_kaydir: evet'))
 
 
 def b16():
@@ -365,7 +365,7 @@ def b16():
     d['@'] = 'boss_orman_ruhu 0'
     b.yaz(16, baslik(16, 'YABAN ORMAN', 'yaban', 'bolum5', 'boss5',
                      'kovanın yeşerttiği dev orman: spor bacaları (E), sporlar, salyangozlar.', d,
-                     'asagi_kaydir: hayir\nhava: yaprak'))
+                     'asagi_kaydir: evet\nhava: yaprak'))
 
 
 def b17():
@@ -397,7 +397,7 @@ def b17():
     d['@'] = 'boss_kadim_bekci 0'
     b.yaz(17, baslik(17, 'KADİM KALINTI', 'kalinti', 'bolum8', 'boss_kovan',
                      'çölde kovanın eski izleri: enerji levhaları (E), kadim taretler.', d,
-                     'asagi_kaydir: hayir\nhava: kum'))
+                     'asagi_kaydir: evet\nhava: kum'))
 
 
 def b18():
@@ -455,7 +455,7 @@ def b19():
     d['@'] = 'boss_kovan_cekirdegi 0'
     b.yaz(19, baslik(19, 'ANA GEMİ', 'anagemi', 'istila', 'boss4',
                      'canlı-makine koridorlar: elektrikli zeminler (E), her türden düşman.', d,
-                     'asagi_kaydir: hayir'))
+                     'asagi_kaydir: evet'))
 
 
 def b20():
@@ -484,7 +484,7 @@ def b20():
     d['@'] = 'boss_kovan_zihni 0'
     b.yaz(20, baslik(20, 'KIZIL KALP', 'kalp', 'bolum10', 'boss_son',
                      'kovanın kalbi: zehirli gaz (E), yumurtalar, son savaş.', d,
-                     'asagi_kaydir: hayir'))
+                     'asagi_kaydir: evet'))
 
 
 BOLUMLER = {11: b11, 12: b12, 13: b13, 14: b14, 15: b15, 16: b16, 17: b17, 18: b18, 19: b19, 20: b20}

@@ -5,7 +5,7 @@ alt_baslik: BATIK ÜS
 tema: batik
 muzik: bolum6
 boss_muzik: boss4
-asagi_kaydir: hayir
+asagi_kaydir: evet
 dusman: K = yaratik 5
 dusman: O = yaratik 2
 dusman: Z = yaratik 3

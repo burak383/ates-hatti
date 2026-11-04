@@ -5,7 +5,7 @@ alt_baslik: YABAN ORMAN
 tema: yaban
 muzik: bolum5
 boss_muzik: boss5
-asagi_kaydir: hayir
+asagi_kaydir: evet
 hava: yaprak
 dusman: F = yaratik 1
 dusman: Z = yaratik 3

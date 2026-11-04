@@ -5,7 +5,7 @@ alt_baslik: DÜŞÜŞ BÖLGESİ
 tema: dusus
 muzik: istila
 boss_muzik: boss_kovan
-asagi_kaydir: hayir
+asagi_kaydir: evet
 hava: kivilcim
 dusman: C = yaratik 0
 dusman: P = yaratik 8

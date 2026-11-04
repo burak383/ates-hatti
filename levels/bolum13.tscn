@@ -15,7 +15,6 @@ muzik = "bolum7"
 boss_muzik = "boss_kovan"
 tema = "kanal"
 dusman_seti = "x"
-allow_scroll_down = false
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 

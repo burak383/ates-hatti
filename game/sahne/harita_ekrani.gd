@@ -98,27 +98,30 @@ class Cizim extends Node2D:
 	func _draw() -> void:
 		var h := ekran.hedef
 		var t := ekran._t
+		# v3.5: each stage draws its own route (the 2nd starts at level 11)
+		var bas := 11 if h > 10 else 1
+		var son := h == 10 or h == 20
 		# the way so far
-		for n in range(1, h - 1):
+		for n in range(bas, h - 1):
 			_cizgi(YER[n], YER[n + 1], 1.0, Color("f2ead8"), false)
 		# the new line, growing
-		if h > 1:
-			var renk := Color("ff5a4a") if h == 10 else Color("ffd66e")
+		if h > bas:
+			var renk := Color("ff5a4a") if son else Color("ffd66e")
 			_cizgi(YER[h - 1], YER[h], ekran.ilerleme(), renk, true)
 			if ekran.ilerleme() < 1.0:
 				var p: Vector2 = YER[h - 1].lerp(YER[h], ekran.ilerleme())
 				draw_rect(Rect2(p - Vector2(2, 2), Vector2(5, 5)), Color("05030a"))
 				draw_rect(Rect2(p - Vector2(1, 1), Vector2(3, 3)), renk)
 		# places done
-		for n in range(1, h):
+		for n in range(bas, h):
 			if n == 1 and h == 10:
 				continue
 			_isaret(YER[n], Color("8ad06a"), 2)
 		# the target
 		var hp: Vector2 = YER[h]
-		if ekran.ilerleme() >= 1.0 or h == 1:
+		if ekran.ilerleme() >= 1.0 or h == bas:
 			var yanip := (t >> 3) & 1 == 0
-			var c := Color("ff3a2a") if h == 10 else Color("ffd66e")
+			var c := Color("ff3a2a") if son else Color("ffd66e")
 			_isaret(hp, c if yanip else Color("ffffff"), 3)
 			var r := float((t * 2) % 40) / 2.0 + 4.0
 			var cc := c
