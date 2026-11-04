@@ -1,0 +1,175 @@
+## v3.6: training tasks for a new player: short tasks shown one by one
+## under the HUD ("ZIPLA  Z / A"...), each ticked off as soon as the player
+## does it (in any order), with a sound and a little score. When all are
+## done: "TEMEL EĞİTİM TAMAM!" and they do not come again (AYARLAR >
+## EĞİTİM turns them back on). Both players' moves count in co-op.
+class_name Egitim
+extends Node2D
+
+## [id, task, buttons]
+const GOREVLER := [
+	["ilerle", "İLERLE", "> / SOL ÇUBUK"],
+	["zipla", "ZIPLA", "Z / A"],
+	["ates", "ATEŞ ET", "X / X"],
+	["yukari", "YUKARI NİŞAN AL", "YUKARI + ATEŞ"],
+	["yat", "YERE YAT", "AŞAĞI"],
+	["turbo", "TURBO ATEŞ", "V / B (BASILI)"],
+	["atil", "ATIL, MERMİDEN KAÇ", "C / LB-RB"],
+	["silah", "UÇAN KAPSÜLÜ VUR, SİLAH AL", "ATEŞ"],
+]
+const PUAN := 100
+
+var level
+var yapildi := {}
+var simdi := 0                # index of the task on show
+var t := 0
+var tik := 0                  # frames of the tick animation (a task just done)
+var bitis := 0                # frames of the "all done" banner
+var _bas_x := -1.0
+var _yat := 0
+var _ates0 := 0
+var _yazi: Yazi
+var _tus: Yazi
+var _ilerleme: Yazi
+
+
+func kur(lv) -> void:
+	level = lv
+	_ates0 = lv.atis
+	_yazi = _yeni_yazi(Color("fff2a0"))
+	_tus = _yeni_yazi(Color("ffc868"))
+	_ilerleme = _yeni_yazi(Color(0.75, 0.68, 0.9))
+	_sonraki()
+
+
+func _yeni_yazi(c: Color) -> Yazi:
+	var y := Yazi.new()
+	y.color = c
+	add_child(y)
+	return y
+
+
+func _sonraki() -> void:
+	simdi = -1
+	for i in GOREVLER.size():
+		if not yapildi.has(GOREVLER[i][0]):
+			simdi = i
+			break
+	if simdi < 0:
+		bitis = 240
+		Ayar.egitim_bitti = true
+		Ayar.kaydet()
+		level.hud.show_note("TEMEL EĞİTİM TAMAM! İYİ ŞANSLAR, ASKER")
+		level.sound("extra_life")
+
+
+func _physics_process(_delta: float) -> void:
+	if level == null or level.paused or level.done:
+		return
+	level.hud.not_y = 88.0 if simdi >= 0 else 52.0   # notes go under the panel
+	t += 1
+	if simdi >= 0 or tik > 0:
+		_bak()
+	if tik > 0:
+		tik -= 1
+		if tik == 0:
+			_sonraki()
+	if bitis > 0:
+		bitis -= 1
+		if bitis == 0:
+			queue_free()
+	_guncelle()
+	queue_redraw()
+
+
+func _bak() -> void:
+	for p in level.oyuncular:
+		if p.state != 2:
+			continue
+		if _bas_x < 0:
+			_bas_x = p.pos.x
+		if p.pos.x - _bas_x > 64:
+			_yap("ilerle")
+		if p.jump_status & 0x80:
+			_yap("zipla")
+		if p.ctrl & Player.TURBO and p.ctrl & Player.B:
+			_yap("turbo")
+		if p.dash_timer > 0:
+			_yap("atil")
+		if p.weapon != Player.Weapon.REGULAR or p.rapid:
+			_yap("silah")
+		if p.ctrl_diff & Player.B and p.ctrl & Player.UP:
+			_yap("yukari")
+		if p.ctrl & Player.DOWN and p.jump_status == 0 and p.surface != 4 and not p.tirman:
+			_yat += 1
+			if _yat > 12:
+				_yap("yat")
+		else:
+			_yat = 0
+	if level.atis > _ates0:
+		_yap("ates")
+
+
+func _yap(id: String) -> void:
+	if yapildi.has(id):
+		return
+	yapildi[id] = true
+	level.add_score(PUAN)
+	if simdi >= 0 and GOREVLER[simdi][0] == id:
+		tik = 50
+		level.sound("menu")
+		level.popup("GÖREV TAMAM +%d" % PUAN, level.player.pos + Vector2(0, -36), Color("9aff8a"))
+
+
+func _guncelle() -> void:
+	var gorunur := simdi >= 0
+	_yazi.visible = gorunur
+	_tus.visible = gorunur
+	_ilerleme.visible = gorunur
+	if not gorunur:
+		return
+	var g: Array = GOREVLER[simdi]
+	_yazi.text = g[1]
+	_tus.text = g[2]
+	_ilerleme.text = "EĞİTİM %d/%d" % [yapildi.size(), GOREVLER.size()]
+	var y := _y0()
+	_ilerleme.position = Vector2(10, y + 2)
+	_yazi.position = Vector2(26, y + 15)
+	_tus.position = Vector2(26, y + 28)
+	_yazi.color = Color("9aff8a") if tik > 0 else Color("fff2a0")
+
+
+## Under the HUD; slides in when a new task comes.
+func _y0() -> float:
+	return 34.0
+
+
+func _draw() -> void:
+	if simdi < 0:
+		return
+	var y := _y0()
+	var w := 34.0 + maxf(Yazi.width_of(GOREVLER[simdi][1]), Yazi.width_of(GOREVLER[simdi][2]))
+	w = maxf(w, 176.0)
+	# panel: dark, a warm stripe on the left
+	draw_rect(Rect2(4, y, w, 44), Color(0.02, 0.01, 0.06, 0.7))
+	draw_rect(Rect2(4, y, 2, 44), Color(1.0, 0.75, 0.35))
+	draw_rect(Rect2(4, y, w, 1), Color(1.0, 0.85, 0.55, 0.6))
+	draw_rect(Rect2(4, y + 43, w, 1), Color(0.55, 0.3, 0.2, 0.6))
+	# progress pips
+	for i in GOREVLER.size():
+		var dolu := yapildi.has(GOREVLER[i][0])
+		draw_rect(Rect2(w - 8 * GOREVLER.size() + i * 8, y + 5, 6, 4),
+			Color("4ac850") if dolu else Color(0.25, 0.18, 0.32))
+	# the box to tick
+	var kx := 11.0
+	var ky := y + 18
+	draw_rect(Rect2(kx - 1, ky - 1, 11, 11), Color(0.03, 0.01, 0.06))
+	draw_rect(Rect2(kx, ky, 9, 9), Color(0.2, 0.14, 0.3))
+	if tik > 0:
+		var c := Color("9aff8a")
+		for i in 3:
+			draw_rect(Rect2(kx + 1 + i, ky + 4 + i, 1, 2), c)
+		for i in 5:
+			draw_rect(Rect2(kx + 4 + i, ky + 6 - i, 1, 2), c)
+	elif (t >> 4) & 1:
+		draw_rect(Rect2(kx + 3, ky + 3, 3, 3), Color(1.0, 0.85, 0.5, 0.6))

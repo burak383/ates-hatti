@@ -349,10 +349,23 @@ Komut satırı seçenekleri (AtesHatti.exe -- ... şeklinde):
   --sessiz     ses yok
 
 
+OYUN BAŞLARKEN (v3.6)
+---------------------
+Önce KONTROLLER ekranı gelir: hangi tuş / düğme ne işe yarar (2 oyuncuda
+ikisininki yan yana), bu sırada bölüm yüklenir. Hazır olunca START ya da
+A ile başlarsın.
+
+EĞİTİM GÖREVLERİ: yeni başlayana ekranın sol üstünde sırayla kısa
+görevler çıkar (ilerle, zıpla, ateş et, yukarı nişan al, yere yat, turbo
+ateş, atıl, uçan kapsülü vurup silah al). Yaptıkça işaretlenir (+100
+puan). Hepsi bitince bir daha çıkmaz; AYARLAR > EĞİTİM ile yeniden
+açılır. İlk merdiven görünce de nasıl kullanılacağı yazılır.
+
 2 OYUNCU (CO-OP, v3.6)
 ---------------------
-Ana menüde "2 OYUNCU"yu seç: iki kişi aynı anda oynar ("1 OYUNCU"
-tek kişilik oyunu başlatır).
+Ana menünün ilk satırında "1 OYUNCU" ve "2 OYUNCU" yan yana durur:
+sol / sağ ile seç, A ya da START ile başla. 2 OYUNCU: iki kişi aynı anda
+oynar.
   1P: ok tuşları, Z zıpla, X ateş, C atıl, V turbo, Enter start
       ya da 1. oyun kolu
   2P: I J K L hareket, U zıpla, O ateş, P atıl, Y turbo, 7 start

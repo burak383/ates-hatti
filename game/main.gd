@@ -73,6 +73,11 @@ func _ready() -> void:
 	if args.has("test-botu"):
 		_bot_kur()
 		return
+	if args.has("kontrol-ekrani"):
+		# test option (v3.6): show the controls screen (--kontrol-ekrani 1 / 2)
+		Ayar.oyuncu_sayisi = clampi(int(args["kontrol-ekrani"]), 1, 2)
+		_kontrol_goster.call_deferred()
+		return
 	if args.has("sahne"):
 		_sahne_testi(str(args.sahne))
 		return
@@ -95,7 +100,7 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "silah", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
+		if k in ["kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "silah", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
 				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "grafik"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
@@ -194,7 +199,12 @@ func _start_level() -> void:
 	if _iki_oyuncu():
 		level.iki_oyuncu = true
 		level.input_source2 = _read_input2
-	if levels[level_i].n == 1 and not resume.has("x"):
+	# v3.6: training tasks until a new player has done them all once
+	level.egitim = Ayar.egitim and not Ayar.egitim_bitti and not bot and not pilot \
+		and script_steps.is_empty() and not args.has("sahnesiz") or args.has("egitim")
+	if level.egitim:
+		pass   # the training tasks teach the moves (no hint line then)
+	elif levels[level_i].n == 1 and not resume.has("x"):
 		level.ipucu = "KAÇIŞ: C / LB-RB / AŞAĞI+ZIPLA = ATIL"
 	elif levels[level_i].n == 3 and not resume.has("x"):
 		level.ipucu = "LAZER IŞINI: YERE YAT, ALTINDAN GEÇER"
@@ -420,7 +430,19 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 	level_i = b.level_i
 	Ayar.kaydet()
 	continues = int(Ayar.d("devam"))
+	# v3.6: which button does what, while the level loads; START goes on
+	await _kontrol_goster()
 	_bolume_git(level_i)
+
+
+## v3.6: the controls / loading screen before a game.
+func _kontrol_goster() -> void:
+	var k := KontrolEkrani.new()
+	k.iki = Ayar.oyuncu_sayisi == 2
+	k.input_source = _read_input
+	k.yukle_yolu = str(levels[level_i].get("scene", "")) if level_i < levels.size() else ""
+	_sahne_ekle(k)
+	await k.bitti
 
 
 ## Esc from ekran.gd: menus use it as "back". True when handled.

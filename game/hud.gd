@@ -265,6 +265,7 @@ var sub: Yazi
 var kurdele: Kurdele
 var kurdele2: Kurdele
 var gosterilen_puan := 0.0
+var not_y := 52.0          # v3.6: notes move down under the training panel
 var lives_flash := 0
 var title_timer := 0
 var warn_timer := 0
@@ -486,10 +487,10 @@ func show_note(text: String) -> void:
 		kart_t = 20
 	center.boyut = Yazi.KUCUK
 	center.color = Color("fff2a0")
-	center.position = Vector2(ORTA, 52)
+	center.position = Vector2(ORTA, not_y)
 	center.text = text
 	sub.text = ""
-	_kurdele(kurdele, text, Yazi.KUCUK, 52)
+	_kurdele(kurdele, text, Yazi.KUCUK, not_y)
 	kurdele2.visible = false
 	title_timer = 100
 

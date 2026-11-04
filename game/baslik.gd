@@ -61,6 +61,8 @@ var serit: SecimSeridi                # the selection bar
 var giris_atla := false         # main.gd: --menu skips the START page
 var acilis := 0                 # frames since the panel was opened (slide in)
 var flas: ColorRect
+var secim2: Yazi                # v3.6: "2 OYUNCU", beside "1 OYUNCU" on the start row
+var alti: ColorRect             # the line under the chosen one
 
 const LOGO_SHADER := """
 shader_type canvas_item;
@@ -379,7 +381,9 @@ func _sayfa_kur(ad: String) -> void:
 	match ad:
 		"ana":
 			# v3.6: "1 OYUNCU" / "2 OYUNCU" start the game themselves
-			satirlar = [["basla1", "1 OYUNCU"], ["basla2", "2 OYUNCU"]]
+			# v3.6: one row, two choices side by side: left / right picks,
+			# A or START starts with the chosen one
+			satirlar = [["basla", "1 OYUNCU"]]
 			if pickable > 0:
 				satirlar.append(["bolum", "BÖLÜM"])
 			satirlar += [["zorluk", "ZORLUK"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"],
@@ -394,9 +398,9 @@ func _sayfa_kur(ad: String) -> void:
 			genislik = 236.0
 			satirlar = [["karakter", "KARAKTER"], ["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"],
 				["otoates", "OTOMATİK ATEŞ"], ["dmermi", "DÜŞMAN MERMİSİ"], ["grafik", "GRAFİK"],
-				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
-			ust = 78.0
-			adim = 12.5
+				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["egitim", "EĞİTİM"], ["geri", "GERİ"]]
+			ust = 74.0
+			adim = 11.8
 		"kontrol":
 			genislik = 380.0
 			satirlar = [["geri", "GERİ"]]
@@ -440,8 +444,15 @@ func _sayfa_kur(ad: String) -> void:
 				sayfa_kok.add_child(c)
 				parcalar.append(c)
 			cubuklar.append([i, parcalar])
-	if ad == "ana" and Ayar.oyuncu_sayisi == 2:
-		satir = maxi(0, ids.find("basla2"))   # the last way played
+	if ad == "ana":
+		# the second choice of the start row, in the middle of the panel
+		secim2 = _yazi("2 OYUNCU", Vector2(kutu.position.x + floorf(kutu.boyut.x / 2.0) + 16, ust + 8), SOLUK, sayfa_kok)
+		alti = ColorRect.new()
+		alti.size = Vector2(1, 1)
+		sayfa_kok.add_child(alti)
+	else:
+		secim2 = null
+		alti = null
 	_guncelle()
 
 
@@ -482,6 +493,8 @@ func _deger(id: String) -> String:
 			return "< HD-2D >" if Ayar.grafik_hd else "< KLASİK >"
 		"tamekran":
 			return "< AÇIK >" if Ayar.tam_ekran else "< KAPALI >"
+		"egitim":
+			return ("< AÇIK >" if not Ayar.egitim_bitti else "< BİTTİ >") if Ayar.egitim else "< KAPALI >"
 		"karakter":
 			return "< %s >" % Ayar.KARAKTER_ADLARI[Ayar.karakter]
 		"dmermi":
@@ -491,10 +504,10 @@ func _deger(id: String) -> String:
 
 func _aciklama(id: String) -> String:
 	match id:
-		"basla1":
-			return "Tek kişi oyna." + (" Bölüm ve zorluk aşağıda." if pickable > 0 else "")
-		"basla2":
-			return "1P: ok tuşları + Z X C, ya da 1. kol\n2P: I J K L + U O P, ya da 2. kol"
+		"basla":
+			if Ayar.oyuncu_sayisi == 2:
+				return "1P: ok tuşları + Z X C, ya da 1. kol\n2P: I J K L + U O P, ya da 2. kol"
+			return "Tek kişi oyna. Sağa basınca 2 OYUNCU."
 		"bolum":
 			return level_adlari[level_i] if level_i < level_adlari.size() else ""
 		"zorluk":
@@ -521,6 +534,8 @@ func _aciklama(id: String) -> String:
 			return "KESKİN: ekranı doldurur, pikseller net\nTAM KAT: sadece tam katlarla büyütür"
 		"tamekran":
 			return "F11 ya da Alt+Enter ile de değişir."
+		"egitim":
+			return "Yeni başlayanlar için görevler: zıpla, ateş et,\nyat, atıl... AÇIK seçince baştan gösterilir."
 		"karakter":
 			return "Oynadığın askerin görünümü:\nKIRMIZI, MAVİ ya da KLASİK."
 		"dmermi":
@@ -545,7 +560,17 @@ func _guncelle() -> void:
 	serit.position = Vector2(kutu.position.x + 4, y - 3)
 	serit.boyut = Vector2(kutu.boyut.x - 8, minf(14.0, satir_adim))
 	for i in etiketler.size():
-		etiketler[i].position.x = kutu.position.x + 24 + (2 if i == satir else 0)
+		etiketler[i].position.x = kutu.position.x + 24 + (2 if i == satir and ids[i] != "basla" else 0)
+	# the start row: the chosen one bright and underlined, the other dim
+	if secim2 and ids[0] == "basla":
+		var iki := Ayar.oyuncu_sayisi == 2
+		var on := satir == 0
+		etiketler[0].color = (SARI if on else Color.WHITE) if not iki else Color(0.55, 0.5, 0.68)
+		secim2.color = (SARI if on else Color.WHITE) if iki else Color(0.55, 0.5, 0.68)
+		var hedef: Yazi = secim2 if iki else etiketler[0]
+		alti.position = Vector2(hedef.position.x - 1, hedef.position.y + 12)
+		alti.size = Vector2(Yazi.width_of(hedef.text) + 2, 1)
+		alti.color = SARI if on else Color(1, 1, 1, 0.5)
 	ok.position = Vector2(kutu.position.x + 9, y - 1)
 	bilgi.text = _aciklama(ids[satir])
 	bilgi.position.y = 211 if not bilgi.text.contains("\n") else 207
@@ -621,6 +646,9 @@ func _degistir(id: String, step: int) -> void:
 	match id:
 		"bolum":
 			level_i = wrapi(level_i + step, 0, pickable + 1)
+		"basla":
+			Ayar.oyuncu_sayisi = 2 if Ayar.oyuncu_sayisi == 1 else 1
+			Ayar.ayar_degisti()
 		"zorluk":
 			Ayar.zorluk = wrapi(Ayar.zorluk + step, 0, Ayar.ADLAR.size())
 		"muzik":
@@ -644,6 +672,13 @@ func _degistir(id: String, step: int) -> void:
 		"tamekran":
 			Ayar.tam_ekran = not Ayar.tam_ekran
 			Ayar.ayar_degisti()
+		"egitim":
+			if Ayar.egitim and Ayar.egitim_bitti:
+				Ayar.egitim_bitti = false      # start the tasks over
+			else:
+				Ayar.egitim = not Ayar.egitim
+				Ayar.egitim_bitti = false
+			Ayar.ayar_degisti()
 		"karakter":
 			Ayar.karakter = wrapi(Ayar.karakter + step, 0, Ayar.KARAKTER_ADLARI.size())
 			Ayar.ayar_degisti()
@@ -658,9 +693,7 @@ func _degistir(id: String, step: int) -> void:
 
 func _sec(id: String) -> void:
 	match id:
-		"basla1", "basla2":
-			Ayar.oyuncu_sayisi = 2 if id == "basla2" else 1
-			Ayar.ayar_degisti()
+		"basla":
 			Ses.play("start")
 			Ses.stop_song()
 			flas.color.a = 0.85
@@ -704,7 +737,8 @@ func esc() -> bool:
 
 func _cikis_adim() -> void:
 	cikis -= 1
-	etiketler[satir].visible = (cikis >> 2) & 1 == 0
+	var yanan: Yazi = secim2 if ids[satir] == "basla" and secim2 and Ayar.oyuncu_sayisi == 2 else etiketler[satir]
+	yanan.visible = (cikis >> 2) & 1 == 0
 	karanlik.color.a = clampf((30 - cikis) / 30.0, 0.0, 1.0)
 	if cikis == 0:
 		secim.emit("basla")

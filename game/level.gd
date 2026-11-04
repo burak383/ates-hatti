@@ -162,6 +162,8 @@ var player2: Player = null
 var oyuncular: Array = []
 var input_source2: Callable
 var iki_oyuncu := false
+var egitim := false     # v3.6: show the training tasks (main.gd decides)
+var _merdiven_ipucu := false
 var actors: Node2D
 var enemies: Array = []
 var bullets: Array = []
@@ -325,6 +327,10 @@ func _ready() -> void:
 	add_child(hud)
 	camera.position = cam
 	hud.show_title(bolum_adi, alt_baslik)
+	if egitim:
+		var eg := Egitim.new()
+		hud.add_child(eg)
+		eg.kur(self)
 	Ses.song(muzik)
 
 
@@ -556,6 +562,13 @@ func _physics_process(_delta: float) -> void:
 		off = Vector2(0, 2 if (shake >> 1) & 1 else -2)
 	camera.position = cam.floor() + off
 	_check_flags()
+	# v3.6: the first ladder or rope on screen: how to use it, once
+	if not _merdiven_ipucu and not tirmanma.is_empty() and frame % 10 == 0 and player.alive():
+		for c in tirmanma:
+			if absf(c.x * 16 + 8 - player.pos.x) < 72 and absf(c.y * 16 - player.pos.y) < 64:
+				_merdiven_ipucu = true
+				hud.show_note("MERDİVEN: YUKARI İLE TUTUN, ZIPLA İLE BIRAK")
+				break
 	if frame == 170 and ipucu != "":
 		hud.show_note(ipucu)
 	_update_popups()

@@ -55,6 +55,8 @@ var tam_ekran := true
 ## (araclar/grafik/oyuncu_asker.py)
 var karakter := 3          # v3.6: KOMANDO (the new look) by default
 var oyuncu_sayisi := 1     # v3.6 co-op: 1 or 2 players (title menu)
+var egitim := true         # v3.6: training tasks for new players (AYARLAR > EĞİTİM)
+var egitim_bitti := false  # all of them done once
 const KARAKTER_ADLARI := ["KLASİK", "KIRMIZI", "MAVİ", "KOMANDO"]
 const KARAKTER_ONEK := ["p", "pk", "pm", "pg"]
 ## v1.9.1: enemy bullet speed (AYARLAR > DÜŞMAN MERMİSİ), on top of the
@@ -99,6 +101,8 @@ func _ready() -> void:
 		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
 		karakter = clampi(int(cfg.get_value("ayar", "karakter", karakter)), 0, KARAKTER_ADLARI.size() - 1)
 		oyuncu_sayisi = clampi(int(cfg.get_value("ayar", "oyuncu_sayisi", 1)), 1, 2)
+		egitim = bool(cfg.get_value("ayar", "egitim", true))
+		egitim_bitti = bool(cfg.get_value("ayar", "egitim_bitti", false))
 		# v3.6: everyone meets the new commando once (the choice stays in AYARLAR)
 		if not cfg.has_section_key("ayar", "komando_v36"):
 			karakter = 3
@@ -160,6 +164,8 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "tam_ekran", tam_ekran)
 	cfg.set_value("ayar", "karakter", karakter)
 	cfg.set_value("ayar", "oyuncu_sayisi", oyuncu_sayisi)
+	cfg.set_value("ayar", "egitim", egitim)
+	cfg.set_value("ayar", "egitim_bitti", egitim_bitti)
 	cfg.set_value("ayar", "komando_v36", true)
 	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
 	cfg.set_value("ayar", "otomatik_ates", otomatik_ates)
