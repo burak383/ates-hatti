@@ -351,7 +351,8 @@ Komut satırı seçenekleri (AtesHatti.exe -- ... şeklinde):
 
 2 OYUNCU (CO-OP, v3.6)
 ---------------------
-Ana menüde OYUNCU < 2 > seç: iki kişi aynı anda oynar.
+Ana menüde "2 OYUNCU"yu seç: iki kişi aynı anda oynar ("1 OYUNCU"
+tek kişilik oyunu başlatır).
   1P: ok tuşları, Z zıpla, X ateş, C atıl, V turbo, Enter start
       ya da 1. oyun kolu
   2P: I J K L hareket, U zıpla, O ateş, P atıl, Y turbo, 7 start
@@ -374,8 +375,8 @@ Başlatmak için:
   * TEST_BOTU_IZLE.bat    normal hızda, sesli: oynayışını izlemek için
   * TEST_BOTU_2P.bat      (v3.6) 2 OYUNCU: iki bot aynı anda oynar; co-op
                           (kamera, doğma, can, düşman hedefleri) denenir.
-                          Ana menüde OYUNCU < 2 > seçiliyken TEST BOTU da
-                          iki botla oynar.
+                          En son 2 OYUNCU oynandıysa menüdeki
+                          TEST BOTU da iki botla oynar.
   * ya da ana menüde TEST BOTU satırı (oyun koluyla da seçilir)
 Durdurmak için Select (ya da Esc): o ana kadarki rapor yazılır.
 Rapor oyunun yanındaki test_raporu\<tarih_saat>\ klasörüne yazılır

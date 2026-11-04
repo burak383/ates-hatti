@@ -378,7 +378,8 @@ func _sayfa_kur(ad: String) -> void:
 	var adim := 15.0
 	match ad:
 		"ana":
-			satirlar = [["basla", "BAŞLA"], ["oyuncu", "OYUNCU"]]
+			# v3.6: "1 OYUNCU" / "2 OYUNCU" start the game themselves
+			satirlar = [["basla1", "1 OYUNCU"], ["basla2", "2 OYUNCU"]]
 			if pickable > 0:
 				satirlar.append(["bolum", "BÖLÜM"])
 			satirlar += [["zorluk", "ZORLUK"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"],
@@ -439,6 +440,8 @@ func _sayfa_kur(ad: String) -> void:
 				sayfa_kok.add_child(c)
 				parcalar.append(c)
 			cubuklar.append([i, parcalar])
+	if ad == "ana" and Ayar.oyuncu_sayisi == 2:
+		satir = maxi(0, ids.find("basla2"))   # the last way played
 	_guncelle()
 
 
@@ -465,8 +468,6 @@ func _deger(id: String) -> String:
 			return "< %d >" % (level_i + 1)
 		"zorluk":
 			return "< %s >" % Ayar.ad()
-		"oyuncu":
-			return "< %d >" % Ayar.oyuncu_sayisi
 		"muzik":
 			return "%d" % Ayar.ses_muzik
 		"efekt":
@@ -490,16 +491,14 @@ func _deger(id: String) -> String:
 
 func _aciklama(id: String) -> String:
 	match id:
-		"basla":
-			return "Seçtiğin bölüm ve zorlukla oyuna başla." if pickable > 0 else "Oyuna başla!"
+		"basla1":
+			return "Tek kişi oyna." + (" Bölüm ve zorluk aşağıda." if pickable > 0 else "")
+		"basla2":
+			return "1P: ok tuşları + Z X C, ya da 1. kol\n2P: I J K L + U O P, ya da 2. kol"
 		"bolum":
 			return level_adlari[level_i] if level_i < level_adlari.size() else ""
 		"zorluk":
 			return ZORLUK_ACIKLAMA[Ayar.zorluk]
-		"oyuncu":
-			if Ayar.oyuncu_sayisi == 2:
-				return "1P: ok tuşları + Z X C, ya da 1. kol\n2P: I J K L + U O P, ya da 2. kol"
-			return "Tek kişi. 2 seçersen bir arkadaşın katılır."
 		"ayarlar":
 			return "Karakter, ses, mermiler ve ekran."
 		"kontrol":
@@ -624,9 +623,6 @@ func _degistir(id: String, step: int) -> void:
 			level_i = wrapi(level_i + step, 0, pickable + 1)
 		"zorluk":
 			Ayar.zorluk = wrapi(Ayar.zorluk + step, 0, Ayar.ADLAR.size())
-		"oyuncu":
-			Ayar.oyuncu_sayisi = 2 if Ayar.oyuncu_sayisi == 1 else 1
-			Ayar.ayar_degisti()
 		"muzik":
 			Ayar.ses_muzik = clampi(Ayar.ses_muzik + step, 0, 10)
 			Ayar.ayar_degisti()
@@ -662,7 +658,9 @@ func _degistir(id: String, step: int) -> void:
 
 func _sec(id: String) -> void:
 	match id:
-		"basla":
+		"basla1", "basla2":
+			Ayar.oyuncu_sayisi = 2 if id == "basla2" else 1
+			Ayar.ayar_degisti()
 			Ses.play("start")
 			Ses.stop_song()
 			flas.color.a = 0.85

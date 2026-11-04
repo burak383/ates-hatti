@@ -45,7 +45,7 @@ v3.6
   parlak, az önce verilen hasar açık renkli iz bırakıyor. Mesajlar ve
   bölüm başlığı kurdele üstünde açılıyor; duraklatma ve istihbarat
   kartı çerçeveli panelde.
-* 2 OYUNCU (CO-OP): ana menüde OYUNCU < 2 >. İkinci oyuncu yeşil zırhlı
+* 2 OYUNCU (CO-OP): ana menüde "1 OYUNCU" ve "2 OYUNCU" (BAŞLA yerine). İkinci oyuncu yeşil zırhlı
   KOMANDO (2. oyun kolu ya da I J K L / U O P). Ayrı canlar ve silahlar,
   ortak puan; ekran geride kalanı bekler, ölen arkadaşının yanına iner,
   canı biten START ile arkadaşından can alır. HUD'da 2P göstergesi sağda.
