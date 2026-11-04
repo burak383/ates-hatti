@@ -1,5 +1,69 @@
 ## In-level HUD: lives, the current weapon, level title, pause and messages.
+## v3.6: framed plates (1P with lives, hearts and a weapon badge; the score
+## rolling up with leading zeros), boss bars with a frame, a bevel, tick
+## marks and a pale "chip" showing the damage just taken.
 extends CanvasLayer
+
+## A dark see-through plate with a thin warm edge.
+class Plaka extends Node2D:
+	var boyut := Vector2(90, 30)
+
+	func _draw() -> void:
+		var w := boyut.x
+		var h := boyut.y
+		draw_rect(Rect2(1, 0, w - 2, h), Color(0.02, 0.01, 0.05, 0.6))
+		draw_rect(Rect2(0, 1, w, h - 2), Color(0.02, 0.01, 0.05, 0.6))
+		draw_rect(Rect2(1, 1, w - 2, h - 2), Color(0.1, 0.05, 0.16, 0.55))
+		draw_rect(Rect2(2, 1, w - 4, 1), Color(1.0, 0.82, 0.55, 0.55))
+		draw_rect(Rect2(2, h - 2, w - 4, 1), Color(0.6, 0.3, 0.2, 0.45))
+		draw_rect(Rect2(1, 2, 1, h - 4), Color(1.0, 0.82, 0.55, 0.3))
+
+
+## The weapon badge: a bevelled hexagon in the weapon's colour.
+class Rozet extends Node2D:
+	var renk := Color("9a94a8")
+
+	func _draw() -> void:
+		var k := renk.darkened(0.55)
+		var pts := PackedVector2Array([Vector2(4, 0), Vector2(12, 0), Vector2(16, 4), Vector2(16, 11),
+			Vector2(12, 15), Vector2(4, 15), Vector2(0, 11), Vector2(0, 4)])
+		draw_colored_polygon(pts, k)
+		var ic := PackedVector2Array([Vector2(4, 1), Vector2(12, 1), Vector2(15, 4), Vector2(15, 11),
+			Vector2(12, 14), Vector2(4, 14), Vector2(1, 11), Vector2(1, 4)])
+		draw_colored_polygon(ic, renk)
+		draw_rect(Rect2(4, 1, 8, 1), renk.lightened(0.5))
+		draw_rect(Rect2(2, 3, 2, 1), renk.lightened(0.35))
+		draw_rect(Rect2(4, 13, 8, 1), renk.darkened(0.3))
+
+
+## Boss bars: [x, y, w, fill, chip, flash, dead] each.
+class Cubuklar extends Node2D:
+	var liste: Array = []
+
+	func _draw() -> void:
+		for b in liste:
+			var x: float = b[0]
+			var y: float = b[1]
+			var w: float = b[2]
+			var f: float = b[3]
+			var chip: float = b[4]
+			var dead: bool = b[6]
+			draw_rect(Rect2(x - 2, y - 1, w + 4, 8), Color(0.02, 0.01, 0.04, 0.85))
+			draw_rect(Rect2(x - 1, y - 2, w + 2, 10), Color(0.02, 0.01, 0.04, 0.85))
+			draw_rect(Rect2(x - 1, y - 1, w + 2, 1), Color(1.0, 0.8, 0.55, 0.6))
+			draw_rect(Rect2(x - 1, y + 6, w + 2, 1), Color(0.5, 0.25, 0.2, 0.6))
+			draw_rect(Rect2(x, y, w, 6), Color("3a1a20") if dead else Color("1a1020"))
+			if chip > f:
+				draw_rect(Rect2(x + roundf(w * f), y, roundf(w * (chip - f)), 6), Color(1.0, 0.95, 0.8, 0.85))
+			var c: Color = Color("fff6e0") if b[5] else (Color("ff5a4a") if f > 0.5 else (Color("ffb040") if f > 0.25 else Color("ffe060")))
+			var fw := roundf(w * f)
+			if fw > 0:
+				draw_rect(Rect2(x, y, fw, 6), c.darkened(0.25))
+				draw_rect(Rect2(x, y, fw, 4), c)
+				draw_rect(Rect2(x, y, fw, 1), c.lightened(0.45))
+			for k in range(1, 10):
+				var tx := x + roundf(w * k / 10.0)
+				draw_rect(Rect2(tx, y + 4, 1, 2), Color(0, 0, 0, 0.35))
 
 const WEAPON_LETTER := ["", "H", "Y", "L", "A", "G", "R"]
 const W := Level.VIEW.x
@@ -18,6 +82,18 @@ var lives_flash := 0
 var title_timer := 0
 var warn_timer := 0
 var perde: ColorRect     # dims the game while paused
+var sol_plaka: Plaka
+var sag_plaka: Plaka
+var rozet: Rozet
+var rozet_harf: Yazi
+var oyuncu_etiket: Yazi
+var puan_etiket: Yazi
+var cubuk_ciz: Cubuklar
+var gosterilen_puan := 0.0
+var chip_tek := 1.0
+var chip_seg: Array[float] = [1.0, 1.0, 1.0, 1.0]
+const SILAH_RENK := [Color("9a94a8"), Color("ff9a3a"), Color("ff4a4a"), Color("4ad8ff"), Color("ffb020"),
+	Color("6ae06a"), Color("c070ff")]
 var bar_back: ColorRect
 var bar_fill: ColorRect
 var bar_name: Yazi
@@ -39,30 +115,56 @@ func _ready() -> void:
 	perde.size = Level.VIEW
 	perde.visible = false
 	add_child(perde)
+	sol_plaka = Plaka.new()
+	sol_plaka.position = Vector2(3, 3)
+	add_child(sol_plaka)
+	sag_plaka = Plaka.new()
+	sag_plaka.boyut = Vector2(104, 30)
+	sag_plaka.position = Vector2(W - 3 - 104, 3)
+	add_child(sag_plaka)
+	oyuncu_etiket = Yazi.new()
+	oyuncu_etiket.text = "1P"
+	oyuncu_etiket.position = Vector2(8, 6)
+	oyuncu_etiket.color = Color("ff7a5a")
+	add_child(oyuncu_etiket)
 	for i in 5:
 		var s := Sprites.make_sprite()
-		s.position = Vector2(14 + i * 13, 14)
+		s.position = Vector2(30 + i * 12, 13)
 		add_child(s)
 		lives.append(s)
 	for i in 5:
 		var h := Sprites.make_sprite()
-		h.position = Vector2(12 + i * 9, 27)
+		h.position = Vector2(12 + i * 9, 26)
 		add_child(h)
 		hearts.append(h)
+	rozet = Rozet.new()
+	add_child(rozet)
+	rozet_harf = Yazi.new()
+	rozet_harf.hiza = Yazi.Hiza.ORTA
+	rozet_harf.color = Color.WHITE
+	rozet_harf.cerceve_renk = Color(0.08, 0.04, 0.1)
+	add_child(rozet_harf)
 	weapon_label = Yazi.new()
 	weapon_label.position = Vector2(10, 22)
 	weapon_label.color = Color("ffd060")
 	add_child(weapon_label)
+	puan_etiket = Yazi.new()
+	puan_etiket.text = "PUAN"
+	puan_etiket.position = Vector2(W - 102, 6)
+	puan_etiket.color = Color("c8b8e0")
+	add_child(puan_etiket)
 	score_label = Yazi.new()
 	score_label.hiza = Yazi.Hiza.SAG
-	score_label.position = Vector2(W - 8, 5)
+	score_label.position = Vector2(W - 8, 6)
 	score_label.color = Color("fff2a0")
 	add_child(score_label)
 	next_label = Yazi.new()
 	next_label.hiza = Yazi.Hiza.SAG
-	next_label.position = Vector2(W - 8, 19)
+	next_label.position = Vector2(W - 8, 18)
 	next_label.color = Color("8fd89a")
 	add_child(next_label)
+	cubuk_ciz = Cubuklar.new()
+	add_child(cubuk_ciz)
 	center = Yazi.new()
 	center.hiza = Yazi.Hiza.ORTA
 	center.position = Vector2(ORTA, 96)
@@ -120,11 +222,17 @@ func refresh() -> void:
 				lives[i].visible = false
 		else:
 			lives[i].visible = false
-	if level.score != shown_score:
-		shown_score = level.score
-		score_label.text = str(shown_score)
+	# the score rolls up to the real one
+	if gosterilen_puan < level.score:
+		gosterilen_puan = minf(level.score, gosterilen_puan + maxf(7.0, (level.score - gosterilen_puan) * 0.18))
+	else:
+		gosterilen_puan = level.score
+	var gp := int(gosterilen_puan)
+	if gp != shown_score:
+		shown_score = gp
+		score_label.text = "%07d" % shown_score
 		var step: int = Ayar.ekstra_can()
-		next_label.text = "+1 CAN: %d" % ((shown_score / step + 1) * step)
+		next_label.text = "+1 CAN %d" % ((level.score / step + 1) * step)
 	_boss_bar()
 	if lives_flash > 0:
 		lives_flash -= 1
@@ -134,13 +242,26 @@ func refresh() -> void:
 			Sprites.show(hearts[i], "hud_kalp" if i < p.hp else "hud_kalp_bos")
 		else:
 			hearts[i].visible = false
-	weapon_label.position = Vector2(10 + (p.hp_max * 9 + 4 if show_hearts else 0), 22)
-	var letter: String = WEAPON_LETTER[p.weapon]
+	# 1P plate: lives on top, hearts under them, the weapon badge on the right
+	var sol_w := 30.0 + maxi(shown, 2) * 12.0
+	if show_hearts:
+		sol_w = maxf(sol_w, 10.0 + p.hp_max * 9.0)
+	sol_w += 20.0
+	sol_plaka.boyut = Vector2(sol_w, 30)
+	sol_plaka.queue_redraw()
+	var silah: int = clampi(p.weapon, 0, SILAH_RENK.size() - 1)
+	rozet.renk = SILAH_RENK[silah]
+	rozet.position = Vector2(3 + sol_w - 21, 10)
+	rozet.queue_redraw()
+	rozet_harf.text = WEAPON_LETTER[silah] if silah > 0 else "-"
+	rozet_harf.position = Vector2(rozet.position.x + 8, rozet.position.y + 3)
+	var ek := ""
 	if p.rapid:
-		letter += "+"
+		ek += "+"
 	if p.dron and is_instance_valid(p.dron):
-		letter += " D"
-	weapon_label.text = letter
+		ek += "D"
+	weapon_label.text = ek
+	weapon_label.position = Vector2(rozet.position.x + 1, rozet.position.y - 9)
 	if title_timer > 0:
 		title_timer -= 1
 		if title_timer == 0 and not level.paused:
@@ -161,21 +282,29 @@ func _boss_bar() -> void:
 	var on: bool = b != null and is_instance_valid(b) and "max_hp" in b and b.max_hp > 0 and b.hp > 0 \
 		and not b.removed
 	var parts: Array = b.parcalar if on and "parcalar" in b else []
-	bar_back.visible = on and parts.is_empty()
-	bar_fill.visible = on and parts.is_empty()
+	bar_back.visible = false
+	bar_fill.visible = false
 	bar_name.visible = on
+	var liste: Array = []
 	for i in seg_back.size():
 		var show := i < parts.size()
-		seg_back[i].visible = show
-		seg_fill[i].visible = show
+		seg_back[i].visible = false
+		seg_fill[i].visible = false
 		seg_name[i].visible = show
 	if not on:
+		cubuk_ciz.liste = []
+		cubuk_ciz.queue_redraw()
+		chip_tek = 1.0
+		for i in chip_seg.size():
+			chip_seg[i] = 1.0
 		return
+	cubuk_ciz.liste = liste
 	bar_name.text = str(b.get("boss_adi")) if b.get("boss_adi") != null else ""
 	if parts.is_empty():
 		var f := clampf(float(b.hp) / b.max_hp, 0.0, 1.0)
-		bar_fill.size.x = roundf(BAR_W * f)
-		bar_fill.color = _bar_color(f)
+		chip_tek = maxf(f, chip_tek - 0.006) if chip_tek > f else f
+		liste.append([ORTA - BAR_W / 2, 16.0, BAR_W, f, chip_tek, false, false])
+		cubuk_ciz.queue_redraw()
 		return
 	# one short bar per weapon, side by side, its name under it
 	var n := parts.size()
@@ -194,16 +323,13 @@ func _boss_bar() -> void:
 		seg_hp[i] = pp.hp
 		if seg_flash[i] > 0:
 			seg_flash[i] -= 1
-		seg_back[i].position = Vector2(x - 1, 16)
-		seg_back[i].size = Vector2(w + 2, 6)
 		var f := clampf(float(pp.hp) / pp.max_hp, 0.0, 1.0)
-		seg_fill[i].position = Vector2(x, 17)
-		seg_fill[i].size = Vector2(roundf(w * f), 4)
-		seg_fill[i].color = Color("fff6e0") if seg_flash[i] > 0 else _bar_color(f)
+		chip_seg[i] = maxf(f, chip_seg[i] - 0.008) if chip_seg[i] > f else f
+		liste.append([x, 16.0, w, f, chip_seg[i], seg_flash[i] > 0, pp.hp <= 0])
 		seg_name[i].position = Vector2(x + floorf(w / 2), 25)
 		seg_name[i].text = pp.ad
 		seg_name[i].color = Color("ffd8c8") if pp.hp > 0 else Color("6a5a70")
-		seg_back[i].color = Color("1a1020") if pp.hp > 0 else Color("3a1a20")
+	cubuk_ciz.queue_redraw()
 
 
 func _bar_color(f: float) -> Color:
@@ -238,8 +364,18 @@ func show_note(text: String) -> void:
 	title_timer = 100
 
 
+var durak_plaka: Plaka
+
+
 func set_paused(on: bool) -> void:
 	perde.visible = on
+	if durak_plaka == null:
+		durak_plaka = Plaka.new()
+		durak_plaka.boyut = Vector2(220, 52)
+		durak_plaka.position = Vector2(ORTA - 110, 86)
+		add_child(durak_plaka)
+		move_child(durak_plaka, perde.get_index() + 1)
+	durak_plaka.visible = on
 	center.boyut = Yazi.BUYUK if on else Yazi.KUCUK
 	center.position = Vector2(ORTA, 96)
 	center.text = "DURAKLATILDI" if on else ""
