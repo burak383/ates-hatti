@@ -10,3 +10,10 @@ func _kur() -> void:
 	boss_adi = "KANAL YİYİCİ"
 	score = 20000
 	tint = Color(0.72, 1.0, 0.78)
+
+
+func draw_sprite() -> void:
+	super.draw_sprite()
+	# the worm's sprites hang under a clipping rect: tint that
+	if kap:
+		kap.modulate = Color(0.62, 0.95, 0.66)

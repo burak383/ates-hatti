@@ -179,7 +179,12 @@ func _boss_bar() -> void:
 		return
 	# one short bar per weapon, side by side, its name under it
 	var n := parts.size()
-	var w := floorf((SEG_W - SEG_GAP * (n - 1)) / n)
+	# v3.5: wide enough for the longest name (SOL DOKUNAÇ, ÜST TARET...)
+	var en_uzun := 0
+	for pp in parts:
+		en_uzun = maxi(en_uzun, Yazi.width_of(pp.ad))
+	var w := maxf(floorf((SEG_W - SEG_GAP * (n - 1)) / n), float(en_uzun + 4))
+	w = minf(w, floorf((W - 24 - SEG_GAP * (n - 1)) / n))
 	var x0 := floorf(ORTA - (w * n + SEG_GAP * (n - 1)) / 2)
 	for i in n:
 		var pp = parts[i]
@@ -222,6 +227,9 @@ func flash_lives() -> void:
 func show_note(text: String) -> void:
 	if warn_timer > 0:
 		return
+	# a new note pushes the dossier card away quickly
+	if kart and kart_t > 20:
+		kart_t = 20
 	center.boyut = Yazi.KUCUK
 	center.color = Color("fff2a0")
 	center.position = Vector2(ORTA, 56)

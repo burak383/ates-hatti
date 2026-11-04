@@ -239,9 +239,9 @@ def kraken(phase, glow):
     eye(d, 104, base - 72, 16, glow, (120, 255, 200), int(math.sin(phase) * 3))
     # its beak and the water it rises from
     d.polygon([(94, base - 40), (114, base - 40), (104, base - 26)], fill=(230, 210, 140, 255))
-    d.rectangle([0, base - 14, k, base], fill=(30, 90, 140, 200))
-    for x in range(0, k, 12):
-        d.line([x, base - 14, x + 6, base - 14], fill=(160, 220, 255, 255))
+    # the foam where it breaks out of the dock's floor
+    for x in range(20, k - 20, 10):
+        d.ellipse([x - 5, base - 8, x + 5, base], fill=(200, 230, 255, 230))
     return im
 
 
