@@ -64,6 +64,10 @@ var jump_input := 0
 var surface := 0
 var anim_frame := 0
 var kos_sayac := 0      # v3.6: ticks of running, for looks with 8 running frames
+var tirman := false     # v3.6: holding on to a ladder or a rope
+var tirman_adim := 0    # climbing animation ticks
+var platform = null     # v3.6: the moving platform / belt under the feet
+const TIRMAN_HIZ := 1.0
 var anim_timer := 0
 var recoil_timer := 0
 var facing_left := false
@@ -133,7 +137,12 @@ func step(input: int) -> void:
 		4: _state_dying()
 		5: _state_dead()
 	match state:
-		2: _apply_y_vel_check_bottom(); _check_landing()
+		2:
+			if tirman:
+				if screen_pos().y >= 0xe0:
+					kill("dusme")
+			else:
+				_apply_y_vel_check_bottom(); _check_landing()
 		3, 4: _apply_y_vel(); _check_landing()
 		5:
 			if screen_pos().y < 0xe0:
@@ -166,6 +175,12 @@ const HAVA_NISAN := ["y", "u", "f", "d", "f", "f", "a", "f", "f", "d", "f", "u",
 ## Sprite key for the current frame in the chosen look (AYARLAR > KARAKTER).
 func _anahtar(pal: int) -> String:
 	var pre: String = Ayar.karakter_onek()
+	if tirman:
+		if pre == "pg":
+			if recoil_timer > 0:
+				return "pg_merdiven_ates_%d" % pal
+			return "pg_merdiven_%d_%d" % [(tirman_adim / 8) % 4, pal]
+		return "%s_18_%d" % [pre, pal]
 	if pre == "p":
 		return "p_%02x_%d" % [sprite_code, pal]
 	var shooting := recoil_timer > 0
@@ -219,6 +234,8 @@ func _init_attributes() -> void:
 	dash_guard = 0
 	air_dash_used = false
 	_eridi = false
+	tirman = false
+	platform = null
 
 
 ## Drop-in X: the last X if there is ground below, else the first ground from
@@ -249,10 +266,110 @@ func _safe_drop(x: float) -> bool:
 
 ## state 2: normal alive state
 func _state_alive() -> void:
+	if tirman:
+		_tirmanma()
+		return
 	_handle_weapon_fire()
 	_handle_movement()
 	_calc_sprite()
 	_set_aim_dir()
+	_tirmanma_basla()
+
+
+# ------------------------------------------------- v3.6: ladders, ropes --
+
+## Up on a ladder / rope (or jumping into one while holding up) grabs it;
+## down on the ground right above one climbs down onto it.
+func _tirmanma_basla() -> void:
+	if level.tirmanma.is_empty() or dash_timer > 0 or surface == 4 or state != 2:
+		return
+	var ayak := pos.y + LANDING_TEST
+	var tut := false
+	if ctrl & UP and (level.tirmanilir(pos.x, pos.y) or level.tirmanilir(pos.x, ayak - 10)):
+		# not when just jumping up past the top of it
+		tut = not (jump_status & 0x80 and vel.y < -1.5)
+	elif ctrl & DOWN and jump_status == 0 and level.tirmanilir(pos.x, ayak + 8) \
+			and not level.tirmanilir(pos.x, ayak - 2):
+		tut = true
+		pos.y += 8.0
+	if not tut:
+		return
+	tirman = true
+	pos.x = floorf(pos.x / 16.0) * 16.0 + 8.0
+	vel = Vector2.ZERO
+	jump_status = 0
+	jump_input = 0
+	surface = 0
+	platform = null
+	action_state = 0xff
+	sprite_code = 0x18
+
+
+## One frame on a ladder: up / down climbs, left / right turns, fire shoots
+## sideways, jump lets go. Off the top onto the floor above, off the bottom
+## onto the ground.
+func _tirmanma() -> void:
+	if new_life_timer > 0:
+		new_life_timer -= 1
+	if invincible_timer > 0:
+		invincible_timer -= 1
+	if recoil_timer > 0:
+		recoil_timer -= 1
+	if ctrl & LEFT:
+		facing_left = true
+	elif ctrl & RIGHT:
+		facing_left = false
+	aim_dir = AIM_TBL[0][1 if facing_left else 0]
+	_handle_weapon_fire()
+	action_state = 0xff
+	sprite_code = 0x18
+	if ctrl_diff & A:
+		tirman = false
+		vel.y = JUMP_VEL * 0.7
+		jump_status = 0x80
+		jump_input = ctrl & (LEFT | RIGHT)
+		anim_frame = 0
+		return
+	var dy := 0.0
+	if recoil_timer == 0:
+		if ctrl & UP:
+			dy = -TIRMAN_HIZ
+		elif ctrl & DOWN:
+			dy = TIRMAN_HIZ
+	var ayak := pos.y + LANDING_TEST
+	if dy < 0.0:
+		var bacak := ayak - 10.0
+		if not level.tirmanilir(pos.x, bacak):
+			# past the top of the ladder: climb on until the feet are on the
+			# floor it leads to, then stand there
+			var code: int = level.bg_collision_code(pos.x, bacak)
+			if code != 0 and code != 4:
+				var hedef: float = level.landing_y(pos.x, bacak, code, LANDING_TEST)
+				if pos.y + dy <= hedef:
+					tirman = false
+					jump_status = 0
+					vel = Vector2.ZERO
+					pos.y = hedef
+					surface = code
+					return
+			else:
+				dy = 0.0          # the top of a rope in the open: hang there
+		elif level.head_blocked(pos.x, pos.y - 10):
+			dy = 0.0
+	elif dy > 0.0:
+		var code: int = level.bg_collision_code(pos.x, ayak + 1)
+		if code != 0 and code != 1 and not level.tirmanilir(pos.x, ayak + 1):
+			# solid ground under the feet: stand on it
+			tirman = false
+			_check_landing()
+			return
+		if not level.tirmanilir(pos.x, ayak - 10) and not level.tirmanilir(pos.x, ayak + 2):
+			tirman = false
+			_set_fall_from_ledge()
+			return
+	pos.y += dy
+	if dy != 0.0:
+		tirman_adim += 1
 
 
 ## state 3: hit, start falling back
@@ -347,6 +464,7 @@ func kill(cause := "") -> void:
 			dron_kaybet()
 		state = 1
 		return
+	tirman = false
 	level.sound("player_death")
 	if cause == "asit":
 		# burnt up: nothing falls back, the steam rises, then a new life
@@ -557,7 +675,26 @@ func _apply_y_vel() -> void:
 func _check_landing() -> void:
 	surface = 0
 	if jump_status & 0x80 and floori(vel.y) <= 0:
+		platform = null
 		return
+	# v3.6: lifts, moving platforms and conveyor belts
+	var pl = level.platform_bul(pos.x, pos.y + LANDING_TEST, vel.y) if not level.platformlar.is_empty() else null
+	if pl:
+		if jump_status != 0:
+			level.sound("land")
+		surface = 1
+		jump_status = 0
+		jump_input = 0
+		vel.y = 0.0
+		pos.y = pl.ust + 3.0 - LANDING_TEST
+		var tas: float = pl.dx + pl.itme
+		if tas != 0.0 and not level.wall_in_range(pos.x + signf(tas) * 10.0, pos.y + 4):
+			var sx: float = pos.x + tas - level.cam.x
+			if sx >= 0x10 and sx < Level.VIEW.x - 0x10:
+				pos.x += tas
+		platform = pl
+		return
+	platform = null
 	var tx := pos.x
 	var ty := pos.y + LANDING_TEST
 	var code: int = level.bg_collision_code(tx, ty)

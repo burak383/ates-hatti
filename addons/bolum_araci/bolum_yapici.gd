@@ -171,6 +171,9 @@ const DUSMAN := {
 	"7": ["flying_capsule", 6],
 	# v2.0: G homing missiles, R rockets, D helper drone
 	"8": ["flying_capsule", 7], "9": ["flying_capsule", 8], "0": ["flying_capsule", 9],
+	# v3.6: "[" lift (rises 6 cells), "]" sliding platform (6 cells right),
+	# "}" press under a ceiling
+	"[": ["asansor", 6], "]": ["yatay_platform", 6], "}": ["pres", 0],
 }
 ## decoration character -> [tile, tile above it or ""]
 const DEKOR := {
@@ -196,7 +199,7 @@ const SUSLAR := {
 const SUS_DOKU := "res://assets/cevre/cevre.png"
 const ARKA := {"W": "duvar", "n": "duvar_pencere", "v": "duvar_izgara", "s": "duvar_serit",
 	"t": "duvar_ust", "p": "duvar_boru"}
-const SOLID := "#/\\%&w$_"
+const SOLID := "#/\\%&w$_<>"
 
 var tiles := {}
 var errors: PackedStringArray = []
@@ -385,6 +388,7 @@ func _make_scene(name: String) -> Node2D:
 			_place_back(back, x, y)
 	var spawn_script := load("res://game/enemy_spawn.gd")
 	var n := 0
+	var tirmanma: Array = []
 	for y in h:
 		for x in w:
 			var ch := _z(x, y)
@@ -394,6 +398,25 @@ func _make_scene(name: String) -> Node2D:
 				_put(lava, x, y, "lav_ust" if ch == "^" else "lav")
 			elif ch == "+":
 				_put(ground, x, y, "titrek")
+			elif ch == "|" or ch == ":":
+				# v3.6: ladder / rope cells: no ground, the level draws them
+				tirmanma.append(Vector3i(x, y, 1 if ch == ":" else 0))
+			elif ch == "<" or ch == ">":
+				# v3.6: a conveyor belt on top of the ground: the cell is ground,
+				# the first cell of a run places the belt (its length, + 100 = left)
+				_place_ground(ground, x, y, "#")
+				if _z(x - 1, y) != ch:
+					var n_bant := 1
+					while _z(x + n_bant, y) == ch:
+						n_bant += 1
+					var mb := Marker2D.new()
+					mb.set_script(spawn_script)
+					n += 1
+					mb.name = "bant_%d" % n
+					mb.set("enemy_type", "bant")
+					mb.set("attrs", n_bant + (100 if ch == "<" else 0))
+					mb.position = Vector2(x * 16 + 8, y * 16 + 8)
+					_add(root, enemies, mb)
 			elif _solid(ch) or ch in ["=", "-", "~"]:
 				_place_ground(ground, x, y, ch)
 				if ch == "&" and _z(x, y + 1) != "&" and _crate_row(x, y) == 1:
@@ -440,6 +463,8 @@ func _make_scene(name: String) -> Node2D:
 				_add(root, enemies, m)
 			else:
 				errors.append("bilinmeyen karakter '%s' (%d,%d)" % [ch, x, y])
+	if not tirmanma.is_empty():
+		root.set_meta("tirmanma", tirmanma)
 	# grass caps above the start piece of each slope
 	for y in h:
 		for x in w:

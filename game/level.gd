@@ -79,6 +79,11 @@ const LAND_FINAL := [9, 1, 0x0f, 2, 0, 0x0a]
 const LAND_RISING := [true, true, true, false, false, false]
 
 const ENEMY_SCRIPTS := {
+	# v3.6: lifts, moving platforms, conveyor belts, presses
+	"asansor": preload("res://game/enemies/asansor.gd"),
+	"yatay_platform": preload("res://game/enemies/yatay_platform.gd"),
+	"bant": preload("res://game/enemies/bant.gd"),
+	"pres": preload("res://game/enemies/pres.gd"),
 	"soldier": preload("res://game/enemies/soldier.gd"),
 	"sniper": preload("res://game/enemies/sniper.gd"),
 	"flying_capsule": preload("res://game/enemies/flying_capsule.gd"),
@@ -178,6 +183,11 @@ var boss = null
 var cam_max_x := INF    # the boss arena stops the camera here
 var cam_kilit_y := -1.0 # v1.7: a boss can also hold the camera at this height
 var shake := 0
+## v3.6: moving platforms, lifts and belts standing in the level (HareketliPlatform)
+var platformlar: Array = []
+## v3.6: ladder and rope cells (Vector2i -> 0 ladder, 1 rope), from the
+## level tool's "tirmanma" metadata ("|" and ":" in the level file)
+var tirmanma := {}
 var frame := 0
 var test_start_x := -1.0  # start with the camera's left edge here (continue / test)
 var test_start_y := -1.0  # test option --y: start standing on this row
@@ -266,6 +276,14 @@ func _ready() -> void:
 		add_child(isik)
 		isik.kur(self)
 		add_child(Parcacik.new())
+	# v3.6: ladders and ropes
+	for c in get_meta("tirmanma", []):
+		tirmanma[Vector2i(c.x, c.y)] = c.z
+	if not tirmanma.is_empty():
+		var md := Merdivenler.new()
+		add_child(md)
+		move_child(md, tiles.get_index() + 1)
+		md.kur(self)
 	# v3.0: posts under bridges and catwalks (they no longer float)
 	var ds := Destek.new()
 	add_child(ds)
@@ -612,18 +630,27 @@ func _run_autoscroll() -> void:
 
 
 ## Enemies appear as the camera reaches their spawn point
+## v3.6: parts of the level, not enemies: they come with --dusmansiz and
+## during boss fights too
+const MEKANIK := ["asansor", "yatay_platform", "bant", "pres"]
+
+
 func _spawn_enemies() -> void:
-	if dusmansiz:
-		return
 	for s in spawns:
 		if s.done:
 			continue
+		if dusmansiz and not s.type in MEKANIK:
+			continue
 		var p: Vector2 = s.pos
 		var reach := -48.0 if s.type.begins_with("boss_") or s.type.begins_with("ara_") else 8.0
-		if p.x > cam.x + VIEW.x + reach or p.y < cam.y - 16 or p.y > cam.y + VIEW.y + 16:
+		var dikey := 16.0
+		if s.type in MEKANIK:
+			reach = 64.0
+			dikey = 240.0
+		if p.x > cam.x + VIEW.x + reach or p.y < cam.y - dikey or p.y > cam.y + VIEW.y + dikey:
 			continue
 		if boss != null and not (s.type.begins_with("boss_") or s.type.begins_with("ara_") \
-				or s.type == "flying_capsule"):
+				or s.type == "flying_capsule" or s.type in MEKANIK):
 			continue   # nothing else joins a boss fight (they come after it)
 		s.done = true
 		if p.x < cam.x - 16:
@@ -922,6 +949,19 @@ func state_for_next() -> Dictionary:
 
 
 # -------------------------------------------------------------- collision --
+
+## v3.6: is there a ladder or a rope at this point?
+func tirmanilir(x: float, y: float) -> bool:
+	return tirmanma.has(Vector2i(floori(x) >> 4, floori(y) >> 4))
+
+
+## v3.6: the moving platform whose top these feet are on (or null).
+func platform_bul(x: float, ayak_y: float, vy: float):
+	for p in platformlar:
+		if is_instance_valid(p) and not p.removed and p.ustunde_mi(x, ayak_y, vy):
+			return p
+	return null
+
 
 func col_at(x: float, y: float) -> int:
 	var cx := floori(x) >> 4
