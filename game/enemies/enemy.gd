@@ -270,7 +270,7 @@ func touches_player(p) -> bool:
 		return false
 	if box.size != Vector2.ZERO:
 		# the player is a point; grow the box by the player's body
-		var r := box.grow_individual(6, 14, 6, 16)
+		var r := box.grow_individual(6, 14, 6, 16 + Ayar.bas_payi())   # v3.7: head
 		return r.has_point(p.pos - pos)
 	var row := 0
 	match p.action_state:
@@ -278,7 +278,12 @@ func touches_player(p) -> bool:
 		0x3f: row = 2
 		0x5f: row = 3
 		0x7f: row = 4
-	return absf(p.pos.x - pos.x) < 0x40 and _in_box(p.pos, pos, BOX[row][coll])
+	if absf(p.pos.x - pos.x) >= 0x40:
+		return false
+	# v3.7: a taller hero's head counts as well (standing / running only)
+	if row == 0 and Ayar.bas_payi() > 0.0 and _in_box(p.pos - Vector2(0, Ayar.bas_payi()), pos, BOX[row][coll]):
+		return true
+	return _in_box(p.pos, pos, BOX[row][coll])
 
 
 static func _s8(b: int) -> int:

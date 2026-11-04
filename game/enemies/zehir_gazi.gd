@@ -58,7 +58,13 @@ func routine_step() -> void:
 func draw_sprite() -> void:
 	sprite.visible = false
 	serit.goster(anim, kare_i)
-	serit.modulate.a = 0.92
+	# v3.7: see-through (it hid the enemies and bullets in it) and it thins
+	# out as it ends; drawn under the other actors
+	var a := 0.62
+	if anim == "Gas_End":
+		a *= 1.0 - kare_i / 9.0
+	serit.modulate.a = a
+	serit.z_index = -1
 
 
 ## The harmful part right now, relative to pos.
@@ -75,7 +81,7 @@ func touches_player(p) -> bool:
 	var r := kutu()
 	r.position += pos
 	var feet: float = p.pos.y + 0x15
-	var h := 32.0
+	var h := 32.0 + Ayar.bas_payi()   # v3.7: the taller hero's head too
 	if p.action_state == 0x3f or p.action_state == 0x5f:
 		h = 13.0
 	elif p.jump_status & 0x80:

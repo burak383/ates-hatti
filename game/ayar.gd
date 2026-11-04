@@ -130,6 +130,12 @@ func karakter_onek() -> String:
 	return KARAKTER_ONEK[karakter]
 
 
+## v3.7: how much taller than the old heroes the chosen look is, in px: the
+## KOMANDO's helmet stands 4 px higher, so hits on it count too.
+func bas_payi() -> float:
+	return 4.0 if karakter_onek() == "pg" else 0.0
+
+
 func d(key: String):
 	return DEGER[zorluk][key]
 

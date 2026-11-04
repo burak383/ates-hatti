@@ -233,7 +233,7 @@ func dunya(r: Rect2) -> Rect2:
 ## The player's body as a box (feet at pos.y + 0x15).
 static func oyuncu_kutusu(p) -> Rect2:
 	var feet: float = p.pos.y + 0x15
-	var h := 32.0
+	var h := 32.0 + Ayar.bas_payi()   # v3.7: the taller hero's head too
 	if p.action_state == 0x3f or p.action_state == 0x5f:
 		h = 13.0
 	elif p.jump_status & 0x80:

@@ -282,6 +282,8 @@ var seg_flash: Array[int] = []
 var seg_hp: Array[int] = []
 const SEG_GAP := 8.0
 const SEG_W := 186.0       # all weapon bars together
+const BOS_SOL := 96.0      # v3.7: the HUD's left corner ends here...
+const BOS_SAG := 90.0      # ...and the right one takes this much
 
 
 func _ready() -> void:
@@ -443,7 +445,10 @@ func _boss_bar() -> void:
 	for pp in parts:
 		en_uzun = maxi(en_uzun, Yazi.width_of(pp.ad))
 	var w := maxf(floorf((SEG_W - SEG_GAP * (n - 1)) / n), float(en_uzun + 4))
-	w = minf(w, floorf((W - 24 - SEG_GAP * (n - 1)) / n))
+	# v3.7: stay between the player's corner (portrait, weapon) and the
+	# score / 1UP corner - long names used to push the bars under them
+	var yari := minf(ORTA - BOS_SOL, W - BOS_SAG - ORTA)
+	w = minf(w, floorf((yari * 2.0 - SEG_GAP * (n - 1)) / n))
 	var x0 := floorf(ORTA - (w * n + SEG_GAP * (n - 1)) / 2)
 	for i in n:
 		var pp = parts[i]
@@ -458,7 +463,8 @@ func _boss_bar() -> void:
 		liste.append([x, 17.0, w, f, chip_seg[i], seg_flash[i] > 0, pp.hp <= 0])
 		seg_name[i].position = Vector2(x + floorf(w / 2), 24)
 		seg_name[i].text = pp.ad
-		seg_name[i].color = Color("ffd8c8") if pp.hp > 0 else Color("6a5a70")
+		# v3.7: a broken part's name stays readable (it was too dark)
+		seg_name[i].color = Color("ffd8c8") if pp.hp > 0 else Color(0.6, 0.52, 0.64)
 	cubuk_ciz.queue_redraw()
 
 
