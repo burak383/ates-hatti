@@ -644,10 +644,17 @@ func _update_camera() -> void:
 	_run_autoscroll()
 	if cam_kilit_y >= 0:
 		cam.y = move_toward(cam.y, cam_kilit_y, 2.0)
-	elif s.y < 0x60:
-		cam.y = p.pos.y - 0x60
-	elif s.y > 0xa0 and allow_scroll_down and p.state == 2:
-		cam.y = p.pos.y - 0xa0
+	else:
+		# v3.6 co-op: up for the highest player, down for the leader only as
+		# far as the highest one stays on screen
+		var ust_y := p.pos.y
+		for o in oyuncular:
+			if o.state == 2 and o.pos.y < ust_y:
+				ust_y = o.pos.y
+		if ust_y - cam.y < 0x60:
+			cam.y = ust_y - 0x60
+		elif s.y > 0xa0 and allow_scroll_down and p.state == 2:
+			cam.y = minf(p.pos.y - 0xa0, ust_y - 0x20)
 	cam = cam.clamp(Vector2.ZERO, (level_size - VIEW).max(Vector2.ZERO))
 
 

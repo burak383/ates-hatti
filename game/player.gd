@@ -65,6 +65,7 @@ var surface := 0
 var anim_frame := 0
 var kos_sayac := 0      # v3.6: ticks of running, for looks with 8 running frames
 var no := 1             # v3.6 co-op: player 1 or 2
+var _partner_yaninda := false
 var tirman := false     # v3.6: holding on to a ladder or a rope
 var tirman_adim := 0    # climbing animation ticks
 var platform = null     # v3.6: the moving platform / belt under the feet
@@ -134,6 +135,10 @@ vec3 rgb(vec3 c) {
 	vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
 	return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
 }
+varying vec4 renk;
+void vertex() {
+	renk = COLOR;
+}
 void fragment() {
 	vec4 t = texture(TEXTURE, UV);
 	vec3 h = hsv(t.rgb);
@@ -141,7 +146,7 @@ void fragment() {
 		if (h.x > 0.5 && h.x < 0.8) h.x -= 0.27;          // blue -> green
 		else if (h.x < 0.06 || h.x > 0.93) h.x = 0.12;     // red -> yellow
 	}
-	COLOR = vec4(rgb(h), t.a) * COLOR;
+	COLOR = vec4(rgb(h), t.a) * renk;
 }
 """
 		_ikinci = ShaderMaterial.new()
@@ -271,12 +276,17 @@ func _state_spawn() -> void:
 		if not bos or level.bg_collision_code(x, es.pos.y + LANDING_TEST + 2) == 0:
 			x = es.pos.x
 		pos = Vector2(x, es.pos.y - 4.0)
+		_partner_yaninda = true
 	if _keep_life:
 		_keep_life = false
 	else:
 		lives -= 1
 		hp = hp_max
 	new_life_timer = Ayar.d("dogus_koruma")
+	if _partner_yaninda:
+		# dropping into a fight beside the partner: a second longer shield
+		new_life_timer += 60
+		_partner_yaninda = false
 	state = 2
 
 

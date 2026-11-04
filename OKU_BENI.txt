@@ -349,6 +349,22 @@ Komut satırı seçenekleri (AtesHatti.exe -- ... şeklinde):
   --sessiz     ses yok
 
 
+2 OYUNCU (CO-OP, v3.6)
+---------------------
+Ana menüde OYUNCU < 2 > seç: iki kişi aynı anda oynar.
+  1P: ok tuşları, Z zıpla, X ateş, C atıl, V turbo, Enter start
+      ya da 1. oyun kolu
+  2P: I J K L hareket, U zıpla, O ateş, P atıl, Y turbo, 7 start
+      ya da 2. oyun kolu
+  * Herkesin canı, silahı ve kalpleri ayrı; puan ortak (ekranın
+    ortasında). 2P yeşil zırhlı, sağ üstte kendi göstergesiyle.
+  * Ekran öndekini izler ama geride kalanı ekranın solundan atmaz;
+    yukarı tırmanırken en yukarıdakini izler.
+  * Ölen, arkadaşının yanına iner (biraz daha uzun korumayla).
+  * Canı biten "START" ile arkadaşından bir can alabilir (arkadaşının
+    en az 2 canı varsa). İkisinin de canı bitince oyun biter.
+  * Düşmanlar hep en yakındaki oyuncuya nişan alır.
+
 TEST BOTU
 ---------
 Bot, oyunu senin yerine 20 bölümün hepsinde baştan sona oynar; oynarken
@@ -356,6 +372,10 @@ gördüğü hataları ekran görüntüsüyle not eder ve sonunda bir rapor açar
 Başlatmak için:
   * TEST_BOTU.bat         4 kat hızlı, pencerede, sessiz (~15 dakika)
   * TEST_BOTU_IZLE.bat    normal hızda, sesli: oynayışını izlemek için
+  * TEST_BOTU_2P.bat      (v3.6) 2 OYUNCU: iki bot aynı anda oynar; co-op
+                          (kamera, doğma, can, düşman hedefleri) denenir.
+                          Ana menüde OYUNCU < 2 > seçiliyken TEST BOTU da
+                          iki botla oynar.
   * ya da ana menüde TEST BOTU satırı (oyun koluyla da seçilir)
 Durdurmak için Select (ya da Esc): o ana kadarki rapor yazılır.
 Rapor oyunun yanındaki test_raporu\<tarih_saat>\ klasörüne yazılır
