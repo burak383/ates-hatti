@@ -126,6 +126,38 @@ TURBO ATEŞ (v2.0): NES kollarındaki turbo tuşu gibi; basılı tuttukça
 silah kendi hızında sürekli ateş eder. AYARLAR > OTOMATİK ATEŞ: AÇIK
 seçilirse normal ateş tuşu da hep böyle çalışır.
 
+V3.0: HD-2D GÖRÜNTÜ
+-------------------
+Oyun dünyası yine 426x240 piksellik bir retro dünya, ama artık ekranın
+çözünürlüğünde çiziliyor (720p'de 3, 1080p'de 4, 1440p'de 6, 4K'da 9 kat).
+Pikseller piksel kalıyor; üstüne:
+  * gerçek ışık: lambalar, lav, neon tabelalar, alev ağızları, elektrikli
+    zeminler, patlamalar, namlu alevi ve mermiler çevrelerini aydınlatır;
+    patronların zayıf noktaları hafifçe parlar,
+  * parlama (bloom), hafif renk ayarı ve köşeleri karartan eski TV havası,
+  * arka plan derinliği: arka plan biraz yumuşar ve temanın sisine
+    gömülür, üstünde koştuğun zemin öne çıkar,
+  * HD parçacıklar: zırha vuran merminin kıvılcımı ("tink"), patlamadan
+    yükselen korlar ve duman, yumuşak kar taneleri, savrulan kum,
+  * arayüz (canlar, puan, patron çubukları) ışıktan etkilenmez, hep net.
+AYARLAR > GRAFİK: KLASİK seçilirse oyun eskisi gibi efektsiz çizilir
+(eski ya da zayıf ekran kartlarında da bunu seç).
+
+v3.0'da ayrıca (RETRO_DEGERLENDIRME.txt'deki bulgular):
+  * 2-3 kat büyütülerek çizilen patronların pikselleri artık oyuncununkiyle
+    aynı boyda (Scale2x/Scale3x ile yeniden ölçeklendi).
+  * Düşman mermilerinin parlak bir göbeği ve koyu bir kenarı var: kızıl,
+    pembe ya da karanlık her zeminde ilk bakışta görünür.
+  * Arka duvarlar bir ton koyu: neyin üstünde durulacağı hep belli.
+  * Köprüler ve iskeleler havada durmuyor: altlarında direkler var.
+  * Zırhlı Tren vagonlarının tekerlekleri, kapıları, ışıklı pencereleri
+    ve gökyüzünde bulutları var.
+  * Patron ya da ara patron gelince İSTİHBARAT kartı çıkar: kimin tarafı
+    (MAKİNE / ORDU / DENEY), orada ne iş yaptığı ve vurulacak yerleri.
+  * Kara Akbaba artık ekran dışında uzun süre beklemiyor; 4. bölümün kule
+    tırmanışı düz zıplamalarla çıkılıyor; Kum Solucanı'nın kuma gireceği
+    yer de işaretli.
+
 V2.0: 5-10. BÖLÜMLER VE HİKÂYE
 ------------------------------
 2049. Ordunun kendi savaş yapay zekâsı DEMİR ZİHİN fabrikaları ele
@@ -206,7 +238,9 @@ Seçili satırın açıklaması ekranın altında yazar.
                  kahraman), MÜZİK ve EFEKT ses seviyesi (0-10; değiştirince
                  hemen duyulur), MERMİLER (PARLAK / KLASİK), DÜŞMAN
                  MERMİSİ (düşman mermilerinin hızı: YAVAŞ, NORMAL ya da
-                 HIZLI; HIZLI v1.9'a kadarki hızdır), GÖRÜNTÜ (KESKİN:
+                 HIZLI; HIZLI v1.9'a kadarki hızdır), GRAFİK (HD-2D: ışık,
+                 parlama, derinlik ve HD efektler / KLASİK: efektsiz),
+                 GÖRÜNTÜ (KESKİN:
                  ekranı doldurur / TAM: sadece tam katlar), TAM EKRAN
                  (AÇIK / KAPALI), OTOMATİK ATEŞ (AÇIK: ateş tuşunu basılı
                  tutunca silah sürekli ateş eder; KAPALI: her basışta bir

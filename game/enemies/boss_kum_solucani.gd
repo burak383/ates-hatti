@@ -151,13 +151,22 @@ func _dalis() -> void:
 			t = _warn(44)
 			_kum_patlat(clampf(_p0.x, x_min - 10, x_max + 10))
 			for i in _isaretler.size():
-				_isaretler[i].visible = i == 0
+				_isaretler[i].visible = i <= 1 and _isaretler.size() > 1
+			_isaretler[0].visible = true
 			_isaretler[0].position = Vector2(clampf(_p0.x, level.cam.x + 8, level.cam.x + Level.VIEW.x - 32) - 12, floor_y - 2)
+			# v3.0 (retro review O6): where it dives back in is marked too, so a
+			# player cornered on that side knows to move away
+			if _isaretler.size() > 1:
+				_isaretler[1].position = Vector2(clampf(_p1.x, level.cam.x + 8, level.cam.x + Level.VIEW.x - 32) - 12, floor_y - 2)
 			adim = 1
 		1:
 			t -= 1
 			_bas_git(pos.move_toward(_p0, 3.0))
 			_isaretler[0].modulate.a = 0.4 + 0.6 * float((level.frame >> 2) & 1)
+			if _isaretler.size() > 1:
+				_isaretler[1].modulate.a = _isaretler[0].modulate.a
+			if level.frame % 4 == 0:
+				Parcacik.kor(Vector2(clampf(_p0.x, x_min - 10, x_max + 10), floor_y), 2, Color(0.95, 0.75, 0.45))
 			if t <= 0:
 				_isaretler[0].visible = false
 				adim = 2
@@ -174,6 +183,8 @@ func _dalis() -> void:
 			agiz = 1 if u < 0.6 else 2
 			if u >= 1.0:
 				adim = 3
+				if _isaretler.size() > 1:
+					_isaretler[1].visible = false
 				_kum_patlat(clampf(_p1.x, x_min - 10, x_max + 10))
 		3:
 			# into the sand, the body following

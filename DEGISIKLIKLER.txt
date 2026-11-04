@@ -1,6 +1,32 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v3.0
+----
+* HD-2D GÖRÜNTÜ: piksel dünya ekranın çözünürlüğünde çiziliyor (4K'da 9
+  kat). Gerçek ışıklar (lamba, lav, neon, alev, elektrik, patlama, namlu
+  alevi, mermiler), parlama, renk ayarı, eski TV köşe gölgesi, arka plan
+  derinliği ve sisi, HD kıvılcım / kor / duman / kar / kum. Arayüz ayrı
+  çiziliyor, ışıktan etkilenmiyor. AYARLAR > GRAFİK: HD-2D / KLASİK.
+* RETRO DEĞERLENDİRME (RETRO_DEGERLENDIRME.txt): oyun 10 bölüm boyunca
+  bir Contra oyuncusu gözüyle incelendi ve bulunanlar düzeltildi:
+  - büyütülmüş patronların iri pikselleri (Scale2x/Scale3x ile aynı
+    piksel boyuna getirildi: Kar Mekaniği, Tırpan, Kaya, Zehir Tankı,
+    Ağır Muhafız, Demir Komiser, Buzul Tankı, İki Ayaklı, Savaş Gemisi,
+    Son Muhafız, Bataklık Yaratığı),
+  - düşman mermileri her zeminde okunur (parlak göbek, koyu kenar),
+  - arka duvarlar koyulaştı, köprülerin altına direkler geldi,
+  - Zırhlı Tren vagonlarına tekerlek, kapı, ışıklı pencere; göğe bulut,
+  - zırha vuran mermi kıvılcım saçar, ölen makine kıvılcım ve duman,
+    deney canlısı yeşil doku saçar,
+  - Kara Akbaba ekran dışında daha az kalıyor, art arda iki dalış yapmıyor,
+  - 4. bölüm kule tırmanışı: iskeleler üst üste biniyor (düz zıplama),
+    sadece biri titriyor, iniş iskelesindeki yumurta taret kaldırıldı,
+  - Kum Solucanı'nın kuma döneceği yer de kırmızı çizgiyle gösteriliyor.
+* İSTİHBARAT KARTI: her patron ve ara patron gelince tarafı (MAKİNE /
+  ORDU / DENEY), orada ne yaptığı ve vurulacak parçaları.
+* Not: 11-20. bölümler (2. aşama: uzaylı istilası) v3.5'te geliyor.
+
 v2.0
 ----
 * 10 BÖLÜM: altı yeni bölüm, her birinin kendi görünümü, askerleri, ara

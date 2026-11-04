@@ -34,8 +34,8 @@ G6  Zırhlı Tren vagonları gri tuğla bloklar gibi: tekerlek, bağlantı,
     tavan yok; tren olduğu sadece kayan manzaradan anlaşılıyor.
 G7  Ormanda / çölde havada asılı çelik köprüler: dayanağı yok (direk,
     zincir, halat). Kalede olur, ağaçların arasında mantıksız.
-G8  Arayüz yazıları 426x240'tan büyütülmüş piksel yazı; 4K televizyonda
-    iri ve bulanık kenarlı.
+G8  Arayüz ışıktan ve sisten ayrı tutulmalı (HD-2D efektleri yazıyı
+    bulanıklaştırmamalı). Yazı tipi bilerek piksel yazı olarak kalıyor.
 
 OYNANIŞ SORUNLARI
 -----------------
@@ -83,3 +83,28 @@ v3.0'DA YAPILACAKLAR
   GÖRÜNTÜ: HD-2D / KLASİK.
 * G1-G8 ve O1-O6'nın hepsi.
 * Düşmanların ve patronların hikâyedeki yeri, oyunda ve belgelerde.
+
+
+v3.0'DA YAPILANLAR (durum)
+--------------------------
+G1  YAPILDI - Scale2x/Scale3x ile yeniden ölçeklenen 11 patron şeridi
+    (araclar/grafik/olcekle_hd.py, game/serit.gd).
+G2  KISMEN - Tırpan ve Zehir Tankı'nın kenarları G1 ile temizlendi; tam
+    yeniden çizim 2. aşamanın yeni çizimleriyle birlikte.
+G3  YAPILDI - düşman mermileri: parlak göbek + renkli halka + koyu kenar
+    (araclar/grafik/mermiler_v3.py); HD-2D'de ayrıca ışık halesi.
+G4  YAPILDI - arka duvar katmanı bir ton koyu; HD-2D'de arka plan
+    derinlik bulanıklığı ve tema sisi (game/derinlik.gdshader).
+G5  KISMEN - Zırhlı Tren göğüne iki kat bulut; karanlık şaftlar ve
+    koridorlar HD-2D ışıklarıyla canlandı.
+G6  YAPILDI - vagon tekerlekleri, kapılar, ışıklı pencereler
+    (game/tren_vagon.gd).
+G7  YAPILDI - köprü ve iskele direkleri (game/destek.gd).
+G8  YAPILDI - arayüz kendi katmanında, efektlerden etkilenmiyor.
+O1  YAPILDI - Kara Akbaba: art arda dalış yok, ekran dışı süre kısa.
+O2  YAPILDI - 4. bölüm kule tırmanışı yeniden düzenlendi.
+O3  AÇIK - Giga-Drake süresi botta 40-50 sn; izlenecek.
+O4  YAPILDI - zırh kıvılcımı ve vuruş parlaması (HD-2D).
+O5  YAPILDI - üç taraf; İSTİHBARAT kartı (game/sahne/dosya.gd); ölüm
+    efektleri tarafa göre.
+O6  YAPILDI - solucanın iniş yeri de işaretli, kum kabarması.
