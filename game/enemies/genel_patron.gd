@@ -62,7 +62,7 @@ func parca(ad: String, can: int, r: Rect2, agiz := Vector2(-1, -1)) -> PatronPar
 	var k := float(Ayar.d("patron_can"))
 	# v3.7: a mid-boss met again in the second stage is tougher there
 	if level and level.bolum_no >= 11 and "/ara_" in get_script().resource_path:
-		k *= 1.4
+		k *= 1.6
 	var pp := PatronParca.new(ad, maxi(3, roundi(can * k)))
 	parcalar.append(pp)
 	kutu[pp] = r

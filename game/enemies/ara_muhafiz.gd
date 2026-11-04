@@ -81,7 +81,7 @@ func face_player() -> void:
 	if donus >= (52 if phase2() else 72):
 		facing_left = want_left
 		donus = 0
-		level.sound("land")
+		level.sound("slam")
 
 
 func _next_act() -> void:

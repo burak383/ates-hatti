@@ -117,7 +117,7 @@ func _yap(id: String) -> void:
 	level.add_score(PUAN)
 	if simdi >= 0 and GOREVLER[simdi][0] == id:
 		tik = 50
-		level.sound("menu")
+		level.sound("task")
 		level.popup("GÖREV TAMAM +%d" % PUAN, level.player.pos + Vector2(0, -36), Color("9aff8a"))
 
 

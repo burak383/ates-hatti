@@ -174,7 +174,7 @@ func _kos() -> void:
 			serit.position.x = 1.0 if (t >> 1) & 1 else -1.0
 			if t % 9 == 0:
 				level.shake = 2
-				level.sound("land")
+				level.sound("slam")
 			t -= 1
 			if t <= 0:
 				serit.position.x = 0

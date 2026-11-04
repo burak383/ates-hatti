@@ -34,6 +34,12 @@ func _check_offscreen() -> void:
 
 func routine_step() -> void:
 	t += 1
+	# v3.7: the rollers rattle under a player's feet
+	if t % 20 == 0:
+		for p in level.oyuncular:
+			if p.platform == self and p.state == 2:
+				ses("belt")
+				break
 	dx = 0.0
 	dy = 0.0
 	# the belt's 4 frames run forwards or backwards with the push

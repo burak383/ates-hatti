@@ -48,16 +48,20 @@ func routine_step() -> void:
 	var yeni := pos
 	if bekle > 0:
 		bekle -= 1
+		if bekle == 0:
+			ses("lift")         # v3.7: the motor winds up
 	else:
 		yeni.y += HIZ * yon
 		if yeni.y <= tepe:
 			yeni.y = tepe
 			yon = 1.0
 			bekle = BEKLE
+			ses("lift_stop")
 		elif yeni.y >= alt:
 			yeni.y = alt
 			yon = -1.0
 			bekle = BEKLE
+			ses("lift_stop")
 	tasi(yeni)
 	kablo.tepe = tepe - pos.y - 2.0
 	kablo.queue_redraw()

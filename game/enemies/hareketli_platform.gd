@@ -63,5 +63,12 @@ func draw_sprite() -> void:
 	sprite.visible = false
 
 
+## v3.7: a sound, only while the platform is on screen.
+func ses(ad: String) -> void:
+	var s := screen()
+	if s.x > -genis and s.x < Level.VIEW.x + 16 and s.y > -32 and s.y < Level.VIEW.y + 32:
+		level.sound(ad)
+
+
 func kind() -> String:
 	return "platform"

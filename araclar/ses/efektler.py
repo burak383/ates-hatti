@@ -331,6 +331,72 @@ def yazi():
     return x
 
 
+# ------------------------------------------------------------ v3.7 world --
+def carpma():
+    """v3.7: something heavy slams the floor (the press, a boss landing):
+    a deep thump, a metal clang and grit."""
+    n = N(0.45)
+    x = triangle(sweep(110, 38, n), 0) * env_exp(n, 0.16) * 1.0
+    x += noise(sweep(5000, 600, n), n) * env_exp(n, 0.07) * 0.6
+    m = N(0.25)
+    x = mix(x, (sine(np.full(m, 410.0)) * 0.3 + sine(np.full(m, 967.0)) * 0.18) * env_exp(m, 0.06))
+    return lowpass_fast(x, 6000)
+
+
+def bant():
+    """v3.7: a conveyor's rollers under the feet: a soft rattle."""
+    x = np.zeros(N(0.16))
+    for k in range(4):
+        m = N(0.02)
+        c = noise(9000, m) * env_exp(m, 0.005) * 0.5 + sine(np.full(m, 640.0)) * env_exp(m, 0.006) * 0.3
+        x = mix(x, at(c, k * 0.04))
+    return x
+
+
+def asansor():
+    """v3.7: a lift / platform moving off: a motor winding up."""
+    n = N(0.5)
+    t = np.arange(n) / SR
+    f = sweep(70, 150, n) * (1 + 0.05 * np.sin(2 * np.pi * 18 * t))
+    x = pulse(f, 0.25) * env_adsr(n, 0.06, 0.2, 0.55, 0.2) * 0.35
+    x += lowpass_fast(noise(3000, n), 900) * env_adsr(n, 0.05, 0.2, 0.5, 0.2) * 0.4
+    return x
+
+
+def durak():
+    """v3.7: a lift / platform stopping: a short metal clunk."""
+    n = N(0.16)
+    x = triangle(sweep(160, 70, n), 0) * env_exp(n, 0.05) * 0.8
+    x += (sine(np.full(n, 520.0)) * 0.25 + noise(8000, n) * 0.3) * env_exp(n, 0.02)
+    return x
+
+
+def merdiven():
+    """v3.7: one step on a ladder / rope rung: a tiny knock."""
+    n = N(0.05)
+    x = triangle(sweep(420, 260, n), 0) * env_exp(n, 0.012) * 0.6
+    x += noise(4000, n) * env_exp(n, 0.006) * 0.3
+    return x
+
+
+def zipla_d():
+    """v3.7: a creature jumps (it used to borrow the player's dash sound):
+    a wet springy chirp."""
+    n = N(0.16)
+    x = pulse(sweep(180, 520, n), 0.25) * env_exp(n, 0.06) * 0.45
+    x += lowpass_fast(noise(5000, n), 2000) * env_exp(n, 0.03) * 0.35
+    return x
+
+
+def gorev():
+    """v3.7: a training task is done: a bright two-note tick."""
+    a, b = N(0.07), N(0.16)
+    x = pulse(np.full(a, note_freq(84)), 0.25) * env_exp(a, 0.05) * 0.45
+    y = pulse(np.full(b, note_freq(91)), 0.25) * env_exp(b, 0.08) * 0.45
+    y += pulse(np.full(b, note_freq(96)), 0.5) * env_exp(b, 0.06) * 0.2
+    return mix(x, at(y, 0.075))
+
+
 EFFECTS = {
     'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
     'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
@@ -339,14 +405,18 @@ EFFECTS = {
     'menu': menu, 'basla': basla, 'inis': inis, 'hasar': hasar, 'kontrol': kontrol,
     'ekstra_can': ekstra_can, 'dalis': dalis, 'atil': atil, 'sarj': sarj, 'top_atis': top_atis,
     'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan, 'parca': parca, 'asit': asit, 'yazi': yazi,
+    'carpma': carpma, 'bant': bant, 'asansor': asansor, 'durak': durak, 'merdiven': merdiven,
+    'zipla_d': zipla_d, 'gorev': gorev,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
-         'ates_alev': 0.6, 'dusman_ates': 0.35, 'taret': 0.6, 'zirh': 0.45, 'vurus': 0.7,
-         'patlama': 0.8, 'buyuk_patlama': 0.9, 'olum': 0.85, 'silah_al': 0.7, 'kapi': 0.55,
-         'uyari': 0.75, 'duraklat': 0.6, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7, 'ekstra_can': 0.8, 'dalis': 0.5,
+         'ates_alev': 0.6, 'dusman_ates': 0.35, 'taret': 0.6, 'zirh': 0.85, 'vurus': 0.7,
+         'patlama': 0.8, 'buyuk_patlama': 0.9, 'olum': 0.7, 'silah_al': 0.7, 'kapi': 0.85,
+         'uyari': 0.38, 'duraklat': 0.42, 'menu': 0.5, 'basla': 0.75, 'inis': 0.4, 'hasar': 0.75, 'kontrol': 0.7, 'ekstra_can': 0.8, 'dalis': 0.5,
          'atil': 0.55, 'sarj': 0.6, 'top_atis': 0.9, 'gaz': 0.55, 'yumruk': 0.8, 'tirpan': 0.6,
-         'parca': 0.6, 'asit': 0.7, 'yazi': 0.28}
+         'parca': 0.6, 'asit': 0.7, 'yazi': 0.42,
+         'carpma': 0.9, 'bant': 0.35, 'asansor': 0.5, 'durak': 0.55, 'merdiven': 0.4, 'zipla_d': 0.5,
+         'gorev': 0.6}
 
 
 def main(only=None):

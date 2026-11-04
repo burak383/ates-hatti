@@ -32,14 +32,18 @@ func routine_step() -> void:
 	var yeni := pos
 	if bekle > 0:
 		bekle -= 1
+		if bekle == 0:
+			ses("lift")         # v3.7: the motor winds up
 	else:
 		yeni.x += HIZ * yon
 		if yeni.x >= sag:
 			yeni.x = sag
 			yon = -1.0
 			bekle = BEKLE
+			ses("lift_stop")
 		elif yeni.x <= sol:
 			yeni.x = sol
 			yon = 1.0
 			bekle = BEKLE
+			ses("lift_stop")
 	tasi(yeni)

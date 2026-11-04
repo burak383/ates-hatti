@@ -48,7 +48,7 @@ func routine_step() -> void:
 	if p and t > 70 and absf(p.pos.x - pos.x) < 110 and absf(p.pos.x - pos.x) > 30:
 		hava = true
 		vel = Vector2(dir * 2.0, -3.6)
-		level.sound("dash")
+		level.sound("creature_jump")
 
 
 func cause_name() -> String:

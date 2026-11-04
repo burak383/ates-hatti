@@ -71,7 +71,7 @@ func routine_step() -> void:
 				evre = 3
 				t = ALTTA
 				if screen().x > -32 and screen().x < Level.VIEW.x + 16:
-					level.sound("land")
+					level.sound("slam")
 					level.shake = maxi(level.shake, 8)
 					Parcacik.duman(Vector2(pos.x + 16, dip + BAS_H), 6)
 					Parcacik.kivilcim(Vector2(pos.x + 16, dip + BAS_H), Vector2(0, -1), 5)

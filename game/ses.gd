@@ -13,6 +13,9 @@ const EFEKT := {
 	"menu": "menu", "start": "basla", "door": "kapi", "enemy_fire": "dusman_ates", "player_hurt": "hasar", "checkpoint": "kontrol",
 	"extra_life": "ekstra_can", "dive": "dalis", "dash": "atil", "charge": "sarj",
 	"cannon": "top_atis", "gas": "gaz", "punch": "yumruk", "scythe": "tirpan", "part_hit": "parca", "acid": "asit", "yazi": "yazi",
+	# v3.7
+	"slam": "carpma", "belt": "bant", "lift": "asansor", "lift_stop": "durak", "ladder": "merdiven",
+	"creature_jump": "zipla_d", "task": "gorev",
 }
 const VOICES := 8
 

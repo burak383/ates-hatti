@@ -406,6 +406,9 @@ func _tirmanma() -> void:
 	elif ctrl & DOWN:
 		dy = TIRMAN_HIZ
 	var ayak := pos.y + LANDING_TEST
+	# v3.7: a knock on every rung
+	if dy != 0.0 and Engine.get_physics_frames() % 14 == 0:
+		level.sound("ladder")
 	if dy < 0.0:
 		var bacak := ayak - 10.0
 		if not level.tirmanilir(pos.x, bacak):

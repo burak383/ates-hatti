@@ -221,7 +221,7 @@ func _walk() -> void:
 	pose = "yuru_%d" % f
 	if step_t % 20 == 0:
 		level.shake = 2
-		level.sound("land")
+		level.sound("slam")
 
 
 func _cannon() -> void:

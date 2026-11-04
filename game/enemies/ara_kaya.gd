@@ -115,7 +115,7 @@ func _leap() -> void:
 			if t <= 0:
 				air = true
 				air_vel = Vector2((target_x - pos.x) / FLIGHT, -G * FLIGHT / 2.0)
-				level.sound("dash")
+				level.sound("creature_jump")
 				adim = 2
 		2:
 			mark.visible = true

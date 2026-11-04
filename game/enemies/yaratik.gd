@@ -114,7 +114,7 @@ func _zipla(p, vx: float, vy: float) -> void:
 		sola = p.pos.x < pos.x
 	hava = true
 	vel = Vector2((-1.0 if sola else 1.0) * vx, vy)
-	level.sound("dash")
+	level.sound("creature_jump")
 
 
 func _yengec(p) -> void:
@@ -262,7 +262,7 @@ func _balik(p) -> void:
 		no_player_hit = false
 		vel = Vector2(clampf((p.pos.x - pos.x) / 60.0, -1.8, 1.8), -5.2)
 		Parcacik.kivilcim(pos, Vector2.UP, 8, Color(0.7, 0.9, 1.0))
-		level.sound("dash")
+		level.sound("creature_jump")
 
 
 func _yumurta(p) -> void:
