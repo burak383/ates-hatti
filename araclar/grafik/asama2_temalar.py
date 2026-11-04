@@ -259,7 +259,7 @@ def karantina(out):
 
 
 def kanal(out):
-    duvar = A.hsv_map(src('kanal_duvar'), lambda h, s, v: (95 + (h % 30) * 0.3, min(1, s * 0.9 + 0.15), v * 0.75))
+    duvar = A.hsv_map(src('kanal_duvar'), lambda h, s, v: (95 + (h % 30) * 0.3, min(1, s * 0.9 + 0.15), min(1, v * 1.15 + 0.04)))
     kaydet(out, 'kanal_duvar', A.pad_top(duvar, 240, '060a04'))
     boru = A.hsv_map(src('kanal_boru'), lambda h, s, v: (40, 0.4, v * 0.6 + 0.08))
     kaydet(out, 'kanal_boru', boru)
@@ -277,12 +277,24 @@ def magara(out):
     kaydet(out, 'magara_orta', A.hsv_map(src('magara_orta'), lambda h, s, v: (h, s, v * 0.8)))
 
 
+def siyah_saydam(im, esik=24):
+    """The jungle layers are drawn on black: black -> transparent."""
+    im = im.copy()
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a and r < esik and g < esik and b < esik:
+                px[x, y] = (0, 0, 0, 0)
+    return im
+
+
 def yaban(out):
     k4 = src('orman_k4')
     kaydet(out, 'yaban_gok', k4.crop((0, 24, 288, 264)))
-    kaydet(out, 'yaban_uzak', src('orman_k3').crop((0, 160, 576, 400)))
-    kaydet(out, 'yaban_orta', A.hsv_map(src('orman_k2').crop((0, 300, 1152, 540)),
-                                        lambda h, s, v: (h, s, v * 0.85)))
+    kaydet(out, 'yaban_uzak', siyah_saydam(src('orman_k3').crop((0, 160, 576, 400))))
+    kaydet(out, 'yaban_orta', siyah_saydam(A.hsv_map(src('orman_k2').crop((0, 300, 1152, 540)),
+                                                     lambda h, s, v: (h, s, v * 0.85))))
 
 
 def kalinti(out):
