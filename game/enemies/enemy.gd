@@ -333,7 +333,7 @@ func _olum_efekti() -> void:
 	if not HDIsik.hd() or self is EnemyBullet or has_method("picked_up"):
 		return
 	var k := kind()
-	if k in ["uzayli", "ara_bataklik_yaratigi", "boss_biyo_cekirdek", "ara_kaya"]:
+	if k in ["uzayli", "yaratik", "ara_bataklik_yaratigi", "boss_biyo_cekirdek", "ara_kaya"]:
 		Parcacik.kivilcim(pos + Vector2(0, -6), Vector2.UP, 10, Color(0.55, 1.0, 0.35))
 		HDIsik.parla(pos, Color(0.5, 1.0, 0.4), 0.9, 10, 0.9)
 	else:

@@ -114,6 +114,7 @@ const ENEMY_SCRIPTS := {
 	"kiris": preload("res://game/enemies/kiris.gd"),
 	"elektrik_zemin": preload("res://game/enemies/elektrik_zemin.gd"),
 	"uzayli": preload("res://game/enemies/uzayli.gd"),
+	"yaratik": preload("res://game/enemies/yaratik.gd"),
 	"ara_kar_mekanigi": preload("res://game/enemies/ara_kar_mekanigi.gd"),
 	"boss_buzul_tanki": preload("res://game/enemies/boss_buzul_tanki.gd"),
 	"ara_iki_ayakli": preload("res://game/enemies/ara_iki_ayakli.gd"),

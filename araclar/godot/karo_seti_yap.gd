@@ -9,7 +9,9 @@ extends SceneTree
 
 const THEMES := ["res://assets", "res://assets/fabrika", "res://assets/magma", "res://assets/neon",
 	"res://assets/buzul", "res://assets/col", "res://assets/orman", "res://assets/tren", "res://assets/uzay",
-	"res://assets/cekirdek"]
+	"res://assets/cekirdek", "res://assets/dusus", "res://assets/karantina", "res://assets/kanal",
+	"res://assets/batik", "res://assets/magara", "res://assets/yaban", "res://assets/kalinti",
+	"res://assets/asansor", "res://assets/anagemi", "res://assets/kalp"]
 
 
 func _init() -> void:

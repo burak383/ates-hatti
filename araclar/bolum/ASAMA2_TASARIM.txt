@@ -1,0 +1,54 @@
+ATEŞ HATTI v3.5 - 2. AŞAMA "İSTİLA" (11-20. BÖLÜMLER) TASARIM NOTU
+===================================================================
+Kullanıcının seçimi: hikâye "uzaylı istilası", zorluk kademeli (yeni düşmanlar),
+teslim v3.0'dan sonra ayrı (v3.5). 10. bölüm bitince "son" sahnesi ("...ya da
+öyle sanıyorlardı") 2. aşamaya bağlanır; 20. bölümden sonra yeni son ve jenerik.
+
+HİKÂYENİN MANTIĞI
+-----------------
+* Buzul Üssü'nün altındaki "yabancı doku" (DENEY canlılarının kaynağı) aslında
+  düşmüş bir uzay gemisinin parçasıydı. Demir Zihin onu inceleyip kendini
+  kurdu ve çökmeden önce yıldızlara son bir sinyal yolladı: "BURADAYIZ".
+* Sinyal KOVAN'a ulaştı: gezegenleri tohumlayıp yiyen bir canlı-makine
+  topluluğu. 2. aşamada Kovan, Dünya'ya inen tohumlarla başlar, şehirleri,
+  kanalları, denizi ve ormanları dönüştürür; sonunda yörüngedeki ANA GEMİ'ye
+  çıkılır, en sonda KOVAN ZİHNİ ile Demir Zihin'in kendini Kovan'a yüklemiş
+  yedeği (son sürpriz) birlikte karşına çıkar.
+* Taraflar: KOVAN (uzaylı canlılar ve canlı-makineler), ELE GEÇİRİLMİŞ
+  (Kovan sporuyla kontrol edilen eski askerler; mor, parlayan gözler),
+  MAKİNE (Demir Zihin'in kalan robotları, 1. aşamadan).
+
+BÖLÜMLER
+--------
+ 11 DÜŞÜŞ BÖLGESİ    gece, yanan orman, meteor kraterleri; ilk tohumlar.
+                     Düşman: ele geçirilmiş askerler, yengeçler, toprak
+                     solucanları. Patron: TOHUM KOVANI (çarpmış kapsül).
+ 12 KARANTİNA ŞEHRİ  boşaltılmış şehir, yağmur, binalarda Kovan dokusu.
+                     Düşman: göz-arılar, tükürgen salyangozlar. Ara: KRİSTAL
+                     DEV. Patron: YÜRÜYEN KOVAN.
+ 13 KANALLAR         kanalizasyon, su; kurbağa adamlar, ahtapotlar, yumurta
+                     kümeleri. Patron: KANAL YİYİCİ (sudan çıkan solucan).
+ 14 BATIK ÜS         su basmış deniz üssü, su altı ışıkları; balıklar,
+                     mayınlar. Ara: KURBAĞA KRAL. Patron: DERİN KRAKEN.
+ 15 KOVAN MAĞARASI   mor mağaralar; sıçrayanlar, yengeçler, ahtapotlar.
+                     Patron: ANA YENGEÇ.
+ 16 YABAN ORMAN      dev uzaylı ormanı; sporlar, salyangozlar, arılar.
+                     Ara: SAPLI GÖZ. Patron: SPOR AĞACI.
+ 17 KADİM KALINTI    çölde Kovan'ın binlerce yıl önceki izleri; kristal
+                     bekçiler. Patron: KADİM BEKÇİ.
+ 18 YÖRÜNGE ASANSÖRÜ uzay asansörü boyunca yukarı; düşük yerçekimi.
+                     Ara: ELE GEÇİRİLMİŞ AVCI. Patron: ASANSÖR KAPISI.
+ 19 ANA GEMİ         canlı-makine koridorlar; her şey bir arada.
+                     Ara: KOVAN MUHAFIZI. Patron: KOVAN ÇEKİRDEĞİ.
+ 20 KIZIL KALP       Kovan'ın kalbi. Patron: KOVAN ZİHNİ + Demir Zihin'in
+                     yedeği (iki aşamalı son savaş).
+
+KAYNAKLAR (hepsi KAYNAKLAR.txt'ye işlenecek)
+--------------------------------------------
+ansimuz CC0: Warped Caves, Underwater Diving, Bulkhead Walls Hangar, Space
+Background, Warped Zone 202, Industrial Parallax, Horror Tile Set, Sideview
+Sci-Fi (alien-environment, another-world, uzaylılar).
+Dark Fantasy Platformer Bestiary ve Super Dead Gunner Batch 2 ve Space Merc
+Redux Giant Jungle (OpenGameArt; çoklu lisans: CC-BY / OGA-BY / CC0;
+yazarlar: Redshrike, Balmer, Calciumtrice, Emcee Flesher, Surt, Evert,
+Pufalotti, Thompson) - adları jenerikte ve KAYNAKLAR.txt'de.

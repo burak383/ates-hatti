@@ -39,6 +39,9 @@ SETLER = {
     't': ((222, 0.42, 0.62), (46, 1.2, 0.95)),
     'u': None,
     'z': ((245, 0.12, 0.48), (356, 1.4, 0.9)),
+    # v3.5, 2. aşama: soldiers taken over by the hive's spores - violet
+    # suits, magenta helmets
+    'x': ((282, 0.6, 0.62), (318, 1.3, 1.0)),
 }
 # the barricade in front of the "B" sniper, per set: (fill, light, dark)
 SIPER = {
@@ -48,6 +51,7 @@ SIPER = {
     't': ((92, 96, 112), (140, 146, 160), (44, 46, 58)),
     'u': ((130, 120, 140), (180, 170, 190), (60, 52, 72)),
     'z': ((60, 30, 40), (200, 40, 60), (30, 12, 20)),
+    'x': ((70, 40, 84), (150, 80, 170), (34, 18, 44)),
 }
 # Reaperbot recolours for the sets without a flyer of their own
 UCAN_RENK = {'k': (200, 0.6, 1.1), 'c': (34, 0.9, 1.05), 't': (95, 0.3, 0.8), 'z': (352, 1.2, 0.9)}
@@ -163,6 +167,15 @@ def flyers(magma_frames):
         f['u_uc_%d' % i] = (big, big.width // 2, big.height // 2)
         f['u_pike_%d' % i] = (big.rotate(-30, resample=Image.NEAREST, expand=True),
                               big.width // 2 + 4, big.height // 2 + 4)
+    # v3.5: the hive's eye-wasp (Dark Fantasy Platformer Bestiary, Redshrike /
+    # Emcee Flesher, CC-BY 3.0) -> x_uc / x_pike, the drones of the 2nd stage
+    ew = Image.open(os.path.join(HERE, 'kaynak', 'v35', 'yaratik',
+                                 'redshrike-emceeflesher-eyewasp-alpha.png')).convert('RGBA')
+    for i in range(8):
+        k = [0, 1, 2, 3, 2, 1, 0, 1][i]
+        im = ew.crop((k * 54, 0, k * 54 + 54, 36))
+        f['x_uc_%d' % i] = (im, 27, 18)
+        f['x_pike_%d' % i] = (im.rotate(-24, resample=Image.NEAREST, expand=False), 27, 18)
     for set_, (th, ts, tv) in UCAN_RENK.items():
         def fn(h, s, v, x, y, th=th, ts=ts, tv=tv):
             if s < 0.2 or v > 0.96:
