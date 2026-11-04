@@ -252,6 +252,25 @@ func _state_spawn() -> void:
 		if level.ground_below(back, pos.y):
 			pos.x = back
 	pos.x = _find_drop_in_x(pos.x)
+	# v3.6 co-op: with a partner on screen, drop in beside them (the screen
+	# may be far from where this player fell: up a tower, past a pit)
+	var es: Player = null
+	for o in level.oyuncular:
+		if o != self and o.state == 2 and o.jump_status == 0:
+			es = o
+	if es:
+		# beside them at the same height when nothing is in between, else
+		# right where they stand
+		var yan := -18.0 if no == 2 else 18.0
+		var x := clampf(es.pos.x + yan, level.cam.x + 0x18, level.cam.x + Level.VIEW.x - 0x20)
+		var bos := true
+		for k in range(-16, 20, 4):
+			for t in [0.25, 0.5, 0.75, 1.0]:
+				if level.is_wall(lerpf(es.pos.x, x, t), es.pos.y + k):
+					bos = false
+		if not bos or level.bg_collision_code(x, es.pos.y + LANDING_TEST + 2) == 0:
+			x = es.pos.x
+		pos = Vector2(x, es.pos.y - 4.0)
 	if _keep_life:
 		_keep_life = false
 	else:

@@ -638,7 +638,8 @@ func _update_camera() -> void:
 		# the NES game)
 		for o in oyuncular:
 			if o != p and o.state == 2:
-				limit = minf(limit, maxf(cam.x, o.pos.x - 0x14))
+				# (leaving the one behind room to step back for a run-up)
+				limit = minf(limit, maxf(cam.x, o.pos.x - 0x40))
 		cam.x = minf(p.pos.x - TAKIP_X, limit)
 	_run_autoscroll()
 	if cam_kilit_y >= 0:
