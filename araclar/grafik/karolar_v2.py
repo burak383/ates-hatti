@@ -35,6 +35,8 @@ import sys
 
 from PIL import Image, ImageDraw
 
+import kapak_detay
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, '..', '..', 'assets')
 T = 16
@@ -393,11 +395,17 @@ def build_theme(name):
     # the ground's top layer
     pal, thick, desen = cfg['kapak']
     soil = {v: hsv_map(tile(gb, 'toprak_' + v), cfg['zemin']) for v in 'abc'}
-    put('ot_a', cap(soil['a'], pal, thick, desen, rnd))
-    put('ot_b', cap(soil['b'], pal, thick, desen, rnd))
-    put('ot_c', cap(soil['c'], pal, thick, desen, rnd))
-    put('ot_sol', cap(hsv_map(tile(gb, 'toprak_sol'), cfg['zemin']), pal, thick, desen, rnd, 'sol'))
-    put('ot_sag', cap(hsv_map(tile(gb, 'toprak_sag'), cfg['zemin']), pal, thick, desen, rnd, 'sag'))
+    put('ot_a', kapak_detay.isle(cap(soil['a'], pal, thick, desen, rnd), soil['a'], pal, thick, desen, rnd))
+    put('ot_b', kapak_detay.isle(cap(soil['b'], pal, thick, desen, rnd), soil['b'], pal, thick, desen, rnd))
+    put('ot_c', kapak_detay.isle(cap(soil['c'], pal, thick, desen, rnd), soil['c'], pal, thick, desen, rnd))
+    ts = hsv_map(tile(gb, 'toprak_sol'), cfg['zemin'])
+    put('ot_sol', kapak_detay.isle(cap(ts, pal, thick, desen, rnd, 'sol'), ts, pal, thick, desen, rnd, 'sol'))
+    ts = hsv_map(tile(gb, 'toprak_sag'), cfg['zemin'])
+    put('ot_sag', kapak_detay.isle(cap(ts, pal, thick, desen, rnd, 'sag'), ts, pal, thick, desen, rnd, 'sag'))
+    for k, nm in enumerate(('metal_ust', 'metal_ust_sol', 'metal_ust_sag')):    # v3.6 wear
+        t = index[nm]
+        im = sheet.crop((t['x'] * T, t['y'] * T, t['x'] * T + T, t['y'] * T + T))
+        put(nm, kapak_detay.metal(im, sum(map(ord, name)) * 7 + k))
     if cfg.get('metal_kar'):
         for nm in ('metal_ust', 'metal_ust_sol', 'metal_ust_sag', 'kopru', 'kopru_sol', 'kopru_sag',
                    'sandik_us', 'sandik_ss'):
