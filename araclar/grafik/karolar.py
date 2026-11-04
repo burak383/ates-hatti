@@ -51,63 +51,152 @@ class Tile:
 
 
 # ------------------------------------------------------------- textures ---
-def dirt(t, seed, y0=0, rim=None):
-    """Earth with buried stones. rim: 'l'/'r' darkens a cliff side."""
+BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+
+def _alan(seed, harmonics=4):
+    """A smooth field over the 16x16 cell that wraps at its edges (whole
+    periods only), values about -1..1."""
     rnd = random.Random(seed)
+    waves = [(rnd.randint(1, 3), rnd.randint(-3, 3), rnd.random() * math.tau, rnd.uniform(0.5, 1.0))
+             for _ in range(harmonics)]
+    tot = sum(w[3] for w in waves)
+
+    def f(x, y):
+        return sum(a * math.sin(math.tau * (kx * x + ky * y) / T + ph) for kx, ky, ph, a in waves) / tot
+    return f
+
+
+_ORTAK = _alan(9001, 5)     # one field shared by every earth tile: seams match
+
+
+def dirt(t, seed, y0=0, rim=None):
+    """v3.6 earth, drawn like a sprite artist would: clumps of packed soil
+    lit from the upper left (a light rim on top, a dark one underneath),
+    a few dithered speckles, rounded stones with a highlight and a contact
+    shadow, thin roots. The clump field is shared at the cell's edges, so
+    neighbouring earth tiles join without seams. rim: 'l'/'r' darkens a
+    cliff side."""
+    rnd = random.Random(seed)
+    own = _alan(seed * 7 + 3, 4)
+
+    def kesek(x, y):
+        bx = min(x, T - 1 - x, y, T - 1 - y)
+        w = max(0.0, min(1.0, (bx - 1) / 3.0))          # own detail only inside
+        return _ORTAK(x, y) * 0.75 + own(x, y) * 0.55 * w
+
+    inn = {}
     for y in range(y0, T):
         for x in range(T):
-            v = rnd.random()
-            c = C['d1'] if v < 0.62 else C['d2'] if v < 0.9 else C['d0']
-            t.set(x, y, c)
-    # strata lines
-    for _ in range(2):
-        yy = rnd.randint(y0 + 2, T - 2)
+            inn[x, y] = kesek(x, y) > 0.18
+    for y in range(y0, T):
         for x in range(T):
-            if rnd.random() < 0.7:
-                t.set(x, yy, C['d2'])
-    # stones
-    for _ in range(rnd.randint(1, 3)):
-        sx, sy = rnd.randint(1, 12), rnd.randint(max(y0 + 1, 1), 12)
+            b = BAYER4[y % 4][x % 4] / 16.0
+            v = kesek(x, y)
+            if inn[x, y]:
+                up = inn.get((x, (y - 1) % T), True) if y - 1 >= y0 else True
+                lf = inn.get(((x - 1) % T, y), True)
+                dn = inn.get((x, (y + 1) % T), True) if y + 1 < T else True
+                if not up or (not lf and b < 0.5):
+                    c = C['d0']                              # lit rim of a clump
+                elif not dn:
+                    c = C['d3']                              # its shadow side
+                else:
+                    c = C['d1']
+            else:
+                c = C['d2'] if v < -0.35 + b * 0.25 else C['d1']
+                if v < -0.62:
+                    c = C['d3']
+            t.set(x, y, c)
+    # speckles (sparse, ordered)
+    for y in range(y0, T):
+        for x in range(T):
+            q = rnd.random()
+            if q < 0.035:
+                t.set(x, y, C['d0'])
+            elif q < 0.07:
+                t.set(x, y, C['d3'])
+    # stones: rounded, lit top-left, darker bottom-right, contact shadow
+    for _ in range(rnd.randint(1, 2)):
         w, h = rnd.randint(2, 4), rnd.randint(2, 3)
+        sx, sy = rnd.randint(2, T - 2 - w), rnd.randint(max(y0 + 2, 2), T - 2 - h)
         for y in range(sy, sy + h):
             for x in range(sx, sx + w):
-                edge = y == sy or x == sx
-                t.set(x, y, C['s1'] if edge else C['s2'])
+                corner = (x in (sx, sx + w - 1)) and (y in (sy, sy + h - 1)) and w > 2
+                if corner and not (x == sx and y == sy):
+                    continue
+                if y == sy and x < sx + w - 1:
+                    c = C['s0'] if x == sx + (1 if w > 2 else 0) else C['s1']
+                elif x == sx + w - 1 or y == sy + h - 1:
+                    c = C['s3']
+                else:
+                    c = C['s2'] if (x + y) % 2 else C['s1']
+                t.set(x, y, c)
         for x in range(sx, sx + w):
-            t.set(x, sy + h, C['d3'])
-        t.set(sx, sy, C['s0'])
+            t.set(x, sy + h, C['d4'] if x > sx else C['d3'])
+        t.set(sx + w, sy + h - 1, C['d3'])
+    # a thin root now and then
+    if rnd.random() < 0.4:
+        x, y = rnd.randint(2, 13), max(y0 + 1, rnd.randint(1, 6))
+        for _ in range(rnd.randint(3, 6)):
+            if y >= T:
+                break
+            t.set(x, y, C['d3'])
+            y += 1
+            x = max(0, min(T - 1, x + rnd.choice((-1, 0, 0, 1))))
     if rim == 'l':
         for y in range(y0, T):
             t.set(0, y, C['d4'])
             t.set(1, y, C['d3'])
-            if rnd.random() < 0.5:
+            if (y + rnd.randint(0, 1)) % 3 == 0:
                 t.set(2, y, C['d3'])
+            if y % 4 == 1:
+                t.set(1, y, C['d2'])
     if rim == 'r':
         for y in range(y0, T):
             t.set(T - 1, y, C['d4'])
             t.set(T - 2, y, C['d3'])
-            if rnd.random() < 0.5:
+            if (y + rnd.randint(0, 1)) % 3 == 0:
                 t.set(T - 3, y, C['d3'])
 
 
 def grass_line(t, ys, seed, tufts=True):
-    """Grass band whose top follows ys[x] (may be fractional / outside the tile)."""
+    """Grass band whose top follows ys[x] (may be fractional / outside the
+    tile). v3.6: blades in three tones, a sheen on the lit top, dark blade
+    strokes inside the mat, flowers, roots, and the shadow the mat throws
+    on the earth under it."""
     rnd = random.Random(seed)
     for x in range(T):
         top = math.floor(ys[x])
         for y in range(top, top + 4):
             d = y - top
             c = C['g0'] if d == 0 else C['g1'] if d == 1 else C['g2'] if d == 2 else C['g3']
+            if d == 1 and (x + top) % 3 == 0:
+                c = C['g0']                                  # sheen
+            if d == 2 and rnd.random() < 0.3:
+                c = C['g3']                                  # a blade's dark side
             if d == 3 and rnd.random() < 0.4:
                 continue
             t.set(x, y, c)
-        if tufts and rnd.random() < 0.45:
+        # the mat's shadow on the earth
+        for k, yy in enumerate((top + 4, top + 5)):
+            if 0 <= yy < T and t.px[x, yy][3] and (k == 0 or (x + yy) % 2 == 0):
+                r_, g_, b_, _ = t.px[x, yy]
+                t.set(x, yy, (int(r_ * 0.62), int(g_ * 0.6), int(b_ * 0.68)))
+        if tufts and rnd.random() < 0.5:
             h = rnd.randint(1, 3)
             for y in range(top - h, top):
-                t.set(x, y, C['g1'] if y > top - h else C['g0'])
+                t.set(x, y, C['g0'] if y == top - h else C['g1'])
+            if h >= 2 and x + 1 < T and rnd.random() < 0.4:   # a leaning blade
+                t.set(x + 1, top - h + 1, C['g2'])
+            if rnd.random() < 0.07:                            # a flower
+                t.set(x, top - h - 1, rnd.choice([C['y0'], C['p0'], (255, 255, 255)]))
+                t.set(x, top - h, C['f1'])
         # hanging roots under the band
         if rnd.random() < 0.2:
             t.set(x, top + 4, C['g3'])
+            if rnd.random() < 0.5:
+                t.set(x, top + 5, C['d3'])
 
 
 def ground_below(t, ys, seed, rim=None):
