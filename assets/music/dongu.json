@@ -82,5 +82,13 @@
  "boss_son": {
   "dongu_basi": 0.0,
   "sure": 29.388
+ },
+ "istila": {
+  "dongu_basi": 3.4783,
+  "sure": 45.217
+ },
+ "boss_kovan": {
+  "dongu_basi": 0.0,
+  "sure": 31.304
  }
 }

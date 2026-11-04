@@ -3,8 +3,8 @@
 ad: BÖLÜM 17
 alt_baslik: KADİM KALINTI
 tema: kalinti
-muzik: bolum6
-boss_muzik: boss4
+muzik: bolum8
+boss_muzik: boss_kovan
 asagi_kaydir: hayir
 hava: kum
 dusman: C = yaratik 0

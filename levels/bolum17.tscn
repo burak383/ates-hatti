@@ -14,8 +14,8 @@
 script = ExtResource("1_4gafw")
 bolum_adi = "BÖLÜM 17"
 alt_baslik = "KADİM KALINTI"
-muzik = "bolum6"
-boss_muzik = "boss4"
+muzik = "bolum8"
+boss_muzik = "boss_kovan"
 tema = "kalinti"
 dusman_seti = "x"
 allow_scroll_down = false

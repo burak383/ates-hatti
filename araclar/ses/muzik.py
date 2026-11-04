@@ -421,7 +421,62 @@ def boss_son():
     return song(tracks, 196, loop_beat=0)
 
 
-SONGS = {'hikaye': hikaye, 'harita': harita, 'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'boss2': boss2, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
+def istila():
+    """2. aşama "İstila" (v3.5): E minor, 138 bpm. An uneasy arpeggio like
+    something breathing in the walls, a lead that keeps asking a question
+    and the march of the hunt. 24-bar loop after a 2-bar intro."""
+    P1 = ['Em', 'Em', 'C', 'C', 'Am', 'Am', 'B', 'B']
+    P2 = ['Em', 'D', 'C', 'B', 'Am', 'C', 'D', 'B']
+    P3 = ['C', 'D', 'Em', 'Em', 'C', 'D', 'B', 'B']
+    lead = """
+    v13 @1 l8
+    r1 r1
+    o5 e4. f+ g4 b4 | o5 a2 g4 f+4 | o5 e4. g c4 e4 | o5 d2 c4 o4 b4 |
+    o4 a4. o5 c e4 a4 | o5 g2 f+4 e4 | o5 d+4 f+ a b4 a4 | o5 f+2 d+4 o4 b4 |
+    @2 o5 e16 g16 b16 o6 e16 o5 b16 g16 e16 g16 b8 o6 c8 o5 b8 a8 | o5 d16 f+16 a16 o6 d16 o5 a16 f+16 d16 f+16 a8 b8 a8 g8 |
+    o5 c16 e16 g16 o6 c16 o5 g16 e16 c16 e16 g8 a8 g8 f+8 | o5 d+8 f+8 b8 o6 d+8 f+4 d+4 |
+    o5 a4 b o6 c e4 d4 | o6 c4 o5 b a g4 f+4 | o5 e4 f+ g a4 b4 | o5 b2 @0 o6 d+4 f+4 |
+    @0 o6 e4. d c4 o5 b4 | o6 c4. o5 b a4 g4 | o5 f+4 g a b4 o6 c4 | o5 b2 g4 e4 |
+    o6 c4 e g e4 c4 | o6 d4 f+ a f+4 d4 | o6 e4 d c o5 b4 a4 | o5 b2 o6 d+2 |
+    """
+    pulse = 'v10 @0 ' + arp_bar('Em', 60, (0, 1, 2, 1)) * 2 + \
+        ''.join(arp_bar(c, 60, (0, 1, 2, 1)) for c in P1 + P2) + ''.join(power_bar(c, 50) for c in P3)
+    bass = 'v15 @0 ' + bass_bar('Em', 'half', 36) * 2 + ''.join(bass_bar(c, 'drive', 36) for c in P1) + \
+        ''.join(bass_bar(c, 'gallop', 36) for c in P2 + P3)
+    drums = 'v11 ' + HALF * 2 + (ROCK * 3 + FILL2 + ROCK * 3 + FILL) + (GALLOP * 3 + FILL + GALLOP * 3 + FILL2) + \
+        (GALLOP * 3 + FILL + GALLOP * 2 + FILL2 + FILL)
+    tracks = [(lead, LEAD, 0.55), (pulse, HARM, 0.4), (bass, BASS, 0.62), (drums, 'drums', 0.5)]
+    return song(tracks, 138, loop_beat=8)
+
+
+def boss_kovan():
+    """The hive's bosses (v3.5): D minor at 184 bpm, a heartbeat bass and a
+    lead that screams in half-steps. 24-bar loop."""
+    P1 = ['Dm', 'Dm', 'D#', 'Dm', 'Dm', 'Dm', 'D#', 'F']
+    P2 = ['Dm', 'A#', 'C', 'Dm', 'A#', 'C', 'A', 'A']
+    P3 = ['Gm', 'D#', 'F', 'Dm', 'Gm', 'D#', 'A', 'A']
+    lead = """
+    v13 @2 l16
+    o5 d d f d a d f d a+8 a8 g8 f8 | o5 d d f d a d f d o6 c8 o5 a+8 a8 g8 |
+    o5 d+ d+ g d+ a+ d+ g d+ o6 d8 c8 o5 a+8 g8 | o5 a8 g8 f8 e8 d4 r4 |
+    o5 d d f d a d f d a+8 a8 g8 f8 | o5 d d f d a d f d o6 d8 c8 o5 a8 f8 |
+    o5 d+ d+ g d+ a+ d+ g d+ o6 d+8 d8 c8 o5 a+8 | o5 a4 o6 c4 f4 e4 |
+    @0 l8 o6 d4. c o5 a+4 a4 | o5 a+4. a g4 f4 | o5 g4 a a+ o6 c4 d4 | o5 a2 f4 d4 |
+    o5 f4. g a4 a+4 | o5 g4 a a+ o6 c4 o5 a4 | o5 a4 b o6 c+ e4 d4 | o6 c+2 o5 a2 |
+    @1 o5 a+4. a g4 o6 d4 | o6 d+4 d c o5 a+4 g4 | o5 a4 a+ o6 c d4 c4 | o5 a2 f4 a4 |
+    o5 a+4 o6 d f g4 f4 | o6 d+4 d c o5 a+4 g4 | o5 a4 o6 c+ e a4 g4 | o6 e2 c+2 |
+    """
+    beat = 'v10 @2 ' + 'o4 d4 r4 o4 d8 d8 r4 ' * 8 + 'r1 ' * 8 + 'o4 d4 r4 o4 d8 d8 r4 ' * 8
+    bass = 'v15 @0 ' + ''.join(bass_bar(c, 'gallop', 38) for c in P1 + P2 + P3)
+    harm = 'v11 @0 ' + ''.join(power_bar(c, 50) for c in P1) + \
+        ''.join(arp_bar(c, 57, (0, 1, 2, 3, 2, 1)) for c in P2) + ''.join(power_bar(c, 50) for c in P3)
+    drums = 'v12 ' + (GALLOP * 3 + FILL) * 2 + (GALLOP * 3 + FILL2) * 2 + (GALLOP * 2 + FILL + FILL2) * 2
+    tracks = [(lead, LEAD, 0.55), (beat, HARM, 0.25), (harm, HARM, 0.42), (bass, BASS, 0.62),
+              (drums, 'drums', 0.55)]
+    return song(tracks, 184, loop_beat=0)
+
+
+SONGS = {'istila': istila, 'boss_kovan': boss_kovan, 'hikaye': hikaye, 'harita': harita, 'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'boss2': boss2, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
          'oyun_bitti': oyun_bitti, 'bolum3': bolum3, 'boss3': boss3, 'boss4': boss4,
          'bolum10': bolum10, 'boss_son': boss_son}
 

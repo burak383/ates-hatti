@@ -227,6 +227,8 @@ func _on_finished(result: String) -> void:
 			await _zafer_goster(n, ist, int(carry.get("score", 0)))
 			if n == 10:
 				await _hikaye_goster(Hikaye.SAHNE.get("son", []))
+			elif n == 20:
+				await _hikaye_goster(Hikaye.SAHNE.get("son2", []))
 		level_i += 1
 		if level_i >= levels.size():
 			_ending()
@@ -469,6 +471,7 @@ func _ending() -> void:
 	# v2.0: the credits roll (game/sahne/jenerik.gd)
 	var j := Jenerik.new()
 	j.puan = int(carry.get("score", 0))
+	j.asama2 = level_i > 0 and levels[mini(level_i, levels.size()) - 1].n >= 20
 	j.input_source = _read_input
 	screen = j
 	add_child(j)

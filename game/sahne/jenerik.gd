@@ -9,7 +9,7 @@ signal bitti
 const HIZ := 0.32                  # pixels per frame
 const SATIRLAR := [
 	["ATEŞ HATTI", "baslik"], ["", ""],
-	["DEMİR ZİHİN SUSTU.", "beyaz"], ["SINIR HATTI GÜVENDE.", "beyaz"], ["", ""],
+	["%SON1%", "beyaz"], ["%SON2%", "beyaz"], ["", ""],
 	["%PUAN%", "sari"], ["%RUTBE%", "yesil"], ["", ""], ["", ""],
 	["YAPIM", "baslik2"],
 	["Oyun tasarımı, kod, bölümler, hikâye,", "soluk"],
@@ -19,7 +19,14 @@ const SATIRLAR := [
 	["ansimuz (Luis Zuno)", "beyaz"],
 	["Sideview Sci-Fi, Warped, Gothicvania,", "soluk"],
 	["SunnyLand, MegaBot Areas, Cyberpunk City 2,", "soluk"],
-	["Living Tissue Platform", "soluk"], ["", ""],
+	["Living Tissue Platform, Warped Caves,", "soluk"],
+	["Underwater Diving, Bulkhead Walls, Space Background,", "soluk"],
+	["Warped Zone 202, Industrial Parallax, Horror Tiles", "soluk"], ["", ""],
+	["Redshrike (Stephen Challener), Balmer,", "beyaz"],
+	["Calciumtrice, surt, Evert, Puffalotti,", "beyaz"],
+	["William.Thompsonj, Emcee Flesher", "beyaz"],
+	["Dark Fantasy Platformer Bestiary, Giant Jungle,", "soluk"],
+	["Super Dead Gunner (CC-BY / OGA-BY)", "soluk"], ["", ""],
 	["Emcee Flesher", "beyaz"],
 	["Reaperbot, Spidbot, Cyber-Tooth (OGA-BY 3.0)", "soluk"], ["", ""],
 	["CraftPix.net", "beyaz"],
@@ -43,6 +50,7 @@ const RENK := {"baslik": "ffc868", "baslik2": "ff8a6a", "beyaz": "ffffff", "solu
 
 var input_source: Callable
 var puan := 0
+var asama2 := false            # v3.5: the end of the 2nd stage
 var _onceki := 0
 var _t := 0
 var _kok: Node2D
@@ -79,6 +87,8 @@ func _ready() -> void:
 		var metin: String = s[0]
 		metin = metin.replace("%PUAN%", "TOPLAM PUAN %d" % puan)
 		metin = metin.replace("%RUTBE%", "RÜTBE: %s" % ZaferEkrani.rutbe_adi(puan))
+		metin = metin.replace("%SON1%", "KOVAN ZİHNİ YOK EDİLDİ." if asama2 else "DEMİR ZİHİN SUSTU.")
+		metin = metin.replace("%SON2%", "DÜNYA GÜVENDE." if asama2 else "SINIR HATTI GÜVENDE.")
 		var yz := Yazi.new()
 		yz.text = metin
 		yz.color = Color(RENK.get(s[1], "ffffff"))

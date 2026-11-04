@@ -14,8 +14,8 @@
 script = ExtResource("1_rhth5")
 bolum_adi = "BÖLÜM 11"
 alt_baslik = "DÜŞÜŞ BÖLGESİ"
-muzik = "bolum5"
-boss_muzik = "boss5"
+muzik = "istila"
+boss_muzik = "boss_kovan"
 tema = "dusus"
 dusman_seti = "x"
 allow_scroll_down = false

@@ -3,8 +3,8 @@
 ad: BÖLÜM 11
 alt_baslik: DÜŞÜŞ BÖLGESİ
 tema: dusus
-muzik: bolum5
-boss_muzik: boss5
+muzik: istila
+boss_muzik: boss_kovan
 asagi_kaydir: hayir
 hava: kivilcim
 dusman: C = yaratik 0

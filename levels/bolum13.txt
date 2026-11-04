@@ -4,7 +4,7 @@ ad: BÖLÜM 13
 alt_baslik: KANALLAR
 tema: kanal
 muzik: bolum7
-boss_muzik: boss2
+boss_muzik: boss_kovan
 asagi_kaydir: hayir
 dusman: C = yaratik 0
 dusman: O = yaratik 2

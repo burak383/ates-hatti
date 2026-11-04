@@ -11,7 +11,11 @@ signal bitti
 ## places of the levels on the map (araclar/grafik/hikaye_harita.py)
 const YER := {1: Vector2(196, 96), 2: Vector2(140, 122), 3: Vector2(82, 160), 4: Vector2(232, 150),
 	5: Vector2(170, 34), 6: Vector2(300, 204), 7: Vector2(338, 126), 8: Vector2(366, 96),
-	9: Vector2(392, 24), 10: Vector2(196, 96)}
+	9: Vector2(392, 24), 10: Vector2(196, 96),
+	# v3.5, 2. aşama: the invasion spreads over the land, then up into orbit
+	11: Vector2(228, 112), 12: Vector2(118, 138), 13: Vector2(128, 152), 14: Vector2(64, 188),
+	15: Vector2(252, 58), 16: Vector2(330, 176), 17: Vector2(378, 206), 18: Vector2(300, 214),
+	19: Vector2(398, 30), 20: Vector2(380, 18)}
 const UZAT := 70          # frames the new line takes to grow
 
 var input_source: Callable

@@ -204,7 +204,7 @@ def b11():
     d = yaratiklar('C', 'P', 'X')
     d['E'] = 'alev_jeti 0'
     d['@'] = 'boss_tohum_kovani 0'
-    b.yaz(11, baslik(11, 'DÜŞÜŞ BÖLGESİ', 'dusus', 'bolum5', 'boss5',
+    b.yaz(11, baslik(11, 'DÜŞÜŞ BÖLGESİ', 'dusus', 'istila', 'boss_kovan',
                      'yanan orman, meteor kraterleri, ilk tohumlar. E: kraterlerin alev ağızları.', d,
                      'asagi_kaydir: hayir\nhava: kivilcim'))
 
@@ -268,7 +268,7 @@ def b13():
     d = yaratiklar('C', 'O', 'X', 'K', 'I', 'P')
     d['E'] = 'dusen 3'
     d['@'] = 'boss_kanal_yiyici 0'
-    b.yaz(13, baslik(13, 'KANALLAR', 'kanal', 'bolum7', 'boss2',
+    b.yaz(13, baslik(13, 'KANALLAR', 'kanal', 'bolum7', 'boss_kovan',
                      'kanalizasyon: yüzülen sular, tavandan damlayan asit (E), kurbağa adamlar.', d,
                      'asagi_kaydir: hayir'))
 
@@ -331,7 +331,7 @@ def b15():
     d = yaratiklar('C', 'F', 'O', 'X', 'P')
     d['E'] = 'dusen 0'
     d['@'] = 'boss_ana_yengec 0'
-    b.yaz(15, baslik(15, 'KOVAN MAĞARASI', 'magara', 'bolum3', 'boss3',
+    b.yaz(15, baslik(15, 'KOVAN MAĞARASI', 'magara', 'bolum3', 'boss_kovan',
                      'mor mağaralar: kristal sarkıtlar (E), sıçrayanlar, yengeçler, yumurtalar.', d,
                      'asagi_kaydir: hayir'))
 
@@ -394,7 +394,7 @@ def b17():
     d = yaratiklar('C', 'F')
     d['E'] = 'elektrik_zemin 4'
     d['@'] = 'boss_kadim_bekci 0'
-    b.yaz(17, baslik(17, 'KADİM KALINTI', 'kalinti', 'bolum6', 'boss4',
+    b.yaz(17, baslik(17, 'KADİM KALINTI', 'kalinti', 'bolum8', 'boss_kovan',
                      'çölde kovanın eski izleri: enerji levhaları (E), kadim taretler.', d,
                      'asagi_kaydir: hayir\nhava: kum'))
 
@@ -452,7 +452,7 @@ def b19():
     d['E'] = 'elektrik_zemin 4'
     d['M'] = 'ara_kovan_muhafizi 0'
     d['@'] = 'boss_kovan_cekirdegi 0'
-    b.yaz(19, baslik(19, 'ANA GEMİ', 'anagemi', 'bolum10', 'boss_son',
+    b.yaz(19, baslik(19, 'ANA GEMİ', 'anagemi', 'istila', 'boss4',
                      'canlı-makine koridorlar: elektrikli zeminler (E), her türden düşman.', d,
                      'asagi_kaydir: hayir'))
 

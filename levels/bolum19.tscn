@@ -11,8 +11,8 @@
 script = ExtResource("1_j1gd8")
 bolum_adi = "BÖLÜM 19"
 alt_baslik = "ANA GEMİ"
-muzik = "bolum10"
-boss_muzik = "boss_son"
+muzik = "istila"
+boss_muzik = "boss4"
 tema = "anagemi"
 dusman_seti = "x"
 allow_scroll_down = false
