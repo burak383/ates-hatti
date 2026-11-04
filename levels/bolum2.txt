@@ -3,7 +3,7 @@
 # bölümün dibine kadar açık olduğu için yine öldürür.
 ad: BÖLÜM 2
 alt_baslik: DEMİR FABRİKA
-tema: fabrika
+tema: demir
 muzik: bolum2
 boss_muzik: boss2
 asagi_kaydir: evet

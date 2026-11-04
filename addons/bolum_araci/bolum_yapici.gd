@@ -48,6 +48,12 @@ const TEMALAR := {
 	# lava reactor. Layers name the part of the level they belong to (the
 	# header line "bolgeler: kanyon 0, saft 100, reaktor 170" gives the
 	# columns where each part starts); "true" = the layer repeats up and down.
+	# v3.6: level 2 in the CraftPix "Industrial Zone" pack (32-px plates cut
+	# into quarters: "karo32" picks the quarter from the cell's parity)
+	"demir": {"tiles": "res://assets/demir/tiles.tres", "json": "res://assets/demir/tiles.json",
+		"bg": "res://assets/demir/bg", "dusman": "f", "sus_renk": Color(0.78, 0.76, 0.9), "karo32": true,
+		"katman": [["gok", -84, 0.0, 0.0], ["1", -84, 0.04, 0.03], ["2", -84, 0.1, 0.06], ["3", -84, 0.18, 0.09],
+			["4", -84, 0.27, 0.13], ["5", -84, 0.36, 0.17]]},
 	"magma": {"tiles": "res://assets/magma/tiles.tres", "json": "res://assets/magma/tiles.json",
 		"bg": "res://assets/magma/bg", "dusman": "m", "sus_renk": Color(0.95, 0.72, 0.66),
 		"katman": [["kanyon_gok", 0, 0.0, 0.0, "kanyon"], ["kanyon_mesa", 96, 0.08, 0.05, "kanyon"],
@@ -222,7 +228,7 @@ func make(txt_path: String) -> Node2D:
 		return null
 	var tname := str(info.get("tema", info.get("arkaplan", "gunbatimi"))).to_lower()
 	if not TEMALAR.has(tname):
-		errors.append("bilinmeyen tema '%s' (gunbatimi, fabrika, magma, neon, sehir1 ... sehir8)" % tname)
+		errors.append("bilinmeyen tema '%s' (gunbatimi, fabrika, demir, magma, neon, sehir1 ... sehir8)" % tname)
 		tname = "gunbatimi"
 	tema = TEMALAR[tname]
 	info["tema"] = tname
@@ -506,6 +512,20 @@ func _ground_top_below(x: int, y: int) -> int:
 	return h * 16
 
 
+## v3.6 "karo32" themes: the quarter of a 32-px plate for this cell -
+## prefix + row class (0 surface, 1 under it, 2 / 3 even / odd deeper) +
+## side (l / r edge, m0 / m1 by column parity).
+func _k32(pre: String, x: int, y: int, ch: String, open_up: bool, open_l: bool, open_r: bool) -> String:
+	var rc := 0
+	if not open_up:
+		var d := 0
+		while _z(x, y - d - 1) == ch:
+			d += 1
+		rc = 2 if d == 0 else (1 if d == 1 else (2 if d % 2 == 0 else 3))
+	var side := "l" if open_l else ("r" if open_r else "m%d" % (x % 2))
+	return "%s%d_%s" % [pre, rc, side]
+
+
 func _var(x: int, y: int) -> String:
 	return ["a", "b", "c"][(x * 7 + y * 13) % 3]
 
@@ -542,6 +562,8 @@ func _place_ground(layer: TileMapLayer, x: int, y: int, ch: String) -> void:
 				_put(layer, x, y, "rampa_yukari_7")
 			elif _slope_code(x + 1, y) == 9:
 				_put(layer, x, y, "rampa_asagi_10")
+			elif tema.get("karo32", false):
+				_put(layer, x, y, _k32("z", x, y, ch, open_up, open_l, open_r))
 			elif open_up:
 				_put(layer, x, y, "ot_sol" if open_l else "ot_sag" if open_r else "ot_" + _var(x, y))
 			else:
@@ -551,7 +573,9 @@ func _place_ground(layer: TileMapLayer, x: int, y: int, ch: String) -> void:
 		"\\":
 			_put(layer, x, y, "rampa_asagi_9" if _slope_code(x, y) == 9 else "rampa_asagi_11")
 		"%":
-			if open_up:
+			if tema.get("karo32", false):
+				_put(layer, x, y, _k32("k", x, y, ch, open_up, open_l, open_r))
+			elif open_up:
 				_put(layer, x, y, "metal_ust_sol" if open_l else "metal_ust_sag" if open_r else "metal_ust")
 			else:
 				_put(layer, x, y, "metal_blok")
@@ -566,11 +590,11 @@ func _place_ground(layer: TileMapLayer, x: int, y: int, ch: String) -> void:
 		"=":
 			var l := _z(x - 1, y) == "="
 			var r := _z(x + 1, y) == "="
-			_put(layer, x, y, "kopru" if l and r else "kopru_sol" if not l else "kopru_sag")
+			_put(layer, x, y, ("kopru_2" if x % 2 and tiles.has("kopru_2") else "kopru") if l and r else "kopru_sol" if not l else "kopru_sag")
 		"-":
 			var l := _z(x - 1, y) == "-"
 			var r := _z(x + 1, y) == "-"
-			_put(layer, x, y, "kaya" if l and r else "kaya_sol" if not l else "kaya_sag")
+			_put(layer, x, y, ("kaya_2" if x % 2 and tiles.has("kaya_2") else "kaya") if l and r else "kaya_sol" if not l else "kaya_sag")
 		"$":
 			# living tissue: glowing crust on top, veins below it, dark inside
 			var top := "doku_ust_" if open_up else ("doku_alt_" if _z(x, y - 2) != "$" else "doku_")
@@ -600,7 +624,10 @@ func _crate(col: int, row: int) -> String:
 func _place_back(layer: TileMapLayer, x: int, y: int) -> void:
 	var ch := _a(x, y)
 	if ARKA.has(ch):
-		_put(layer, x, y, ARKA[ch])
+		var ad: String = ARKA[ch]
+		if tiles.has(ad + "_11"):        # v3.6: 32-px walls, quarter by parity
+			ad += "_%d%d" % [x % 2, y % 2]
+		_put(layer, x, y, ad)
 	elif ch == "D":
 		var lx := 0
 		while _a(x - lx - 1, y) == "D":

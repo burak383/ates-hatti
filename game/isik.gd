@@ -17,6 +17,7 @@ static var aktif: HDIsik
 const ORTAM := {
 	"gunbatimi": {"": [Color(0.94, 0.88, 0.92), Color(0.55, 0.3, 0.45), 0.16]},
 	"fabrika": {"": [Color(0.8, 0.76, 0.82), Color(0.2, 0.12, 0.16), 0.28]},
+	"demir": {"": [Color(0.86, 0.84, 0.96), Color(0.22, 0.12, 0.3), 0.22]},
 	"magma": {"kanyon": [Color(0.96, 0.86, 0.82), Color(0.6, 0.25, 0.25), 0.14],
 		"saft": [Color(0.66, 0.64, 0.76), Color(0.06, 0.05, 0.1), 0.3],
 		"reaktor": [Color(0.82, 0.62, 0.62), Color(0.25, 0.02, 0.04), 0.42]},

@@ -7,7 +7,7 @@
 extends SceneTree
 
 
-const THEMES := ["res://assets", "res://assets/fabrika", "res://assets/magma", "res://assets/neon",
+const THEMES := ["res://assets", "res://assets/fabrika", "res://assets/demir", "res://assets/magma", "res://assets/neon",
 	"res://assets/buzul", "res://assets/col", "res://assets/orman", "res://assets/tren", "res://assets/uzay",
 	"res://assets/cekirdek", "res://assets/dusus", "res://assets/karantina", "res://assets/kanal",
 	"res://assets/batik", "res://assets/magara", "res://assets/yaban", "res://assets/kalinti",
