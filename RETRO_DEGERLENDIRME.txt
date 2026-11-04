@@ -1,0 +1,85 @@
+ATEŞ HATTI - RETRO OYUNCU GÖZÜYLE DEĞERLENDİRME (v3.0 öncesi)
+================================================================
+Test botu 10 bölümün hepsini ekranda oynadı; her 4-5 saniyede bir kare
+alınıp incelendi. Ölçü: NES'te Contra / Super C oynamış birinin beklentisi.
+
+GÜÇLÜ YANLAR
+------------
+* Koş-ateş et temposu, 8 yöne nişan, silah kapsülleri, ara patron +
+  patron yapısı tam Contra.
+* Patronların parça parça patlaması (TOP PATLADI!), uyarı işaretleri,
+  "!" ile gelen saldırılar adil ve okunuyor.
+* Her bölümün kendi rengi, askerleri ve müziği var; 10 bölüm birbirine
+  benzemiyor.
+
+GÖRSEL SORUNLAR
+---------------
+G1  Karışık piksel boyutu ("mixel"): Kar Mekaniği, Son Muhafız, Kaya,
+    Tırpan, Savaş Gemisi, Buzul Tankı, İki Ayaklı (2 kat) ve Bataklık
+    Yaratığı (3 kat) büyütülerek çiziliyor; pikselleri oyuncunun 2-3
+    katı. Retro gözde ilk göze batan şey bu.
+G2  Üslup çatışması: Tırpan ve Zehir Tankı düz renkli ve kaba; yanlarındaki
+    hazır paket çizimleri çok daha detaylı.
+G3  Düşman mermileri bazı zeminlerde kayboluyor: kırmızı/pembe mermi,
+    3. bölümün kızıl reaktöründe, 4. bölümün neon kulesinde ve 8. bölümün
+    pembe göğünde zor seçiliyor. Contra kuralı: düşman mermisi her zeminde
+    ilk bakışta görünmeli.
+G4  Oynanan zemin ile arka plan ayrışmıyor: 2. bölümün tuğla duvarı, 4.
+    bölümün kule pencereleri, 3. bölümün kızıl dokusu platformlarla aynı
+    tonda. Nereye basılacağı bir an düşündürüyor.
+G5  Boş, düz alanlar: 3. bölüm şaftı (siyah boşlukta platformlar), 9.
+    bölümün iç koridoru (düz gri), 2. bölümün üstü (simsiyah), 8.
+    bölümün düz pembe göğü.
+G6  Zırhlı Tren vagonları gri tuğla bloklar gibi: tekerlek, bağlantı,
+    tavan yok; tren olduğu sadece kayan manzaradan anlaşılıyor.
+G7  Ormanda / çölde havada asılı çelik köprüler: dayanağı yok (direk,
+    zincir, halat). Kalede olur, ağaçların arasında mantıksız.
+G8  Arayüz yazıları 426x240'tan büyütülmüş piksel yazı; 4K televizyonda
+    iri ve bulanık kenarlı.
+
+OYNANIŞ SORUNLARI
+-----------------
+O1  Kara Akbaba (4. bölüm patronu) uzun süre ekranın dışında kalıyor;
+    oyuncu boş pistte bekliyor (botun kayıtlarında 10-15 saniye).
+O2  4. bölüm kule şaftı: titreyen platformlar + yumurta taretler aynı
+    yerde üst üste ölüm; test botu da burada takılabiliyor.
+O3  Giga-Drake (3. bölüm) bir dakikadan uzun ve "çekirdek mermisi" aynı
+    noktada tekrar tekrar öldürüyor (ZOR NOKTA).
+O4  Zırhlı yerlere vurmanın geri bildirimi zayıf: zırha vuran mermi
+    sessizce kayboluyor; Contra'daki "tink" kıvılcımı yok, oyuncu
+    hasar verip vermediğini anlamıyor.
+O5  Düşman mantığı: aynı koşan robot her temada renk değiştirip geliyor;
+    7. bölümdeki "uzaylı" bir bataklıkta ne arıyor, açıklanmıyor; 1.
+    bölümün dev mutant askeri (Kaya) bir sınır karakolunda neden var,
+    belli değil.
+O6  Kum Solucanı dalışı (6. bölüm) aynı yerde birkaç kez öldürüyor;
+    kumun kabarma uyarısı daha belirgin olmalı.
+
+DÜŞMAN MANTIĞI (v3.0 kuralı: her şeyin bir sebebi var)
+------------------------------------------------------
+Üç taraf var, her düşman bunlardan birine ait ve öyle davranıyor:
+ 1. DEMİR ZİHİN MAKİNELERİ - fabrikalarda üretilen robotlar, dronlar,
+    taretler, mekanikler. Duygusuz, düzenli: devriye, sıra ile ateş,
+    kapılardan seri halinde çıkar. Gittiği iklime göre donanımlı (kar
+    zinciri, kum filtresi, vakum iticisi).
+ 2. DEMİRTAŞ'IN ASKERLERİ - insanlar (aslında Demir Zihin'in emrinde).
+    Siper alır, el bombası atar, kaçar, birbirini çağırır. Bölgenin
+    kıyafetini giyer (kar parkası, çöl, orman kamuflajı, uzay giysisi).
+ 3. LABORATUVAR CANLILARI - Buzul Üssü'nün altında bulunan yabancı
+    dokudan üretilen deney canlıları (Kaya, bataklık yaratıkları,
+    Biyo-Çekirdek). Hayvan gibi davranır: pusu kurar, sıçrar, sürüyle
+    gelir. Bu doku 2. aşamanın (11-20) uzaylı istilasının ipucudur.
+Patronlar: her patronun bir görevi var (tank üssü korur, solucan
+rafinerinin kumunda yaşar, lokomotif treni çeker...) ve zayıf noktası
+çiziminde görünür (parlayan göz, çekirdek, akü).
+
+v3.0'DA YAPILACAKLAR
+--------------------
+* HD-2D görüntü: oyun dünyası yine piksel, ama ekranın çözünürlüğünde
+  çiziliyor (1080p'de 4 kat, 4K'da 9 kat). Üstüne gerçek ışık
+  (lambalar, lav, patlamalar, namlu alevi, mermiler), parlama (bloom),
+  arka plana derinlik bulanıklığı ve sis, yüksek çözünürlüklü
+  parçacıklar (kar, kıvılcım, duman), keskin HD yazılar. AYARLAR >
+  GÖRÜNTÜ: HD-2D / KLASİK.
+* G1-G8 ve O1-O6'nın hepsi.
+* Düşmanların ve patronların hikâyedeki yeri, oyunda ve belgelerde.
