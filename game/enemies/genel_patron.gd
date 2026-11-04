@@ -496,8 +496,9 @@ func _cagir() -> void:
 				for e in level.enemies:
 					if e.kind() == yardimci and not e.removed and not e.dying:
 						n += 1
-				# one helper at a time, never more than two about
-				if n < 2:
+				# one helper at a time (v3.7: was two - with the boss's own
+				# fire and the falling debris that was too much at once)
+				if n < 1:
 					var sag := act_no % 2 == 0
 					level.spawn_enemy(yardimci, cam + Vector2(Level.VIEW.x + 24 if sag else -24, 50 + 20 * n),
 						1 if sag else 0)

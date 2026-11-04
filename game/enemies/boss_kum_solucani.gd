@@ -148,7 +148,7 @@ func _dalis() -> void:
 			_p1 = Vector2(x_max + 50 if soldan else x_min - 50, floor_y + 70)
 			_bas_git(Vector2(_p0.x, floor_y + 90))
 			iz = [pos]
-			t = _warn(44)
+			t = _warn(58)   # v3.7: was 44 - more time to get clear of the landing spot
 			_kum_patlat(clampf(_p0.x, x_min - 10, x_max + 10))
 			for i in _isaretler.size():
 				_isaretler[i].visible = i <= 1 and _isaretler.size() > 1

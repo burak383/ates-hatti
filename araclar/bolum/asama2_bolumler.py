@@ -1,4 +1,6 @@
 """v3.5, 2. aşama "İstila": levels 11-20 (levels/bolum11.txt ... bolum20.txt).
+# NOTE v3.6/v3.7: levels 11, 12, 16, 18, 19 were edited by hand after
+# generation (mechanics, 2-tile pits) - regenerating them loses that.
 
 Each level is put together from a few kinds of stretches (flat ground,
 hills, pits with catwalks, pools, low ceilings, step platforms, arenas) in
