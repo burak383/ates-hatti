@@ -163,6 +163,7 @@ var oyuncular: Array = []
 var input_source2: Callable
 var iki_oyuncu := false
 var egitim := false     # v3.6: show the training tasks (main.gd decides)
+var bolum_no := 0       # v3.7: the level's number (main.gd sets it)
 var _merdiven_ipucu := false
 var actors: Node2D
 var enemies: Array = []

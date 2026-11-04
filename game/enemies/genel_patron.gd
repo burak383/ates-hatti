@@ -59,7 +59,11 @@ func _kur() -> void:
 ## A weapon: name, hit points (times the difficulty's patron_can), box and
 ## muzzle in the frame.
 func parca(ad: String, can: int, r: Rect2, agiz := Vector2(-1, -1)) -> PatronParca:
-	var pp := PatronParca.new(ad, maxi(3, roundi(can * float(Ayar.d("patron_can")))))
+	var k := float(Ayar.d("patron_can"))
+	# v3.7: a mid-boss met again in the second stage is tougher there
+	if level and level.bolum_no >= 11 and "/ara_" in get_script().resource_path:
+		k *= 1.4
+	var pp := PatronParca.new(ad, maxi(3, roundi(can * k)))
 	parcalar.append(pp)
 	kutu[pp] = r
 	namlu[pp] = agiz if agiz.x >= 0 else r.get_center()

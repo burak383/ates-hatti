@@ -200,6 +200,7 @@ func _start_level() -> void:
 		level.iki_oyuncu = true
 		level.input_source2 = _read_input2
 	# v3.6: training tasks until a new player has done them all once
+	level.bolum_no = levels[level_i].n
 	level.egitim = Ayar.egitim and not Ayar.egitim_bitti and not bot and not pilot \
 		and script_steps.is_empty() and not args.has("sahnesiz") or args.has("egitim")
 	if level.egitim:

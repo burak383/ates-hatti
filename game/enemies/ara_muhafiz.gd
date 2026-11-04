@@ -18,8 +18,8 @@ const TOP_KUTU := Rect2(58, -138, 40, 22)
 const CEKIRDEK := Rect2(-58, -108, 26, 56)
 const TOP_SERIT := Rect2(78, 25, 19, 11)       # the same, in the 96x96 picture
 const CEK_SERIT := Rect2(20, 41, 12, 27)
-const TOP_HP := 10
-const CEKIRDEK_HP := 16
+const TOP_HP := 18          # v3.7: was 10 (fell in 6 s)
+const CEKIRDEK_HP := 28     # v3.7: was 16
 const KLASOR := "res://assets/magma/muhafiz"
 const FLIGHT := 50.0
 
