@@ -1,6 +1,19 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v3.6
+----
+* PİKSEL DETAYI: kodla çizilen patronlar (Tohum Kovanı, Derin Kraken,
+  Asansör Kapısı, Kovan Çekirdeği, Kovan Zihni, Biyo Çekirdek, Lokomotif,
+  Yörünge Lazeri, Demir Zihin) artık düz vektör gibi değil, elle
+  boyanmış piksel sanatı gibi: sol üstten ışık, dither'lı gölge bantları,
+  sıcak ışık / soğuk gölge renk kayması, siyah yerine kendi renginin koyusu
+  kontur (selout), organik/metal/taş dokusu, parlama noktaları.
+* Organik patronlara damarlar ve siğiller eklendi (kalp, kraken, beyin).
+* Büyütülmüş (HD) patron şeritlerine hafif cila: kenar ışığı, gölge
+  tarafı, doku; büyütmenin bıraktığı düz renk alanları kırıldı.
+* Kovan yumurtaları da aynı cilayı aldı.
+
 v3.5
 ----
 * 2. AŞAMA "İSTİLA": 10. bölümden sonra on bölüm daha (toplam 20).
