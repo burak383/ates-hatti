@@ -71,7 +71,7 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                              kadim kuleler), asansor (uzay asansörü), anagemi
                              (ana geminin içi), kalp (kovanın kızıl kalbi).
                              Bu temalarda askerler kovanın ele geçirdiği
-                             mor askerler, dronlar göz-arıdır.
+                             mor askerler, dronlar nazar boncuğudur.
                              Aynı harita her temada çizilir.
   kamera: 60:28 88:23        oyuncu 60. sütuna gelince kamera, 28. satırdaki
                              zemin ekranın altına gelecek şekilde yukarı kayar.

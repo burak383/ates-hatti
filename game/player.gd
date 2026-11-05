@@ -263,7 +263,7 @@ func _state_spawn() -> void:
 	if _keep_life and level.safe_x >= 0:
 		# pit rescue: back where the player last stood, a step away from the edge
 		var back := clampf(level.safe_x - 20, level.cam.x + 0x18, level.cam.x + Level.VIEW.x - 0x20)
-		if level.ground_below(back, pos.y):
+		if level.ground_below(back, pos.y) and _ici_bos(back):
 			pos.x = back
 	pos.x = _find_drop_in_x(pos.x)
 	# v3.6 co-op: with a partner on screen, drop in beside them (the screen
@@ -330,19 +330,29 @@ func _find_drop_in_x(x: float) -> float:
 		if _safe_drop(level.cam.x + sx):
 			return level.cam.x + sx
 		sx += 0x10
-	if level.ground_below(x, pos.y):
+	if _ici_bos(x) and level.ground_below(x, pos.y):
 		return x
 	sx = 0x28 - (int(level.cam.x) & 0x0f)
 	while sx < Level.VIEW.x - 0x20:
-		if level.ground_below(level.cam.x + sx, pos.y):
+		if _ici_bos(level.cam.x + sx) and level.ground_below(level.cam.x + sx, pos.y):
 			return level.cam.x + sx
 		sx += 0x10
 	return x
 
 
 func _safe_drop(x: float) -> bool:
-	return level.ground_below(x, pos.y) and level.ground_below(x + 16, pos.y) \
+	return _ici_bos(x) and level.ground_below(x, pos.y) and level.ground_below(x + 16, pos.y) \
 		and level.ground_below(x + 30, pos.y) and level.ground_below(x - 8, pos.y)
+
+
+## v4.0: the drop-in point itself is not inside a wall (in a shaft the top
+## of the screen can be inside a pillar: the player got stuck in it).
+func _ici_bos(x: float) -> bool:
+	for k in [-14.0, -4.0, 6.0, 16.0]:
+		var c: int = level.bg_collision_code(x, pos.y + k)
+		if c >= 2 and c != 4:
+			return false
+	return true
 
 
 ## state 2: normal alive state

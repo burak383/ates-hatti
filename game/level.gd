@@ -1007,12 +1007,14 @@ func isi_dalgasi(p, menzil: float) -> void:
 			continue
 		if e.has_method("picked_up") or e.bullets_pass:
 			continue
-		if e.is_boss and "parcalar" in e:
-			# the nearest of the boss's weapons
-			for pp in e.parcalar:
-				if pp.hp > 0 and d < menzil + 90.0:
-					pp.hp = maxi(1, pp.hp - 3)
-					break
+		if e.is_boss:
+			# a boss only loses a little off one weapon (it never dies of the
+			# blast: its own death sequence must run)
+			if "parcalar" in e:
+				for pp in e.parcalar:
+					if pp.hp > 1 and d < menzil + 90.0:
+						pp.hp = maxi(1, pp.hp - 3)
+						break
 			continue
 		if d < menzil and e.hp < 0xf0:
 			e.hasar_al(3)

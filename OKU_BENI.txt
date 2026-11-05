@@ -135,26 +135,31 @@ HUD, merdiven / ip / asansör / kayan platform / konveyör / pres
 mekanizmaları (bölüm dosyasında | : [ ] < > } karakterleri, bkz.
 levels/OKU_BENI.txt). Motor: Godot 4.7.2.
 
-V3.5: 2. AŞAMA "İSTİLA" (11-20. BÖLÜMLER)
------------------------------------------
+2. AŞAMA "İSTİLA" (11-20. BÖLÜMLER; v4.0: ANADOLU EFSANELERİ)
+-------------------------------------------------------------
 10. bölüm bitince hikâye sürer: Demir Zihin'in son sinyali yıldızlara
-ulaşmış, KOVAN Dünya'ya iniyor. 2. aşama on bölüm daha:
- 11. Düşüş Bölgesi     yanan orman, meteorlar. Patron: TOHUM KOVANI.
- 12. Karantina Şehri   ele geçirilmiş askerler, spor bacaları. KRİSTAL DEV,
+ulaşmış, KOVAN Dünya'ya iniyor. Kovanın sporları bu toprakların altında
+uyuyan eski masal yaratıklarını uyandırıp kendine bağlıyor. 2. aşama on
+bölüm daha:
+ 11. Düşüş Bölgesi     yanan orman, meteorlar. AVCI GEMİSİ, TOHUM KOVANI.
+ 12. Karantina Şehri   ele geçirilmiş askerler, spor bacaları.
+                       KARAKONCOLOS (kış gecelerinin kıllı gezgini),
                        YÜRÜYEN KOVAN.
  13. Kanallar          yüzülen sular, kurbağa adamlar, asit damlaları.
-                       KANAL YİYİCİ.
- 14. Batık Üs          mayınlar, sıçrayan balıklar. KURBAĞA KRAL, DERİN
-                       KRAKEN.
- 15. Kovan Mağarası    yengeçler, yumurtalar, sarkıtlar. ANA YENGEÇ.
- 16. Yaban Orman       sporlar, salyangozlar. DEV SALYANGOZ, ORMAN RUHU.
+                       ALBASTI (bataklık cadısı), ŞAHMERAN (yılanların şahı).
+ 14. Batık Üs          mayınlar, sıçrayan balıklar. KURBAĞA KRAL, SU ANASI.
+ 15. Kovan Mağarası    yengeçler, yumurtalar, sarkıtlar. KARAKONCOLOS,
+                       ANA YENGEÇ.
+ 16. Yaban Orman       sporlar, salyangozlar. DEV SALYANGOZ, ARÇURA
+                       (ormanın sahibi).
  17. Kadim Kalıntı     çölde kovanın eski izleri, enerji levhaları.
-                       KADİM BEKÇİ.
+                       İKİ AYAKLI, TEPEGÖZ (Dede Korkut'un tek gözlü devi).
  18. Yörünge Asansörü  düşük yerçekimi, geçen kirişler (yat).
-                       ELE GEÇMİŞ AVCI, ASANSÖR KAPISI.
+                       ELE GEÇMİŞ AVCI, KAF KAPISI (üstünde Zümrüdüanka).
  19. Ana Gemi          canlı-makine koridorlar. KOVAN MUHAFIZI, KOVAN
                        ÇEKİRDEĞİ.
- 20. Kızıl Kalp        son savaş: KOVAN ZİHNİ (ve içindeki tanıdık yüz).
+ 20. Kızıl Kalp        son savaş: SON MUHAFIZ, KOVAN ZİHNİ (ve içindeki
+                       tanıdık yüz).
 Yeni düşmanlar (her birinin bir mantığı var, BOLUM_REHBERI.txt'de):
 yengeç (sana doğru koşar), sıçrayan (bekler, sıçrar), ahtapot (havada
 süzülür, aşağı spor bırakır), salyangoz (yaklaşınca 3'lü asit tükürür),
@@ -163,7 +168,8 @@ saklıyken vurulmaz), kurbağa adam (sıçrar, zıpkınla dürter), balık
 (sudan kavis çizerek fırlar), spor (sana doğru süzülür; vurunca ya da
 yaklaşınca 6 parçaya patlar), yumurta (yakınındayken yengeç çıkarır),
 mayın (suda yüzer, değme). Askerler kovanın sporuyla ele geçirilmiş (mor),
-dronlar göz-arı. Zorluk 11. bölümden itibaren yavaş yavaş artar.
+dronlar yarasa kanatlı nazar boncukları. Zorluk 11. bölümden itibaren
+yavaş yavaş artar.
 
 V3.0: HD-2D GÖRÜNTÜ
 -------------------
