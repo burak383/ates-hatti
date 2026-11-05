@@ -5,10 +5,10 @@ extends GenelPatron
 
 
 func _kur() -> void:
-	boss_adi = "ASANSÖR KAPISI"
+	boss_adi = "KAF KAPISI"        # v4.0: Mount Kaf's gate, the Zümrüdüanka on it
 	son = true
 	score = 22000
-	serit = Serit.new("res://assets/v35/patron/asansor_kapisi", 208, 1.0, Vector2(104, 207))
+	serit = Serit.new("res://assets/v40/patron/kaf_kapisi", 208, 1.0, Vector2(104, 207))
 	add_child(serit)
 	govde = Rect2(-84, -200, 168, 200)
 	giris_tur = "yerinde"

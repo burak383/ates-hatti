@@ -173,7 +173,8 @@ def sprites():
     import mermiler_v2
     import solucan
     import yaratiklar_v35
-    for mod in (dusmanlar_v2, mermiler_v2, solucan, yaratiklar_v35):
+    import anadolu_v40
+    for mod in (dusmanlar_v2, mermiler_v2, solucan, yaratiklar_v35, anadolu_v40):
         for key, (im, ox, oy) in mod.frames().items():
             sh.add(key, im, ox, oy)
     hud(sh)

@@ -182,7 +182,7 @@ const SAHNE := {
 			["", "...ya da öyle sanıyorlardı."],
 		]},
 	],
-	# ------------------------------------------- v3.5, 2. aşama "İstila" --
+	# --------------------- v3.5, 2. aşama "İstila" (v4.0: Anadolu efsaneleri) --
 	"brifing_11": [
 		{"resim": "asama2", "kaydir": Vector2(0, 0), "satirlar": [
 			["", "Üç hafta sonra."],
@@ -198,49 +198,56 @@ const SAHNE := {
 	],
 	"brifing_12": [
 		{"resim": "tohum_krater", "kaydir": Vector2(-40, 0), "satirlar": [
-			["MAVİ", "Tohum öldü. Ama içi boştu... bir şey çoktan çıkmış."],
+			["MAVİ", "Tohum öldü. Ama içi boştu... sporları rüzgâra çoktan karışmış."],
 		]},
 		{"resim": "karantina_sehir", "kaydir": Vector2(-30, 0), "satirlar": [
 			["ALBAY AKSOY", "Şehirde spor salgını. Askerlerimiz... onlar artık bizden değil."],
-			["ALBAY AKSOY", "Bir ordu yürüteci kovan taşıyor. Durdurun onu."],
+			["ALBAY AKSOY", "Bir de gece sokaklarda kıllı bir dev görülmüş. Yaşlılar Karakoncolos diyor."],
+			["KIZIL", "Masal bu, albayım."],
+			["ALBAY AKSOY", "Masallar şimdi ateş ediyor. Yürüteci de, onu da durdurun."],
 		]},
 	],
 	"brifing_13": [
 		{"resim": "kanal_giris", "kaydir": Vector2(-30, 0), "satirlar": [
 			["KIZIL", "Kovan şehrin altına iniyor. Kanallar yumurta dolu."],
-			["MAVİ", "Suda bir şey yüzüyor. Büyük bir şey."],
+			["MAVİ", "Eski hamamların altında bir şey uyanmış. Ninem anlatırdı: yılanların şahı..."],
+			["MAVİ", "Şahmeran."],
 		]},
 	],
 	"brifing_14": [
 		{"resim": "batik_us", "kaydir": Vector2(-40, 0), "satirlar": [
-			["ALBAY AKSOY", "Kanallar denize açılıyor. Deniz üssünün sinyali kesildi."],
-			["ALBAY AKSOY", "Üs sular altında. Ne bulursanız yok edin."],
+			["ALBAY AKSOY", "Kanallar denize açılıyor. Deniz üssünden son mesaj: suyun içinde bir kadın sesi."],
+			["KIZIL", "Su Anası. Denizcilerin adını anmaktan korktuğu."],
+			["ALBAY AKSOY", "Sporlar onu da uyandırmış. Üsü geri alın."],
 		]},
 	],
 	"brifing_15": [
 		{"resim": "magara_yumurta", "kaydir": Vector2(-30, 0), "satirlar": [
-			["MAVİ", "Kraken'in izleri dağın altına gidiyor. Mağaralara."],
-			["KOVAN", "...BÜYÜYORUZ... ÇOĞALIYORUZ..."],
+			["MAVİ", "İzler dağın altına gidiyor. Mağaralara."],
+			["KOVAN", "...UYUYANLARI UYANDIRDIK... HEPSİ ARTIK BİZİM..."],
 			["KIZIL", "Kafamın içinde konuşuyor."],
 		]},
 	],
 	"brifing_16": [
 		{"resim": "orman_spor", "kaydir": Vector2(-30, 0), "satirlar": [
-			["ALBAY AKSOY", "Güneydeki orman bir haftada iki katına çıktı. Kovan dünyayı kendine benzetiyor."],
-			["ALBAY AKSOY", "Sporların kaynağını bulun."],
+			["ALBAY AKSOY", "Güneydeki orman bir haftada iki katına çıktı. Ağaçlar yürüyor."],
+			["MAVİ", "Ormanın sahibi Arçura. Kovan onu kendine bağlamış."],
+			["ALBAY AKSOY", "Sporların kaynağı orada. Kesin onu."],
 		]},
 	],
 	"brifing_17": [
 		{"resim": "kalinti_kesif", "kaydir": Vector2(-40, 0), "satirlar": [
 			["MAVİ", "Bu kuleler binlerce yıllık. Üstlerindeki işaretler... kovanınkiyle aynı."],
-			["KIZIL", "Daha önce de gelmişler."],
-			["ALBAY AKSOY", "Ve gitmişler. Neden gittiklerini öğrenin."],
+			["KIZIL", "Daha önce de gelmişler. Masallar o savaştan kalma: Tepegöz, Şahmeran... hepsi."],
+			["ALBAY AKSOY", "Eski kahramanlar onları yenip uyutmuş. Nasıl yaptıklarını öğrenin."],
+			["MAVİ", "Kulelerin bekçisi hâlâ burada. Tek gözlü."],
 		]},
 	],
 	"brifing_18": [
 		{"resim": "asansor_kalkis", "kaydir": Vector2(0, -30), "satirlar": [
-			["ALBAY AKSOY", "Kalıntıdaki yazı: kovan zihnini yok edersen bütün kovan ölür. Zihin ana gemide."],
+			["ALBAY AKSOY", "Kalıntıdaki yazı: kovan zihnini yok edersen uyananlar yeniden uyur. Zihin ana gemide."],
 			["ALBAY AKSOY", "Ekvatordaki uzay asansörü hâlâ çalışıyor. Yukarı çıkın."],
+			["KIZIL", "Yazıda asansörün adı da var: Kaf Dağı. Kapısında Zümrüdüanka bekler."],
 		]},
 	],
 	"brifing_19": [
@@ -259,6 +266,7 @@ const SAHNE := {
 	"son2": [
 		{"resim": "gemi_patlama", "kaydir": Vector2(0, 0), "satirlar": [
 			["", "Kovan Zihni öldüğünde, Dünya'daki bütün sporlar aynı anda kurudu."],
+			["", "Uyananlar da yeniden uykuya daldı: dağın altında, suyun dibinde, eski masallarda."],
 		]},
 		{"resim": "son2_safak", "kaydir": Vector2(-40, 0), "satirlar": [
 			["ALBAY AKSOY", "Gökyüzü yanıyor... ama bu kez bizim için."],

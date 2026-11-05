@@ -5,17 +5,17 @@ extends GenelPatron
 
 
 func _kur() -> void:
-	boss_adi = "ORMAN RUHU"
+	boss_adi = "ARÇURA"            # v4.0: the master of the forest
 	son = true
 	score = 22000
-	serit = Serit.new("res://assets/v35/patron/orman_ruhu", 88, 2.0, Vector2(44, 60))
+	serit = Serit.new("res://assets/v40/patron/arcura", 88, 2.0, Vector2(44, 60))
 	add_child(serit)
 	govde = Rect2(-50, -110, 100, 170)
 	ucan = true
 	ucus_y = -100.0
 	hiz = 1.4
-	var sol := parca("SOL DOKUNAÇ", 34, Rect2(22, 50, 16, 30), Vector2(30, 70))
-	var sag := parca("SAĞ DOKUNAÇ", 34, Rect2(52, 50, 16, 30), Vector2(60, 70))
+	var sol := parca("SOL DAL", 34, Rect2(22, 50, 16, 30), Vector2(30, 70))
+	var sag := parca("SAĞ DAL", 34, Rect2(52, 50, 16, 30), Vector2(60, 70))
 	var yuz := parca("YÜZ", 54, Rect2(30, 14, 28, 26), Vector2(44, 28))
 	kilit = {yuz: [sol, sag]}
 	gerek = {"yelpaze": yuz, "ates": sol, "bomba": sag}

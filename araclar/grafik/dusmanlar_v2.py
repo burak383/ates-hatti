@@ -172,13 +172,11 @@ def flyers(magma_frames):
                               big.width // 2 + 4, big.height // 2 + 4)
     # v3.5: the hive's eye-wasp (Dark Fantasy Platformer Bestiary, Redshrike /
     # Emcee Flesher, CC-BY 3.0) -> x_uc / x_pike, the drones of the 2nd stage
-    ew = Image.open(os.path.join(HERE, 'kaynak', 'v35', 'yaratik',
-                                 'redshrike-emceeflesher-eyewasp-alpha.png')).convert('RGBA')
+    # v4.0: the 2nd stage's drones are nazar beads with bat wings
+    import anadolu_v40
     for i in range(8):
-        k = [0, 1, 2, 3, 2, 1, 0, 1][i]
-        im = ew.crop((k * 54, 0, k * 54 + 54, 36))
-        f['x_uc_%d' % i] = (im, 27, 18)
-        f['x_pike_%d' % i] = (im.rotate(-24, resample=Image.NEAREST, expand=False), 27, 18)
+        f['x_uc_%d' % i] = (anadolu_v40.nazar(i), 27, 18)
+        f['x_pike_%d' % i] = (anadolu_v40.nazar(i, True), 27, 18)
     for set_, (th, ts, tv) in UCAN_RENK.items():
         def fn(h, s, v, x, y, th=th, ts=ts, tv=tv):
             if s < 0.2 or v > 0.96:

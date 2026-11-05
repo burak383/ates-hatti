@@ -8,7 +8,13 @@ extends GenelPatron
 func _kur() -> void:
 	boss_adi = "BATAKLIK YARATIĞI"
 	score = 9000
-	serit = Serit.new("res://assets/v2/patron/bataklik_yaratigi", 60, 3.0, Vector2(32, 57))
+	var resim := "res://assets/v2/patron/bataklik_yaratigi"
+	# v4.0: met again in the 2nd stage (the sewers) it is Albastı, the hag of
+	# the marshes the spores woke
+	if level and level.bolum_no >= 11:
+		boss_adi = "ALBASTI"
+		resim = "res://assets/v40/patron/albasti"
+	serit = Serit.new(resim, 60, 3.0, Vector2(32, 57))
 	add_child(serit)
 	govde = Rect2(-42, -60, 84, 60)
 	hiz = 1.6

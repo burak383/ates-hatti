@@ -6,14 +6,14 @@ extends GenelPatron
 
 
 func _kur() -> void:
-	boss_adi = "KADİM BEKÇİ"
+	boss_adi = "TEPEGÖZ"           # v4.0: the one-eyed giant of Dede Korkut
 	son = true
 	score = 22000
-	serit = Serit.new("res://assets/v35/patron/kadim_bekci", 72, 3.0, Vector2(35, 71))
+	serit = Serit.new("res://assets/v40/patron/tepegoz", 72, 3.0, Vector2(35, 71))
 	add_child(serit)
 	govde = Rect2(-46, -174, 92, 174)
 	hiz = 1.1
-	var bas := parca("BAŞ KRİSTALİ", 46, Rect2(30, 13, 14, 12), Vector2(37, 18))
+	var bas := parca("GÖZ", 46, Rect2(30, 13, 14, 12), Vector2(37, 18))
 	var gogus := parca("GÖĞÜS", 64, Rect2(26, 28, 20, 16), Vector2(36, 36))
 	kilit = {gogus: [bas]}
 	gerek = {"lazer": bas, "yelpaze": gogus, "ates": bas}

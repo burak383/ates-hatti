@@ -15,6 +15,7 @@ const OLCEK := 2.0
 const ATLA_SURE := 120         # frames of a leap
 
 var kap: ColorRect             # clips the worm at the sand
+var on := "solucan"            # v4.0: the sprites' prefix (Şahmeran: "sahmeran")
 var bas: Sprite2D
 var halkalar: Array = []
 var kuyruk: Sprite2D
@@ -372,11 +373,11 @@ func draw_sprite() -> void:
 	kap.size = Vector2(Level.VIEW.x + 600.0, floor_y + 9.0 - top)
 	var o := kap.position
 	# body: tail first so the head is drawn on top
-	_koy(kuyruk, "solucan_kuyruk", _izde(ARA * (HALKA + 1)) - o, _izde(ARA * HALKA))
+	_koy(kuyruk, on + "_kuyruk", _izde(ARA * (HALKA + 1)) - o, _izde(ARA * HALKA))
 	for i in range(HALKA - 1, -1, -1):
 		var c := _izde(ARA * (i + 1))
-		_koy(halkalar[i], "solucan_govde_%d" % (i & 1), c - o, Vector2.ZERO)
-	var key := "solucan_bas_%d" % agiz if cene.canli() else "solucan_bas_x"
+		_koy(halkalar[i], on + "_govde_%d" % (i & 1), c - o, Vector2.ZERO)
+	var key := on + ("_bas_%d" % agiz if cene.canli() else "_bas_x")
 	Sprites.show(bas, key, false, yon.x < 0)
 	bas.position = pos - o
 	bas.rotation = yon.angle()

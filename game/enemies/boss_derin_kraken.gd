@@ -5,10 +5,10 @@ extends GenelPatron
 
 
 func _kur() -> void:
-	boss_adi = "DERİN KRAKEN"
+	boss_adi = "SU ANASI"          # v4.0: the water mother of the old tales
 	son = true
 	score = 22000
-	serit = Serit.new("res://assets/v35/patron/derin_kraken", 208, 1.0, Vector2(104, 207))
+	serit = Serit.new("res://assets/v40/patron/su_anasi", 208, 1.0, Vector2(104, 207))
 	add_child(serit)
 	govde = Rect2(-90, -24, 180, 24)
 	giris_tur = "yerinde"
