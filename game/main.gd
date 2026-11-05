@@ -100,7 +100,7 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "silah", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
+		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "silah", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
 				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "grafik"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1

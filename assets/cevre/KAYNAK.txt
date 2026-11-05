@@ -1,4 +1,5 @@
-cevre.png: oyuncunun eklediği "FreeEnvironment" paketi (FreePack.png).
-Ağaçlar, kayalar, kaktüsler, agavlar, mercanlar, buz kayası. Bölüm
-dosyalarında küçük harflerle yerleştirilir (BOLUM_REHBERI.txt, "Büyük
-süsler"). Aynı yerleşimde başka bir PNG koyarsan oyun onu kullanır.
+cevre.png ve kaya_kucuk.png: v4.0, bu oyun için kodla çizildi
+(araclar/grafik/cevre_v40.py). Ağaçlar, kayalar, kaktüsler, agavlar,
+mercanlar, buz kayası. Bölüm dosyalarında küçük harflerle yerleştirilir
+(BOLUM_REHBERI.txt, "Büyük süsler"). Aynı yerleşimde başka bir PNG
+koyarsan oyun onu kullanır.

@@ -53,12 +53,14 @@ var grafik_hd := true     # v3.0: HD-2D picture (lights, glow, depth); false: cl
 var tam_ekran := true
 ## v1.8: the player's look: 0 classic hero, 1 red soldier, 2 blue soldier
 ## (araclar/grafik/oyuncu_asker.py)
-var karakter := 3          # v3.6: KOMANDO (the new look) by default
+var karakter := 1          # v4.0: KOMANDO (the main look) by default
 var oyuncu_sayisi := 1     # v3.6 co-op: 1 or 2 players (title menu)
 var egitim := true         # v3.6: training tasks for new players (AYARLAR > EĞİTİM)
 var egitim_bitti := false  # all of them done once
-const KARAKTER_ADLARI := ["KLASİK", "KIRMIZI", "MAVİ", "KOMANDO"]
-const KARAKTER_ONEK := ["p", "pk", "pm", "pg"]
+## v4.0: the red and blue soldier looks were removed (their sheets' licence
+## was unknown); a saved 1 / 2 / 3 becomes KOMANDO
+const KARAKTER_ADLARI := ["KLASİK", "KOMANDO"]
+const KARAKTER_ONEK := ["p", "pg"]
 ## v1.9.1: enemy bullet speed (AYARLAR > DÜŞMAN MERMİSİ), on top of the
 ## difficulty's mermi_hiz: YAVAŞ, NORMAL (the default, slower than before
 ## v1.9.1) or HIZLI (as fast as up to v1.9)
@@ -99,13 +101,16 @@ func _ready() -> void:
 		mermi_parlak = bool(cfg.get_value("ayar", "mermi_parlak", mermi_parlak))
 		olcek_tam = bool(cfg.get_value("ayar", "olcek_tam", olcek_tam))
 		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
-		karakter = clampi(int(cfg.get_value("ayar", "karakter", karakter)), 0, KARAKTER_ADLARI.size() - 1)
+		var k_eski := int(cfg.get_value("ayar", "karakter", karakter))
+		if not cfg.has_section_key("ayar", "karakter_v40"):
+			k_eski = 0 if k_eski == 0 else 1          # old: 0 classic, 1 red, 2 blue, 3 commando
+		karakter = clampi(k_eski, 0, KARAKTER_ADLARI.size() - 1)
 		oyuncu_sayisi = clampi(int(cfg.get_value("ayar", "oyuncu_sayisi", 1)), 1, 2)
 		egitim = bool(cfg.get_value("ayar", "egitim", true))
 		egitim_bitti = bool(cfg.get_value("ayar", "egitim_bitti", false))
 		# v3.6: everyone meets the new commando once (the choice stays in AYARLAR)
 		if not cfg.has_section_key("ayar", "komando_v36"):
-			karakter = 3
+			karakter = 1
 		mermi_hizi = clampi(int(cfg.get_value("ayar", "mermi_hizi", mermi_hizi)), 0, 2)
 		otomatik_ates = bool(cfg.get_value("ayar", "otomatik_ates", otomatik_ates))
 		grafik_hd = bool(cfg.get_value("ayar", "grafik_hd", grafik_hd))
@@ -173,6 +178,7 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "egitim", egitim)
 	cfg.set_value("ayar", "egitim_bitti", egitim_bitti)
 	cfg.set_value("ayar", "komando_v36", true)
+	cfg.set_value("ayar", "karakter_v40", true)
 	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
 	cfg.set_value("ayar", "otomatik_ates", otomatik_ates)
 	cfg.set_value("ayar", "grafik_hd", grafik_hd)

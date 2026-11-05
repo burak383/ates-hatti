@@ -42,6 +42,8 @@ SETLER = {
     # v3.5, 2. aşama: soldiers taken over by the hive's spores - violet
     # suits, magenta helmets
     'x': ((282, 0.6, 0.62), (318, 1.3, 1.0)),
+    # v4.0: level 3 (Proje Magma): black armour, a red visor
+    'm': ((230, 0.15, 0.36), (2, 1.4, 1.0)),
 }
 # the barricade in front of the "B" sniper, per set: (fill, light, dark)
 SIPER = {
@@ -52,6 +54,7 @@ SIPER = {
     'u': ((130, 120, 140), (180, 170, 190), (60, 52, 72)),
     'z': ((60, 30, 40), (200, 40, 60), (30, 12, 20)),
     'x': ((70, 40, 84), (150, 80, 170), (34, 18, 44)),
+    'm': ((64, 58, 44), (128, 116, 82), (34, 30, 26)),
 }
 # Reaperbot recolours for the sets without a flyer of their own
 UCAN_RENK = {'k': (200, 0.6, 1.1), 'c': (34, 0.9, 1.05), 't': (95, 0.3, 0.8), 'z': (352, 1.2, 0.9)}
@@ -192,7 +195,8 @@ def frames():
     import magma
     f = {}
     for set_ in SETLER:
-        f.update(soldier_set(set_))
+        if set_ != 'm':             # v4.0: magma.py adds the "m" set
+            f.update(soldier_set(set_))
     f.update(flyers(magma.frames()))
     return f
 

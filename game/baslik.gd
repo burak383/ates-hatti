@@ -63,6 +63,30 @@ var acilis := 0                 # frames since the panel was opened (slide in)
 var flas: ColorRect
 var secim2: Yazi                # v3.6: "2 OYUNCU", beside "1 OYUNCU" on the start row
 var alti: ColorRect             # the line under the chosen one
+var jenerik_sayfa := 0          # v4.0: the credits page on show
+var jenerik_t := 0
+var jenerik_yazilar: Array = []
+
+## v4.0: the credits (the CC-BY / OGA-BY art needs its authors named in the
+## game); pages turn by themselves, left / right turns them too
+const JENERIK := [
+	["ATEŞ HATTI", "Tasarım, kod, bölümler, müzik ve ses: bu oyun için yapıldı",
+		"Motor: Godot Engine (MIT)", "Yazı tipi: Jersey 10 / 15 - The Soft Type Project (OFL 1.1)"],
+	["KAHRAMAN VE ÇİZİMLER", "KOMANDO: \"Open Gunner\" - Master484 (CC-BY 3.0)",
+		"Patronlar, şehir arka planları: CraftPix.net ücretsiz paketleri",
+		"Endüstri bölgesi karoları: CraftPix.net (OGA-BY 3.0)",
+		"Mermiler: Wenrexa (CC0)  -  Askeri üs: Chasersgaming (CC0)"],
+	["ANSIMUZ (LUIS ZUNO)", "Sideview Sci-Fi, Warped, Gothicvania, SunnyLand,",
+		"Cyberpunk City 2, Living Tissue, MegaBot, Underwater Diving,",
+		"Space Background, Industrial Parallax - CC0 / serbest",
+		"Müzikler: bolum5-9, boss5 (CC0)"],
+	["OPENGAMEART.ORG", "Dark Fantasy Platformer Bestiary - derleyen Emcee Flesher;",
+		"Stephen Challener (Redshrike), Balmer, Calciumtrice, surt, Evert,",
+		"Puffalotti, William.Thompsonj (CC-BY / OGA-BY)",
+		"Reaperbot, Spidbot, Cyber-Tooth, Space Merc - Emcee Flesher"],
+	["TEŞEKKÜRLER", "Dark Winter Background - dlsxjvb1 (CC0)",
+		"Ayrıntılı liste: KAYNAKLAR.txt", "Oynadığın için teşekkürler!"],
+]
 
 const LOGO_SHADER := """
 shader_type canvas_item;
@@ -274,6 +298,11 @@ func _ready() -> void:
 	add_child(karanlik)
 	held = input_source.call() if input_source.is_valid() else 0
 	_sayfa_kur("ana" if giris_atla else "giris")
+	# test: --baslik-sayfa ayar|kontrol|jenerik opens that page
+	var a := OS.get_cmdline_user_args()
+	var bi := a.find("--baslik-sayfa")
+	if bi >= 0 and bi + 1 < a.size():
+		_sayfa_kur(a[bi + 1])
 
 
 func _yazi(s: String, p: Vector2, c := Color.WHITE, parent: Node = null) -> Yazi:
@@ -349,10 +378,10 @@ func _sayfa_kur(ad: String) -> void:
 	sayfa = ad
 	satir = 0
 	# the wide controls panel covers the hero; hide him rather than ghost him
-	kahraman.visible = ad != "kontrol"
+	kahraman.visible = ad != "kontrol" and ad != "jenerik"
 	# the settings panel is tall: it takes the tagline's place
 	if slogan:
-		slogan.visible = ad != "ayar"
+		slogan.visible = ad == "ana" or ad == "giris"
 	for c in sayfa_kok.get_children():
 		c.queue_free()
 	acilis = 0
@@ -387,7 +416,7 @@ func _sayfa_kur(ad: String) -> void:
 			if pickable > 0:
 				satirlar.append(["bolum", "BÖLÜM"])
 			satirlar += [["zorluk", "ZORLUK"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"],
-				["testbotu", "TEST BOTU"], ["cikis", "ÇIKIŞ"]]
+				["jenerik", "JENERİK"], ["testbotu", "TEST BOTU"], ["cikis", "ÇIKIŞ"]]
 			if satirlar.size() >= 8:
 				adim = 12.5
 				ust = 94.0
@@ -401,18 +430,18 @@ func _sayfa_kur(ad: String) -> void:
 				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["egitim", "EĞİTİM"], ["geri", "GERİ"]]
 			ust = 74.0
 			adim = 11.8
-		"kontrol":
+		"kontrol", "jenerik":
 			genislik = 380.0
 			satirlar = [["geri", "GERİ"]]
 	satir_adim = adim
 	var yuk := roundi(satirlar.size() * adim + 10)
-	if ad == "kontrol":
+	if ad == "kontrol" or ad == "jenerik":
 		yuk = 118
 		ust = 90.0
 	kutu = Kutu.new()
 	kutu.boyut = Vector2(genislik, yuk)
 	kutu.position = Vector2(floorf(ORTA - genislik / 2), ust)
-	kutu.baslik = {"ayar": "AYARLAR", "kontrol": "KONTROLLER"}.get(ad, "")
+	kutu.baslik = {"ayar": "AYARLAR", "kontrol": "KONTROLLER", "jenerik": "JENERİK"}.get(ad, "")
 	sayfa_kok.add_child(kutu)
 	if kutu.baslik != "":
 		var bt := _yazi(kutu.baslik, Vector2(ORTA, ust - 5), Color("ffe6b0"), sayfa_kok)
@@ -426,9 +455,18 @@ func _sayfa_kur(ad: String) -> void:
 	var x0 := kutu.position.x
 	if ad == "kontrol":
 		_kontrol_yazilari(x0, ust)
+	jenerik_yazilar.clear()
+	if ad == "jenerik":
+		jenerik_sayfa = 0
+		jenerik_t = 0
+		for i in 5:
+			var jy := _yazi("", Vector2(ORTA, ust + 10 + i * 16), SARI if i == 0 else SOLUK, sayfa_kok)
+			jy.hiza = Yazi.Hiza.ORTA
+			jenerik_yazilar.append(jy)
+		_jenerik_goster()
 	for i in satirlar.size():
 		var y := ust + 6 + i * adim
-		if ad == "kontrol":
+		if ad == "kontrol" or ad == "jenerik":
 			y = ust + yuk - 17
 		ids.append(satirlar[i][0])
 		etiketler.append(_yazi(satirlar[i][1], Vector2(x0 + 24, y + 2), SOLUK, sayfa_kok))
@@ -454,6 +492,13 @@ func _sayfa_kur(ad: String) -> void:
 		secim2 = null
 		alti = null
 	_guncelle()
+
+
+func _jenerik_goster() -> void:
+	var sf: Array = JENERIK[jenerik_sayfa]
+	for i in jenerik_yazilar.size():
+		jenerik_yazilar[i].text = sf[i] if i < sf.size() else ""
+	jenerik_yazilar[4].text = sf[4] if sf.size() > 4 else "%d / %d" % [jenerik_sayfa + 1, JENERIK.size()]
 
 
 func _kontrol_yazilari(x0: float, ust: float) -> void:
@@ -518,6 +563,8 @@ func _aciklama(id: String) -> String:
 			return "Tuşlar ve hareketler."
 		"cikis":
 			return "Oyundan çık."
+		"jenerik":
+			return "Oyunda kullanılan çizim, müzik ve yazı tiplerinin\nsahipleri ve lisansları."
 		"testbotu":
 			return "Bot oyunu senin yerine baştan sona oynar ve\nbulduğu hataları raporlar (Select: durdur)."
 		"muzik":
@@ -537,7 +584,7 @@ func _aciklama(id: String) -> String:
 		"egitim":
 			return "Yeni başlayanlar için görevler: zıpla, ateş et,\nyat, atıl... AÇIK seçince baştan gösterilir."
 		"karakter":
-			return "Oynadığın askerin görünümü:\nKIRMIZI, MAVİ ya da KLASİK."
+			return "Oynadığın askerin görünümü:\nKOMANDO ya da KLASİK."
 		"dmermi":
 			return "Düşman mermilerinin hızı. YAVAŞ: kaçması\nkolay, HIZLI: eski (v1.9'a kadar) hız."
 		"geri":
@@ -607,7 +654,13 @@ func _physics_process(_delta: float) -> void:
 	logo.modulate = Color(parla, parla, parla)
 	kahraman.position.y = ZEMIN - 30 - 18 + (1 if (t / 40) % 2 == 1 else 0)
 	Sprites.show(kahraman, Ayar.karakter_onek() + "_08_0", true)
-	kahraman.visible = sayfa != "kontrol"
+	kahraman.visible = sayfa != "kontrol" and sayfa != "jenerik"
+	if sayfa == "jenerik" and not jenerik_yazilar.is_empty():
+		jenerik_t += 1
+		if jenerik_t >= 300:
+			jenerik_t = 0
+			jenerik_sayfa = (jenerik_sayfa + 1) % JENERIK.size()
+			_jenerik_goster()
 	if ok and is_instance_valid(ok) and sayfa != "giris":
 		ok.position.x = kutu.position.x + 9 + (1 if (t >> 3) & 1 else 0)
 	if cikis > 0:
@@ -634,7 +687,12 @@ func _physics_process(_delta: float) -> void:
 		Ses.play("menu")
 		_guncelle()
 	var step := (1 if hit & Player.RIGHT else 0) - (1 if hit & Player.LEFT else 0)
-	if step != 0:
+	if step != 0 and sayfa == "jenerik":
+		jenerik_sayfa = wrapi(jenerik_sayfa + step, 0, JENERIK.size())
+		jenerik_t = 0
+		Ses.play("menu")
+		_jenerik_goster()
+	elif step != 0:
 		_degistir(ids[satir], step)
 	if hit & (Player.START | Player.A):
 		_sec(ids[satir])
@@ -709,6 +767,9 @@ func _sec(id: String) -> void:
 		"kontrol":
 			Ses.play("menu")
 			_sayfa_kur("kontrol")
+		"jenerik":
+			Ses.play("menu")
+			_sayfa_kur("jenerik")
 		"geri":
 			_geri()
 		_:
@@ -717,7 +778,7 @@ func _sec(id: String) -> void:
 
 func _geri() -> void:
 	Ses.play("menu")
-	var donus := "ayarlar" if sayfa == "ayar" else "kontrol"
+	var donus := "ayarlar" if sayfa == "ayar" else ("jenerik" if sayfa == "jenerik" else "kontrol")
 	_sayfa_kur("ana")
 	satir = maxi(0, ids.find(donus))
 	_guncelle()

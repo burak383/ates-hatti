@@ -1,19 +1,13 @@
 ATEŞ HATTI
 ==========
 
-Yandan kaydırmalı aksiyon oyunu. Karakterler, düşmanlar, bölümler, müzik
-ve sesler bu oyun için sıfırdan yapıldı. Senin eklediğin paketlerden
-gelenler: tank, iri asker ve örümcek robot patronları (CraftPix "Factory
-Boss Enemies"), ağaçlar ve kayalar (FreeEnvironment), parlayan mermiler
-(Lasers Bullets 1-66), şehir arka planları (CraftPix "City
-Backgrounds") ve 3. bölümün paketleri: kara askerler (Soldier Version
-Four), lazer tareti (Laser Turret Pack), askeri üs (GB Brawler Military
-Base), canlı doku karoları (ansimuz "Living Tissue"), Reaperbot, Spidbot
-ve Cyber-Tooth (Emcee Flesher, "Super Dead Gunner"), 4. bölümün şehri
-(ansimuz "Cyberpunk City 2": karolar, arka plan, neon tabelalar, robot
-polis, yumurta taret ve bölüm şarkısı) ve oyuncunun kırmızı / mavi asker
-görünümü. Kaynakları KAYNAKLAR.txt dosyasında. Hiçbir ROM gerekmez.
-Kişisel kullanım içindir.
+Yandan kaydırmalı aksiyon oyunu. Kahraman, bölümler, patronların çoğu,
+müzikler ve sesler bu oyun için yapıldı; geri kalan çizimler ticari
+kullanıma izin veren paketlerden (CraftPix ücretsiz paketleri, ansimuz ve
+OpenGameArt.org'un CC0 / CC-BY / OGA-BY paketleri, Wenrexa mermileri).
+Hepsinin kaynağı ve lisansı KAYNAKLAR.txt dosyasında; oyun içinde de
+ANA MENÜ > JENERİK ekranında. Hiçbir ROM ya da başka bir oyunun verisi
+gerekmez.
 
 Sınır karakolunu ele geçiren makine ordusuna karşı ilerle. v2.0 ile
 10 bölüm ve bölümler arasında anlatılan bir hikâye var (aşağıda
@@ -279,7 +273,7 @@ Seçili satırın açıklaması ekranın altında yazar.
           NORMAL : her canda 2 vuruş hakkı, 3 can, 3 devam.
           ZOR    : klasik: tek vuruşta can gider, hızlı mermiler,
                    güçlü patronlar, tek devam.
-  AYARLAR        KARAKTER (KIRMIZI ya da MAVİ asker, KLASİK = eski
+  AYARLAR        KARAKTER (KOMANDO ya da KLASİK = eski
                  kahraman), MÜZİK ve EFEKT ses seviyesi (0-10; değiştirince
                  hemen duyulur), MERMİLER (PARLAK / KLASİK), DÜŞMAN
                  MERMİSİ (düşman mermilerinin hızı: YAVAŞ, NORMAL ya da

@@ -54,7 +54,7 @@ def build():
     os.makedirs(OUT, exist_ok=True)
     atlas = Image.open(os.path.join(A, 'sprites.png')).convert('RGBA')
     d = json.load(open(os.path.join(A, 'sprites.json')))
-    for pre in ('p', 'pk', 'pm', 'pg'):
+    for pre in ('p', 'pg'):
         im = portre(atlas, d, '%s_08_0' % pre)
         im.save(os.path.join(OUT, 'portre_%s.png' % pre))
         ikinci(im).save(os.path.join(OUT, 'portre_%s_2.png' % pre))

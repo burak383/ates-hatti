@@ -88,7 +88,7 @@ class Ust extends Node2D:
 	var harfler: Array = []
 
 	func _ready() -> void:
-		for p in ["p", "pk", "pm", "pg"]:
+		for p in Ayar.KARAKTER_ONEK:
 			portre[p] = load("res://assets/v36/hud/portre_%s.png" % p)
 			portre[p + "_2"] = load("res://assets/v36/hud/portre_%s_2.png" % p)
 

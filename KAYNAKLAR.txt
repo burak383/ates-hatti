@@ -6,16 +6,21 @@ senin eklediğin paketlerden geliyor:
 
 1) Patronlar: "Free Factory Boss Enemies Asset Pack for Cyberpunk"
    CraftPix.net - https://craftpix.net/freebies/
-   Lisans: https://craftpix.net/file-licenses/
+   Lisans: https://craftpix.net/file-licenses/ (ücretsiz paketler ticari
+   oyunda serbest, isim gerekmez; çizim dosyaları ayrıca dağıtılamaz -
+   bu yüzden proje zip'i satılmaz/paylaşılmaz, yalnız oyun dağıtılır).
      tank     1. bölüm patronu "Zehir Tankı" (silahları patlayınca
               görünen hasarlı hâlleri bu çizimlerden üretildi)
      iri      1. bölüm ara patronu "Kaya"
      örümcek  2. bölüm ara patronu "Tırpan"
 
-2) Ağaçlar ve süsler: "FreeEnvironment" paketi (FreePack.png)
-   Çamlar, kuru ağaç, kayalar, kaktüsler, agavlar, mercanlar.
+2) Ağaçlar ve süsler (v4.0): bu oyun için kodla çizildi
+   (araclar/grafik/cevre_v40.py). Eskiden "FreeEnvironment" paketiydi;
+   lisansı doğrulanamadığı için çıkarıldı.
 
-3) Mermiler: "Sprites - Lasers Bullets 1-66 v2.5"
+3) Mermiler: "Assets Free Laser Bullets Pack 2020" ("Sprites - Lasers
+   Bullets 1-66 v2.5") - Wenrexa, https://wenrexa.itch.io/laser2020
+   Lisans: CC0 (ticari kullanım serbest, isim vermek gerekmez).
    Seçilenler oyun boyutuna küçültüldü. Ana menü > AYARLAR > MERMİLER:
    KLASİK ile eski mermilere dönülür.
 
@@ -29,11 +34,13 @@ senin eklediğin paketlerden geliyor:
    yazi_tipi_OFL.txt dosyasında. Oyundaki bütün yazılar.
 
 6) 3. bölüm (Proje Magma) paketleri:
-   - Kara asker: "Free Assets Soldier Version Four" (Black Soldier) -
-     3. bölümün düşman askerleri.
-   - "Laser Turret Pack" - lazer tareti.
-   - "GB Brawler Tile Set - Military Base" - kanyonun arkasındaki düşman
-     üssü (gün batımı renklerine boyandı).
+   - (v4.0) 3. bölümün askerleri artık siyah zırhlı CC0 uzay askerleri
+     (aşağıda 9. madde) ve lazer tareti bu oyun için çizildi; eski
+     "Soldier Version Four" ve "Laser Turret Pack" çizimlerinin lisansı
+     doğrulanamadığı için çıkarıldılar.
+   - "Brawler Asset Tile Set - Military Base" - Chasersgaming, CC0
+     (https://opengameart.org/content/brawler-asset-tile-set-military-base-nes):
+     kanyonun arkasındaki düşman üssü (gün batımı renklerine boyandı).
    - "Living Tissue Platform" - Luis Zuno (ansimuz), https://ansimuz.com
      Canlı doku karoları ve reaktör arka planı. Kişisel ve ticari kullanım
      serbest; paket tek başına dağıtılamaz.
@@ -41,8 +48,9 @@ senin eklediğin paketlerden geliyor:
      Gunner" için), OpenGameArt.org, lisans OGA-BY 3.0. Pike yapan robot,
      örümcek robot ve GİGA-DRAKE'in yılanı.
 
-7) Oyuncu karakteri (v1.8): senin gönderdiğin kırmızı ve mavi asker
-   sayfaları. AYARLAR > KARAKTER: KIRMIZI, MAVİ ya da KLASİK.
+7) Oyuncu karakteri: KOMANDO (11. madde) ve bu oyun için çizilen KLASİK.
+   (v1.8'deki kırmızı / mavi asker görünümleri v4.0'da çıkarıldı:
+   kaynakları ve lisansları bilinmiyordu.)
 
 8) 4. bölüm (Neon Şehir, v1.9): "Cyberpunk City 2" - Luis Zuno
    (ansimuz), https://ansimuz.com. Kişisel ve ticari kullanım serbest,

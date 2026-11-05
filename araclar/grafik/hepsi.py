@@ -154,10 +154,8 @@ def sprites():
         sh.add(key, im, ox, oy)
     for key, (im, ox, oy) in drake.frames().items():
         sh.add(key, im, ox, oy)
-    # v1.8: the red and the blue soldier (the player's other looks)
-    import oyuncu_asker
-    for key, (im, ox, oy) in oyuncu_asker.frames().items():
-        sh.add(key, im, ox, oy)
+    # (v1.8's red and blue soldier looks were removed in v4.0: their sheets'
+    # licence was unknown)
     # v3.6: the commando (the new main look, oyuncu_gunner.py)
     import oyuncu_gunner
     for key, (im, ox, oy) in oyuncu_gunner.frames().items():
