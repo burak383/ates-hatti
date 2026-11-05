@@ -130,7 +130,7 @@ func _satir_kur() -> void:
 	ad.position.x = x
 	yazi.position.x = x
 	yazi.position.y = KUTU.position.y + (19.0 if kisi != "" else 12.0)
-	metin = _sar(s[1], KUTU.end.x - 10.0 - x)
+	metin = _sar(Dil.cevir(s[1]), KUTU.end.x - 10.0 - x)   # v4.0: the chosen language
 	harf = 0.0
 	yazi.text = ""
 	ok.visible = false

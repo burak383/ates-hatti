@@ -14,7 +14,8 @@ enum { KUCUK, BUYUK }
 
 @export_multiline var text := "":
 	set(v):
-		text = v
+		# v4.0: shown in the chosen language (Dil; Turkish as written)
+		text = v if Engine.is_editor_hint() else Dil.cevir(v)
 		queue_redraw()
 @export var color := Color.WHITE:
 	set(v):
@@ -90,6 +91,8 @@ static func _line_width(meta: Dictionary, line: String, extra: int) -> int:
 
 ## Width in pixels of the widest line of `s`.
 static func width_of(s: String, b := KUCUK, scale := 1, extra := 0) -> int:
+	if not Engine.is_editor_hint():
+		s = Dil.cevir(s)
 	var meta: Dictionary = _font(b).meta
 	var w := 0
 	for line in s.split("\n"):

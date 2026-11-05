@@ -425,12 +425,18 @@ func _sayfa_kur(ad: String) -> void:
 				ust = 97.0
 		"ayar":
 			genislik = 236.0
-			satirlar = [["karakter", "KARAKTER"], ["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"],
-				["otoates", "OTOMATİK ATEŞ"], ["dmermi", "DÜŞMAN MERMİSİ"], ["grafik", "GRAFİK"],
-				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["egitim", "EĞİTİM"], ["isi", "ISI SİSTEMİ"],
-				["geri", "GERİ"]]
-			ust = 72.0
-			adim = 11.0
+			# v4.0: two pages - the game, then picture and sound
+			satirlar = [["dil", "DİL / LANGUAGE"], ["karakter", "KARAKTER"], ["isi", "ISI SİSTEMİ"],
+				["otoates", "OTOMATİK ATEŞ"], ["dmermi", "DÜŞMAN MERMİSİ"], ["egitim", "EĞİTİM"],
+				["ayar2", "GÖRÜNTÜ VE SES >"], ["geri", "GERİ"]]
+			ust = 82.0
+			adim = 12.5
+		"ayar2":
+			genislik = 236.0
+			satirlar = [["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"], ["grafik", "GRAFİK"],
+				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
+			ust = 86.0
+			adim = 12.5
 		"kontrol", "jenerik":
 			genislik = 380.0
 			satirlar = [["geri", "GERİ"]]
@@ -442,7 +448,7 @@ func _sayfa_kur(ad: String) -> void:
 	kutu = Kutu.new()
 	kutu.boyut = Vector2(genislik, yuk)
 	kutu.position = Vector2(floorf(ORTA - genislik / 2), ust)
-	kutu.baslik = {"ayar": "AYARLAR", "kontrol": "KONTROLLER", "jenerik": "JENERİK"}.get(ad, "")
+	kutu.baslik = {"ayar": "AYARLAR", "ayar2": "GÖRÜNTÜ VE SES", "kontrol": "KONTROLLER", "jenerik": "JENERİK"}.get(ad, "")
 	sayfa_kok.add_child(kutu)
 	if kutu.baslik != "":
 		var bt := _yazi(kutu.baslik, Vector2(ORTA, ust - 5), Color("ffe6b0"), sayfa_kok)
@@ -547,6 +553,8 @@ func _deger(id: String) -> String:
 			return "< %s >" % Ayar.MERMI_HIZI_ADLARI[Ayar.mermi_hizi]
 		"isi":
 			return "< AÇIK >" if Ayar.isi_sistemi else "< KAPALI >"
+		"dil":
+			return "< TÜRKÇE >" if Ayar.dil == "tr" else "< ENGLISH >"
 	return ""
 
 
@@ -561,11 +569,15 @@ func _aciklama(id: String) -> String:
 		"zorluk":
 			return ZORLUK_ACIKLAMA[Ayar.zorluk]
 		"ayarlar":
-			return "Karakter, ses, mermiler ve ekran."
+			return "Dil, karakter, ısı, eğitim, ses ve ekran."
 		"kontrol":
 			return "Tuşlar ve hareketler."
 		"cikis":
 			return "Oyundan çık."
+		"dil":
+			return "Menülerin, hikâyenin ve ipuçlarının dili."
+		"ayar2":
+			return "Müzik, efekt, mermiler, grafik ve ekran."
 		"isi":
 			return "Silah ateş ettikçe ısınır, kızınca sert vurur.\nKilitlenince yeşilde ateşle: soğutma dalgası!"
 		"jenerik":
@@ -751,6 +763,16 @@ func _degistir(id: String, step: int) -> void:
 		"isi":
 			Ayar.isi_sistemi = not Ayar.isi_sistemi
 			Ayar.ayar_degisti()
+		"dil":
+			Ayar.dil = "en" if Ayar.dil == "tr" else "tr"
+			Ayar.ayar_degisti()
+			# every text on the page again, in the new language
+			var s := satir
+			_sayfa_kur(sayfa)
+			satir = s
+			_guncelle()
+			Ses.play("menu")
+			return
 		_:
 			return
 	Ses.play("menu")
@@ -772,6 +794,9 @@ func _sec(id: String) -> void:
 		"ayarlar":
 			Ses.play("menu")
 			_sayfa_kur("ayar")
+		"ayar2":
+			Ses.play("menu")
+			_sayfa_kur("ayar2")
 		"kontrol":
 			Ses.play("menu")
 			_sayfa_kur("kontrol")
@@ -786,6 +811,11 @@ func _sec(id: String) -> void:
 
 func _geri() -> void:
 	Ses.play("menu")
+	if sayfa == "ayar2":
+		_sayfa_kur("ayar")
+		satir = maxi(0, ids.find("ayar2"))
+		_guncelle()
+		return
 	var donus := "ayarlar" if sayfa == "ayar" else ("jenerik" if sayfa == "jenerik" else "kontrol")
 	_sayfa_kur("ana")
 	satir = maxi(0, ids.find(donus))
