@@ -305,7 +305,7 @@ func _plasma() -> void:
 	var from := pos + _core_pos()
 	var p = en_yakin_oyuncu()
 	var target: Vector2 = op(p) if p else from + Vector2(-100, 30)
-	var base := EnemyBullet.aimed_velocity(from, target, 1)
+	var base := (Dunya.nisanli_hiz(from, target, 1) / 60.0)
 	var n := 5 if phase2() else 3
 	for i in n:
 		var v := base.rotated(deg_to_rad((i - (n - 1) / 2.0) * 16.0))

@@ -109,13 +109,13 @@ func _physics_process(_delta: float) -> void:
 	var inp: int = input_source.call() if input_source.is_valid() else 0
 	var basildi := inp & ~_onceki
 	_onceki = inp
-	var hiz := HIZ * (4.0 if inp & (Player.A | Player.B) else 1.0)
+	var hiz := HIZ * (4.0 if inp & (Girdi.ZIPLA | Girdi.ATES) else 1.0)
 	# stop with the last line ("SON") in the middle of the screen
 	var hedef := Level.VIEW.y / 2.0 - _son_y + 10.0
 	_kok.position.y = maxf(hedef, _kok.position.y - hiz)
-	if basildi & Player.START and _t > 90:
+	if basildi & Girdi.START and _t > 90:
 		_bitir()
-	if _kok.position.y <= hedef and _t > 600 and basildi & (Player.A | Player.B | Player.START):
+	if _kok.position.y <= hedef and _t > 600 and basildi & (Girdi.ZIPLA | Girdi.ATES | Girdi.START):
 		_bitir()
 
 

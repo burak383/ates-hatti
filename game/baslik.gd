@@ -690,20 +690,20 @@ func _physics_process(_delta: float) -> void:
 	if t < 12:
 		return
 	if sayfa == "giris":
-		if hit & (Player.START | Player.A) and t > 20:
+		if hit & (Girdi.START | Girdi.ZIPLA) and t > 20:
 			Ses.play("menu")
 			flas.color.a = 0.45
 			_sayfa_kur("ana")
 		return
-	if hit & Player.UP:
+	if hit & Girdi.YUKARI:
 		satir = wrapi(satir - 1, 0, ids.size())
 		Ses.play("menu")
 		_guncelle()
-	elif hit & Player.DOWN:
+	elif hit & Girdi.ASAGI:
 		satir = wrapi(satir + 1, 0, ids.size())
 		Ses.play("menu")
 		_guncelle()
-	var step := (1 if hit & Player.RIGHT else 0) - (1 if hit & Player.LEFT else 0)
+	var step := (1 if hit & Girdi.SAG else 0) - (1 if hit & Girdi.SOL else 0)
 	if step != 0 and sayfa == "jenerik":
 		jenerik_sayfa = wrapi(jenerik_sayfa + step, 0, JENERIK.size())
 		jenerik_t = 0
@@ -711,9 +711,9 @@ func _physics_process(_delta: float) -> void:
 		_jenerik_goster()
 	elif step != 0:
 		_degistir(ids[satir], step)
-	if hit & (Player.START | Player.A):
+	if hit & (Girdi.START | Girdi.ZIPLA):
 		_sec(ids[satir])
-	elif hit & (Player.SELECT | Player.B) and sayfa != "ana":
+	elif hit & (Girdi.SELECT | Girdi.ATES) and sayfa != "ana":
 		_geri()
 
 

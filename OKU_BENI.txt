@@ -460,7 +460,11 @@ yeterli. Ayrıntılar BOLUM_REHBERI.txt dosyasında. Kısaca:
 GODOT PROJESİ (AtesHatti_Proje.zip)
 -----------------------------------
 Godot 4.7.2 ile aç (project.godot). Klasörler:
-  game/        oyun kodu (GDScript)
+  oyun/        v5 oyun motoru (GDScript; mimari: oyun/MIMARI.md):
+               dünya ve fizik, oyuncu, silahlar, düşmanlar, patronlar,
+               mekanikler, gösterge, test botu
+  game/        menüler, hikâye ekranları, ayarlar, ses, ekran, ışık ve
+               ortak yardımcılar (main.gd oyunu başlatır)
   levels/      bölümler: bolumN.txt (metin) ve bolumN.tscn (sahne)
   assets/      grafikler (sprites.png, tiles.png, bg/), sesler (sfx/),
                müzikler (music/), yazı tipi (yazi/: Jersey 10 ve 15,

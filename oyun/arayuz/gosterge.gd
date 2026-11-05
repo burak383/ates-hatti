@@ -192,7 +192,7 @@ class Ust extends Node2D:
 		var w := 28.0
 		draw_rect(Rect2(p.x - 1, p.y - 1, w + 2, 5), KOYU)
 		draw_rect(Rect2(p.x, p.y, w, 3), Color(0.14, 0.09, 0.2))
-		var kizgin := Player.ISI_KIZGIN / 100.0
+		var kizgin := Tabanca.ISI_KIZGIN / 100.0
 		if isi_kilit:
 			var yan := (kare >> 2) & 1 == 0
 			draw_rect(Rect2(p.x, p.y, w, 3), Color(0.75, 0.12, 0.08) if yan else Color(0.45, 0.06, 0.06))

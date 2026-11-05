@@ -159,7 +159,7 @@ func _physics_process(_delta: float) -> void:
 	var inp: int = input_source.call() if input_source.is_valid() else 0
 	var basildi := inp & ~_onceki
 	_onceki = inp
-	if basildi & Player.START:
+	if basildi & Girdi.START:
 		_bitir()
 		return
 	# the panel: slide in, then pan
@@ -182,7 +182,7 @@ func _physics_process(_delta: float) -> void:
 			Ses.play("yazi")
 		yazi.text = metin.substr(0, simdi)
 	ok.visible = tam and (_t >> 4) & 1 == 0
-	if basildi & (Player.A | Player.B):
+	if basildi & (Girdi.ZIPLA | Girdi.ATES):
 		if not tam:
 			harf = metin.length()
 			yazi.text = metin

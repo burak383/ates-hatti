@@ -115,7 +115,7 @@ func _physics_process(_delta: float) -> void:
 	var inp: int = input_source.call() if input_source.is_valid() else 0
 	var basildi := inp & ~_onceki
 	_onceki = inp
-	var hizli := (inp & (Player.A | Player.B | Player.START)) != 0
+	var hizli := (inp & (Girdi.ZIPLA | Girdi.ATES | Girdi.START)) != 0
 	if _t < 40:
 		return
 	if _satir < _satirlar.size():
@@ -139,7 +139,7 @@ func _physics_process(_delta: float) -> void:
 	var k := _t - derece_kare
 	derece.olcek = 4 if k < 6 else (3 if k < 10 else 2)
 	derece.position = Vector2(380, 104) - Vector2(0, (derece.olcek - 2) * 8)
-	if basildi & (Player.A | Player.B | Player.START) and k > 20:
+	if basildi & (Girdi.ZIPLA | Girdi.ATES | Girdi.START) and k > 20:
 		_bitir()
 	if k > 600:
 		_bitir()

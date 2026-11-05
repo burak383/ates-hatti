@@ -35,7 +35,7 @@ var hiz := 1
 var sure_siniri := 20 * 60 * 60   # frames a level may take
 var bolumler: Array = []
 var b: Dictionary = {}         # the level being played
-var bot                        # TestBotu
+var bot                        # Bot (oyun/bot/bot.gd)
 var ekran_var := true          # screenshots (not with --headless)
 var resim_no := 0
 var baslangic_ms := 0

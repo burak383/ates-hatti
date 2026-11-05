@@ -20,20 +20,19 @@
 extends Node
 
 const ACTIONS := {
-	"right": Player.RIGHT, "left": Player.LEFT, "down": Player.DOWN, "up": Player.UP,
-	"start": Player.START, "select": Player.SELECT, "fire": Player.B, "jump": Player.A,
-	"dash": Player.DASH, "turbo": Player.TURBO | Player.B,
+	"right": Girdi.SAG, "left": Girdi.SOL, "down": Girdi.ASAGI, "up": Girdi.YUKARI,
+	"start": Girdi.START, "select": Girdi.SELECT, "fire": Girdi.ATES, "jump": Girdi.ZIPLA,
+	"dash": Girdi.ATIL, "turbo": Girdi.TURBO | Girdi.ATES,
 }
 ## Default gamepad buttons (SDL / Xbox layout): A or Y jump, X fire, B turbo
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v4.0"
+const SURUM := "v5.0"
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
 
-var level: Level
 var levels: Array = []          # [{"n": 1, "scene": PackedScene or "txt": path}]
 var level_i := 0
 var carry := {}
@@ -50,11 +49,11 @@ var shot_dir := ""
 var shot_every := 0
 var frame := 0
 var trace_file: FileAccess
-var pilot: TestPilotu
+var pilot: PatronPilotu
 var hit_log: FileAccess
-var bot                       # v1.9.3: --test-botu (TestBotu; v5 motorunda Bot)
+var bot                       # --test-botu (oyun/bot/bot.gd)
 var bot2                      # v3.6 co-op: the second player's bot (--iki-oyuncu)
-var denetci                   # Denetci (v5 motorunda Denetci5)
+var denetci                   # Denetci5 (test botu raporu)
 var bot_bolumler: Array = []   # level numbers the bot plays, in order
 var bot_gercek := false
 
@@ -111,11 +110,11 @@ func _parse_args() -> Dictionary:
 		_load_script(out.input)
 	if out.has("trace"):
 		trace_file = FileAccess.open(out.trace, FileAccess.WRITE)
-		trace_file.store_line("frame,px,py,camx,camy,surface,jump,state")
+		trace_file.store_line("frame,px,py,camx,camy,yuzey,yerde,durum")
 	if out.has("frames"):
 		frames_limit = int(out.frames)
 	if out.has("otopilot"):
-		pilot = TestPilotu.new(int(out.otopilot), float(out.get("beceri", "0.5")))
+		pilot = PatronPilotu.new(int(out.otopilot), float(out.get("beceri", "0.5")))
 		pilot.dash_use = not out.has("atilsiz")
 	if out.has("vurulma-log"):
 		hit_log = FileAccess.open(out["vurulma-log"], FileAccess.WRITE)
@@ -152,7 +151,7 @@ func _find_levels() -> void:
 			levels.append(d)
 
 
-func _make_level() -> Level:
+func _make_level() -> Node:
 	var d: Dictionary = levels[level_i]
 	if d.has("txt"):
 		var b = BuilderScript.new()
@@ -165,66 +164,10 @@ func _make_level() -> Level:
 
 
 func _start_level() -> void:
-	if args.has("yeni-motor"):
-		_yeni_motor()
-		return
-	_clear_screen()
-	if level:
-		level.queue_free()
-		level = null
-	if levels.is_empty():
-		_message_screen("BÖLÜM BULUNAMADI", "levels/bolum1.tscn yok")
-		return
-	level = _make_level()
-	if level == null:
-		_message_screen("BÖLÜM %d OKUNAMADI" % levels[level_i].n, "bolum dosyasini kontrol et")
-		return
-	level.carry = carry
-	if args.has("silah"):
-		# test option (v2.0): --silah G|R|D|M|S|L|F gives that weapon at the start
-		_test_silah.call_deferred(str(args.silah).to_upper())
-	if args.has("konum"):
-		var k := str(args.konum).split(",")
-		level.test_konum = Vector2(float(k[0]), float(k[1]))
-		if k.size() > 2:
-			level.test_konum_kamera = float(k[2])
-		args.erase("konum")
-	elif args.has("x"):
-		level.test_start_x = float(args.x)
-		args.erase("x")
-		if args.has("y"):
-			level.test_start_y = float(args.y)
-			args.erase("y")
-	elif resume.get("level", -1) == level_i:
-		level.test_start_x = float(resume.x) - 0x48
-	level.checkpoint.connect(func(x): resume = {"level": level_i, "x": x})
-	level.input_source = _read_input
-	if _iki_oyuncu():
-		level.iki_oyuncu = true
-		level.input_source2 = _read_input2
-	# v3.6: training tasks until a new player has done them all once
-	level.bolum_no = levels[level_i].n
-	level.egitim = Ayar.egitim and not Ayar.egitim_bitti and not bot and not pilot \
-		and script_steps.is_empty() and not args.has("sahnesiz") or args.has("egitim")
-	if level.egitim:
-		pass   # the training tasks teach the moves (no hint line then)
-	elif levels[level_i].n == 1 and not resume.has("x"):
-		# v3.7: the down + jump shortcut only when it is on (AYARLAR / kontroller.cfg)
-		level.ipucu = "KAÇIŞ: C / LB-RB" + (" / AŞAĞI+ZIPLA" if Ayar.asagi_zipla_atil else "") + " = ATIL"
-	elif levels[level_i].n == 3 and not resume.has("x"):
-		level.ipucu = "LAZER IŞINI: YERE YAT, ALTINDAN GEÇER"
-	level.finished.connect(_on_finished)
-	if hit_log:
-		hit_log.store_line("#bolum,%d" % levels[level_i].n)
-		level.hit_log = hit_log
-	add_child(level)
-	if bot:
-		level.god_mode = not bot_gercek
-		level.ipucu = ""
-		denetci.bolum_basladi(level, levels[level_i].n, _level_adi(level_i))
+	_yeni_motor()
 
 
-# ------------------------------------------------- v5 motoru (deneme) ----
+# --------------------------------------------------- bölümü açmak ----
 
 var dunya: Dunya = null
 
@@ -234,11 +177,14 @@ var dunya: Dunya = null
 func _yeni_motor() -> void:
 	_clear_screen()
 	_bolumu_kapat()
-	var d: Dictionary = levels[level_i]
-	if not d.has("scene"):
-		_message_screen("BÖLÜM %d OKUNAMADI" % d.n, "yeni motor yalnızca .tscn bölümleri açar")
+	if levels.is_empty():
+		_message_screen("BÖLÜM BULUNAMADI", "levels/bolum1.tscn yok")
 		return
-	var sahne = (load(d.scene) as PackedScene).instantiate()
+	var d: Dictionary = levels[level_i]
+	var sahne = _make_level()
+	if sahne == null:
+		_message_screen("BÖLÜM %d OKUNAMADI" % d.n, "bolum dosyasini kontrol et")
+		return
 	dunya = Dunya.new()
 	dunya.bolum_no = d.n
 	dunya.tasinan = carry
@@ -257,6 +203,9 @@ func _yeni_motor() -> void:
 		elif d.n == 3:
 			dunya.ipucu = "LAZER IŞINI: YERE YAT, ALTINDAN GEÇER"
 	dunya.bitti.connect(_on_finished)
+	if hit_log:
+		hit_log.store_line("#bolum,%d" % d.n)
+		dunya.hit_log = hit_log
 	if bot:
 		dunya.god_mode = not bot_gercek
 		dunya.ipucu = ""
@@ -269,14 +218,19 @@ func _yeni_motor() -> void:
 			if Silahlar.al(i).harf == harf or (harf == "M" and i == Silahlar.HIZLI) or (harf == "S" and i == Silahlar.YAYILIM) or (harf == "F" and i == Silahlar.ALEV):
 				for o in dunya.oyuncular:
 					o.silah_no = i
+		if str(args.silah).to_upper() == "D":
+			for o in dunya.oyuncular:
+				o.dron_al.call_deferred()
 		args.erase("silah")
+	if args.has("konum"):
+		# test seçeneği: --konum X,Y oyuncuyu (ayağını) bu noktaya koyar
+		var k := str(args.konum).split(",")
+		dunya.isinla(Vector2(float(k[0]), float(k[1])))
+		args.erase("konum")
 
 
 ## Açık bölümü (hangi motorda olursa) kapatır.
 func _bolumu_kapat() -> void:
-	if level and is_instance_valid(level):
-		level.queue_free()
-	level = null
 	if dunya and is_instance_valid(dunya):
 		dunya.queue_free()
 	dunya = null
@@ -291,8 +245,8 @@ func _on_finished(result: String) -> void:
 		return
 	if result == "clear":
 		var n: int = levels[level_i].n
-		var ist: Dictionary = dunya.istatistik() if dunya else level.istatistik()
-		carry = dunya.sonraki_icin() if dunya else level.state_for_next()
+		var ist: Dictionary = dunya.istatistik()
+		carry = dunya.sonraki_icin()
 		resume = {}
 		if level_i + 1 < levels.size():
 			Ayar.bolum_acildi(levels[level_i + 1].n)
@@ -524,7 +478,7 @@ func _game_over() -> void:
 	layer.layer = 20
 	layer.add_child(root)
 	_text(root, "OYUN BİTTİ", Vector2(ORTA, 78), Color("ff6a5a"), true)
-	var score: int = level.score if level else 0
+	var score: int = dunya.puan if dunya and is_instance_valid(dunya) else int(carry.get("score", 0))
 	_text(root, "PUAN %d" % score, Vector2(ORTA, 112), Color("fff2a0"))
 	var hint: Yazi
 	if continues < 0:
@@ -575,7 +529,7 @@ func _message_screen(title: String, sub: String) -> void:
 
 
 func _pressed_start() -> bool:
-	return (_read_input() & Player.START) != 0 and (prev_input & Player.START) == 0
+	return (_read_input() & Girdi.START) != 0 and (prev_input & Girdi.START) == 0
 
 
 # -------------------------------------------------------------- input ----
@@ -661,27 +615,27 @@ func _oyuncu_tuslari(i: int) -> int:
 			for b in _pad_ayar[action]:
 				if Input.is_joy_button_pressed(dev, b):
 					bits |= ACTIONS[action]
-		var dp := {JOY_BUTTON_DPAD_RIGHT: Player.RIGHT, JOY_BUTTON_DPAD_LEFT: Player.LEFT,
-			JOY_BUTTON_DPAD_DOWN: Player.DOWN, JOY_BUTTON_DPAD_UP: Player.UP}
+		var dp := {JOY_BUTTON_DPAD_RIGHT: Girdi.SAG, JOY_BUTTON_DPAD_LEFT: Girdi.SOL,
+			JOY_BUTTON_DPAD_DOWN: Girdi.ASAGI, JOY_BUTTON_DPAD_UP: Girdi.YUKARI}
 		for b in dp:
 			if Input.is_joy_button_pressed(dev, b):
 				bits |= dp[b]
 		var ax := Input.get_joy_axis(dev, JOY_AXIS_LEFT_X)
 		var ay := Input.get_joy_axis(dev, JOY_AXIS_LEFT_Y)
 		if ax > 0.5:
-			bits |= Player.RIGHT
+			bits |= Girdi.SAG
 		elif ax < -0.5:
-			bits |= Player.LEFT
+			bits |= Girdi.SOL
 		if ay > 0.5:
-			bits |= Player.DOWN
+			bits |= Girdi.ASAGI
 		elif ay < -0.5:
-			bits |= Player.UP
+			bits |= Girdi.YUKARI
 		if Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_RIGHT) > 0.5 or Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_LEFT) > 0.5:
-			bits |= Player.DASH
-	if bits & Player.LEFT and bits & Player.RIGHT:
-		bits &= ~(Player.LEFT | Player.RIGHT)
-	if bits & Player.UP and bits & Player.DOWN:
-		bits &= ~(Player.UP | Player.DOWN)
+			bits |= Girdi.ATIL
+	if bits & Girdi.SOL and bits & Girdi.SAG:
+		bits &= ~(Girdi.SOL | Girdi.SAG)
+	if bits & Girdi.YUKARI and bits & Girdi.ASAGI:
+		bits &= ~(Girdi.YUKARI | Girdi.ASAGI)
 	return bits
 
 
@@ -697,19 +651,19 @@ func _read_input() -> int:
 	if bot:
 		return bot.input(_aktif_bolum())
 	if pilot:
-		return pilot.input(level if level and is_instance_valid(level) else null)
+		return pilot.input(_aktif_bolum())
 	if not script_steps.is_empty():
 		return script_held
-	if level and is_instance_valid(level) and level.iki_oyuncu and not level.done:
+	if dunya and is_instance_valid(dunya) and dunya.oyuncular.size() > 1 and not dunya.tamam:
 		return _oyuncu_tuslari(0)
 	var bits := 0
 	for action in ACTIONS:
 		if Input.is_action_pressed(action):
 			bits |= ACTIONS[action]
-	if bits & Player.LEFT and bits & Player.RIGHT:
-		bits &= ~(Player.LEFT | Player.RIGHT)
-	if bits & Player.UP and bits & Player.DOWN:
-		bits &= ~(Player.UP | Player.DOWN)
+	if bits & Girdi.SOL and bits & Girdi.SAG:
+		bits &= ~(Girdi.SOL | Girdi.SAG)
+	if bits & Girdi.YUKARI and bits & Girdi.ASAGI:
+		bits &= ~(Girdi.YUKARI | Girdi.ASAGI)
 	return bits
 
 
@@ -719,26 +673,22 @@ func _read_input() -> int:
 func _aktif_bolum():
 	if dunya and is_instance_valid(dunya):
 		return dunya
-	if level and is_instance_valid(level):
-		return level
 	return null
 
 
 func _bot_kur() -> void:
-	var yeni := args.has("yeni-motor")
-	bot = Bot.new(int(args.get("tohum", "1"))) if yeni else TestBotu.new(int(args.get("tohum", "1")))
+	bot = Bot.new(int(args.get("tohum", "1")))
 	if args.has("iki-oyuncu") or Ayar.oyuncu_sayisi == 2:
 		# v3.6 co-op: a second bot plays player 2 at the same time
-		bot2 = Bot.new(int(args.get("tohum", "1")) + 7) if yeni else TestBotu.new(int(args.get("tohum", "1")) + 7)
+		bot2 = Bot.new(int(args.get("tohum", "1")) + 7)
 		bot2.no = 2
 	bot_gercek = args.has("gercek")
 	var hiz := clampi(int(args.get("hiz", "1")), 1, 16)
 	Engine.physics_ticks_per_second = 60 * hiz
 	Engine.max_physics_steps_per_frame = maxi(8, hiz * 2)
-	if yeni:
-		# v5 motoru süreyle (delta) çalışır: hızlandırmak için zaman ölçeği
-		# (bir fizik karesi yine 1/60 s olsun)
-		Engine.time_scale = hiz
+	# v5 motoru süreyle (delta) çalışır: hızlandırmak için zaman ölçeği
+	# (bir fizik karesi yine 1/60 s olsun)
+	Engine.time_scale = hiz
 	var kok := ""
 	if args.has("rapor"):
 		kok = str(args.rapor)
@@ -750,7 +700,7 @@ func _bot_kur() -> void:
 	var klasor := kok.path_join(ad)
 	if DirAccess.make_dir_recursive_absolute(klasor) != OK:
 		klasor = ProjectSettings.globalize_path("user://test_raporu").path_join(ad)
-	denetci = Denetci5.new(klasor, SURUM) if yeni else Denetci.new(klasor, SURUM)
+	denetci = Denetci5.new(klasor, SURUM)
 	denetci.bot = bot
 	denetci.hiz = hiz
 	denetci.mod = "gerçek (canlar sayılır)" if bot_gercek else "ölümsüz"
@@ -786,7 +736,7 @@ func _bot_bolume_gec(sira: int) -> bool:
 func _bot_bolum_bitti(result: String) -> void:
 	var lv = _aktif_bolum()
 	denetci.bolum_bitti(lv, result)
-	carry = (lv.sonraki_icin() if lv is Dunya else lv.state_for_next()) if result == "clear" else {}
+	carry = lv.sonraki_icin() if result == "clear" and lv else {}
 	resume = {}
 	var n: int = levels[level_i].n
 	await _wait_frames(90)
@@ -805,11 +755,8 @@ func _bot_durdur() -> void:
 	if _bot_bitti:
 		return
 	var lv = _aktif_bolum()
-	if lv is Dunya and not lv.tamam:
+	if lv and not lv.tamam:
 		lv.tamam = true
-		denetci.bolum_bitti(lv, "durduruldu")
-	elif lv and not lv is Dunya and not lv.done:
-		lv.done = true
 		denetci.bolum_bitti(lv, "durduruldu")
 	_bot_bitir()
 
@@ -837,30 +784,9 @@ func _bot_bitir() -> void:
 
 # ------------------------------------------------------------ testing ----
 
-func _test_silah(s: String) -> void:
-	await _wait_frames(5)
-	if level == null or level.player == null:
-		return
-	var p: Player = level.player
-	match s:
-		"G": p.weapon = Player.Weapon.G
-		"R": p.weapon = Player.Weapon.R
-		"M": p.weapon = Player.Weapon.M
-		"S": p.weapon = Player.Weapon.S
-		"L": p.weapon = Player.Weapon.L
-		"F": p.weapon = Player.Weapon.F
-		"D": p.dron_al()
-		"GD": 
-			p.weapon = Player.Weapon.G
-			p.dron_al()
-		"RD":
-			p.weapon = Player.Weapon.R
-			p.dron_al()
-
-
 func _load_script(path: String) -> void:
-	var names := {"A": Player.A, "B": Player.B, "SELECT": Player.SELECT, "START": Player.START, "C": Player.DASH,
-		"UP": Player.UP, "DOWN": Player.DOWN, "LEFT": Player.LEFT, "RIGHT": Player.RIGHT, "T": Player.TURBO | Player.B}
+	var names := {"A": Girdi.ZIPLA, "B": Girdi.ATES, "SELECT": Girdi.SELECT, "START": Girdi.START, "C": Girdi.ATIL,
+		"UP": Girdi.YUKARI, "DOWN": Girdi.ASAGI, "LEFT": Girdi.SOL, "RIGHT": Girdi.SAG, "T": Girdi.TURBO | Girdi.ATES}
 	for line in FileAccess.get_file_as_string(path).split("\n"):
 		line = line.strip_edges()
 		if line == "" or line.begins_with("#"):
@@ -885,23 +811,15 @@ func _physics_process(_delta: float) -> void:
 	if bot and dunya and is_instance_valid(dunya) and not dunya.tamam:
 		denetci.kare(dunya)
 		if denetci.sure_doldu(dunya):
-			denetci.bulgu(dunya, "BÖLÜM SÜRE İÇİNDE BİTMEDİ", Denetci.HATA,
+			denetci.bulgu(dunya, "BÖLÜM SÜRE İÇİNDE BİTMEDİ", Denetci5.HATA,
 				"Bot bölümü %d dakikada bitiremedi; sıradaki bölüme geçiliyor." % (denetci.sure_siniri / 3600),
 				dunya.oyuncular[0].global_position)
 			dunya.tamam = true
 			_on_finished("sure")
-	elif bot and level and is_instance_valid(level) and not level.done:
-		denetci.kare(level)
-		if denetci.sure_doldu(level):
-			denetci.bulgu(level, "BÖLÜM SÜRE İÇİNDE BİTMEDİ", Denetci.HATA,
-				"Bot bölümü %d dakikada bitiremedi; sıradaki bölüme geçiliyor." % (denetci.sure_siniri / 3600),
-				level.player.pos)
-			level.done = true
-			_on_finished("sure")
-	if trace_file and level and is_instance_valid(level) and level.player:
-		var p := level.player
-		trace_file.store_line("%d,%.3f,%.3f,%.1f,%.1f,%d,%d,%d" % [frame, p.pos.x, p.pos.y, level.cam.x,
-			level.cam.y, p.surface, p.jump_status, p.state])
+	if trace_file and dunya and is_instance_valid(dunya) and not dunya.oyuncular.is_empty():
+		var p = dunya.oyuncular[0]
+		trace_file.store_line("%d,%.3f,%.3f,%.1f,%.1f,%d,%d,%s" % [frame, p.global_position.x, p.global_position.y,
+			dunya.cam.x, dunya.cam.y, p.yuzey, int(p.is_on_floor()), p.dm.ad])
 	frame += 1
 
 
@@ -909,7 +827,7 @@ func _physics_process(_delta: float) -> void:
 func _boss_ozet(b) -> String:
 	if b == null or not is_instance_valid(b):
 		return "-"
-	var out := "%d/r%d" % [b.hp, b.routine]
+	var out := "%d/r%d" % [b.hp, b.evre]
 	if "parcalar" in b:
 		for pp in b.parcalar:
 			out += ",%s:%d" % [pp.ad, pp.hp]
@@ -923,12 +841,7 @@ func _process(_delta: float) -> void:
 	if frames_limit >= 0 and frame >= frames_limit:
 		if dunya and is_instance_valid(dunya):
 			var o = dunya.oyuncular[0]
-			print("RESULT5 frame=%d level=%d player=(%.2f,%.2f) state=%s lives=%d cam=(%.0f,%.0f) deaths=%d score=%d silah=%d done=%s" % [
+			print("RESULT frame=%d level=%d player=(%.2f,%.2f) state=%s lives=%d cam=(%.0f,%.0f) deaths=%d score=%d silah=%d done=%s" % [
 				frame, dunya.bolum_no, o.global_position.x, o.global_position.y, o.dm.ad, o.canlar,
 				dunya.cam.x, dunya.cam.y, dunya.olum, dunya.puan, o.silah_no, str(dunya.tamam)])
-		if level and is_instance_valid(level) and level.player:
-			print("RESULT frame=%d level=%d player=(%.2f,%.2f) state=%d lives=%d cam=(%.0f,%.0f) hits=%d score=%d boss=%s done=%s" % [
-				frame, levels[level_i].n, level.player.pos.x, level.player.pos.y, level.player.state,
-				level.player.lives, level.cam.x, level.cam.y, level.hits, level.score,
-				_boss_ozet(level.boss), str(level.done)])
 		get_tree().quit()

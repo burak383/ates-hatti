@@ -408,7 +408,7 @@ func _tukur() -> void:
 				var from := pos + _yol_nokta(bas_s) + Vector2(-16, 6)
 				var p = en_yakin_oyuncu()
 				var target: Vector2 = op(p) if p else from + Vector2(-120, 80)
-				var base := EnemyBullet.aimed_velocity(from, target, 1)
+				var base := (Dunya.nisanli_hiz(from, target, 1) / 60.0)
 				for k in [-1, 0, 1]:
 					var b = dunya.dusman_mermisi(from, (base.rotated(deg_to_rad(k * 14))) * 60.0, tur)
 				dunya.ses("fire_4")

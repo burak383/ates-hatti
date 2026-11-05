@@ -1,6 +1,43 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.0 - YENİ MOTOR
+----------------
+Oyunun bütün kodu sıfırdan, Godot'nun kendi fizik motoru üzerine yeniden
+yazıldı (oyun/ klasörü, ayrıntılar oyun/MIMARI.md). Bölümler, çizimler,
+sesler, müzikler, ayarlar ve hikâye aynı; eski NES tarzı kare kare kod
+(game/player.gd, game/level.gd'nin oyun kısmı, game/enemies/, game/bot/)
+kaldırıldı.
+
+OYNANIŞ
+* Oyuncu artık gerçek bir fizik gövdesi (CharacterBody2D): eğimlere
+  oturur, duvarlara takılmaz, hareketli platformlar onu kendiliğinden
+  taşır.
+* KENARDAN ZIPLAMA PAYI: kenardan düştükten sonraki kısa bir an (0,1 s)
+  hâlâ zıplanabilir.
+* ZIPLAMA TAMPONU: yere değmeden az önce basılan zıplama sayılır.
+* DEĞİŞKEN ZIPLAMA: zıplama tuşu erken bırakılırsa alçak sekilir, basılı
+  tutulursa tam yükseklik (eskiden hep tam).
+* Merdivenin tepesi zemindeki bir boşluktaysa yandaki zemine çıkılır
+  (eskiden orada asılı kalınıyordu).
+* Hız, yerçekimi, atılma, ısı sistemi ve silahlar v4.0 ile aynı sayılar
+  (artık saniye ve piksel/saniye cinsinden).
+
+TEKNİK
+* Dünya: karoların çarpışma kodlarından StaticBody2D duvarlar (birleşik
+  dikdörtgenler), eğim çokgenleri, tek yönlü platformlar, su, lav ve
+  merdiven bölgeleri kurulur.
+* Vuruşlar Area2D kutularıyla: oyuncu mermisi -> düşmanın hedef kutusu,
+  düşman gövdesi / mermisi / lav / lazer / gaz -> oyuncunun hasar kutusu.
+* Silahlar veri (SilahVerisi): yeni bir silah yeni bir kayıt demek.
+* 40 patron ve ara patron: 26'sı veriyle tanımlı (VeriPatronu), diğerleri
+  kendi saldırılarıyla; hepsi yeni motorda.
+* Asansör, kayan platform ve bant AnimatableBody2D; titrek platformlar
+  kendi gövdeleriyle yanıp söner.
+* TEST BOTU yeniden yazıldı: bir zıplamayı önce "hayalet"te (oyuncunun
+  aynı fizik dünyasındaki görünmez kopyası) dener; hızlandırma artık
+  zaman ölçeğiyle. 20 bölümün hepsini baştan sona bitiriyor.
+
 v4.0 - STEAM HAZIRLIĞI
 ---------------------
 LİSANS VE ÖZGÜNLÜK
