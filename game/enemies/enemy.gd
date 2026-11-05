@@ -4,23 +4,17 @@
 class_name Enemy
 extends Node2D
 
-## Hit boxes: [y offset, x offset, height, width] for each player
-## action state (normal, jumping, crouching, crouching on incline, in water,
-## player bullet) and each enemy collision index (0..7)
-const BOX := [
-	[[0xea, 0xf4, 0x2a, 0x16], [0xf0, 0xfa, 0x1e, 0x0a], [0xe5, 0xf7, 0x34, 0x10], [0xe1, 0xeb, 0x3c, 0x28],
-	 [0xf1, 0xef, 0x28, 0x20], [0xe1, 0xd3, 0x3c, 0x58], [0xd1, 0xdb, 0x6c, 0x48], [0xd1, 0xeb, 0x5c, 0x28]],
-	[[0xf2, 0xf2, 0x1a, 0x1a], [0xf8, 0xf8, 0x0e, 0x0e], [0xed, 0xf5, 0x24, 0x14], [0xe9, 0xe9, 0x2c, 0x2c],
-	 [0xf9, 0xed, 0x18, 0x24], [0xe9, 0xd1, 0x2c, 0x5c], [0xd9, 0xd9, 0x5c, 0x4c], [0xd9, 0xe9, 0x4c, 0x2c]],
-	[[0xea, 0xea, 0x16, 0x2a], [0xf0, 0xf0, 0x0a, 0x1e], [0xe5, 0xed, 0x20, 0x24], [0xe1, 0xe1, 0x28, 0x3c],
-	 [0xf1, 0xe5, 0x14, 0x34], [0xe1, 0xc9, 0x28, 0x6c], [0xd1, 0xd1, 0x58, 0x5c], [0xd1, 0xe1, 0x48, 0x3c]],
-	[[0xea, 0xf4, 0x22, 0x16], [0xf0, 0xfa, 0x16, 0x0a], [0xe5, 0xf7, 0x2c, 0x10], [0xe1, 0xeb, 0x34, 0x28],
-	 [0xf1, 0xef, 0x20, 0x20], [0xe1, 0xd3, 0x34, 0x58], [0xd1, 0xdb, 0x64, 0x48], [0xd1, 0xeb, 0x54, 0x28]],
-	[[0xf8, 0xf4, 0x1a, 0x16], [0xfe, 0xfa, 0x0e, 0x0a], [0xf3, 0xf7, 0x24, 0x10], [0xef, 0xeb, 0x2c, 0x28],
-	 [0xff, 0xef, 0x18, 0x20], [0xef, 0xd3, 0x2c, 0x58], [0xdf, 0xdb, 0x5c, 0x48], [0xdf, 0xeb, 0x4c, 0x28]],
-	[[0xf3, 0xf3, 0x18, 0x18], [0xf7, 0xf7, 0x10, 0x10], [0xec, 0xf3, 0x26, 0x18], [0xeb, 0xeb, 0x28, 0x28],
-	 [0xfb, 0xef, 0x14, 0x20], [0xeb, 0xd3, 0x28, 0x58], [0xd3, 0xeb, 0x28, 0x28], [0xdb, 0xeb, 0x48, 0x28]],
-]
+## v4.0: the enemies without a `box` of their own come in a few sizes
+## (`coll`): [the target for the player's bullets, the body that hurts the
+## player], both relative to the enemy's position. The player's body is
+## AraPatron.oyuncu_kutusu (standing, jumping, lying).
+const SINIF := {
+	0: [Rect2(-12, -12, 24, 24), Rect2(-6, -6, 12, 12)],      # drones, capsules, items
+	1: [Rect2(-8, -8, 16, 16), Rect2(-2, -2, 4, 4)],           # bullets, grenades, waves
+	2: [Rect2(-12, -19, 24, 37), Rect2(-4, -10, 8, 24)],       # soldiers
+	3: [Rect2(-19, -19, 38, 38), Rect2(-12, -12, 24, 24)],     # big round things
+	4: [Rect2(-16, -5, 32, 19), Rect2(-10, -2, 20, 12)],       # behind sandbags
+}
 const SPIKE_EXPLOSION := [0x02, 0x0f, 0x10, 0x11]
 const CIRCULAR_EXPLOSION := [0x12, 0x13, 0x14]
 
@@ -239,7 +233,7 @@ func hit_by_bullet(b) -> bool:
 	if box.size != Vector2.ZERO:
 		if not box.has_point(b.pos - pos):
 			return false
-	elif not _in_box(b.pos, pos, BOX[5][coll]):
+	elif not (SINIF.get(coll, SINIF[0])[0] as Rect2).has_point(b.pos - pos):
 		return false
 	if hp >= 0xf0:
 		level.sound("hit")
@@ -272,28 +266,13 @@ func touches_player(p) -> bool:
 		# the player is a point; grow the box by the player's body
 		var r := box.grow_individual(6, 14, 6, 16 + Ayar.bas_payi())   # v3.7: head
 		return r.has_point(p.pos - pos)
-	var row := 0
-	match p.action_state:
-		0x1f: row = 1
-		0x3f: row = 2
-		0x5f: row = 3
-		0x7f: row = 4
+	# v4.0: the enemy's body against the player's (the same model as the
+	# bosses' - and the taller hero's head counts)
 	if absf(p.pos.x - pos.x) >= 0x40:
 		return false
-	# v3.7: a taller hero's head counts as well (standing / running only)
-	if row == 0 and Ayar.bas_payi() > 0.0 and _in_box(p.pos - Vector2(0, Ayar.bas_payi()), pos, BOX[row][coll]):
-		return true
-	return _in_box(p.pos, pos, BOX[row][coll])
-
-
-static func _s8(b: int) -> int:
-	return b - 256 if b > 127 else b
-
-
-static func _in_box(point: Vector2, origin: Vector2, box: Array) -> bool:
-	var dx := floori(point.x) - _s8(box[1]) - floori(origin.x)
-	var dy := floori(point.y) - _s8(box[0]) - floori(origin.y)
-	return dx >= 0 and dx < box[3] and dy >= 0 and dy < box[2]
+	var govde: Rect2 = SINIF.get(coll, SINIF[0])[1]
+	govde.position += pos
+	return govde.intersects(AraPatron.oyuncu_kutusu(p))
 
 
 # ------------------------------------------------------------ destroying -
@@ -312,7 +291,7 @@ func start_death_fall(code: int) -> void:
 
 
 func _death_fall() -> void:
-	vel.y += 0x30 / 256.0
+	vel.y += 0.19   # v4.0: death fall
 	if screen().y >= 8:
 		apply_velocity()
 	delay -= 1

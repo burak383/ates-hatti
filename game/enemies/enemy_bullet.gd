@@ -3,11 +3,11 @@
 class_name EnemyBullet
 extends Enemy
 
-# (y, x) speed fractions for the 7 angles of a quadrant
 var bullet_sprite := 0x31   # 0x31 red, 0x32 silver
 var source := ""            # who fired it (test log)
 
-const FRACT := [[0x00, 0xff], [0x42, 0xf7], [0x80, 0xdd], [0xb5, 0xb5], [0xdd, 0x80], [0xf7, 0x42], [0xff, 0x00]]
+## v4.0: speed multipliers of the speed classes 0..4 (1.0 = about 1 px/frame)
+const HIZ_KAT := [0.5, 0.75, 1.0, 1.25, 1.5]
 
 
 var glow: Sprite2D
@@ -31,23 +31,11 @@ func init() -> void:
 ## scaled by the speed class (0.5x .. 1.5x).
 static func aimed_velocity(from: Vector2, target: Vector2, speed_code: int) -> Vector2:
 	var d := target - from
-	var ang := rad_to_deg(atan2(absf(d.y), absf(d.x)))
-	var step := clampi(roundi(ang / 15.0), 0, 6)
-	var fy := _adjust(FRACT[step][0], speed_code)
-	var fx := _adjust(FRACT[step][1], speed_code)
-	return Vector2(fx * signf(d.x if d.x != 0 else 1.0), fy * signf(d.y if d.y != 0 else 1.0))
-
-
-static func _adjust(f: int, code: int) -> float:
-	var v := f
-	match code:
-		0: v = f >> 1
-		1:
-			var h := f >> 1
-			v = h + (h >> 1)
-		3: v = f + (f >> 2)
-		4: v = f + (f >> 1)
-	return v / 256.0
+	# v4.0: the angle snapped to 15 degree steps, then plain trigonometry
+	var ang := snappedf(rad_to_deg(atan2(absf(d.y), absf(d.x))), 15.0)
+	var k: float = HIZ_KAT[clampi(speed_code, 0, HIZ_KAT.size() - 1)]
+	var v := Vector2(cos(deg_to_rad(ang)), sin(deg_to_rad(ang))) * k
+	return Vector2(v.x * signf(d.x if d.x != 0 else 1.0), v.y * signf(d.y if d.y != 0 else 1.0))
 
 
 func routine_step() -> void:

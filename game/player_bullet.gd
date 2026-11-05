@@ -2,19 +2,25 @@
 class_name PlayerBullet
 extends Node2D
 
-# Muzzle table: [y offset, x offset, direction byte offset, sprite attr] by
-# aim direction; second half is used on inclines (8-direction velocity tables)
-const POS_DIR := [
-	[-16, 2, 0x60, 0x02], [-13, 6, 0x70, 0x02], [-2, 8, 0x00, 0x02], [3, 8, 0x10, 0x02],
-	[6, 8, 0x00, 0x02], [11, 8, 0x00, 0x02], [4, 0, 0x20, 0x02], [11, -8, 0x40, 0x42],
-	[6, -8, 0x40, 0x42], [3, -8, 0x30, 0x42], [-2, -8, 0x40, 0x42], [-13, -6, 0x50, 0x42],
-	[-16, -2, 0x60, 0x42]]
-const POS_DIR_INCLINE := [
-	[-16, 2, 0x18, 0x02], [-11, 6, 0x1c, 0x02], [-2, 8, 0x00, 0x02], [3, 8, 0x04, 0x02],
-	[6, 8, 0x00, 0x02], [11, 8, 0x00, 0x02], [4, 0, 0x08, 0x02], [11, -8, 0x10, 0x42],
-	[6, -8, 0x10, 0x42], [3, -8, 0x0c, 0x42], [-2, -8, 0x10, 0x42], [-11, -6, 0x14, 0x42],
-	[-16, -2, 0x18, 0x42]]
-const S_DIR_ADJ := [0x00, 0xfc, 0x04, 0xf8, 0x08]
+## v4.0: aims, our own model (the old byte tables are gone): for each aim
+## index 0..6 facing right [angle in degrees (0 = right, 90 = down),
+## muzzle offset from the player]; 7..12 are 5..0 mirrored. On a slope the
+## diagonals are flatter (SLOPE_DIAGONAL) and the up-diagonal muzzle lower.
+const AIMS := [
+	[-90.0, Vector2(2, -16)],      # 0 straight up
+	[-45.0, Vector2(6, -13)],      # 1 up and ahead
+	[0.0, Vector2(8, -2)],         # 2 ahead, standing / running
+	[45.0, Vector2(8, 3)],         # 3 down and ahead (in the air)
+	[0.0, Vector2(8, 6)],          # 4 ahead, lying on a slope
+	[0.0, Vector2(8, 11)],         # 5 ahead, lying down
+	[90.0, Vector2(0, 4)],         # 6 straight down (in the air)
+]
+const SLOPE_DIAGONAL := 27.5
+const SLOPE_UP_MUZZLE_Y := -11.0
+## the spread gun's five shots, degrees off the aim
+const SPREAD := [0.0, -10.0, 10.0, -20.0, 20.0]
+## bullet speeds (px per frame): normal, fast, fastest
+const SPEEDS := [4.2, 5.6, 7.0]
 const SPEED_CODE := [0, 0, 0, 0, 1, 0, 0]        # bullet speed class by weapon
 const SPRITE := [0x05, 0x19, 0x06, 0x00, 0x1a, 0x05, 0x05]  # by weapon: normal, M, S, L, F, G, R
 ## glowing pictures by weapon (assets/mermi, see Parlak)
@@ -26,17 +32,6 @@ const G_DONUS := 0.11          # radians a homing missile can turn per frame
 const R_HIZ_BAS := 2.4
 const R_HIZ_SON := 5.6
 const R_ALAN := 36.0           # the rocket's blast radius
-# velocity tables (x, y) in pixels per frame: 32 directions at 1x, 1.375x
-# and 1.75x speed, then 8 directions for each speed on inclines
-const VEL_TABLES := [
-	[Vector2(4.0, 0.0), Vector2(3.921875, 0.765625), Vector2(3.6875, 1.515625), Vector2(3.3125, 2.21875), Vector2(2.828125, 2.828125), Vector2(2.21875, 3.3125), Vector2(1.515625, 3.6875), Vector2(0.765625, 3.921875), Vector2(0.0, 4.0), Vector2(-0.765625, 3.921875), Vector2(-1.515625, 3.6875), Vector2(-2.21875, 3.3125), Vector2(-2.828125, 2.828125), Vector2(-3.3125, 2.21875), Vector2(-3.6875, 1.515625), Vector2(-3.921875, 0.765625), Vector2(-4.0, 0.0), Vector2(-3.921875, -0.765625), Vector2(-3.6875, -1.515625), Vector2(-3.3125, -2.21875), Vector2(-2.828125, -2.828125), Vector2(-2.21875, -3.3125), Vector2(-1.515625, -3.6875), Vector2(-0.765625, -3.921875), Vector2(0.0, -4.0), Vector2(0.765625, -3.921875), Vector2(1.515625, -3.6875), Vector2(2.21875, -3.3125), Vector2(2.828125, -2.828125), Vector2(3.3125, -2.21875), Vector2(3.6875, -1.515625), Vector2(3.921875, -0.765625)],
-	[Vector2(5.5, 0.0), Vector2(5.390625, 1.05078125), Vector2(5.0703125, 2.08203125), Vector2(4.5546875, 3.05078125), Vector2(3.88671875, 3.88671875), Vector2(3.05078125, 4.5546875), Vector2(2.08203125, 5.0703125), Vector2(1.05078125, 5.390625), Vector2(0.0, 5.5), Vector2(-1.05078125, 5.390625), Vector2(-2.08203125, 5.0703125), Vector2(-3.05078125, 4.5546875), Vector2(-3.88671875, 3.88671875), Vector2(-4.5546875, 3.05078125), Vector2(-5.0703125, 2.08203125), Vector2(-5.390625, 1.05078125), Vector2(-5.5, 0.0), Vector2(-5.390625, -1.05078125), Vector2(-5.0703125, -2.08203125), Vector2(-4.5546875, -3.05078125), Vector2(-3.88671875, -3.88671875), Vector2(-3.05078125, -4.5546875), Vector2(-2.08203125, -5.0703125), Vector2(-1.05078125, -5.390625), Vector2(0.0, -5.5), Vector2(1.05078125, -5.390625), Vector2(2.08203125, -5.0703125), Vector2(3.05078125, -4.5546875), Vector2(3.88671875, -3.88671875), Vector2(4.5546875, -3.05078125), Vector2(5.0703125, -2.08203125), Vector2(5.390625, -1.05078125)],
-	[Vector2(7.0, 0.0), Vector2(6.86328125, 1.33984375), Vector2(6.453125, 2.65234375), Vector2(5.796875, 3.8828125), Vector2(4.94921875, 4.94921875), Vector2(3.8828125, 5.796875), Vector2(2.65234375, 6.453125), Vector2(1.33984375, 6.86328125), Vector2(0.0, 7.0), Vector2(-1.33984375, 6.86328125), Vector2(-2.65234375, 6.453125), Vector2(-3.8828125, 5.796875), Vector2(-4.94921875, 4.94921875), Vector2(-5.796875, 3.8828125), Vector2(-6.453125, 2.65234375), Vector2(-6.86328125, 1.33984375), Vector2(-7.0, 0.0), Vector2(-6.86328125, -1.33984375), Vector2(-6.453125, -2.65234375), Vector2(-5.796875, -3.8828125), Vector2(-4.94921875, -4.94921875), Vector2(-3.8828125, -5.796875), Vector2(-2.65234375, -6.453125), Vector2(-1.33984375, -6.86328125), Vector2(0.0, -7.0), Vector2(1.33984375, -6.86328125), Vector2(2.65234375, -6.453125), Vector2(3.8828125, -5.796875), Vector2(4.94921875, -4.94921875), Vector2(5.796875, -3.8828125), Vector2(6.453125, -2.65234375), Vector2(6.86328125, -1.33984375)],
-	[Vector2(4.0, 0.0), Vector2(3.46875, 1.8125), Vector2(0.0, 4.0), Vector2(-3.46875, 1.8125), Vector2(-4.0, 0.0), Vector2(-3.46875, -1.8125), Vector2(0.0, -4.0), Vector2(3.46875, -1.8125)],
-	[Vector2(5.5, 0.0), Vector2(4.76953125, 2.4921875), Vector2(0.0, 5.5), Vector2(-4.76953125, 2.4921875), Vector2(-5.5, 0.0), Vector2(-4.76953125, -2.4921875), Vector2(0.0, -5.5), Vector2(4.76953125, -2.4921875)],
-	[Vector2(7.0, 0.0), Vector2(6.0703125, 3.171875), Vector2(0.0, 7.0), Vector2(-6.0703125, 3.171875), Vector2(-7.0, 0.0), Vector2(-6.0703125, -3.171875), Vector2(0.0, -7.0), Vector2(6.0703125, -3.171875)],
-]
-
 var level
 var owner_player: Player
 var weapon := 0
@@ -80,16 +75,15 @@ func setup(p: Player, s_index: int, on_incline: bool, silah := -1) -> void:
 		_hale.modulate = c
 		if weapon == Player.Weapon.F or weapon == Player.Weapon.R:
 			_hale.scale *= 1.6
-	var row: Array = (POS_DIR_INCLINE if on_incline else POS_DIR)[p.aim_dir]
-	pos = p.pos + Vector2(row[1], row[0])
-	attr = row[3]
-	var dir: int = row[2]
+	var aci := aim_angle(p.aim_dir, on_incline)
+	pos = p.pos + muzzle(p.aim_dir, on_incline)
+	attr = 0x42 if p.aim_dir >= 7 else 0x02
 	if weapon == Player.Weapon.S:
-		dir = (dir + S_DIR_ADJ[s_index]) & 0x7f
+		aci += SPREAD[s_index]
 	var code := 0
 	if weapon != Player.Weapon.L:
 		code = min(SPEED_CODE[weapon] + (1 if p.rapid else 0), 2)
-	vel = _velocity(code, dir, on_incline)
+	vel = Vector2.from_angle(deg_to_rad(aci)) * SPEEDS[code]
 	if weapon == Player.Weapon.G:
 		vel = vel.normalized() * G_HIZ
 	elif weapon == Player.Weapon.R:
@@ -103,8 +97,23 @@ func setup(p: Player, s_index: int, on_incline: bool, silah := -1) -> void:
 	level.sound("fire_%d" % weapon)
 
 
-func _velocity(code: int, dir_byte: int, on_incline: bool) -> Vector2:
-	return VEL_TABLES[code + (3 if on_incline else 0)][dir_byte / 4]
+## The aim's angle in degrees (0 right, 90 down, 180 left).
+static func aim_angle(aim: int, on_incline: bool) -> float:
+	var sag := aim <= 6
+	var a: float = AIMS[aim if sag else 12 - aim][0]
+	if on_incline and absf(a) == 45.0:
+		a = signf(a) * SLOPE_DIAGONAL
+	return a if sag else 180.0 - a
+
+
+## Where the bullet starts, from the player's position.
+static func muzzle(aim: int, on_incline: bool) -> Vector2:
+	var sag := aim <= 6
+	var i := aim if sag else 12 - aim
+	var m: Vector2 = AIMS[i][1]
+	if on_incline and i == 1:
+		m.y = SLOPE_UP_MUZZLE_Y
+	return m if sag else Vector2(-m.x, m.y)
 
 
 func step() -> bool:

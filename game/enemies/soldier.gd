@@ -2,13 +2,17 @@
 ## the left edge), 0 = runs left; bit 1: turns to face the player after landing.
 extends Enemy
 
-const RUN_LEFT := -1.0
-const RUN_RIGHT := 1.25          # running speed
-const JUMP_LEFT := -0.875
-const JUMP_RIGHT := 0.875
+## v4.0: our own numbers (the same both ways)
+const RUN_LEFT := -1.15
+const RUN_RIGHT := 1.15          # running speed
+const JUMP_LEFT := -0.9
+const JUMP_RIGHT := 0.9
 # jump strength picks by the player's height difference
-const JUMP_PICK := [[2, 4, 2, 2, 4, 4, 2, 4], [4, 4, 4, 4, 4, 4, 4, 4], [2, 2, 2, 2, 2, 2, 2, 2]]
-const JUMP_VEL := {0: -3.25, 2: -2.0, 4: -0.75}
+## running off a ledge: a little hop, or a real jump toward a player above
+const HOP := -0.8
+const ZIPLA := -2.1
+const DUVAR := -3.3                # over a low wall
+const YERCEKIMI := 0.11
 
 var jumping := false
 var collisions_left := 3
@@ -83,7 +87,7 @@ func _routine_run() -> void:
 				attrs = (attrs & 0xfc) | 2 | (0 if player_on_left() else 1)
 				_face()
 			_set_x_vel()
-		vel.y += 0x1c / 256.0
+		vel.y += YERCEKIMI
 		return
 	# soldier_check_collision
 	var wall_x := pos.x + (0x10 if vel.x >= 0 else -0x10)
@@ -91,7 +95,7 @@ func _routine_run() -> void:
 		vel.x = 0
 		if not level.is_wall(wall_x, pos.y - 0x20):
 			apply_velocity()
-			_jump(0)
+			_jump(DUVAR)
 			return
 		attrs ^= 1
 		_face()
@@ -107,19 +111,21 @@ func _routine_run() -> void:
 	if code == 0:
 		# ran off a ledge: jump, higher when the player is above
 		var p = closest_player()
-		var row := 1
+		var vy := HOP
 		if p:
 			var dy: float = pos.y - p.pos.y
-			if absf(dy) >= 0x10:
-				row = 2 if dy > 0 else 0
-		_jump(JUMP_PICK[row][randi() & 7])
+			if dy >= 16.0:
+				vy = ZIPLA                       # the player is above: jump up
+			elif dy <= -16.0 and randf() < 0.5:
+				vy = ZIPLA
+		_jump(vy)
 		return
 	snap_to_bg(0x12, code)
 	animate(0)
 
 
-func _jump(which: int) -> void:
-	vel.y = JUMP_VEL[which]
+func _jump(vy: float) -> void:
+	vel.y = vy
 	jumping = true
 	_set_x_vel()
 

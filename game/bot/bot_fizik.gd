@@ -166,23 +166,13 @@ func _hareket(diff: int) -> void:
 				ji = ctrl
 			lr = _hava()
 		else:
-			var r := 0x04
-			var l := 0x08
-			if surface >= 6 and surface <= 0x0b:
-				r = Player.INCLINE_RIGHT_IDX[surface - 6]
-				l = Player.INCLINE_LEFT_IDX[surface - 6]
-			var idx := 0
-			if ctrl & RIGHT:
-				idx = r
-			elif ctrl & LEFT:
-				idx = l
+			var yh := Player.yuruyus(surface, ctrl)
 			if surface < 6 and lv.buzda(x, y + Player.LANDING_TEST):
-				var hedef: float = Player.VEL_TBL[idx]
-				vx = move_toward(vx, hedef, Player.BUZ_IVME if hedef != 0.0 else Player.BUZ_SURTUNME)
+				vx = move_toward(vx, yh.x, Player.BUZ_IVME if yh.x != 0.0 else Player.BUZ_SURTUNME)
 				vy = 0.0
 			else:
-				vx = Player.VEL_TBL[idx]
-				vy = Player.VEL_TBL[idx + 2]
+				vx = yh.x
+				vy = yh.y
 	else:
 		lr = _hava()
 	if lr & RIGHT:

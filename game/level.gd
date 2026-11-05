@@ -70,13 +70,10 @@ const VIEW := Vector2(426, 240)
 const TAKIP_X := 176.0
 const INCLINE_POS := [0, 0, 8, 0, 0, 8]
 # landing_y incline tables, indexed by collision code - 6
-const LAND_CUTOFF := [0x7f, 0x04, 0x04, 0x7f, 0x0c, 0x0c]
-const LAND_DIR := [1, 1, 0, 1, 0, 1]
-const LAND_ADJ := [0, -16, 16, 0, -16, 16]
-const LAND_NEXT := [0, 8, 7, 0, 0x0b, 0x0a]
-const LAND_MAIN_X := [0, 0, 4, 0, 0x0c, 0]
-const LAND_FINAL := [9, 1, 0x0f, 2, 0, 0x0a]
-const LAND_RISING := [true, true, true, false, false, false]
+## v4.0: the slope tiles' surface: for codes 6..11 the height (px below the
+## cell's top) at the cell's left edge; it rises (6-8) or falls (9-11) one
+## pixel every two across. 7 / 10 belong to the cell above, 8 / 11 below.
+const EGIM_TABAN := [9, 1, 17, 2, -6, 10]
 
 const ENEMY_SCRIPTS := {
 	# v3.6: lifts, moving platforms, conveyor belts, presses
@@ -1174,20 +1171,6 @@ func landing_y(x: float, ty: float, code: int, off: float) -> float:
 	var a := 9
 	if code >= 6 and code <= 0x0b:
 		var x04 := floori(x) & 15
-		var c := code
-		while true:
-			var past := 1 if x04 >= LAND_CUTOFF[c - 6] else 0
-			if past ^ LAND_DIR[c - 6]:
-				break
-			y06 += LAND_ADJ[c - 6]
-			c = LAND_NEXT[c - 6]
-			if c == 0:
-				c = code
-				break
-		var v: int = ((x04 - LAND_MAIN_X[c - 6]) & 0xff) >> 1
-		if LAND_RISING[c - 6]:
-			v = (-v) & 0xff
-		a = (v + LAND_FINAL[c - 6]) & 0xff
-		if a > 127:
-			a -= 256
+		var e := code - 6
+		a = EGIM_TABAN[e] + (-(x04 >> 1) if e < 3 else (x04 >> 1))
 	return y06 + a - offset_in_cell - floori(off)

@@ -20,7 +20,7 @@ func init() -> void:
 func routine_step() -> void:
 	animate(3)
 	apply_velocity()
-	vel.y += 0x14 / 256.0
+	vel.y += 0.08
 	sprite_attr = [0x01, 0x01, 0x21, 0x01][attrs & 3]
 	if vel.y >= 0:
 		no_player_hit = false

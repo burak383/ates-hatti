@@ -288,7 +288,7 @@ func _rockets() -> void:
 	var g = level.spawn_enemy("grenade", from, 0x02)
 	if g:
 		var dx: float = (p.pos.x if p else pos.x - 100) - from.x
-		var t := 2.0 * 4.2 / (0x14 / 256.0)
+		var t := 2.0 * 4.2 / (0.08)
 		g.vel = Vector2(dx / t + (shots_left - 2.0) * 0.4, -4.2)
 	level.sound("fire_4")
 	shots_left -= 1

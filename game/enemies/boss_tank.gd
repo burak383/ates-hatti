@@ -384,7 +384,7 @@ func _throw() -> void:
 	var target: Vector2 = (p.pos + Vector2(randf_range(-16, 16), 0x15)) if p else from + Vector2(-140, 120)
 	var g = level.spawn_enemy("grenade", from, 0x02)
 	if g:
-		var gr := 0x14 / 256.0
+		var gr := 0.08
 		var tt := 56.0
 		g.vel = Vector2((target.x - from.x) / tt, (target.y - from.y) / tt - 0.5 * gr * tt)
 	level.sound("fire_4")

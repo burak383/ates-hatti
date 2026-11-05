@@ -1,5 +1,5 @@
 ## The player: movement, jumping, aiming, shooting, dying and respawning.
-## Positions are world pixels; velocities are pixels per frame in 1/256 steps
+## Positions are world pixels; velocities are pixels per frame
 ## (classic 60 Hz arcade feel). Sprite codes are the p_XX frames in
 ## assets/sprites.json (drawn by araclar/grafik/oyuncu.py).
 class_name Player
@@ -21,8 +21,9 @@ const TURBO := 0x200
 
 enum Weapon { REGULAR, M, S, L, F, G, R }
 
-const GRAVITY := 0x23 / 256.0
-const JUMP_VEL := -4.0625          # jump take-off speed (px/frame)
+## v4.0: our own jump: about 60 px high, about one second in the air
+const GRAVITY := 0.139
+const JUMP_VEL := -4.1             # jump take-off speed (px/frame)
 const JUMP_VEL_WATER := -3.0
 const MAX_FALL := 5.0
 const BUZ_IVME := 0.045             # v2.0: on ice: speeding up (px/frame²)
@@ -37,21 +38,17 @@ const ATIL_HIZ := 3.5              # px per frame (16 frames = 56 px)
 const ATIL_KORUMA := 22            # frames of safety from the start of a dash
 const ATIL_BEKLEME := 28           # frames after a dash before the next one
 
-# walking velocity table: X (and following Y) velocity by index
-const VEL_TBL := {0x00: 0.0, 0x02: 0.0, 0x04: 1.0, 0x06: 0.0, 0x08: -1.0, 0x0a: 0.0,
-	0x0c: 0.875, 0x0e: 0.4375, 0x10: -0.875, 0x12: 0.4375, 0x14: 0.875, 0x16: -0.4375,
-	0x18: -0.875, 0x1a: -0.4375}
-const INCLINE_RIGHT_IDX := [0x14, 0x14, 0x14, 0x0c, 0x0c, 0x0c]
-const INCLINE_LEFT_IDX := [0x10, 0x10, 0x10, 0x18, 0x18, 0x18]
+## v4.0: walking: px per frame on the flat, and along a slope (the slopes
+## rise 1 px for every 2 across)
+const YURU := 1.0
+const EGIM_YURU := 0.88
+const EGIM_ORAN := 0.5
 
 const SPRITE_TBL := [0x01, 0x02, 0x03, 0x04, 0x02, 0x05, 0x0c, 0x0d, 0x0e, 0x0f, 0x0d, 0x10,
 	0x11, 0x12, 0x13, 0x14, 0x12, 0x15, 0x06, 0x07, 0x08, 0x09, 0x07, 0x0a]
 const PRONE_UP_TBL := [0x16, 0x17, 0x18, 0x19, 0x23, 0x24]
 const WATER_TBL := [0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b]
 const DEATH_SPRITES := [0x1e, 0x1f, 0x20, 0x21, 0x1e, 0x22]
-# aim direction: [facing right, facing left] by d-pad index
-const AIM_TBL := [[2, 10], [2, 10], [2, 10], [4, 8], [5, 7], [3, 9], [3, 9], [6, 6],
-	[0, 12], [1, 11], [1, 11]]
 
 var level  # Level
 var index := 0
@@ -389,7 +386,7 @@ func _tirmanma() -> void:
 		facing_left = true
 	elif ctrl & RIGHT:
 		facing_left = false
-	aim_dir = AIM_TBL[0][1 if facing_left else 0]
+	aim_dir = nisan(0, facing_left, false, false)
 	_handle_weapon_fire()
 	action_state = 0xff
 	sprite_code = 0x18
@@ -462,7 +459,7 @@ func _state_dying() -> void:
 		sprite_code = 0
 		_dead_on_ground()
 		return
-	vel.y += 0x20 / 256.0
+	vel.y += 0.125   # v4.0: knock-back fall
 	if vel.y >= 4.0:
 		vel.y = 4.0
 	_animate_death()
@@ -587,24 +584,13 @@ func _handle_movement() -> void:
 				jump_input = ctrl
 			lr = _apply_gravity_and_air_control()
 		else:
-			var r := 0x04
-			var l := 0x08
-			if surface >= 6 and surface <= 0x0b:
-				r = INCLINE_RIGHT_IDX[surface - 6]
-				l = INCLINE_LEFT_IDX[surface - 6]
-			var idx := 0
-			if ctrl & RIGHT:
-				idx = r
-			elif ctrl & LEFT:
-				idx = l
+			var yh := yuruyus(surface, ctrl)
 			if surface < 6 and level.buzda(pos.x, pos.y + LANDING_TEST):
 				# v2.0: ice: speed builds up and dies away slowly
-				var hedef: float = VEL_TBL[idx]
-				vel.x = move_toward(vel.x, hedef, BUZ_IVME if hedef != 0.0 else BUZ_SURTUNME)
+				vel.x = move_toward(vel.x, yh.x, BUZ_IVME if yh.x != 0.0 else BUZ_SURTUNME)
 				vel.y = 0.0
 			else:
-				vel.x = VEL_TBL[idx]
-				vel.y = VEL_TBL[idx + 2]
+				vel = yh
 	else:
 		lr = _apply_gravity_and_air_control()
 	# @set_player_sprite_attr: face the pressed direction (right wins)
@@ -852,14 +838,39 @@ func _calc_sprite() -> void:
 
 ## Aim direction from the d-pad
 func _set_aim_dir() -> void:
-	var d := ctrl & 0x0f
-	if d >= 0x0b:
-		d = 0
-	if d == DOWN:
-		d = 7
-		if not (jump_status & 0x80):
-			d = 3 if surface >= 6 else 4
-	aim_dir = AIM_TBL[d][1 if facing_left else 0]
+	aim_dir = nisan(ctrl, facing_left, (jump_status & 0x80) != 0, surface >= 6)
+
+
+## v4.0: the walking velocity on a surface for the pressed buttons: along
+## the flat, or along a slope (surfaces 6-8 rise to the right, 9-11 fall).
+static func yuruyus(yuzey: int, tuslar: int) -> Vector2:
+	var yon := 1.0 if tuslar & RIGHT else (-1.0 if tuslar & LEFT else 0.0)
+	if yon == 0.0:
+		return Vector2.ZERO
+	if yuzey >= 6 and yuzey <= 0x0b:
+		var yukselir := yuzey <= 8          # going right climbs
+		var dy := -EGIM_YURU * EGIM_ORAN * yon * (1.0 if yukselir else -1.0)
+		return Vector2(EGIM_YURU * yon, dy)
+	return Vector2(YURU * yon, 0.0)
+
+
+## v4.0: the aim (0..12, see PlayerBullet.AIMS) for the pressed d-pad: up,
+## up-diagonal, ahead, down-diagonal, lying (on a slope / flat), down in
+## the air; 7..12 are the same facing left.
+static func nisan(tuslar: int, sola: bool, havada: bool, egimde: bool) -> int:
+	var yukari := (tuslar & UP) != 0
+	var asagi := (tuslar & DOWN) != 0
+	var yatay := (tuslar & (LEFT | RIGHT)) != 0
+	var i := 2
+	if yukari and asagi:
+		i = 2
+	elif asagi and yatay:
+		i = 3
+	elif asagi:
+		i = 6 if havada else (4 if egimde else 5)
+	elif yukari:
+		i = 1 if yatay else 0
+	return 12 - i if sola else i
 
 
 # ----------------------------------------------------------- weapons ----

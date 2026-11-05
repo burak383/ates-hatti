@@ -37,7 +37,7 @@ func routine_step() -> void:
 			vel = Vector2.ZERO
 			routine = 2
 		else:
-			vel.y += 0x18 / 256.0
+			vel.y += 0.095
 	if Engine.get_physics_frames() & 1 == 0:
 		delay -= 1
 		if delay <= 0:
