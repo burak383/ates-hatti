@@ -186,7 +186,7 @@ func _physics_process(_delta: float) -> void:
 		_onceki = inp            # a button still held from the menu does not count
 	var basildi := inp & ~_onceki
 	_onceki = inp
-	if _hazir and basildi & (Player.START | Player.A):
+	if _hazir and basildi & (Girdi.START | Girdi.ZIPLA):
 		Ses.play("start")
 		set_physics_process(false)
 		bitti.emit()

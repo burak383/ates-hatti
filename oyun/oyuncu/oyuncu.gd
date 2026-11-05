@@ -64,6 +64,7 @@ var _platformdan_in := 0.0
 var _cukur_kurtar := false
 var _olu_sure := 0.0
 var merdiven_adim := 0
+var dron = null                     # yardımcı dron (D kapsülü)
 var _ust_merdiven := false
 
 
@@ -190,7 +191,16 @@ func _dogus_gir() -> void:
 		canlar -= 1
 		can.kur(int(Ayar.d("zirh")))
 	koruma = float(Ayar.d("dogus_koruma")) / 60.0 + (koruma if koruma > 0.0 else 0.0)
+	_konum_tazele()
 	dm.gec("oyun")
+
+
+## Oyuncu bir yere taşındı (doğuş, ışınlama): yerde mi bilgisi eski yerden
+## kalmasın diye bir kez sıfır hızla fiziğe sorar.
+func _konum_tazele() -> void:
+	velocity = Vector2(0, 1)
+	move_and_slide()
+	velocity = Vector2.ZERO
 
 
 func _bos_mu(x: float, ayak: float) -> bool:
@@ -534,6 +544,21 @@ func _silah_kaybet() -> void:
 	if not Ayar.d("silah_kalir"):
 		silah_no = Silahlar.NORMAL
 		hizli = false
+		dron_kaybet()
+
+
+## D kapsülü: yardımcı dron (can kaybedince gider).
+func dron_al() -> void:
+	if dron and is_instance_valid(dron):
+		return
+	dron = YardimciDron.new()
+	dron.kur(dunya, self)
+
+
+func dron_kaybet() -> void:
+	if dron and is_instance_valid(dron):
+		dron.git()
+	dron = null
 
 
 func _vuruldu_gir() -> void:

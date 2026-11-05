@@ -29,6 +29,19 @@ func _init(seed_value: int, dodge := 0.5) -> void:
 	skill = dodge
 
 
+var _frame := -1
+var _last := 0
+
+
+## main.gd (--otopilot) için: bu karenin tuşları.
+func input(d) -> int:
+	var f := Engine.get_physics_frames()
+	if f != _frame:
+		_frame = f
+		_last = karar(d)
+	return _last
+
+
 func karar(dunya) -> int:
 	t += 1
 	var p = BotOrtak.oyuncu(dunya, no)

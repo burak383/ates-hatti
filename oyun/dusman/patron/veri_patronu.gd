@@ -626,7 +626,7 @@ func _parca_patladi(pp: PatronParcasi) -> void:
 	dunya.hud.not_goster("%s PATLADI!" % pp.ad)
 	if gerek.get(act, null) == pp:
 		_isin.visible = false
-		_isin_alan.monitorable = false
+		_isin_alan.set_deferred("monitorable", false)
 		_isaretleri_sakla()
 		_end_act()
 
@@ -652,7 +652,7 @@ func tehlikeli() -> bool:
 
 func _start_death() -> void:
 	_isin.visible = false
-	_isin_alan.monitorable = false
+	_isin_alan.set_deferred("monitorable", false)
 	_isaretleri_sakla()
 	super._start_death()
 	for e in get_tree().get_nodes_in_group("dusman"):

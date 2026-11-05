@@ -60,6 +60,8 @@ func al(o) -> void:
 		o.silah_al(-1)
 	elif t == 5:
 		o.kalkan = 1024.0 / 60.0
+	elif t == 9:
+		o.dron_al()
 	elif t == 6:
 		for e in get_tree().get_nodes_in_group("dusman"):
 			if e != self and not e.patron and e.has_method("vur") and not e.can.zirhli:

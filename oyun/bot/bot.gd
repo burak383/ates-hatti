@@ -46,6 +46,7 @@ var _pencere_bakildi := {}
 var iz_yaz := OS.get_cmdline_user_args().has("--bot-iz")
 var _frame := -1
 var _last := 0
+var lv_oyuncu = null
 var no := 1:
 	set(v):
 		no = v
@@ -163,7 +164,14 @@ func _yuru(d, p) -> int:
 			_dus_basladi(plan[0], plan_bas)
 			return _hamle_devam(d, p)
 		return _havada(d, p)
+	lv_oyuncu = p
 	var k := harita.dugum(p.global_position.x, p.global_position.y)
+	if _hareketli_zeminde(p) and plan.is_empty() and harita.kenarlar(k).is_empty():
+		# asansörde / kayan platformda, buradan hamle yok: binip bekle
+		# (yer kaydedilmesin, platform başka bir yerdeyken yeniden bakılır)
+		harita.dugumler.erase(k)
+		son_ilerleme = t
+		return 0
 	if not plan.is_empty() and plan_bas != k and k == plan[0].to:
 		_ilerle(k)
 	if plan.is_empty() or plan_bas != k:
@@ -210,6 +218,14 @@ func _yuru(d, p) -> int:
 				_ceza(k, e.to, 400.0)
 				plan = []
 			return 0
+
+
+func _hareketli_zeminde(p) -> bool:
+	for i in p.get_slide_collision_count():
+		var c: KinematicCollision2D = p.get_slide_collision(i)
+		if c.get_normal().y < -0.5 and c.get_collider() is HareketliZemin and not c.get_collider().tur == "bant":
+			return true
+	return false
 
 
 func _pencere_bak(d, p, k: int, e: Dictionary) -> void:
@@ -439,7 +455,7 @@ func _sagdaki_zemin(d, p, x0: float) -> Vector2:
 			var ust2: int = d.col_at(cx * 16 + 8, cy * 16 - 24)
 			if c != 0 and not (d.asit and c == 4) and ust == 0 and ust2 == 0 \
 					and d.fizik.lav[(cy - 1) * d.gw + cx] == 0:
-				var pt := Vector2(cx * 16 + 8, cy * 16 + FizikKurucu.YUZEY)
+				var pt := Vector2(cx * 16 + 8, d.fizik.zemin_y(cx * 16 + 8, cy * 16))
 				var dd := absf(pt.y - p.global_position.y) + (cx - cx0) * 4.0
 				if dd < en_iyi_d:
 					en_iyi_d = dd

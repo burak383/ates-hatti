@@ -84,6 +84,7 @@ var _bilinmeyen := {}
 var denetci = null                  # test botunun denetçisi (Denetci5), çalışıyorsa
 var son_kare_usec := 0              # son fizik karesinin süresi (test botu için)
 var vurulma := 0                    # oyuncu kaç kez vuruldu
+var hit_log: FileAccess = null      # --vurulma-log
 
 
 ## `sahne`: bolumN.tscn'den açılmış ama ağaca eklenmemiş kök.
@@ -234,11 +235,25 @@ func _exit_tree() -> void:
 
 # ---------------------------------------------------------- kare -------
 
+var _t0 := 0
+var _pf := -1
+var _bot_us := 0
+
+
 func _physics_process(delta: float) -> void:
 	if tamam:
 		return
+	# bir oyun karesinin süresi: bu kareden öncekine kadar geçen zaman, botun
+	# düşünme süresi hariç (araya çizim karesi girdiyse ölçülmez)
+	var simdi := Time.get_ticks_usec()
+	var pf := Engine.get_process_frames()
+	if _t0 > 0 and pf == _pf:
+		son_kare_usec = simdi - _t0 - _bot_us
+	_t0 = simdi
+	_pf = pf
 	for g in girdiler:
 		g.guncelle()
+	_bot_us = Time.get_ticks_usec() - simdi
 	for i in oyuncular.size():
 		var g: Girdi = girdiler[i]
 		if g.yeni_basildi(Girdi.START):
@@ -254,7 +269,6 @@ func _physics_process(delta: float) -> void:
 	if duraklatildi:
 		return
 	frame += 1
-	son_kare_usec = int(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000000.0)
 	kamera.guncelle(delta)
 	_dusmanlari_dogur()
 	_bayraklari_isle()
@@ -279,6 +293,9 @@ func _physics_process(delta: float) -> void:
 ## Oyuncu vuruldu (test botu raporu).
 func oyuncu_vuruldu(o, sebep: String, olumcul: bool) -> void:
 	vurulma += 1
+	if hit_log:
+		hit_log.store_line("%d,%d,%d,%s,%d" % [frame, int(o.global_position.x), int(o.global_position.y), sebep, int(olumcul)])
+		hit_log.flush()
 	if denetci:
 		denetci.oyuncu_vuruldu(self, o, sebep, olumcul)
 
@@ -291,6 +308,7 @@ func isinla(nokta: Vector2, o = null) -> void:
 	o.velocity = Vector2.ZERO
 	if not o.canli():
 		return
+	o._konum_tazele()
 	o.dm.gec("oyun")
 	kamera.baslat(Vector2(nokta.x - Kamera.TAKIP_X, nokta.y - 18.0 - Kamera.UST))
 

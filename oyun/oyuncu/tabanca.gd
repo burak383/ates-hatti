@@ -133,6 +133,8 @@ func ates() -> void:
 		o.dunya.atis += 1
 	o.dunya.ses(v.ses)
 	HDIsik.parla(namlu, v.renk, 0.5, 4, 0.9)
+	if o.dron and is_instance_valid(o.dron):
+		o.dron.ates(Vector2.from_angle(deg_to_rad(aci)))
 	_isi_ekle(v)
 
 
