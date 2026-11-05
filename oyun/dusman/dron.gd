@@ -1,0 +1,96 @@
+## Saldırı dronu: sağdan gelir, oyuncunun önünde ve yukarısında süzülür,
+## nişanlı atar, arada oyuncuya pike yapıp geri tırmanır; bir süre sonra
+## gider. attrs 1: daha saldırgan.
+extends Dusman
+
+const EN_HIZ := 78.0
+const PIKE_HIZ := 144.0
+
+var _t := 0
+var _taraf := 1.0
+var _salinim := 0.0
+var _pike := 0
+var _pike_yon := Vector2.ZERO
+var _bekle := 0
+var _ates := 0
+var _evre := 1
+
+
+func kur() -> void:
+	puan = 400
+	var kutu := Rect2(-9, -6, 18, 12)
+	var n := 2
+	if dunya.dusman_seti != "" and Sprites.kos_sayisi(dunya.dusman_seti) > 0:
+		kutu = Sprites.ucan_kutu(dunya.dusman_seti)
+		n = 3
+	can.kur(n)
+	kutular(0, kutu, kutu.grow(-3))
+	_ates = ilk_ates(70)
+	_pike = ates_arasi(200 if attrs & 1 == 0 else 130)
+	_salinim = randf() * TAU
+	kod = 0x50
+	ekrandan_cikinca_git = false
+
+
+func davran(delta: float) -> void:
+	_t += 1
+	var s: Vector2 = global_position - dunya.cam
+	if s.x < -40 or s.x > Dunya.VIEW.x + 64 or s.y < -80 or s.y > 280:
+		queue_free()
+		return
+	var o = en_yakin_oyuncu()
+	var op: Vector2 = hedef_noktasi(o) if o else global_position
+	match _evre:
+		1:
+			var hedef := global_position
+			if o:
+				if op.x > global_position.x + 24:
+					_taraf = 1.0
+				elif op.x < global_position.x - 24 and s.x > Dunya.VIEW.x - 56:
+					_taraf = 1.0
+				hedef = Vector2(op.x + 64 * _taraf, op.y - 64)
+				hedef.y = clampf(hedef.y, dunya.cam.y + 24, dunya.cam.y + 140)
+				hedef.x = clampf(hedef.x, dunya.cam.x + 40, dunya.cam.x + Dunya.VIEW.x - 20)
+			_salinim += 0.08
+			hedef.y += sin(_salinim) * 6.0
+			var d := hedef - global_position
+			velocity = d.limit_length(EN_HIZ * delta) / delta if d.length() > 1.0 else Vector2.ZERO
+			position += velocity * delta
+			kod = 0x50 + ((_t >> 2) & 1)
+			kod_attr = 0x40 if o and op.x < global_position.x else 0
+			if _t >= 1100:
+				_evre = 3
+				return
+			_ates -= 1
+			if _ates <= 0 and o:
+				nisanla_ates(global_position + Vector2(0, 6), 1)
+				_ates = ates_arasi(110)
+			_pike -= 1
+			if _pike <= 0 and o and absf(op.x - global_position.x) < 120:
+				_pike_yon = (op + Vector2(0, -8) - global_position).normalized()
+				_bekle = 48
+				_evre = 2
+				dunya.ses("dive")
+		2:
+			_bekle -= 1
+			if _bekle > 20:
+				velocity = _pike_yon * PIKE_HIZ
+				kod = 0x52
+			else:
+				velocity = velocity.lerp(Vector2(0, -72), 0.15)
+				kod = 0x50 + ((_t >> 2) & 1)
+			position += velocity * delta
+			var c: int = dunya.fizik.kod_px(global_position + Vector2(0, 6))
+			if c >= 2 and c != 4:
+				global_position.y -= 2.0
+				_bekle = mini(_bekle, 20)
+			if _bekle <= 0:
+				_pike = ates_arasi(220 if attrs & 1 == 0 else 140)
+				_evre = 1
+		3:
+			position += Vector2(60, -96) * delta
+			kod = 0x50 + ((_t >> 2) & 1)
+
+
+func oldu() -> void:
+	patla(true)

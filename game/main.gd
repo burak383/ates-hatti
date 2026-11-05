@@ -89,7 +89,10 @@ func _ready() -> void:
 			_game_over()
 	elif args.has("bolum"):
 		level_i = clampi(int(args.bolum) - 1, 0, max(levels.size() - 1, 0))
-		_start_level()
+		if args.has("yeni-motor"):
+			_yeni_motor()
+		else:
+			_start_level()
 	else:
 		_show_title()
 
@@ -219,6 +222,48 @@ func _start_level() -> void:
 		level.god_mode = not bot_gercek
 		level.ipucu = ""
 		denetci.bolum_basladi(level, levels[level_i].n, _level_adi(level_i))
+
+
+# ------------------------------------------------- v5 motoru (deneme) ----
+
+var dunya: Dunya = null
+
+
+## --yeni-motor: bölümü yeniden yazılan motorda (oyun/) açar.
+func _yeni_motor() -> void:
+	_clear_screen()
+	if dunya and is_instance_valid(dunya):
+		dunya.queue_free()
+	var d: Dictionary = levels[level_i]
+	var sahne = (load(d.scene) as PackedScene).instantiate()
+	dunya = Dunya.new()
+	dunya.bolum_no = d.n
+	if args.has("x"):
+		dunya.test_x = float(args.x)
+		args.erase("x")
+	dunya.kur(sahne, _iki_oyuncu(), [_read_input, _read_input2])
+	dunya.bitti.connect(_yeni_motor_bitti)
+	add_child(dunya)
+	if args.has("silah"):
+		var harf := str(args.silah).to_upper()
+		for i in Silahlar.tum().size():
+			if Silahlar.al(i).harf == harf or (harf == "M" and i == Silahlar.HIZLI) or (harf == "S" and i == Silahlar.YAYILIM) or (harf == "F" and i == Silahlar.ALEV):
+				for o in dunya.oyuncular:
+					o.silah_no = i
+
+
+func _yeni_motor_bitti(sonuc: String) -> void:
+	if sonuc == "menu":
+		dunya.queue_free()
+		_show_title()
+		return
+	await get_tree().create_timer(3.0).timeout
+	if sonuc == "clear" and level_i + 1 < levels.size():
+		level_i += 1
+		_yeni_motor()
+	else:
+		dunya.queue_free()
+		_show_title()
 
 
 func _on_finished(result: String) -> void:
@@ -841,6 +886,11 @@ func _process(_delta: float) -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(shot_dir.path_join("f_%05d.png" % frame))
 	if frames_limit >= 0 and frame >= frames_limit:
+		if dunya and is_instance_valid(dunya):
+			var o = dunya.oyuncular[0]
+			print("RESULT5 frame=%d level=%d player=(%.2f,%.2f) state=%s lives=%d cam=(%.0f,%.0f) deaths=%d score=%d silah=%d done=%s" % [
+				frame, dunya.bolum_no, o.global_position.x, o.global_position.y, o.dm.ad, o.canlar,
+				dunya.cam.x, dunya.cam.y, dunya.olum, dunya.puan, o.silah_no, str(dunya.tamam)])
 		if level and is_instance_valid(level) and level.player:
 			print("RESULT frame=%d level=%d player=(%.2f,%.2f) state=%d lives=%d cam=(%.0f,%.0f) hits=%d score=%d boss=%s done=%s" % [
 				frame, levels[level_i].n, level.player.pos.x, level.player.pos.y, level.player.state,

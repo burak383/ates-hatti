@@ -1,0 +1,555 @@
+## v5 motoru: oyuncu. CharacterBody2D; kökü AYAKLARDA (görünen zemin
+## çizgisinde). Godot fiziği yürür, eğimlere oturur, platformlardan geçer;
+## bu betik yalnızca hızları ve durumları belirler.
+##
+## Durumlar (DurumMakinesi): dogus (ekranın üstünden düşer), oyun (yerde /
+## havada / suda), atil (hızlı kaçış), merdiven, vuruldu (geri savrulur),
+## yerde_olu (yatar, sonra yeni can).
+##
+## Eski oyuna göre iyileştirmeler: kenardan düşünce kısa bir süre daha
+## zıplanabilir (coyote time), yere değmeden az önce basılan zıplama
+## sayılır (jump buffer), zıplama erken bırakılırsa daha alçak zıplanır.
+class_name Oyuncu
+extends CharacterBody2D
+
+const YURU := 60.0                  # px/s
+const YERCEKIMI := 500.0            # px/s²
+const ZIPLA := -246.0               # px/s
+const SU_ZIPLA := -180.0
+const KISA_ZIPLA := -120.0          # zıplama erken bırakılınca hız buna iner
+const KISA_SURE := 0.1              # ...ama en az bu kadar basılı tutulmuşsa
+const EN_HIZLI_DUSUS := 300.0
+const COYOTE := 0.1                 # s: kenardan düşünce hâlâ zıplanabilir
+const TAMPON := 0.12                # s: yere inmeden basılan zıplama sayılır
+const BUZ_IVME := 162.0             # px/s²: buzda hızlanma
+const BUZ_SURTUNME := 79.0          # px/s²: buzda yavaşlama
+const ATIL_HIZ := 210.0
+const ATIL_SURE := 0.267
+const ATIL_KORUMA := 0.367
+const ATIL_BEKLEME := 0.467
+const TIRMAN_HIZ := 60.0
+const KENAR := 20.0                 # ekran kenarından en az bu kadar içeride
+const GOVDE_YARICAP := 6.0
+const GOVDE_BOY := 26.0
+const BAS_PAYI_PG := 4.0
+
+var dunya
+var girdi: Girdi
+var no := 1
+var dm := DurumMakinesi.new(self)
+var can := Can.new()
+var tabanca := Tabanca.new(self)
+var gorunum: OyuncuGorunum
+var hasar_kutusu: Area2D
+
+var canlar := 3
+var silah_no := Silahlar.NORMAL
+var hizli := false
+var sola := false
+var nisan := 2
+var suda := false
+var yuzey := 0                      # ayağın altındaki karonun kodu (0 havada)
+var zipliyor := false               # zıplayarak havalandı (düşmedi)
+var koruma := 0.0                   # s: yeni can / vurulma koruması (yanıp söner)
+var kalkan := 0.0                   # s: kalkan kutusu (B): renk değiştirir
+var atil_koruma := 0.0
+var atil_bekleme := 0.0
+var havada_atildi := false
+var _atil_yon := 1.0
+var _hava_yon := 0.0                # havada süren yatay yön (eski oyundaki gibi)
+var _coyote := 0.0
+var _tampon := 0.0
+var _zipla_sure := 0.0
+var _platformdan_in := 0.0
+var _cukur_kurtar := false
+var _olu_sure := 0.0
+var merdiven_adim := 0
+var _ust_merdiven := false
+
+
+func _ready() -> void:
+	collision_layer = Katman.bit(Katman.OYUNCU)
+	collision_mask = Katman.maske([Katman.ZEMIN, Katman.PLATFORM, Katman.SU_ZEMIN])
+	floor_snap_length = 6.0
+	floor_max_angle = deg_to_rad(50.0)
+	floor_constant_speed = true
+	floor_stop_on_slope = true
+	safe_margin = 0.05
+	var cs := CollisionShape2D.new()
+	var sh := CapsuleShape2D.new()
+	sh.radius = GOVDE_YARICAP
+	sh.height = GOVDE_BOY
+	cs.shape = sh
+	cs.position = Vector2(0, -GOVDE_BOY / 2.0)
+	add_child(cs)
+	hasar_kutusu = Kutular.alan(Rect2(-5, -32, 10, 35), Katman.OYUNCU_HASAR,
+		[Katman.DUSMAN_VURUS, Katman.TOPLANIR])
+	add_child(hasar_kutusu)
+	add_child(can)
+	can.kur(int(Ayar.d("zirh")))
+	gorunum = OyuncuGorunum.new()
+	gorunum.oyuncu = self
+	add_child(gorunum)
+	visible = false
+	dm.gec("dogus")
+
+
+func canli() -> bool:
+	return dm.ad in ["oyun", "atil", "merdiven"]
+
+
+## Oyunda mı (canı bitip seyirci olmadı mı)?
+func oyunda() -> bool:
+	return dm.ad != "bitti"
+
+
+func yerde_mi() -> bool:
+	return canli() and is_on_floor() and not (asit_suyu())
+
+
+func egimde() -> bool:
+	return yuzey >= 6 and yuzey <= 11
+
+
+func dalgin() -> bool:
+	return suda and girdi.basili(Girdi.ASAGI) and is_on_floor()
+
+
+func yatiyor() -> bool:
+	return dm.ad == "oyun" and is_on_floor() and not suda and girdi.basili(Girdi.ASAGI) \
+		and girdi.yatay() == 0.0
+
+
+func asit_suyu() -> bool:
+	return dunya.asit and suda
+
+
+func _physics_process(delta: float) -> void:
+	if koruma > 0.0:
+		koruma -= delta
+	if kalkan > 0.0:
+		kalkan -= delta
+	if atil_koruma > 0.0:
+		atil_koruma -= delta
+	if atil_bekleme > 0.0:
+		atil_bekleme -= delta
+	if _platformdan_in > 0.0:
+		_platformdan_in -= delta
+		if _platformdan_in <= 0.0:
+			set_collision_mask_value(Katman.PLATFORM, true)
+	dm.fizik(delta)
+	if OS.has_environment("V5IZ") and dunya.frame % 10 == 0 and dunya.frame > int(OS.get_environment("V5IZ")): print("IZ ", dunya.frame, " ", global_position.round(), " ", dm.ad, " f=", is_on_floor(), " w=", is_on_wall(), " v=", velocity.round())
+	tabanca.isle(delta, canli() and not dalgin())
+	if canli():
+		_isabetleri_denetle()
+		if global_position.y - dunya.cam.y >= Dunya.VIEW.y + 2.0:
+			koruma = 0.0
+			vur("dusme")
+	gorunum.guncelle(delta)
+
+
+# ------------------------------------------------------------ doğuş ----
+
+func _dogus_gir() -> void:
+	visible = true
+	velocity = Vector2.ZERO
+	sola = false
+	_hava_yon = 0.0
+	tabanca.sifirla()
+	set_collision_mask_value(Katman.PLATFORM, true)
+	set_collision_mask_value(Katman.ZEMIN, true)
+	dunya.kamera.dogus_oncesi()
+	var cam: Vector2 = dunya.cam
+	var y: float = cam.y + 96.0 + 18.0
+	var x: float = cam.x + 72.0 - float(int(cam.x) & 15) + (24.0 if no == 2 else 0.0)
+	if _cukur_kurtar and dunya.kamera.guvenli_x >= 0.0:
+		var geri := clampf(dunya.kamera.guvenli_x - 20.0, cam.x + 24.0, cam.x + Dunya.VIEW.x - 32.0)
+		if _guvenli_inis(geri, y, false):
+			x = geri
+	x = _inis_x(x, y)
+	# ikili oyun: yerdeki ortağın yanına iner
+	for o in dunya.oyuncular:
+		if o != self and o.canli() and o.is_on_floor():
+			var yan := -18.0 if no == 2 else 18.0
+			var ox: float = o.global_position.x
+			var hedef := clampf(ox + yan, cam.x + 24.0, cam.x + Dunya.VIEW.x - 32.0)
+			x = hedef if _bos_mu(hedef, o.global_position.y - 4.0) else ox
+			y = o.global_position.y - 4.0
+			koruma += 1.0
+	global_position = Vector2(x, y)
+	if _cukur_kurtar:
+		_cukur_kurtar = false
+	else:
+		canlar -= 1
+		can.kur(int(Ayar.d("zirh")))
+	koruma = float(Ayar.d("dogus_koruma")) / 60.0 + (koruma if koruma > 0.0 else 0.0)
+	dm.gec("oyun")
+
+
+func _bos_mu(x: float, ayak: float) -> bool:
+	for k in [-24.0, -12.0, -2.0]:
+		var c: int = dunya.fizik.kod_px(Vector2(x, ayak + k))
+		if c >= 2 and c != 4:
+			return false
+	return true
+
+
+func _guvenli_inis(x: float, y: float, genis := true) -> bool:
+	if not _bos_mu(x, y):
+		return false
+	var dip: float = dunya.cam.y + Dunya.VIEW.y
+	var noktalar := [x, x + 16.0, x + 30.0, x - 8.0] if genis else [x]
+	for nx in noktalar:
+		if not dunya.fizik.zemin_var(Vector2(nx, y), dip):
+			return false
+	return true
+
+
+func _inis_x(x: float, y: float) -> float:
+	if _guvenli_inis(x, y):
+		return x
+	var cam: Vector2 = dunya.cam
+	var sx := 40.0 - float(int(cam.x) & 15)
+	while sx < Dunya.VIEW.x - 32.0:
+		if _guvenli_inis(cam.x + sx, y):
+			return cam.x + sx
+		sx += 16.0
+	sx = 40.0 - float(int(cam.x) & 15)
+	while sx < Dunya.VIEW.x - 32.0:
+		if _guvenli_inis(cam.x + sx, y, false):
+			return cam.x + sx
+		sx += 16.0
+	return x
+
+
+# -------------------------------------------------------- oyun durumu ----
+
+func _oyun_fizik(delta: float) -> void:
+	var yerde := is_on_floor()
+	suda = yerde and dunya.fizik.kod_px(global_position + Vector2(0, -4)) == 4
+	yuzey = dunya.fizik.kod_px(global_position + Vector2(0, 4 - FizikKurucu.YUZEY)) if yerde else 0
+	if yerde and yuzey == 0:
+		yuzey = dunya.fizik.kod_px(global_position + Vector2(0, 12 - FizikKurucu.YUZEY))
+	if yerde:
+		_coyote = COYOTE
+		havada_atildi = false
+		if zipliyor or _hava_yon != 0.0:
+			if not suda:
+				dunya.ses("land")
+		zipliyor = false
+		_hava_yon = 0.0
+	else:
+		_coyote -= delta
+	if girdi.yeni_basildi(Girdi.ZIPLA):
+		_tampon = TAMPON
+	elif _tampon > 0.0:
+		_tampon -= delta
+	# hızlı kaçış
+	if girdi.yeni_basildi(Girdi.ATIL) and _atilabilir():
+		dm.gec("atil")
+		return
+	var yon := girdi.yatay()
+	if dalgin():
+		yon = 0.0
+	# zıplama (ya da aşağı + zıplama: platformdan in / atıl)
+	if _tampon > 0.0 and _coyote > 0.0:
+		var sadece_asagi := girdi.basili(Girdi.ASAGI) and yon == 0.0 and not girdi.basili(Girdi.YUKARI)
+		if sadece_asagi and yerde and yuzey == 1:
+			_tampon = 0.0
+			_platformdan_in = 0.25
+			set_collision_mask_value(Katman.PLATFORM, false)
+			global_position.y += 2.0
+			_hava_yon = yon
+		elif sadece_asagi and yerde and Ayar.asagi_zipla_atil and _atilabilir():
+			_tampon = 0.0
+			dm.gec("atil")
+			return
+		else:
+			_tampon = 0.0
+			_coyote = 0.0
+			velocity.y = SU_ZIPLA if suda else ZIPLA
+			zipliyor = true
+			_zipla_sure = 0.0
+			_hava_yon = yon
+			yerde = false
+	if not yerde:
+		_zipla_sure += delta
+		var k: float = dunya.yercekimi_k(global_position.x)
+		velocity.y = minf(velocity.y + YERCEKIMI * k * delta, EN_HIZLI_DUSUS * (1.0 if k >= 1.0 else 0.7))
+		# değişken zıplama yüksekliği
+		if zipliyor and velocity.y < KISA_ZIPLA and not girdi.basili(Girdi.ZIPLA) and _zipla_sure >= KISA_SURE:
+			velocity.y = KISA_ZIPLA
+		if yon != 0.0:
+			_hava_yon = yon
+		velocity.x = _hava_yon * YURU
+	else:
+		var hedef := yon * YURU
+		if dunya.buzda(global_position) and not egimde():
+			velocity.x = move_toward(velocity.x, hedef, (BUZ_IVME if hedef != 0.0 else BUZ_SURTUNME) * delta)
+		else:
+			velocity.x = hedef
+		if not zipliyor:
+			velocity.y = maxf(velocity.y, 0.0)
+	if yon > 0.0:
+		sola = false
+	elif yon < 0.0:
+		sola = true
+	elif not yerde and _hava_yon != 0.0:
+		sola = _hava_yon < 0.0
+	_ekran_siniri()
+	move_and_slide()
+	_ekrana_sikistir()
+	nisan = nisan_hesapla(girdi.simdi, sola, not is_on_floor(), egimde())
+	if _merdivene_tutun():
+		dm.gec("merdiven")
+
+
+func _ekran_siniri() -> void:
+	var sx: float = global_position.x - dunya.cam.x
+	if velocity.x < 0.0 and sx <= KENAR:
+		velocity.x = 0.0
+	elif velocity.x > 0.0 and sx >= Dunya.VIEW.x - KENAR:
+		velocity.x = 0.0
+
+
+func _ekrana_sikistir() -> void:
+	var cam: Vector2 = dunya.cam
+	global_position.x = clampf(global_position.x, cam.x + KENAR - 1.0, cam.x + Dunya.VIEW.x - KENAR + 1.0)
+
+
+## Eski oyunla aynı nişan (0..12): yukarı, çapraz yukarı, ileri, çapraz
+## aşağı, eğimde yatış, yatış, havada aşağı; 7..12 sola bakarken aynası.
+static func nisan_hesapla(tuslar: int, sol: bool, havada: bool, egim: bool) -> int:
+	var yukari := tuslar & Girdi.YUKARI != 0
+	var asagi := tuslar & Girdi.ASAGI != 0
+	var yatay := tuslar & (Girdi.SAG | Girdi.SOL) != 0
+	var i := 2
+	if asagi and yatay:
+		i = 3
+	elif asagi:
+		i = 6 if havada else (4 if egim else 5)
+	elif yukari:
+		i = 1 if yatay else 0
+	return 12 - i if sol else i
+
+
+# ---------------------------------------------------------- atılma ----
+
+func _atilabilir() -> bool:
+	if atil_bekleme > 0.0 or suda:
+		return false
+	return is_on_floor() or not havada_atildi
+
+
+func _atil_gir() -> void:
+	var yon := girdi.yatay()
+	_atil_yon = yon if yon != 0.0 else (-1.0 if sola else 1.0)
+	sola = _atil_yon < 0.0
+	atil_koruma = ATIL_KORUMA
+	if not is_on_floor():
+		havada_atildi = true
+		zipliyor = true
+	velocity = Vector2(_atil_yon * ATIL_HIZ, 0.0)
+	dunya.ses("dash")
+
+
+func _atil_fizik(_delta: float) -> void:
+	velocity = Vector2(_atil_yon * ATIL_HIZ, 0.0)
+	_ekran_siniri()
+	move_and_slide()
+	_ekrana_sikistir()
+	if dm.kare % 3 == 0:
+		gorunum.hayalet()
+	if dm.sure >= ATIL_SURE:
+		atil_bekleme = ATIL_BEKLEME
+		velocity.x = 0.0
+		_hava_yon = girdi.yatay()
+		dm.gec("oyun")
+
+
+# -------------------------------------------------------- merdiven ----
+
+func _merdiven_var(p: Vector2) -> bool:
+	return dunya.fizik.merdiven.has(Vector2i(floori(p.x) >> 4, floori(p.y) >> 4))
+
+
+func _merdivene_tutun() -> bool:
+	if dunya.fizik.merdiven.is_empty() or suda:
+		return false
+	var p := global_position
+	if girdi.basili(Girdi.YUKARI) and (_merdiven_var(p + Vector2(0, -18)) or _merdiven_var(p + Vector2(0, -7))):
+		return not (zipliyor and velocity.y < -90.0)
+	if girdi.basili(Girdi.ASAGI) and is_on_floor() and _merdiven_var(p + Vector2(0, 11)) \
+			and not _merdiven_var(p + Vector2(0, 1)):
+		global_position.y += 8.0
+		return true
+	return false
+
+
+func _merdiven_gir() -> void:
+	global_position.x = floorf(global_position.x / 16.0) * 16.0 + 8.0
+	velocity = Vector2.ZERO
+	zipliyor = false
+	_hava_yon = 0.0
+	collision_mask = 0
+
+
+func _merdiven_cik() -> void:
+	collision_mask = Katman.maske([Katman.ZEMIN, Katman.PLATFORM, Katman.SU_ZEMIN])
+
+
+func _merdiven_fizik(_delta: float) -> void:
+	if girdi.basili(Girdi.SOL):
+		sola = true
+	elif girdi.basili(Girdi.SAG):
+		sola = false
+	nisan = nisan_hesapla(0, sola, false, false)
+	if girdi.yeni_basildi(Girdi.ZIPLA):
+		velocity = Vector2(girdi.yatay() * YURU, ZIPLA * 0.7)
+		zipliyor = true
+		_zipla_sure = 0.0
+		_hava_yon = girdi.yatay()
+		dm.gec("oyun")
+		return
+	var dy := 0.0
+	if girdi.basili(Girdi.YUKARI):
+		dy = -TIRMAN_HIZ
+	elif girdi.basili(Girdi.ASAGI):
+		dy = TIRMAN_HIZ
+	var ayak := global_position
+	var fz: FizikKurucu = dunya.fizik
+	if dy != 0.0 and dunya.frame % 14 == 0:
+		dunya.ses("ladder")
+	var adim := dy / 60.0
+	if dy < 0.0:
+		var bacak := ayak + Vector2(0, -6)
+		if not _merdiven_var(bacak):
+			var kod := fz.kod_px(bacak)
+			if kod != 0 and kod != 4:
+				# merdivenin tepesi: ayaklar üstteki zemine gelince orada dur
+				var hedef := fz.zemin_y(ayak.x, bacak.y)
+				if ayak.y + adim <= hedef:
+					global_position.y = hedef
+					velocity = Vector2.ZERO
+					dm.gec("oyun")
+					return
+			else:
+				# merdivenin tepesi zemindeki bir boşlukta: yandaki zemine çık
+				# (eski oyunda burada asılı kalınıyordu)
+				for yan in ([-10.0, 10.0] if sola else [10.0, -10.0]):
+					var k := fz.kod_px(Vector2(ayak.x + yan, bacak.y))
+					if k >= 1 and k <= 3:
+						var hedef := fz.zemin_y(ayak.x + yan, bacak.y)
+						if ayak.y + adim <= hedef + 1.0:
+							global_position = Vector2(ayak.x + yan, hedef)
+							velocity = Vector2.ZERO
+							dm.gec("oyun")
+							return
+						break
+				if fz.kod_px(Vector2(ayak.x - 10.0, bacak.y)) == 0 and fz.kod_px(Vector2(ayak.x + 10.0, bacak.y)) == 0:
+					adim = 0.0      # ipin tepesi açıkta: orada asılı kal
+		elif fz.kati_mi(floori(ayak.x) >> 4, floori(ayak.y - 34.0) >> 4):
+			adim = 0.0
+	elif dy > 0.0:
+		var kod := fz.kod_px(ayak + Vector2(0, 4))
+		if kod != 0 and kod != 1 and not _merdiven_var(ayak + Vector2(0, 4)):
+			dm.gec("oyun")
+			return
+		if not _merdiven_var(ayak + Vector2(0, -7)) and not _merdiven_var(ayak + Vector2(0, 5)):
+			dm.gec("oyun")
+			return
+	global_position.y += adim
+	if adim != 0.0:
+		merdiven_adim += 1
+
+
+# ------------------------------------------------------- vurulma ----
+
+func _isabetleri_denetle() -> void:
+	for a in hasar_kutusu.get_overlapping_areas():
+		if a.has_meta("toplanir"):
+			var t = a.get_meta("toplanir")
+			if is_instance_valid(t):
+				t.al(self)
+			continue
+		if not a.has_meta("sebep"):
+			continue
+		if not canli():
+			return
+		if vur(str(a.get_meta("sebep")), a.get_meta("oldurur", false)) and a is DusmanMermisi:
+			a.queue_free()
+
+
+## Vurulan oyuncu: zırh varsa bir kalp gider ve kısa koruma; yoksa ölür.
+## Çukur, lav ve asit zırhı geçer (kolay zorlukta çukur bir kalp alır).
+## Vuruş sayıldıysa true.
+func vur(sebep: String, oldurur := false) -> bool:
+	if not canli():
+		return false
+	var cukur := sebep in ["dusme", "lav", "asit"] or oldurur
+	if not cukur and (koruma > 0.0 or kalkan > 0.0 or atil_koruma > 0.0 or dalgin()):
+		return false
+	if cukur and (koruma > 0.0 or kalkan > 0.0) and sebep != "dusme":
+		return false
+	var olumcul: bool = can.kalan <= 1 or (cukur and not Ayar.d("cukur_guvenli"))
+	dunya.olum += 1 if olumcul else 0
+	if not olumcul:
+		can.vur(1)
+		koruma = 1.5
+		dunya.ses("player_hurt")
+		if cukur:
+			_cukur_kurtar = true
+			dm.gec("dogus")
+		return true
+	if dunya.god_mode:
+		canlar += 1
+		_silah_kaybet()
+		dm.gec("dogus")
+		return true
+	dunya.ses("player_death")
+	dm.gec("vuruldu")
+	return true
+
+
+func _silah_kaybet() -> void:
+	if not Ayar.d("silah_kalir"):
+		silah_no = Silahlar.NORMAL
+		hizli = false
+
+
+func _vuruldu_gir() -> void:
+	velocity = Vector2(75.0 if sola else -75.0, -135.0)
+	collision_mask = Katman.maske([Katman.ZEMIN, Katman.PLATFORM, Katman.SU_ZEMIN])
+
+
+func _vuruldu_fizik(delta: float) -> void:
+	velocity.y = minf(velocity.y + 450.0 * delta, 240.0)
+	velocity.x = 75.0 if sola else -75.0
+	move_and_slide()
+	if global_position.y - dunya.cam.y >= Dunya.VIEW.y + 16.0 or (is_on_floor() and dm.sure > 0.1):
+		dm.gec("yerde_olu")
+
+
+func _yerde_olu_gir() -> void:
+	velocity = Vector2.ZERO
+
+
+func _yerde_olu_fizik(_delta: float) -> void:
+	if dm.sure < 1.6:
+		return
+	if canlar <= 0:
+		visible = false
+		dm.gec("bitti")
+		dunya.oyuncu_bitti(self)
+		return
+	_silah_kaybet()
+	dm.gec("dogus")
+
+
+## Silah kutusundan: yeni silah (R hızlı ateşi açar).
+func silah_al(no_: int) -> void:
+	if no_ < 0:
+		hizli = true
+	else:
+		silah_no = no_
+	dunya.ses("weapon")

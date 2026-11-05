@@ -1,0 +1,495 @@
+## v5 motoru: bir bölümün oynandığı dünya. Eski bölüm sahnesini (levels/
+## bolumN.tscn) açar ama Level betiğini çalıştırmaz: görsel katmanları
+## alır, karoların çarpışma kodlarından Godot fizik dünyasını kurar
+## (FizikKurucu), işaretlerden düşmanları ve kontrol noktalarını toplar.
+##
+## Aktörler (oyuncular, düşmanlar, mermiler) kendi _physics_process'lerinde
+## yaşar; Dunya yalnızca sırayı tutar: girdiyi okur, kamerayı kaydırır,
+## ekrana giren düşmanları doğurur, bölüm sonunu ve duraklatmayı yönetir.
+##
+## Eski yardımcılar (ArkaPlan, HDIsik, Merdivenler, Hava, Destek) Level'in
+## birkaç alanını okur: cam, frame, level_size, tema, tiles, tirmanma, gw,
+## gh, col_at(). Dunya bunları da sunar.
+class_name Dunya
+extends Node2D
+
+signal bitti(sonuc: String)
+signal kontrol_noktasi(x: float)
+
+const VIEW := Vector2(426, 240)
+const DUSMAN_SINIRI := 24
+## Bölümün parçası olan mekanikler: düşman değiller, her zaman gelirler.
+const MEKANIK := ["asansor", "yatay_platform", "bant", "pres"]
+
+static var aktif: Dunya
+
+# -------------------------------------------------- bölüm özellikleri ----
+var bolum_adi := ""
+var alt_baslik := ""
+var muzik := ""
+var boss_muzik := "boss"
+var tema := ""
+var dusman_seti := ""
+var end_x := 0.0
+var allow_scroll_down := true
+var asit := false
+var hava := ""
+var kaygan := false
+var yercekimi := ""
+var start_lives := 3
+var camera_autoscroll := PackedVector2Array()
+var camera_stops := PackedVector2Array()
+var bolum_no := 0
+
+# --------------------------------------------- eski yardımcılarla uyum ----
+var cam := Vector2()
+var frame := 0
+var level_size := Vector2()
+var tiles: TileMapLayer
+var tirmanma := {}
+var gw := 0
+var gh := 0
+
+# ------------------------------------------------------------- durum ----
+var fizik := FizikKurucu.new()
+var kamera: Kamera
+var aktorler: Node2D
+var efektler: Node2D
+var hud
+var oyuncular: Array = []
+var girdiler: Array = []            # Girdi, oyuncu sırasıyla
+var patron = null
+var puan := 0
+var bas_puan := 0
+var atis := 0
+var isabet := 0
+var oldurulen := 0
+var olum := 0
+var duraklatildi := false
+var tamam := false
+var god_mode := false
+var dusmansiz := false
+var tasinan := {}                   # önceki bölümden: can, silah, puan
+var test_x := -1.0                  # --x: kameranın sol kenarı buradan başlar
+var _yerler: Array = []             # {tur, attrs, pos, oldu}
+var _bayraklar: Array = []          # {x, sprite, gecildi}
+var _g_k := 1.0
+var _g_x0 := -1.0
+var _g_x1 := -1.0
+var _baslangic := Vector2(72, 0)
+var _bilinmeyen := {}
+
+
+## `sahne`: bolumN.tscn'den açılmış ama ağaca eklenmemiş kök.
+func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
+	aktif = self
+	name = "Dunya"
+	for ozellik in ["bolum_adi", "alt_baslik", "muzik", "boss_muzik", "tema", "dusman_seti", "end_x",
+			"allow_scroll_down", "asit", "hava", "kaygan", "yercekimi", "start_lives",
+			"camera_autoscroll", "camera_stops"]:
+		if ozellik in sahne:
+			set(ozellik, sahne.get(ozellik))
+	var tir: Array = sahne.get_meta("tirmanma", [])
+	for c in tir:
+		tirmanma[Vector2i(c.x, c.y)] = c.z
+	# görsel katmanlar sahneden bu düğüme taşınır (sıraları korunur)
+	var isaretler: Node = null
+	for c in sahne.get_children():
+		if c.name == "Enemies":
+			isaretler = c
+			continue
+		if c.name == "PlayerStart":
+			_baslangic = c.position
+			continue
+		sahne.remove_child(c)
+		_sahipsiz(c)
+		add_child(c)
+	tiles = get_node("Tiles")
+	var arka := get_node_or_null("Arka") as CanvasItem
+	if arka:
+		arka.modulate = Color(0.72, 0.7, 0.78)
+	fizik.oku(tiles, get_node_or_null("Lav") as TileMapLayer, tir)
+	gw = fizik.gw
+	gh = fizik.gh
+	level_size = Vector2(gw * 16, gh * 16)
+	var gp := yercekimi.split(" ", false)
+	if gp.size() >= 1:
+		_g_k = float(gp[0])
+		if gp.size() >= 2 and gp[1].contains(":"):
+			_g_x0 = float(gp[1].get_slice(":", 0)) * 16.0
+			_g_x1 = float(gp[1].get_slice(":", 1)) * 16.0
+	if isaretler:
+		for m in isaretler.get_children():
+			if not m is Node2D:
+				continue
+			var t := str(m.get("enemy_type"))
+			if t == "kontrol":
+				_bayrak_ekle(m.position)
+			else:
+				_yerler.append({"tur": t, "attrs": int(m.get("attrs")), "pos": m.position, "oldu": false})
+	var patronlu := _yerler.any(func(y): return y.tur.begins_with("boss_"))
+	if end_x <= 0.0 and not patronlu:
+		end_x = level_size.x - 96.0
+	sahne.free()
+	var fiz := Node2D.new()
+	fiz.name = "Fizik"
+	add_child(fiz)
+	fizik.kur(fiz, asit)
+	aktorler = Node2D.new()
+	aktorler.name = "Aktorler"
+	add_child(aktorler)
+	efektler = Node2D.new()
+	efektler.name = "Efektler"
+	efektler.z_index = 5
+	add_child(efektler)
+	kamera = Kamera.new()
+	kamera.kur(self)
+	add_child(kamera)
+	for i in (2 if iki_oyuncu else 1):
+		var g := Girdi.new(i + 1, kaynaklar[i] if i < kaynaklar.size() else Callable())
+		girdiler.append(g)
+
+
+func _sahipsiz(n: Node) -> void:
+	n.owner = null
+	for c in n.get_children():
+		_sahipsiz(c)
+
+
+func _ready() -> void:
+	god_mode = OS.get_cmdline_user_args().has("--god")
+	dusmansiz = OS.get_cmdline_user_args().has("--dusmansiz")
+	# PlayerStart eski oyuncu kökünde (ayağın 18 px üstü)
+	var bas := _baslangic
+	if test_x >= 0.0:
+		bas = Vector2(test_x + 72.0, fizik.zemin_y(test_x + 72.0, 0.0) - 18.0 - 2.0)
+	kamera.baslat(Vector2(bas.x - 72.0, bas.y - 96.0))
+	kamera.make_current()
+	puan = int(tasinan.get("puan", 0))
+	bas_puan = puan
+	for i in girdiler.size():
+		var o := Oyuncu.new()
+		o.no = i + 1
+		o.girdi = girdiler[i]
+		o.dunya = self
+		o.canlar = int(tasinan.get("can%d" % (i + 1), Ayar.d("can")))
+		o.silah_no = int(tasinan.get("silah%d" % (i + 1), Silahlar.NORMAL))
+		o.hizli = bool(tasinan.get("hizli%d" % (i + 1), false))
+		aktorler.add_child(o)
+		oyuncular.append(o)
+	# HD-2D ışıklar, parçacıklar, merdivenler, köprü direkleri, hava
+	HDIsik.aktif = null
+	Parcacik.aktif = null
+	if HDIsik.hd():
+		var isik := HDIsik.new()
+		add_child(isik)
+		isik.kur(self)
+		add_child(Parcacik.new())
+	if not tirmanma.is_empty():
+		var md := Merdivenler.new()
+		add_child(md)
+		move_child(md, tiles.get_index() + 1)
+		md.kur(self)
+	var ds := Destek.new()
+	add_child(ds)
+	move_child(ds, tiles.get_index())
+	ds.kur(self)
+	if tema == "tren":
+		var tv := TrenVagon.new()
+		add_child(tv)
+		move_child(tv, tiles.get_index() + 1)
+		tv.kur(self)
+	if hava != "":
+		var hv := Hava.new()
+		add_child(hv)
+		hv.kur(self, hava)
+	hud = MiniHud.new()
+	hud.dunya = self
+	if Ekran.arayuz_vp != null:
+		hud.custom_viewport = Ekran.arayuz_vp
+	add_child(hud)
+	hud.baslik(bolum_adi, alt_baslik)
+	Ses.song(muzik)
+
+
+func _exit_tree() -> void:
+	if aktif == self:
+		aktif = null
+
+
+# ---------------------------------------------------------- kare -------
+
+func _physics_process(delta: float) -> void:
+	if tamam:
+		return
+	for g in girdiler:
+		g.guncelle()
+	for i in oyuncular.size():
+		var g: Girdi = girdiler[i]
+		if g.yeni_basildi(Girdi.START):
+			if oyuncular[i].canli():
+				duraklat(not duraklatildi)
+		elif duraklatildi and g.yeni_basildi(Girdi.SELECT):
+			duraklat(false)
+			tamam = true
+			bitti.emit("menu")
+			return
+	if duraklatildi:
+		return
+	frame += 1
+	kamera.guncelle(delta)
+	_dusmanlari_dogur()
+	_bayraklari_isle()
+	if hud:
+		hud.yenile()
+	for o in oyuncular:
+		if o.canli() and end_x > 0.0 and o.global_position.x >= end_x:
+			bolum_bitti()
+			break
+
+
+func duraklat(acik: bool) -> void:
+	duraklatildi = acik
+	aktorler.process_mode = Node.PROCESS_MODE_DISABLED if acik else Node.PROCESS_MODE_INHERIT
+	efektler.process_mode = aktorler.process_mode
+	Ses.play("pause")
+	Ses.pause_song(acik)
+	if hud:
+		hud.duraklama(acik)
+
+
+func bolum_bitti() -> void:
+	if tamam:
+		return
+	tamam = true
+	aktorler.process_mode = Node.PROCESS_MODE_DISABLED
+	Ses.song("bolum_sonu", false)
+	if hud:
+		hud.not_goster("BÖLÜM TAMAM")
+	bitti.emit("clear")
+
+
+func oyuncu_bitti(_o) -> void:
+	for o in oyuncular:
+		if o.canlar > 0 or o.canli():
+			return
+	tamam = true
+	bitti.emit("gameover")
+
+
+# ------------------------------------------------------- düşmanlar ----
+
+func _dusmanlari_dogur() -> void:
+	for s in _yerler:
+		if s.oldu:
+			continue
+		var tur: String = s.tur
+		if dusmansiz and not tur in MEKANIK:
+			continue
+		var p: Vector2 = s.pos
+		var on := -48.0 if tur.begins_with("boss_") or tur.begins_with("ara_") else 8.0
+		var dikey := 16.0
+		if tur in MEKANIK:
+			on = 64.0
+			dikey = 240.0
+		if p.x > cam.x + VIEW.x + on or p.y < cam.y - dikey or p.y > cam.y + VIEW.y + dikey:
+			continue
+		if patron != null and not (tur.begins_with("boss_") or tur.begins_with("ara_") \
+				or tur == "flying_capsule" or tur in MEKANIK):
+			continue
+		s.oldu = true
+		if p.x < cam.x - 16:
+			continue
+		dogur(tur, p, s.attrs)
+
+
+## Bir düşman yaratır (DusmanKatalogu'nda yoksa sessizce atlar).
+func dogur(tur: String, p: Vector2, attrs := 0) -> Node:
+	var betik = DusmanKatalogu.betik(tur)
+	if betik == null:
+		if not _bilinmeyen.has(tur):
+			_bilinmeyen[tur] = true
+			print("v5: henüz yazılmadı: ", tur)
+		return null
+	if get_tree().get_nodes_in_group("dusman").size() >= DUSMAN_SINIRI and not tur.begins_with("boss_"):
+		return null
+	var e: Node2D = betik.new()
+	e.dunya = self
+	e.tur = tur
+	e.attrs = attrs
+	e.position = p
+	aktorler.add_child(e)
+	return e
+
+
+func dusman_mermisi(p: Vector2, hiz: Vector2, kaynak: String, gumus := false) -> DusmanMermisi:
+	if get_tree().get_nodes_in_group("dusman_mermisi").size() >= 40:
+		return null
+	var m := DusmanMermisi.new()
+	m.position = p
+	m.kur(self, hiz * Ayar.mermi_carpani(), kaynak)
+	m.gumus = gumus
+	m.add_to_group("dusman_mermisi")
+	aktorler.add_child(m)
+	return m
+
+
+## Oyuncuya nişanlı hız: açı 15 derecelik adımlara oturur (eski oyunun
+## hissi), hız sınıfı 0..4 (yaklaşık 30..90 px/s).
+static func nisanli_hiz(from: Vector2, hedef: Vector2, sinif: int) -> Vector2:
+	const KAT := [0.5, 0.75, 1.0, 1.25, 1.5]
+	var d := hedef - from
+	var aci := snappedf(rad_to_deg(atan2(absf(d.y), absf(d.x))), 15.0)
+	var v := Vector2(cos(deg_to_rad(aci)), sin(deg_to_rad(aci))) * float(KAT[clampi(sinif, 0, 4)]) * 60.0
+	return Vector2(v.x * signf(d.x if d.x != 0 else 1.0), v.y * signf(d.y if d.y != 0 else 1.0))
+
+
+func en_yakin_oyuncu(p: Vector2):
+	var en = null
+	var mesafe := INF
+	for o in oyuncular:
+		if not o.canli():
+			continue
+		var d: float = o.global_position.distance_squared_to(p)
+		if d < mesafe:
+			mesafe = d
+			en = o
+	return en
+
+
+## Kameranın izlediği oyuncu: en öndeki canlı (yoksa herhangi biri).
+func ondeki_oyuncu():
+	var en = null
+	for o in oyuncular:
+		if not o.canli():
+			continue
+		if en == null or o.global_position.x > en.global_position.x:
+			en = o
+	if en == null:
+		for o in oyuncular:
+			if o.oyunda():
+				return o
+		return oyuncular[0] if not oyuncular.is_empty() else null
+	return en
+
+
+## Güdümlü mermiler için: önde, menzil içindeki en yakın vurulabilir hedef.
+func en_yakin_hedef(p: Vector2, yon: Vector2, menzil: float) -> Node2D:
+	var en: Node2D = null
+	var mesafe := menzil
+	for e in get_tree().get_nodes_in_group("hedef"):
+		if not e.vurulabilir():
+			continue
+		var d: Vector2 = e.global_position - p
+		if d.length() < mesafe and d.dot(yon) > -0.2 * d.length() * yon.length():
+			mesafe = d.length()
+			en = e
+	return en
+
+
+## Roket patlaması: yarıçap içindeki hasar kutuları.
+func alan_icindeki_hedefler(p: Vector2, r: float) -> Array:
+	var out := []
+	for e in get_tree().get_nodes_in_group("hedef"):
+		if e.vurulabilir() and e.global_position.distance_to(p) <= r + 12.0:
+			out.append(e)
+	return out
+
+
+# --------------------------------------------------------- efektler ----
+
+func patlama(p: Vector2, buyuk := false) -> void:
+	var e := Patlama.new()
+	e.position = p
+	e.buyuk = buyuk
+	efektler.add_child(e)
+
+
+func kivilcim(p: Vector2, renk := Color(1.0, 0.55, 0.3)) -> void:
+	Parcacik.kivilcim(p, Vector2.ZERO, 3, renk)
+	var e := Patlama.new()
+	e.position = p
+	e.kucuk = true
+	efektler.add_child(e)
+
+
+func yazi(metin: String, p: Vector2, renk := Color.WHITE) -> void:
+	var y := UcanYazi.new()
+	y.position = p
+	y.kur(metin, renk)
+	efektler.add_child(y)
+
+
+func ses(ad: String) -> void:
+	Ses.play(ad)
+
+
+func salla(sure := 0.3) -> void:
+	kamera.salla(sure)
+
+
+func puan_ekle(n: int) -> void:
+	var once := puan
+	puan += n
+	var adim := Ayar.ekstra_can()
+	for i in puan / adim - once / adim:
+		ses("extra_life")
+		for o in oyuncular:
+			if o.oyunda():
+				o.canlar += 1
+				o.can.kur(o.can.en_cok)
+				yazi("+1 CAN", o.global_position + Vector2(0, -48), Color("7dff8a"))
+
+
+# --------------------------------------------------------- sorgular ----
+
+func ekranda(p: Vector2, pay := 0.0) -> bool:
+	return Rect2(cam - Vector2(pay, pay), VIEW + Vector2(pay, pay) * 2.0).has_point(p)
+
+
+func col_at(x: float, y: float) -> int:
+	return fizik.kod_px(Vector2(x, y))
+
+
+func yercekimi_k(x: float) -> float:
+	if _g_x0 < 0:
+		return _g_k
+	return _g_k if x >= _g_x0 and x < _g_x1 else 1.0
+
+
+func buzda(ayak: Vector2) -> bool:
+	if kaygan:
+		return true
+	var cx := floori(ayak.x) >> 4
+	var cy := floori(ayak.y + 4.0 - FizikKurucu.YUZEY) >> 4
+	if cx < 0 or cy < 0 or cx >= gw or cy >= gh:
+		return false
+	return fizik.buz[cy * gw + cx] == 1
+
+
+# ------------------------------------------------- kontrol noktaları ----
+
+func _bayrak_ekle(p: Vector2) -> void:
+	var spr := Sprites.make_sprite()
+	spr.position = p
+	spr.z_index = -1
+	add_child(spr)
+	_bayraklar.append({"x": p.x, "sprite": spr, "gecildi": false})
+	_bayraklar.sort_custom(func(a, b): return a.x < b.x)
+
+
+func _bayraklari_isle() -> void:
+	for f in _bayraklar:
+		if not f.gecildi:
+			if f.x <= test_x + 73.0:
+				f.gecildi = true
+			else:
+				for o in oyuncular:
+					if o.canli() and o.global_position.x >= f.x:
+						f.gecildi = true
+						ses("checkpoint")
+						if hud:
+							hud.not_goster("KONTROL NOKTASI")
+						kontrol_noktasi.emit(f.x)
+						break
+		Sprites.show(f.sprite, "bayrak_%d" % (1 + ((frame >> 3) & 1)) if f.gecildi else "bayrak_0")

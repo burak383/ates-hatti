@@ -1,0 +1,262 @@
+## v5 motoru: bütün düşmanların temeli. CharacterBody2D (yürüyenler Godot
+## fiziğiyle yürür; duranlar hiç çarpışmaz). Kökü eski oyundaki `pos` ile
+## aynı yerdedir (ayakta duranların ayağı +15'te), böylece eski kutular ve
+## namlu konumları aynen geçerlidir.
+##
+## Bileşenler:
+##   can          Can düğümü (kurşun geçirmezse zirhli)
+##   hedef_kutu   Area2D, DUSMAN_HASAR: oyuncu mermileri buna değer
+##   govde_kutu   Area2D, DUSMAN_VURUS: oyuncu buna değerse vurulur
+##   sprite       Sprite2D (eski kare kodları ve bölümün düşman seti)
+## Alt sınıflar `kur()` (bir kez) ve `davran(delta)` (her kare) yazar;
+## isterlerse `oldu()` ile ölüşü değiştirir.
+class_name Dusman
+extends CharacterBody2D
+
+## Hazır boyutlar: [mermi hedefi, oyuncuyu vuran gövde]
+const SINIF := {
+	0: [Rect2(-12, -12, 24, 24), Rect2(-6, -6, 12, 12)],      # dron, kapsül, eşya
+	1: [Rect2(-8, -8, 16, 16), Rect2(-2, -2, 4, 4)],           # mermi, bomba, dalga
+	2: [Rect2(-12, -19, 24, 37), Rect2(-4, -10, 8, 24)],       # askerler
+	3: [Rect2(-19, -19, 38, 38), Rect2(-12, -12, 24, 24)],     # büyük yuvarlaklar
+	4: [Rect2(-16, -5, 32, 19), Rect2(-10, -2, 20, 12)],       # kum torbası ardında
+}
+const DUSUS_HIZ := Vector2(22.5, -210.0)
+const DUSUS_YERCEKIMI := 684.0
+const DUSUS_SURE := 0.27
+
+var dunya
+var tur := ""
+var attrs := 0
+var puan := 100
+var patron := false
+var can := Can.new()
+var sprite: Sprite2D
+var hedef_kutu: Area2D
+var govde_kutu: Area2D
+var kod := 0                         # eski kare kodu (0-1: görünmez)
+var kod_attr := 0                    # eski öznitelik baytı: 0x40 aynalı, 0x80 ters, &3 palet
+var anahtar := ""                    # doğrudan bir sprite anahtarı (koddan önce gelir)
+var renk := Color.WHITE
+var olu := false
+var ekrandan_cikinca_git := true
+var _parla := 0
+var _dusus := -1.0
+
+
+func _ready() -> void:
+	collision_layer = 0
+	collision_mask = 0
+	sprite = Sprites.make_sprite()
+	add_child(sprite)
+	add_child(can)
+	add_to_group("dusman")
+	can.bitti.connect(func(_k): _can_bitti())
+	can.hasar_aldi.connect(func(m, _k): _hasar(m))
+	kur()
+	if not patron and can.en_cok > 1 and not can.zirhli:
+		can.kur(maxi(1, ceili(can.en_cok * float(Ayar.d("dusman_can")))))
+
+
+## Alt sınıflar: bir kez, sahneye girince.
+func kur() -> void:
+	pass
+
+
+## Alt sınıflar: her fizik karesi (ölmemişken).
+func davran(_delta: float) -> void:
+	pass
+
+
+## Can bitince: varsayılan geri savrulup patlamak.
+func oldu() -> void:
+	dusus_baslat(kod)
+
+
+## Mermi hedefi ve gövde kutusu (SINIF'tan ya da özel kutulardan).
+func kutular(sinif := 0, hedef := Rect2(), govde := Rect2()) -> void:
+	var s: Array = SINIF.get(sinif, SINIF[0])
+	if hedef.size == Vector2.ZERO:
+		hedef = s[0]
+	if govde.size == Vector2.ZERO:
+		govde = s[1]
+	if hedef_kutu == null:
+		hedef_kutu = Kutular.alan(hedef, Katman.DUSMAN_HASAR, [])
+		hedef_kutu.set_meta("hasar_kutusu", self)
+		add_child(hedef_kutu)
+		add_to_group("hedef")
+	else:
+		Kutular.boyutla(hedef_kutu, hedef)
+	if govde_kutu == null:
+		govde_kutu = Kutular.alan(govde, Katman.DUSMAN_VURUS, [])
+		govde_kutu.set_meta("sebep", tur)
+		add_child(govde_kutu)
+	else:
+		Kutular.boyutla(govde_kutu, govde)
+
+
+func _physics_process(delta: float) -> void:
+	if _dusus >= 0.0:
+		_dusus += delta
+		velocity.y += DUSUS_YERCEKIMI * delta
+		if global_position.y - dunya.cam.y >= 8.0:
+			position += velocity * delta
+		if _dusus >= DUSUS_SURE:
+			patla()
+			return
+	elif not olu:
+		davran(delta)
+	if is_queued_for_deletion():
+		return
+	if ekrandan_cikinca_git and _ekran_disi():
+		queue_free()
+		return
+	_ciz()
+
+
+func _ekran_disi() -> bool:
+	var s: Vector2 = global_position - dunya.cam
+	return s.x < 6.0 or s.x > Dunya.VIEW.x + 48.0 or s.y >= 248.0 or s.y < -64.0
+
+
+func _ciz() -> void:
+	if anahtar != "":
+		Sprites.show(sprite, anahtar, kod_attr & 0x40 != 0, kod_attr & 0x80 != 0)
+	elif kod <= 1:
+		sprite.visible = false
+	else:
+		Sprites.show(sprite, kare_anahtari(kod, kod_attr), kod_attr & 0x40 != 0, kod_attr & 0x80 != 0)
+	if _parla > 0:
+		_parla -= 1
+	modulate = Color(2.2, 2.2, 2.2) if _parla > 0 else renk
+
+
+## Bir kare kodunun anahtarı; bölümün düşman seti varsa onunkiler.
+func kare_anahtari(k: int, a: int) -> String:
+	var anah := Sprites.enemy_key(k, a)
+	var ds: String = dunya.dusman_seti
+	if ds != "" and Sprites.kos_sayisi(ds) > 0:
+		if _dusus >= 0.0 and Sprites.has(ds + "_vurul"):
+			return ds + "_vurul"
+		var ucan: String = Sprites.ucan_seti(ds)
+		var sira := int(get_instance_id() % 8)
+		var anim: int = ((dunya.frame >> 2) + sira) & 7
+		if k >= 0x1b and k <= 0x1f:
+			var n := Sprites.kos_sayisi(ds)
+			return "%s_kos_%d" % [ds, ((dunya.frame >> 2) + sira) % n]
+		if k == 0x50 or k == 0x51:
+			return "%s_uc_%d" % [ucan, anim]
+		if k == 0x52:
+			return "%s_pike_%d" % [ucan, anim]
+	if ds != "":
+		var k2: String = ds + anah.substr(1)
+		if Sprites.has(k2):
+			return k2
+	return anah
+
+
+# ------------------------------------------------------------ vurulma ----
+
+## Bir oyuncu mermisi (ya da patlama) değdi. Mermiyi tükettiyse true.
+func vur(miktar: int, _kaynak = null) -> bool:
+	if olu or hedef_kutu == null or not hedef_kutu.monitorable:
+		return false
+	if can.zirhli:
+		dunya.ses("hit")
+		Parcacik.kivilcim(global_position, Vector2.UP, 5, Color(1.0, 0.95, 0.7))
+		return true
+	can.vur(miktar)
+	return true
+
+
+func vurulabilir() -> bool:
+	return not olu and hedef_kutu != null and hedef_kutu.monitorable and (not can.zirhli or patron)
+
+
+func _hasar(m: int) -> void:
+	if m > 0 and not can.olu:
+		_parla = 3
+		dunya.ses("hit")
+
+
+func _can_bitti() -> void:
+	if olu:
+		return
+	olu = true
+	dunya.puan_ekle(puan)
+	dunya.oldurulen += 1
+	_kutulari_kapat()
+	oldu()
+
+
+func _kutulari_kapat() -> void:
+	if hedef_kutu:
+		hedef_kutu.set_deferred("monitorable", false)
+	if govde_kutu:
+		govde_kutu.set_deferred("monitorable", false)
+	remove_from_group("hedef")
+
+
+## Geri sıçrayıp düşer, sonra patlar.
+func dusus_baslat(k: int) -> void:
+	olu = true
+	_kutulari_kapat()
+	kod = k
+	anahtar = ""
+	velocity = Vector2(DUSUS_HIZ.x if kod_attr & 0x40 else -DUSUS_HIZ.x, DUSUS_HIZ.y)
+	var sx: float = global_position.x - dunya.cam.x
+	if sx < 16.0 or sx >= Dunya.VIEW.x - 16.0:
+		velocity.x = 0.0
+	collision_mask = 0
+	_dusus = 0.0
+	dunya.ses("enemy_down")
+
+
+func patla(buyuk := false) -> void:
+	olu = true
+	_kutulari_kapat()
+	dunya.patlama(global_position, buyuk)
+	dunya.ses("explosion")
+	queue_free()
+
+
+# ---------------------------------------------------------- yardımcılar --
+
+func en_yakin_oyuncu():
+	return dunya.en_yakin_oyuncu(global_position)
+
+
+## Hedef alınan nokta: oyuncunun eski `pos`'u (gövdenin ortası, ayağın 18 üstü).
+func hedef_noktasi(o) -> Vector2:
+	return o.global_position + Vector2(0, -18)
+
+
+func oyuncu_solda() -> bool:
+	var o = en_yakin_oyuncu()
+	return o == null or o.global_position.x < global_position.x
+
+
+## Oyuncuya nişanlı mermi (hız sınıfı 0..4).
+func nisanla_ates(from: Vector2, sinif := 2) -> DusmanMermisi:
+	var o = en_yakin_oyuncu()
+	var hedef: Vector2 = hedef_noktasi(o) if o else dunya.cam + Vector2(Dunya.VIEW.x / 2.0, 255.0)
+	var m: DusmanMermisi = dunya.dusman_mermisi(from, Dunya.nisanli_hiz(from, hedef, sinif), tur)
+	if m:
+		dunya.ses("enemy_fire")
+	return m
+
+
+## Ayağı (+15) aşağıdaki ilk zemine oturur (işaretler kabaca konabilsin).
+func yere_otur(ayak := 15.0) -> void:
+	var y: float = dunya.fizik.zemin_y(global_position.x, global_position.y + ayak - 24.0)
+	if y < INF and y - (global_position.y + ayak) < 80.0:
+		global_position.y = y - ayak
+
+
+## Ateş arası (kare) zorluğa göre.
+func ates_arasi(kare: int) -> int:
+	return maxi(1, roundi(kare * float(Ayar.d("ates_arasi"))))
+
+
+func ilk_ates(kare: int) -> int:
+	return kare + int(Ayar.d("ilk_ates"))

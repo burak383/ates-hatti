@@ -1,0 +1,256 @@
+## v5 motoru: oyuncunun silahı ve ısı sistemi. Oyuncu her karede
+## `isle(delta)` çağırır; ateş düğmesine, silahın verisine (SilahVerisi)
+## ve ısıya bakıp mermileri yaratır.
+## Isı (v4.0): her atış ısıtır, dinlenince soğur; 100'de silah kilitlenir.
+## Kilitliyken çubuktaki işaret pencereye gelince ateşe basmak ısıyı bir
+## dalga olarak boşaltır, ıskalamak kilidi uzatır.
+class_name Tabanca
+extends RefCounted
+
+## Mermilerin namludan çıktığı yerler ve açıları (sağa bakarken; 7..12 aynası).
+## [açı (derece, 0 sağ, 90 aşağı), ayaktan namluya]
+const NISANLAR := [
+	[-90.0, Vector2(2, -34)],      # 0 tam yukarı
+	[-45.0, Vector2(6, -31)],      # 1 çapraz yukarı
+	[0.0, Vector2(8, -20)],        # 2 ileri (ayakta / koşarken)
+	[45.0, Vector2(8, -15)],       # 3 çapraz aşağı (havada)
+	[0.0, Vector2(8, -12)],        # 4 ileri, eğimde yatarken
+	[0.0, Vector2(8, -7)],         # 5 ileri, yatarken
+	[90.0, Vector2(0, -14)],       # 6 tam aşağı (havada)
+]
+const EGIM_CAPRAZ := 27.5          # eğimdeki çaprazlar daha yatık
+const EGIM_YUKARI_NAMLU := -29.0
+const YAYILIM := [0.0, -10.0, 10.0, -20.0, 20.0]
+const HIZLI_CARPAN := 1.33         # hızlı ateş (R kapsülü): mermiler daha hızlı
+
+const ISI_KIZGIN := 65.0           # bunun üstünde atışlar daha sert vurur
+const ISI_SOGUMA := 33.0           # %/s, silah biraz dinlenince
+const ISI_ATISTA := 6.0            # %/s, ateş sürerken
+const ISI_DINLEN := 0.27           # s, son atıştan sonra hızlı soğumaya geçiş
+const ISI_KILIT := 1.6             # s, aşırı ısınınca kilit
+const ISI_CEZA := 0.5              # s, ıska kilidi bu kadar uzatır
+const ISI_DALGA := 60.0            # boşaltma dalgasının menzili (px)
+
+var oyuncu
+var geri_tepme := 0.0              # s: ateş pozu bu kadar sürer
+var isi := 0.0
+var kilit := 0.0
+var kilit_bas := 1.0
+var pencere := Vector2(0.45, 0.61)
+var denendi := false
+var bosaltti := false
+var _son_atis := 99.0
+var _oto := 0.0
+
+
+func _init(o) -> void:
+	oyuncu = o
+
+
+func veri() -> SilahVerisi:
+	return Silahlar.al(oyuncu.silah_no)
+
+
+func isi_acik() -> bool:
+	return Ayar.isi_sistemi
+
+
+func kizgin() -> bool:
+	return isi_acik() and isi >= ISI_KIZGIN and kilit <= 0.0
+
+
+func isaret() -> float:
+	return clampf(1.0 - kilit / maxf(0.01, kilit_bas), 0.0, 1.0)
+
+
+func sifirla() -> void:
+	isi = 0.0
+	kilit = 0.0
+	geri_tepme = 0.0
+
+
+func isle(delta: float, atabilir: bool) -> void:
+	if geri_tepme > 0.0:
+		geri_tepme -= delta
+	_isi_adim(delta)
+	if not atabilir:
+		return
+	var g: Girdi = oyuncu.girdi
+	if kilit > 0.0:
+		if g.yeni_basildi(Girdi.ATES):
+			_bosalt_dene()
+		return
+	var v := veri()
+	if v.tur == "lazer":
+		# lazer: yeni basış eskisini siler; basılı tutarken o bitince yenisi
+		if g.yeni_basildi(Girdi.ATES):
+			_mermileri_sil()
+			ates()
+		elif g.basili(Girdi.ATES) and _mermi_sayisi() == 0:
+			ates()
+		return
+	if v.surekli:
+		if g.basili(Girdi.ATES):
+			_oto -= delta
+			if _oto <= 0.0:
+				_oto = v.aralik
+				ates()
+		else:
+			_oto = 0.0
+		return
+	if g.yeni_basildi(Girdi.ATES):
+		_oto = v.aralik
+		ates()
+	elif (Ayar.otomatik_ates or g.basili(Girdi.TURBO)) and g.basili(Girdi.ATES):
+		_oto -= delta
+		if _oto <= 0.0:
+			_oto = v.aralik
+			ates()
+
+
+func ates() -> void:
+	var v := veri()
+	var o = oyuncu
+	geri_tepme = 0.28 if o.suda or o.girdi.yatay() != 0.0 else 0.08
+	var egimde: bool = v.yayilim == 0.0 and o.egimde()
+	var aci := aci_derece(o.nisan, egimde)
+	var namlu: Vector2 = o.global_position + namlu_konum(o.nisan, egimde)
+	var kiz := kizgin()
+	for i in v.adet:
+		if _mermi_sayisi() >= v.sinir:
+			break
+		var a := aci
+		if v.yayilim > 0.0:
+			a += YAYILIM[i % YAYILIM.size()]
+		var m := Mermi.new()
+		m.position = namlu
+		var gecikme := (1.0 + i * 2.0) / 60.0 if v.tur == "lazer" else 0.0
+		m.kur(o.dunya, o, v, Vector2.from_angle(deg_to_rad(a)), kiz, gecikme)
+		if o.hizli and v.tur == "duz":
+			m.hiz *= HIZLI_CARPAN
+		m.add_to_group("oyuncu_mermisi_%d" % o.no)
+		o.dunya.aktorler.add_child(m)
+		o.dunya.atis += 1
+	o.dunya.ses(v.ses)
+	HDIsik.parla(namlu, v.renk, 0.5, 4, 0.9)
+	_isi_ekle(v)
+
+
+static func aci_derece(nisan: int, egimde: bool) -> float:
+	var sag := nisan <= 6
+	var a: float = NISANLAR[nisan if sag else 12 - nisan][0]
+	if egimde and absf(a) == 45.0:
+		a = signf(a) * EGIM_CAPRAZ
+	return a if sag else 180.0 - a
+
+
+static func namlu_konum(nisan: int, egimde: bool) -> Vector2:
+	var sag := nisan <= 6
+	var i := nisan if sag else 12 - nisan
+	var m: Vector2 = NISANLAR[i][1]
+	if egimde and i == 1:
+		m.y = EGIM_YUKARI_NAMLU
+	return m if sag else Vector2(-m.x, m.y)
+
+
+func _mermi_sayisi() -> int:
+	return oyuncu.get_tree().get_nodes_in_group("oyuncu_mermisi_%d" % oyuncu.no).size()
+
+
+func _mermileri_sil() -> void:
+	for m in oyuncu.get_tree().get_nodes_in_group("oyuncu_mermisi_%d" % oyuncu.no):
+		m.remove_from_group("oyuncu_mermisi_%d" % oyuncu.no)
+		m.queue_free()
+
+
+# --------------------------------------------------------------- ısı ----
+
+func _isi_adim(delta: float) -> void:
+	if not isi_acik() or not oyuncu.canli():
+		isi = 0.0
+		kilit = 0.0
+		return
+	if kilit > 0.0:
+		kilit -= delta
+		if oyuncu.dunya.frame % 5 == 0:
+			Parcacik.duman(oyuncu.global_position + Vector2(-9.0 if oyuncu.sola else 9.0, -20), 1)
+		if kilit <= 0.0:
+			kilit = 0.0
+			isi = 70.0
+			_son_atis = 0.0
+			oyuncu.dunya.ses("lift_stop")
+		return
+	_son_atis += delta
+	isi = maxf(0.0, isi - (ISI_SOGUMA if _son_atis > ISI_DINLEN else ISI_ATISTA) * delta)
+
+
+func _isi_ekle(v: SilahVerisi) -> void:
+	if not isi_acik():
+		return
+	_son_atis = 0.0
+	isi += v.isi
+	if isi >= 100.0:
+		isi = 100.0
+		kilit = ISI_KILIT
+		kilit_bas = ISI_KILIT
+		denendi = false
+		var a := randf_range(0.32, 0.62)
+		pencere = Vector2(a, a + 0.16)
+		oyuncu.dunya.ses("overheat")
+		oyuncu.dunya.yazi("AŞIRI ISINDI!", oyuncu.global_position + Vector2(0, -56), Color("ff8a50"))
+
+
+func _bosalt_dene() -> void:
+	if denendi:
+		return
+	denendi = true
+	var m := isaret()
+	if m >= pencere.x and m <= pencere.y:
+		isi = 0.0
+		kilit = 0.0
+		_son_atis = 99.0
+		bosaltti = true
+		_dalga()
+		oyuncu.dunya.yazi("SOĞUTMA DALGASI!", oyuncu.global_position + Vector2(0, -56), Color("8ae0ff"))
+	else:
+		kilit += ISI_CEZA
+		kilit_bas += ISI_CEZA
+		oyuncu.dunya.ses("hit")
+
+
+## Soğutma dalgası: yakındaki düşman mermilerini söndürür, düşmanları
+## (patronların yalnızca bir parçasını, canı birden çoksa) vurur.
+func _dalga() -> void:
+	var d = oyuncu.dunya
+	var p: Vector2 = oyuncu.global_position + Vector2(0, -16)
+	d.ses("vent")
+	d.salla(0.15)
+	var halka := IsiHalkasi2.new()
+	halka.position = p
+	d.efektler.add_child(halka)
+	Parcacik.kivilcim(p, Vector2.UP, 10, Color(1.0, 0.75, 0.4))
+	for m in d.get_tree().get_nodes_in_group("dusman_mermisi"):
+		if m.global_position.distance_to(p) <= ISI_DALGA:
+			Parcacik.duman(m.global_position, 1, Color(0.7, 0.85, 1.0, 0.5))
+			m.queue_free()
+	for e in d.alan_icindeki_hedefler(p, ISI_DALGA):
+		if e.has_method("dalga_vurur") and not e.dalga_vurur():
+			continue
+		e.vur(3, oyuncu)
+
+
+## Boşaltma dalgasının görüntüsü: büyüyüp sönen sıcak halka.
+class IsiHalkasi2 extends Node2D:
+	var t := 0.0
+
+	func _physics_process(delta: float) -> void:
+		t += delta
+		if t > 0.27:
+			queue_free()
+		queue_redraw()
+
+	func _draw() -> void:
+		var k := t / 0.27
+		var r := ISI_DALGA * (0.3 + 0.7 * k)
+		draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, Color(1.0, 0.8, 0.45, 1.0 - k), 3.0)
+		draw_arc(Vector2.ZERO, r - 4.0, 0.0, TAU, 40, Color(1.0, 0.45, 0.2, (1.0 - k) * 0.6), 2.0)
