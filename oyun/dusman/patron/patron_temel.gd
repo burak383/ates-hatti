@@ -1,0 +1,439 @@
+## v5 motoru: patron ve ara patronların temeli (eski AraPatron). Ekranı
+## kilitler, can çubuğu vardır ve TEK TEK saldırır: her saldırıyı yanıp
+## sönen bir "!" (ve bir poz) haber verir, ardından bir mola gelir.
+##
+## Alt sınıf `_kur()` içinde resmi ve sayıları kurar, `_sira()` ile
+## saldırılarını sıralar, her saldırıyı "_<ad>()" yöntemi olarak yazar ve
+## `_end_act()` ile bitirir. Kutular sağa bakan patron içindir (sola bakınca
+## aynalanır). Patron mantığı kare tabanlıdır (60 Hz; hızlar px/kare).
+class_name PatronTemel
+extends Dusman
+
+const KAT := 2.0
+const G := 0.22                 # zıplamalarda yerçekimi (px/kare²)
+
+var boss_adi := ""
+var serit: Serit
+var max_hp := 1
+var hp_taban := 30
+var govde := Rect2(-24, -70, 48, 70)
+var anim := "Idle"
+var anim_i := 0
+var anim_t := 0
+var anim_speed := 6
+var anim_loop := true
+var warn: Yazi
+var warn_t := 0
+var act := ""
+var last_act := ""
+var act_no := 0
+var adim := 0
+var t := 0
+var delay := 0
+var queue: Array = []
+var facing_left := true
+var floor_y := 0.0
+var x_min := 0.0
+var x_max := 0.0
+var air := false
+var air_vel := Vector2.ZERO
+var explosions_left := 0
+var fade := 0
+var alpha := 1.0
+var lock_screen_x := Dunya.VIEW.x - 110.0
+var geri_sicra := 70.0
+var temas := {}
+var evre := 0                   # 0 giriş, 1 dövüş, 2 ölüm, 3-4 bitti (son patron)
+var vel := Vector2.ZERO         # px/kare (kare tabanlı patron mantığı)
+var frame := 0                  # alt sınıfların kendi kare sayaçları için
+var parcalar: Array = []        # vurulup parçalanan silahlar (PatronParcasi)
+# eski düşman tabanlı patronlardan kalan bayraklar (Faz 7'de sadeleşecek)
+var no_player_hit := true
+var bullets_pass := false
+var box := Rect2()
+var firing_delay := 0
+
+## Eski kodla aynı: patronun kökü (ayakları) dünyada.
+var pos: Vector2:
+	get:
+		return global_position
+	set(v):
+		global_position = v
+
+var hp: int:
+	get:
+		return can.kalan
+	set(v):
+		can.kalan = maxi(0, v)
+		if can.kalan > can.en_cok:
+			can.en_cok = can.kalan
+var eski_tip := false            # eski düşman tabanlı patron (kendi isabet testleri var)
+
+
+func kur() -> void:
+	patron = true
+	puan = 5000
+	_kur()
+	max_hp = maxi(8, roundi(hp_taban * float(Ayar.d("patron_can"))))
+	can.kur(max_hp)
+	kutular(0, Rect2(-1, -1, 2, 2), Rect2(-1, -1, 2, 2))
+	govde_kutu.monitorable = false
+	ekrandan_cikinca_git = false
+	yere_otur(-3.0)
+	floor_y = global_position.y
+	dunya.patron_geldi(self)
+	_arena(dunya.arena_kilitle(global_position.x - lock_screen_x))
+	warn = Yazi.new()
+	warn.text = "!"
+	warn.boyut = Yazi.BUYUK
+	warn.hiza = Yazi.Hiza.ORTA
+	warn.color = Color("ffe040")
+	warn.visible = false
+	add_child(warn)
+	evre = 0
+	_giris_basla()
+
+
+func _kur() -> void:
+	pass
+
+
+func _sira(_phase2: bool) -> Array:
+	return []
+
+
+func _giris_basla() -> void:
+	pos.y = dunya.cam.y - 20
+	air = true
+	air_vel = Vector2.ZERO
+
+
+func _arena(lock: float) -> void:
+	x_min = lock + 40
+	x_max = lock + Dunya.VIEW.x - 40
+	var x := pos.x
+	while x > x_min and _floor_same(x - 8):
+		x -= 8
+	x_min = maxf(x_min, x + absf(govde.position.x) + 8)
+	x = pos.x
+	while x < x_max and _floor_same(x + 8):
+		x += 8
+	x_max = minf(x_max, x - absf(govde.position.x) - 8)
+
+
+func _floor_same(x: float) -> bool:
+	return dunya.col_at(x, floor_y + 4) != 0 and dunya.col_at(x, floor_y - 12) == 0 \
+		and dunya.col_at(x, floor_y - 40) == 0
+
+
+func phase2() -> bool:
+	return hp * 2 <= max_hp
+
+
+func davran(_delta: float) -> void:
+	match evre:
+		0: _giris()
+		1: _fight()
+		2: _die()
+		_: _bitis()
+	anim_t += 1
+	if anim_t >= anim_speed:
+		anim_t = 0
+		anim_i += 1
+
+
+func _physics_process(delta: float) -> void:
+	if is_queued_for_deletion():
+		return
+	davran(delta)
+	if is_queued_for_deletion():
+		return
+	_kutulari_guncelle()
+	_ciz_patron()
+	_ciz()
+	if evre == 1 or eski_tip:
+		for o in dunya.oyuncular:
+			if o.canli() and _dokunur(o):
+				o.vur(_sebep())
+
+
+## Gövdeye değmek bu oyuncuyu vurur mu? (Varsayılan: govde_kutu alanı yapar.)
+func _dokunur(_o) -> bool:
+	return false
+
+
+func _sebep() -> String:
+	return tur + ":" + act
+
+
+## Eski düşman tabanlı patronlar için: kutular ve patron bayrakları.
+func _eski_kur() -> void:
+	patron = true
+	eski_tip = true
+	kutular(0, Rect2(-1, -1, 2, 2), Rect2(-1, -1, 2, 2))
+	govde_kutu.monitorable = false
+	ekrandan_cikinca_git = false
+
+
+func apply_velocity() -> void:
+	pos += vel
+
+
+func _duvar(x: float, y: float) -> bool:
+	return dunya.fizik.kati_mi(floori(x) >> 4, floori(y) >> 4)
+
+
+## Ölüm bittikten sonra (son patronlar için VeriPatronu kullanır).
+func _bitis() -> void:
+	pass
+
+
+func _play(name: String, speed := 6, loop := true) -> void:
+	anim_speed = speed
+	anim_loop = loop
+	if anim != name:
+		anim = name
+		anim_i = 0
+		anim_t = 0
+
+
+func _warn(frames: int) -> int:
+	var n := roundi(frames * lerpf(1.0, float(Ayar.d("ates_arasi")), 0.5))
+	warn_t = n
+	dunya.ses("charge")
+	return n
+
+
+func _giris() -> void:
+	if air:
+		_air_step()
+		_play("Fall", 6)
+		return
+	_landed()
+	evre = 1
+	act = "rest"
+	t = 40
+
+
+func _air_step() -> void:
+	air_vel.y += G
+	pos += air_vel
+	pos.x = clampf(pos.x, x_min, x_max)
+	if air_vel.y > 0 and pos.y >= floor_y:
+		pos.y = floor_y
+		air = false
+		air_vel = Vector2.ZERO
+
+
+func _landed() -> void:
+	dunya.salla(8 / 60.0)
+	dunya.ses("punch")
+
+
+func face_player() -> void:
+	var o = en_yakin_oyuncu()
+	if o:
+		facing_left = o.global_position.x < pos.x
+
+
+func _fight() -> void:
+	if warn_t > 0:
+		warn_t -= 1
+	if act == "rest":
+		if air:
+			_air_step()
+			_play("Fall", 6)
+			if not air:
+				_landed()
+			return
+		face_player()
+		_play("Idle", 8)
+		t -= 1
+		var o = en_yakin_oyuncu()
+		if o and absf(o.global_position.x - pos.x) < geri_sicra and t > 20 and t < 50:
+			var back := -1.0 if o.global_position.x > pos.x else 1.0
+			var to := clampf(pos.x + back * 90.0, x_min, x_max)
+			if absf(to - pos.x) > 30:
+				air = true
+				air_vel = Vector2((to - pos.x) / 40.0, -G * 20.0)
+				return
+		if t <= 0:
+			_next_act()
+		return
+	call("_" + act)
+
+
+func _next_act() -> void:
+	if queue.is_empty():
+		queue = _sira(phase2())
+		if phase2():
+			queue.shuffle()
+			if queue.size() > 1 and queue[0] == last_act:
+				queue.push_back(queue.pop_front())
+	act = queue.pop_front()
+	last_act = act
+	act_no += 1
+	adim = 0
+	t = 0
+
+
+func _end_act() -> void:
+	act = "rest"
+	t = ates_arasi(40 if phase2() else 70)
+
+
+## Sağa bakan patron için verilmiş bir kutu, dünyada ve şimdiki yönde.
+func dunya_kutu(r: Rect2) -> Rect2:
+	if facing_left:
+		r = Rect2(-r.position.x - r.size.x, r.position.y, r.size.x, r.size.y)
+	r.position += pos
+	return r
+
+
+## Bu kutu (sağa bakarken) bir oyuncuya değiyor mu? Değiyorsa vurur.
+func vur_oyuncu(r: Rect2, sebep: String) -> bool:
+	var k := dunya_kutu(r)
+	var oldu_ := false
+	for o in dunya.oyuncular:
+		if o.canli() and k.intersects(o.govde_rect()):
+			o.vur(sebep)
+			oldu_ = true
+	return oldu_
+
+
+func vurdu_mu(r: Rect2) -> bool:
+	var k := dunya_kutu(r)
+	for o in dunya.oyuncular:
+		if o.canli() and k.intersects(o.govde_rect()):
+			return true
+	return false
+
+
+## Eski kodun "p.pos"u: en yakın oyuncunun gövde ortası (ayağın 18 üstü).
+func op(o) -> Vector2:
+	return hedef_noktasi(o) if o else pos
+
+
+# ------------------------------------------------------------- isabetler --
+
+## Mermilerin hedefi: gövde (alt sınıflar parçaları da ekler).
+func hedef_dunya() -> Rect2:
+	if eski_tip:
+		# eski patronlar isabeti vur() içinde kendileri sınar: kaba kutu bütün ekran
+		return Rect2(dunya.cam - Vector2(16, 16), Dunya.VIEW + Vector2(32, 32))
+	return dunya_kutu(govde)
+
+
+func vur(miktar: int, _kaynak = null) -> bool:
+	if evre >= 2:
+		return false
+	if not dunya_kutu(govde).has_point(_kaynak.global_position if _kaynak else pos):
+		return false
+	dunya.ses("hit")
+	if evre == 1:
+		hp -= miktar
+		_parla = 3
+		if hp <= 0:
+			_start_death()
+	return true
+
+
+func vurulabilir() -> bool:
+	return not olu if eski_tip else evre == 1
+
+
+## Soğutma dalgası patronu öldürmez (ölüm sırası kendi işlemeli): yalnızca
+## bir silahından biraz koparır.
+func dalga_vurur() -> bool:
+	for pp in parcalar:
+		if pp.hp > 1:
+			pp.hp = maxi(1, pp.hp - 3)
+			pp.flash = 4
+			break
+	if has_method("_hp_topla"):
+		call("_hp_topla")
+	return false
+
+
+func tehlikeli() -> bool:
+	if air and air_vel.y > 0:
+		return true
+	return temas.has(act) and adim in temas[act]
+
+
+func _govde_tehlike() -> Rect2:
+	return dunya_kutu(govde.grow(-4))
+
+
+func _kutulari_guncelle() -> void:
+	var h := hedef_dunya()
+	Kutular.boyutla(hedef_kutu, Rect2(h.position - global_position, h.size))
+	hedef_kutu.monitorable = (not olu) if eski_tip else evre <= 1
+	var acik := evre == 1 and tehlikeli() and not eski_tip
+	govde_kutu.monitorable = acik
+	govde_kutu.set_meta("sebep", tur + ":" + act)
+	if acik:
+		var g := _govde_tehlike()
+		Kutular.boyutla(govde_kutu, Rect2(g.position - global_position, g.size))
+
+
+# ----------------------------------------------------------------- ölüm --
+
+func _start_death() -> void:
+	evre = 2
+	explosions_left = 10
+	delay = 20
+	warn_t = 0
+	renk = Color.WHITE
+	air = false
+	pos.y = floor_y
+	dunya.puan_ekle(puan)
+	dunya.oldurulen += 1
+	_play("Death", 7, false)
+	for e in get_tree().get_nodes_in_group("dusman_mermisi"):
+		e.queue_free()
+	for e in get_tree().get_nodes_in_group("dusman"):
+		if e != self and e.tur in ["kaya_tasi", "shockwave", "grenade"]:
+			e.queue_free()
+	dunya.ses("big_explosion")
+
+
+func _die() -> void:
+	delay -= 1
+	if delay > 0:
+		return
+	if explosions_left > 0:
+		delay = 7
+		var r := dunya_kutu(govde)
+		dunya.patlama(Vector2(randf_range(r.position.x, r.end.x), randf_range(r.position.y, r.end.y)),
+			randi() & 1 == 0)
+		explosions_left -= 1
+		if explosions_left == 0:
+			fade = 60
+			dunya.ara_patron_bitti(self)
+		return
+	fade -= 1
+	delay = 1
+	alpha = fade / 60.0
+	if fade <= 0:
+		queue_free()
+
+
+# --------------------------------------------------------------- çizim --
+
+func _ciz() -> void:
+	if _parla > 0:
+		_parla -= 1
+	modulate = Color(2.2, 2.2, 2.2, alpha) if _parla > 0 else Color(renk, alpha)
+
+
+func _ciz_patron() -> void:
+	sprite.visible = false
+	if serit:
+		var i := anim_i
+		if not anim_loop:
+			i = mini(i, serit.uzunluk(anim) - 1)
+		serit.sola = facing_left
+		serit.goster(anim, i)
+	warn.visible = warn_t > 0 and (warn_t >> 2) & 1 == 0
+	warn.position = Vector2(-8, govde.position.y - 26)

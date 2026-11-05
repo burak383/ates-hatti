@@ -1,0 +1,724 @@
+## v5 motoru: veriyle tanımlanan patron / ara patron (eski GenelPatron).
+## Alt sınıf _kur() içinde resmi (kare kare bir Serit), silahlarını
+## (PatronParcasi; resimdeki kutusu ve namlusu) ve saldırılarını kurar;
+## gerisi - saldırıları "!" ile haber vermek, can çubukları, silahların tek
+## tek patlaması, ölüm - ortaktır.
+##
+## Saldırılar (her biri hâlâ duran bir silaha bağlı olabilir, bkz. `gerek`):
+##   ates     bir namludan nişanlı seriler
+##   yelpaze  yelpaze şeklinde mermiler
+##   fuze     kırmızı hedef işaretli güdümlü roketler
+##   bomba    üstüne savrulan top mermileri
+##   lazer    kırmızı uyarı çizgisi, sonra arena boyunca ışın (göğüs
+##            hizasında: yat; ayak hizasında: zıpla)
+##   hucum    arenayı koşarak geçer (atıl ya da zıpla)
+##   sicra    yanına sıçrar; indiği yerden şok dalgaları
+##   cagir    yardımcı çağırır (dron, asker...)
+##   yagmur   yerde kırmızı işaretler, sonra yukarıdan bir şeyler düşer
+##   dalis    (uçan) arenayı alçaktan süpürür
+## Uçan patron (ucan) yerin üstünde süzülür. Son silah gidince ölür; son
+## patron (son) bölümü bitirir.
+class_name VeriPatronu
+extends PatronTemel
+
+var son := false
+var ucan := false
+var ucus_y := -78.0
+var hiz := 1.4
+var kutu := {}
+var namlu := {}
+var gerek := {}
+var ayar := {}
+var saldiri_1: Array = []
+var saldiri_2: Array = []
+var yardimci := "drone"
+var yagmur_tur := "dusen"
+var yagmur_attrs := 1
+var hasar_klasor := ""
+var hasar_esik := 1
+var giris_tur := "dus"
+var sabit_yon := false
+var kilit := {}
+var target_x := 0.0
+var _sway := 0.0
+var _isaretler: Array = []
+var _isin: ColorRect
+var _isin_alan: Area2D
+var _isin_y := 0.0
+var _kalan := 0
+var _hedefler: Array = []
+var _giris_x := 0.0
+
+
+## Bir silah: ad, can (zorluğun patron_can'ı ile çarpılır), resimdeki kutu
+## ve namlu.
+func parca(ad: String, can_: int, r: Rect2, agiz := Vector2(-1, -1)) -> PatronParcasi:
+	var k := float(Ayar.d("patron_can"))
+	# ikinci aşamada yeniden karşılaşılan bir ara patron orada daha sağlam
+	if dunya and dunya.bolum_no >= 11 and "/ara_" in get_script().resource_path:
+		k *= 1.6
+	var pp := PatronParcasi.new(ad, maxi(3, roundi(can_ * k)))
+	parcalar.append(pp)
+	kutu[pp] = r
+	namlu[pp] = agiz if agiz.x >= 0 else r.get_center()
+	pp.kur(self)
+	return pp
+
+
+func kur() -> void:
+	super.kur()
+	var toplam := 0
+	for pp in parcalar:
+		toplam += pp.max_hp
+	max_hp = maxi(1, toplam)
+	can.kur(max_hp)
+	_isin = ColorRect.new()
+	_isin.top_level = true
+	_isin.visible = false
+	add_child(_isin)
+	_isin_alan = tehlike(Rect2(0, 0, 1, 1), tur + ":lazer")
+	_isin_alan.top_level = true
+	for i in 4:
+		var m := ColorRect.new()
+		m.top_level = true
+		m.color = Color("ff4040")
+		m.size = Vector2(24, 3)
+		m.visible = false
+		add_child(m)
+		_isaretler.append(m)
+
+
+func _giris_basla() -> void:
+	if ucan:
+		pos.y = dunya.cam.y - 40
+		air = false
+		return
+	match giris_tur:
+		"sur":
+			_giris_x = pos.x
+			pos.x = dunya.cam.x + Dunya.VIEW.x + 140
+			air = false
+			return
+		"yerinde":
+			air = false
+			_giris_x = 90.0
+			return
+	super._giris_basla()
+
+
+func _giris_bitti() -> void:
+	evre = 1
+	act = "rest"
+	t = 40
+
+
+func _giris() -> void:
+	if ucan:
+		pos.y = move_toward(pos.y, floor_y + ucus_y, 1.6)
+		_play("Idle", 6)
+		if absf(pos.y - (floor_y + ucus_y)) < 1.0:
+			_giris_bitti()
+		return
+	match giris_tur:
+		"sur":
+			_play("Walk", 4)
+			pos.x = move_toward(pos.x, _giris_x, 1.4)
+			if dunya.frame % 10 == 0:
+				dunya.salla(2 / 60.0)
+			if absf(pos.x - _giris_x) < 0.5:
+				_landed()
+				_giris_bitti()
+			return
+		"yerinde":
+			_play("Idle", 8)
+			_giris_x -= 1.0
+			alpha = clampf(1.0 - _giris_x / 90.0, 0.0, 1.0)
+			if int(_giris_x) % 12 == 0:
+				dunya.salla(3 / 60.0)
+				dunya.ses("charge")
+			if _giris_x <= 0:
+				alpha = 1.0
+				_landed()
+				_giris_bitti()
+			return
+	super._giris()
+
+
+func face_player() -> void:
+	if sabit_yon:
+		facing_left = true
+		return
+	super.face_player()
+
+
+func _play(name: String, speed := 6, loop := true) -> void:
+	if serit and Serit.doku(serit.klasor, name) == null:
+		name = "Idle"
+	super._play(name, speed, loop)
+
+
+func _sira(p2: bool) -> Array:
+	var q: Array = (saldiri_2 if p2 and not saldiri_2.is_empty() else saldiri_1).duplicate()
+	q = q.filter(_var_mi)
+	if q.is_empty():
+		q = ["bekle"]
+	return q
+
+
+func _var_mi(a: String) -> bool:
+	var p = gerek.get(a, null)
+	return p == null or p.canli()
+
+
+func _a(act_: String, k: String, v):
+	return ayar.get(act_, {}).get(k, v)
+
+
+func _fight() -> void:
+	if ucan and act == "rest":
+		if warn_t > 0:
+			warn_t -= 1
+		face_player()
+		_play("Idle", 6)
+		_sway += 0.025
+		var o = en_yakin_oyuncu()
+		var hedef := pos.x
+		if o:
+			var ox: float = o.global_position.x
+			hedef = clampf(ox + (90.0 if ox < (x_min + x_max) / 2.0 else -90.0), x_min, x_max)
+		pos.x = move_toward(pos.x, hedef + sin(_sway) * 30.0, hiz * 0.6)
+		pos.y = move_toward(pos.y, floor_y + ucus_y + sin(_sway * 2.0) * 8.0, 1.0)
+		t -= 1
+		if t <= 0:
+			_next_act()
+		return
+	super._fight()
+
+
+# ------------------------------------------------------------ geometri --
+
+func nokta(v: Vector2) -> Vector2:
+	var d := (v - serit.capa) * serit.kat
+	if facing_left:
+		d.x = -d.x
+	return pos + d + serit.position
+
+
+func kutu_dunya(r: Rect2) -> Rect2:
+	var a := nokta(r.position)
+	var b := nokta(r.end)
+	return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())
+
+
+func _namlu(pp: PatronParcasi) -> Vector2:
+	return nokta(namlu[pp])
+
+
+# ------------------------------------------------------------ saldırılar --
+
+func _bekle() -> void:
+	_play("Idle", 8)
+	t += 1
+	if t > 40:
+		_end_act()
+
+
+func _ates() -> void:
+	var pp: PatronParcasi = gerek.get("ates", parcalar[0])
+	match adim:
+		0:
+			face_player()
+			t = _warn(34)
+			_play("Attack", 6)
+			_kalan = int(_a("ates", "sayi", 6)) + (2 if phase2() else 0)
+			adim = 1
+		1:
+			t -= 1
+			if t <= 0:
+				adim = 2
+				t = 0
+		2:
+			t -= 1
+			if t <= 0:
+				if not pp.canli():
+					_end_act()
+					return
+				nisanla_ates(_namlu(pp), int(_a("ates", "hiz", 1)))
+				_kalan -= 1
+				t = int(_a("ates", "ara", 9))
+				if _kalan <= 0:
+					_end_act()
+
+
+func _yelpaze() -> void:
+	var pp: PatronParcasi = gerek.get("yelpaze", parcalar[0])
+	match adim:
+		0:
+			face_player()
+			t = _warn(36)
+			_play("Attack", 6)
+			_kalan = int(_a("yelpaze", "tekrar", 3))
+			adim = 1
+		1:
+			t -= 1
+			if t <= 0:
+				if not pp.canli():
+					_end_act()
+					return
+				var from := _namlu(pp)
+				var o = en_yakin_oyuncu()
+				var ana: float = (op(o) + Vector2(0, -12) - from).angle() if o else (PI if facing_left else 0.0)
+				var n := int(_a("yelpaze", "adet", 5))
+				var aci := float(_a("yelpaze", "aci", 0.22))
+				var v := float(_a("yelpaze", "v", 1.6)) * Ayar.mermi_ayari() * 60.0
+				for i in n:
+					var a: float = ana + (i - (n - 1) / 2.0) * aci
+					dunya.dusman_mermisi(from, Vector2.from_angle(a) * v, tur)
+				dunya.ses("enemy_fire")
+				_kalan -= 1
+				t = 34 if not phase2() else 26
+				if _kalan <= 0:
+					_end_act()
+
+
+func _isaret_goster(xler: Array) -> void:
+	for i in _isaretler.size():
+		_isaretler[i].visible = i < xler.size()
+		if i < xler.size():
+			_isaretler[i].position = Vector2(xler[i] - 12, floor_y - 2)
+
+
+func _isaretleri_sakla() -> void:
+	for m in _isaretler:
+		m.visible = false
+
+
+func _fuze() -> void:
+	var pp: PatronParcasi = gerek.get("fuze", parcalar[0])
+	match adim:
+		0:
+			face_player()
+			t = _warn(40)
+			_play("Attack", 6)
+			_kalan = int(_a("fuze", "sayi", 3)) + (1 if phase2() else 0)
+			_hedefler = []
+			var o = en_yakin_oyuncu()
+			var px: float = o.global_position.x if o else pos.x
+			var xler := []
+			for i in _kalan:
+				var x := clampf(px + (i - (_kalan - 1) / 2.0) * 46.0, dunya.cam.x + 20, dunya.cam.x + Dunya.VIEW.x - 20)
+				_hedefler.append(Vector2(x, floor_y))
+				xler.append(x)
+			_isaret_goster(xler)
+			adim = 1
+		1:
+			t -= 1
+			for m in _isaretler:
+				m.modulate.a = 0.4 + 0.6 * float((dunya.frame >> 2) & 1)
+			if t <= 0:
+				adim = 2
+				t = 0
+		2:
+			t -= 1
+			if t <= 0:
+				if not pp.canli() or _kalan <= 0:
+					_isaretleri_sakla()
+					_end_act()
+					return
+				var r = dunya.dogur("akbaba_fuze", _namlu(pp), 0)
+				if r:
+					r.velocity = Vector2(1.6 * (-1.0 if facing_left else 1.0), -2.4) * 60.0
+					r.hedef = _hedefler[_hedefler.size() - _kalan]
+					r.hiz = (3.0 if phase2() else 2.6) * Ayar.mermi_ayari()
+				dunya.ses("cannon")
+				_kalan -= 1
+				t = 16
+
+
+func _bomba() -> void:
+	var pp: PatronParcasi = gerek.get("bomba", parcalar[0])
+	match adim:
+		0:
+			face_player()
+			t = _warn(34)
+			_play("Attack", 6)
+			_kalan = int(_a("bomba", "sayi", 3)) + (1 if phase2() else 0)
+			adim = 1
+		1:
+			t -= 1
+			if t <= 0:
+				if not pp.canli() or _kalan <= 0:
+					_end_act()
+					return
+				var o = en_yakin_oyuncu()
+				var from := _namlu(pp)
+				var k: int = int(_a("bomba", "sayi", 3)) - _kalan
+				var to := Vector2((o.global_position.x if o else pos.x) + (k - 1) * 30.0, floor_y)
+				var b = dunya.dogur("tank_mermisi", from, 0)
+				if b:
+					var fl := 40.0 + k * 6
+					b.velocity = Vector2((to.x - from.x) / fl, (to.y - from.y) / fl - 0.5 * 0.14 * fl) * 60.0
+				dunya.ses("cannon")
+				_kalan -= 1
+				t = 22
+
+
+func _lazer() -> void:
+	var pp: PatronParcasi = gerek.get("lazer", parcalar[0])
+	match adim:
+		0:
+			face_player()
+			t = _warn(30)
+			_play("Attack", 6)
+			var alcak: bool = _a("lazer", "alcak", false) if not phase2() else (act_no % 2 == 0)
+			_isin_y = floor_y - (8.0 if alcak else 26.0)
+			_isin.color = Color(1, 0.2, 0.2, 0.7)
+			_isin.size = Vector2(Dunya.VIEW.x, 1)
+			_isin.position = Vector2(dunya.cam.x, _isin_y)
+			_isin.visible = true
+			adim = 1
+			t = 50
+		1:
+			t -= 1
+			_isin.visible = (t >> 2) & 1 == 0 or t < 12
+			if t <= 0:
+				if not pp.canli():
+					_isin.visible = false
+					_end_act()
+					return
+				adim = 2
+				t = 34
+				dunya.ses("charge")
+				dunya.salla(6 / 60.0)
+		2:
+			t -= 1
+			var kal := 6.0 + sin(t * 0.9) * 1.5
+			_isin.color = Color(1, 0.85, 0.85) if (t >> 1) & 1 else Color(1, 0.35, 0.3)
+			_isin.size = Vector2(Dunya.VIEW.x, kal)
+			_isin.position = Vector2(dunya.cam.x, _isin_y - kal / 2.0)
+			_isin_alan.monitorable = true
+			_isin_alan.global_position = Vector2.ZERO
+			Kutular.boyutla(_isin_alan, Rect2(_isin.position, _isin.size))
+			for i in 3:
+				HDIsik.parla(Vector2(dunya.cam.x + 70.0 + i * 140.0, _isin_y), Color(1.0, 0.3, 0.25), 1.4, 2, 1.1)
+			if t <= 0:
+				_isin.visible = false
+				_isin_alan.monitorable = false
+				_end_act()
+
+
+func _hucum() -> void:
+	match adim:
+		0:
+			face_player()
+			t = _warn(36)
+			_play("Idle", 4)
+			adim = 1
+		1:
+			t -= 1
+			if t <= 0:
+				adim = 2
+				target_x = x_min if facing_left else x_max
+				dunya.ses("punch")
+		2:
+			_play("Walk", 3)
+			pos.x = move_toward(pos.x, target_x, hiz * (2.6 if phase2() else 2.2))
+			if absf(pos.x - target_x) < 1.0:
+				adim = 3
+				t = 20
+				dunya.salla(8 / 60.0)
+		3:
+			t -= 1
+			if t <= 0:
+				_end_act()
+
+
+func _sicra() -> void:
+	match adim:
+		0:
+			face_player()
+			var o = en_yakin_oyuncu()
+			target_x = clampf(o.global_position.x if o else pos.x, x_min, x_max)
+			t = _warn(30)
+			_play("Idle", 4)
+			_isaret_goster([target_x])
+			adim = 1
+		1:
+			t -= 1
+			if t <= 0:
+				air = true
+				var fl := 44.0
+				air_vel = Vector2((target_x - pos.x) / fl, -G * fl / 2.0)
+				adim = 2
+		2:
+			_air_step()
+			_play("Jump" if air_vel.y < 0 else "Fall", 6)
+			if not air:
+				_isaretleri_sakla()
+				_landed()
+				for dir in [-1, 1]:
+					var w = dunya.dogur("shockwave", Vector2(pos.x + dir * 30, floor_y), 0 if dir < 0 else 1)
+					if w:
+						w.hiz = 2.6 if phase2() else 2.1
+				adim = 3
+				t = 26
+		3:
+			t -= 1
+			if t <= 0:
+				_end_act()
+
+
+func _cagir() -> void:
+	match adim:
+		0:
+			t = _warn(40)
+			_play("Attack", 6)
+			adim = 1
+		1:
+			t -= 1
+			if t <= 0:
+				var n := 0
+				for e in get_tree().get_nodes_in_group("dusman"):
+					if e.tur == yardimci and not e.olu:
+						n += 1
+				if n < 1:
+					var sag := act_no % 2 == 0
+					dunya.dogur(yardimci, dunya.cam + Vector2(Dunya.VIEW.x + 24 if sag else -24, 50 + 20 * n),
+						1 if sag else 0)
+				adim = 2
+				t = 30
+		2:
+			t -= 1
+			if t <= 0:
+				_end_act()
+
+
+func _yagmur() -> void:
+	match adim:
+		0:
+			t = _warn(36)
+			_play("Attack", 6)
+			var o = en_yakin_oyuncu()
+			var px: float = o.global_position.x if o else pos.x
+			_hedefler = []
+			for i in 3 + (1 if phase2() else 0):
+				_hedefler.append(clampf(px + (i - 1) * 52.0 + randf_range(-10, 10), dunya.cam.x + 16, dunya.cam.x + Dunya.VIEW.x - 16))
+			_isaret_goster(_hedefler)
+			adim = 1
+			t = 50
+		1:
+			t -= 1
+			for m in _isaretler:
+				m.modulate.a = 0.4 + 0.6 * float((dunya.frame >> 2) & 1)
+			if t <= 0:
+				for x in _hedefler:
+					var r = dunya.dogur(yagmur_tur, Vector2(x, dunya.cam.y - 10), yagmur_attrs)
+					if r:
+						r.velocity = Vector2(0, 120.0)
+				_isaretleri_sakla()
+				dunya.salla(6 / 60.0)
+				adim = 2
+				t = 40
+		2:
+			t -= 1
+			if t <= 0:
+				_end_act()
+
+
+func _dalis() -> void:
+	match adim:
+		0:
+			face_player()
+			t = _warn(34)
+			adim = 1
+			target_x = x_min if facing_left else x_max
+		1:
+			t -= 1
+			pos.y = move_toward(pos.y, floor_y + ucus_y - 20, 1.0)
+			if t <= 0:
+				adim = 2
+				dunya.ses("dive")
+		2:
+			pos.x = move_toward(pos.x, target_x, hiz * 2.4)
+			pos.y = move_toward(pos.y, floor_y - float(_a("dalis", "yukseklik", 24)), 3.0)
+			if absf(pos.x - target_x) < 2.0:
+				adim = 3
+		3:
+			pos.y = move_toward(pos.y, floor_y + ucus_y, 1.8)
+			if absf(pos.y - (floor_y + ucus_y)) < 2.0:
+				_end_act()
+
+
+# ------------------------------------------------------------- isabetler --
+
+func hedef_dunya() -> Rect2:
+	var r := dunya_kutu(govde)
+	for pp in parcalar:
+		if pp.canli():
+			r = r.merge(kutu_dunya(kutu[pp]))
+	return r
+
+
+func vur(miktar: int, kaynak = null) -> bool:
+	if evre >= 2:
+		return false
+	var p: Vector2 = kaynak.global_position if kaynak else pos
+	var h: PatronParcasi = null
+	var zirh := false
+	for pp in parcalar:
+		if pp.canli() and kutu_dunya(kutu[pp]).has_point(p):
+			if not _acik(pp):
+				zirh = true
+				continue
+			h = pp
+			break
+	if h == null and not zirh and not dunya_kutu(govde).has_point(p):
+		return false
+	if h == null and not zirh and kaynak and "hiz" in kaynak and kaynak.hiz is Vector2:
+		# mermi zırhta: yolu hemen arkadaki bir silaha çıkıyor mu?
+		var v: Vector2 = kaynak.hiz.normalized() * 4.0
+		for k in range(1, 20):
+			var q: Vector2 = p + v * k
+			for pp in parcalar:
+				if pp.canli() and _acik(pp) and kutu_dunya(kutu[pp]).grow(3).has_point(q):
+					h = pp
+					break
+			if h != null:
+				break
+	if h == null or evre != 1:
+		dunya.ses("hit")
+		return true
+	dunya.ses("part_hit")
+	if h.vur(miktar):
+		_parca_patladi(h)
+	_hp_topla()
+	return true
+
+
+func _acik(pp: PatronParcasi) -> bool:
+	for k in kilit.get(pp, []):
+		if k.canli():
+			return false
+	return true
+
+
+func _hp_topla() -> void:
+	var toplam := 0
+	for pp in parcalar:
+		toplam += pp.hp
+	can.kalan = toplam
+
+
+func _parca_patladi(pp: PatronParcasi) -> void:
+	dunya.puan_ekle(2500)
+	dunya.salla(10 / 60.0)
+	dunya.ses("big_explosion")
+	var giden := parcalar.filter(func(q): return not q.canli()).size()
+	if hasar_klasor != "" and giden >= hasar_esik and serit.klasor != hasar_klasor:
+		serit.klasor = hasar_klasor
+		serit.anim = ""
+		dunya.salla(20 / 60.0)
+		dunya.hud.not_goster("ÇEKİRDEK AÇIKTA!")
+	_hp_topla()
+	if hp <= 0:
+		_start_death()
+		return
+	dunya.hud.not_goster("%s PATLADI!" % pp.ad)
+	if gerek.get(act, null) == pp:
+		_isin.visible = false
+		_isin_alan.monitorable = false
+		_isaretleri_sakla()
+		_end_act()
+
+
+## Test botu için: vurulmaya değer silah (en alçaktaki açık silah).
+func hedef_nokta() -> Vector2:
+	var best := Vector2.ZERO
+	var var_ := false
+	for pp in parcalar:
+		if pp.canli() and _acik(pp):
+			var c := kutu_dunya(kutu[pp]).get_center()
+			if not var_ or c.y > best.y:
+				best = c
+				var_ = true
+	return best if var_ else dunya_kutu(govde).get_center()
+
+
+func tehlikeli() -> bool:
+	if (ucan and act == "dalis" and adim == 2) or (act == "hucum" and adim == 2):
+		return true
+	return super.tehlikeli()
+
+
+func _start_death() -> void:
+	_isin.visible = false
+	_isin_alan.monitorable = false
+	_isaretleri_sakla()
+	super._start_death()
+	for e in get_tree().get_nodes_in_group("dusman"):
+		if e != self and e.tur in ["akbaba_fuze", "tank_mermisi", "drone"]:
+			e.queue_free()
+	if son:
+		explosions_left = 24
+		delay = 10
+	if ucan:
+		pos.y = minf(pos.y, floor_y - 4)
+
+
+func _bitis() -> void:
+	# son patron gitti: bir an sessizlik, sonra bölüm kazanıldı
+	delay -= 1
+	if delay <= 0 and evre == 3:
+		evre = 4
+		dunya.bolum_bitti()
+
+
+func _die() -> void:
+	if ucan and pos.y < floor_y - 4:
+		pos.y = move_toward(pos.y, floor_y - 4, 1.2)
+		rotation = move_toward(rotation, 0.3 * (-1.0 if facing_left else 1.0), 0.01)
+	if not son:
+		super._die()
+		return
+	delay -= 1
+	if delay > 0:
+		return
+	if explosions_left > 0:
+		delay = 5
+		var r := dunya_kutu(govde)
+		dunya.patlama(Vector2(randf_range(r.position.x, r.end.x), randf_range(r.position.y, r.end.y)),
+			randi() % 3 == 0)
+		if explosions_left % 4 == 0:
+			dunya.ses("big_explosion")
+		explosions_left -= 1
+		dunya.salla(4 / 60.0)
+		if explosions_left == 0:
+			var m := dunya_kutu(govde).get_center()
+			for k in 8:
+				dunya.patlama(m + Vector2(randf_range(-60, 60), randf_range(-40, 20)), true)
+			dunya.salla(16 / 60.0)
+			dunya.ses("big_explosion")
+			fade = 30
+		return
+	fade -= 1
+	delay = 1
+	alpha = maxf(0.0, fade / 30.0)
+	if fade <= 0:
+		visible = false
+		evre = 3
+		delay = 100
+
+
+func _ciz_patron() -> void:
+	super._ciz_patron()
+	for pp in parcalar:
+		pp.position = kutu_dunya(kutu[pp]).get_center() - pos
+		pp.tick(dunya, pos)
+		pp.parlat_serit(serit, kutu[pp])
+		if HDIsik.hd():
+			var l: PointLight2D = pp.get_meta("isik") if pp.has_meta("isik") else null
+			if l == null and pp.canli():
+				l = HDIsik.isik_ekle(pp, Color(1.0, 0.4, 0.3), 0.7, 0.0)
+				pp.set_meta("isik", l)
+			if l:
+				l.energy = (0.35 + 0.25 * sin(dunya.frame * 0.12)) * (1.0 if _acik(pp) else 0.35) if pp.canli() else 0.0

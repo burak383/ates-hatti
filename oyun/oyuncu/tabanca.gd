@@ -233,10 +233,15 @@ func _dalga() -> void:
 		if m.global_position.distance_to(p) <= ISI_DALGA:
 			Parcacik.duman(m.global_position, 1, Color(0.7, 0.85, 1.0, 0.5))
 			m.queue_free()
-	for e in d.alan_icindeki_hedefler(p, ISI_DALGA):
-		if e.has_method("dalga_vurur") and not e.dalga_vurur():
+	for e in d.get_tree().get_nodes_in_group("hedef"):
+		if not e.vurulabilir():
 			continue
-		e.vur(3, oyuncu)
+		var uzak: float = e.global_position.distance_to(p)
+		if e.patron:
+			if uzak < ISI_DALGA + 90.0:
+				e.dalga_vurur()
+		elif uzak <= ISI_DALGA + 12.0:
+			e.can.vur(3)
 
 
 ## Boşaltma dalgasının görüntüsü: büyüyüp sönen sıcak halka.

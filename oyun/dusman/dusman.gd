@@ -41,7 +41,7 @@ var renk := Color.WHITE
 var olu := false
 var ekrandan_cikinca_git := true
 var _parla := 0
-var _dusus := -1.0
+var _dusus_t := -1.0
 
 
 func _ready() -> void:
@@ -96,12 +96,12 @@ func kutular(sinif := 0, hedef := Rect2(), govde := Rect2()) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _dusus >= 0.0:
-		_dusus += delta
+	if _dusus_t >= 0.0:
+		_dusus_t += delta
 		velocity.y += DUSUS_YERCEKIMI * delta
 		if global_position.y - dunya.cam.y >= 8.0:
 			position += velocity * delta
-		if _dusus >= DUSUS_SURE:
+		if _dusus_t >= DUSUS_SURE:
 			patla()
 			return
 	elif not olu:
@@ -137,7 +137,7 @@ func kare_anahtari(k: int, a: int) -> String:
 	var anah := Sprites.enemy_key(k, a)
 	var ds: String = dunya.dusman_seti
 	if ds != "" and Sprites.kos_sayisi(ds) > 0:
-		if _dusus >= 0.0 and Sprites.has(ds + "_vurul"):
+		if _dusus_t >= 0.0 and Sprites.has(ds + "_vurul"):
 			return ds + "_vurul"
 		var ucan: String = Sprites.ucan_seti(ds)
 		var sira := int(get_instance_id() % 8)
@@ -209,7 +209,7 @@ func dusus_baslat(k: int) -> void:
 	if sx < 16.0 or sx >= Dunya.VIEW.x - 16.0:
 		velocity.x = 0.0
 	collision_mask = 0
-	_dusus = 0.0
+	_dusus_t = 0.0
 	dunya.ses("enemy_down")
 
 

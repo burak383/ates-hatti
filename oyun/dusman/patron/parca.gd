@@ -1,0 +1,137 @@
+## v5 motoru: bir patronun vurularak parçalanan silahı (eski PatronParca). A boss keeps its weapons
+## in `parcalar`; the HUD draws one bar per weapon and the boss dies when the
+## last one is destroyed. Shots that hit the weapon flash just that part;
+## once destroyed it bursts into a few explosions and then keeps smoking,
+## burning and sparking.
+##
+## The boss sets `position` (relative to itself) to the point the smoke
+## should rise from every frame and calls tick().
+class_name PatronParcasi
+extends Node2D
+
+var ad := ""
+var hp := 1
+var max_hp := 1
+var flash := 0
+var t := 0
+var patlama_kalan := 0       # explosions still to come after destruction
+var duman: Array = []        # [Sprite2D, world pos, velocity, life, max life]
+var alev: Sprite2D
+## Overlay that flashes only this part (a child of the boss, see parlat_*).
+var parlama: Sprite2D
+
+
+func _init(name := "", hit_points := 10) -> void:
+	ad = name
+	max_hp = maxi(1, hit_points)
+	hp = max_hp
+
+
+## Adds the part (and its flash overlay) to the boss.
+func kur(boss: Node2D) -> void:
+	boss.add_child(self)
+	parlama = Sprite2D.new()
+	parlama.centered = false
+	parlama.visible = false
+	boss.add_child(parlama)
+	alev = Sprites.make_sprite()
+	add_child(alev)
+
+
+func canli() -> bool:
+	return hp > 0
+
+
+## Takes damage; true when this hit destroyed it.
+func vur(n := 1) -> bool:
+	if hp <= 0:
+		return false
+	hp = maxi(0, hp - n)
+	flash = 4
+	if hp == 0:
+		patlama_kalan = 6
+		t = 0
+		return true
+	return false
+
+
+## Per frame: `origin` is the boss's world position, `level` spawns the
+## explosions. Smoke drifts in the world, not with the boss.
+func tick(dunya, origin: Vector2) -> void:
+	t += 1
+	if flash > 0:
+		flash -= 1
+	var here := origin + position
+	if not canli():
+		if patlama_kalan > 0 and t % 5 == 1:
+			patlama_kalan -= 1
+			dunya.patlama(here + Vector2(randi_range(-8, 8), randi_range(-8, 6)), patlama_kalan % 3 == 0)
+		if t % 6 == 0 and duman.size() < 14:
+			var s := Sprites.make_sprite()
+			add_child(s)
+			duman.append([s, here + Vector2(randf_range(-3, 3), -2), Vector2(randf_range(-0.15, 0.15), -0.45), 0, 54])
+		# a small fire in the wreck, now and then a spark burst
+		Sprites.show(alev, "alev_%d" % ((t / 4) % 3))
+		alev.position = Vector2(-1, 2)
+		if t > 40 and randi() % 110 == 0:
+			dunya.patlama(here + Vector2(randi_range(-6, 6), randi_range(-6, 4)))
+	for i in range(duman.size() - 1, -1, -1):
+		var d: Array = duman[i]
+		d[3] += 1
+		if d[3] >= d[4]:
+			d[0].queue_free()
+			duman.remove_at(i)
+			continue
+		d[2].x += randf_range(-0.03, 0.03)
+		d[1] += d[2]
+		var k: float = float(d[3]) / d[4]
+		Sprites.show(d[0], "duman_%d" % mini(3, int(k * 5.0)))
+		d[0].position = (d[1] - here).floor()
+		d[0].modulate = Color(1, 1, 1, 0.85 * (1.0 - k * k))
+
+
+func gizle_parlama() -> void:
+	if parlama:
+		parlama.visible = false
+
+
+## Flash over an atlas frame (Sprites): `key` is the frame, drawn with its
+## origin at `at` (relative to the boss), `r` the part's box relative to
+## that origin.
+func parlat_atlas(key: String, r: Rect2, at := Vector2.ZERO) -> void:
+	var o = Sprites.index.get(key)
+	if flash <= 0 or not canli() or o == null:
+		parlama.visible = false
+		return
+	var i := r.intersection(Rect2(-o[4], -o[5], o[2], o[3]))
+	if i.size.x <= 0 or i.size.y <= 0:
+		parlama.visible = false
+		return
+	parlama.texture = Sprites.atlas
+	parlama.region_enabled = true
+	parlama.region_rect = Rect2(o[0] + o[4] + i.position.x, o[1] + o[5] + i.position.y, i.size.x, i.size.y)
+	parlama.offset = i.position
+	parlama.flip_h = false
+	parlama.scale = Vector2.ONE
+	parlama.position = at
+	parlama.modulate = Color(2.6, 2.6, 2.6) if flash > 2 else Color(1.8, 1.8, 1.8)
+	parlama.visible = true
+
+
+## Flash over a Serit (CraftPix strip): `r` is the part's box in the frame,
+## counted in the original right-facing picture.
+func parlat_serit(serit: Serit, r: Rect2) -> void:
+	if flash <= 0 or not canli() or serit.texture == null or not serit.visible:
+		parlama.visible = false
+		return
+	var k := float(serit.hd)
+	parlama.texture = serit.texture
+	parlama.region_enabled = true
+	parlama.region_rect = Rect2((serit.frame * serit.kare + r.position.x) * k, r.position.y * k, r.size.x * k, r.size.y * k)
+	parlama.flip_h = serit.sola
+	parlama.scale = serit.scale
+	var ox := serit.capa.x + 1 - r.position.x - r.size.x if serit.sola else -serit.capa.x + r.position.x
+	parlama.offset = Vector2(ox, -serit.capa.y + r.position.y) * k
+	parlama.position = serit.position
+	parlama.modulate = Color(2.6, 2.6, 2.6) if flash > 2 else Color(1.8, 1.8, 1.8)
+	parlama.visible = true

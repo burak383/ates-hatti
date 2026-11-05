@@ -15,9 +15,10 @@ func kur() -> void:
 	kutular(1)
 	hedef_kutu.monitorable = false
 	govde_kutu.monitorable = (attrs & 3) == 0
-	velocity = HIZ[attrs & 3]
-	if not attrs & 0x80:
-		velocity.x = -velocity.x
+	if velocity == Vector2.ZERO:
+		velocity = HIZ[attrs & 3]
+		if not attrs & 0x80:
+			velocity.x = -velocity.x
 	kod = 0x29
 
 

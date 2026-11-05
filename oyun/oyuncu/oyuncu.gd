@@ -94,6 +94,13 @@ func _ready() -> void:
 	dm.gec("dogus")
 
 
+## Hasar kutusunun dünyadaki dikdörtgeni (patronların vuruş testleri için).
+func govde_rect() -> Rect2:
+	var cs := hasar_kutusu.get_child(0) as CollisionShape2D
+	var b: Vector2 = (cs.shape as RectangleShape2D).size
+	return Rect2(global_position + cs.position - b / 2.0, b)
+
+
 func canli() -> bool:
 	return dm.ad in ["oyun", "atil", "merdiven"]
 
@@ -254,7 +261,7 @@ func _oyun_fizik(delta: float) -> void:
 	# zıplama (ya da aşağı + zıplama: platformdan in / atıl)
 	if _tampon > 0.0 and _coyote > 0.0:
 		var sadece_asagi := girdi.basili(Girdi.ASAGI) and yon == 0.0 and not girdi.basili(Girdi.YUKARI)
-		if sadece_asagi and yerde and yuzey == 1:
+		if sadece_asagi and yerde and _platformda():
 			_tampon = 0.0
 			_platformdan_in = 0.25
 			set_collision_mask_value(Katman.PLATFORM, false)
@@ -302,6 +309,17 @@ func _oyun_fizik(delta: float) -> void:
 	nisan = nisan_hesapla(girdi.simdi, sola, not is_on_floor(), egimde())
 	if _merdivene_tutun():
 		dm.gec("merdiven")
+
+
+## İnce bir platformun (ya da hareketli zeminin) üstünde mi? (aşağı + zıpla ile inilir)
+func _platformda() -> bool:
+	if yuzey == 1:
+		return true
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		if c.get_normal().y < -0.5 and (c.get_collider() is HareketliZemin or c.get_collider() is TitrekPlatform):
+			return true
+	return false
 
 
 func _ekran_siniri() -> void:

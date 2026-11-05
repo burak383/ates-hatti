@@ -22,6 +22,7 @@ var gh := 0
 var lav := PackedByteArray()
 var buz := PackedByteArray()
 var merdiven := {}                 # Vector2i -> 0 merdiven, 1 ip
+var titrek := {}                   # Vector2i -> true (yanıp sönen platform hücreleri)
 
 
 func kod(cx: int, cy: int) -> int:
@@ -57,8 +58,11 @@ func oku(karolar: TileMapLayer, lav_katmani: TileMapLayer, tirmanma: Array) -> v
 		if td == null:
 			continue
 		izgara[c.y * gw + c.x] = int(td.get_custom_data("col"))
-		if str(td.get_custom_data("ad")).begins_with("buz"):
+		var ad := str(td.get_custom_data("ad"))
+		if ad.begins_with("buz"):
 			buz[c.y * gw + c.x] = 1
+		elif ad == "titrek":
+			titrek[c] = true
 	if lav_katmani:
 		for c in lav_katmani.get_used_cells():
 			if c.x >= 0 and c.y >= 0 and c.x < gw and c.y < gh:
@@ -79,7 +83,7 @@ func kur(ebeveyn: Node, asit := false) -> void:
 				_egim(zemin, x, y, k - 6)
 	ebeveyn.add_child(zemin)
 	var plat := _govde("Platformlar", Katman.PLATFORM)
-	for r in _birlestir(func(x, y): return kod(x, y) == 1, false):
+	for r in _birlestir(func(x, y): return kod(x, y) == 1 and not titrek.has(Vector2i(x, y)), false):
 		var cs := _dikdortgen(plat, Rect2(Vector2(r.position) * H + Vector2(0, YUZEY), Vector2(r.size.x * H, 6.0)))
 		cs.one_way_collision = true
 		cs.one_way_collision_margin = 4.0
@@ -106,6 +110,26 @@ func kur(ebeveyn: Node, asit := false) -> void:
 		var cs := _dikdortgen(md, Rect2(Vector2(c.x * H + 4, c.y * H), Vector2(8, H)))
 		cs.set_meta("ip", merdiven[c] == 1)
 	ebeveyn.add_child(md)
+
+
+## Titrek hücreleri yan yana sıralara böler.
+func titrek_siralari() -> Array:
+	var out := []
+	var gorulen := {}
+	for c in titrek:
+		if gorulen.has(c):
+			continue
+		var bas: Vector2i = c
+		while titrek.has(bas - Vector2i(1, 0)):
+			bas -= Vector2i(1, 0)
+		var sira := []
+		var h := bas
+		while titrek.has(h):
+			sira.append(h)
+			gorulen[h] = true
+			h += Vector2i(1, 0)
+		out.append(sira)
+	return out
 
 
 ## Hücreleri satır satır, sonra aynı genişlikteki alt alta satırları

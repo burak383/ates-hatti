@@ -64,6 +64,11 @@ func _physics_process(delta: float) -> void:
 		"roket":
 			hiz = hiz.normalized() * minf(ROKET_SON_HIZ, hiz.length() + ROKET_IVME * delta)
 	position += hiz * delta
+	# bir alana girip de henüz vurmadıysa (patronun kaba kutusu) her kare yeniden dene
+	for a in get_overlapping_areas():
+		_alana_degdi(a)
+		if _bitti:
+			return
 	if not dunya.ekranda(global_position, 8.0):
 		queue_free()
 		return
@@ -78,7 +83,7 @@ func _alana_degdi(a: Area2D) -> void:
 	if _bitti:
 		return
 	var hk = a.get_meta("hasar_kutusu", null)
-	if hk == null:
+	if hk == null or not is_instance_valid(hk):
 		return
 	if hk.vur(hasar, self):
 		dunya.isabet += 1

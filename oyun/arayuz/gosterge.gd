@@ -1,0 +1,673 @@
+## v5 motoru: bölüm içi gösterge (eski hud.gd'nin yeni motora taşınmışı).
+## Oyuncuları ve patronu Dunya'dan okur. Eski açıklama:
+## In-level HUD: lives, the current weapon, level title, pause and messages.
+## v3.6 (second pass): no boxes - a soft shade along the top of the screen,
+## the hero's portrait in a bevelled frame, "1P x3", health as pips, the
+## weapon as a winged emblem in its colour with its letter, the score in a
+## small pixel font (leading zeros dim) rolling up, a bar filling towards
+## the next extra life. Boss bars with a gloss and a "chip" of the damage
+## just taken; messages and titles on ribbons; a framed pause panel.
+class_name Gosterge
+extends CanvasLayer
+
+const WEAPON_LETTER := ["", "H", "Y", "L", "A", "G", "R"]
+const SILAH_RENK := [Color("a8a2b8"), Color("ff9a3a"), Color("ff4a5a"), Color("4ad8ff"), Color("ffc030"),
+	Color("6ae06a"), Color("c070ff")]
+const W := Dunya.VIEW.x
+const ORTA := Dunya.VIEW.x / 2
+const KOYU := Color(0.03, 0.01, 0.06)
+
+
+## A tiny pixel font (4x6) for the HUD's numbers and labels.
+class Mini:
+	const G := {
+		"0": ".##.#..##..##..##..#.##.", "1": ".#..##...#...#...#..###.",
+		"2": ".##.#..#..#..#..#...####", "3": "###....#.##....#...####.",
+		"4": "#..##..#####...#...#...#", "5": "#####...###....#...####.",
+		"6": ".##.#...###.#..##..#.##.", "7": "####...#..#..#...#...#..",
+		"8": ".##.#..#.##.#..##..#.##.", "9": ".##.#..##..#.###...#.##.",
+		"P": "###.#..##..####.#...#...", "U": "#..##..##..##..##..#.##.",
+		"A": ".##.#..##..######..##..#", "N": "#..###.##.###..##..##..#",
+		"x": "........#..#.##..##.#..#", "H": "#..##..######..##..##..#",
+		"Y": "#..##..#.##..#...#...#..", "L": "#...#...#...#...#...####",
+		"G": ".##.#...#.###..##..#.##.", "R": "###.#..##..####.#.#.#..#",
+		"D": "###.#..##..##..##..####.", "S": ".####....##....#...####.",
+		"T": "####.#...#...#...#...#..", "B": "###.#..####.#..##..####.",
+		"O": ".##.#..##..##..##..#.##.", "-": "........####............",
+		"+": ".....#..###..#..........", " ": "........................",
+		"E": "#####...###.#...#...####", "K": "#..##.#.##..#.#.#..##..#",
+	}
+
+	static func genislik(s: String, o := 1) -> int:
+		return s.length() * 5 * o - o
+
+	## Draws `s` at p (top-left) with a dark outline; o = pixel size.
+	static func yaz(ci: CanvasItem, s: String, p: Vector2, renk: Color, o := 1, cerceve := true) -> void:
+		for gec in ([0, 1] if cerceve else [1]):
+			var x := p.x
+			for ch in s:
+				var g: String = G.get(ch, G[" "])
+				for i in 24:
+					if g[i] != "#":
+						continue
+					var gx := x + (i % 4) * o
+					var gy := p.y + (i / 4) * o
+					if gec == 0:
+						ci.draw_rect(Rect2(gx - 1, gy - 1, o + 2, o + 2), KOYU)
+					else:
+						ci.draw_rect(Rect2(gx, gy, o, o), renk)
+				x += 5 * o
+
+
+## The top of the screen: portrait, lives, pips, weapon, score.
+class Ust extends Node2D:
+	const AMBLEM := [
+		"#...............#",
+		"##.............##",
+		"###...........###",
+		".###...###...###.",
+		".####.#####.####.",
+		"..#############..",
+		"..#############..",
+		"...###########...",
+		"....#########....",
+		".....#######.....",
+		"......#####......",
+		".......###.......",
+	]
+	var portre := {}
+	var pre := "pg"
+	var can := 3
+	var can_yanip := false
+	var hp := 1
+	var hp_max := 1
+	var silah := 0
+	var hizli := false
+	var dron := false
+	# v4.0 heat: 0..1, locked, the marker and the vent window while locked
+	var isi := 0.0
+	var isi_acik := true
+	var isi_kilit := false
+	var isi_isaret := 0.0
+	var isi_pencere := Vector2(0.45, 0.61)
+	var puan := 0
+	var sonraki := 0.0
+	var gorunur := true
+	var renkler: Array = []
+	var harfler: Array = []
+
+	func _ready() -> void:
+		for p in Ayar.KARAKTER_ONEK:
+			portre[p] = load("res://assets/v36/hud/portre_%s.png" % p)
+			portre[p + "_2"] = load("res://assets/v36/hud/portre_%s_2.png" % p)
+
+	var sag := false            # v3.6 co-op: player 2's cluster, mirrored at the right
+	var no := 1
+	var puan_yeri := "sag"      # "sag" (one player), "orta" (two), "" (not here)
+	var golge := true
+	var disarida := false       # out of lives: "START: KATIL"
+	var kare := 0
+	var boss_var := false
+
+	func _draw() -> void:
+		# a soft shade along the top (no boxes over the game)
+		if golge:
+			for y in 30:
+				var a := 0.5 * pow(1.0 - y / 30.0, 1.6)
+				draw_rect(Rect2(0, y, Dunya.VIEW.x, 1), Color(0.02, 0.01, 0.06, a))
+		var W := Dunya.VIEW.x
+		if gorunur or disarida:
+			# x of something `w` wide that sits `x` from this cluster's edge
+			var X := func(x: float, w: float) -> float: return (W - x - w) if sag else x
+			_portre(Vector2(X.call(4.0, 22.0), 4))
+			var etiket := "%dP" % no
+			if disarida:
+				if (kare >> 4) & 1 == 0:
+					Mini.yaz(self, "START", Vector2(X.call(30.0, Mini.genislik("START")), 5), Color("ffe060"))
+				Mini.yaz(self, etiket, Vector2(X.call(30.0, Mini.genislik(etiket)), 14), Color(0.6, 0.55, 0.7))
+			else:
+				var ust_satir := etiket + " x" + str(can)
+				var ux: float = X.call(30.0, Mini.genislik(ust_satir))
+				Mini.yaz(self, etiket, Vector2(ux, 5), Color("ff6a50") if no == 1 else Color("8ae060"))
+				if not can_yanip:
+					Mini.yaz(self, "x", Vector2(ux + 12, 5), Color("c8bce0"))
+					Mini.yaz(self, str(can), Vector2(ux + 18, 5), Color("ffffff"))
+				if hp_max > 1:
+					for i in hp_max:
+						var pip_x: float = X.call(30.0 + i * 7, 5.0)
+						_pip(Vector2(pip_x, 14), (i < hp) if not sag else (hp_max - 1 - i < hp))
+				var ex := 30.0 + maxf(30.0, hp_max * 7.0 if hp_max > 1 else 0.0) + 6.0
+				_amblem(Vector2(X.call(ex, 20.0), 4), renkler[silah], harfler[silah])
+				if isi_acik:
+					_isi_cubugu(Vector2(X.call(ex - 4.0, 28.0), 27))
+				var ix: float = X.call(ex + 28.0, 4.0)
+				if hizli:
+					Mini.yaz(self, "+", Vector2(ix, 5), Color("ffe060"))
+				if dron:
+					Mini.yaz(self, "D", Vector2(ix, 13), Color("8ae0ff"))
+		if puan_yeri == "" or (puan_yeri == "orta" and boss_var):
+			return
+		# the score: digits (leading zeros dim), the next-life bar under them
+		var s := "%07d" % puan
+		var o := 2
+		var sw := Mini.genislik(s, o)
+		var sx := (W - 6 - sw) if puan_yeri == "sag" else floorf((W - sw) / 2.0)
+		var sifir := 0
+		while sifir < s.length() - 1 and s[sifir] == "0":
+			sifir += 1
+		Mini.yaz(self, s.substr(0, sifir), Vector2(sx, 4), Color(0.55, 0.5, 0.68), o)
+		Mini.yaz(self, s.substr(sifir), Vector2(sx + sifir * 5 * o, 4), Color("fff2a0"), o)
+		var by := 19.0
+		draw_rect(Rect2(sx - 1, by - 1, sw + 2, 5), KOYU)
+		draw_rect(Rect2(sx, by, sw, 3), Color(0.16, 0.1, 0.24))
+		var fw := roundf(sw * clampf(sonraki, 0.0, 1.0))
+		if fw > 0:
+			draw_rect(Rect2(sx, by, fw, 3), Color("e09a30"))
+			draw_rect(Rect2(sx, by, fw, 1), Color("ffe08a"))
+		Mini.yaz(self, "1UP", Vector2(sx - 18, by - 1), Color(0.75, 0.68, 0.9), 1)
+
+	func _portre(p: Vector2) -> void:
+		var r := Rect2(p, Vector2(22, 20))
+		draw_rect(r.grow(1), KOYU)
+		for y in int(r.size.y):
+			var k := y / r.size.y
+			draw_rect(Rect2(r.position.x, r.position.y + y, r.size.x, 1),
+				Color(0.22, 0.15, 0.36).lerp(Color(0.07, 0.04, 0.13), k))
+		var tex: Texture2D = portre.get(pre + ("_2" if no == 2 else ""), portre["pg"])
+		if tex:
+			draw_texture_rect_region(tex, Rect2(p.x + 2, p.y + 3, 18, 16), Rect2(0, 0, 18, 16),
+				Color(1, 1, 1, 0.35) if disarida else Color.WHITE)
+		var acik := Color(1.0, 0.86, 0.55)
+		var koyu := Color(0.6, 0.3, 0.18)
+		draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1), acik)
+		draw_rect(Rect2(r.position.x, r.position.y, 1, r.size.y), acik)
+		draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), koyu)
+		draw_rect(Rect2(r.end.x - 1, r.position.y, 1, r.size.y), koyu)
+		draw_rect(Rect2(r.position.x + 1, r.position.y + 1, r.size.x - 2, 1), Color(1, 1, 1, 0.12))
+
+	## v4.0: the heat bar under the weapon: blue to yellow to red, a notch
+	## where the hot zone starts; locked it blinks and shows the vent
+	## window (green) and the sweeping marker (white).
+	func _isi_cubugu(p: Vector2) -> void:
+		var w := 28.0
+		draw_rect(Rect2(p.x - 1, p.y - 1, w + 2, 5), KOYU)
+		draw_rect(Rect2(p.x, p.y, w, 3), Color(0.14, 0.09, 0.2))
+		var kizgin := Player.ISI_KIZGIN / 100.0
+		if isi_kilit:
+			var yan := (kare >> 2) & 1 == 0
+			draw_rect(Rect2(p.x, p.y, w, 3), Color(0.75, 0.12, 0.08) if yan else Color(0.45, 0.06, 0.06))
+			var px0 := roundf(w * isi_pencere.x)
+			var pw := maxf(2.0, roundf(w * (isi_pencere.y - isi_pencere.x)))
+			draw_rect(Rect2(p.x + px0, p.y - 1, pw, 5), Color("50e070"))
+			draw_rect(Rect2(p.x + px0, p.y - 1, pw, 1), Color("b8ffb0"))
+			var mx := roundf(w * isi_isaret)
+			draw_rect(Rect2(p.x + mx - 1, p.y - 2, 2, 7), Color.WHITE)
+			return
+		var fw := roundf(w * clampf(isi, 0.0, 1.0))
+		if fw > 0:
+			var c := Color("4aa8ff").lerp(Color("ffd040"), clampf(isi / kizgin, 0.0, 1.0))
+			if isi >= kizgin:
+				c = Color("ffd040").lerp(Color("ff3020"), clampf((isi - kizgin) / (1.0 - kizgin), 0.0, 1.0))
+			draw_rect(Rect2(p.x, p.y, fw, 3), c)
+			draw_rect(Rect2(p.x, p.y, fw, 1), c.lightened(0.45))
+		draw_rect(Rect2(p.x + roundf(w * kizgin), p.y - 1, 1, 5), Color(1.0, 0.85, 0.6, 0.8))
+
+	func _pip(p: Vector2, dolu: bool) -> void:
+		draw_rect(Rect2(p.x - 1, p.y - 1, 7, 6), KOYU)
+		if dolu:
+			draw_rect(Rect2(p, Vector2(5, 4)), Color("4ac850"))
+			draw_rect(Rect2(p, Vector2(5, 1)), Color("b8ff90"))
+			draw_rect(Rect2(p.x, p.y + 3, 5, 1), Color("2a8a3a"))
+		else:
+			draw_rect(Rect2(p, Vector2(5, 4)), Color(0.2, 0.12, 0.26))
+
+	## The weapon: a framed slot like the portrait, tinted with the
+	## weapon's colour, little wings at its sides and the big letter.
+	func _amblem(p: Vector2, renk: Color, harf: String) -> void:
+		var r := Rect2(p, Vector2(20, 20))
+		# wings behind the slot
+		for y in AMBLEM.size():
+			var row: String = AMBLEM[y]
+			for x in row.length():
+				if row[x] == "#" and (x < 5 or x > 11):
+					var wx := p.x - 6 + (x if x < 5 else x + 15)
+					draw_rect(Rect2(wx - 1, p.y + y + 1, 3, 3), KOYU)
+		for y in AMBLEM.size():
+			var row: String = AMBLEM[y]
+			var c := renk.lightened(0.3 - y * 0.05) if y < 6 else renk.darkened((y - 5) * 0.08)
+			for x in row.length():
+				if row[x] == "#" and (x < 5 or x > 11):
+					var wx := p.x - 6 + (x if x < 5 else x + 15)
+					draw_rect(Rect2(wx, p.y + y + 2, 1, 1), c)
+		draw_rect(r.grow(1), KOYU)
+		for y in 20:
+			draw_rect(Rect2(p.x, p.y + y, 20, 1), renk.darkened(0.55).lerp(renk.darkened(0.8), y / 20.0))
+		draw_rect(Rect2(p.x, p.y, 20, 1), renk.lightened(0.4))
+		draw_rect(Rect2(p.x, p.y, 1, 20), renk.lightened(0.2))
+		draw_rect(Rect2(p.x, p.y + 19, 20, 1), renk.darkened(0.6))
+		draw_rect(Rect2(p.x + 19, p.y, 1, 20), renk.darkened(0.6))
+		var h := harf if harf != "" else "-"
+		Mini.yaz(self, h, Vector2(p.x + 6, p.y + 4), renk.lightened(0.45) if harf != "" else Color(0.7, 0.66, 0.8), 2)
+
+
+## Boss bars: [x, y, w, fill, chip, flash, dead] each.
+class Cubuklar extends Node2D:
+	var liste: Array = []
+
+	func _draw() -> void:
+		for b in liste:
+			var x: float = b[0]
+			var y: float = b[1]
+			var w: float = b[2]
+			var f: float = b[3]
+			var chip: float = b[4]
+			var dead: bool = b[6]
+			draw_rect(Rect2(x - 1, y - 1, w + 2, 7), KOYU)
+			draw_rect(Rect2(x, y, w, 5), Color("3a1a20") if dead else Color(0.14, 0.08, 0.18))
+			draw_rect(Rect2(x, y + 4, w, 1), Color(0, 0, 0, 0.3))
+			if chip > f:
+				draw_rect(Rect2(x + roundf(w * f), y, roundf(w * (chip - f)), 5), Color(1.0, 0.95, 0.85, 0.9))
+			var c: Color = Color("fff6e0") if b[5] else (Color("ff4a50") if f > 0.5 else (Color("ffa030") if f > 0.25 else Color("ffe060")))
+			var fw := roundf(w * f)
+			if fw > 0:
+				draw_rect(Rect2(x, y, fw, 5), c.darkened(0.3))
+				draw_rect(Rect2(x, y, fw, 3), c)
+				draw_rect(Rect2(x, y, fw, 1), c.lightened(0.5))
+				draw_rect(Rect2(x + fw - 1, y, 1, 5), c.lightened(0.3))
+			for k in range(1, 8):
+				draw_rect(Rect2(x + roundf(w * k / 8.0), y + 3, 1, 2), Color(0, 0, 0, 0.35))
+
+
+## A ribbon behind a message: dark band, thin warm lines, fading ends.
+class Kurdele extends Node2D:
+	var genis := 100.0
+	var yuk := 14.0
+	var renk := Color(1.0, 0.8, 0.45)
+
+	func _draw() -> void:
+		var x0 := -genis / 2.0 - 24.0
+		var n := int(genis + 48.0)
+		for i in n:
+			var kenar := minf(float(i), float(n - 1 - i)) / 24.0
+			var a := clampf(kenar, 0.0, 1.0)
+			draw_rect(Rect2(x0 + i, 0, 1, yuk), Color(0.02, 0.01, 0.06, 0.72 * a))
+			draw_rect(Rect2(x0 + i, 0, 1, 1), Color(renk, 0.8 * a))
+			draw_rect(Rect2(x0 + i, yuk - 1, 1, 1), Color(renk.darkened(0.4), 0.7 * a))
+
+
+var dunya
+var ust: Ust
+var ust2: Ust              # v3.6 co-op: player 2
+var center: Yazi
+var sub: Yazi
+var kurdele: Kurdele
+var kurdele2: Kurdele
+var gosterilen_puan := 0.0
+var not_y := 52.0          # v3.6: notes move down under the training panel
+var lives_flash := 0
+var title_timer := 0
+var warn_timer := 0
+var perde: ColorRect     # dims the game while paused
+var durak: Node2D
+var cubuk_ciz: Cubuklar
+var bar_name: Yazi
+var chip_tek := 1.0
+var chip_seg: Array[float] = [1.0, 1.0, 1.0, 1.0]
+const BAR_W := 150.0
+## v1.6: one bar per boss weapon (boss.parcalar), name under each
+var seg_name: Array[Yazi] = []
+var seg_flash: Array[int] = []
+var seg_hp: Array[int] = []
+const SEG_GAP := 8.0
+const SEG_W := 186.0       # all weapon bars together
+const BOS_SOL := 96.0      # v3.7: the HUD's left corner ends here...
+const BOS_SAG := 90.0      # ...and the right one takes this much
+
+
+func _ready() -> void:
+	layer = 5
+	perde = ColorRect.new()
+	perde.color = Color(0.03, 0.02, 0.08, 0.55)
+	perde.size = Dunya.VIEW
+	perde.visible = false
+	add_child(perde)
+	ust = Ust.new()
+	ust.renkler = SILAH_RENK
+	ust.harfler = WEAPON_LETTER
+	add_child(ust)
+	if dunya and dunya.oyuncular.size() > 1:
+		ust.puan_yeri = "orta"
+		ust2 = Ust.new()
+		ust2.renkler = SILAH_RENK
+		ust2.harfler = WEAPON_LETTER
+		ust2.sag = true
+		ust2.no = 2
+		ust2.golge = false
+		ust2.puan_yeri = ""
+		add_child(ust2)
+	cubuk_ciz = Cubuklar.new()
+	add_child(cubuk_ciz)
+	kurdele = Kurdele.new()
+	kurdele.visible = false
+	add_child(kurdele)
+	kurdele2 = Kurdele.new()
+	kurdele2.visible = false
+	add_child(kurdele2)
+	durak = BaslikEkrani.Kutu.new()
+	durak.boyut = Vector2(230, 58)
+	durak.position = Vector2(ORTA - 115, 92)
+	durak.visible = false
+	add_child(durak)
+	center = Yazi.new()
+	center.hiza = Yazi.Hiza.ORTA
+	center.position = Vector2(ORTA, 96)
+	add_child(center)
+	sub = Yazi.new()
+	sub.hiza = Yazi.Hiza.ORTA
+	sub.position = Vector2(ORTA, 116)
+	sub.color = Color("ffc868")
+	add_child(sub)
+	bar_name = Yazi.new()
+	bar_name.hiza = Yazi.Hiza.ORTA
+	bar_name.position = Vector2(ORTA, 1)
+	bar_name.color = Color("ffb0a0")
+	bar_name.visible = false
+	add_child(bar_name)
+	for i in 4:
+		var y := Yazi.new()
+		y.hiza = Yazi.Hiza.ORTA
+		y.visible = false
+		add_child(y)
+		seg_name.append(y)
+		seg_flash.append(0)
+		seg_hp.append(-1)
+
+
+func _ust_doldur(u: Ust, p) -> void:
+	u.pre = Ayar.karakter_onek()
+	u.gorunur = p.oyunda()
+	u.disarida = not p.oyunda() and p.canlar <= 0 and dunya.oyuncular.size() > 1
+	u.kare = dunya.frame
+	u.can = maxi(0, p.canlar)
+	u.can_yanip = lives_flash > 0 and (lives_flash >> 3) & 1 == 1
+	u.hp = p.can.kalan
+	u.hp_max = p.can.en_cok
+	u.silah = clampi(p.silah_no, 0, SILAH_RENK.size() - 1)
+	u.hizli = p.hizli
+	u.dron = p.get("dron") != null and is_instance_valid(p.get("dron"))
+	u.isi_acik = Ayar.isi_sistemi
+	u.isi = p.tabanca.isi / 100.0
+	u.isi_kilit = p.tabanca.kilit > 0.0
+	u.isi_isaret = p.tabanca.isaret()
+	u.isi_pencere = p.tabanca.pencere
+	u.boss_var = bar_name.visible
+	u.queue_redraw()
+
+
+func refresh() -> void:
+	_ust_doldur(ust, dunya.oyuncular[0])
+	if ust2 and dunya.oyuncular.size() > 1:
+		_ust_doldur(ust2, dunya.oyuncular[1])
+	# the score rolls up to the real one
+	var puan: int = dunya.puan
+	if gosterilen_puan < puan:
+		gosterilen_puan = minf(puan, gosterilen_puan + maxf(7.0, (puan - gosterilen_puan) * 0.18))
+	else:
+		gosterilen_puan = puan
+	ust.puan = int(gosterilen_puan)
+	var step: int = Ayar.ekstra_can()
+	ust.sonraki = float(puan % step) / step
+	ust.queue_redraw()
+	if lives_flash > 0:
+		lives_flash -= 1
+	_boss_bar()
+	if title_timer > 0:
+		title_timer -= 1
+		if title_timer == 0 and not dunya.duraklatildi:
+			_mesaj_bitti()
+	if warn_timer > 0:
+		warn_timer -= 1
+		center.visible = (warn_timer >> 3) & 1 == 0
+		kurdele.visible = center.visible
+		if warn_timer == 0:
+			center.visible = true
+			_mesaj_bitti()
+	# ribbons open out in the first frames of a message
+	if kurdele.visible:
+		kurdele.scale.x = minf(1.0, kurdele.scale.x + 0.2)
+	if kurdele2.visible:
+		kurdele2.scale.x = minf(1.0, kurdele2.scale.x + 0.2)
+
+
+func _mesaj_bitti() -> void:
+	center.text = ""
+	center.color = Color.WHITE
+	sub.text = ""
+	kurdele.visible = false
+	kurdele2.visible = false
+
+
+## A ribbon behind text whose top is at `y`.
+func _kurdele(k: Kurdele, metin: String, boyut: int, y: float, renk := Color(1.0, 0.8, 0.45)) -> void:
+	k.genis = float(Yazi.width_of(metin, boyut)) + 16.0
+	k.yuk = Yazi.line_height(boyut) + 4.0
+	k.position = Vector2(ORTA, y - 3.0)
+	k.renk = renk
+	k.scale.x = 0.2
+	k.visible = metin != ""
+	k.queue_redraw()
+
+
+func _boss_bar() -> void:
+	var b = dunya.patron
+	var on: bool = b != null and is_instance_valid(b) and "max_hp" in b and b.max_hp > 0 and b.hp > 0 \
+		and not b.is_queued_for_deletion()
+	var parts: Array = b.parcalar if on and "parcalar" in b else []
+	bar_name.visible = on
+	for i in seg_name.size():
+		seg_name[i].visible = i < parts.size()
+	var liste: Array = []
+	cubuk_ciz.liste = liste
+	# the player's part of the top gives way to the boss's name and bars
+	if not on:
+		cubuk_ciz.queue_redraw()
+		chip_tek = 1.0
+		for i in chip_seg.size():
+			chip_seg[i] = 1.0
+		return
+	bar_name.text = str(b.get("boss_adi")) if b.get("boss_adi") != null else ""
+	if parts.is_empty():
+		var f := clampf(float(b.hp) / b.max_hp, 0.0, 1.0)
+		chip_tek = maxf(f, chip_tek - 0.006) if chip_tek > f else f
+		liste.append([ORTA - BAR_W / 2, 17.0, BAR_W, f, chip_tek, false, false])
+		cubuk_ciz.queue_redraw()
+		return
+	# one short bar per weapon, side by side, its name under it
+	var n := parts.size()
+	# v3.5: wide enough for the longest name (SOL DOKUNAÇ, ÜST TARET...)
+	var en_uzun := 0
+	for pp in parts:
+		en_uzun = maxi(en_uzun, Yazi.width_of(pp.ad))
+	var w := maxf(floorf((SEG_W - SEG_GAP * (n - 1)) / n), float(en_uzun + 4))
+	# v3.7: stay between the player's corner (portrait, weapon) and the
+	# score / 1UP corner - long names used to push the bars under them
+	var yari := minf(ORTA - BOS_SOL, W - BOS_SAG - ORTA)
+	w = minf(w, floorf((yari * 2.0 - SEG_GAP * (n - 1)) / n))
+	var x0 := floorf(ORTA - (w * n + SEG_GAP * (n - 1)) / 2)
+	for i in n:
+		var pp = parts[i]
+		var x := x0 + i * (w + SEG_GAP)
+		if pp.hp < seg_hp[i]:
+			seg_flash[i] = 6
+		seg_hp[i] = pp.hp
+		if seg_flash[i] > 0:
+			seg_flash[i] -= 1
+		var f := clampf(float(pp.hp) / pp.max_hp, 0.0, 1.0)
+		chip_seg[i] = maxf(f, chip_seg[i] - 0.008) if chip_seg[i] > f else f
+		liste.append([x, 17.0, w, f, chip_seg[i], seg_flash[i] > 0, pp.hp <= 0])
+		# v3.7: names wider than their bar take turns on two rows
+		var iki_sira := en_uzun > w + SEG_GAP - 2
+		seg_name[i].position = Vector2(x + floorf(w / 2), 24 + (8 if iki_sira and i % 2 == 1 else 0))
+		seg_name[i].text = pp.ad
+		# v3.7: a broken part's name stays readable (it was too dark)
+		seg_name[i].color = Color("ffd8c8") if pp.hp > 0 else Color(0.6, 0.52, 0.64)
+	cubuk_ciz.queue_redraw()
+
+
+func show_title(title: String, subtitle := "") -> void:
+	center.text = title
+	center.boyut = Yazi.BUYUK
+	center.color = Color.WHITE
+	center.position = Vector2(ORTA, 88)
+	sub.position = Vector2(ORTA, 114)
+	sub.text = subtitle
+	_kurdele(kurdele, title, Yazi.BUYUK, 88)
+	_kurdele(kurdele2, subtitle, Yazi.KUCUK, 114, Color("ffc868"))
+	title_timer = 150
+
+
+func flash_lives() -> void:
+	lives_flash = 90
+
+
+## A short line near the top of the screen (checkpoints and the like).
+func show_note(text: String) -> void:
+	if warn_timer > 0:
+		return
+	# a new note pushes the dossier card away quickly
+	if kart and kart_t > 20:
+		kart_t = 20
+	center.boyut = Yazi.KUCUK
+	center.color = Color("fff2a0")
+	center.position = Vector2(ORTA, not_y)
+	center.text = text
+	sub.text = ""
+	_kurdele(kurdele, text, Yazi.KUCUK, not_y)
+	kurdele2.visible = false
+	title_timer = 100
+
+
+func set_paused(on: bool) -> void:
+	perde.visible = on
+	durak.visible = on
+	kurdele.visible = false
+	kurdele2.visible = false
+	center.boyut = Yazi.BUYUK if on else Yazi.KUCUK
+	center.position = Vector2(ORTA, 99)
+	center.text = "DURAKLATILDI" if on else ""
+	center.color = Color("fff2a0") if on else Color.WHITE
+	sub.position = Vector2(ORTA, 127)
+	sub.text = "START: DEVAM     SELECT: ANA MENÜ" if on else ""
+
+
+func warning() -> void:
+	center.boyut = Yazi.BUYUK
+	center.position = Vector2(ORTA, 90)
+	center.color = Color("ff4a4a")
+	center.text = "DİKKAT!"
+	sub.text = ""
+	_kurdele(kurdele, "DİKKAT!", Yazi.BUYUK, 90, Color("ff5a4a"))
+	kurdele2.visible = false
+	warn_timer = 120
+
+
+func show_clear() -> void:
+	center.boyut = Yazi.BUYUK
+	center.color = Color.WHITE
+	center.visible = true
+	center.position = Vector2(ORTA, 84)
+	center.text = "BÖLÜM TAMAM!"
+	sub.position = Vector2(ORTA, 112)
+	sub.text = "PUAN %d" % dunya.puan
+	_kurdele(kurdele, center.text, Yazi.BUYUK, 84, Color("ffe080"))
+	_kurdele(kurdele2, sub.text, Yazi.KUCUK, 112, Color("ffc868"))
+	warn_timer = 0
+	title_timer = 0
+
+
+# ------------------------------------------- v3.0: the boss's dossier card --
+var kart: Node2D
+var kart_t := 0
+var _kart_satir: Array[Yazi] = []
+const KART_SURE := 300
+
+
+## Shows boss `b`'s intelligence card (game/sahne/dosya.gd) under its bars.
+func dosya_goster(b) -> void:
+	var d := Dosya.bilgi(b.tur, dunya.bolum_no >= 11)
+	if d.is_empty():
+		return
+	if kart == null:
+		kart = Node2D.new()
+		add_child(kart)
+		var r := BaslikEkrani.Kutu.new()
+		r.name = "Zemin"
+		kart.add_child(r)
+		for i in 3:
+			var y := Yazi.new()
+			y.hiza = Yazi.Hiza.ORTA
+			y.position = Vector2(ORTA, 50 + i * 14)
+			kart.add_child(y)
+			_kart_satir.append(y)
+	var taraf: String = d[0]
+	_kart_satir[0].text = "İSTİHBARAT · " + taraf
+	_kart_satir[0].color = Color(Dosya.TARAF_RENK.get(taraf, "ffffff"))
+	_kart_satir[1].text = d[1]
+	_kart_satir[1].color = Color("e8e4f4")
+	var h := Dosya.hedefler(b)
+	_kart_satir[2].text = ("HEDEF: " + h) if h != "" else ""
+	_kart_satir[2].color = Color("ffe070")
+	var w := 0.0
+	for y in _kart_satir:
+		w = maxf(w, Yazi.width_of(y.text))
+	w = minf(w + 24.0, W - 8.0)
+	var zemin = kart.get_node("Zemin")
+	zemin.position = Vector2(floorf(ORTA - w / 2.0), 46)
+	zemin.boyut = Vector2(w, 48 if h != "" else 34)
+	zemin.queue_redraw()
+	kart_t = KART_SURE
+	kart.visible = true
+
+
+func _physics_process(_delta: float) -> void:
+	if kart == null or kart_t <= 0:
+		return
+	if dunya and dunya.duraklatildi:
+		return
+	kart_t -= 1
+	var giris := clampf(float(KART_SURE - kart_t) / 12.0, 0.0, 1.0)
+	kart.modulate.a = minf(giris, clampf(kart_t / 30.0, 0.0, 1.0))
+	kart.position.y = -6.0 * (1.0 - giris)
+	if kart_t <= 0:
+		kart.visible = false
+
+
+# ------------------------------------------------- v5 motoru arayüzü ----
+
+func baslik(a: String, b: String) -> void:
+	show_title(a, b)
+
+
+func not_goster(t: String) -> void:
+	show_note(t)
+
+
+func duraklama(acik: bool) -> void:
+	set_paused(acik)
+
+
+func uyari(b) -> void:
+	warning()
+	dosya_goster(b)
+
+
+func yenile() -> void:
+	refresh()
+
+
+func bolum_tamam() -> void:
+	show_clear()
+
+
+func canlar_parlasin() -> void:
+	flash_lives()

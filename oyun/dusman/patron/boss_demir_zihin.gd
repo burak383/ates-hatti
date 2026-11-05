@@ -1,0 +1,33 @@
+## The last boss, "DEMİR ZİHİN" (art: araclar/grafik/patronlar_v2.py): the
+## machine mind itself, a steel mask in the heart of the core. Its LEFT EYE
+## sweeps beams across the floor (high: lie down; low: jump), its RIGHT EYE
+## fires fans; it calls red drones and drops the ceiling on you. Put out both
+## eyes and the mask cracks open on the white-hot CORE - which fights back
+## with rockets and shells as well. Destroying the core ends the game.
+extends VeriPatronu
+
+
+func _kur() -> void:
+	boss_adi = "DEMİR ZİHİN"
+	son = true
+	puan = 50000
+	serit = Serit.new("res://assets/v2/patron/demir_zihin", 208, 1.0, Vector2(104, 207))
+	add_child(serit)
+	govde = Rect2(-44, -12, 88, 12)
+	giris_tur = "yerinde"
+	sabit_yon = true
+	geri_sicra = 0.0
+	lock_screen_x = Level.VIEW.x - 110.0
+	hasar_klasor = "res://assets/v2/patron/demir_zihin_hasar"
+	hasar_esik = 2
+	var sol := parca("SOL GÖZ", 54, Rect2(50, 76, 40, 32), Vector2(70, 92))
+	var sag := parca("SAĞ GÖZ", 54, Rect2(118, 76, 40, 32), Vector2(138, 92))
+	var cek := parca("ÇEKİRDEK", 100, Rect2(76, 132, 56, 50), Vector2(104, 156))
+	kilit = {cek: [sol, sag]}
+	gerek = {"lazer": sol, "yelpaze": sag, "fuze": cek, "bomba": cek}
+	ayar = {"yelpaze": {"adet": 7, "aci": 0.2, "v": 1.6, "tekrar": 3}, "fuze": {"sayi": 4},
+		"bomba": {"sayi": 4}, "lazer": {"alcak": false}}
+	yagmur_attrs = 2
+	yardimci = "drone"
+	saldiri_1 = ["lazer", "yelpaze", "yagmur", "cagir", "lazer", "yelpaze"]
+	saldiri_2 = ["fuze", "bomba", "yagmur", "cagir", "fuze", "bomba"]

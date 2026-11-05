@@ -89,10 +89,7 @@ func _ready() -> void:
 			_game_over()
 	elif args.has("bolum"):
 		level_i = clampi(int(args.bolum) - 1, 0, max(levels.size() - 1, 0))
-		if args.has("yeni-motor"):
-			_yeni_motor()
-		else:
-			_start_level()
+		_start_level()
 	else:
 		_show_title()
 
@@ -168,6 +165,9 @@ func _make_level() -> Level:
 
 
 func _start_level() -> void:
+	if args.has("yeni-motor"):
+		_yeni_motor()
+		return
 	_clear_screen()
 	if level:
 		level.queue_free()
@@ -229,20 +229,34 @@ func _start_level() -> void:
 var dunya: Dunya = null
 
 
-## --yeni-motor: bölümü yeniden yazılan motorda (oyun/) açar.
+## v5 motoru: bölümü yeniden yazılan motorda (oyun/) açar. Taşınan can /
+## silah / puan, kontrol noktasından devam, eğitim ve ipucu eski bölümle aynı.
 func _yeni_motor() -> void:
 	_clear_screen()
-	if dunya and is_instance_valid(dunya):
-		dunya.queue_free()
+	_bolumu_kapat()
 	var d: Dictionary = levels[level_i]
+	if not d.has("scene"):
+		_message_screen("BÖLÜM %d OKUNAMADI" % d.n, "yeni motor yalnızca .tscn bölümleri açar")
+		return
 	var sahne = (load(d.scene) as PackedScene).instantiate()
 	dunya = Dunya.new()
 	dunya.bolum_no = d.n
+	dunya.tasinan = carry
 	if args.has("x"):
 		dunya.test_x = float(args.x)
 		args.erase("x")
+	elif resume.get("level", -1) == level_i:
+		dunya.test_x = float(resume.x) - 72.0
 	dunya.kur(sahne, _iki_oyuncu(), [_read_input, _read_input2])
-	dunya.bitti.connect(_yeni_motor_bitti)
+	dunya.kontrol_noktasi.connect(func(x): resume = {"level": level_i, "x": x})
+	dunya.egitim = Ayar.egitim and not Ayar.egitim_bitti and not bot and not pilot \
+		and script_steps.is_empty() and not args.has("sahnesiz") or args.has("egitim")
+	if not dunya.egitim and not resume.has("x"):
+		if d.n == 1:
+			dunya.ipucu = "KAÇIŞ: C / LB-RB" + (" / AŞAĞI+ZIPLA" if Ayar.asagi_zipla_atil else "") + " = ATIL"
+		elif d.n == 3:
+			dunya.ipucu = "LAZER IŞINI: YERE YAT, ALTINDAN GEÇER"
+	dunya.bitti.connect(_on_finished)
 	add_child(dunya)
 	if args.has("silah"):
 		var harf := str(args.silah).to_upper()
@@ -250,20 +264,17 @@ func _yeni_motor() -> void:
 			if Silahlar.al(i).harf == harf or (harf == "M" and i == Silahlar.HIZLI) or (harf == "S" and i == Silahlar.YAYILIM) or (harf == "F" and i == Silahlar.ALEV):
 				for o in dunya.oyuncular:
 					o.silah_no = i
+		args.erase("silah")
 
 
-func _yeni_motor_bitti(sonuc: String) -> void:
-	if sonuc == "menu":
+## Açık bölümü (hangi motorda olursa) kapatır.
+func _bolumu_kapat() -> void:
+	if level and is_instance_valid(level):
+		level.queue_free()
+	level = null
+	if dunya and is_instance_valid(dunya):
 		dunya.queue_free()
-		_show_title()
-		return
-	await get_tree().create_timer(3.0).timeout
-	if sonuc == "clear" and level_i + 1 < levels.size():
-		level_i += 1
-		_yeni_motor()
-	else:
-		dunya.queue_free()
-		_show_title()
+	dunya = null
 
 
 func _on_finished(result: String) -> void:
@@ -275,16 +286,14 @@ func _on_finished(result: String) -> void:
 		return
 	if result == "clear":
 		var n: int = levels[level_i].n
-		var ist: Dictionary = level.istatistik()
-		carry = level.state_for_next()
+		var ist: Dictionary = dunya.istatistik() if dunya else level.istatistik()
+		carry = dunya.sonraki_icin() if dunya else level.state_for_next()
 		resume = {}
 		if level_i + 1 < levels.size():
 			Ayar.bolum_acildi(levels[level_i + 1].n)
 		await _wait_frames(150 if not _sahnesiz() else 300)
 		if not _sahnesiz():
-			if level:
-				level.queue_free()
-				level = null
+			_bolumu_kapat()
 			# v2.0: the numbers, then (after the last level) the end of the story
 			await _zafer_goster(n, ist, int(carry.get("score", 0)))
 			if n == 10:
@@ -440,9 +449,7 @@ func _level_adi(i: int) -> String:
 
 func _show_title() -> void:
 	_clear_screen()
-	if level:
-		level.queue_free()
-		level = null
+	_bolumu_kapat()
 	carry = {}
 	resume = {}
 	# levels that can be picked: up to the highest one reached
@@ -541,9 +548,7 @@ func _game_over() -> void:
 
 
 func _ending() -> void:
-	if level:
-		level.queue_free()
-		level = null
+	_bolumu_kapat()
 	# v2.0: the credits roll (game/sahne/jenerik.gd)
 	var j := Jenerik.new()
 	j.puan = int(carry.get("score", 0))

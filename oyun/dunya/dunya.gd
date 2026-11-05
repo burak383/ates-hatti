@@ -71,6 +71,9 @@ var god_mode := false
 var dusmansiz := false
 var tasinan := {}                   # önceki bölümden: can, silah, puan
 var test_x := -1.0                  # --x: kameranın sol kenarı buradan başlar
+var egitim := false                 # eğitim görevleri gösterilsin mi (main karar verir)
+var ipucu := ""                     # bölüm başlayınca bir kez gösterilen ipucu
+var _merdiven_ipucu := false
 var _yerler: Array = []             # {tur, attrs, pos, oldu}
 var _bayraklar: Array = []          # {x, sprite, gecildi}
 var _g_k := 1.0
@@ -135,6 +138,10 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 	fiz.name = "Fizik"
 	add_child(fiz)
 	fizik.kur(fiz, asit)
+	for sira in fizik.titrek_siralari():
+		var tp := TitrekPlatform.new()
+		tp.kur(self, sira)
+		fiz.add_child(tp)
 	aktorler = Node2D.new()
 	aktorler.name = "Aktorler"
 	add_child(aktorler)
@@ -165,16 +172,17 @@ func _ready() -> void:
 		bas = Vector2(test_x + 72.0, fizik.zemin_y(test_x + 72.0, 0.0) - 18.0 - 2.0)
 	kamera.baslat(Vector2(bas.x - 72.0, bas.y - 96.0))
 	kamera.make_current()
-	puan = int(tasinan.get("puan", 0))
+	puan = int(tasinan.get("score", 0))
 	bas_puan = puan
 	for i in girdiler.size():
 		var o := Oyuncu.new()
 		o.no = i + 1
 		o.girdi = girdiler[i]
 		o.dunya = self
-		o.canlar = int(tasinan.get("can%d" % (i + 1), Ayar.d("can")))
-		o.silah_no = int(tasinan.get("silah%d" % (i + 1), Silahlar.NORMAL))
-		o.hizli = bool(tasinan.get("hizli%d" % (i + 1), false))
+		var ek := "" if i == 0 else "2"
+		o.canlar = int(tasinan.get("lives" + ek, Ayar.d("can")))
+		o.silah_no = int(tasinan.get("weapon" + ek, Silahlar.NORMAL))
+		o.hizli = bool(tasinan.get("rapid" + ek, false))
 		aktorler.add_child(o)
 		oyuncular.append(o)
 	# HD-2D ışıklar, parçacıklar, merdivenler, köprü direkleri, hava
@@ -203,12 +211,16 @@ func _ready() -> void:
 		var hv := Hava.new()
 		add_child(hv)
 		hv.kur(self, hava)
-	hud = MiniHud.new()
+	hud = Gosterge.new()
 	hud.dunya = self
 	if Ekran.arayuz_vp != null:
 		hud.custom_viewport = Ekran.arayuz_vp
 	add_child(hud)
 	hud.baslik(bolum_adi, alt_baslik)
+	if egitim:
+		var eg := EgitimGorevleri.new()
+		hud.add_child(eg)
+		eg.kur(self)
 	Ses.song(muzik)
 
 
@@ -229,6 +241,8 @@ func _physics_process(delta: float) -> void:
 		if g.yeni_basildi(Girdi.START):
 			if oyuncular[i].canli():
 				duraklat(not duraklatildi)
+			elif not duraklatildi and not oyuncular[i].oyunda():
+				_can_odunc(oyuncular[i])
 		elif duraklatildi and g.yeni_basildi(Girdi.SELECT):
 			duraklat(false)
 			tamam = true
@@ -240,6 +254,16 @@ func _physics_process(delta: float) -> void:
 	kamera.guncelle(delta)
 	_dusmanlari_dogur()
 	_bayraklari_isle()
+	if frame == 170 and ipucu != "" and hud:
+		hud.not_goster(ipucu)
+	if not _merdiven_ipucu and not tirmanma.is_empty() and frame % 10 == 0:
+		var o0 = oyuncular[0]
+		for c in tirmanma:
+			if absf(c.x * 16 + 8 - o0.global_position.x) < 72 and absf(c.y * 16 - o0.global_position.y) < 80:
+				_merdiven_ipucu = true
+				if hud:
+					hud.not_goster("MERDİVEN: YUKARI İLE TUTUN, ZIPLA İLE BIRAK")
+				break
 	if hud:
 		hud.yenile()
 	for o in oyuncular:
@@ -261,12 +285,33 @@ func duraklat(acik: bool) -> void:
 func bolum_bitti() -> void:
 	if tamam:
 		return
+	print("V5 BOLUM BITTI %d kare=%d" % [bolum_no, frame])
 	tamam = true
 	aktorler.process_mode = Node.PROCESS_MODE_DISABLED
 	Ses.song("bolum_sonu", false)
 	if hud:
-		hud.not_goster("BÖLÜM TAMAM")
+		hud.bolum_tamam()
 	bitti.emit("clear")
+
+
+## Sonraki bölüme taşınanlar (eski Level.state_for_next ile aynı anahtarlar).
+func sonraki_icin() -> Dictionary:
+	var o = oyuncular[0]
+	var out := {"lives": o.canlar + (1 if o.canli() else 0), "weapon": o.silah_no, "rapid": o.hizli, "score": puan}
+	if oyuncular.size() > 1:
+		var o2 = oyuncular[1]
+		out["lives2"] = maxi(1, o2.canlar + (1 if o2.canli() else 0))
+		out["weapon2"] = o2.silah_no
+		out["rapid2"] = o2.hizli
+		if out["lives"] <= 0:
+			out["lives"] = 1
+	return out
+
+
+## Bölüm sonu ekranının sayıları.
+func istatistik() -> Dictionary:
+	return {"puan": puan - bas_puan, "sure": frame, "olum": olum, "oldurulen": oldurulen,
+		"atis": atis, "isabet": isabet}
 
 
 func oyuncu_bitti(_o) -> void:
@@ -274,7 +319,20 @@ func oyuncu_bitti(_o) -> void:
 		if o.canlar > 0 or o.canli():
 			return
 	tamam = true
-	bitti.emit("gameover")
+	Ses.song("oyun_bitti", false)
+	bitti.emit("game_over")
+
+
+## İkili oyun: canı biten oyuncu START ile ortağından bir can alır (ortağa
+## en az bir can kalır).
+func _can_odunc(o) -> void:
+	for d in oyuncular:
+		if d != o and d.canlar >= 1:
+			d.canlar -= 1
+			o.canlar = 1
+			o.dm.gec("dogus")
+			ses("extra_life")
+			return
 
 
 # ------------------------------------------------------- düşmanlar ----
@@ -397,6 +455,40 @@ func alan_icindeki_hedefler(p: Vector2, r: float) -> Array:
 	return out
 
 
+# ----------------------------------------------------------- patronlar --
+
+## Bir patron geldi: tek başına dövüşür (ekrandaki sıradan düşmanlar
+## patlar), ekran olduğu yerde durur, patron müziği çalar.
+func patron_geldi(b) -> void:
+	patron = b
+	for e in get_tree().get_nodes_in_group("dusman"):
+		if e != b and not e.patron and not e.olu and not e.can.zirhli and not e.has_method("al"):
+			e.patla()
+	kamera.sinir_x = cam.x
+	Ses.song(boss_muzik)
+	ses("warning")
+	if hud:
+		hud.uyari(b)
+
+
+## Ekranı patron dövüşüne kilitler: kameranın sol kenarı `istenen`de (ya da
+## zaten olduğu yerde) durur. O sol kenarı verir.
+func arena_kilitle(istenen: float) -> float:
+	kamera.sinir_x = clampf(maxf(istenen, cam.x), 0.0, maxf(level_size.x - VIEW.x, 0.0))
+	return kamera.sinir_x
+
+
+## Ara patron yenildi: ekran yeniden kayar, bölümün şarkısı döner.
+func ara_patron_bitti(b) -> void:
+	print("V5 ARA PATRON YENILDI %s kare=%d" % [b.tur, frame])
+	if patron == b:
+		patron = null
+	kamera.sinir_x = INF
+	Ses.song(muzik)
+	if hud:
+		hud.not_goster("YOL AÇIK!")
+
+
 # --------------------------------------------------------- efektler ----
 
 func patlama(p: Vector2, buyuk := false) -> void:
@@ -435,6 +527,8 @@ func puan_ekle(n: int) -> void:
 	var adim := Ayar.ekstra_can()
 	for i in puan / adim - once / adim:
 		ses("extra_life")
+		if hud:
+			hud.canlar_parlasin()
 		for o in oyuncular:
 			if o.oyunda():
 				o.canlar += 1

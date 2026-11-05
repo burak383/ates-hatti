@@ -50,6 +50,13 @@ func not_goster(t: String) -> void:
 	_not_sure = 2.5
 
 
+func uyari(b) -> void:
+	_orta.text = "UYARI!"
+	_alt.text = b.boss_adi if "boss_adi" in b else ""
+	_orta.color = Color("ff5a4a")
+	_orta_sure = 2.0
+
+
 func duraklama(acik: bool) -> void:
 	_orta.text = "DURAKLATILDI" if acik else ""
 	_alt.text = "SELECT: MENÜ" if acik else ""
@@ -66,6 +73,7 @@ func yenile() -> void:
 	if _orta_sure > 0.0:
 		_orta_sure -= dt
 		if _orta_sure <= 0.0:
+			_orta.color = Color.WHITE
 			_orta.text = ""
 			_alt.text = ""
 	if _not_sure > 0.0:
@@ -76,6 +84,12 @@ func yenile() -> void:
 
 
 func _ciz() -> void:
+	var b = dunya.patron
+	if b != null and is_instance_valid(b) and b.evre >= 1:
+		var r := Rect2(Dunya.VIEW.x / 2.0 - 100, Dunya.VIEW.y - 12, 200, 5)
+		_cizim.draw_rect(r.grow(1), Color(0.06, 0.03, 0.12))
+		_cizim.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(float(b.hp) / maxf(1.0, b.max_hp), 0.0, 1.0), r.size.y)),
+			Color("ff4a5a"))
 	for i in dunya.oyuncular.size():
 		var o = dunya.oyuncular[i]
 		var x := 6.0 if i == 0 else Dunya.VIEW.x - 6.0 - 60.0
