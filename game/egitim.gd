@@ -16,6 +16,7 @@ const GOREVLER := [
 	["turbo", "TURBO ATEŞ", "V / B (BASILI)"],
 	["atil", "ATIL, MERMİDEN KAÇ", "C / LB-RB"],
 	["silah", "UÇAN KAPSÜLÜ VUR, SİLAH AL", "ATEŞ"],
+	["sogut", "ISINAN SİLAHI SOĞUT", "KİLİTLENİNCE YEŞİLDE ATEŞ"],
 ]
 const PUAN := 100
 
@@ -73,10 +74,11 @@ func _physics_process(_delta: float) -> void:
 	if simdi >= 0 or tik > 0:
 		_bak()
 	# v3.7: no capsule in sight for long: drop the weapon task (no points)
-	if simdi >= 0 and tik == 0 and GOREVLER[simdi][0] == "silah":
+	if simdi >= 0 and tik == 0 and GOREVLER[simdi][0] in ["silah", "sogut"]:
 		_bekleme += 1
-		if _bekleme > SILAH_SURE:
-			yapildi["silah"] = true
+		if _bekleme > SILAH_SURE * (2 if GOREVLER[simdi][0] == "sogut" else 1) \
+				or (GOREVLER[simdi][0] == "sogut" and not Ayar.isi_sistemi):
+			yapildi[GOREVLER[simdi][0]] = true
 			_bekleme = 0
 			_sonraki()
 	else:
@@ -109,6 +111,8 @@ func _bak() -> void:
 			_yap("atil")
 		if p.weapon != Player.Weapon.REGULAR or p.rapid:
 			_yap("silah")
+		if p.isi_bosaltti:
+			_yap("sogut")
 		if p.ctrl_diff & Player.B and p.ctrl & Player.UP:
 			_yap("yukari")
 		if p.ctrl & Player.DOWN and p.jump_status == 0 and p.surface != 4 and not p.tirman:

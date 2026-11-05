@@ -16,6 +16,8 @@ const EFEKT := {
 	# v3.7
 	"slam": "carpma", "belt": "bant", "lift": "asansor", "lift_stop": "durak", "ladder": "merdiven",
 	"creature_jump": "zipla_d", "task": "gorev",
+	# v4.0
+	"overheat": "asiri_isi", "vent": "isi_dalga",
 }
 const VOICES := 8
 

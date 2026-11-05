@@ -986,6 +986,60 @@ func _buhar_isle() -> void:
 
 
 ## Floating text that rises and fades (world position).
+## v4.0: a vented gun's blast: a ring of heat around the player that
+## burns up enemy bullets and hurts the enemies it reaches (bosses' weapons
+## take a few points too).
+func isi_dalgasi(p, menzil: float) -> void:
+	sound("vent")
+	shake = maxi(shake, 6)
+	var halka := IsiHalkasi.new()
+	halka.position = p.pos.floor()
+	halka.menzil = menzil
+	actors.add_child(halka)
+	Parcacik.kivilcim(p.pos, Vector2.UP, 10, Color(1.0, 0.75, 0.4))
+	for e in enemies.duplicate():
+		if e.removed or e.dying:
+			continue
+		var d: float = (e.pos - p.pos).length()
+		if e is EnemyBullet:
+			if d < menzil + 8.0:
+				e.remove()
+			continue
+		if e.has_method("picked_up") or e.bullets_pass:
+			continue
+		if e.is_boss and "parcalar" in e:
+			# the nearest of the boss's weapons
+			for pp in e.parcalar:
+				if pp.hp > 0 and d < menzil + 90.0:
+					pp.hp = maxi(1, pp.hp - 3)
+					break
+			continue
+		if d < menzil and e.hp < 0xf0:
+			e.hasar_al(3)
+
+
+## The vent blast's ring (v4.0).
+class IsiHalkasi extends Node2D:
+	var menzil := 60.0
+	var t := 0
+
+	func _ready() -> void:
+		z_index = 5
+
+	func _physics_process(_d: float) -> void:
+		t += 1
+		queue_redraw()
+		if t > 16:
+			queue_free()
+
+	func _draw() -> void:
+		var k := t / 16.0
+		var r := menzil * (0.3 + 0.7 * k)
+		var a := 1.0 - k
+		draw_arc(Vector2.ZERO, r, 0, TAU, 40, Color(1.0, 0.8, 0.45, a), 3.0)
+		draw_arc(Vector2.ZERO, r - 4, 0, TAU, 40, Color(1.0, 0.45, 0.2, a * 0.6), 2.0)
+
+
 func popup(text: String, at: Vector2, color := Color.WHITE) -> void:
 	var y := Yazi.new()
 	y.text = text

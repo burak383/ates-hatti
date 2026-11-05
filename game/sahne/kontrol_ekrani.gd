@@ -119,7 +119,11 @@ func _ready() -> void:
 		if r[0] == "ATIL (KAÇ)" and Ayar.asagi_zipla_atil:
 			kol = "LB/RB, AŞAĞI+A"
 		_yazi_sol(kol, Vector2(c_kol, y), Color("ffc868"))
-	_yazi("Merdivene yukarı basarak tutun, zıplayınca bırakırsın.", Vector2(ORTA, 186), Color("bfe8c8"))
+	# v4.0: the heat (the ladders have their row in the table)
+	if Ayar.isi_sistemi:
+		_yazi("ISI: silah kızınca sert vurur. Kilitlenince YEŞİLDE ATEŞ: dalga!", Vector2(ORTA, 186), Color("ffc890"))
+	else:
+		_yazi("Merdivene yukarı basarak tutun, zıplayınca bırakırsın.", Vector2(ORTA, 186), Color("bfe8c8"))
 	_cubuk = Cubuk.new()
 	_cubuk.position = Vector2(ORTA - 110, 208)
 	add_child(_cubuk)

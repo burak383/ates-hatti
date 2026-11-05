@@ -41,6 +41,8 @@ var acik_bolum := 1      # highest level that can be picked on the title screen
 var ekstra_can_ayar := 0  # from kontroller.cfg; 0 = use the difficulty's value
 ## kontroller.cfg [oyun] asagi_zipla_atil: down + jump on the ground dashes
 var asagi_zipla_atil := true
+## v4.0: the gun heats up (AYARLAR > ISI SİSTEMİ; off = the old endless fire)
+var isi_sistemi := true
 
 ## Settings menu (v1.5). Defaults come from kontroller.cfg; what is changed
 ## in the game's AYARLAR menu is saved to user://ayarlar.cfg and wins.
@@ -108,6 +110,7 @@ func _ready() -> void:
 		oyuncu_sayisi = clampi(int(cfg.get_value("ayar", "oyuncu_sayisi", 1)), 1, 2)
 		egitim = bool(cfg.get_value("ayar", "egitim", true))
 		egitim_bitti = bool(cfg.get_value("ayar", "egitim_bitti", false))
+		isi_sistemi = bool(cfg.get_value("ayar", "isi_sistemi", true))
 		# v3.6: everyone meets the new commando once (the choice stays in AYARLAR)
 		if not cfg.has_section_key("ayar", "komando_v36"):
 			karakter = 1
@@ -119,6 +122,9 @@ func _ready() -> void:
 	var ki := a.find("--karakter")
 	if ki >= 0 and ki + 1 < a.size():
 		karakter = clampi(int(a[ki + 1]), 0, KARAKTER_ADLARI.size() - 1)
+	# --isi-kapali: no heat (test, not saved)
+	if a.has("--isi-kapali"):
+		isi_sistemi = false
 	# --grafik hd|klasik (test, not saved)
 	var gi := a.find("--grafik")
 	if gi >= 0 and gi + 1 < a.size():
@@ -179,6 +185,7 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "egitim_bitti", egitim_bitti)
 	cfg.set_value("ayar", "komando_v36", true)
 	cfg.set_value("ayar", "karakter_v40", true)
+	cfg.set_value("ayar", "isi_sistemi", isi_sistemi)
 	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
 	cfg.set_value("ayar", "otomatik_ates", otomatik_ates)
 	cfg.set_value("ayar", "grafik_hd", grafik_hd)

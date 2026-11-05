@@ -427,9 +427,10 @@ func _sayfa_kur(ad: String) -> void:
 			genislik = 236.0
 			satirlar = [["karakter", "KARAKTER"], ["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"],
 				["otoates", "OTOMATİK ATEŞ"], ["dmermi", "DÜŞMAN MERMİSİ"], ["grafik", "GRAFİK"],
-				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["egitim", "EĞİTİM"], ["geri", "GERİ"]]
-			ust = 74.0
-			adim = 11.8
+				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["egitim", "EĞİTİM"], ["isi", "ISI SİSTEMİ"],
+				["geri", "GERİ"]]
+			ust = 72.0
+			adim = 11.0
 		"kontrol", "jenerik":
 			genislik = 380.0
 			satirlar = [["geri", "GERİ"]]
@@ -544,6 +545,8 @@ func _deger(id: String) -> String:
 			return "< %s >" % Ayar.KARAKTER_ADLARI[Ayar.karakter]
 		"dmermi":
 			return "< %s >" % Ayar.MERMI_HIZI_ADLARI[Ayar.mermi_hizi]
+		"isi":
+			return "< AÇIK >" if Ayar.isi_sistemi else "< KAPALI >"
 	return ""
 
 
@@ -563,6 +566,8 @@ func _aciklama(id: String) -> String:
 			return "Tuşlar ve hareketler."
 		"cikis":
 			return "Oyundan çık."
+		"isi":
+			return "Silah ateş ettikçe ısınır, kızınca sert vurur.\nKilitlenince yeşilde ateşle: soğutma dalgası!"
 		"jenerik":
 			return "Oyunda kullanılan çizim, müzik ve yazı tiplerinin\nsahipleri ve lisansları."
 		"testbotu":
@@ -742,6 +747,9 @@ func _degistir(id: String, step: int) -> void:
 			Ayar.ayar_degisti()
 		"dmermi":
 			Ayar.mermi_hizi = clampi(Ayar.mermi_hizi + step, 0, Ayar.MERMI_HIZI_ADLARI.size() - 1)
+			Ayar.ayar_degisti()
+		"isi":
+			Ayar.isi_sistemi = not Ayar.isi_sistemi
 			Ayar.ayar_degisti()
 		_:
 			return

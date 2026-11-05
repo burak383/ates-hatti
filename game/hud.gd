@@ -81,6 +81,12 @@ class Ust extends Node2D:
 	var silah := 0
 	var hizli := false
 	var dron := false
+	# v4.0 heat: 0..1, locked, the marker and the vent window while locked
+	var isi := 0.0
+	var isi_acik := true
+	var isi_kilit := false
+	var isi_isaret := 0.0
+	var isi_pencere := Vector2(0.45, 0.61)
 	var puan := 0
 	var sonraki := 0.0
 	var gorunur := true
@@ -129,6 +135,8 @@ class Ust extends Node2D:
 						_pip(Vector2(pip_x, 14), (i < hp) if not sag else (hp_max - 1 - i < hp))
 				var ex := 30.0 + maxf(30.0, hp_max * 7.0 if hp_max > 1 else 0.0) + 6.0
 				_amblem(Vector2(X.call(ex, 20.0), 4), renkler[silah], harfler[silah])
+				if isi_acik:
+					_isi_cubugu(Vector2(X.call(ex - 4.0, 28.0), 27))
 				var ix: float = X.call(ex + 28.0, 4.0)
 				if hizli:
 					Mini.yaz(self, "+", Vector2(ix, 5), Color("ffe060"))
@@ -173,6 +181,33 @@ class Ust extends Node2D:
 		draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), koyu)
 		draw_rect(Rect2(r.end.x - 1, r.position.y, 1, r.size.y), koyu)
 		draw_rect(Rect2(r.position.x + 1, r.position.y + 1, r.size.x - 2, 1), Color(1, 1, 1, 0.12))
+
+	## v4.0: the heat bar under the weapon: blue to yellow to red, a notch
+	## where the hot zone starts; locked it blinks and shows the vent
+	## window (green) and the sweeping marker (white).
+	func _isi_cubugu(p: Vector2) -> void:
+		var w := 28.0
+		draw_rect(Rect2(p.x - 1, p.y - 1, w + 2, 5), KOYU)
+		draw_rect(Rect2(p.x, p.y, w, 3), Color(0.14, 0.09, 0.2))
+		var kizgin := Player.ISI_KIZGIN / 100.0
+		if isi_kilit:
+			var yan := (kare >> 2) & 1 == 0
+			draw_rect(Rect2(p.x, p.y, w, 3), Color(0.75, 0.12, 0.08) if yan else Color(0.45, 0.06, 0.06))
+			var px0 := roundf(w * isi_pencere.x)
+			var pw := maxf(2.0, roundf(w * (isi_pencere.y - isi_pencere.x)))
+			draw_rect(Rect2(p.x + px0, p.y - 1, pw, 5), Color("50e070"))
+			draw_rect(Rect2(p.x + px0, p.y - 1, pw, 1), Color("b8ffb0"))
+			var mx := roundf(w * isi_isaret)
+			draw_rect(Rect2(p.x + mx - 1, p.y - 2, 2, 7), Color.WHITE)
+			return
+		var fw := roundf(w * clampf(isi, 0.0, 1.0))
+		if fw > 0:
+			var c := Color("4aa8ff").lerp(Color("ffd040"), clampf(isi / kizgin, 0.0, 1.0))
+			if isi >= kizgin:
+				c = Color("ffd040").lerp(Color("ff3020"), clampf((isi - kizgin) / (1.0 - kizgin), 0.0, 1.0))
+			draw_rect(Rect2(p.x, p.y, fw, 3), c)
+			draw_rect(Rect2(p.x, p.y, fw, 1), c.lightened(0.45))
+		draw_rect(Rect2(p.x + roundf(w * kizgin), p.y - 1, 1, 5), Color(1.0, 0.85, 0.6, 0.8))
 
 	func _pip(p: Vector2, dolu: bool) -> void:
 		draw_rect(Rect2(p.x - 1, p.y - 1, 7, 6), KOYU)
@@ -357,6 +392,11 @@ func _ust_doldur(u: Ust, p) -> void:
 	u.silah = clampi(p.weapon, 0, SILAH_RENK.size() - 1)
 	u.hizli = p.rapid
 	u.dron = p.dron != null and is_instance_valid(p.dron)
+	u.isi_acik = Ayar.isi_sistemi
+	u.isi = p.isi / 100.0
+	u.isi_kilit = p.isi_kilit > 0
+	u.isi_isaret = p.isi_isaret()
+	u.isi_pencere = p.isi_pencere
 	u.boss_var = bar_name.visible
 	u.queue_redraw()
 

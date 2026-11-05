@@ -50,6 +50,7 @@ const RENK := [Color(0.55, 0.85, 1.0), Color(0.6, 1.0, 0.75), Color(1.0, 0.55, 0
 ## damage per hit (rockets hit twice as hard)
 var hasar := 1
 var hedef = null               # what a homing missile is after
+var kizgin := false            # v4.0: fired by a hot gun
 
 
 func _ready() -> void:
@@ -89,6 +90,12 @@ func setup(p: Player, s_index: int, on_incline: bool, silah := -1) -> void:
 	elif weapon == Player.Weapon.R:
 		vel = vel.normalized() * R_HIZ_BAS
 		hasar = 2
+	# v4.0: hot shots (the gun above ISI_KIZGIN) hit harder and glow hotter
+	if p.kizgin():
+		hasar += 1
+		kizgin = true
+		if _hale:
+			_hale.modulate = Color(1.0, 0.45, 0.2, 0.85)
 	sprite_code = SPRITE[weapon]
 	if weapon == Player.Weapon.L:
 		sprite_code = [0x15, 0x17, 0x16, 0x18, 0x16, 0x16, 0x15, 0x16, 0x16, 0x18, 0x16, 0x17, 0x15][p.aim_dir]
@@ -155,6 +162,8 @@ func step() -> bool:
 		Parlak.goster(glow, PARLAK[weapon], vel)
 		if weapon == Player.Weapon.F:
 			glow.scale = Vector2.ONE * (1.0 + 0.15 * sin(timer * 0.8))
+		if kizgin:
+			glow.modulate = Color(1.0, 0.62, 0.38)
 		return true
 	if weapon >= Player.Weapon.G:
 		Sprites.show(sprite, "mermi_g" if weapon == Player.Weapon.G else "mermi_r")

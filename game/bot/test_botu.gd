@@ -34,6 +34,7 @@ var plan: Array = []
 var plan_bas := -1             # the place the plan starts from
 var yapilan = null             # the move being done: {"e", "k", "bas", "iz"}
 var _onceki_a := false
+var _onceki_b := false     # v4.0: fire held last frame (the vent needs a fresh press)
 var _bekle := 0                # frames waited for a move to work (flickering platforms)
 var en_iyi_kalan := INF        # progress: least cost left to the end so far
 var son_ilerleme := 0
@@ -74,6 +75,15 @@ func input(level) -> int:
 		return _last
 	_frame = f
 	_last = _karar(level)
+	# v4.0: a locked gun: let go of fire, press it once in the vent window
+	var p = _oyuncu(level) if level != null and is_instance_valid(level) else null
+	if p != null and p.isi_kilit > 0:
+		_last &= ~B
+		var m: float = p.isi_isaret()
+		var orta: float = (p.isi_pencere.x + p.isi_pencere.y) / 2.0
+		if not _onceki_b and absf(m - orta) < 0.03:
+			_last |= B
+	_onceki_b = (_last & B) != 0
 	_onceki_a = (_last & A) != 0
 	return _last
 

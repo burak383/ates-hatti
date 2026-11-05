@@ -93,6 +93,17 @@ var air_dash_used := false
 var ghosts: Array = []    # dash after-images: [Sprite2D, frames left]
 var ctrl := 0
 var ctrl_diff := 0
+## v4.0 ATEŞ HATTI heat: the gun heats with every shot and cools at rest.
+## Above ISI_KIZGIN the shots burn hotter (+1 damage); at 100 it locks up -
+## a marker sweeps the heat bar and fire pressed while it is in the green
+## window vents the heat as a blast around the player; a miss locks it longer.
+var isi := 0.0
+var isi_kilit := 0            # frames the gun stays locked
+var isi_kilit_bas := 1        # how long the lock was (for the marker)
+var isi_pencere := Vector2(0.45, 0.61)
+var isi_denendi := false      # one try per lock
+var isi_bosaltti := false     # vented at least once (the training task)
+var _son_atis := 99
 var sprite: Sprite2D
 
 
@@ -173,6 +184,7 @@ func screen_pos() -> Vector2:
 func step(input: int) -> void:
 	ctrl_diff = input & ~ctrl
 	ctrl = input
+	_isi_adim()
 	match state:
 		1: _state_spawn()
 		2: _state_alive()
@@ -303,6 +315,8 @@ func _init_attributes() -> void:
 	_eridi = false
 	tirman = false
 	platform = null
+	isi = 0.0
+	isi_kilit = 0
 
 
 ## Drop-in X: the last X if there is ground below, else the first ground from
@@ -879,6 +893,10 @@ static func nisan(tuslar: int, sola: bool, havada: bool, egimde: bool) -> int:
 func _handle_weapon_fire() -> void:
 	if surface == 4 and ctrl & DOWN:
 		return
+	if isi_kilit > 0:
+		if ctrl_diff & B:
+			_isi_bosalt_dene()
+		return
 	match weapon:
 		Weapon.M:
 			if ctrl & B:
@@ -914,6 +932,8 @@ const MERMI_SINIR := [4, 6, 10, 5, 2, 3, 2]
 
 
 func _create_bullets() -> void:
+	if isi_kilit > 0:
+		return
 	recoil_timer = 0x11 if surface == 4 or ctrl & (LEFT | RIGHT) else 0x05
 	var on_incline := weapon != Weapon.S and surface >= 6 and surface <= 0x0b
 	var count := 5 if weapon == Weapon.S or weapon == Weapon.L else 1
@@ -922,8 +942,88 @@ func _create_bullets() -> void:
 		if level.player_bullet_count(self) >= limit:
 			break
 		level.spawn_player_bullet(self, i, on_incline)
+	_isi_ekle()
 	if dron and is_instance_valid(dron):
 		dron.ates()
+
+
+# ------------------------------------------------------- v4.0: heat ----
+## heat added by one shot / volley, by weapon (REGULAR, M, S, L, F, G, R)
+const ISI_ATIS := [1.6, 1.2, 2.8, 4.0, 2.2, 2.8, 4.5]
+const ISI_KIZGIN := 65.0      # above this the shots burn hotter
+const ISI_SOGUMA := 0.55      # per frame once the gun has rested a moment
+const ISI_ATISTA := 0.1       # per frame while still firing
+const ISI_DINLEN := 16        # frames after a shot before it cools fast
+const ISI_KILIT := 96         # frames locked after overheating
+const ISI_CEZA := 30          # a missed vent locks it this much longer
+const ISI_DALGA := 60.0       # the vent blast's reach (px)
+
+
+func isi_acik() -> bool:
+	return Ayar.isi_sistemi
+
+
+func kizgin() -> bool:
+	return isi_acik() and isi >= ISI_KIZGIN and isi_kilit == 0
+
+
+## Where the marker is on the bar while locked (0..1).
+func isi_isaret() -> float:
+	return clampf(1.0 - float(isi_kilit) / float(maxi(1, isi_kilit_bas)), 0.0, 1.0)
+
+
+func _isi_adim() -> void:
+	if not isi_acik() or state != 2:
+		isi = 0.0
+		isi_kilit = 0
+		return
+	if isi_kilit > 0:
+		isi_kilit -= 1
+		if Engine.get_physics_frames() % 5 == 0:
+			Parcacik.duman(pos + Vector2(-9.0 if facing_left else 9.0, -2), 1)
+		if isi_kilit == 0:
+			isi = 70.0                  # cooled down a little, still hot
+			_son_atis = 0
+			level.sound("lift_stop")
+		return
+	_son_atis += 1
+	isi = maxf(0.0, isi - (ISI_SOGUMA if _son_atis > ISI_DINLEN else ISI_ATISTA))
+
+
+func _isi_ekle() -> void:
+	if not isi_acik():
+		return
+	_son_atis = 0
+	isi += ISI_ATIS[weapon]
+	if isi >= 100.0:
+		isi = 100.0
+		isi_kilit = ISI_KILIT
+		isi_kilit_bas = ISI_KILIT
+		isi_denendi = false
+		var a := randf_range(0.32, 0.62)
+		isi_pencere = Vector2(a, a + 0.16)
+		level.sound("overheat")
+		level.popup("AŞIRI ISINDI!", pos + Vector2(0, -38), Color("ff8a50"))
+
+
+## Fire pressed while locked: in the window it vents (a blast), else it
+## stays locked longer.
+func _isi_bosalt_dene() -> void:
+	if isi_denendi:
+		return
+	isi_denendi = true
+	var m := isi_isaret()
+	if m >= isi_pencere.x and m <= isi_pencere.y:
+		isi = 0.0
+		isi_kilit = 0
+		_son_atis = 99
+		isi_bosaltti = true
+		level.isi_dalgasi(self, ISI_DALGA)
+		level.popup("SOĞUTMA DALGASI!", pos + Vector2(0, -38), Color("8ae0ff"))
+	else:
+		isi_kilit += ISI_CEZA
+		isi_kilit_bas += ISI_CEZA
+		level.sound("hit")
 
 
 ## v2.0: the helper drone (D capsule) - lost when the player dies.

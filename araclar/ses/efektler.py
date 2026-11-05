@@ -397,6 +397,25 @@ def gorev():
     return mix(x, at(y, 0.075))
 
 
+# ------------------------------------------------------------- v4.0 heat --
+def asiri_isi():
+    """v4.0: the gun overheats: a hiss of steam over a falling alarm."""
+    n = N(0.6)
+    t = np.arange(n) / SR
+    hiss = highpass_fast(noise(16000, n), 2500) * env_adsr(n, 0.01, 0.2, 0.5, 0.3) * 0.5
+    al = pulse(sweep(1200, 500, n) * (1 + 0.03 * np.sin(2 * np.pi * 14 * t)), 0.25) * env_exp(n, 0.25) * 0.35
+    return mix(hiss, al)
+
+
+def isi_dalga():
+    """v4.0: the heat vented as a blast: a deep whoomp with a rising sizzle."""
+    n = N(0.55)
+    x = triangle(sweep(150, 40, n), 0) * env_exp(n, 0.2) * 1.0
+    x += lowpass_fast(noise(sweep(3000, 9000, n), n), 7000) * env_adsr(n, 0.005, 0.1, 0.4, 0.3) * 0.55
+    m = N(0.2)
+    return mix(x, pulse(sweep(300, 900, m), 0.5) * env_exp(m, 0.08) * 0.3)
+
+
 EFFECTS = {
     'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
     'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
@@ -406,7 +425,7 @@ EFFECTS = {
     'ekstra_can': ekstra_can, 'dalis': dalis, 'atil': atil, 'sarj': sarj, 'top_atis': top_atis,
     'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan, 'parca': parca, 'asit': asit, 'yazi': yazi,
     'carpma': carpma, 'bant': bant, 'asansor': asansor, 'durak': durak, 'merdiven': merdiven,
-    'zipla_d': zipla_d, 'gorev': gorev,
+    'zipla_d': zipla_d, 'gorev': gorev, 'asiri_isi': asiri_isi, 'isi_dalga': isi_dalga,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
@@ -416,7 +435,7 @@ LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_l
          'atil': 0.55, 'sarj': 0.6, 'top_atis': 0.9, 'gaz': 0.55, 'yumruk': 0.8, 'tirpan': 0.6,
          'parca': 0.6, 'asit': 0.7, 'yazi': 0.42,
          'carpma': 0.9, 'bant': 0.35, 'asansor': 0.5, 'durak': 0.55, 'merdiven': 0.4, 'zipla_d': 0.5,
-         'gorev': 0.6}
+         'gorev': 0.6, 'asiri_isi': 0.6, 'isi_dalga': 0.9}
 
 
 def main(only=None):
