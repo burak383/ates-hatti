@@ -87,6 +87,8 @@ func _alana_degdi(a: Area2D) -> void:
 		return
 	if hk.vur(hasar, self):
 		dunya.isabet += 1
+		if dunya.denetci and hk is Dusman:
+			dunya.denetci.dusman_vuruldu(dunya, hk)
 		patla()
 
 

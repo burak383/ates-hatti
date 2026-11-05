@@ -81,6 +81,9 @@ var _g_x0 := -1.0
 var _g_x1 := -1.0
 var _baslangic := Vector2(72, 0)
 var _bilinmeyen := {}
+var denetci = null                  # test botunun denetçisi (Denetci5), çalışıyorsa
+var son_kare_usec := 0              # son fizik karesinin süresi (test botu için)
+var vurulma := 0                    # oyuncu kaç kez vuruldu
 
 
 ## `sahne`: bolumN.tscn'den açılmış ama ağaca eklenmemiş kök.
@@ -164,7 +167,7 @@ func _sahipsiz(n: Node) -> void:
 
 
 func _ready() -> void:
-	god_mode = OS.get_cmdline_user_args().has("--god")
+	god_mode = god_mode or OS.get_cmdline_user_args().has("--god")
 	dusmansiz = OS.get_cmdline_user_args().has("--dusmansiz")
 	# PlayerStart eski oyuncu kökünde (ayağın 18 px üstü)
 	var bas := _baslangic
@@ -251,6 +254,7 @@ func _physics_process(delta: float) -> void:
 	if duraklatildi:
 		return
 	frame += 1
+	son_kare_usec = int(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000000.0)
 	kamera.guncelle(delta)
 	_dusmanlari_dogur()
 	_bayraklari_isle()
@@ -270,6 +274,25 @@ func _physics_process(delta: float) -> void:
 		if o.canli() and end_x > 0.0 and o.global_position.x >= end_x:
 			bolum_bitti()
 			break
+
+
+## Oyuncu vuruldu (test botu raporu).
+func oyuncu_vuruldu(o, sebep: String, olumcul: bool) -> void:
+	vurulma += 1
+	if denetci:
+		denetci.oyuncu_vuruldu(self, o, sebep, olumcul)
+
+
+## Test botu (takıldığında) ve --konum: oyuncuyu bir noktaya taşır.
+func isinla(nokta: Vector2, o = null) -> void:
+	if o == null:
+		o = oyuncular[0]
+	o.global_position = nokta
+	o.velocity = Vector2.ZERO
+	if not o.canli():
+		return
+	o.dm.gec("oyun")
+	kamera.baslat(Vector2(nokta.x - Kamera.TAKIP_X, nokta.y - 18.0 - Kamera.UST))
 
 
 func duraklat(acik: bool) -> void:

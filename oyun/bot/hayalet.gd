@@ -32,7 +32,8 @@ var _hava_yon := 0.0
 var _coyote := 0.0
 var _tampon := 0.0
 var _zipla_sure := 0.0
-var _atil := 0.0                # kalan atılma süresi
+var _atil := 0.0                # >0: atılıyor (geçen süre _atil_t)
+var _atil_t := 0.0
 var _atil_yon := 1.0
 var _atil_bekleme := 0.0
 var _havada_atildi := false
@@ -58,7 +59,7 @@ func _init(d) -> void:
 	cs.shape = sh
 	cs.position = Vector2(0, -Oyuncu.GOVDE_BOY / 2.0)
 	add_child(cs)
-	process_mode = Node.PROCESS_MODE_DISABLED
+	set_physics_process(false)
 	visible = false
 
 
@@ -72,7 +73,8 @@ func oyuncudan(o, kamera := true) -> Hayalet:
 	_coyote = o._coyote
 	_tampon = 0.0
 	_zipla_sure = o._zipla_sure
-	_atil = maxf(0.0, Oyuncu.ATIL_SURE - o.dm.sure) if o.dm.ad == "atil" else 0.0
+	_atil = 1.0 if o.dm.ad == "atil" else 0.0
+	_atil_t = o.dm.sure if o.dm.ad == "atil" else 0.0
 	_atil_yon = o._atil_yon
 	_atil_bekleme = o.atil_bekleme
 	_havada_atildi = o.havada_atildi
@@ -90,7 +92,13 @@ func oyuncudan(o, kamera := true) -> Hayalet:
 
 ## Bir noktada (ayak) durarak başlar; kamera yok (planlama).
 func kur(x: float, ayak: float) -> Hayalet:
-	global_position = Vector2(x, ayak)
+	# biraz yukarıdan aşağıdaki zemine oturt (eğimde de doğru yüksekliğe)
+	global_position = Vector2(x, ayak - 4.0)
+	force_update_transform()
+	set_collision_mask_value(Katman.PLATFORM, true)
+	move_and_collide(Vector2(0, 14))
+	velocity = Vector2(0, 10)
+	move_and_slide()
 	velocity = Vector2.ZERO
 	zipliyor = false
 	_hava_yon = 0.0
@@ -134,12 +142,14 @@ func adim(tuslar: int) -> void:
 		if _inis <= 0.0:
 			set_collision_mask_value(Katman.PLATFORM, true)
 	if _atil > 0.0:
+		# Oyuncu._atil_fizik ile aynı sıra: süre, hareket, bitti mi
+		_atil_t += DT
 		velocity = Vector2(_atil_yon * Oyuncu.ATIL_HIZ, 0.0)
 		_kenar()
 		move_and_slide()
 		_sikistir()
-		_atil -= DT
-		if _atil <= 0.0:
+		if _atil_t >= Oyuncu.ATIL_SURE:
+			_atil = 0.0
 			_atil_bekleme = Oyuncu.ATIL_BEKLEME
 			velocity.x = 0.0
 			_hava_yon = _yatay()
@@ -250,12 +260,9 @@ func _atil_basla() -> void:
 	if not is_on_floor():
 		_havada_atildi = true
 		zipliyor = true
-	_atil = Oyuncu.ATIL_SURE
+	_atil = 1.0
+	_atil_t = 0.0
 	velocity = Vector2(_atil_yon * Oyuncu.ATIL_HIZ, 0.0)
-	_kenar()
-	move_and_slide()
-	_sikistir()
-	_atil -= DT
 
 
 func _platformda() -> bool:
@@ -318,6 +325,7 @@ func kopya() -> Hayalet:
 	h._coyote = _coyote
 	h._zipla_sure = _zipla_sure
 	h._atil = _atil
+	h._atil_t = _atil_t
 	h._atil_yon = _atil_yon
 	h._atil_bekleme = _atil_bekleme
 	h._havada_atildi = _havada_atildi

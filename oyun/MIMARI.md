@@ -16,8 +16,11 @@ Deneme: `godot --path . -- --yeni-motor --bolum 1`
 | `oyuncu/` | Oyuncu (CharacterBody2D, durumlar), OyuncuGorunum (kareler), Tabanca (ateş + ısı) |
 | `silah/` | SilahVerisi (bir silahın sayıları), Silahlar (liste), Mermi, DusmanMermisi |
 | `dusman/` | Dusman (temel), DusmanKatalogu (bölüm adları -> betikler), düşmanlar |
+| `dusman/patron/` | PatronTemel (eski AraPatron), VeriPatronu (veriyle tanımlanan patronlar), PatronParcasi, patron mermileri ve 40 patron |
+| `mekanik/` | HareketliZemin (AnimatableBody2D: asansör, kayan platform, bant), Pres, TitrekPlatform |
 | `efekt/` | Patlama, UcanYazi |
-| `arayuz/` | MiniHud (geçici gösterge) |
+| `arayuz/` | Gosterge (bölüm içi HUD), EgitimGorevleri, MiniHud (eski geçici gösterge) |
+| `bot/` | Bot (test botu), YolHaritasi (A*), Hayalet (oyuncu hareketinin fizik dünyasındaki kopyası), PatronPilotu, Denetci5 (rapor) |
 
 ## Fizik katmanları (Katman)
 1 ZEMIN, 2 PLATFORM (tek yönlü), 3 SU_ZEMIN, 4 OYUNCU, 5 DUSMAN,
@@ -46,3 +49,19 @@ düşmanların kökü eski `pos` ile aynı (ayakta duranların ayağı +15).
 5. HUD, eğitim, ikili oyun, hikâye
 6. test botu
 7. geçiş, eski kodun silinmesi
+
+## Patronlar
+* `PatronTemel`: ekranı kilitler, saldırıları tek tek "!" ile haber verir,
+  kare tabanlı (60 Hz) mantık; `pos` = ayak noktası.
+* `VeriPatronu`: silahlar (`parca()`), saldırı sırası ve ayarlar veriyle;
+  26 patron yalnızca `_kur()` yazar.
+* Eski düşman tabanlı patronlar (tank, mech, akbaba, ejder...) `eski_tip`:
+  isabeti `vur()` içinde kendi maskeleriyle sınarlar, mermi hedefi bütün
+  ekran kadar kaba bir kutudur (mermi her kare yeniden dener).
+
+## Test botu
+`--yeni-motor --test-botu [--bolumler 1,2] [--hiz 16]`. Bot bir zıplamayı
+önce `Hayalet` üzerinde dener: aynı kapsül, aynı Godot fizik dünyası,
+oyuncunun aynı hız kuralları. Oyuncunun hareketi değişirse `Hayalet`
+de değişmeli (bot "FİZİK FARKI" sayar). v5 süreyle çalıştığı için
+hızlandırma `Engine.time_scale` iledir (bir fizik karesi hep 1/60 s).

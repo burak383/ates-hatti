@@ -17,6 +17,7 @@ var _kati := true
 
 func kur(d, h: Array) -> void:
 	dunya = d
+	add_to_group("titrek")
 	hucreler = h
 	hucreler.sort_custom(func(a, b): return a.x < b.x)
 	var bas: Vector2i = hucreler[0]

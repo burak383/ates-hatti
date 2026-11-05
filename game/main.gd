@@ -52,9 +52,9 @@ var frame := 0
 var trace_file: FileAccess
 var pilot: TestPilotu
 var hit_log: FileAccess
-var bot: TestBotu              # v1.9.3: --test-botu
-var bot2: TestBotu             # v3.6 co-op: the second player's bot (--iki-oyuncu)
-var denetci: Denetci
+var bot                       # v1.9.3: --test-botu (TestBotu; v5 motorunda Bot)
+var bot2                      # v3.6 co-op: the second player's bot (--iki-oyuncu)
+var denetci                   # Denetci (v5 motorunda Denetci5)
 var bot_bolumler: Array = []   # level numbers the bot plays, in order
 var bot_gercek := false
 
@@ -257,7 +257,12 @@ func _yeni_motor() -> void:
 		elif d.n == 3:
 			dunya.ipucu = "LAZER IŞINI: YERE YAT, ALTINDAN GEÇER"
 	dunya.bitti.connect(_on_finished)
+	if bot:
+		dunya.god_mode = not bot_gercek
+		dunya.ipucu = ""
 	add_child(dunya)
+	if bot:
+		denetci.bolum_basladi(dunya, d.n, _level_adi(level_i))
 	if args.has("silah"):
 		var harf := str(args.silah).to_upper()
 		for i in Silahlar.tum().size():
@@ -682,7 +687,7 @@ func _oyuncu_tuslari(i: int) -> int:
 
 func _read_input2() -> int:
 	if bot2:
-		return bot2.input(level if level and is_instance_valid(level) else null)
+		return bot2.input(_aktif_bolum())
 	if bot or pilot or not script_steps.is_empty():
 		return 0
 	return _oyuncu_tuslari(1)
@@ -690,7 +695,7 @@ func _read_input2() -> int:
 
 func _read_input() -> int:
 	if bot:
-		return bot.input(level if level and is_instance_valid(level) else null)
+		return bot.input(_aktif_bolum())
 	if pilot:
 		return pilot.input(level if level and is_instance_valid(level) else null)
 	if not script_steps.is_empty():
@@ -710,16 +715,30 @@ func _read_input() -> int:
 
 # ----------------------------------------------------------- test bot ----
 
+## Oynanan bölüm (eski Level ya da v5 Dunya), yoksa null.
+func _aktif_bolum():
+	if dunya and is_instance_valid(dunya):
+		return dunya
+	if level and is_instance_valid(level):
+		return level
+	return null
+
+
 func _bot_kur() -> void:
-	bot = TestBotu.new(int(args.get("tohum", "1")))
+	var yeni := args.has("yeni-motor")
+	bot = Bot.new(int(args.get("tohum", "1"))) if yeni else TestBotu.new(int(args.get("tohum", "1")))
 	if args.has("iki-oyuncu") or Ayar.oyuncu_sayisi == 2:
 		# v3.6 co-op: a second bot plays player 2 at the same time
-		bot2 = TestBotu.new(int(args.get("tohum", "1")) + 7)
+		bot2 = Bot.new(int(args.get("tohum", "1")) + 7) if yeni else TestBotu.new(int(args.get("tohum", "1")) + 7)
 		bot2.no = 2
 	bot_gercek = args.has("gercek")
 	var hiz := clampi(int(args.get("hiz", "1")), 1, 16)
 	Engine.physics_ticks_per_second = 60 * hiz
 	Engine.max_physics_steps_per_frame = maxi(8, hiz * 2)
+	if yeni:
+		# v5 motoru süreyle (delta) çalışır: hızlandırmak için zaman ölçeği
+		# (bir fizik karesi yine 1/60 s olsun)
+		Engine.time_scale = hiz
 	var kok := ""
 	if args.has("rapor"):
 		kok = str(args.rapor)
@@ -731,7 +750,7 @@ func _bot_kur() -> void:
 	var klasor := kok.path_join(ad)
 	if DirAccess.make_dir_recursive_absolute(klasor) != OK:
 		klasor = ProjectSettings.globalize_path("user://test_raporu").path_join(ad)
-	denetci = Denetci.new(klasor, SURUM)
+	denetci = Denetci5.new(klasor, SURUM) if yeni else Denetci.new(klasor, SURUM)
 	denetci.bot = bot
 	denetci.hiz = hiz
 	denetci.mod = "gerçek (canlar sayılır)" if bot_gercek else "ölümsüz"
@@ -765,8 +784,9 @@ func _bot_bolume_gec(sira: int) -> bool:
 
 
 func _bot_bolum_bitti(result: String) -> void:
-	denetci.bolum_bitti(level, result)
-	carry = level.state_for_next() if result == "clear" else {}
+	var lv = _aktif_bolum()
+	denetci.bolum_bitti(lv, result)
+	carry = (lv.sonraki_icin() if lv is Dunya else lv.state_for_next()) if result == "clear" else {}
 	resume = {}
 	var n: int = levels[level_i].n
 	await _wait_frames(90)
@@ -784,9 +804,13 @@ var _bot_bitti := false
 func _bot_durdur() -> void:
 	if _bot_bitti:
 		return
-	if level and is_instance_valid(level) and not level.done:
-		level.done = true
-		denetci.bolum_bitti(level, "durduruldu")
+	var lv = _aktif_bolum()
+	if lv is Dunya and not lv.tamam:
+		lv.tamam = true
+		denetci.bolum_bitti(lv, "durduruldu")
+	elif lv and not lv is Dunya and not lv.done:
+		lv.done = true
+		denetci.bolum_bitti(lv, "durduruldu")
 	_bot_bitir()
 
 
@@ -794,10 +818,8 @@ func _bot_bitir() -> void:
 	if _bot_bitti:
 		return
 	_bot_bitti = true
-	if level:
-		level.queue_free()
-		level = null
-	var yol := denetci.rapor_yaz()
+	_bolumu_kapat()
+	var yol: String = denetci.rapor_yaz()
 	var tam := ProjectSettings.globalize_path(yol)
 	print("TEST BOTU RAPORU: " + tam)
 	var root := Node2D.new()
@@ -860,7 +882,15 @@ func _physics_process(_delta: float) -> void:
 		script_next += 1
 	if bot and Input.is_action_just_pressed("select"):
 		_bot_durdur()
-	if bot and level and is_instance_valid(level) and not level.done:
+	if bot and dunya and is_instance_valid(dunya) and not dunya.tamam:
+		denetci.kare(dunya)
+		if denetci.sure_doldu(dunya):
+			denetci.bulgu(dunya, "BÖLÜM SÜRE İÇİNDE BİTMEDİ", Denetci.HATA,
+				"Bot bölümü %d dakikada bitiremedi; sıradaki bölüme geçiliyor." % (denetci.sure_siniri / 3600),
+				dunya.oyuncular[0].global_position)
+			dunya.tamam = true
+			_on_finished("sure")
+	elif bot and level and is_instance_valid(level) and not level.done:
 		denetci.kare(level)
 		if denetci.sure_doldu(level):
 			denetci.bulgu(level, "BÖLÜM SÜRE İÇİNDE BİTMEDİ", Denetci.HATA,
