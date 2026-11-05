@@ -1,6 +1,61 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v4.0 - STEAM HAZIRLIĞI
+---------------------
+LİSANS VE ÖZGÜNLÜK
+* Kaynağı ya da lisansı doğrulanamayan çizimler çıkarıldı ve yerlerine
+  bu oyun için çizilenler geldi: ağaçlar, kayalar, kaktüsler, agavlar,
+  mercanlar, buz kayası (cevre_v40.py); 3. bölümün askerleri (CC0 uzay
+  askerleri, siyah zırh, kırmızı vizör) ve lazer tareti. Kırmızı / mavi
+  asker görünümleri kaldırıldı (KARAKTER: KOMANDO ya da KLASİK).
+* Wenrexa mermileri (CC0) ve Chasersgaming askeri üssü (CC0) doğrulandı.
+* Ana menüye JENERİK sayfası (CC-BY / OGA-BY çizerlerinin adları);
+  oyun sonu jeneriği ve KAYNAKLAR.txt güncellendi.
+* NES'ten kalan sayı tabloları kendi değerlerimizle yeniden yazıldı:
+  zıplama ve yerçekimi, yürüme ve eğimler, nişan yönleri, mermi hızları
+  ve yönleri, yayılım açıları, düşman mermisi yönleri, düşman / oyuncu
+  çarpışma kutuları (oyuncunun kendi gövdesiyle dikdörtgen modeli),
+  eğimli zeminlerin yüzeyi, asker koşusu ve zıplaması, uçan kapsül yolları.
+
+YENİ: ISI SİSTEMİ (ATEŞ HATTI)
+* Silah ateş ettikçe ısınır, ateş kesilince soğur (silah rozetinin altında
+  mavi -> sarı -> kırmızı ısı çubuğu).
+* KIZGIN bölge (%65 üstü): mermiler daha sert vurur (+1 hasar) ve kızıl
+  parlar - ısıyı sınırda tutmak ödüllendirilir.
+* %100: silah kilitlenir. Çubukta yeşil bir pencere ve kayan bir işaret
+  belirir: işaret yeşildeyken ATEŞ'e basarsan SOĞUTMA DALGASI çıkar -
+  çevredeki düşman mermilerini yakar, düşmanları vurur, silah anında
+  soğur. Iskalarsan kilit uzar (her kilitte bir deneme).
+* AYARLAR > ISI SİSTEMİ: KAPALI ile eski sınırsız ateş. Eğitime "ısınan
+  silahı soğut" görevi, kontroller ekranına ısı notu eklendi.
+* Yeni sesler: aşırı ısınma ve soğutma dalgası.
+
+YENİ: ANADOLU EFSANELERİ (2. AŞAMA)
+* Kovanın sporları bu toprakların altında uyuyan eski masal yaratıklarını
+  uyandırıyor. Yeni çizimler, adlar, istihbarat kartları (yeni taraf:
+  EFSANE) ve yeniden yazılmış hikâye:
+    12/15 KARAKONCOLOS   kış gecelerinin kıllı gezgini (ara patron)
+    13    ALBASTI        bataklık cadısı (ara patron)
+    13    ŞAHMERAN       yılanların şahı: taçlı baş, zümrüt pullu gövde
+    14    SU ANASI       denizcilerin korktuğu su anası, uzun saçlar
+    16    ARÇURA         ormanın sahibi, kabuk ve yosun
+    17    TEPEGÖZ        Dede Korkut'un tek gözlü devi
+    18    KAF KAPISI     Kaf Dağı'nın kapısı, üstünde Zümrüdüanka
+  2. aşamanın dronları artık yarasa kanatlı nazar boncukları.
+
+YENİ: İNGİLİZCE
+* AYARLAR > DİL / LANGUAGE: TÜRKÇE ya da ENGLISH (ilk açılışta sistemin
+  dili). Menüler, HUD, ipuçları, eğitim, istihbarat kartları, hikâye,
+  jenerik İngilizce (assets/dil/en.json, araclar/dil/en_sozluk.py).
+* AYARLAR iki sayfa: oyun (dil, karakter, ısı, otomatik ateş, düşman
+  mermisi, eğitim) ve GÖRÜNTÜ VE SES.
+
+DÜZELTMELER
+* Bir ölümden sonra yeniden doğuş, ekranın üstü bir sütunun içine denk
+  geldiğinde oyuncuyu duvarın içine koyabiliyordu (3. bölüm şaftı).
+* Test botu ısı kilidini de yönetiyor (yeşilde ateş).
+
 v3.7
 ----
 Ayrıntılı analizin bulguları (ses, oynanış, grafik) düzeltildi.

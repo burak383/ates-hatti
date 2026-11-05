@@ -349,6 +349,15 @@ Komut satırı seçenekleri (AtesHatti.exe -- ... şeklinde):
   --sessiz     ses yok
 
 
+v4.0 (KISACA)
+-------------
+ISI SİSTEMİ: silah ateş ettikçe ısınır; kızgınken sert vurur, %100'de
+kilitlenir - çubuktaki işaret yeşildeyken ATEŞ'e basarsan soğutma dalgası
+çıkar. 2. aşamada Anadolu efsaneleri (Şahmeran, Tepegöz, Su Anası,
+Arçura, Karakoncolos, Albastı, Kaf Kapısı). İngilizce (AYARLAR > DİL /
+LANGUAGE). Lisansı doğrulanamayan çizimler değişti; ANA MENÜ > JENERİK.
+Ayrıntılar DEGISIKLIKLER.txt dosyasında.
+
 v3.7 (KISACA)
 -------------
 Ses, oynanış ve grafik analizinin bulguları düzeltildi: yengeçler artık

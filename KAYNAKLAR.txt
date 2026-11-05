@@ -128,3 +128,10 @@ v3.7) Bu oyun için yapılanlar: kanal, magara, kalinti, ana_gemi,
    efektleri (carpma, bant, asansor, durak, merdiven, zipla_d, gorev -
    araclar/ses/efektler.py); temaların zemin kaplamaları ve sıvıları
    (araclar/grafik/kaplama_v37.py).
+
+v4.0) Bu oyun için yapılanlar: ağaç / kaya / kaktüs süsleri (cevre_v40.py),
+   3. bölüm lazer tareti (magma.py), Anadolu efsaneleri - Şahmeran'ın başı
+   ve gövdesi, nazar dronları, Tepegöz'ün gözü, Zümrüdüanka (anadolu_v40.py;
+   Tepegöz / Karakoncolos golem, Arçura Andromalius, Albastı bataklık
+   yaratığı, Su Anası ve Kaf Kapısı kendi çizimlerimizden yeniden boyandı),
+   ısı sesleri, İngilizce çeviri.
