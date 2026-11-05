@@ -1,0 +1,251 @@
+## 2. aşamanın yaratıkları (tek betik, tür attrs'ta). Her birinin bir
+## nedeni var - asker değil, yabancı bir ekosistemin hayvanları:
+##   0 YENGEÇ     yerde sana koşar, son adımları atılarak geçer
+##   1 SIÇRAYAN   bekler, sonra yay çizerek üstüne sıçrar
+##   2 AHTAPOT    yerin üstünde süzülür, dümdüz aşağı spor bırakır
+##   3 SALYANGOZ  durur, yaklaşınca 3 asit damlası yelpazesi tükürür
+##   4 SOLUCAN    yerin altında saklanır (vurulmaz), üstünden geçince çıkıp ısırır
+##   5 KURBAĞA    devriye gezer, sana sıçrar, zıpkınını saplar
+##   6 BALIK      suda yaşar, sana doğru yay çizerek sıçrar
+##   7 SPOR       süzülen spor: sana yaklaşır, vurulunca / yakında 6 damlaya patlar
+##   8 YUMURTA    yumurta kümesi: yakınındayken yengeç çıkarır (8 isabet)
+##   9 MAYIN      sudaki yüzen mayın: değmek öldürür
+extends Dusman
+
+enum { YENGEC, SICRAYAN, AHTAPOT, SALYANGOZ, SOLUCAN, KURBAGA, BALIK, SPOR, YUMURTA, MAYIN }
+const AD := ["yengec", "sicrayan", "ahtapot", "salyangoz", "solucan", "kurbaga", "balik", "spor", "yumurta", "mayin"]
+const G := 720.0
+const KUTU := [Rect2(-13, -10, 26, 25), Rect2(-12, -6, 24, 21), Rect2(-11, -15, 22, 30), Rect2(-14, -12, 28, 27),
+	Rect2(-8, -14, 16, 29), Rect2(-12, -18, 24, 33), Rect2(-12, -9, 24, 18), Rect2(-6, -6, 12, 12),
+	Rect2(-15, -9, 30, 24), Rect2(-16, -16, 32, 32)]
+const CAN := [3, 3, 4, 6, 4, 5, 2, 1, 8, 3]
+const PUAN := [300, 400, 500, 600, 500, 700, 300, 200, 1000, 300]
+
+var cins := 0
+var sola := true
+var _t := 0
+var _havada := false
+var _evre := 0
+var _bas := Vector2()
+var _cocuklar: Array = []
+
+
+func kur() -> void:
+	cins = clampi(attrs & 15, 0, 9)
+	puan = PUAN[cins]
+	can.kur(CAN[cins])
+	kutular(0, KUTU[cins], KUTU[cins])
+	govde_kutu.set_meta("sebep", AD[cins])
+	_t = randi() % 40
+	if cins in [YENGEC, SICRAYAN, SALYANGOZ, SOLUCAN, KURBAGA, YUMURTA]:
+		govde_kur(15.0, 6.0, 18.0)
+		yere_otur()
+	_bas = global_position
+	match cins:
+		SICRAYAN: _t = 30 + randi() % 50
+		SALYANGOZ: _t = 40
+		YUMURTA: _t = 60
+		SOLUCAN, BALIK:
+			_gizli(true)
+			if cins == BALIK:
+				_t = 40 + randi() % 60
+
+
+func _gizli(evet: bool) -> void:
+	hedef_kutu.monitorable = not evet
+	govde_kutu.monitorable = not evet
+	if evet:
+		remove_from_group("hedef")
+	elif not is_in_group("hedef"):
+		add_to_group("hedef")
+
+
+func davran(delta: float) -> void:
+	_t += 1
+	var o = en_yakin_oyuncu()
+	var op: Vector2 = hedef_noktasi(o) if o else global_position
+	match cins:
+		YENGEC:
+			if not _ucus(delta):
+				if o:
+					sola = op.x < global_position.x
+				var yakin: bool = o != null and absf(op.x - global_position.x) < 48
+				yuru(-1.0 if sola else 1.0, 87.0 if yakin else 48.0, delta, 15.0, G)
+		SICRAYAN:
+			if not _ucus(delta):
+				yuru(0.0, 0.0, delta, 15.0, G)
+				if o and _t > 70 and absf(op.x - global_position.x) < 160:
+					_zipla(op, clampf(absf(op.x - global_position.x) / 40.0, 0.8, 2.4) * 60.0, -264.0)
+		KURBAGA:
+			if not _ucus(delta):
+				if _evre > 0:
+					_evre -= 1
+					yuru(0.0, 0.0, delta, 15.0, G)
+				elif o and absf(op.x - global_position.x) < 34 and _t > 30:
+					sola = op.x < global_position.x
+					_evre = 24
+					_t = 0
+				elif o and absf(op.x - global_position.x) < 140 and _t > 80:
+					_zipla(op, clampf(absf(op.x - global_position.x) / 36.0, 1.0, 2.6) * 60.0, -228.0)
+				else:
+					if o:
+						sola = op.x < global_position.x
+					yuru(-1.0 if sola else 1.0, 36.0, delta, 15.0, G)
+		AHTAPOT:
+			if o:
+				var dx: float = op.x - global_position.x
+				global_position.x += clampf(dx * 0.01, -0.5, 0.5)
+				sola = dx < 0
+			global_position.y = _bas.y + sin(_t * 0.06) * 6.0
+			if _t % 110 == 60 and o and absf(op.x - global_position.x) < 90:
+				dunya.dusman_mermisi(global_position + Vector2(0, 12), Vector2(0, 84), "ahtapot")
+		SALYANGOZ:
+			yuru(0.0, 0.0, delta, 15.0, G)
+			if o:
+				sola = op.x < global_position.x
+			if _evre > 0:
+				_evre -= 1
+				if _evre == 10 and o:
+					var from := global_position + Vector2(-12 if sola else 12, -6)
+					var v := Dunya.nisanli_hiz(from, op, 1)
+					for a in [-0.25, 0.0, 0.25]:
+						dunya.dusman_mermisi(from, v.rotated(a), "salyangoz")
+					dunya.ses("enemy_fire")
+			elif o and _t > 100 and absf(op.x - global_position.x) < 200:
+				_evre = 40
+				_t = 0
+		SOLUCAN:
+			_solucan(o, op)
+		BALIK:
+			_balik(o, op, delta)
+		SPOR:
+			if o:
+				var d: Vector2 = op - global_position
+				global_position += d.normalized() * 0.45
+				if d.length() < 26:
+					_spor_patla()
+					return
+			global_position.y += sin(_t * 0.1) * 0.3
+		YUMURTA:
+			yuru(0.0, 0.0, delta, 15.0, G)
+			_cocuklar = _cocuklar.filter(func(c): return is_instance_valid(c) and not c.olu)
+			if o and _t > 240 and absf(op.x - global_position.x) < 180 and _cocuklar.size() < 2:
+				_t = 0
+				_evre = 20
+				var c = dunya.dogur("yaratik", global_position + Vector2(0, -2), YENGEC)
+				if c:
+					c.sola = op.x < global_position.x
+					_cocuklar.append(c)
+			if _evre > 0:
+				_evre -= 1
+		MAYIN:
+			global_position.y = _bas.y + sin(_t * 0.05) * 3.0
+	_goster()
+
+
+## Havadaysa düşer, inince durur. Uçuyorsa true.
+func _ucus(delta: float) -> bool:
+	if not _havada:
+		return false
+	velocity.y += G * delta
+	move_and_slide()
+	if is_on_floor() and velocity.y >= 0.0:
+		_havada = false
+		velocity = Vector2.ZERO
+		_t = 0
+	return true
+
+
+func _zipla(op: Vector2, vx: float, vy: float) -> void:
+	sola = op.x < global_position.x
+	_havada = true
+	velocity = Vector2((-1.0 if sola else 1.0) * vx, vy)
+	dunya.ses("creature_jump")
+
+
+func _solucan(o, op: Vector2) -> void:
+	match _evre:
+		0:
+			if o and _t > 60 and absf(op.x - global_position.x) < 56:
+				_evre = 1
+				_t = 0
+				hedef_kutu.monitorable = true
+				add_to_group("hedef")
+				dunya.ses("dive")
+				sola = op.x < global_position.x
+		1:
+			if _t >= 20:
+				_evre = 2
+				_t = 0
+				govde_kutu.monitorable = true
+		2:
+			if _t >= 60:
+				_evre = 3
+				_t = 0
+				govde_kutu.monitorable = false
+		3:
+			if _t >= 20:
+				_evre = 0
+				_t = 0
+				_gizli(true)
+
+
+func _balik(o, op: Vector2, delta: float) -> void:
+	if _havada:
+		velocity.y += 576.0 * delta
+		position += velocity * delta
+		if velocity.y > 0 and global_position.y >= _bas.y:
+			global_position = Vector2(global_position.x, _bas.y)
+			_havada = false
+			_gizli(true)
+			_t = 0
+			Parcacik.kivilcim(global_position, Vector2.UP, 6, Color(0.7, 0.9, 1.0))
+		return
+	if o and _t > 100 and absf(op.x - global_position.x) < 150:
+		sola = op.x < global_position.x
+		_havada = true
+		_gizli(false)
+		velocity = Vector2(clampf((op.x - global_position.x) / 60.0, -1.8, 1.8) * 60.0, -312.0)
+		Parcacik.kivilcim(global_position, Vector2.UP, 8, Color(0.7, 0.9, 1.0))
+		dunya.ses("creature_jump")
+
+
+func _spor_patla() -> void:
+	for k in 6:
+		dunya.dusman_mermisi(global_position, Vector2.from_angle(k * TAU / 6.0 + 0.3) * 72.0, "spor")
+	if not olu:
+		olu = true
+		dunya.puan_ekle(puan)
+		_kutulari_kapat()
+	patla()
+
+
+func oldu() -> void:
+	if cins == SPOR:
+		_spor_patla()
+		return
+	patla(cins == MAYIN or cins == YUMURTA)
+
+
+func _goster() -> void:
+	var k := ""
+	match cins:
+		YENGEC: k = "yengec_%d" % ((_t >> 2) % 4)
+		SICRAYAN: k = "sicrayan_zipla" if _havada else "sicrayan_dur_%d" % ((_t >> 3) % 4)
+		AHTAPOT: k = "ahtapot_%d" % ((_t >> 3) % 4)
+		SALYANGOZ: k = "salyangoz_tukur_%d" % clampi((40 - _evre) / 4, 0, 9) if _evre > 0 else "salyangoz_dur_%d" % ((_t >> 4) % 4)
+		SOLUCAN:
+			match _evre:
+				1: k = "tsolucan_cik_%d" % clampi(_t / 2, 0, 9)
+				2: k = "tsolucan_isir_%d" % ((_t >> 2) % 6)
+				3: k = "tsolucan_cik_%d" % clampi(9 - _t / 2, 0, 9)
+				_: k = "-"
+		KURBAGA: k = "kurbaga_atak_%d" % clampi((24 - _evre) / 6, 0, 3) if _evre > 0 else "kurbaga_yuru_%d" % ((_t >> 3) % 6)
+		BALIK: k = "balik_%d" % ((_t >> 2) % 4) if _havada else "-"
+		SPOR: k = "spor_%d" % ((_t >> 3) % 4)
+		YUMURTA: k = "yumurta_acik" if _evre > 0 else "yumurta_%d" % ((_t >> 4) % 4)
+		MAYIN: k = "mayin"
+	anahtar = k
+	kod_attr = 0x40 if sola else 0
+	if cins == BALIK:
+		sprite.rotation = velocity.angle() + (PI if velocity.x < 0 else 0.0) if _havada else 0.0

@@ -318,7 +318,8 @@ func dogur(tur: String, p: Vector2, attrs := 0) -> Node:
 	e.tur = tur
 	e.attrs = attrs
 	e.position = p
-	aktorler.add_child(e)
+	# fizik sorguları sırasında (bir isabetin içinden) de çağrılabilir
+	aktorler.add_child.call_deferred(e)
 	return e
 
 
@@ -330,7 +331,7 @@ func dusman_mermisi(p: Vector2, hiz: Vector2, kaynak: String, gumus := false) ->
 	m.kur(self, hiz * Ayar.mermi_carpani(), kaynak)
 	m.gumus = gumus
 	m.add_to_group("dusman_mermisi")
-	aktorler.add_child(m)
+	aktorler.add_child.call_deferred(m)
 	return m
 
 

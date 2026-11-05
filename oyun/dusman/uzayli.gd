@@ -1,0 +1,47 @@
+## Bataklık uzaylısı: sana doğru sürünür, birkaç adım kalınca atılır. 4 isabet.
+extends Dusman
+
+const G := 720.0
+
+var _t := 0
+var _sola := true
+var _havada := false
+
+
+func kur() -> void:
+	puan = 500
+	can.kur(4)
+	kutular(0, Rect2(-16, -12, 32, 27), Rect2(-16, -12, 32, 27))
+	govde_kur(15.0, 8.0, 20.0)
+	yere_otur()
+	_t = 40 + randi() % 40
+
+
+func davran(delta: float) -> void:
+	_t += 1
+	var o = en_yakin_oyuncu()
+	if _havada:
+		velocity.y += G * delta
+		move_and_slide()
+		if is_on_floor() and velocity.y >= 0.0:
+			_havada = false
+			velocity = Vector2.ZERO
+			_t = 0
+		anahtar = "uzayli_zipla"
+		kod_attr = 0x40 if _sola else 0
+		return
+	if o:
+		_sola = o.global_position.x < global_position.x
+	yuru(-1.0 if _sola else 1.0, 45.0, delta, 15.0, G)
+	if o and _t > 70 and is_on_floor():
+		var d: float = absf(o.global_position.x - global_position.x)
+		if d < 110 and d > 30:
+			_havada = true
+			velocity = Vector2((-1.0 if _sola else 1.0) * 120.0, -216.0)
+			dunya.ses("creature_jump")
+	anahtar = "uzayli_yuru_%d" % ((_t >> 3) % 6)
+	kod_attr = 0x40 if _sola else 0
+
+
+func oldu() -> void:
+	patla()

@@ -114,6 +114,7 @@ func _physics_process(delta: float) -> void:
 	_ciz()
 
 
+## Alt sınıflar değiştirebilir (ekranın dışında da yaşayanlar).
 func _ekran_disi() -> bool:
 	var s: Vector2 = global_position - dunya.cam
 	return s.x < 6.0 or s.x > Dunya.VIEW.x + 48.0 or s.y >= 248.0 or s.y < -64.0
@@ -221,6 +222,44 @@ func patla(buyuk := false) -> void:
 
 
 # ---------------------------------------------------------- yardımcılar --
+
+## Yürüyen düşman: Godot fiziğiyle yerde duran bir kapsül gövde (altı
+## köke göre `ayak` aşağıda).
+func govde_kur(ayak := 15.0, yaricap := 5.0, boy := 24.0) -> void:
+	collision_mask = Katman.maske([Katman.ZEMIN, Katman.PLATFORM, Katman.SU_ZEMIN])
+	floor_snap_length = 6.0
+	floor_max_angle = deg_to_rad(50.0)
+	floor_constant_speed = true
+	var cs := CollisionShape2D.new()
+	var sh := CapsuleShape2D.new()
+	sh.radius = yaricap
+	sh.height = maxf(boy, yaricap * 2.0)
+	cs.shape = sh
+	cs.position = Vector2(0, ayak - sh.height / 2.0)
+	add_child(cs)
+
+
+## Yerde `yon` (-1 / 1) yönünde yürür; kenarda ve duvarda durur. Havada
+## düşer. Yürüyebildiyse true.
+func yuru(yon: float, hiz: float, delta: float, ayak := 15.0, g := 720.0) -> bool:
+	var ilerle := true
+	if is_on_floor():
+		var on := global_position + Vector2(yon * 14.0, ayak + 5.0)
+		if dunya.fizik.kod_px(on) == 0 or is_on_wall() and get_wall_normal().x * yon < 0.0:
+			ilerle = false
+	velocity.x = yon * hiz if ilerle else 0.0
+	velocity.y = minf(velocity.y + g * delta, 300.0)
+	move_and_slide()
+	return ilerle
+
+
+## Oyuncuyu vuran bir bölge (lazer ışını, alev, gaz...): önce kapalı.
+func tehlike(kutu: Rect2, sebep := "") -> Area2D:
+	var a := Kutular.alan(kutu, Katman.DUSMAN_VURUS, [])
+	a.set_meta("sebep", sebep if sebep != "" else tur)
+	a.monitorable = false
+	add_child(a)
+	return a
 
 func en_yakin_oyuncu():
 	return dunya.en_yakin_oyuncu(global_position)
