@@ -18,6 +18,23 @@ const NISANLAR := [
 	[0.0, Vector2(8, -7)],         # 5 ileri, yatarken
 	[90.0, Vector2(0, -14)],       # 6 tam aşağı (havada)
 ]
+## KOMANDO görünümünde namlunun ucu (sağa bakarken, ayağa göre): her
+## pozun karesindeki silahın gerçek ucundan ölçüldü (silahın gri
+## piksellerinin nişan yönündeki en uç noktası + 2 px).
+## [nişan, durum] -> nokta; durum: yer, kos, hava, su, merdiven.
+const KOMANDO_NAMLU := {
+	Vector2i(0, 0): Vector2(-6, -56), Vector2i(0, 2): Vector2(-6, -54), Vector2i(0, 3): Vector2(-5, -56),
+	Vector2i(1, 1): Vector2(18, -46), Vector2i(1, 2): Vector2(18, -42), Vector2i(1, 3): Vector2(19, -45),
+	Vector2i(2, 0): Vector2(20, -31), Vector2i(2, 1): Vector2(18, -31), Vector2i(2, 2): Vector2(20, -31),
+	Vector2i(2, 3): Vector2(20, -31), Vector2i(2, 4): Vector2(40, -33),
+	Vector2i(3, 1): Vector2(18, -18), Vector2i(3, 2): Vector2(18, -18),
+	Vector2i(4, 0): Vector2(20, -24), Vector2i(5, 0): Vector2(16, -7), Vector2i(6, 2): Vector2(-8, -10),
+}
+const YER := 0
+const KOS := 1
+const HAVA := 2
+const SU := 3
+const MERDIVEN := 4
 const EGIM_CAPRAZ := 27.5          # eğimdeki çaprazlar daha yatık
 const EGIM_YUKARI_NAMLU := -29.0
 const YAYILIM := [0.0, -10.0, 10.0, -20.0, 20.0]
@@ -114,7 +131,7 @@ func ates() -> void:
 	geri_tepme = 0.28 if o.suda or o.girdi.yatay() != 0.0 else 0.08
 	var egimde: bool = v.yayilim == 0.0 and o.egimde()
 	var aci := aci_derece(o.nisan, egimde)
-	var namlu: Vector2 = o.global_position + namlu_konum(o.nisan, egimde)
+	var namlu: Vector2 = o.global_position + namlu_konum(o.nisan, egimde, durum())
 	var kiz := kizgin()
 	for i in v.adet:
 		if _mermi_sayisi() >= v.sinir:
@@ -146,12 +163,30 @@ static func aci_derece(nisan: int, egimde: bool) -> float:
 	return a if sag else 180.0 - a
 
 
-static func namlu_konum(nisan: int, egimde: bool) -> Vector2:
+## Oyuncunun şimdiki pozu (namlunun yeri buna göre).
+func durum() -> int:
+	var o = oyuncu
+	if o.dm.ad == "merdiven":
+		return MERDIVEN
+	if o.suda:
+		return SU
+	if not o.is_on_floor():
+		return HAVA
+	return KOS if o.girdi.yatay() != 0.0 else YER
+
+
+static func namlu_konum(nisan: int, egimde: bool, durum_ := YER) -> Vector2:
 	var sag := nisan <= 6
 	var i := nisan if sag else 12 - nisan
 	var m: Vector2 = NISANLAR[i][1]
 	if egimde and i == 1:
 		m.y = EGIM_YUKARI_NAMLU
+	if Ayar.karakter_onek() == "pg":
+		# KOMANDO'nun silahı daha uzun: o pozun karesindeki namlu ucu
+		for d in [durum_, KOS, YER, HAVA]:
+			if KOMANDO_NAMLU.has(Vector2i(i, d)):
+				m = KOMANDO_NAMLU[Vector2i(i, d)]
+				break
 	return m if sag else Vector2(-m.x, m.y)
 
 

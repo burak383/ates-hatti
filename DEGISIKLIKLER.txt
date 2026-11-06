@@ -1,6 +1,13 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.0.1 - NAMLU
+--------------
+* KOMANDO görünümünde mermiler artık silahın ucundan çıkıyor (eskiden
+  KLASİK karakterin küçük silahına göre ayarlıydı, gövdeden çıkıyor gibi
+  görünüyordu). Her pozun (ayakta, koşarken, havada, suda, yatarken,
+  yukarı, çapraz, merdivende) namlu ucu kendi karesinden ölçüldü.
+
 v5.0 - YENİ MOTOR
 ----------------
 Oyunun bütün kodu sıfırdan, Godot'nun kendi fizik motoru üzerine yeniden
