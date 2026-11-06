@@ -50,7 +50,7 @@ func _init(d) -> void:
 	collision_layer = 0
 	collision_mask = Katman.maske([Katman.ZEMIN, Katman.PLATFORM, Katman.SU_ZEMIN])
 	floor_snap_length = 6.0
-	floor_max_angle = deg_to_rad(70.0)   # kenarın yuvarlak köşesinde de durulsun
+	floor_max_angle = deg_to_rad(50.0)   # kenarın yuvarlak köşesinde de durulsun
 	floor_constant_speed = true
 	floor_stop_on_slope = true
 	safe_margin = 0.05
