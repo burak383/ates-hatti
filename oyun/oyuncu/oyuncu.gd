@@ -72,7 +72,7 @@ func _ready() -> void:
 	collision_layer = Katman.bit(Katman.OYUNCU)
 	collision_mask = Katman.maske([Katman.ZEMIN, Katman.PLATFORM, Katman.SU_ZEMIN])
 	floor_snap_length = 6.0
-	floor_max_angle = deg_to_rad(50.0)
+	floor_max_angle = deg_to_rad(70.0)   # kenarın yuvarlak köşesinde de durulsun
 	floor_constant_speed = true
 	floor_stop_on_slope = true
 	safe_margin = 0.05
@@ -438,6 +438,8 @@ func _merdiven_fizik(_delta: float) -> void:
 		_zipla_sure = 0.0
 		_hava_yon = girdi.yatay()
 		dm.gec("oyun")
+		# hemen bir adım: "yerde" bilgisi merdivene tutunmadan önceki yerden kalmasın
+		move_and_slide()
 		return
 	var dy := 0.0
 	if girdi.basili(Girdi.YUKARI):

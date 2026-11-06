@@ -57,6 +57,12 @@ func _al() -> Hayalet:
 
 
 func _birak() -> void:
+	# zamanlı denemeler titrek platformları ileri sardıysa geri al
+	for i in _kullanilan:
+		if _havuz[i].zamanli:
+			for tp in dunya.get_tree().get_nodes_in_group("titrek"):
+				tp.gercege_don()
+			break
 	_kullanilan = 0
 
 
@@ -95,6 +101,8 @@ func _kopya(f: Hayalet) -> Hayalet:
 	g.ctrl = f.ctrl
 	g._onceki = f._onceki
 	g.kamerali = f.kamerali
+	g.zamanli = f.zamanli
+	g._kare = f._kare
 	g.cam = f.cam
 	g.olum = ""
 	g.iz.clear()

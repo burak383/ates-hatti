@@ -77,7 +77,7 @@ func guncelle(delta: float) -> void:
 			# oyuncunun başı (ayaktan ~18 px yukarısı) eski kodla aynı yerde dursun
 			if ust_y - 18.0 - cam.y < UST:
 				cam.y = ust_y - 18.0 - UST
-			elif s.y - 18.0 > ALT and dunya.allow_scroll_down and o.yerde_mi():
+			elif s.y - 18.0 > ALT and dunya.allow_scroll_down:
 				cam.y = minf(o.global_position.y - 18.0 - ALT, ust_y - 18.0 - 32.0)
 	dunya.cam = _sinirla(cam)
 	var off := Vector2.ZERO

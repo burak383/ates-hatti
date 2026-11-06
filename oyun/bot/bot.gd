@@ -114,6 +114,9 @@ func _karar(d) -> int:
 	if yapilan != null and yapilan.e.tip == "tirman":
 		bits = (bits & B) | int(yapilan.e.yon)
 	_takilma(d, p)
+	if iz_yaz and t - son_ilerleme > 600 and t % 60 == 0:
+		print("BOT bekliyor dur=%s akt=%d pc=%s fizik=%s bits=%d plan0=%s p=%s v=%s bekle=%d" % [str(d.duraklatildi), d.aktorler.process_mode, str(p.can_process()), str(p.is_physics_processing()), bits, str([plan[0].tip, plan[0].get("kalkis", -1), plan[0].to]) if not plan.is_empty() else "-",
+			str(p.global_position), str(p.velocity), _bekle])
 	return bits
 
 
@@ -415,6 +418,9 @@ func _en_yakin(d, pp: Vector2):
 func _takilma(d, p) -> void:
 	if t - son_ilerleme < TAKILMA_KARE:
 		return
+	if iz_yaz:
+		print("BOT TAKILDI p=%s cam=%s sinir=%s yapilan=%s plan=%d durum=%s yerde=%s patron=%s" % [str(p.global_position), str(d.cam),
+			str(d.kamera.sinir_x), str(yapilan.e.tip) if yapilan else "-", plan.size(), p.dm.ad, str(p.is_on_floor()), str(d.patron)])
 	if denetci:
 		var neden := "Harita, kamera ya da bir engel oyuncuyu durduruyor olabilir (ya da bot bu geçişi beceremiyor)."
 		var sx: float = p.global_position.x - d.cam.x

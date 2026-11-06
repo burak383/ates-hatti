@@ -40,6 +40,8 @@ var _havada_atildi := false
 var _inis := 0.0
 var yuzey := 0
 var suda := false
+var zamanli := false            # titrek platformlar zamanla yanıp sönsün mü
+var _kare := 0
 const DT := 1.0 / 60.0
 
 
@@ -48,7 +50,7 @@ func _init(d) -> void:
 	collision_layer = 0
 	collision_mask = Katman.maske([Katman.ZEMIN, Katman.PLATFORM, Katman.SU_ZEMIN])
 	floor_snap_length = 6.0
-	floor_max_angle = deg_to_rad(50.0)
+	floor_max_angle = deg_to_rad(70.0)   # kenarın yuvarlak köşesinde de durulsun
 	floor_constant_speed = true
 	floor_stop_on_slope = true
 	safe_margin = 0.05
@@ -86,7 +88,17 @@ func oyuncudan(o, kamera := true) -> Hayalet:
 	cam = dunya.cam
 	olum = ""
 	iz.clear()
+	zamanli = true
+	_kare = dunya.frame
 	_yerlestir()
+	# havuzdaki gövdenin "yerde mi" bilgisi önceki kullanımdan kalmasın:
+	# gerçek oyuncununkine eşitle (konum değişmeden)
+	var v := velocity
+	velocity = Vector2(0, 10) if o.is_on_floor() else Vector2(0, -1)
+	move_and_slide()
+	global_position = o.global_position
+	_yerlestir()
+	velocity = v
 	return self
 
 
@@ -112,6 +124,7 @@ func kur(x: float, ayak: float) -> Hayalet:
 	_onceki = 0
 	ctrl = 0
 	kamerali = false
+	zamanli = false
 	olum = ""
 	iz.clear()
 	_yerlestir()
@@ -130,6 +143,10 @@ func yerde() -> bool:
 func adim(tuslar: int) -> void:
 	if olum != "":
 		return
+	if zamanli:
+		_kare += 1
+		for tp in get_tree().get_nodes_in_group("titrek"):
+			tp._sekil.disabled = not tp.kati_mi(_kare)
 	_onceki = ctrl
 	ctrl = tuslar
 	if ctrl & SAG and ctrl & SOL:
@@ -228,8 +245,14 @@ func adim(tuslar: int) -> void:
 
 func _son() -> void:
 	if kamerali:
-		# kamera yalnızca sağa kayar (bot için yeter)
+		# Kamera ile aynı: sağa kayar (geri dönmez), yukarı / aşağı izler
 		cam.x = maxf(cam.x, minf(global_position.x - Kamera.TAKIP_X, dunya.kamera.sinir_x if dunya.kamera.sinir_x < INF else INF))
+		var bas := global_position.y - 18.0 - cam.y
+		if bas < Kamera.UST:
+			cam.y = global_position.y - 18.0 - Kamera.UST
+		elif bas > Kamera.ALT and dunya.allow_scroll_down:
+			cam.y = global_position.y - 18.0 - Kamera.ALT
+		cam = cam.clamp(Vector2.ZERO, (dunya.level_size - Dunya.VIEW).max(Vector2.ZERO))
 	var dip: float = (cam.y if kamerali else dunya.cam.y) + Dunya.VIEW.y + 2.0
 	if kamerali and global_position.y >= dip:
 		olum = "dusme"

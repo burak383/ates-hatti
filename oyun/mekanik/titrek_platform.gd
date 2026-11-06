@@ -35,6 +35,16 @@ func kur(d, h: Array) -> void:
 	add_child(_sekil)
 
 
+## Bu karede katı mı (test botunun hayaleti ileriyi böyle görür).
+func kati_mi(kare: int) -> bool:
+	return (kare + evre) % DONGU < DONGU - YOK
+
+
+## Şimdiki duruma döndür (hayalet bir şeyi denedikten sonra).
+func gercege_don() -> void:
+	_sekil.disabled = not _kati
+
+
 func _physics_process(_delta: float) -> void:
 	var k: int = (dunya.frame + evre) % DONGU
 	var kati := k < DONGU - YOK
