@@ -9,13 +9,13 @@ import os
 from PIL import Image, ImageDraw
 
 
-def serit_yap(kaynak, klasor, F, ofset, namlular=(), ucan=False):
+def serit_yap(kaynak, klasor, F, ofset, namlular=(), ucan=False, sabit=False):
     os.makedirs(klasor, exist_ok=True)
     art = Image.open(kaynak).convert('RGBA')
     for anim in ('Idle', 'Walk', 'Attack'):
         s = Image.new('RGBA', (F * 6, F), (0, 0, 0, 0))
         for i in range(6):
-            dy = ([0, -1, -2, -1, 0, 1][i] if ucan else (1 if (i // 2) % 2 else 0))
+            dy = 0 if sabit else ([0, -1, -2, -1, 0, 1][i] if ucan else (1 if (i // 2) % 2 else 0))
             f = Image.new('RGBA', (F, F), (0, 0, 0, 0))
             f.alpha_composite(art, (ofset[0], ofset[1] + dy))
             if anim == 'Attack' and i % 3 == 0:
