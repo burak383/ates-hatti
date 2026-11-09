@@ -1,6 +1,14 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.6 - YENİ TEKNE
+-----------------
+* Nehir Geçidi'nin teknesi yeniden yapıldı: Blender'da 3B modellenip
+  önceden render edilmiş hücumbotu (derin V gövde, beyaz-lacivert boya,
+  kırmızı yarış şeridi, rüzgârlıklı konsol, T-top ve radar, paslanmaz
+  korkuluklar, seyir fenerleri, ikiz motor). Yeni çizim yöntemi:
+  araclar/grafik/blender/ (3B model -> 16-bit sprite).
+
 v5.5 - REKORLAR
 ---------------
 SİLAH SEVİYESİ GÖRÜNÜŞTE

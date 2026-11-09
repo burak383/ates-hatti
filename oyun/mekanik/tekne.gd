@@ -26,6 +26,7 @@ var konumlar := PackedFloat32Array()
 var bas_x := 0.0
 var _sekil: CollisionShape2D
 var _resim: Sprite2D
+var _resim_kayma := Vector2.ZERO
 var _kopuk: Node2D
 var _motor_ses := false
 
@@ -52,9 +53,18 @@ func kur(d, tanim: String, x: float, y: float) -> void:
 	_sekil.one_way_collision_margin = 6.0
 	add_child(_sekil)
 	_resim = Sprite2D.new()
-	_resim.texture = load("res://assets/v53/tekne.png")
 	_resim.centered = false
-	_resim.position = RESIM_KAYMA
+	_resim_kayma = RESIM_KAYMA
+	# v5.6: Blender'da render edilmiş tekne (araclar/grafik/blender/tekne_3d.py);
+	# tekne.json resimdeki güverte çizgisinin yerini söyler
+	var j = JSON.parse_string(FileAccess.get_file_as_string("res://assets/v56/tekne.json")) \
+		if FileAccess.file_exists("res://assets/v56/tekne.json") else null
+	if j is Dictionary and ResourceLoader.exists("res://assets/v56/tekne.png"):
+		_resim.texture = load("res://assets/v56/tekne.png")
+		_resim_kayma = -Vector2(roundf(j.capa[0]), roundf(j.capa[1]))
+	else:
+		_resim.texture = load("res://assets/v53/tekne.png")
+	_resim.position = _resim_kayma
 	add_child(_resim)
 	_kopuk = Kopuk.new()
 	_kopuk.tekne = self
@@ -133,7 +143,7 @@ func adim(kare: int) -> void:
 	if _motor_ses:
 		Ses.ortam_duzey("motor", -8.0 if not dunya.duraklatildi else -30.0)
 	# hafif sallantı (yalnız resim; güverte düz kalır ki ayaklar oynamasın)
-	_resim.position.y = RESIM_KAYMA.y + (1.0 if (kare / 24) % 2 == 0 and g else 0.0)
+	_resim.position.y = _resim_kayma.y + (1.0 if (kare / 24) % 2 == 0 and g else 0.0)
 
 
 ## Hayalet ileriyi denerken teknenin o karedeki yerine koyar.
