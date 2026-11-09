@@ -11,6 +11,11 @@ const DIR := "res://assets"
 
 var atlas: Texture2D
 var index := {}
+## v5.12: atlas karelerinin yerine geçen ayrı resimler (Stable Diffusion
+## çizimleri): assets/v57/sprite/<anahtar>.png, çapaları capalar.json'da
+## ({"anahtar": [ox, oy]}). Varsa atlas yerine onlar gösterilir.
+const UST_DIR := "res://assets/v57/sprite"
+var ust := {}       # anahtar -> [Texture2D, ox, oy]
 
 
 func _init() -> void:
@@ -31,7 +36,22 @@ func setup(dir := DIR) -> bool:
 	var data = JSON.parse_string(FileAccess.get_file_as_string(json))
 	if data is Dictionary:
 		index = data
+	_ust_yukle()
 	return atlas != null and not index.is_empty()
+
+
+func _ust_yukle() -> void:
+	ust.clear()
+	var cj := UST_DIR.path_join("capalar.json")
+	if not FileAccess.file_exists(cj):
+		return
+	var c = JSON.parse_string(FileAccess.get_file_as_string(cj))
+	if not c is Dictionary:
+		return
+	for k in c:
+		var yol := UST_DIR.path_join(k + ".png")
+		if ResourceLoader.exists(yol):
+			ust[k] = [load(yol), float(c[k][0]), float(c[k][1])]
 
 
 func make_sprite() -> Sprite2D:
@@ -73,16 +93,31 @@ func ucan_kutu(ds: String) -> Rect2:
 
 
 func has(key: String) -> bool:
-	return index.has(key)
+	return index.has(key) or ust.has(key)
 
 
 ## Shows frame `key` on `s` (mirrored around the origin when flipped);
 ## hides the sprite if there is no such frame.
 func show(s: Sprite2D, key: String, flip_h := false, flip_v := false) -> void:
+	var u = ust.get(key)
+	if u != null:
+		var t: Texture2D = u[0]
+		s.texture = t
+		s.region_enabled = false
+		s.visible = true
+		s.flip_h = flip_h
+		s.flip_v = flip_v
+		var w := float(t.get_width())
+		var h := float(t.get_height())
+		s.offset = Vector2(u[1] - w if flip_h else -u[1], u[2] - h if flip_v else -u[2])
+		return
 	var o = index.get(key)
 	if o == null:
 		s.visible = false
 		return
+	if s.texture != atlas:
+		s.texture = atlas
+		s.region_enabled = true
 	s.visible = true
 	s.region_rect = Rect2(o[0], o[1], o[2], o[3])
 	s.flip_h = flip_h

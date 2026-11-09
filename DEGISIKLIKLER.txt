@@ -1,6 +1,19 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.12 - KARA AKBABA VE YILANLAR
+-------------------------------
+* KARA AKBABA (4. bölüm): helikopterin gövdesi Stable Diffusion ile
+  yeniden çizildi (kara zırhlı saldırı helikopteri, mavi kokpit camı,
+  yanıp sönen kırmızı işaretler); pervaneler yeni gövdeye göre yerleşti.
+* KUM SOLUCANI (6. bölüm): matkap dişli, kızıl gözlü çelik solucan başı;
+  çenesi açılıp kapanıyor, kırılınca kararıp çatlıyor; yeni gövde
+  halkaları ve kuyruk.
+* ŞAHMERAN (14. bölüm): altın taçlı zümrüt yılan başı, açılıp kapanan
+  dişli çene, pullu yeşil gövde halkaları.
+* Sprite atlasındaki kareler artık ayrı resimlerle değiştirilebiliyor
+  (assets/v57/sprite, araclar/grafik/sd/atlas_ust.py).
+
 v5.11 - YÜRÜYENLERE EKLEM ANİMASYONU
 -----------------------------------
 * Yürüyen patronların yeni çizimleri parçalara ayrıldı (kollar,

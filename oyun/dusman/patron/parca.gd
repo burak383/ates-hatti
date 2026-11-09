@@ -100,6 +100,11 @@ func gizle_parlama() -> void:
 ## that origin.
 func parlat_atlas(key: String, r: Rect2, at := Vector2.ZERO) -> void:
 	var o = Sprites.index.get(key)
+	# v5.12: atlas karesinin yerine ayrı bir resim varsa onun üstünde parla
+	var u = Sprites.ust.get(key)
+	if u != null:
+		var t: Texture2D = u[0]
+		o = [0, 0, t.get_width(), t.get_height(), u[1], u[2]]
 	if flash <= 0 or not canli() or o == null:
 		parlama.visible = false
 		return
@@ -107,7 +112,7 @@ func parlat_atlas(key: String, r: Rect2, at := Vector2.ZERO) -> void:
 	if i.size.x <= 0 or i.size.y <= 0:
 		parlama.visible = false
 		return
-	parlama.texture = Sprites.atlas
+	parlama.texture = Sprites.atlas if u == null else u[0]
 	parlama.region_enabled = true
 	parlama.region_rect = Rect2(o[0] + o[4] + i.position.x, o[1] + o[5] + i.position.y, i.size.x, i.size.y)
 	parlama.offset = i.position
