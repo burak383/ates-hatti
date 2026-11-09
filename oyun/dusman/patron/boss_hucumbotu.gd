@@ -15,19 +15,31 @@ func _kur() -> void:
 	boss_adi = "ZIRHLI HÜCUMBOTU"
 	son = true
 	puan = 16000
-	serit = Serit.new("res://assets/v53/patron/hucumbotu", 200, 1.0, Vector2(100, 150))
+	# v5.7: Stable Diffusion ile çizildi (assets/v57, araclar/grafik/sd/sd_isle.py);
+	# yoksa eski kodla çizilmiş hali
+	var yeni := ResourceLoader.exists("res://assets/v57/patron/hucumbotu/Idle.png")
+	serit = Serit.new("res://assets/v57/patron/hucumbotu" if yeni else "res://assets/v53/patron/hucumbotu",
+		200, 1.0, Vector2(100, 150))
 	add_child(serit)
 	# the hull above the water stops bullets; shots over it fly on to the weapons
-	govde = Rect2(-92, -30, 184, 30)
+	govde = Rect2(-96, -58, 192, 58) if yeni else Rect2(-92, -30, 184, 30)
 	giris_tur = "sur"
 	sabit_yon = true
 	geri_sicra = 0.0
 	hiz = 1.3
 	lock_screen_x = Dunya.VIEW.x - 118.0
 	# boxes and muzzles in the (right-facing) picture
-	var top := parca("TARET", 34, Rect2(122, 98, 68, 22), Vector2(192, 110))
-	var fuze := parca("FÜZE", 26, Rect2(18, 104, 34, 16), Vector2(35, 104))
-	var kopru := parca("KÖPRÜ", 38, Rect2(54, 94, 58, 26), Vector2(178, 116))
+	var top: PatronParcasi
+	var fuze: PatronParcasi
+	var kopru: PatronParcasi
+	if yeni:
+		top = parca("TARET", 34, Rect2(57, 39, 35, 30), Vector2(74, 42))
+		fuze = parca("FÜZE", 26, Rect2(20, 74, 45, 15), Vector2(40, 74))
+		kopru = parca("KÖPRÜ", 38, Rect2(85, 76, 53, 16), Vector2(196, 124))
+	else:
+		top = parca("TARET", 34, Rect2(122, 98, 68, 22), Vector2(192, 110))
+		fuze = parca("FÜZE", 26, Rect2(18, 104, 34, 16), Vector2(35, 104))
+		kopru = parca("KÖPRÜ", 38, Rect2(54, 94, 58, 26), Vector2(178, 116))
 	kilit = {kopru: [top]}
 	gerek = {"yelpaze": top, "bomba": top, "fuze": fuze, "ates": kopru}
 	ayar = {"yelpaze": {"adet": 5, "aci": 0.2, "tekrar": 3}, "bomba": {"sayi": 3},

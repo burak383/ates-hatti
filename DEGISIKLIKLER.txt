@@ -1,6 +1,14 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.7 - YAPAY ZEKÂ ÇİZİMLER
+--------------------------
+* Nehir Geçidi'nin patronu ZIRHLI HÜCUMBOTU ve düşman hücumbotları
+  yeniden çizildi: evdeki bilgisayarda Stable Diffusion (SDXL + Pixel Art
+  XL, ticari kullanıma uygun lisans) ile üretilip oyunun boyutuna ve
+  paletine indirildi (araclar/grafik/sd/sd_isle.py; kaynak resimler
+  araclar/grafik/sd/kaynak/).
+
 v5.6 - YENİ TEKNE
 -----------------
 * Nehir Geçidi'nin teknesi yeniden yapıldı: Blender'da 3B modellenip

@@ -12,6 +12,7 @@ var _t := 0
 var _ates := 0
 var _resim: Sprite2D
 var _kac := false
+var _klasor := "res://assets/v53"
 
 
 func kur() -> void:
@@ -21,7 +22,8 @@ func kur() -> void:
 	global_position.y = NehirOrtak.su_y(dunya, global_position.y + 8.0)
 	kutular(0, Rect2(-34, -30, 66, 28), Rect2(-28, -20, 56, 16))
 	govde_kutu.set_meta("sebep", "dusman_botu")
-	_resim = NehirOrtak.resim("res://assets/v53/dusman_botu_0.png")
+	_klasor = "res://assets/v57" if ResourceLoader.exists("res://assets/v57/dusman_botu_0.png") else "res://assets/v53"
+	_resim = NehirOrtak.resim(_klasor + "/dusman_botu_0.png")
 	_resim.position = Vector2(0, -9)
 	add_child(_resim)
 	anahtar = "-"
@@ -48,7 +50,7 @@ func davran(delta: float) -> void:
 		else:
 			global_position.x = move_toward(global_position.x, hedef, (tv + 60.0) * delta)
 	global_position.y = NehirOrtak.su_y(dunya, global_position.y) + sin(_t * 0.09) * 1.0
-	_resim.texture = load("res://assets/v53/dusman_botu_%d.png" % ((_t >> 3) & 1))
+	_resim.texture = load(_klasor + "/dusman_botu_%d.png" % ((_t >> 4) & 1))
 	# ateş: namlu botun önünde (solda)
 	_ates -= 1
 	var sx: float = global_position.x - dunya.cam.x
