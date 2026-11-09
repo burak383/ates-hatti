@@ -10,6 +10,7 @@ const TAKIP_X := 176.0          # oyuncu ekranın bu kadar sağına gelince kaya
 const UST := 96.0               # oyuncu ekran tepesine bundan çok yaklaşırsa yükselir
 const ALT := 160.0              # ve bundan aşağı inerse alçalır
 const ARENA_HIZ := 120.0        # px/s: arenaya kayarken
+const TEKNE_SOL := 56.0         # v5.3: tekne yoldayken güvertenin sol ucu ekranın bu x'inde
 
 var dunya
 var sinir_x := INF              # arena kilidi: kamera bu x'ten öteye gitmez
@@ -49,6 +50,11 @@ func guncelle(delta: float) -> void:
 		for p in dunya.oyuncular:
 			if p.canli() and p.global_position.x < cam.x + 20:
 				p.global_position.x = cam.x + 20
+	# v5.3: nehirde kamera tekneyle birlikte akar (oyuncu güvertede kalır)
+	var tk = dunya.tekne
+	if tk != null and tk.gidiyor(dunya.frame):
+		cam.x = maxf(cam.x, minf(tk.global_position.x - TEKNE_SOL, sinir_x))
+		dunya.cam = cam
 	if o != null and o.canli():
 		if o.yerde_mi():
 			guvenli_y = cam.y

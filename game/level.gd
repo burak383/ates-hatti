@@ -48,6 +48,10 @@ extends Node2D
 ## v2.0: header "yercekimi: 0.55 140:190" - gravity times 0.55 between
 ## columns 140 and 190 (outside the orbital station)
 @export var yercekimi := ""
+## v5.3: header "tekne: 42 120:54 dur:262" - a river level: the player rides
+## a boat (oyun/mekanik/tekne.gd) that sails right on its own at 42 px/s
+## (54 from column 120 on) and docks at column 262.
+@export var tekne := ""
 ## Player bullets and enemy bullets stop at inclines.
 @export var incline_bullet_collision := true
 ## Lives including the first one (when the level is started on its own).

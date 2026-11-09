@@ -484,6 +484,28 @@ def tipi():
     return out
 
 
+def motor():
+    """v5.3: the boat's outboard motor, a seamless 2 s loop."""
+    rng = np.random.default_rng(31)
+    T = 2.0
+    n = N(T)
+    t = np.arange(n) / SR
+    f0 = 46.0                                # 2 s holds a whole number of cycles
+    x = np.zeros(n)
+    for k, a in [(1, 1.0), (2, 0.6), (3, 0.35), (5, 0.18)]:
+        x += a * np.sin(2 * np.pi * f0 * k * t)
+    # the putter: each firing a short thump
+    puls = (0.5 + 0.5 * np.sin(2 * np.pi * 23.0 * t)) ** 4
+    x = x * (0.5 + 0.8 * puls)
+    w = rng.standard_normal(n)
+    x += (lowpass_fast(w, 1800) - lowpass_fast(w, 300)) * 0.25
+    # water rush under the hull
+    x += lowpass_fast(rng.standard_normal(n), 700) * 0.3
+    k = N(0.2)
+    x[:k] = x[:k] * np.linspace(0, 1, k) + x[-k:] * np.linspace(1, 0, k)
+    return x[:n - k] if False else x
+
+
 EFFECTS = {
     'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
     'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
@@ -494,7 +516,7 @@ EFFECTS = {
     'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan, 'parca': parca, 'asit': asit, 'yazi': yazi,
     'carpma': carpma, 'bant': bant, 'asansor': asansor, 'durak': durak, 'merdiven': merdiven,
     'zipla_d': zipla_d, 'gorev': gorev, 'asiri_isi': asiri_isi, 'isi_dalga': isi_dalga,
-    'yagmur': yagmur, 'gok_gurultusu': gok_gurultusu, 'tipi': tipi,
+    'yagmur': yagmur, 'gok_gurultusu': gok_gurultusu, 'tipi': tipi, 'motor': motor,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
@@ -504,7 +526,7 @@ LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_l
          'atil': 0.55, 'sarj': 0.6, 'top_atis': 0.9, 'gaz': 0.55, 'yumruk': 0.8, 'tirpan': 0.6,
          'parca': 0.6, 'asit': 0.7, 'yazi': 0.42,
          'carpma': 0.9, 'bant': 0.35, 'asansor': 0.5, 'durak': 0.55, 'merdiven': 0.4, 'zipla_d': 0.5,
-         'gorev': 0.6, 'asiri_isi': 0.6, 'isi_dalga': 0.9, 'yagmur': 0.4, 'gok_gurultusu': 0.85, 'tipi': 0.5}
+         'gorev': 0.6, 'asiri_isi': 0.6, 'isi_dalga': 0.9, 'yagmur': 0.4, 'gok_gurultusu': 0.85, 'tipi': 0.5, 'motor': 0.35}
 
 
 def main(only=None):
@@ -515,7 +537,7 @@ def main(only=None):
         x = fn()
         x = highpass_fast(x, 30)
         x = normalize(x, LEVEL[name])
-        if name not in ('yagmur', 'tipi'):  # loops: no fade at the seam
+        if name not in ('yagmur', 'tipi', 'motor'):  # loops: no fade at the seam
             x = fade_tail(x)
         write_wav(os.path.join(OUT, name + '.wav'), x)
         print('%-14s %.2f s' % (name, len(x) / SR))

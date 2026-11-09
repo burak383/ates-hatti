@@ -338,6 +338,8 @@ func _make_scene(name: String) -> Node2D:
 	# "yercekimi: 0.55 140:190" - weaker gravity between those columns
 	root.set("kaygan", str(info.get("kaygan", "hayir")).to_lower() in ["evet", "true", "1"])
 	root.set("yercekimi", str(info.get("yercekimi", "")))
+	# v5.3: "tekne: 42 120:54 dur:262" - river level ridden on a boat
+	root.set("tekne", str(info.get("tekne", "")))
 	var cam := PackedVector2Array()
 	for item in str(info.get("kamera", "")).split(" ", false):
 		if item.contains(":"):

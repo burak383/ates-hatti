@@ -40,6 +40,9 @@ var start_lives := 3
 var camera_autoscroll := PackedVector2Array()
 var camera_stops := PackedVector2Array()
 var bolum_no := 0
+var tekne_tanim := ""               # v5.3: "tekne: 42 120:54 dur:262" (nehir bölümü)
+var tekne: Tekne = null             # nehirde binilen tekne
+var nehir: Nehir = null             # nehrin suyu (çizim + düşme sınırı)
 
 # --------------------------------------------- eski yardımcılarla uyum ----
 var cam := Vector2()
@@ -96,6 +99,8 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 			"camera_autoscroll", "camera_stops"]:
 		if ozellik in sahne:
 			set(ozellik, sahne.get(ozellik))
+	if "tekne" in sahne:
+		tekne_tanim = str(sahne.get("tekne"))
 	var tir: Array = sahne.get_meta("tirmanma", [])
 	for c in tir:
 		tirmanma[Vector2i(c.x, c.y)] = c.z
@@ -174,7 +179,12 @@ func _ready() -> void:
 	var bas := _baslangic
 	if test_x >= 0.0:
 		bas = Vector2(test_x + 72.0, fizik.zemin_y(test_x + 72.0, 0.0) - 18.0 - 2.0)
-	kamera.baslat(Vector2(bas.x - 72.0, bas.y - 96.0))
+	if tekne_tanim != "":
+		_nehir_kur(bas)
+		bas.y = tekne.global_position.y - 18.0 - 2.0
+		kamera.baslat(Vector2(tekne.global_position.x - Kamera.TEKNE_SOL, bas.y - 96.0))
+	else:
+		kamera.baslat(Vector2(bas.x - 72.0, bas.y - 96.0))
 	kamera.make_current()
 	puan = int(tasinan.get("score", 0))
 	bas_puan = puan
@@ -273,6 +283,8 @@ func _physics_process(delta: float) -> void:
 	if duraklatildi:
 		return
 	frame += 1
+	if tekne:
+		tekne.adim(frame)
 	kamera.guncelle(delta)
 	_dusmanlari_dogur()
 	_bayraklari_isle()
@@ -595,6 +607,33 @@ func yercekimi_k(x: float) -> float:
 	if _g_x0 < 0:
 		return _g_k
 	return _g_k if x >= _g_x0 and x < _g_x1 else 1.0
+
+
+# ------------------------------------------------- v5.3: nehir, tekne ----
+# "tekne: 42 120:54 dur:262 selale:290 guverte:12": nehir bölümü. Tekne
+# oyuncunun başlangıç yerinin altında kurulur; güverte 12. satırın zemin
+# hizasında (iskele ve kıyı karolarıyla aynı), su yüzeyi 10 px altında.
+
+func _nehir_kur(bas: Vector2) -> void:
+	var satir := 12
+	var selale := INF
+	for p in tekne_tanim.split(" ", false):
+		if p.begins_with("guverte:"):
+			satir = int(p.get_slice(":", 1))
+		elif p.begins_with("selale:"):
+			selale = float(p.get_slice(":", 1)) * 16.0
+	var guverte := satir * 16.0 + FizikKurucu.YUZEY
+	tekne = Tekne.new()
+	tekne.kur(self, tekne_tanim, bas.x - 50.0, guverte)
+	aktorler.add_child(tekne)
+	nehir = Nehir.new()
+	nehir.kur(self, guverte + 10.0, selale, false)
+	add_child(nehir)
+	move_child(nehir, aktorler.get_index())
+	var on := Nehir.new()
+	on.kur(self, guverte + 10.0, selale, true)
+	add_child(on)
+	move_child(on, aktorler.get_index() + 1)
 
 
 # ------------------------------------------------------ v5.2: tipi ----

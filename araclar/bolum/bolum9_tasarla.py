@@ -1,13 +1,12 @@
-"""Level 9 ("Yörünge İstasyonu"), v2.0, theme "uzay":
+"""Level 9 ("Zırhlı Tren"), v2.0, theme "tren": a run along the roofs of the
+armoured train rushing to the launch base (the sea, hills, poles and the
+track slide past by themselves, see "kayma" in the theme). Fall between
+the cars and the track takes you.
 
-  A  İç        - the station's bulkhead corridors: laser turrets, spider
-                 robots on the walls, the orange-suited marines
-  B  Dış       - out through the airlock onto the hull: floating hull plates
-                 over open space, weak gravity ("yercekimi: 0.55" - long, high
-                 jumps), red fighters; the mid-boss "Savaş Gemisi" over the
-                 big hull plate
-  C  Çekirdek  - back inside to the core corridor and the station's great
-                 gun, the boss "Yörünge Lazeri"
+  boxcars, tank cars and flatcars with crates and turrets; couplings (=)
+  three rows down let you climb back up; signal gantries (K) sweep over the
+  roofs at head height - lie down; the hover ship "Avcı Gemisi" attacks
+  over the long flatcar in the middle; at the front, the "Lokomotif".
 
 Writes levels/bolum9.txt.
 
@@ -15,43 +14,46 @@ Writes levels/bolum9.txt.
 """
 from tasarim import Harita
 
-W, H = 252, 20
-G = 16
+W, H = 256, 18
 h = Harita(W, H)
+BOTTOM = 16          # the cars' undersides
 
-# ------------------------------------------------------------ A: inside ---
-h.zemin(0, 79, G, '%')
-h.blok(0, 79, 2, 5, '%')                  # ceiling
-h.kopru(14, 20, 12)
-h.kopru(36, 44, 12)
-h.blok(52, 54, 14, G - 1, '%')           # a steel block, 2 rows high
-h.kopru(62, 68, 12)
-# (no back wall: the bulkhead corridor behind is the background)
-h.kapi(76, G - 1)                          # the airlock
 
-# ----------------------------------------------------- B: on the hull ---
-mods = [(80, 92, G), (97, 108, 14), (113, 122, 12), (127, 136, 15), (140, 172, G)]
-for a, b, u in mods:
-    h.blok(a, b, u, u + 1, '%')            # floating hull plates (2 rows thick)
+def vagon(x0, x1, ust):
+    """A car: roof (or deck) at row `ust` down to the bogies."""
+    h.blok(x0, x1, ust, BOTTOM, '%')
 
-# ------------------------------------------------------- C: the core ---
-h.zemin(176, W - 1, G, '%')
-h.blok(176, 220, 2, 5, '%')
-h.kopru(186, 192, 12)
-h.kopru(204, 210, 12)
-for xx in range(180, 220, 9):
-    h.duvar(xx, xx, 6, G - 1, 'p')
-h.kapi(176, G - 1)
+
+def kaplin(x0, x1, y=13):
+    h.kopru(x0, x1, y)
+
+
+cars = [(0, 14, 10), (18, 35, 10), (39, 56, 13), (60, 79, 10), (83, 98, 11), (102, 119, 10),
+        (123, 154, 12), (158, 176, 10), (180, 196, 13), (200, 216, 10)]
+for i, (a, b, u) in enumerate(cars):
+    vagon(a, b, u)
+    if i + 1 < len(cars):
+        kaplin(b + 1, cars[i + 1][0] - 1)
+# the flatcar right behind the locomotive, the engine's own deck
+h.blok(219, W - 1, 15, BOTTOM, '%')
+kaplin(217, 218, 13)
+# crates on the flatcars
+for xx, yy in ((42, 11), (50, 11), (124, 10), (186, 11), (192, 11), (222, 13)):
+    h.sandik(xx, yy)
 
 # -------------------------------------------------------------- enemies ---
 enemies = [
     (3, '*'),
-    (9, 'R'), (16, 'N', 11), (22, 'L'), (27, 'R'), (31, 'Y', 9), (38, 'R', 11), (42, '9', 9),
-    (47, 'J'), (53, 'T', 13), (58, 'B'), (61, '!'), (65, 'V', 11), (70, 'L'), (74, 'S'),
-    (82, '!'), (88, 'R'), (95, 'U', 8), (104, 'N'), (110, 'W', 6), (118, 'R'), (124, '0', 7),
-    (132, 'V'), (138, 'U', 8), (143, '!'), (164, 'M'),
-    (179, '!'), (183, 'R'), (189, 'N', 11), (195, 'L'), (199, 'Y', 9), (203, 'J'), (207, 'R', 11),
-    (212, 'B'), (216, 'W', 8), (219, '6', 8), (222, '!'),
+    (9, 'R'), (21, 'N'), (26, 'R'), (30, 'K'), (34, 'U', 4),
+    (45, 'T'), (47, 'R'), (53, 'B'), (58, '9', 6),
+    (63, 'R'), (67, 'V'), (72, 'K'), (77, 'W', 4),
+    (86, 'J'), (90, 'R'), (95, 'K'),
+    (104, '!'), (108, 'R'), (112, 'N'), (114, 'K'), (118, 'U', 4),
+    (125, '!'), (146, 'M'),
+    (160, '!'), (164, 'R'), (167, 'J'), (170, 'K'), (174, 'B'),
+    (183, 'R'), (189, 'G'), (195, 'N'), (198, '8', 6),
+    (203, 'R'), (207, 'K'), (210, 'V'), (214, 'W', 4),
+    (220, '!'), (228, '6', 9),
     (244, '@'),
 ]
 for e in enemies:
@@ -60,17 +62,17 @@ for e in enemies:
     h.koy(xx, ch, yy)
 
 header = """# ATEŞ HATTI - bölüm dosyası (rehber: levels/OKU_BENI.txt)
-# 9. bölüm: istasyonun içi -> gövdenin dışı (zayıf yerçekimi, uzun
-# zıplayışlar; plakaların arası boşluk) -> çekirdek koridoru.
+# 9. bölüm: zırhlı trenin üstünde koşu. Vagonlar arasına düşen raylara
+# düşer (ölür). K: sinyal köprüsü - kırmızı ! yanınca yere yat.
 ad: BÖLÜM 9
-alt_baslik: YÖRÜNGE İSTASYONU
-tema: uzay
-muzik: bolum9
-boss_muzik: boss5
+alt_baslik: ZIRHLI TREN
+tema: tren
+muzik: bolum8
+boss_muzik: boss4
 asagi_kaydir: evet
-bolgeler: ic 0, dis 80, cekirdek 175
-yercekimi: 0.55 80:175
-dusman: M = ara_savas_gemisi 0
-dusman: @ = boss_yorunge_lazeri 0
+hava: kivilcim
+dusman: K = kiris 0
+dusman: M = ara_avci_gemisi 0
+dusman: @ = boss_lokomotif 0
 """
 h.yaz('bolum9.txt', header)

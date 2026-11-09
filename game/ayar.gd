@@ -88,6 +88,10 @@ func _ready() -> void:
 	if cfg.load(PATH) == OK:
 		zorluk = clampi(int(cfg.get_value("oyun", "zorluk", KOLAY)), KOLAY, ZOR)
 		acik_bolum = maxi(1, int(cfg.get_value("oyun", "acik_bolum", 1)))
+		# v5.3: 8. sıraya tekne bölümü girdi; eski kayıtta 8 ve sonrası bir kayar
+		if int(cfg.get_value("oyun", "bolum_duzeni", 1)) < 2 and acik_bolum >= 8:
+			acik_bolum += 1
+			kaydet.call_deferred()
 	var k := ConfigFile.new()
 	for path in [OS.get_executable_path().get_base_dir().path_join("kontroller.cfg"), "res://kontroller.cfg"]:
 		if k.load(path) == OK:
@@ -182,6 +186,7 @@ func kaydet() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("oyun", "zorluk", zorluk)
 	cfg.set_value("oyun", "acik_bolum", acik_bolum)
+	cfg.set_value("oyun", "bolum_duzeni", 2)
 	cfg.set_value("ayar", "muzik", ses_muzik)
 	cfg.set_value("ayar", "efekt", ses_efekt)
 	cfg.set_value("ayar", "mermi_parlak", mermi_parlak)

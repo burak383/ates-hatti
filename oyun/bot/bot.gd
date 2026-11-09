@@ -103,6 +103,9 @@ func _karar(d) -> int:
 		yapilan = null
 		plan = []
 		return pilot.karar(d)
+	if d.tekne != null and d.tekne.gidiyor(d.frame):
+		son_ilerleme = t
+		return _tekne_karar(d, p)
 	if p.global_position.x >= harita.hedef_x:
 		son_ilerleme = t
 		return pilot.karar(d)
@@ -469,3 +472,62 @@ func _sagdaki_zemin(d, p, x0: float) -> Vector2:
 		if en_iyi.x >= 0 and cx > cx0 + 2:
 			break
 	return en_iyi
+
+
+# ------------------------------------------------- v5.3: teknede ----
+
+## Nehirde tekne yoldayken: güvertede bir yerde dur, kütüklerin üstünden
+## zıpla, sarmaşıkların altına yat, alçaktakileri (mayın, bot) yatarak,
+## yüksektekileri yukarı nişanla vur.
+func _tekne_karar(d, p) -> int:
+	var tk = d.tekne
+	var v: float = tk.hiz(d.frame)
+	var px: float = p.global_position.x
+	var bits := 0
+	if t & 2:
+		bits |= B
+	var yerde: bool = p.is_on_floor()
+	# havadayken zıplamayı basılı tut (tam yükseklik)
+	if not yerde:
+		if p.velocity.y < 0.0:
+			bits |= A
+		return bits
+	var zipla := false
+	var yat := false
+	for e in BotOrtak.dusmanlar(d):
+		if not is_instance_valid(e):
+			continue
+		if e.tur == "kutuk":
+			var dx: float = (e.global_position.x - 7.0) - (px + 5.0)
+			var bas: float = v * 0.12 + 3.0
+			if dx >= bas and dx <= bas + 9.0:
+				zipla = true
+		elif e.tur == "dal":
+			var x0: float = e.global_position.x + 4.0
+			if px + 8.0 > x0 - v * 0.35 - 6.0 and px - 8.0 < x0 + 64.0:
+				yat = true
+	if zipla and not yat:
+		return bits | A
+	if yat:
+		return bits | DOWN
+	# güvertede yerini koru (ortanın biraz önü)
+	var hedef_x: float = tk.global_position.x + 78.0
+	var hedef = _en_yakin(d, BotOrtak.op(p))
+	if hedef != null:
+		var fark: Vector2 = hedef.global_position - BotOrtak.op(p)
+		if fark.x < -12.0 and p.sola == false:
+			return bits | LEFT
+		if fark.x > 12.0 and p.sola:
+			return bits | RIGHT
+		if fark.y > 8.0 and absf(fark.x) > 30.0:
+			return bits | DOWN
+		if fark.y < -28.0:
+			bits |= UP
+			if absf(fark.x) > absf(fark.y) * 0.6:
+				bits |= (RIGHT if fark.x > 0 else LEFT)
+			return bits
+	if px < hedef_x - 6.0:
+		bits |= RIGHT
+	elif px > hedef_x + 6.0:
+		bits |= LEFT
+	return bits

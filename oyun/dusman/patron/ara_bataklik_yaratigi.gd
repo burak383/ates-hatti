@@ -11,7 +11,7 @@ func _kur() -> void:
 	var resim := "res://assets/v2/patron/bataklik_yaratigi"
 	# v4.0: met again in the 2nd stage (the sewers) it is Albastı, the hag of
 	# the marshes the spores woke
-	if dunya and dunya.bolum_no >= 11:
+	if dunya and dunya.bolum_no >= 12:
 		boss_adi = "ALBASTI"
 		resim = "res://assets/v40/patron/albasti"
 	serit = Serit.new(resim, 60, 3.0, Vector2(32, 57))

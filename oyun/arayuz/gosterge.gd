@@ -594,7 +594,7 @@ const KART_SURE := 300
 
 ## Shows boss `b`'s intelligence card (game/sahne/dosya.gd) under its bars.
 func dosya_goster(b) -> void:
-	var d := Dosya.bilgi(b.tur, dunya.bolum_no >= 11)
+	var d := Dosya.bilgi(b.tur, dunya.bolum_no >= 12)
 	if d.is_empty():
 		return
 	if kart == null:

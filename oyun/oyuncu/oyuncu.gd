@@ -66,6 +66,7 @@ var _olu_sure := 0.0
 var merdiven_adim := 0
 var dron = null                     # yardımcı dron (D kapsülü)
 var _ust_merdiven := false
+var _teknede := false               # v5.3: en son teknenin güvertesine bastı
 
 
 func _ready() -> void:
@@ -150,7 +151,9 @@ func _physics_process(delta: float) -> void:
 	tabanca.isle(delta, canli() and not dalgin())
 	if canli():
 		_isabetleri_denetle()
-		if global_position.y - dunya.cam.y >= Dunya.VIEW.y + 2.0:
+		if canli() and _nehir_denetle():
+			pass
+		elif global_position.y - dunya.cam.y >= Dunya.VIEW.y + 2.0:
 			koruma = 0.0
 			vur("dusme")
 	gorunum.guncelle(delta)
@@ -184,6 +187,12 @@ func _dogus_gir() -> void:
 			x = hedef if _bos_mu(hedef, o.global_position.y - 4.0) else ox
 			y = o.global_position.y - 4.0
 			koruma += 1.0
+	# v5.3: nehirde tekne yoldaysa güvertenin üstüne iner
+	var tk = dunya.tekne
+	if tk != null and tk.gidiyor(dunya.frame):
+		x = tk.orta() + (14.0 if no == 2 else -10.0)
+		y = tk.global_position.y - 36.0
+		_teknede = true
 	global_position = Vector2(x, y)
 	if _cukur_kurtar:
 		_cukur_kurtar = false
@@ -314,7 +323,7 @@ func _oyun_fizik(delta: float) -> void:
 	elif not yerde and _hava_yon != 0.0:
 		sola = _hava_yon < 0.0
 	# v5.2 tipi: rüzgâr bu karelik iter (kendi hızına eklenmez)
-	var r: float = dunya.ruzgar(global_position.x, dunya.frame, yerde)
+	var r: float = dunya.ruzgar(global_position.x, dunya.frame, yerde) + _tasima(yerde)
 	var vx := velocity.x
 	velocity.x += r
 	_ekran_siniri()
@@ -325,6 +334,28 @@ func _oyun_fizik(delta: float) -> void:
 	nisan = nisan_hesapla(girdi.simdi, sola, not is_on_floor(), egimde())
 	if _merdivene_tutun():
 		dm.gec("merdiven")
+
+
+## v5.3: tekne güvertedekini kendi hızıyla taşır; güverteden zıplayan da
+## havada teknenin hızını korur (yoksa tekne altından kayıp giderdi).
+func _tasima(yerde: bool) -> float:
+	var t = dunya.tekne
+	if t == null:
+		return 0.0
+	if yerde:
+		_teknede = t.ustunde(global_position)
+	return t.hiz(dunya.frame) if _teknede else 0.0
+
+
+## v5.3: nehre düştü mü? (suyun içinde durulmaz)
+func _nehir_denetle() -> bool:
+	var n = dunya.nehir
+	if n == null or global_position.y < n.y + 8.0 or not n.su_var(global_position.x):
+		return false
+	Parcacik.kivilcim(Vector2(global_position.x, n.y), Vector2.UP, 12, Color(0.8, 0.95, 1.0))
+	dunya.ses("dive")
+	vur("nehir")
+	return true
 
 
 ## İnce bir platformun (ya da hareketli zeminin) üstünde mi? (aşağı + zıpla ile inilir)
@@ -388,7 +419,7 @@ func _atil_gir() -> void:
 
 
 func _atil_fizik(_delta: float) -> void:
-	velocity = Vector2(_atil_yon * ATIL_HIZ, 0.0)
+	velocity = Vector2(_atil_yon * ATIL_HIZ + _tasima(is_on_floor()), 0.0)
 	_ekran_siniri()
 	move_and_slide()
 	_ekrana_sikistir()
@@ -522,7 +553,19 @@ func _isabetleri_denetle() -> void:
 func vur(sebep: String, oldurur := false) -> bool:
 	if not canli():
 		return false
-	var cukur := sebep in ["dusme", "lav", "asit"] or oldurur
+	if sebep == "nehir":
+		# v5.3: nehre düşen tekneye geri çıkarılır; son kalbi değilse ölmez
+		var korunuyor := koruma > 0.0 or kalkan > 0.0
+		if korunuyor or can.kalan > 1:
+			dunya.oyuncu_vuruldu(self, sebep, false)
+			if not korunuyor:
+				can.vur(1)
+				dunya.ses("player_hurt")
+			koruma = 1.5
+			_cukur_kurtar = true
+			dm.gec("dogus")
+			return true
+	var cukur := sebep in ["dusme", "lav", "asit", "nehir"] or oldurur
 	if not cukur and (koruma > 0.0 or kalkan > 0.0 or atil_koruma > 0.0 or dalgin()):
 		return false
 	if cukur and (koruma > 0.0 or kalkan > 0.0) and sebep != "dusme":

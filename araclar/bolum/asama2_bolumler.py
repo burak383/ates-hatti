@@ -157,13 +157,18 @@ class Bolum:
         for e in self.d:
             xx, ch, yy = e
             self.h.koy(xx, ch, yy)
-        self.h.yaz('bolum%d.txt' % n, header)
+        self.h.yaz('bolum%d.txt' % (n + KAYMA), header)
+
+
+# v5.3: 8. sıraya tekne bölümü (Nehir Geçidi) girdi; bu aşamanın bölümleri
+# içeride 11-20 diye anılır ama 12-21 olarak yazılır.
+KAYMA = 1
 
 
 def baslik(n, ad, tema, muzik, boss_muzik, aciklama, dusman, ek=''):
     sat = ['# ATEŞ HATTI - bölüm dosyası (rehber: levels/OKU_BENI.txt)',
-           '# %d. bölüm (2. aşama "İstila"): %s' % (n, aciklama),
-           'ad: BÖLÜM %d' % n, 'alt_baslik: %s' % ad, 'tema: %s' % tema,
+           '# %d. bölüm (2. aşama "İstila"): %s' % (n + KAYMA, aciklama),
+           'ad: BÖLÜM %d' % (n + KAYMA), 'alt_baslik: %s' % ad, 'tema: %s' % tema,
            'muzik: %s' % muzik, 'boss_muzik: %s' % boss_muzik]
     if ek:
         sat += ek.strip().split('\n')

@@ -10,10 +10,10 @@ Bir bölümü oynamanın iki yolu var:
 
  1) Godot OLMADAN (sadece oyun ve Not Defteri):
     Oyunun (AtesHatti.exe) yanına "bolumler" adında bir klasör aç, dosyanı
-    oraya bolum21.txt (veya bolum22.txt ...) adıyla koy. Oyun açılırken bu
-    dosyayı okur. Aynı numarada bir bölüm zaten varsa (1-20) seninki onun
+    oraya bolum22.txt (veya bolum23.txt ...) adıyla koy. Oyun açılırken bu
+    dosyayı okur. Aynı numarada bir bölüm zaten varsa (1-21) seninki onun
     yerine geçer. Hızlı deneme için oyunu şöyle başlatabilirsin:
-        AtesHatti.exe -- --bolum 21
+        AtesHatti.exe -- --bolum 22
 
  2) Godot editörüyle:
     Dosyayı projedeki levels/ klasörüne koy, sonra menüden
@@ -112,6 +112,21 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                              kısılır, rüzgâr oyuncuyu geri (sola) iter.
                              Karla birlikte: "kar 0:100; tipi 18:44".
                              Ölümcül çukurların üstüne koymamak iyi olur.
+  tekne: 40 132:56 dur:262 selale:283 guverte:12
+                             (v5.3) NEHİR bölümü: oyuncular bir teknede
+                             gider. Tekne başlangıç yerinin (*) altında
+                             kurulur, bölüm başlayınca kendi kendine sağa
+                             akar: 40 px/s, 132. sütundan sonra 56 px/s
+                             (istediğin kadar "sütun:hız"). "dur:262":
+                             pruva 262. sütuna gelince iskeleye yanaşıp
+                             durur (oradan sonrası normal zemin olmalı).
+                             "selale:283": nehir o sütunda şelaleden
+                             dökülür. "guverte:12": güverte 12. satırın
+                             zemin hizasında (iskele de o satırda olsun).
+                             Nehrin suyunu oyun çizer: nehir satırlarına
+                             (12-14) karo koyma. Suya düşen tekneye geri
+                             çıkar (son kalbi değilse ölmez). Kamera
+                             tekneyle akar. Örnek: bolum8.txt.
   yercekimi: 0.55 80:175     (v2.0) 80. ile 175. sütun arasında yerçekimi
                              0,55 katına düşer: oyuncu daha yüksek ve uzun
                              zıplar (9. bölümün dış gövdesi).
@@ -301,7 +316,7 @@ dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
                      + 16 x gecikme (ör. 38 = 6 kare, 2. sırada)
     uzayli 0         bataklık yaratığı: sürünerek gelir, yakına gelince
                      sıçrar (4 vuruş)
-  v3.5 türleri (11-20. bölümler):
+  v3.5 türleri (12-21. bölümler):
     yaratik N        kovanın canlıları, N türü seçer:
                        0 yengeç   sana doğru koşar, son adımları hızlı (3)
                        1 sıçrayan bekler, sana doğru kavisle sıçrar (3)
@@ -323,8 +338,28 @@ dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
                      boss_kanal_yiyici, boss_derin_kraken, boss_ana_yengec,
                      boss_orman_ruhu, boss_kadim_bekci, boss_asansor_kapisi,
                      boss_kovan_cekirdegi, boss_kovan_zihni
-    11-20. bölümlerin haritaları araclar/bolum/asama2_bolumler.py ile
+    12-21. bölümlerin haritaları araclar/bolum/asama2_bolumler.py ile
     çizildi (C F O Z X K I Q P A harfleri yukarıdaki yaratıklar).
+  v5.3 türleri (nehir bölümü, "tekne:" satırıyla):
+    kutuk 0          nehrin üstüne alçaktan devrilmiş gövde: güverte
+                     hizasında durur, tekne geçerken üstünden zıplanır
+                     (güvertenin hemen üstündeki kareye koy)
+    dal 0            sarkan sarmaşıklı dal: altından yatarak geçilir
+                     (güvertenin üstündeki kareye; 4-5 kare geniş)
+    nehir_mayini N   suda yüzen engel (nehir satırına koy): 0 mayın
+                     (2 isabet), 1 patlayıcı varil (4, yakındaki
+                     düşmanlara da vurur). Tekne çarparsa güvertedekiler
+                     vurulur. Alçakta: yatarak ya da çapraz aşağı vur.
+    dusman_botu N    düşman hücumbotu (nehir satırına): 0 sağdan gelir,
+                     ateş eder, tekneye varırsa çarpıp patlar (8); 1 öncü:
+                     teknenin önünde gider, üçlü seri atar, sonra
+                     uzaklaşır (10)
+    kulube 0         bambu kazıklı gözetleme kulübesi (süs): 5 karelik
+                     "=" sırasının sol karesinin ÜSTÜNE koy; askerler o
+                     döşemede durur
+    boss_hucumbotu 0 patron "Zırhlı Hücumbotu": iskelenin sağındaki suya
+                     koy (8. bölümde 279. sütun); TARET, FÜZE ve KÖPRÜ
+                     tek tek patlatılır, iskeleye hücum eder
     ara patronlar  : ara_kar_mekanigi, ara_iki_ayakli,
                      ara_bataklik_yaratigi, ara_avci_gemisi,
                      ara_savas_gemisi, ara_son_muhafiz

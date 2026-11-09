@@ -1,0 +1,197 @@
+## v5.3 NEHİR GEÇİDİ: oyuncuların bindiği devriye teknesi.
+##
+## Bölüm başlığındaki "tekne: 42 120:54 dur:262" ile kurulur: bölüm başlayınca
+## kısa bir süre bekler, sonra akıntıyla kendi kendine sağa gider (42 px/s;
+## 120. sütundan sonra 54), "dur" sütununda iskeleye yanaşıp durur.
+##
+## Teknenin yeri kare sayısının bir fonksiyonudur (konum(kare)): baştan bir
+## kez hesaplanır, böylece her kare aynı yerde olur ve test botu ileriyi
+## görebilir. StaticBody2D'dir; Godot kendi başına kimseyi taşımaz - güverte
+## üstündeki oyuncu, teknenin o karedeki hızını kendi hızına ekler
+## (Oyuncu._oyun_fizik, Hayalet.adim). Güverte tek yönlü bir platformdur.
+## Kökü güvertenin sol ucunda, yürünen yüzeyin hizasında.
+class_name Tekne
+extends StaticBody2D
+
+const GENIS := 132.0                # yürünen güverte (px)
+const BEKLE := 90                   # kalkıştan önce (kare)
+const IVME := 30.0                  # px/s²
+const RESIM_KAYMA := Vector2(-11, -10)
+
+var dunya
+var hiz_taban := 42.0
+var bolgeler: Array = []            # [x (px), hız] sırayla
+var dur_x := INF                    # pruva bu x'e gelince durur
+var konumlar := PackedFloat32Array()
+var bas_x := 0.0
+var _sekil: CollisionShape2D
+var _resim: Sprite2D
+var _kopuk: Node2D
+var _motor_ses := false
+
+
+func kur(d, tanim: String, x: float, y: float) -> void:
+	dunya = d
+	for p in tanim.split(" ", false):
+		if p.begins_with("dur:"):
+			dur_x = float(p.get_slice(":", 1)) * 16.0
+		elif p.contains(":") and p.get_slice(":", 0).is_valid_float():
+			bolgeler.append([float(p.get_slice(":", 0)) * 16.0, float(p.get_slice(":", 1))])
+		elif p.is_valid_float():
+			hiz_taban = float(p)
+	bas_x = x
+	global_position = Vector2(x, y)
+	collision_layer = Katman.bit(Katman.PLATFORM)
+	collision_mask = 0
+	_sekil = CollisionShape2D.new()
+	var r := RectangleShape2D.new()
+	r.size = Vector2(GENIS, 6)
+	_sekil.shape = r
+	_sekil.position = Vector2(GENIS / 2.0, 3)
+	_sekil.one_way_collision = true
+	_sekil.one_way_collision_margin = 6.0
+	add_child(_sekil)
+	_resim = Sprite2D.new()
+	_resim.texture = load("res://assets/v53/tekne.png")
+	_resim.centered = false
+	_resim.position = RESIM_KAYMA
+	add_child(_resim)
+	_kopuk = Kopuk.new()
+	_kopuk.tekne = self
+	add_child(_kopuk)
+	_yolu_hesapla()
+
+
+## Kalkıştan iskeleye kadar her karenin x'i.
+func _yolu_hesapla() -> void:
+	konumlar.clear()
+	var x := bas_x
+	var v := 0.0
+	var dt := 1.0 / 60.0
+	for k in BEKLE:
+		konumlar.append(x)
+	var guvenlik := 0
+	while guvenlik < 60 * 60 * 20:
+		guvenlik += 1
+		var pruva := x + GENIS
+		var hedef := _bolge_hizi(pruva)
+		var kalan := dur_x - pruva
+		# iskeleye yaklaşınca yavaşla (v² = 2 a s)
+		if kalan < INF:
+			hedef = minf(hedef, sqrt(maxf(0.0, 2.0 * IVME * 0.8 * kalan)))
+		v = move_toward(v, hedef, IVME * dt)
+		x += v * dt
+		if x + GENIS >= dur_x:
+			x = dur_x - GENIS
+			konumlar.append(x)
+			break
+		if v <= 0.05 and kalan < 2.0:
+			konumlar.append(x)
+			break
+		konumlar.append(x)
+
+
+func _bolge_hizi(px: float) -> float:
+	var h := hiz_taban
+	for b in bolgeler:
+		if px >= b[0]:
+			h = b[1]
+	return h
+
+
+## O karede güvertenin sol ucu.
+func konum(kare: int) -> float:
+	if konumlar.is_empty():
+		return bas_x
+	return konumlar[clampi(kare, 0, konumlar.size() - 1)]
+
+
+## O karedeki hız (px/s).
+func hiz(kare: int) -> float:
+	return (konum(kare) - konum(kare - 1)) * 60.0
+
+
+## Hâlâ yolda mı (iskeleye varmadı)?
+func gidiyor(kare: int) -> bool:
+	return kare < konumlar.size() - 1
+
+
+func yanasti(kare: int) -> bool:
+	return not gidiyor(kare)
+
+
+## Dünya her karenin başında çağırır (oyuncular yürümeden önce).
+func adim(kare: int) -> void:
+	_yerlestir(kare)
+	var g := gidiyor(kare) and kare >= BEKLE
+	if g and not _motor_ses:
+		_motor_ses = true
+		Ses.ortam("motor", -8.0)
+	elif not g and _motor_ses:
+		_motor_ses = false
+		Ses.ortam_dur("motor")
+	if _motor_ses:
+		Ses.ortam_duzey("motor", -8.0 if not dunya.duraklatildi else -30.0)
+	# hafif sallantı (yalnız resim; güverte düz kalır ki ayaklar oynamasın)
+	_resim.position.y = RESIM_KAYMA.y + (1.0 if (kare / 24) % 2 == 0 and g else 0.0)
+
+
+## Hayalet ileriyi denerken teknenin o karedeki yerine koyar.
+func _yerlestir(kare: int) -> void:
+	global_position.x = konum(kare)
+	force_update_transform()
+
+
+func gercege_don() -> void:
+	_yerlestir(dunya.frame)
+
+
+func _exit_tree() -> void:
+	if _motor_ses:
+		Ses.ortam_dur("motor")
+
+
+## Bu nokta (ayak) güvertenin üstünde mi?
+func ustunde(ayak: Vector2) -> bool:
+	var x0 := global_position.x
+	return ayak.x >= x0 - 4.0 and ayak.x <= x0 + GENIS + 4.0 and absf(ayak.y - global_position.y) <= 3.0
+
+
+## Güvertenin ortası (doğuş için).
+func orta() -> float:
+	return global_position.x + GENIS * 0.55
+
+
+## Pruvanın x'i (mayın / bot çarpması için).
+func pruva() -> float:
+	return global_position.x + GENIS + 12.0
+
+
+## Kıç tarafında motor köpüğü, pruvada su sıçraması.
+class Kopuk extends Node2D:
+	var tekne: Tekne
+	var _p: Array = []      # [x, y, vx, vy, ömür] (teknenin yerine göre)
+
+	func _process(delta: float) -> void:
+		var d = tekne.dunya
+		if d == null or d.duraklatildi:
+			return
+		var v: float = tekne.hiz(d.frame)
+		if v > 1.0 and _p.size() < 60:
+			var r := randf()
+			if r < 0.6:
+				_p.append([-8.0 + randf() * 4.0, 13.0, -v * 0.6 - randf() * 20.0, -randf() * 30.0, 0.5])
+			else:
+				_p.append([GENIS + 10.0 + randf() * 6.0, 10.0, randf() * 20.0, -20.0 - randf() * 30.0, 0.35])
+		for p in _p:
+			p[0] += p[2] * delta - v * delta
+			p[1] += p[3] * delta
+			p[3] += 120.0 * delta
+			p[4] -= delta
+		_p = _p.filter(func(p): return p[4] > 0.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		for p in _p:
+			var a: float = clampf(p[4] * 2.0, 0.0, 1.0)
+			draw_rect(Rect2(floorf(p[0]), floorf(p[1]), 2, 1), Color(0.9, 0.97, 1.0, 0.8 * a))

@@ -1,6 +1,30 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.3 - NEHİR GEÇİDİ
+-------------------
+YENİ BÖLÜM 8: NEHİR GEÇİDİ (Bataklık Ormanı'ndan sonra)
+* Orman nehrinde tekneyle şelaleye kadar gidilir. Tekne kendi kendine
+  akıntıyla gider, kamera tekneyle birlikte akar; oyuncu güvertede
+  yürür, zıplar, yatar, ateş eder. Akıntı ortada hızlanır (çağlayan).
+* Engeller: alçak kütükler (üstünden zıpla), sarkan sarmaşıklar (yere
+  yat), yüzen mayınlar ve patlayıcı variller (tekne çarpmadan vur:
+  yatarak ya da çapraz aşağı).
+* Düşmanlar: bambu kazıklı gözetleme kulübelerinde ve eski bir ip
+  köprüde askerler, nişancılar, bombacılar, taretler; sağdan gelip
+  tekneye çarpmaya çalışan ve teknenin önünde ateş ederek giden düşman
+  hücumbotları; sudan sıçrayan balıklar; dronlar.
+* Suya düşen oyuncu tekneye geri çıkar (bir kalp gider; son kalbiyse
+  ölür).
+* Sonunda tekne iskeleye yanaşır: şelalenin üstünde Generalin ZIRHLI
+  HÜCUMBOTU (patron): ikiz taret, füze kutusu, köprüden seriler, top
+  mermileri, iskeleye hücum ve yardımcı dronlar.
+* Teknenin motor sesi, yeni hikâye konuşmaları ve harita noktası.
+
+BÖLÜM SIRASI
+* Eski 8-20. bölümler 9-21 oldu. Kayıtlı ilerleme otomatik kayar
+  (8. bölüme kadar açtıysan 9'a kadar açık sayılır).
+
 v5.2 - TİPİ
 -----------
 * Bölüm 5'te (Buzul Üssü) dört yerde arada bir hafif tipi esiyor: karlı

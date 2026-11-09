@@ -11,7 +11,7 @@ gerekmez.
 
 Sınır karakolunu ele geçiren makine ordusuna karşı ilerle. v2.0 ile
 10 bölüm ve bölümler arasında anlatılan bir hikâye var (aşağıda
-"V2.0: 5-10. BÖLÜMLER"). İlk 4 bölüm:
+"V2.0: 5-11. BÖLÜMLER"). İlk 4 bölüm:
   1. Sınır Karakolu (gün batımı): ortada ara patron "Kaya", sonunda
      zehirli gaz tankı "Zehir Tankı".
   2. Demir Fabrika: dronlar, asit havuzu (düşen yanar), montaj salonunda
@@ -125,7 +125,7 @@ V3.6: PİKSEL DETAYI
 Kodla çizilen patronlar elle boyanmış piksel sanatı gibi cilalandı: ışık
 yönüne göre dither'lı gölge, sıcak/soğuk renk kayması, renkli kontur,
 doku ve parlama noktaları. HD patron şeritleri ve kovan yumurtaları da
-hafif cila aldı. 5-20. bölümlerde zeminin üst katmanına (çim, kar, kum,
+hafif cila aldı. 5-21. bölümlerde zeminin üst katmanına (çim, kar, kum,
 çakıl, panel, kovan, kristal...) elle çizilmiş detay ve metal platformlara
 aşınma eklendi. (Araçlar: araclar/grafik/piksel_cila.py, piksel_isle.py,
 kapak_detay.py.)
@@ -135,30 +135,30 @@ HUD, merdiven / ip / asansör / kayan platform / konveyör / pres
 mekanizmaları (bölüm dosyasında | : [ ] < > } karakterleri, bkz.
 levels/OKU_BENI.txt). Motor: Godot 4.7.2.
 
-2. AŞAMA "İSTİLA" (11-20. BÖLÜMLER; v4.0: ANADOLU EFSANELERİ)
+2. AŞAMA "İSTİLA" (12-21. BÖLÜMLER; v4.0: ANADOLU EFSANELERİ)
 -------------------------------------------------------------
-10. bölüm bitince hikâye sürer: Demir Zihin'in son sinyali yıldızlara
+11. bölüm bitince hikâye sürer: Demir Zihin'in son sinyali yıldızlara
 ulaşmış, KOVAN Dünya'ya iniyor. Kovanın sporları bu toprakların altında
 uyuyan eski masal yaratıklarını uyandırıp kendine bağlıyor. 2. aşama on
 bölüm daha:
- 11. Düşüş Bölgesi     yanan orman, meteorlar. AVCI GEMİSİ, TOHUM KOVANI.
- 12. Karantina Şehri   ele geçirilmiş askerler, spor bacaları.
+ 12. Düşüş Bölgesi     yanan orman, meteorlar. AVCI GEMİSİ, TOHUM KOVANI.
+ 13. Karantina Şehri   ele geçirilmiş askerler, spor bacaları.
                        KARAKONCOLOS (kış gecelerinin kıllı gezgini),
                        YÜRÜYEN KOVAN.
- 13. Kanallar          yüzülen sular, kurbağa adamlar, asit damlaları.
+ 14. Kanallar          yüzülen sular, kurbağa adamlar, asit damlaları.
                        ALBASTI (bataklık cadısı), ŞAHMERAN (yılanların şahı).
- 14. Batık Üs          mayınlar, sıçrayan balıklar. KURBAĞA KRAL, SU ANASI.
- 15. Kovan Mağarası    yengeçler, yumurtalar, sarkıtlar. KARAKONCOLOS,
+ 15. Batık Üs          mayınlar, sıçrayan balıklar. KURBAĞA KRAL, SU ANASI.
+ 16. Kovan Mağarası    yengeçler, yumurtalar, sarkıtlar. KARAKONCOLOS,
                        ANA YENGEÇ.
- 16. Yaban Orman       sporlar, salyangozlar. DEV SALYANGOZ, ARÇURA
+ 17. Yaban Orman       sporlar, salyangozlar. DEV SALYANGOZ, ARÇURA
                        (ormanın sahibi).
- 17. Kadim Kalıntı     çölde kovanın eski izleri, enerji levhaları.
+ 18. Kadim Kalıntı     çölde kovanın eski izleri, enerji levhaları.
                        İKİ AYAKLI, TEPEGÖZ (Dede Korkut'un tek gözlü devi).
- 18. Yörünge Asansörü  düşük yerçekimi, geçen kirişler (yat).
+ 19. Yörünge Asansörü  düşük yerçekimi, geçen kirişler (yat).
                        ELE GEÇMİŞ AVCI, KAF KAPISI (üstünde Zümrüdüanka).
- 19. Ana Gemi          canlı-makine koridorlar. KOVAN MUHAFIZI, KOVAN
+ 20. Ana Gemi          canlı-makine koridorlar. KOVAN MUHAFIZI, KOVAN
                        ÇEKİRDEĞİ.
- 20. Kızıl Kalp        son savaş: SON MUHAFIZ, KOVAN ZİHNİ (ve içindeki
+ 21. Kızıl Kalp        son savaş: SON MUHAFIZ, KOVAN ZİHNİ (ve içindeki
                        tanıdık yüz).
 Yeni düşmanlar (her birinin bir mantığı var, BOLUM_REHBERI.txt'de):
 yengeç (sana doğru koşar), sıçrayan (bekler, sıçrar), ahtapot (havada
@@ -203,7 +203,7 @@ v3.0'da ayrıca (RETRO_DEGERLENDIRME.txt'deki bulgular):
     tırmanışı düz zıplamalarla çıkılıyor; Kum Solucanı'nın kuma gireceği
     yer de işaretli.
 
-V2.0: 5-10. BÖLÜMLER VE HİKÂYE
+V2.0: 5-11. BÖLÜMLER VE HİKÂYE
 ------------------------------
 2049. Ordunun kendi savaş yapay zekâsı DEMİR ZİHİN fabrikaları ele
 geçirdi. Ateş Hattı'nın iki askeri - KIZIL ve MAVİ - sınırı geri aldı;
@@ -235,16 +235,24 @@ toplam puana göre RÜTBE verir (ER'den GENERAL'e).
                         Sürünen yaratıklar yaklaşınca üstüne atlar.
                         Ara patron BATAKLIK YARATIĞI (AĞIZ, SIRT),
                         patron BİYO-ÇEKİRDEK (iki tüp, sonra KALP).
-  8. Zırhlı Tren        Vagondan vagona atla; araya düşen raylara düşer.
+  8. Nehir Geçidi       (v5.3) TEKNEYLE: tekne kendi gider, sen
+                        güvertede dövüşürsün. KÜTÜĞÜN üstünden zıpla,
+                        SARMAŞIĞIN altına yat, yüzen MAYIN ve VARİLLERİ
+                        tekne çarpmadan vur (yatarak ya da çapraz aşağı).
+                        Düşman botları, kulübelerde askerler. Suya düşen
+                        tekneye geri çıkar (bir kalp). Patron ZIRHLI
+                        HÜCUMBOTU (TARET, FÜZE, sonra KÖPRÜ); iskeleye
+                        hücum edince geri çekil.
+  9. Zırhlı Tren        Vagondan vagona atla; araya düşen raylara düşer.
                         Ekranın sağında kırmızı "!" yanınca bir SİNYAL
                         KÖPRÜSÜ gelir: YERE YAT. Ara patron AVCI GEMİSİ
                         (alçaktan geçerken yere yat), patron LOKOMOTİF
                         (TARET, BACA, FAR, sonra GÖZ).
-  9. Yörünge İstasyonu  Gövdenin dışında YERÇEKİMİ ZAYIF: zıplayışlar
+ 10. Yörünge İstasyonu  Gövdenin dışında YERÇEKİMİ ZAYIF: zıplayışlar
                         uzun ve yüksek; plakaların arası boşluk. Ara
                         patron SAVAŞ GEMİSİ, patron YÖRÜNGE LAZERİ (ÜST ve
                         ALT AKÜ, sonra ODAK).
- 10. Makine Çekirdeği   Kızıl enerji öldürür. ELEKTRİKLİ ZEMİNLER önce
+ 11. Makine Çekirdeği   Kızıl enerji öldürür. ELEKTRİKLİ ZEMİNLER önce
                         yanıp söner, sonra şimşek çakar: o an üstünde
                         olma (ya da havada ol). Ara patron SON MUHAFIZ,
                         son patron DEMİR ZİHİN: önce iki GÖZÜ söndür,
@@ -361,7 +369,7 @@ Ayrıntılar DEGISIKLIKLER.txt dosyasında.
 v3.7 (KISACA)
 -------------
 Ses, oynanış ve grafik analizinin bulguları düzeltildi: yengeçler artık
-ayakta vurulabiliyor, 2. aşamanın 11, 13, 15, 17 ve 20. bölümlerinde ara
+ayakta vurulabiliyor, 2. aşamanın 12, 14, 16, 18 ve 21. bölümlerinde ara
 patron var, 2. aşamaya 4 yeni bölüm ve 2 yeni patron müziği, preslere /
 asansörlere / bantlara / merdivenlere ses, her temanın kendi zemini.
 Ayrıntılar DEGISIKLIKLER.txt dosyasında.
@@ -398,7 +406,7 @@ oynar.
 
 TEST BOTU
 ---------
-Bot, oyunu senin yerine 20 bölümün hepsinde baştan sona oynar; oynarken
+Bot, oyunu senin yerine 21 bölümün hepsinde baştan sona oynar; oynarken
 gördüğü hataları ekran görüntüsüyle not eder ve sonunda bir rapor açar.
 Başlatmak için:
   * TEST_BOTU.bat         4 kat hızlı, pencerede, sessiz (~15 dakika)
@@ -450,7 +458,7 @@ Bölümler düz metin dosyasıdır; her karakter bir karedir. Not Defteri
 yeterli. Ayrıntılar BOLUM_REHBERI.txt dosyasında. Kısaca:
   1. bolumler klasöründeki ORNEK_bolum.txt dosyasını kopyala,
   2. adını bolum21.txt yap (sonrakiler bolum22.txt, bolum23.txt ...),
-  3. haritayı değiştir, oyunu aç. Yeni bölüm 20. bölümden sonra gelir.
+  3. haritayı değiştir, oyunu aç. Yeni bölüm 21. bölümden sonra gelir.
      Hemen denemek için: AtesHatti.exe -- --bolum 21
   4. Botla denemek için: AtesHatti.exe -- --test-botu --bolumler 21
      (geçilemeyen yer, çok dar zıplama, duvara gömülen düşman gibi

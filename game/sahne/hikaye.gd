@@ -40,20 +40,21 @@ const BOLUM := {
 	5: ["BUZUL ÜSSÜ", "Kuzey rölesini yok et."],
 	6: ["ÇÖL RAFİNERİSİ", "Makinelerin yakıtını kes."],
 	7: ["BATAKLIK ORMANI", "Gizli laboratuvarı bul."],
-	8: ["ZIRHLI TREN", "Treni fırlatma üssünden önce durdur."],
-	9: ["YÖRÜNGE İSTASYONU", "Lazer uydularını sustur."],
-	10: ["MAKİNE ÇEKİRDEĞİ", "Demir Zihin'i kapat."],
-	# v3.5, 2. aşama "İstila"
-	11: ["DÜŞÜŞ BÖLGESİ", "İlk tohumu yok et."],
-	12: ["KARANTİNA ŞEHRİ", "Şehrin yürüyen kovanını durdur."],
-	13: ["KANALLAR", "Kanallardaki yuvayı temizle."],
-	14: ["BATIK ÜS", "Deniz üssünü geri al."],
-	15: ["KOVAN MAĞARASI", "Yumurtaların anasını bul."],
-	16: ["YABAN ORMAN", "Ormanı zehirleyen şeyi öldür."],
-	17: ["KADİM KALINTI", "Kovanın eski izlerini incele."],
-	18: ["YÖRÜNGE ASANSÖRÜ", "Asansörle yörüngeye çık."],
-	19: ["ANA GEMİ", "Ana geminin kalbini durdur."],
-	20: ["KIZIL KALP", "Kovan Zihni'ni yok et."],
+	8: ["NEHİR GEÇİDİ", "Generalin botunu şelaleye kadar kovala."],
+	9: ["ZIRHLI TREN", "Treni fırlatma üssünden önce durdur."],
+	10: ["YÖRÜNGE İSTASYONU", "Lazer uydularını sustur."],
+	11: ["MAKİNE ÇEKİRDEĞİ", "Demir Zihin'i kapat."],
+	# v3.5, 2. aşama "İstila" (v5.3: tekne bölümü girdi, bir kaydı)
+	12: ["DÜŞÜŞ BÖLGESİ", "İlk tohumu yok et."],
+	13: ["KARANTİNA ŞEHRİ", "Şehrin yürüyen kovanını durdur."],
+	14: ["KANALLAR", "Kanallardaki yuvayı temizle."],
+	15: ["BATIK ÜS", "Deniz üssünü geri al."],
+	16: ["KOVAN MAĞARASI", "Yumurtaların anasını bul."],
+	17: ["YABAN ORMAN", "Ormanı zehirleyen şeyi öldür."],
+	18: ["KADİM KALINTI", "Kovanın eski izlerini incele."],
+	19: ["YÖRÜNGE ASANSÖRÜ", "Asansörle yörüngeye çık."],
+	20: ["ANA GEMİ", "Ana geminin kalbini durdur."],
+	21: ["KIZIL KALP", "Kovan Zihni'ni yok et."],
 }
 
 const SAHNE := {
@@ -143,12 +144,21 @@ const SAHNE := {
 		{"resim": "lab_enkaz", "kaydir": Vector2(-30, 0), "satirlar": [
 			["MAVİ", "Laboratuvar bitti. Ama Demirtaş burada değil."],
 		]},
+		{"resim": "karargah", "kaydir": Vector2(0, -10), "satirlar": [
+			["ALBAY AKSOY", "İzi nehre çıkıyor. Zırhlı bir botla akıntı yönünde kaçtı."],
+			["ALBAY AKSOY", "Nehir şelaleye kadar onun adamlarıyla dolu. Kıyıya bir tekne bıraktım: peşine düşün!"],
+		]},
+	],
+	"brifing_9": [
+		{"resim": "lab_enkaz", "kaydir": Vector2(-30, 0), "satirlar": [
+			["KIZIL", "Bot şelaleden aşağı gitti... ama General içinde değildi."],
+		]},
 		{"resim": "tren_kacis", "kaydir": Vector2(-70, 0), "satirlar": [
 			["ALBAY AKSOY", "Uydu görüntüsü: zırhlı bir tren fırlatma üssüne gidiyor. General içinde!"],
 			["ALBAY AKSOY", "Treni durdurun. Fırlatma üssüne varmasına izin vermeyin."],
 		]},
 	],
-	"brifing_9": [
+	"brifing_10": [
 		{"resim": "roket", "kaydir": Vector2(0, -30), "satirlar": [
 			["KIZIL", "Geç kaldık! Roket kalktı."],
 		]},
@@ -157,7 +167,7 @@ const SAHNE := {
 			["ALBAY AKSOY", "Son mekiği hazırladım. Yukarı çıkın, istasyonu susturun."],
 		]},
 	],
-	"brifing_10": [
+	"brifing_11": [
 		{"resim": "general_koltuk", "kaydir": Vector2(0, -10), "satirlar": [
 			["MAVİ", "General... ölmüş. Hem de çoktan."],
 		]},
@@ -183,7 +193,7 @@ const SAHNE := {
 		]},
 	],
 	# --------------------- v3.5, 2. aşama "İstila" (v4.0: Anadolu efsaneleri) --
-	"brifing_11": [
+	"brifing_12": [
 		{"resim": "asama2", "kaydir": Vector2(0, 0), "satirlar": [
 			["", "Üç hafta sonra."],
 		]},
@@ -196,7 +206,7 @@ const SAHNE := {
 			["ALBAY AKSOY", "Ormana ilk düşeni yok edin. Ateş Hattı, yeniden göreve."],
 		]},
 	],
-	"brifing_12": [
+	"brifing_13": [
 		{"resim": "tohum_krater", "kaydir": Vector2(-40, 0), "satirlar": [
 			["MAVİ", "Tohum öldü. Ama içi boştu... sporları rüzgâra çoktan karışmış."],
 		]},
@@ -207,35 +217,35 @@ const SAHNE := {
 			["ALBAY AKSOY", "Masallar şimdi ateş ediyor. Yürüteci de, onu da durdurun."],
 		]},
 	],
-	"brifing_13": [
+	"brifing_14": [
 		{"resim": "kanal_giris", "kaydir": Vector2(-30, 0), "satirlar": [
 			["KIZIL", "Kovan şehrin altına iniyor. Kanallar yumurta dolu."],
 			["MAVİ", "Eski hamamların altında bir şey uyanmış. Ninem anlatırdı: yılanların şahı..."],
 			["MAVİ", "Şahmeran."],
 		]},
 	],
-	"brifing_14": [
+	"brifing_15": [
 		{"resim": "batik_us", "kaydir": Vector2(-40, 0), "satirlar": [
 			["ALBAY AKSOY", "Kanallar denize açılıyor. Deniz üssünden son mesaj: suyun içinde bir kadın sesi."],
 			["KIZIL", "Su Anası. Denizcilerin adını anmaktan korktuğu."],
 			["ALBAY AKSOY", "Sporlar onu da uyandırmış. Üsü geri alın."],
 		]},
 	],
-	"brifing_15": [
+	"brifing_16": [
 		{"resim": "magara_yumurta", "kaydir": Vector2(-30, 0), "satirlar": [
 			["MAVİ", "İzler dağın altına gidiyor. Mağaralara."],
 			["KOVAN", "...UYUYANLARI UYANDIRDIK... HEPSİ ARTIK BİZİM..."],
 			["KIZIL", "Kafamın içinde konuşuyor."],
 		]},
 	],
-	"brifing_16": [
+	"brifing_17": [
 		{"resim": "orman_spor", "kaydir": Vector2(-30, 0), "satirlar": [
 			["ALBAY AKSOY", "Güneydeki orman bir haftada iki katına çıktı. Ağaçlar yürüyor."],
 			["MAVİ", "Ormanın sahibi Arçura. Kovan onu kendine bağlamış."],
 			["ALBAY AKSOY", "Sporların kaynağı orada. Kesin onu."],
 		]},
 	],
-	"brifing_17": [
+	"brifing_18": [
 		{"resim": "kalinti_kesif", "kaydir": Vector2(-40, 0), "satirlar": [
 			["MAVİ", "Bu kuleler binlerce yıllık. Üstlerindeki işaretler... kovanınkiyle aynı."],
 			["KIZIL", "Daha önce de gelmişler. Masallar o savaştan kalma: Tepegöz, Şahmeran... hepsi."],
@@ -243,20 +253,20 @@ const SAHNE := {
 			["MAVİ", "Kulelerin bekçisi hâlâ burada. Tek gözlü."],
 		]},
 	],
-	"brifing_18": [
+	"brifing_19": [
 		{"resim": "asansor_kalkis", "kaydir": Vector2(0, -30), "satirlar": [
 			["ALBAY AKSOY", "Kalıntıdaki yazı: kovan zihnini yok edersen uyananlar yeniden uyur. Zihin ana gemide."],
 			["ALBAY AKSOY", "Ekvatordaki uzay asansörü hâlâ çalışıyor. Yukarı çıkın."],
 			["KIZIL", "Yazıda asansörün adı da var: Kaf Dağı. Kapısında Zümrüdüanka bekler."],
 		]},
 	],
-	"brifing_19": [
+	"brifing_20": [
 		{"resim": "ana_gemi", "kaydir": Vector2(-60, 0), "satirlar": [
 			["KIZIL", "Gemi değil bu. Canlı."],
 			["KOVAN", "...SİZİ ÇAĞIRAN BİZ DEĞİLDİK... SİZİN YAPTIĞINIZ ZİHİNDİ..."],
 		]},
 	],
-	"brifing_20": [
+	"brifing_21": [
 		{"resim": "kovan_zihin_yuz", "kaydir": Vector2(0, 0), "satirlar": [
 			["DEMİR ZİHİN", "Beni kapattığınızı sandınız. Kendimi kovana yükledim."],
 			["DEMİR ZİHİN", "Artık bir orduya değil, bir türe hükmediyorum."],

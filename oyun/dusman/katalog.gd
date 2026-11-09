@@ -71,6 +71,13 @@ const YOLLAR := {
 	"shockwave": "res://oyun/dusman/patron/sok_dalgasi.gd",
 	"tank_mermisi": "res://oyun/dusman/patron/top_mermisi.gd",
 	"akbaba_fuze": "res://oyun/dusman/patron/akbaba_fuze.gd",
+	# v5.3 NEHİR GEÇİDİ
+	"kutuk": "res://oyun/dusman/nehir/kutuk.gd",
+	"dal": "res://oyun/dusman/nehir/dal.gd",
+	"nehir_mayini": "res://oyun/dusman/nehir/nehir_mayini.gd",
+	"dusman_botu": "res://oyun/dusman/nehir/dusman_botu.gd",
+	"kulube": "res://oyun/dusman/nehir/kulube.gd",
+	"boss_hucumbotu": "res://oyun/dusman/patron/boss_hucumbotu.gd",
 }
 
 static var _onbellek := {}

@@ -28,7 +28,7 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v5.2"
+const SURUM := "v5.3"
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
@@ -255,9 +255,9 @@ func _on_finished(result: String) -> void:
 			_bolumu_kapat()
 			# v2.0: the numbers, then (after the last level) the end of the story
 			await _zafer_goster(n, ist, int(carry.get("score", 0)))
-			if n == 10:
+			if n == 11:
 				await _hikaye_goster(Hikaye.SAHNE.get("son", []))
-			elif n == 20:
+			elif n == 21:
 				await _hikaye_goster(Hikaye.SAHNE.get("son2", []))
 		level_i += 1
 		if level_i >= levels.size():
