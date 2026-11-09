@@ -1,6 +1,20 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.9 - SON PATRONLAR YENİ
+-------------------------
+* Üç patron daha Stable Diffusion ile baştan çizildi:
+  - DEMİR ZİHİN (11. bölüm, son patron): kızıl gözlü, kafatası yüzlü dev
+    çelik robot; göğsündeki ızgaranın arkasında çekirdek. İki göz
+    sönünce maske çatlar, çekirdek akkor parlar (hasarlı hali de yeni).
+  - KOVAN ZİHNİ (21. bölüm): dev pembe kovan beyni, altında parlayan
+    gözlü kafatası yüz ve pençeli kollar. Loblar kırılınca beyin
+    kararıp yanık bir hale döner.
+  - SU ANASI (15. bölüm): tepesinde parlayan kubbe göz, iki yanda
+    kıvrık kollar ve dokunaçlarla dev bir deniz canavarı.
+* Bütün yeni çizimli patronların artık ölüm animasyonu var (sarsılarak
+  kararıp söner).
+
 v5.8 - YENİ PATRON ÇİZİMLERİ
 ----------------------------
 * Yedi patron daha Stable Diffusion ile baştan çizildi (evdeki
