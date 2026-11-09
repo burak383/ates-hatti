@@ -106,6 +106,12 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                              "başlangıç:bitiş" sütun aralıkları yazılırsa
                              sadece o sütunlar arasında yağar; yazılmazsa
                              bütün bölümde.
+                             v5.2 TİPİ: "tipi 18:44 64:96" o sütunlarda
+                             arada bir hafif tipi estirir (4 s sakin, 1 s
+                             kopar, 2 s eser): kar yana savrulur, görüş
+                             kısılır, rüzgâr oyuncuyu geri (sola) iter.
+                             Karla birlikte: "kar 0:100; tipi 18:44".
+                             Ölümcül çukurların üstüne koymamak iyi olur.
   yercekimi: 0.55 80:175     (v2.0) 80. ile 175. sütun arasında yerçekimi
                              0,55 katına düşer: oyuncu daha yüksek ve uzun
                              zıplar (9. bölümün dış gövdesi).

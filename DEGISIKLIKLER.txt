@@ -1,6 +1,20 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.2 - TİPİ
+-----------
+* Bölüm 5'te (Buzul Üssü) dört yerde arada bir hafif tipi esiyor: karlı
+  geçidin başında, tepeden inişte, pistte çukurdan önce ve çukurdan
+  sonra. Ölümcül çukurların üstünde tipi yok.
+* Tipi sırası: 4 sn sakin -> 1 sn kopuyor (kar yana savrulmaya başlar,
+  rüzgâr uğuldar: UYARI) -> 2 sn esiyor -> diniyor.
+* Eserken: rüzgâr oyuncuyu geri (sola) iter (yerde hafif, havada biraz
+  daha çok; zıplamalar kısalır), beyaz kar perdesi rüzgârın geldiği sağ
+  yanı kapatır (uzaktaki düşmanlar zor görünür), savrulan kar çizgileri
+  ve tipi sesi. İlk tipide ekranda "TİPİ! RÜZGÂR SENİ GERİ İTİYOR" yazar.
+* Bölüm dosyasında: "hava: kar 0:100; tipi 18:44 64:96".
+* Test botu da rüzgârı hesaba katıyor (zıplamayı önce rüzgârlı dener).
+
 v5.1 - YAĞMUR
 -------------
 * Yağmur efekti: rüzgârla eğik düşen üç katmanlı damlalar, yerde küçük

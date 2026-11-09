@@ -21,7 +21,7 @@ muzik = "bolum5"
 boss_muzik = "boss5"
 tema = "buzul"
 dusman_seti = "k"
-hava = "kar 0:100 140:262"
+hava = "kar 0:100 140:262; tipi 18:44 64:96 162:190 204:238"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 

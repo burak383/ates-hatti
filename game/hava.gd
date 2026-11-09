@@ -10,6 +10,12 @@
 ## splashes where the drops hit the ground or water, a faint grey veil and
 ## the sound of rain (louder the more of it shows). "yagmur simsek" adds a
 ## storm: now and then lightning flashes over the screen and thunder follows.
+##
+## v5.2 TİPİ ("hava: kar ...; tipi 18:44 64:96"): in those columns a light
+## blizzard rises now and then (timing in Dunya.tipi_guc). While it builds
+## the snow starts to fly sideways (the warning); while it blows, streaks of
+## snow race across, a white veil (thicker on the windward side) hides the
+## far side of the screen, the wind howls and pushes the player back.
 class_name Hava
 extends CanvasLayer
 
@@ -25,6 +31,7 @@ var _onceki_cam := Vector2.ZERO
 var _simsek_t := 0.0            # kalan şimşek parlaması (s)
 var _simsek_bekle := 6.0        # sonraki şimşeğe (s)
 var _gok_bekle := -1.0          # şimşekten sonra gök gürültüsüne (s)
+var _tipi_ipucu := false
 
 const RENK := {
 	"kar": [Color(1, 1, 1, 0.9), Color(0.85, 0.92, 1.0, 0.75), Color(0.7, 0.8, 0.95, 0.6)],
@@ -33,9 +40,14 @@ const RENK := {
 	"kivilcim": [Color(1.0, 0.9, 0.5, 0.95), Color(1.0, 0.55, 0.25, 0.85), Color(0.6, 0.85, 1.0, 0.8)],
 	# yağmur: önde parlak, arkada soluk damlalar
 	"yagmur": [Color(0.78, 0.86, 1.0, 0.55), Color(0.7, 0.8, 0.95, 0.38), Color(0.6, 0.7, 0.9, 0.22)],
+	# tipi: savrulan kar çizgileri
+	"tipi": [Color(1, 1, 1, 0.85), Color(0.9, 0.95, 1.0, 0.6), Color(0.8, 0.88, 1.0, 0.4)],
 }
 const YAGMUR_ACI := -0.2        # damlanın yatay / dikey hızı (rüzgâr sola)
 const YAGMUR_PERDE := Color(0.32, 0.38, 0.5, 0.13)
+const TIPI_PERDE := Color(0.9, 0.94, 1.0)
+const TIPI_PERDE_SOL := 0.14    # perdenin yoğunluğu: solda (rüzgâr altı)...
+const TIPI_PERDE_SAG := 0.42    # ...sağda (rüzgârın geldiği yan)
 
 
 func kur(lv, tanim: String) -> void:
@@ -48,7 +60,7 @@ func kur(lv, tanim: String) -> void:
 		elif p[k] == "simsek":
 			simsek = true
 	rng.seed = 11 + hash(tanim) % 97
-	var n: int = {"kar": 90, "kum": 70, "yaprak": 26, "kivilcim": 40, "yagmur": 150}.get(tur, 60)
+	var n: int = {"kar": 90, "kum": 70, "yaprak": 26, "kivilcim": 40, "yagmur": 150, "tipi": 130}.get(tur, 60)
 	for i in n:
 		parca.append(_yeni(true))
 	layer = 4
@@ -56,13 +68,13 @@ func kur(lv, tanim: String) -> void:
 	cizim.hava = self
 	add_child(cizim)
 	_simsek_bekle = rng.randf_range(3.0, 7.0)
-	if tur == "yagmur":
-		Ses.ortam("yagmur", -60.0)
+	if tur == "yagmur" or tur == "tipi":
+		Ses.ortam(tur, -60.0)
 
 
 func _exit_tree() -> void:
-	if tur == "yagmur":
-		Ses.ortam_dur("yagmur")
+	if tur == "yagmur" or tur == "tipi":
+		Ses.ortam_dur(tur)
 
 
 func _yeni(her_yer: bool) -> Array:
@@ -88,8 +100,23 @@ func _yeni(her_yer: bool) -> Array:
 				y = rng.randf_range(-30.0, -4.0)
 				x = rng.randf_range(-10.0, Level.VIEW.x + 60.0)
 			return [x, y, vy * YAGMUR_ACI, vy, 0.0, [9.0, 7.0, 5.0][k], k]
+		"tipi":
+			# katman: 0 önde (hızlı, uzun), 2 arkada
+			var k := rng.randi_range(0, 2)
+			if not her_yer:
+				x = Level.VIEW.x + rng.randf_range(4.0, 60.0)
+				y = rng.randf_range(-10.0, Level.VIEW.y)
+			var vx: float = -[9.0, 7.0, 5.0][k] - rng.randf_range(0.0, 1.5)
+			return [x, y, vx, rng.randf_range(0.4, 1.4), rng.randf() * TAU, [10.0, 7.0, 4.0][k], k]
 	return [x, y, rng.randf_range(-0.5, -0.1), rng.randf_range(0.5, 1.3), rng.randf() * TAU,
 		2 if rng.randf() < 0.3 else 1, rng.randi_range(0, 2)]
+
+
+## Tipi: şu anda ne kadar esiyor (ekranın ortasındaki yere göre, 0..1).
+func tipi_esinti() -> float:
+	if level == null or not level.has_method("tipi_guc"):
+		return 0.0
+	return level.tipi_guc(level.frame) * level.tipi_k(level.cam.x + Level.VIEW.x / 2.0)
 
 
 ## How much of the weather shows (fades over 6 tiles at the ends).
@@ -113,6 +140,15 @@ func _process(delta: float) -> void:
 		# yağmurun sesi, ne kadarı görünüyorsa o kadar (duraklatınca kısık)
 		var g := guc() * (0.35 if duruyor else 1.0)
 		Ses.ortam_duzey("yagmur", linear_to_db(maxf(g, 0.001)) - 2.0)
+	var esinti := tipi_esinti()
+	if tur == "tipi":
+		# bölgede hafif bir uğultu, eserken yüksek
+		var bolge: float = level.tipi_k(level.cam.x + Level.VIEW.x / 2.0)
+		var g := bolge * (0.18 + 0.82 * esinti) * (0.35 if duruyor else 1.0)
+		Ses.ortam_duzey("tipi", linear_to_db(maxf(g, 0.001)))
+		if esinti > 0.5 and not _tipi_ipucu and level.get("hud") != null:
+			_tipi_ipucu = true
+			level.hud.not_goster("TİPİ! RÜZGÂR SENİ GERİ İTİYOR")
 	if duruyor:
 		return
 	# hareketler karede değil saniyede (yüksek tazelemeli ekranda da aynı hız)
@@ -131,6 +167,10 @@ func _process(delta: float) -> void:
 			p[4] += 0.05 * k
 		p[0] += (p[2] + sin(p[4]) * (0.35 if tur == "kar" or tur == "yaprak" else 0.0)) * k - dk.x
 		p[1] += p[3] * k - dk.y
+		if tur == "kar" and esinti > 0.0:
+			# tipide kar da yana savrulur
+			p[0] -= esinti * (3.0 + p[6]) * k
+			p[1] -= esinti * 0.4 * k
 		var cik: bool = p[1] > Level.VIEW.y + 8 or p[1] < -32 or p[0] < -24 or p[0] > Level.VIEW.x + 64
 		if cik:
 			parca[i] = _yeni(false)
@@ -192,6 +232,9 @@ class Cizim extends Node2D:
 	var hava: Hava
 
 	func _draw() -> void:
+		if hava.tur == "tipi":
+			_tipi(hava.tipi_esinti(), Hava.RENK.tipi)
+			return
 		var a := hava.guc()
 		if a <= 0.0:
 			return
@@ -199,6 +242,7 @@ class Cizim extends Node2D:
 		if hava.tur == "yagmur":
 			_yagmur(a, renk)
 			return
+
 		# v3.0 HD-2D: soft round flakes, streaks and leaves at screen resolution
 		if HDIsik.hd() and Ekran.ic > 1:
 			for p in hava.parca:
@@ -267,3 +311,28 @@ class Cizim extends Node2D:
 		var l := hava.simsek_isigi()
 		if l > 0.0:
 			draw_rect(Rect2(Vector2.ZERO, Level.VIEW), Color(0.85, 0.9, 1.0, l * a))
+
+	func _tipi(a: float, renk: Array) -> void:
+		if a <= 0.0:
+			return
+		# perde: rüzgârın geldiği sağ yanda daha kalın (uzak görünmez)
+		var sol := Hava.TIPI_PERDE
+		sol.a = Hava.TIPI_PERDE_SOL * a
+		var sag := Hava.TIPI_PERDE
+		sag.a = Hava.TIPI_PERDE_SAG * a
+		var v := Level.VIEW
+		draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(v.x, 0), v, Vector2(0, v.y)]),
+			PackedColorArray([sol, sag, sag, sol]))
+		var hd := HDIsik.hd() and Ekran.ic > 1
+		for katman in [2, 1, 0]:
+			for p in hava.parca:
+				if p[6] != katman:
+					continue
+				var c: Color = renk[katman]
+				c.a *= a
+				var q := Vector2(p[0], p[1])
+				var boy: float = float(p[5]) * (0.5 + 0.5 * a)
+				if hd:
+					draw_line(q, q + Vector2(boy, -boy * 0.12), c, 0.9 if katman == 0 else 0.6)
+				else:
+					draw_rect(Rect2(floorf(q.x), floorf(q.y), ceilf(boy * 0.7), 1), c)

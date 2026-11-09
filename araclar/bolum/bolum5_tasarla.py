@@ -107,7 +107,7 @@ muzik: bolum5
 boss_muzik: boss5
 asagi_kaydir: evet
 bolgeler: kar 0, us 99, pist 142
-hava: kar 0:100 140:262
+hava: kar 0:100 140:262; tipi 18:44 64:96 162:190 204:238
 dusman: I = dusen 0
 dusman: M = ara_kar_mekanigi 0
 dusman: @ = boss_buzul_tanki 0

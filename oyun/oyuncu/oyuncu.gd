@@ -313,8 +313,14 @@ func _oyun_fizik(delta: float) -> void:
 		sola = true
 	elif not yerde and _hava_yon != 0.0:
 		sola = _hava_yon < 0.0
+	# v5.2 tipi: rüzgâr bu karelik iter (kendi hızına eklenmez)
+	var r: float = dunya.ruzgar(global_position.x, dunya.frame, yerde)
+	var vx := velocity.x
+	velocity.x += r
 	_ekran_siniri()
 	move_and_slide()
+	if r != 0.0:
+		velocity.x = 0.0 if (is_on_wall() or velocity.x == 0.0) else vx
 	_ekrana_sikistir()
 	nisan = nisan_hesapla(girdi.simdi, sola, not is_on_floor(), egimde())
 	if _merdivene_tutun():

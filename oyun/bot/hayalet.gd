@@ -237,8 +237,14 @@ func adim(tuslar: int) -> void:
 		sola = false
 	elif yon < 0.0:
 		sola = true
+	# v5.2 tipi: oyuncudaki gibi (zamanlı değilse rüzgârsız planlar)
+	var r: float = dunya.ruzgar(global_position.x, _kare, yerde_) if zamanli else 0.0
+	var vx := velocity.x
+	velocity.x += r
 	_kenar()
 	move_and_slide()
+	if r != 0.0:
+		velocity.x = 0.0 if (is_on_wall() or velocity.x == 0.0) else vx
 	_sikistir()
 	_son()
 
@@ -358,5 +364,7 @@ func kopya() -> Hayalet:
 	h._onceki = _onceki
 	h.kamerali = kamerali
 	h.cam = cam
+	h.zamanli = zamanli
+	h._kare = _kare
 	h._yerlestir()
 	return h

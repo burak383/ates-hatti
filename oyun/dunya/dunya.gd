@@ -214,6 +214,8 @@ func _ready() -> void:
 	# hava: birden çok tür ";" ile ("yaprak 0:92; yagmur 92:168")
 	for tanim in hava.split(";", false):
 		if tanim.strip_edges() != "":
+			if tanim.strip_edges().begins_with("tipi"):
+				_tipi_kur(tanim.strip_edges())
 			var hv := Hava.new()
 			add_child(hv)
 			hv.kur(self, tanim.strip_edges())
@@ -593,6 +595,64 @@ func yercekimi_k(x: float) -> float:
 	if _g_x0 < 0:
 		return _g_k
 	return _g_k if x >= _g_x0 and x < _g_x1 else 1.0
+
+
+# ------------------------------------------------------ v5.2: tipi ----
+# "hava: tipi 18:44 64:96": bu sütunlar arasında belli aralıklarla tipi
+# eser. Sakin (4 s) -> kopar (1 s, kar yatay savrulmaya başlar: uyarı)
+# -> eser (2 s) -> diner (0.5 s). Esince rüzgâr oyuncuyu SOLA (geri)
+# iter (havada daha çok) ve kar perdesi görüşü kısar. Kareye bağlı olduğu
+# için test botunun hayaleti de ileriyi aynen görür (Hayalet.adim).
+
+const TIPI_HIZ := 22.0              # px/s: havadaki itiş (yerde TIPI_YER katı)
+const TIPI_YER := 0.55
+const TIPI_DONGU := 450             # kare
+const TIPI_SAKIN := 240
+const TIPI_KOPAR := 60
+const TIPI_ESER := 120              # sonra kalan kareler: diner
+
+var tipi_bolge: Array = []          # [x0, x1] piksel
+
+
+func _tipi_kur(tanim: String) -> void:
+	for p in tanim.split(" ", false):
+		if p.contains(":"):
+			tipi_bolge.append([float(p.get_slice(":", 0)) * 16.0, float(p.get_slice(":", 1)) * 16.0])
+
+
+## Tipinin o karedeki gücü (0 sakin .. 1 tam).
+func tipi_guc(kare: int) -> float:
+	if tipi_bolge.is_empty():
+		return 0.0
+	var k := kare % TIPI_DONGU
+	if k < TIPI_SAKIN:
+		return 0.0
+	k -= TIPI_SAKIN
+	if k < TIPI_KOPAR:
+		return smoothstep(0.0, 1.0, float(k) / TIPI_KOPAR)
+	k -= TIPI_KOPAR
+	if k < TIPI_ESER:
+		return 1.0
+	k -= TIPI_ESER
+	return 1.0 - smoothstep(0.0, 1.0, float(k) / (TIPI_DONGU - TIPI_SAKIN - TIPI_KOPAR - TIPI_ESER))
+
+
+## x tipi bölgesinde mi (uçlarda 2 karoda yumuşar).
+func tipi_k(x: float) -> float:
+	var g := 0.0
+	for r in tipi_bolge:
+		g = maxf(g, clampf(minf(x - r[0], r[1] - x) / 32.0, 0.0, 1.0))
+	return g
+
+
+## Rüzgârın oyuncuya kattığı yatay hız (px/s, eksi = sola).
+func ruzgar(x: float, kare: int, yerde: bool) -> float:
+	if tipi_bolge.is_empty():
+		return 0.0
+	var g := tipi_guc(kare)
+	if g <= 0.0:
+		return 0.0
+	return -TIPI_HIZ * g * tipi_k(x) * (TIPI_YER if yerde else 1.0)
 
 
 func buzda(ayak: Vector2) -> bool:
