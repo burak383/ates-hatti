@@ -32,6 +32,66 @@ static func tum() -> Array:
 	return _liste
 
 
+static var _seviyeli := {}
+
+
+## v5.4: silahın o seviyedeki hali (aynı silahı yeniden alınca güçlenir).
+## Her seviyede atış hızı artar, 3. seviyede hasar da; her silahın kendi
+## farkı (daha çok mermi, daha uzun ışın, daha çok sıçrama...) ve mermiler
+## gözle görülür biçimde büyür, parlar.
+static func seviyeli(no: int, seviye: int) -> SilahVerisi:
+	seviye = clampi(seviye, 1, 3)
+	var anahtar := no * 10 + seviye
+	if _seviyeli.has(anahtar):
+		return _seviyeli[anahtar]
+	var v: SilahVerisi = al(no).duplicate()
+	v.seviye = seviye
+	v.olcek = [1.0, 1.3, 1.65][seviye - 1]
+	if seviye >= 2:
+		v.aralik *= 0.85
+	if seviye >= 3:
+		v.aralik *= 0.88
+		v.hasar += 1
+	match v.kimlik:
+		"normal":
+			v.adet = seviye
+			v.yayilim = 5.0 if seviye > 1 else 0.0
+			v.sinir = 4 + 3 * (seviye - 1)
+		"hizli":
+			v.sinir += 2 * (seviye - 1)
+			if seviye == 3:
+				v.adet = 2
+				v.yayilim = 4.0
+		"yayilim":
+			v.adet = [5, 7, 9][seviye - 1]
+			v.sinir = [10, 14, 18][seviye - 1]
+		"lazer":
+			v.adet = [5, 7, 8][seviye - 1]
+			v.sinir = v.adet
+			v.delici = seviye == 3
+		"alev":
+			v.hiz *= [1.0, 1.15, 1.3][seviye - 1]
+		"gudumlu":
+			v.adet = seviye
+			v.yayilim = 14.0 if seviye > 1 else 0.0
+			v.sinir = 3 * seviye
+		"roket":
+			v.alan = [36.0, 48.0, 56.0][seviye - 1]
+			if seviye == 3:
+				v.adet = 2
+				v.yayilim = 8.0
+				v.sinir = 4
+		"simsek":
+			v.zincir = [3, 5, 7][seviye - 1]
+			v.sinir = 2 + seviye - 1
+		"sekme":
+			v.sekme = [3, 4, 5][seviye - 1]
+			v.alan = [34.0, 42.0, 50.0][seviye - 1]
+			v.parcala = seviye == 3
+	_seviyeli[anahtar] = v
+	return v
+
+
 static func al(no: int) -> SilahVerisi:
 	var l := tum()
 	return l[clampi(no, 0, l.size() - 1)]

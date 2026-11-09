@@ -271,6 +271,40 @@ YENİ SİLAHLAR (v2.0, uçan kapsüllerden)
   D  YARDIMCI DRON omzunun arkasında uçar, sen her ateş ettiğinde o da
                    nişan aldığın yöne ateş eder. Can gidince uçup gider.
 
+V5.4: İKMAL SANDIKLARI VE SİLAH SEVİYELERİ
+----------------------------------------
+Uçan harfli kapsüller kalktı. Silahlar yerdeki askeri İKMAL SANDIKLARINDAN
+çıkar: sandığın üstünde içindeki silahın hologramı döner. Yakınında düşman
+varken sandık KİLİTLİDİR (kırmızı ışık); onlar temizlenince açılır
+(yeşil), vurup kırınca silah modülü fırlar. Silahlar artık harf değil
+simgeyle gösterilir.
+AYNI SİLAHI YENİDEN ALIRSAN GÜÇLENİR (seviye 1-3, HUD'da rozetin yanında
+üç çentik). Her seviyede mermiler büyür ve parlar (3. seviyede altın
+sarısı, kıvılcım izli), atış hızı artar, 3. seviyede hasar da; ayrıca:
+  normal: 2-3 mermi    hızlı: çift namlu    yayılım: 7 / 9 mermi
+  lazer: daha uzun, 3'te düşmanları DELİP geçer   alev: daha uzağa
+  güdümlü: 2-3 füze    roket: daha geniş patlama, 3'te çift roket
+  zincir şimşek: 5 / 7 düşmana sıçrar   sekmeli bomba: daha çok seker,
+  daha geniş patlar, 3'te parçalanır
+Vurulunca (kalp gidince) silah bir seviye düşer. 3. seviyedeyken aynı
+silahı alırsan 2000 puan.
+
+YENİ SİLAHLAR (v5.4)
+  Z  ZİNCİR ŞİMŞEK  hızlı bir şimşek oku; vurduğu düşmandan en yakın
+                    düşmanlara sıçrar (3 / 5 / 7).
+  B  SEKMELİ BOMBA  yay çizerek atılır, yerde ve duvarda seker; düşmana
+                    değince ya da son sekişte patlar, çevresine vurur.
+
+V5.4: KUM FIRTINASI VE BÖLÜM DERECESİ
+-----------------------------------
+Çöl Rafinerisi'nde arada bir KUM FIRTINASI kopar: görüş kısılır, rüzgâr
+seni geri iter (5. bölümdeki tipi gibi).
+Bölüm sonu DERECESİ (S / A / B / C) artık şunlardan gelir: aldığın hasar
+(hiç vurulmadıysan "HASARSIZ!"), gelen düşmanların ne kadarını yok
+ettiğin, süre (bölümün hedef süresine göre) ve isabet. Derece puan
+kazandırır (S 10.000, A 5.000, B 2.000) ve her bölümün en iyi derecesi
+saklanır; bölüm seçme listesinde görünür.
+
 ANA MENÜ
 --------
 Yukarı/aşağı ile satır seç, sol/sağ ile değeri değiştir, Start (ya da zıpla

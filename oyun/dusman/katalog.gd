@@ -15,7 +15,7 @@ const YOLLAR := {
 	"sandbag_sniper": "res://oyun/dusman/siper.gd",
 	"turret": "res://oyun/dusman/taret.gd",
 	"drone": "res://oyun/dusman/dron.gd",
-	"flying_capsule": "res://oyun/dusman/ucan_kapsul.gd",
+	"flying_capsule": "res://oyun/dusman/ikmal_sandigi.gd",   # v5.4: uçan kapsül yerine ikmal sandığı
 	"weapon_item": "res://oyun/dusman/silah_kutusu.gd",
 	"grenade": "res://oyun/dusman/bomba.gd",
 	"grenade_thrower": "res://oyun/dusman/bombaci.gd",

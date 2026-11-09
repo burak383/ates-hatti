@@ -96,6 +96,7 @@ class Ust extends Node2D:
 	var gorunur := true
 	var renkler: Array = []
 	var harfler: Array = []
+	var seviye := 1
 
 	func _ready() -> void:
 		for p in Ayar.KARAKTER_ONEK:
@@ -138,7 +139,14 @@ class Ust extends Node2D:
 						var pip_x: float = X.call(30.0 + i * 7, 5.0)
 						_pip(Vector2(pip_x, 14), (i < hp) if not sag else (hp_max - 1 - i < hp))
 				var ex := 30.0 + maxf(30.0, hp_max * 7.0 if hp_max > 1 else 0.0) + 6.0
-				_amblem(Vector2(X.call(ex, 20.0), 4), renkler[silah], harfler[silah])
+				_amblem(Vector2(X.call(ex, 20.0), 4), renkler[silah], harfler[silah], SilahIkon.SILAH[silah] if silah < SilahIkon.SILAH.size() else "normal")
+				# v5.4: silah seviyesi: rozetin yanında alttan üste 3 çentik
+				for k in 3:
+					var px: float = X.call(ex + 23.0, 3.0)
+					var py := 19.0 - k * 6.0
+					var dolu := k < seviye
+					draw_rect(Rect2(px - 1, py - 1, 5, 5), KOYU)
+					draw_rect(Rect2(px, py, 3, 3), renkler[silah].lightened(0.35) if dolu else Color(0.25, 0.22, 0.3))
 				if isi_acik:
 					_isi_cubugu(Vector2(X.call(ex - 4.0, 28.0), 27))
 				var ix: float = X.call(ex + 28.0, 4.0)
@@ -224,7 +232,7 @@ class Ust extends Node2D:
 
 	## The weapon: a framed slot like the portrait, tinted with the
 	## weapon's colour, little wings at its sides and the big letter.
-	func _amblem(p: Vector2, renk: Color, harf: String) -> void:
+	func _amblem(p: Vector2, renk: Color, harf: String, ikon := "") -> void:
 		var r := Rect2(p, Vector2(20, 20))
 		# wings behind the slot
 		for y in AMBLEM.size():
@@ -247,8 +255,12 @@ class Ust extends Node2D:
 		draw_rect(Rect2(p.x, p.y, 1, 20), renk.lightened(0.2))
 		draw_rect(Rect2(p.x, p.y + 19, 20, 1), renk.darkened(0.6))
 		draw_rect(Rect2(p.x + 19, p.y, 1, 20), renk.darkened(0.6))
-		var h := harf if harf != "" else "-"
-		Mini.yaz(self, h, Vector2(p.x + 6, p.y + 4), renk.lightened(0.45) if harf != "" else Color(0.7, 0.66, 0.8), 2)
+		# v5.4: harf yerine silahın simgesi
+		if ikon != "":
+			SilahIkon.ciz(self, ikon, p + Vector2(1, 1), renk.lightened(0.35) if harf != "" else Color(0.7, 0.66, 0.8), 2.0)
+		else:
+			var h := harf if harf != "" else "-"
+			Mini.yaz(self, h, Vector2(p.x + 6, p.y + 4), renk.lightened(0.45) if harf != "" else Color(0.7, 0.66, 0.8), 2)
 
 
 ## Boss bars: [x, y, w, fill, chip, flash, dead] each.
@@ -394,6 +406,7 @@ func _ust_doldur(u: Ust, p) -> void:
 	u.hp = p.can.kalan
 	u.hp_max = p.can.en_cok
 	u.silah = clampi(p.silah_no, 0, SILAH_RENK.size() - 1)
+	u.seviye = p.silah_seviye
 	u.hizli = p.hizli
 	u.dron = p.get("dron") != null and is_instance_valid(p.get("dron"))
 	u.isi_acik = Ayar.isi_sistemi

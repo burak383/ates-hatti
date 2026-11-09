@@ -201,6 +201,7 @@ func _ready() -> void:
 		var ek := "" if i == 0 else "2"
 		o.canlar = int(tasinan.get("lives" + ek, Ayar.d("can")))
 		o.silah_no = int(tasinan.get("weapon" + ek, Silahlar.NORMAL))
+		o.silah_seviye = int(tasinan.get("seviye" + ek, 1))
 		o.hizli = bool(tasinan.get("rapid" + ek, false))
 		aktorler.add_child(o)
 		oyuncular.append(o)
@@ -359,11 +360,13 @@ func bolum_bitti() -> void:
 ## Sonraki bölüme taşınanlar (eski Level.state_for_next ile aynı anahtarlar).
 func sonraki_icin() -> Dictionary:
 	var o = oyuncular[0]
-	var out := {"lives": o.canlar + (1 if o.canli() else 0), "weapon": o.silah_no, "rapid": o.hizli, "score": puan}
+	var out := {"lives": o.canlar + (1 if o.canli() else 0), "weapon": o.silah_no, "rapid": o.hizli, "score": puan,
+		"seviye": o.silah_seviye}
 	if oyuncular.size() > 1:
 		var o2 = oyuncular[1]
 		out["lives2"] = maxi(1, o2.canlar + (1 if o2.canli() else 0))
 		out["weapon2"] = o2.silah_no
+		out["seviye2"] = o2.silah_seviye
 		out["rapid2"] = o2.hizli
 		if out["lives"] <= 0:
 			out["lives"] = 1

@@ -38,6 +38,7 @@ const MERDIVEN := 4
 const EGIM_CAPRAZ := 27.5          # eğimdeki çaprazlar daha yatık
 const EGIM_YUKARI_NAMLU := -29.0
 const YAYILIM := [0.0, -10.0, 10.0, -20.0, 20.0]
+const YAYILIM_GENIS := [0.0, -10.0, 10.0, -20.0, 20.0, -5.0, 5.0, -15.0, 15.0]   # v5.4 seviye 2-3
 const HIZLI_CARPAN := 1.33         # hızlı ateş (R kapsülü): mermiler daha hızlı
 
 const ISI_KIZGIN := 65.0           # bunun üstünde atışlar daha sert vurur
@@ -65,7 +66,7 @@ func _init(o) -> void:
 
 
 func veri() -> SilahVerisi:
-	return Silahlar.al(oyuncu.silah_no)
+	return Silahlar.seviyeli(oyuncu.silah_no, oyuncu.silah_seviye)
 
 
 func isi_acik() -> bool:
@@ -137,8 +138,10 @@ func ates() -> void:
 		if _mermi_sayisi() >= v.sinir:
 			break
 		var a := aci
-		if v.yayilim > 0.0:
-			a += YAYILIM[i % YAYILIM.size()]
+		if v.kimlik == "yayilim":
+			a += YAYILIM_GENIS[i % YAYILIM_GENIS.size()]
+		elif v.yayilim > 0.0 and v.adet > 1:
+			a += (i - (v.adet - 1) / 2.0) * v.yayilim
 		var m := Mermi.new()
 		m.position = namlu
 		var gecikme := (1.0 + i * 2.0) / 60.0 if v.tur == "lazer" else 0.0
@@ -149,7 +152,7 @@ func ates() -> void:
 		o.dunya.aktorler.add_child(m)
 		o.dunya.atis += 1
 	o.dunya.ses(v.ses)
-	HDIsik.parla(namlu, v.renk, 0.5, 4, 0.9)
+	HDIsik.parla(namlu, v.renk, 0.5 + 0.2 * (v.seviye - 1), 4 + 2 * (v.seviye - 1), 0.9)
 	if o.dron and is_instance_valid(o.dron):
 		o.dron.ates(Vector2.from_angle(deg_to_rad(aci)))
 	_isi_ekle(v)

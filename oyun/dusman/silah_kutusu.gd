@@ -4,11 +4,8 @@
 ## v5.4: 10 Z (zincir şimşek), 11 B (sekmeli bomba)
 extends Dusman
 
-const YENI := {7: "G", 8: "R", 9: "D"}
 const SILAH := {0: Silahlar.HIZLI, 1: Silahlar.YAYILIM, 2: Silahlar.LAZER, 3: Silahlar.ALEV,
 	7: Silahlar.GUDUMLU, 8: Silahlar.ROKET, 10: Silahlar.SIMSEK, 11: Silahlar.SEKME}
-## v5.4: çizimi olmayan yeni kutular kendi harfleriyle çizilir
-const CIZILEN := {10: ["Z", Color("8af0ff")], 11: ["B", Color("ffd860")]}
 
 var _yerde := false
 var _omur := 8.0
@@ -19,22 +16,14 @@ func kur() -> void:
 	puan = 0
 	can.zirhli = true
 	velocity = Vector2(0, -225)
-	_toplama = Kutular.alan(Rect2(-8, -8, 16, 16), Katman.TOPLANIR, [])
+	_toplama = Kutular.alan(Rect2(-11, -11, 22, 22), Katman.TOPLANIR, [])
 	_toplama.set_meta("toplanir", self)
 	add_child(_toplama)
 
 
 func davran(delta: float) -> void:
-	var t := attrs & 0x0f
-	var k: int = (dunya.frame >> 1) & 3
-	if CIZILEN.has(t):
-		anahtar = "-"
-		queue_redraw()
-	elif YENI.has(t):
-		anahtar = "silah_%s_%d" % [YENI[t], k]
-	else:
-		kod = 0x08 + t
-		kod_attr = k
+	anahtar = "-"
+	queue_redraw()
 	if not _yerde:
 		position += velocity * delta
 		if global_position.y - dunya.cam.y >= 8.0:
@@ -43,8 +32,12 @@ func davran(delta: float) -> void:
 				_yerde = c >= 2 and c <= 4
 			else:
 				var y: float = dunya.fizik.zemin_y(global_position.x, global_position.y)
-				if y < INF and global_position.y + 8.0 >= y and global_position.y + 8.0 - y < 12.0:
-					global_position.y = y - 8.0
+				if y < INF and global_position.y + 10.0 >= y and global_position.y + 10.0 - y < 12.0:
+					global_position.y = y - 10.0
+					_yerde = true
+				elif dunya.nehir and dunya.nehir.su_var(global_position.x) and global_position.y >= dunya.nehir.y - 30.0:
+					# v5.3 nehirde: suyun üstünde güverte hizasında süzülür
+					global_position.y = dunya.nehir.y - 30.0
 					_yerde = true
 		if _yerde:
 			velocity = Vector2.ZERO
@@ -77,16 +70,31 @@ func al(o) -> void:
 	queue_free()
 
 
+## v5.4: silah modülü: süzülen altıgen bir çip, içinde silahın simgesi
+## (eski harfli kapsül simgeleri yerine). Son saniyelerde yanıp söner.
 func _draw() -> void:
 	var t := attrs & 0x0f
-	if not CIZILEN.has(t):
+	var bilgi: Array = SilahIkon.KUTU.get(t, ["normal", Color.WHITE])
+	var renk: Color = bilgi[1]
+	if _omur < 2.0 and (int(_omur * 10.0) & 1) == 0:
 		return
-	var renk: Color = CIZILEN[t][1]
-	var parla: float = 0.25 * (1 + ((dunya.frame >> 2) & 1)) if dunya else 0.0
-	# metal çerçeveli kutu, ortasında harf
-	draw_rect(Rect2(-9, -7, 18, 14), Color(0.05, 0.04, 0.08))
-	draw_rect(Rect2(-8, -6, 16, 12), Color(0.36, 0.38, 0.46))
-	draw_rect(Rect2(-8, -6, 16, 3), Color(0.62, 0.66, 0.76))
-	draw_rect(Rect2(-6, -3, 12, 8), renk.darkened(0.55))
-	draw_rect(Rect2(-6, -3, 12, 8), Color(renk, parla), true)
-	Gosterge.Mini.yaz(self, CIZILEN[t][0], Vector2(-2, -2), renk.lightened(0.3), 1)
+	var f := float(dunya.frame) if dunya else 0.0
+	var yuk := sin(f * 0.08) * 1.5 if _yerde else 0.0
+	var o := Vector2(0, yuk)
+	# ışık halkası
+	draw_circle(o, 13.0 + sin(f * 0.15), Color(renk, 0.12))
+	# altıgen çerçeve
+	var pts := PackedVector2Array()
+	for k in 6:
+		pts.append(o + Vector2.from_angle(PI / 6.0 + k * PI / 3.0) * 11.0)
+	draw_colored_polygon(pts, Color(0.06, 0.05, 0.1))
+	var ic := PackedVector2Array()
+	for k in 6:
+		ic.append(o + Vector2.from_angle(PI / 6.0 + k * PI / 3.0) * 9.5)
+	draw_colored_polygon(ic, renk.darkened(0.7))
+	pts.append(pts[0])
+	draw_polyline(pts, renk.lightened(0.2), 1.0)
+	# dönen parıltı
+	var a := f * 0.12
+	draw_line(o + Vector2.from_angle(a) * 9.0, o + Vector2.from_angle(a) * 12.0, Color(1, 1, 1, 0.8), 1.0)
+	SilahIkon.ciz(self, bilgi[0], o + Vector2(-4.5, -4.5), renk, 1.0)

@@ -282,7 +282,10 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
   boss_son (son patronun müziği) yaz.
   Bölüm müziği: bolum1 ... bolum10, istila (2. aşama). boss_kovan: 2.
   aşamanın patron müziği.
-  1-9 ve 0 uçan kapsül; vurunca silah düşürür:
+  1-9 ve 0 İKMAL SANDIĞI (v5.4; eskiden uçan kapsüldü): yere koy (havaya
+      koyarsan altındaki zemine iner, nehirde yüzer, altında hiç zemin
+      yoksa balona asılı durur). Yakınında düşman varken kilitlidir;
+      vurup kırınca içindeki silah modülü çıkar:
       1 H hızlı ateş   2 Y yayılım   3 L lazer   4 A alev
       5 T turbo (mermiler hızlanır)   6 K kalkan (bir süre ölümsüz)
       7 bomba (ekrandaki düşmanları yok eder)
@@ -292,6 +295,8 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
         (patronlara sadece doğrudan isabet işler)
       0 D yardımcı dron (v2.0): oyuncunun yanında uçar, onunla birlikte
         ateş eder; oyuncu ölünce gider. Silahı değiştirmez.
+      v5.4 yeni modüller "dusman: harf = flying_capsule N" ile:
+        N = 10 Z zincir şimşek, 11 B sekmeli bomba
 
 dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
   türler: soldier, sniper, sandbag_sniper, grenade_thrower,

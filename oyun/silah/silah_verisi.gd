@@ -17,3 +17,11 @@ extends Resource
 @export var isi := 1.6                 # bir atışın ısıttığı (%)
 @export var parlak := "oyuncu_normal"  # assets/mermi/<ad>.png
 @export var ses := "fire_0"
+## v5.4 silah seviyesi (aynı silahı yeniden alınca 1 -> 2 -> 3); Silahlar.seviyeli
+@export var seviye := 1
+@export var olcek := 1.0               # mermi resminin büyüklüğü
+@export var delici := false            # lazer 3: düşmanları delip geçer
+@export var zincir := 3                # şimşek: kaç düşmana sıçrar
+@export var sekme := 3                 # bomba: kaç kez seker
+@export var alan := 0.0                # roket / bomba patlama yarıçapı (0 = varsayılan)
+@export var parcala := false           # bomba 3: patlayınca 3 küçük patlama

@@ -44,6 +44,7 @@ var hasar_kutusu: Area2D
 
 var canlar := 3
 var silah_no := Silahlar.NORMAL
+var silah_seviye := 1               # v5.4: aynı silahı yeniden alınca 2, 3
 var hizli := false
 var sola := false
 var nisan := 2
@@ -576,6 +577,8 @@ func vur(sebep: String, oldurur := false) -> bool:
 	if not olumcul:
 		can.vur(1)
 		koruma = 1.5
+		# v5.4: vurulunca silah bir seviye düşer
+		silah_seviye = maxi(1, silah_seviye - 1)
 		dunya.ses("player_hurt")
 		if cukur:
 			_cukur_kurtar = true
@@ -594,8 +597,11 @@ func vur(sebep: String, oldurur := false) -> bool:
 func _silah_kaybet() -> void:
 	if not Ayar.d("silah_kalir"):
 		silah_no = Silahlar.NORMAL
+		silah_seviye = 1
 		hizli = false
 		dron_kaybet()
+	else:
+		silah_seviye = maxi(1, silah_seviye - 1)
 
 
 ## D kapsülü: yardımcı dron (can kaybedince gider).
@@ -645,6 +651,17 @@ func _yerde_olu_fizik(_delta: float) -> void:
 func silah_al(no_: int) -> void:
 	if no_ < 0:
 		hizli = true
+	elif no_ == silah_no:
+		# v5.4: aynı silahı yeniden aldı: güçlenir (en çok 3)
+		if silah_seviye < 3:
+			silah_seviye += 1
+			dunya.yazi("SEVİYE %d!" % silah_seviye, global_position + Vector2(0, -44),
+				Silahlar.al(silah_no).renk.lightened(0.3))
+			HDIsik.parla(global_position + Vector2(0, -18), Silahlar.al(silah_no).renk, 1.4, 30, 0.5)
+		else:
+			dunya.puan_ekle(2000)
+			dunya.yazi("+2000", global_position + Vector2(0, -44), Color("ffe060"))
 	else:
 		silah_no = no_
+		silah_seviye = 1
 	dunya.ses("weapon")

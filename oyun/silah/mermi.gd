@@ -30,6 +30,7 @@ var hedef: Node2D = null
 var _parlak: Sprite2D
 var _bitti := false
 var _sekis := 0
+var _delinen := []
 
 
 func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
@@ -91,8 +92,14 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	Parlak.goster(_parlak, veri.parlak, hiz)
+	_parlak.scale = Vector2.ONE * veri.olcek
+	if veri.seviye >= 2 and not kizgin:
+		# 2: daha parlak, 3: altın sarısı çekirdek ve iz
+		_parlak.modulate = Color(1.25, 1.25, 1.25) if veri.seviye == 2 else Color(1.45, 1.3, 0.85)
+	if veri.seviye == 3 and Engine.get_physics_frames() % 3 == 0 and veri.tur != "lazer":
+		Parcacik.kivilcim(global_position, -hiz.normalized(), 1, Color(1.0, 0.85, 0.45))
 	if veri.tur == "alev":
-		_parlak.scale = Vector2.ONE * (1.0 + 0.15 * sin(omur * 48.0))
+		_parlak.scale = Vector2.ONE * veri.olcek * (1.0 + 0.15 * sin(omur * 48.0))
 	elif veri.tur == "simsek":
 		_parlak.modulate = Color(0.7, 1.0, 1.0) * (1.2 + 0.4 * sin(omur * 90.0))
 	elif veri.tur == "sekme":
@@ -107,8 +114,15 @@ func _alana_degdi(a: Area2D) -> void:
 	var hk = a.get_meta("hasar_kutusu", null)
 	if hk == null or not is_instance_valid(hk):
 		return
+	if veri.delici and hk in _delinen:
+		return
 	if hk.vur(hasar, self):
 		dunya.isabet += 1
+		if veri.delici and hk.get("patron") != true:
+			# lazer 3: delip geçer
+			_delinen.append(hk)
+			dunya.kivilcim(global_position)
+			return
 		if dunya.denetci and hk is Dusman:
 			dunya.denetci.dusman_vuruldu(dunya, hk)
 		if veri.tur == "simsek":
@@ -122,13 +136,21 @@ func patla() -> void:
 	_bitti = true
 	if veri.tur == "roket":
 		dunya.patlama(global_position, true)
-		for a in dunya.alan_icindeki_hedefler(global_position, ROKET_ALAN):
+		for a in dunya.alan_icindeki_hedefler(global_position, veri.alan if veri.alan > 0.0 else ROKET_ALAN):
 			a.vur(1, self)
 	elif veri.tur == "sekme":
-		dunya.patlama(global_position, false)
+		dunya.patlama(global_position, veri.seviye >= 2)
 		dunya.ses("explosion")
-		for a in dunya.alan_icindeki_hedefler(global_position, SEKME_ALAN):
+		var alan_: float = veri.alan if veri.alan > 0.0 else SEKME_ALAN
+		for a in dunya.alan_icindeki_hedefler(global_position, alan_):
 			a.vur(2, self)
+		if veri.parcala:
+			# bomba 3: üç küçük patlama daha
+			for k in 3:
+				var p := global_position + Vector2.from_angle(-PI / 2.0 + (k - 1) * 0.9) * 26.0
+				dunya.patlama(p, false)
+				for a in dunya.alan_icindeki_hedefler(p, 22.0):
+					a.vur(1, self)
 	else:
 		dunya.kivilcim(global_position)
 	queue_free()
@@ -165,7 +187,7 @@ func _sek(delta: float) -> bool:
 	if on == 2:
 		hiz.x = -hiz.x * 0.7
 		_sekis += 1
-	return _sekis >= SEKME_SAYI
+	return _sekis >= veri.sekme
 
 
 ## v5.4 zincir şimşek: vurulan düşmandan en yakın düşmanlara sıçrar.
@@ -173,7 +195,7 @@ func _zincir(ilk) -> void:
 	var noktalar := [global_position, ilk.global_position]
 	var vurulan := [ilk]
 	var son = ilk
-	for i in ZINCIR_SAYI:
+	for i in veri.zincir:
 		var best = null
 		var bd := ZINCIR_MENZIL
 		for e in dunya.get_tree().get_nodes_in_group("hedef"):

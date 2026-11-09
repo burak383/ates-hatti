@@ -16,7 +16,7 @@ const GOREVLER := [
 	["yat", "YERE YAT", "AŞAĞI"],
 	["turbo", "TURBO ATEŞ", "V / B (BASILI)"],
 	["atil", "ATIL, MERMİDEN KAÇ", "C / LB-RB"],
-	["silah", "UÇAN KAPSÜLÜ VUR, SİLAH AL", "ATEŞ"],
+	["silah", "İKMAL SANDIĞINI KIR, SİLAH AL", "ATEŞ"],
 	["sogut", "ISINAN SİLAHI SOĞUT", "KİLİTLENİNCE YEŞİLDE ATEŞ"],
 ]
 const PUAN := 100
