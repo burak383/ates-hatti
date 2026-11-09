@@ -1,6 +1,14 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.14 - YENİ ARKA PLAN: SINIR KARAKOLU
+--------------------------------------
+* 1. bölümün arka planı Stable Diffusion ile yeniden çizildi: pembe ve
+  altın bulutlu gün batımı göğü, karlı mor dağlar, yeşil tepeler ve
+  önde iri çam ağaçları (üç katman, kaydıkça derinlik veriyor; tekrar
+  ederken dikiş görünmüyor). Eski çizimler assets/bg/eski'de.
+  Araç: araclar/grafik/sd/arkaplan.py.
+
 v5.13 - ÇELİK DEV VE GİGA-DRAKE
 -------------------------------
 * ÇELİK DEV (2. bölüm): turuncu omuzlu, ağır yürüyen robotun yeni
