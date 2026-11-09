@@ -1,6 +1,26 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.10 - BÜTÜN PATRONLAR YENİ
+----------------------------
+* Kalan patron ve ara patronların hepsi Stable Diffusion ile yeniden
+  çizildi (1-4. bölümlerin CraftPix çizimli patronları ve yılan
+  gövdeli Kum Solucanı / Şahmeran hariç):
+  - KAF KAPISI (19): sarmaşıklı taş kemer, ortasında yeşil göz-kapı,
+    yan sütunda iki taret.
+  - KOVAN ÇEKİRDEĞİ (20): iki yeşil gözlü, dokunaçlı kızıl dev kalp.
+  - TOHUM KOVANI (12): çatlak kabuklu düşmüş tohum, ortasında mor göz.
+  - ARÇURA (17): dalları kol olmuş, yosun sakallı orman ruhu.
+  - ANA YENGEÇ (16) ve DEV SALYANGOZ (17).
+  - Yürüyenler: KAR MEKANİĞİ (5), SON MUHAFIZ (11, 21) ve KOVAN
+    MUHAFIZI (20) aynı robotun buz beyazı, kara-kızıl ve kara-mor
+    halleri; İKİ AYAKLI (6, 18), BATAKLIK YARATIĞI (7) ve ALBASTI (14),
+    KARAKONCOLOS (13, 16), KURBAĞA KRAL (15; altın zıpkınıyla),
+    YÜRÜYEN KOVAN (13) ve TEPEGÖZ (18).
+* Yürüyen patronların bacakları yürürken sırayla kalkıyor, gövde
+  adımlarla iniyor-kalkıyor (araclar/grafik/sd/serit_yap.py).
+* Kaf Kapısı gibi duran yapılar artık sallanmıyor.
+
 v5.9 - SON PATRONLAR YENİ
 -------------------------
 * Üç patron daha Stable Diffusion ile baştan çizildi:

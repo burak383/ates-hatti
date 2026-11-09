@@ -123,3 +123,86 @@ def kutulari_ciz(kaynak, cikis, F, ofset, kutular, capa):
     d.line((capa[0] - 6, capa[1], capa[0] + 6, capa[1]), fill=(0, 255, 255, 255))
     d.line((capa[0], capa[1] - 6, capa[0], capa[1] + 6), fill=(0, 255, 255, 255))
     f.resize((F * 2, F * 2), Image.NEAREST).save(cikis)
+
+
+def yuruyen_serit(kaynak, klasor, F, ofset, namlular=(), bacak=0.38, adim=3, kare=8):
+    """Yürüyen patronlar için: Idle (nefes), Walk (bacaklar sırayla kalkar:
+    resmin alt `bacak` kısmı ortadan ikiye bölünür, yarılar sırayla öne/yukarı
+    oynar, gövde hafifçe iner-kalkar), Attack (namlu parlaması), Death."""
+    import math
+    os.makedirs(klasor, exist_ok=True)
+    art = Image.open(kaynak).convert('RGBA')
+    W, H = art.size
+    ky = int(H * (1 - bacak))
+    govde = art.crop((0, 0, W, ky))
+    arka = art.crop((0, ky, W // 2, H))
+    on = art.crop((W // 2, ky, W, H))
+
+    def kare_ciz(f, dg, da, do):
+        # da/do: (dx, dy) arka ve ön bacak; dg: gövde dy
+        f.alpha_composite(arka, (ofset[0] + da[0], ofset[1] + ky + da[1]))
+        f.alpha_composite(on, (ofset[0] + W // 2 + do[0], ofset[1] + ky + do[1]))
+        f.alpha_composite(govde, (ofset[0], ofset[1] + dg))
+
+    # Idle: 4 kare nefes
+    s = Image.new('RGBA', (F * 4, F), (0, 0, 0, 0))
+    for i in range(4):
+        f = Image.new('RGBA', (F, F), (0, 0, 0, 0))
+        kare_ciz(f, [0, 0, 1, 1][i], (0, 0), (0, 0))
+        s.alpha_composite(f, (i * F, 0))
+    s.save(os.path.join(klasor, 'Idle.png'))
+    # Walk
+    s = Image.new('RGBA', (F * kare, F), (0, 0, 0, 0))
+    for i in range(kare):
+        p = 2 * math.pi * i / kare
+        sn = math.sin(p)
+        da = (int(round(-adim * sn)), -int(round(max(0.0, -sn) * adim)))
+        do = (int(round(adim * sn)), -int(round(max(0.0, sn) * adim)))
+        dg = int(round(abs(math.cos(p))))  # basınca iner
+        f = Image.new('RGBA', (F, F), (0, 0, 0, 0))
+        kare_ciz(f, dg, da, do)
+        s.alpha_composite(f, (i * F, 0))
+    s.save(os.path.join(klasor, 'Walk.png'))
+    # Attack: 2 kare (ikincide parlama)
+    s = Image.new('RGBA', (F * 2, F), (0, 0, 0, 0))
+    for i in range(2):
+        f = Image.new('RGBA', (F, F), (0, 0, 0, 0))
+        kare_ciz(f, 0, (0, 0), (0, 0))
+        if i == 1:
+            d = ImageDraw.Draw(f)
+            for (mx, my) in namlular:
+                d.ellipse((mx - 5, my - 5, mx + 5, my + 5), fill=(255, 214, 110, 255))
+                d.ellipse((mx - 2, my - 2, mx + 2, my + 2), fill=(255, 255, 255, 255))
+        s.alpha_composite(f, (i * F, 0))
+    s.save(os.path.join(klasor, 'Attack.png'))
+    # Death
+    s = Image.new('RGBA', (F * 7, F), (0, 0, 0, 0))
+    for i in range(7):
+        f = Image.new('RGBA', (F, F), (0, 0, 0, 0))
+        k = karart(art, 1.0 - i * 0.09, 1.0 if i < 4 else 1.0 - (i - 3) * 0.25)
+        f.alpha_composite(k, (ofset[0] + [0, 2, -2, 3, -3, 1, 0][i] + 3, ofset[1] + min(i * 2, F - ofset[1] - H)))
+        s.alpha_composite(f, (i * F, 0))
+    s.save(os.path.join(klasor, 'Death.png'))
+    print('yürüyen şerit', klasor)
+
+
+def renklendir(kaynak, cikis, renk, guc=0.65, parlak=None, koru=()):
+    """Gri resmi bir renge boyar (ışık korunur); `koru` kutuları
+    (parlak çekirdek, göz) olduğu gibi kalır; `parlak` onları başka renge çevirir."""
+    import numpy as np
+    a = np.asarray(Image.open(kaynak).convert('RGBA')).astype(np.float32)
+    l = a[:, :, :3].mean(axis=2, keepdims=True) / 255.0
+    hedef = np.clip(l * np.array(renk, np.float32) * 1.6, 0, 255)
+    yeni = a.copy()
+    yeni[:, :, :3] = a[:, :, :3] * (1 - guc) + hedef * guc
+    H, W = a.shape[:2]
+    for kutu in koru:
+        m = _elips(H, W, kutu) < 1.0
+        if parlak is None:
+            yeni[m] = a[m]
+        else:
+            ll = a[:, :, :3].max(axis=2) / 255.0
+            pr = np.clip(ll[:, :, None] * np.array(parlak, np.float32) * 1.3, 0, 255)
+            mm = m & (ll > 0.45)
+            yeni[mm, :3] = pr[mm]
+    Image.fromarray(yeni.clip(0, 255).astype('uint8'), 'RGBA').save(cikis)
