@@ -137,3 +137,47 @@ func ayarla() -> void:
 	for p in players:
 		p.volume_db = sfx_volume_db
 	music.volume_db = music_volume_db
+	for ad in _ortam:
+		_ortam[ad][0].volume_db = sfx_volume_db + _ortam[ad][1]
+
+
+# ------------------------------------------- v5.1: ortam sesleri (döngü) ----
+
+var _ortam := {}                 # ad -> [AudioStreamPlayer, kendi düzeyi (dB)]
+
+
+## Sürekli çalan bir ortam sesi (yağmur...): assets/sfx/<ad>.wav döngüde.
+## `duzey`: efekt sesine göre (dB); ortam_duzey ile değişir.
+func ortam(ad: String, duzey := 0.0) -> void:
+	if muted or _ortam.has(ad):
+		return
+	var s := _stream("res://assets/sfx/%s.wav" % ad)
+	if s == null:
+		return
+	if s is AudioStreamWAV:
+		s = s.duplicate()
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_begin = 0
+		var kanal := 2 if s.stereo else 1
+		var bayt := 2 if s.format == AudioStreamWAV.FORMAT_16_BITS else 1
+		s.loop_end = s.data.size() / (kanal * bayt)
+	var p := AudioStreamPlayer.new()
+	p.stream = s
+	p.volume_db = sfx_volume_db + duzey
+	add_child(p)
+	p.play()
+	_ortam[ad] = [p, duzey]
+
+
+func ortam_duzey(ad: String, duzey: float) -> void:
+	if not _ortam.has(ad):
+		return
+	_ortam[ad][1] = duzey
+	_ortam[ad][0].volume_db = sfx_volume_db + duzey
+
+
+func ortam_dur(ad: String) -> void:
+	if not _ortam.has(ad):
+		return
+	_ortam[ad][0].queue_free()
+	_ortam.erase(ad)

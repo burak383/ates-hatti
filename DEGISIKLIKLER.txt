@@ -1,6 +1,18 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.1 - YAĞMUR
+-------------
+* Yağmur efekti: rüzgârla eğik düşen üç katmanlı damlalar, yerde küçük
+  sıçramalar, ekranı hafifçe karartan yağmur perdesi ve döngüde çalan
+  yağmur sesi (yağmur görünür oldukça sesi yükselir, duraklatınca kısılır).
+* Şimşek: gökyüzü iki kez çakıp aydınlanır, ardından gök gürler.
+* Yağmurlu bölümler: Bölüm 4 (Neon Şehir, şimşekli fırtına), Bölüm 7
+  (bataklık kısmında yaprakların ardından yağmur), Bölüm 12 (yaprak ve
+  yağmur birlikte).
+* Bölüm dosyalarında hava artık birden çok tür alabilir:
+  "hava: yaprak 0:92; yagmur 92:168" ya da "hava: yagmur simsek".
+
 v5.0.1 - NAMLU
 --------------
 * KOMANDO görünümünde mermiler artık silahın ucundan çıkıyor (eskiden

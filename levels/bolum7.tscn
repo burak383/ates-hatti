@@ -22,7 +22,7 @@ boss_muzik = "boss2"
 tema = "orman"
 dusman_seti = "o"
 allow_scroll_down = false
-hava = "yaprak 0:92"
+hava = "yaprak 0:92; yagmur 92:168"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 

@@ -211,10 +211,12 @@ func _ready() -> void:
 		add_child(tv)
 		move_child(tv, tiles.get_index() + 1)
 		tv.kur(self)
-	if hava != "":
-		var hv := Hava.new()
-		add_child(hv)
-		hv.kur(self, hava)
+	# hava: birden çok tür ";" ile ("yaprak 0:92; yagmur 92:168")
+	for tanim in hava.split(";", false):
+		if tanim.strip_edges() != "":
+			var hv := Hava.new()
+			add_child(hv)
+			hv.kur(self, tanim.strip_edges())
 	hud = Gosterge.new()
 	hud.dunya = self
 	if Ekran.arayuz_vp != null:

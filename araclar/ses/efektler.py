@@ -416,6 +416,48 @@ def isi_dalga():
     return mix(x, pulse(sweep(300, 900, m), 0.5) * env_exp(m, 0.08) * 0.3)
 
 
+def yagmur():
+    """v5.1: steady rain, a seamless 4 s loop (game/hava.gd plays it looped)."""
+    rng = np.random.default_rng(7)
+    T, X = 4.0, 0.5                      # loop length, crossfade
+    n = N(T + X)
+    w = rng.standard_normal(n)
+    x = (lowpass_fast(w, 5500) - lowpass_fast(w, 500)) * 0.6       # the hiss
+    x += lowpass_fast(rng.standard_normal(n), 250) * 0.5           # body
+    # single drops: short bright ticks
+    for t in rng.uniform(0, T + X, int(45 * (T + X))):
+        k = N(t)
+        m = min(N(0.025), n - k)
+        if m <= 0:
+            continue
+        burst = rng.standard_normal(m) * np.exp(-np.arange(m) / SR / 0.004)
+        x[k:k + m] += highpass_fast(burst, 2500) * rng.uniform(0.15, 0.5)
+    # slow swell
+    x *= 1.0 + 0.12 * np.sin(np.arange(n) / SR * 2 * np.pi * 0.5)
+    # seamless: the extra half second fades into the start
+    k = N(X)
+    out = x[:N(T)].copy()
+    f = np.linspace(0, 1, k)
+    out[:k] = out[:k] * f + x[N(T):N(T) + k] * (1 - f)
+    return out
+
+
+def gok_gurultusu():
+    """v5.1: thunder after the lightning: a crack, then a long low rumble."""
+    rng = np.random.default_rng(3)
+    n = N(3.2)
+    t = np.arange(n) / SR
+    crack = rng.standard_normal(n) * np.exp(-t / 0.05)
+    crack = lowpass_fast(crack, 3500) * 0.8
+    rumble = lowpass_fast(rng.standard_normal(n), 140)
+    rumble += lowpass_fast(rng.standard_normal(n), 60) * 1.5
+    # rolls: a few uneven swells
+    roll = 0.5 + 0.5 * np.abs(np.sin(t * 2.3 + 0.7)) * (0.6 + 0.4 * np.sin(t * 5.1))
+    env = np.minimum(1.0, t / 0.08) * np.exp(-t / 1.1)
+    x = crack + rumble * roll * env * 6.0
+    return fade_tail(x, 0.4)
+
+
 EFFECTS = {
     'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
     'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
@@ -426,6 +468,7 @@ EFFECTS = {
     'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan, 'parca': parca, 'asit': asit, 'yazi': yazi,
     'carpma': carpma, 'bant': bant, 'asansor': asansor, 'durak': durak, 'merdiven': merdiven,
     'zipla_d': zipla_d, 'gorev': gorev, 'asiri_isi': asiri_isi, 'isi_dalga': isi_dalga,
+    'yagmur': yagmur, 'gok_gurultusu': gok_gurultusu,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
@@ -435,7 +478,7 @@ LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_l
          'atil': 0.55, 'sarj': 0.6, 'top_atis': 0.9, 'gaz': 0.55, 'yumruk': 0.8, 'tirpan': 0.6,
          'parca': 0.6, 'asit': 0.7, 'yazi': 0.42,
          'carpma': 0.9, 'bant': 0.35, 'asansor': 0.5, 'durak': 0.55, 'merdiven': 0.4, 'zipla_d': 0.5,
-         'gorev': 0.6, 'asiri_isi': 0.6, 'isi_dalga': 0.9}
+         'gorev': 0.6, 'asiri_isi': 0.6, 'isi_dalga': 0.9, 'yagmur': 0.4, 'gok_gurultusu': 0.85}
 
 
 def main(only=None):
@@ -445,7 +488,9 @@ def main(only=None):
             continue
         x = fn()
         x = highpass_fast(x, 30)
-        x = fade_tail(normalize(x, LEVEL[name]))
+        x = normalize(x, LEVEL[name])
+        if name != 'yagmur':              # the rain loops: no fade at the seam
+            x = fade_tail(x)
         write_wav(os.path.join(OUT, name + '.wav'), x)
         print('%-14s %.2f s' % (name, len(x) / SR))
 

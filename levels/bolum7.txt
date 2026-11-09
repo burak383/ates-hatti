@@ -9,7 +9,7 @@ muzik: bolum7
 boss_muzik: boss2
 asagi_kaydir: hayir
 bolgeler: orman 0, bataklik 92, lab 168
-hava: yaprak 0:92
+hava: yaprak 0:92; yagmur 92:168
 dusman: C = uzayli 0
 dusman: Z = gaz_bacasi 0
 dusman: X = gaz_bacasi 3

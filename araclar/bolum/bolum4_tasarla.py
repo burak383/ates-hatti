@@ -145,6 +145,7 @@ muzik: bolum4
 boss_muzik: boss4
 asagi_kaydir: evet
 bolgeler: cati 0, kule 101, zirve 127
+hava: yagmur simsek
 kamera_dur: 101:128
 """
 here = os.path.dirname(os.path.abspath(__file__))

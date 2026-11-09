@@ -243,7 +243,7 @@ def b12():
     d['@'] = 'boss_yuruyen_kovan 0'
     b.yaz(12, baslik(12, 'KARANTİNA ŞEHRİ', 'karantina', 'bolum4', 'boss3',
                      'boşaltılmış şehir; spor bacaları (E), tükürgen salyangozlar, sporlar.', d,
-                     'asagi_kaydir: evet\nhava: yaprak'))
+                     'asagi_kaydir: evet\nhava: yaprak; yagmur'))
 
 
 def b13():

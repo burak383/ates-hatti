@@ -6,7 +6,7 @@ tema: karantina
 muzik: bolum4
 boss_muzik: boss3
 asagi_kaydir: evet
-hava: yaprak
+hava: yaprak; yagmur
 dusman: Z = yaratik 3
 dusman: Q = yaratik 7
 dusman: E = gaz_bacasi 0

@@ -98,8 +98,11 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                                cekirdek : inis, koridor, cekirdek
                              (tren temasında bölge yok; manzara hep akar.)
   hava: kar 0:100 140:262    (v2.0) bölümün üstüne yağan hava: kar, kum
-                             (savrulan kum), yaprak (düşen yapraklar) ya da
-                             kivilcim (uçuşan kıvılcımlar). Arkasına
+                             (savrulan kum), yaprak (düşen yapraklar),
+                             kivilcim (uçuşan kıvılcımlar) ya da yagmur
+                             (v5.1; "yagmur simsek": şimşekli fırtına).
+                             Birden çok tür ";" ile: "yaprak 0:92;
+                             yagmur 92:168". Arkasına
                              "başlangıç:bitiş" sütun aralıkları yazılırsa
                              sadece o sütunlar arasında yağar; yazılmazsa
                              bütün bölümde.
