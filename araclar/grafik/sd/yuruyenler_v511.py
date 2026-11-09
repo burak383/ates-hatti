@@ -32,7 +32,20 @@ if __name__ == '__main__':
 
 # ---- şeritler ----
 from PIL import ImageDraw
-from serit_yap import yuruyen_serit, renklendir, parlat_goz, kutulari_ciz
+from serit_yap import yuruyen_serit, kukla_serit, renklendir, parlat_goz, kutulari_ciz
+
+# kesme kukla ayarları (resmin kendi koordinatlarında):
+# (kol_sol, kol_sag, omuz_y, kalca_y, orta_x, ek ayarlar)
+KUKLA = {
+    'mekanik': (24, 80, 40, 80, 52, {'el_alt': 92}),
+    'karakoncolos': (26, 84, 42, 84, 55, {'el_alt': 92}),
+    'iki_ayakli': (None, 58, 20, 48, 40, {'kol_aci': 4.0, 'saldiri_aci': 10.0, 'el_alt': 60}),
+    'tepegoz': (32, 112, 45, 130, 73, {'bacak': 4, 'el_alt': 134}),
+    'kurbaga_kral': (12, 54, 26, 64, 32, {'kol_sag_tam': 56, 'saldiri_aci': 12.0, 'el_alt': 66}),
+    'bataklik': (30, 74, 30, 999, 52, {'kol_aci': 10.0, 'saldiri_aci': 10.0, 'el_alt': 999}),
+    'yuruyen_kovan': (36, 102, 42, 92, 68, {'el_alt': 100}),
+}
+KUKLA_AD = {'kar_mekanigi': 'mekanik', 'son_muhafiz': 'mekanik', 'kovan_muhafizi': 'mekanik', 'albasti': 'bataklik'}
 
 A = '../../../assets/v57/patron/'
 # ad: kaynak png, klasör, parçalar [(ad, kutu, namlu)] (resmin kendi koordinatlarında)
@@ -77,7 +90,8 @@ def serit(ad, png, klasor, parcalar):
     capa = (F // 2, F - 1)
     o = (capa[0] - w // 2, F - 1 - h)
     p = [(n, (k[0] + o[0], k[1] + o[1], k[2], k[3]), (m[0] + o[0], m[1] + o[1])) for n, k, m in parcalar]
-    yuruyen_serit(png, A + klasor, F, o, [p[0][2]])
+    k = KUKLA[KUKLA_AD.get(ad, ad)]
+    kukla_serit(png, A + klasor, F, o, k[0], k[1], k[2], k[3], k[4], namlu=parcalar[0][2], **k[5])
     print(klasor, 'F', F, 'capa', capa, 'boy', (w, h))
     for n, k, m in p:
         print('   parca("%s", Rect2%s, Vector2%s)' % (n, k, m))
@@ -110,6 +124,14 @@ def hepsi(ciz=None):
     sonuc['tepegoz'] = serit('tepegoz', 'tepegoz.png', 'tepegoz', PARCALAR['tepegoz'])
     zipkin_ciz('kurbaga_kral.png')
     sonuc['kurbaga_kral'] = serit('kurbaga_kral', 'kurbaga_kral.png', 'kurbaga_kral', PARCALAR['kurbaga_kral'])
+    # bataklik'ın altındaki gri gölgeyi at
+    import numpy as np
+    a = np.array(Image.open('bataklik.png')).astype(int)
+    alt = np.zeros(a.shape[:2], bool)
+    alt[-16:] = True
+    gri = (np.abs(a[:, :, 0] - a[:, :, 1]) < 14) & (np.abs(a[:, :, 1] - a[:, :, 2]) < 14) & (a[:, :, 0] > 50)
+    a[alt & gri] = 0
+    Image.fromarray(a.astype('uint8')).save('bataklik.png')
     sonuc['bataklik'] = serit('bataklik', 'bataklik.png', 'bataklik_yaratigi', PARCALAR['bataklik'])
     renklendir('bataklik.png', 'albasti.png', (120, 140, 160), guc=0.6, koru=[(44, 0, 22, 16)])
     sonuc['albasti'] = serit('albasti', 'albasti.png', 'albasti', PARCALAR['bataklik'])

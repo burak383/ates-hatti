@@ -206,3 +206,103 @@ def renklendir(kaynak, cikis, renk, guc=0.65, parlak=None, koru=()):
             mm = m & (ll > 0.45)
             yeni[mm, :3] = pr[mm]
     Image.fromarray(yeni.clip(0, 255).astype('uint8'), 'RGBA').save(cikis)
+
+
+def kukla_serit(kaynak, klasor, F, ofset, kol_sol, kol_sag, omuz, kalca, orta, namlu=None,
+                kol_aci=8.0, bacak=3, saldiri_aci=15.0, kol_sag_tam=None, el_alt=None):
+    """v5.11: kesme kukla. Resim kollar (omuz çizgisinin altında, kol_sol'un
+    solu / kol_sag'ın sağı), bacaklar (kalça çizgisinin altında, orta'dan iki
+    yana) ve gövde diye bölünür; kollar omuzdan, bacaklar kalçadan döner.
+    Idle 4 (nefes, kollar hafif sallanır), Walk 8 (bacaklar sırayla kalkar,
+    kollar ters sallanır, gövde her adımda iner), Attack 3 (öndeki - sağdaki -
+    kol kalkar, son karede namlu parlar), Death 7."""
+    import math
+    import numpy as np
+    os.makedirs(klasor, exist_ok=True)
+    art = Image.open(kaynak).convert('RGBA')
+    W, H = art.size
+    a = np.asarray(art)
+    yy, xx = np.mgrid[0:H, 0:W]
+    # kollar el_alt'a kadar iner (altındaki pikseller bacaklara kalır)
+    ea = el_alt if el_alt is not None else kalca + 12
+    m_kol_s = (yy >= omuz) & (yy < ea) & (xx < kol_sol) if kol_sol is not None else np.zeros((H, W), bool)
+    m_kol_g = (yy >= omuz) & (yy < ea) & (xx > kol_sag) if kol_sag is not None else np.zeros((H, W), bool)
+    if kol_sag_tam is not None:  # bu sütundan sağı (ör. elde tutulan zıpkın) baştan aşağı kola ait
+        m_kol_g |= xx >= kol_sag_tam
+    ks = kol_sol if kol_sol is not None else 0
+    kg = kol_sag if kol_sag is not None else W
+    m_bac = (yy >= kalca) & ~m_kol_s & ~m_kol_g
+    m_bac_s = m_bac & (xx < orta)
+    m_bac_g = m_bac & (xx >= orta)
+    m_gov = ~(m_kol_s | m_kol_g | m_bac)
+
+    def parca(m):
+        b = a.copy()
+        b[~m] = 0
+        return Image.fromarray(b, 'RGBA')
+
+    P = {'ks': parca(m_kol_s), 'kg': parca(m_kol_g), 'bs': parca(m_bac_s), 'bg': parca(m_bac_g), 'g': parca(m_gov)}
+    piv = {'ks': (ks, omuz + 4), 'kg': (kg, omuz + 4), 'bs': ((ks + orta) // 2, kalca), 'bg': ((orta + kg) // 2, kalca)}
+
+    def don(ad, aci):
+        if abs(aci) < 0.3:
+            return P[ad]
+        return P[ad].rotate(aci, resample=Image.NEAREST, center=piv[ad])
+
+    def nokta_don(p, ad, aci):
+        cx, cy = piv[ad]
+        r = math.radians(aci)
+        dx, dy = p[0] - cx, p[1] - cy
+        # PIL'de pozitif açı saat yönünün tersi (y aşağı)
+        return (cx + dx * math.cos(r) + dy * math.sin(r), cy - dx * math.sin(r) + dy * math.cos(r))
+
+    def kare(g_dy=0, ks_a=0.0, kg_a=0.0, bs=(0, 0, 0.0), bg=(0, 0, 0.0), g_dx=0):
+        f = Image.new('RGBA', (F, F), (0, 0, 0, 0))
+        ox, oy = ofset
+        for ad, (dx, dy, aci) in (('bs', bs), ('bg', bg)):
+            f.alpha_composite(don(ad, aci), (ox + dx, oy + dy))
+        f.alpha_composite(P['g'], (ox + g_dx, oy + g_dy))
+        f.alpha_composite(don('ks', ks_a), (ox + g_dx, oy + g_dy))
+        f.alpha_composite(don('kg', kg_a), (ox + g_dx, oy + g_dy))
+        return f
+
+    def kaydet(ad, kareler):
+        s = Image.new('RGBA', (F * len(kareler), F), (0, 0, 0, 0))
+        for i, f in enumerate(kareler):
+            s.alpha_composite(f, (i * F, 0))
+        s.save(os.path.join(klasor, ad + '.png'))
+
+    # Idle
+    kaydet('Idle', [kare(g_dy=[0, 0, 1, 1][i], ks_a=-[0, 1, 2, 1][i], kg_a=[0, 1, 2, 1][i]) for i in range(4)])
+    # Walk
+    w = []
+    for i in range(8):
+        s = math.sin(2 * math.pi * i / 8)
+        w.append(kare(g_dy=int(round(2 * (1 - abs(s)))),
+                      ks_a=kol_aci * s, kg_a=kol_aci * s,
+                      bs=(0, -int(round(bacak * max(0.0, s))), -3.0 * max(0.0, s)),
+                      bg=(0, -int(round(bacak * max(0.0, -s))), 3.0 * max(0.0, -s))))
+    kaydet('Walk', w)
+    # Attack: öndeki (sağdaki) kol kalkar
+    at = []
+    for i, k in enumerate([0.35, 1.0, 1.0]):
+        f = kare(g_dx=1 if i else 0, kg_a=saldiri_aci * k, ks_a=-3.0 * k)
+        if i == 2 and namlu is not None:
+            mx, my = namlu
+            if kol_sag is not None and mx > kol_sag and my >= omuz:
+                mx, my = nokta_don((mx, my), 'kg', saldiri_aci)
+            mx, my = int(mx + ofset[0] + 1), int(my + ofset[1])
+            d = ImageDraw.Draw(f)
+            d.ellipse((mx - 5, my - 5, mx + 5, my + 5), fill=(255, 214, 110, 255))
+            d.ellipse((mx - 2, my - 2, mx + 2, my + 2), fill=(255, 255, 255, 255))
+        at.append(f)
+    kaydet('Attack', at)
+    # Death
+    s = Image.new('RGBA', (F * 7, F), (0, 0, 0, 0))
+    for i in range(7):
+        f = Image.new('RGBA', (F, F), (0, 0, 0, 0))
+        k = karart(art, 1.0 - i * 0.09, 1.0 if i < 4 else 1.0 - (i - 3) * 0.25)
+        f.alpha_composite(k, (ofset[0] + [0, 2, -2, 3, -3, 1, 0][i] + 3, ofset[1] + min(i * 2, F - ofset[1] - H)))
+        s.alpha_composite(f, (i * F, 0))
+    s.save(os.path.join(klasor, 'Death.png'))
+    print('kukla şerit', klasor)

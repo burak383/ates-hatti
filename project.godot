@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Ateş Hattı"
-config/version="5.10"
+config/version="5.11"
 config/description="Ateş Hattı - yandan kaydırmalı aksiyon oyunu"
 run/main_scene="res://game/ekran.tscn"
 config/features=PackedStringArray("4.7")

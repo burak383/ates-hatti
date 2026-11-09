@@ -1,6 +1,17 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.11 - YÜRÜYENLERE EKLEM ANİMASYONU
+-----------------------------------
+* Yürüyen patronların yeni çizimleri parçalara ayrıldı (kollar,
+  bacaklar, gövde) ve eklemlerden oynatılıyor: yürürken bacaklar
+  sırayla kalkıp basıyor, kollar ters yöne sallanıyor, gövde her
+  adımda iniyor; dururken nefes alıp kollarını hafifçe sallıyorlar;
+  saldırırken öndeki kollarını kaldırıyorlar (Kurbağa Kral zıpkınıyla
+  birlikte). Kar Mekaniği, Son Muhafız, Kovan Muhafızı, İki Ayaklı,
+  Bataklık Yaratığı, Albastı, Karakoncolos, Kurbağa Kral, Yürüyen Kovan,
+  Tepegöz (araclar/grafik/sd/serit_yap.py: kukla_serit).
+
 v5.10 - BÜTÜN PATRONLAR YENİ
 ----------------------------
 * Kalan patron ve ara patronların hepsi Stable Diffusion ile yeniden
