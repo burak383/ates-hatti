@@ -1,6 +1,22 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.8 - YENİ PATRON ÇİZİMLERİ
+----------------------------
+* Yedi patron daha Stable Diffusion ile baştan çizildi (evdeki
+  bilgisayarda SDXL + Pixel Art XL; oyunun boyutuna ve paletine
+  indirildi):
+  - BUZUL TANKI (5. bölüm): beyaz kamuflajlı ağır tank, uzun top, kule.
+  - LOKOMOTİF (9. bölüm): buharlı zırhlı tren, baca, far, taret.
+  - SAVAŞ GEMİSİ ve AVCI GEMİSİ (9., 10. ve 12. bölümlerin ara patronları): ayrıntılı uzay gemileri.
+  - BİYO-ÇEKİRDEK (7. bölüm): borular ve kablolarla bağlı, yeşil gözlü
+    canlı kuluçka makinesi; iki yanında kırılması gereken tüpler.
+  - YÖRÜNGE LAZERİ (10. bölüm): üç namlulu dev istasyon topu, tepesinde
+    sarı enerji aküsü, yanında jeneratör.
+  - ELE GEÇMİŞ AVCI (19. bölüm): sporların ele geçirdiği mor avcı gemisi.
+* Hedef parçalar (tüp, akü, kokpit...) yeni çizimlerdeki yerlerine
+  taşındı; mermiler namluların ucundan çıkıyor.
+
 v5.7 - YAPAY ZEKÂ ÇİZİMLER
 --------------------------
 * Nehir Geçidi'nin patronu ZIRHLI HÜCUMBOTU ve düşman hücumbotları
