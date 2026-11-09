@@ -140,6 +140,20 @@ class Ust extends Node2D:
 						_pip(Vector2(pip_x, 14), (i < hp) if not sag else (hp_max - 1 - i < hp))
 				var ex := 30.0 + maxf(30.0, hp_max * 7.0 if hp_max > 1 else 0.0) + 6.0
 				_amblem(Vector2(X.call(ex, 20.0), 4), renkler[silah], harfler[silah], SilahIkon.SILAH[silah] if silah < SilahIkon.SILAH.size() else "normal")
+				# v5.5: seviye rozetin çerçevesinde de görünür: 2 gümüş, 3 parıldayan altın
+				if seviye >= 2:
+					var rp := Vector2(X.call(ex, 20.0), 4)
+					var cr := Rect2(rp - Vector2(2, 2), Vector2(24, 24))
+					var cc := Color("c8d0e0") if seviye == 2 else Color("ffd050")
+					draw_rect(cr, cc, false, 1.0)
+					if seviye >= 3:
+						var u := int(Engine.get_process_frames() / 2) % 92
+						var pp: Vector2
+						if u < 23: pp = cr.position + Vector2(u, 0)
+						elif u < 46: pp = cr.position + Vector2(23, u - 23)
+						elif u < 69: pp = cr.position + Vector2(23 - (u - 46), 23)
+						else: pp = cr.position + Vector2(0, 23 - (u - 69))
+						draw_rect(Rect2(pp - Vector2(1, 1), Vector2(3, 3)), Color(1, 1, 0.85))
 				# v5.4: silah seviyesi: rozetin yanında alttan üste 3 çentik
 				for k in 3:
 					var px: float = X.call(ex + 23.0, 3.0)

@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Ateş Hattı"
-config/version="5.4"
+config/version="5.5"
 config/description="Ateş Hattı - yandan kaydırmalı aksiyon oyunu"
 run/main_scene="res://game/ekran.tscn"
 config/features=PackedStringArray("4.7")
@@ -17,6 +17,7 @@ config/custom_user_dir_name="AtesHatti"
 Ayar="*res://game/ayar.gd"
 Sprites="*res://game/sprites.gd"
 Ses="*res://game/ses.gd"
+Skor="*res://oyun/skor/skor.gd"
 
 [display]
 

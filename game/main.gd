@@ -28,7 +28,7 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v5.4"
+const SURUM := "v5.5"
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
@@ -38,6 +38,8 @@ var level_i := 0
 var carry := {}
 var resume := {}               # last checkpoint: {"level": index, "x": flag x}
 var continues := 3
+var devam_kullanildi := false   # v5.5: "TEK SOLUKTA" başarımı için
+var bildirim: BasarimBildirimi
 var screen: Node = null         # title / game over / ending screen
 var args := {}
 var script_steps: Array = []
@@ -60,6 +62,10 @@ var bot_gercek := false
 
 func _ready() -> void:
 	args = _parse_args()
+	# v5.5: açılan başarımlar sağ üstte görünür
+	bildirim = BasarimBildirimi.new()
+	add_child(bildirim)
+	Skor.basarim_acildi.connect(bildirim.ekle)
 	_setup_input()
 	if not OS.has_feature("editor") and not args.has("windowed") and not args.has("input") and Ayar.tam_ekran:
 		get_window().mode = Window.MODE_FULLSCREEN
@@ -99,7 +105,7 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "silah", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
+		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "x", "otopilot", "silah", "seviye", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
 				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "grafik"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
@@ -218,6 +224,8 @@ func _yeni_motor() -> void:
 			if Silahlar.al(i).harf == harf or (harf == "M" and i == Silahlar.HIZLI) or (harf == "S" and i == Silahlar.YAYILIM) or (harf == "F" and i == Silahlar.ALEV):
 				for o in dunya.oyuncular:
 					o.silah_no = i
+					# test: --seviye 2 / 3
+					o.silah_seviye = clampi(int(args.get("seviye", 1)), 1, 3)
 		if str(args.silah).to_upper() == "D":
 			for o in dunya.oyuncular:
 				o.dron_al.call_deferred()
@@ -252,6 +260,9 @@ func _on_finished(result: String) -> void:
 		carry["score"] = int(carry.get("score", 0)) + int(ZaferEkrani.BONUS[harf])
 		if not bot:
 			Ayar.derece_kaydet(n, harf)
+			Skor.olay("bolum", {"n": n, "ist": ist, "derece": harf, "iki": dunya.oyuncular.size() > 1,
+				"zorluk": Ayar.zorluk, "nehir": dunya.nehre_dusme, "patron_hasarsiz": dunya.patron_hasarsiz(),
+				"puan": int(carry.get("score", 0))})
 		resume = {}
 		if level_i + 1 < levels.size():
 			Ayar.bolum_acildi(levels[level_i + 1].n)
@@ -266,6 +277,11 @@ func _on_finished(result: String) -> void:
 				await _hikaye_goster(Hikaye.SAHNE.get("son2", []))
 		level_i += 1
 		if level_i >= levels.size():
+			# v5.5: oyun bitti: başarımlar, sonra (rekorsa) ad girişi
+			var son_puan := int(carry.get("score", 0))
+			if not bot:
+				Skor.olay("oyun_sonu", {"puan": son_puan, "final": true, "devamsiz": not devam_kullanildi})
+				await _rekor(son_puan, n)
 			_ending()
 		else:
 			_bolume_git(level_i)
@@ -347,6 +363,8 @@ func _sahne_testi(s: String) -> void:
 		"son":
 			_ending()
 			return
+		"rekor":
+			await _rekor(int(p[1]) if p.size() > 1 else 99999, 9)
 	get_tree().quit()
 
 
@@ -452,6 +470,7 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 	level_i = b.level_i
 	Ayar.kaydet()
 	continues = int(Ayar.d("devam"))
+	devam_kullanildi = level_i > 0
 	# v3.6: which button does what, while the level loads; START goes on
 	await _kontrol_goster()
 	_bolume_git(level_i)
@@ -486,8 +505,14 @@ func _game_over() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	layer.add_child(root)
-	_text(root, "OYUN BİTTİ", Vector2(ORTA, 78), Color("ff6a5a"), true)
 	var score: int = dunya.puan if dunya and is_instance_valid(dunya) else int(carry.get("score", 0))
+	# v5.5: puan en iyiler listesine giriyorsa önce adını yaz (devam edince puan sıfırlanır)
+	var ulasilan: int = levels[level_i].n if level_i < levels.size() else 1
+	if not bot:
+		Skor.olay("oyun_sonu", {"puan": score, "final": false})
+	if Skor.siraya_girer(score, _mod()):
+		await _rekor(score, ulasilan)
+	_text(root, "OYUN BİTTİ", Vector2(ORTA, 78), Color("ff6a5a"), true)
 	_text(root, "PUAN %d" % score, Vector2(ORTA, 112), Color("fff2a0"))
 	var hint: Yazi
 	if continues < 0:
@@ -506,6 +531,7 @@ func _game_over() -> void:
 		hint.visible = (frame >> 4) & 1 == 0
 		if _pressed_start():
 			if continues != 0:
+				devam_kullanildi = true
 				if continues > 0:
 					continues -= 1
 				carry = {}
@@ -513,6 +539,25 @@ func _game_over() -> void:
 			else:
 				_show_title()
 			return
+
+
+func _mod() -> String:
+	return "2P" if Ayar.oyuncu_sayisi == 2 else "1P"
+
+
+## v5.5: puan en iyiler listesine giriyorsa ad girişi ekranı.
+func _rekor(puan: int, bolum: int) -> void:
+	if not Skor.siraya_girer(puan, _mod()):
+		return
+	var g := AdGirisi.new()
+	g.puan = puan
+	g.bolum = bolum
+	g.mod = _mod()
+	g.input_source = _read_input
+	_sahne_ekle(g)
+	var ad: String = await g.bitti
+	Skor.kaydet(ad, puan, bolum, _mod())
+	_clear_screen()
 
 
 func _ending() -> void:

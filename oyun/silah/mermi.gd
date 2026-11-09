@@ -30,6 +30,7 @@ var hedef: Node2D = null
 var _parlak: Sprite2D
 var _bitti := false
 var _sekis := 0
+var _iz: MermiIzi
 var _delinen := []
 
 
@@ -98,6 +99,16 @@ func _physics_process(delta: float) -> void:
 		_parlak.modulate = Color(1.25, 1.25, 1.25) if veri.seviye == 2 else Color(1.45, 1.3, 0.85)
 	if veri.seviye == 3 and Engine.get_physics_frames() % 3 == 0 and veri.tur != "lazer":
 		Parcacik.kivilcim(global_position, -hiz.normalized(), 1, Color(1.0, 0.85, 0.45))
+	# v5.5: seviye 2'de kısa, 3'te uzun ve altın renkli iz (lazerin ışını zaten uzun)
+	if veri.seviye >= 2 and veri.tur != "lazer":
+		if _iz == null:
+			_iz = MermiIzi.new()
+			_iz.renk = veri.renk
+			_iz.altin = veri.seviye >= 3
+			_iz.boy = 4 if veri.seviye == 2 else 8
+			_iz.kalin = veri.olcek * 2.0
+			dunya.efektler.add_child(_iz)
+		_iz.ekle(global_position)
 	if veri.tur == "alev":
 		_parlak.scale = Vector2.ONE * veri.olcek * (1.0 + 0.15 * sin(omur * 48.0))
 	elif veri.tur == "simsek":
@@ -217,6 +228,7 @@ func _zincir(ilk) -> void:
 	dunya.efektler.add_child(ef)
 	if noktalar.size() > 2:
 		dunya.ses("zincir")
+	Skor.olay("zincir", noktalar.size() - 2)
 
 
 ## Şimşeğin çatallı izi (kısa süre görünür).
@@ -255,3 +267,47 @@ class ZincirIz extends Node2D:
 		for pts in _cizgiler:
 			draw_polyline(pts, Color(0.35, 0.8, 1.0, 0.55 * a), 3.0)
 			draw_polyline(pts, Color(0.85, 1.0, 1.0, a), 1.0)
+
+
+func _exit_tree() -> void:
+	if _iz and is_instance_valid(_iz):
+		_iz.birak()
+
+
+## v5.5: güçlenmiş merminin arkasındaki iz (mermi gidince kendi söner).
+class MermiIzi extends Node2D:
+	var renk := Color.WHITE
+	var altin := false
+	var boy := 4
+	var kalin := 2.0
+	var _p := PackedVector2Array()
+	var _sonuyor := -1.0
+
+	func ekle(p: Vector2) -> void:
+		_p.append(p)
+		if _p.size() > boy:
+			_p.remove_at(0)
+		queue_redraw()
+
+	func birak() -> void:
+		_sonuyor = 0.12
+
+	func _process(delta: float) -> void:
+		if _sonuyor >= 0.0:
+			_sonuyor -= delta
+			if _p.size() > 1:
+				_p.remove_at(0)
+			queue_redraw()
+			if _sonuyor < 0.0 or _p.size() < 2:
+				queue_free()
+
+	func _draw() -> void:
+		var n := _p.size()
+		if n < 2:
+			return
+		for i in range(1, n):
+			var k := float(i) / n
+			var dis := Color(renk, 0.55 * k)
+			draw_line(_p[i - 1], _p[i], dis, kalin * (0.4 + 0.6 * k) + 1.0)
+			if altin:
+				draw_line(_p[i - 1], _p[i], Color(1.0, 0.9, 0.5, 0.8 * k), maxf(1.0, kalin * 0.5 * k))

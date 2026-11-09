@@ -82,6 +82,7 @@ func davran(_delta: float) -> void:
 func oldu() -> void:
 	# kırıldı: modül fırlar, tahta ve metal parçaları saçılır
 	dunya.dogur("weapon_item", global_position + Vector2(0, -12), tur_no)
+	Skor.olay("sandik")
 	Parcacik.kivilcim(global_position + Vector2(0, -8), Vector2.UP, 10, Color(0.75, 0.7, 0.5))
 	dunya.patlama(global_position + Vector2(0, -8), false)
 	dunya.ses("door")

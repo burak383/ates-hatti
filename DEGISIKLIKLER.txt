@@ -1,6 +1,28 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.5 - REKORLAR
+---------------
+SİLAH SEVİYESİ GÖRÜNÜŞTE
+* Seviye 2: namlunun ucunda silahın renginde dönen enerji halkası,
+  namlu boyunca parlayan şerit, mermilerin arkasında kısa iz, HUD'daki
+  silah rozetinin çevresinde gümüş çerçeve.
+* Seviye 3: ALTIN - çift halka ve namlunun çevresinde dönen kıvılcımlar,
+  oyuncunun çevresinde nabız gibi atan altın ışık, mermilerin arkasında
+  uzun altın iz, rozetin çevresinde dönen ışıklı altın çerçeve.
+* Seviye atlayınca genişleyen halkalar, ekran sarsıntısı ve "SEVİYE 2!" /
+  "SEVİYE 3 - EN GÜÇLÜ!" yazısı.
+
+EN İYİLER VE BAŞARIMLAR
+* Oyun bitince (oyun bitti ya da final) puan ilk 10'a giriyorsa
+  gamepad'le adını yazarsın (YUKARI/AŞAĞI harf, SAĞ sonraki, SOL sil,
+  START tamam). 1 ve 2 oyunculu listeler ayrı.
+* Ana menüde EN İYİLER: listeler, çevrimiçi sekmesi ve 25 başarım
+  (açılanlar ve kilitliler). Açılan başarım sağ üstte bildirilir.
+* Çevrimiçine hazır: bir sunucu kurulunca kontroller.cfg > [online]
+  satırları yeter (protokol: oyun/skor/PROTOKOL.md). Kayıtlar imzalı;
+  internet yokken bekler, sonra gönderilir.
+
 v5.4 - İKMAL
 ------------
 SİLAHLAR

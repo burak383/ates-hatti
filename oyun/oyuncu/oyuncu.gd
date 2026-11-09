@@ -93,6 +93,10 @@ func _ready() -> void:
 	gorunum = OyuncuGorunum.new()
 	gorunum.oyuncu = self
 	add_child(gorunum)
+	# v5.5: silahın seviyesi (2: enerji halkası, 3: altın) oyuncunun üstünde görünür
+	var aura := SilahAurasi.new()
+	aura.oyuncu = self
+	add_child(aura)
 	visible = false
 	dm.gec("dogus")
 
@@ -655,13 +659,23 @@ func silah_al(no_: int) -> void:
 		# v5.4: aynı silahı yeniden aldı: güçlenir (en çok 3)
 		if silah_seviye < 3:
 			silah_seviye += 1
-			dunya.yazi("SEVİYE %d!" % silah_seviye, global_position + Vector2(0, -44),
-				Silahlar.al(silah_no).renk.lightened(0.3))
-			HDIsik.parla(global_position + Vector2(0, -18), Silahlar.al(silah_no).renk, 1.4, 30, 0.5)
+			Skor.olay("seviye", silah_seviye)
+			var renk: Color = Silahlar.al(silah_no).renk
+			dunya.yazi("SEVİYE %d!" % silah_seviye if silah_seviye < 3 else "SEVİYE 3 - EN GÜÇLÜ!",
+				global_position + Vector2(0, -44), renk.lightened(0.3) if silah_seviye < 3 else SilahAurasi.ALTIN)
+			HDIsik.parla(global_position + Vector2(0, -18), renk, 1.4, 30, 0.5)
+			var pt := SilahAurasi.SeviyePatlamasi.new()
+			pt.renk = renk
+			pt.seviye = silah_seviye
+			pt.position = global_position + Vector2(0, -16)
+			dunya.efektler.add_child(pt)
+			dunya.salla(0.12)
 		else:
 			dunya.puan_ekle(2000)
 			dunya.yazi("+2000", global_position + Vector2(0, -44), Color("ffe060"))
 	else:
 		silah_no = no_
 		silah_seviye = 1
+	if no_ >= 0:
+		Skor.olay("silah", no_)
 	dunya.ses("weapon")

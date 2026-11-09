@@ -185,7 +185,9 @@ func _can_bitti() -> void:
 		return
 	olu = true
 	dunya.puan_ekle(puan)
-	dunya.oldurulen += 1
+	if tur != "flying_capsule":
+		dunya.oldurulen += 1
+		Skor.olay("dusman")
 	_kutulari_kapat()
 	oldu()
 

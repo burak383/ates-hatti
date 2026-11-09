@@ -92,6 +92,8 @@ var denetci = null                  # test botunun denetçisi (Denetci5), çalı
 var son_kare_usec := 0              # son fizik karesinin süresi (test botu için)
 var vurulma := 0                    # oyuncu kaç kez vuruldu
 var dogan := 0                      # v5.4: doğan (öldürülebilir) düşman sayısı (derece için)
+var nehre_dusme := 0                # v5.5: başarımlar için
+var _patron_vurulma := -1           # patron gelince kaç kez vurulmuştu
 var hit_log: FileAccess = null      # --vurulma-log
 
 
@@ -315,6 +317,8 @@ func _physics_process(delta: float) -> void:
 ## Oyuncu vuruldu (test botu raporu).
 func oyuncu_vuruldu(o, sebep: String, olumcul: bool) -> void:
 	vurulma += 1
+	if sebep == "nehir":
+		nehre_dusme += 1
 	if hit_log:
 		hit_log.store_line("%d,%d,%d,%s,%d" % [frame, int(o.global_position.x), int(o.global_position.y), sebep, int(olumcul)])
 		hit_log.flush()
@@ -371,6 +375,11 @@ func sonraki_icin() -> Dictionary:
 		if out["lives"] <= 0:
 			out["lives"] = 1
 	return out
+
+
+## v5.5: patronla dövüşüldü ve o sırada hiç vurulmadı mı?
+func patron_hasarsiz() -> bool:
+	return _patron_vurulma >= 0 and vurulma == _patron_vurulma
 
 
 ## Bölüm sonu ekranının sayıları.
@@ -530,6 +539,8 @@ func alan_icindeki_hedefler(p: Vector2, r: float) -> Array:
 ## patlar), ekran olduğu yerde durur, patron müziği çalar.
 func patron_geldi(b) -> void:
 	patron = b
+	if _patron_vurulma < 0:
+		_patron_vurulma = vurulma
 	for e in get_tree().get_nodes_in_group("dusman"):
 		if e != b and not e.patron and not e.olu and not e.can.zirhli and not e.has_method("al"):
 			e.patla()

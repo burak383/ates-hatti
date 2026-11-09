@@ -415,9 +415,14 @@ func _sayfa_kur(ad: String) -> void:
 			satirlar = [["basla", "1 OYUNCU"]]
 			if pickable > 0:
 				satirlar.append(["bolum", "BÖLÜM"])
-			satirlar += [["zorluk", "ZORLUK"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"],
+			satirlar += [["zorluk", "ZORLUK"], ["enler", "EN İYİLER"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"],
 				["jenerik", "JENERİK"], ["testbotu", "TEST BOTU"], ["cikis", "ÇIKIŞ"]]
-			if satirlar.size() >= 8:
+			if satirlar.size() >= 9:
+				adim = 11.5
+				ust = 92.0
+			if satirlar.size() >= 9:
+				pass
+			elif satirlar.size() >= 8:
 				adim = 12.5
 				ust = 94.0
 			elif satirlar.size() >= 7:
@@ -437,7 +442,7 @@ func _sayfa_kur(ad: String) -> void:
 				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
 			ust = 86.0
 			adim = 12.5
-		"kontrol", "jenerik":
+		"kontrol", "jenerik", "enler":
 			genislik = 380.0
 			satirlar = [["geri", "GERİ"]]
 	satir_adim = adim
@@ -445,10 +450,14 @@ func _sayfa_kur(ad: String) -> void:
 	if ad == "kontrol" or ad == "jenerik":
 		yuk = 118
 		ust = 90.0
+	elif ad == "enler":
+		yuk = 150
+		ust = 72.0
 	kutu = Kutu.new()
 	kutu.boyut = Vector2(genislik, yuk)
 	kutu.position = Vector2(floorf(ORTA - genislik / 2), ust)
-	kutu.baslik = {"ayar": "AYARLAR", "ayar2": "GÖRÜNTÜ VE SES", "kontrol": "KONTROLLER", "jenerik": "JENERİK"}.get(ad, "")
+	kutu.baslik = {"ayar": "AYARLAR", "ayar2": "GÖRÜNTÜ VE SES", "kontrol": "KONTROLLER", "jenerik": "JENERİK",
+		"enler": "EN İYİLER"}.get(ad, "")
 	sayfa_kok.add_child(kutu)
 	if kutu.baslik != "":
 		var bt := _yazi(kutu.baslik, Vector2(ORTA, ust - 5), Color("ffe6b0"), sayfa_kok)
@@ -471,9 +480,13 @@ func _sayfa_kur(ad: String) -> void:
 			jy.hiza = Yazi.Hiza.ORTA
 			jenerik_yazilar.append(jy)
 		_jenerik_goster()
+	if ad == "enler":
+		enler_kok = Node2D.new()
+		sayfa_kok.add_child(enler_kok)
+		_enler_goster()
 	for i in satirlar.size():
 		var y := ust + 6 + i * adim
-		if ad == "kontrol" or ad == "jenerik":
+		if ad == "kontrol" or ad == "jenerik" or ad == "enler":
 			y = ust + yuk - 17
 		ids.append(satirlar[i][0])
 		etiketler.append(_yazi(satirlar[i][1], Vector2(x0 + 24, y + 2), SOLUK, sayfa_kok))
@@ -499,6 +512,111 @@ func _sayfa_kur(ad: String) -> void:
 		secim2 = null
 		alti = null
 	_guncelle()
+
+
+# --------------------------------------------- v5.5: EN İYİLER ----
+
+var enler_kok: Node2D
+var enler_sekme := 0
+const ENLER_SAYFA := 7          # başarım sayfasında kaç satır
+
+
+func _enler_sekme_sayisi() -> int:
+	return 3 + ceili(Basarimlar.TANIM.size() / float(ENLER_SAYFA))
+
+
+func _enler_goster() -> void:
+	if enler_kok == null or not is_instance_valid(enler_kok):
+		return
+	for c in enler_kok.get_children():
+		c.queue_free()
+	var x0 := kutu.position.x
+	var ust := kutu.position.y
+	var sekme_adlari := ["1 OYUNCU", "2 OYUNCU", "ÇEVRİMİÇİ"]
+	var baslik := ""
+	if enler_sekme < 3:
+		baslik = sekme_adlari[enler_sekme]
+	else:
+		baslik = "BAŞARIMLAR %d / %d" % [Skor.acik_sayisi(), Basarimlar.TANIM.size()]
+	var b := _yazi("< %s >" % baslik, Vector2(ORTA, ust + 6), SARI, enler_kok)
+	b.hiza = Yazi.Hiza.ORTA
+	var sayfa_no := _yazi("%d / %d" % [enler_sekme + 1, _enler_sekme_sayisi()], Vector2(x0 + kutu.boyut.x - 10, ust + 6), SOLUK, enler_kok)
+	sayfa_no.hiza = Yazi.Hiza.SAG
+	if enler_sekme < 2:
+		_enler_liste(Skor.liste("1P" if enler_sekme == 0 else "2P"), ust)
+	elif enler_sekme == 2:
+		if not Skor.cevrimici_var():
+			_enler_not("Çevrimiçi sıralama için sunucu ayarlı değil.\nkontroller.cfg > [online] skor_sunucu", ust)
+		else:
+			_enler_not("YÜKLENİYOR...", ust)
+			if not Skor.cevrimici_liste.is_connected(_cevrimici_geldi):
+				Skor.cevrimici_liste.connect(_cevrimici_geldi)
+			Skor.cevrimici_iste("2P" if Ayar.oyuncu_sayisi == 2 else "1P")
+	else:
+		var ids: Array = Basarimlar.TANIM.keys()
+		var bas := (enler_sekme - 3) * ENLER_SAYFA
+		for i in range(bas, mini(bas + ENLER_SAYFA, ids.size())):
+			var id: String = ids[i]
+			var t: Dictionary = Basarimlar.TANIM[id]
+			var acik := Skor.acik(id)
+			var y := ust + 22 + (i - bas) * 16
+			var ik := IkonCiz.new()
+			ik.ikon = str(t.simge) if acik else ""
+			ik.position = Vector2(x0 + 12, y - 1)
+			enler_kok.add_child(ik)
+			_yazi(str(t.ad) if acik else "???", Vector2(x0 + 30, y), SARI if acik else SOLUK, enler_kok)
+			var a := _yazi(str(t.aciklama), Vector2(x0 + kutu.boyut.x - 10, y), DEGER if acik else Color(0.5, 0.46, 0.6), enler_kok)
+			a.hiza = Yazi.Hiza.SAG
+
+
+func _enler_liste(l: Array, ust: float) -> void:
+	if l.is_empty():
+		_enler_not("Henüz kayıt yok. Bir oyun bitir!", ust)
+		return
+	for i in l.size():
+		var k: Dictionary = l[i]
+		var sat := SkorSatiri.new()
+		sat.position = Vector2(0, ust + 20 + i * 11)
+		enler_kok.add_child(sat)
+		var renk := SARI if i == 0 else (Color.WHITE if i < 3 else SOLUK)
+		sat.kur(i + 1, str(k.get("ad", "?")), int(k.get("puan", 0)), int(k.get("bolum", 1)), renk,
+			str(k.get("zorluk", "")), kutu.position.x + 20)
+
+
+func _enler_not(t: String, ust: float) -> void:
+	var y := _yazi(t, Vector2(ORTA, ust + 60), SOLUK, enler_kok)
+	y.hiza = Yazi.Hiza.ORTA
+
+
+func _cevrimici_geldi(_mod: String, l: Array, hata: String) -> void:
+	if sayfa != "enler" or enler_sekme != 2 or enler_kok == null or not is_instance_valid(enler_kok):
+		return
+	_enler_goster_icerik_sil()
+	if hata != "":
+		_enler_not(hata, kutu.position.y)
+	else:
+		_enler_liste(l, kutu.position.y)
+
+
+func _enler_goster_icerik_sil() -> void:
+	# başlık ve sayfa numarası kalır, liste gider
+	var c := enler_kok.get_children()
+	for i in range(2, c.size()):
+		c[i].queue_free()
+
+
+## Başarım simgesi (kilitliyse kilit).
+class IkonCiz extends Node2D:
+	var ikon := ""
+
+	func _draw() -> void:
+		draw_rect(Rect2(-1, -1, 13, 13), Color(0.05, 0.03, 0.09))
+		draw_rect(Rect2(0, 0, 11, 11), Color(0.22, 0.17, 0.32) if ikon != "" else Color(0.12, 0.1, 0.16))
+		if ikon != "":
+			SilahIkon.ciz(self, ikon, Vector2(1, 1), Color(1.0, 0.82, 0.35), 1.0, false)
+		else:
+			draw_rect(Rect2(3, 5, 5, 4), Color(0.45, 0.42, 0.52))
+			draw_arc(Vector2(5.5, 5), 2.0, PI, TAU, 6, Color(0.45, 0.42, 0.52), 1.0)
 
 
 func _jenerik_goster() -> void:
@@ -574,6 +692,8 @@ func _aciklama(id: String) -> String:
 			return "Tuşlar ve hareketler."
 		"cikis":
 			return "Oyundan çık."
+		"enler":
+			return "En yüksek puanlar ve başarımlar."
 		"dil":
 			return "Menülerin, hikâyenin ve ipuçlarının dili."
 		"ayar2":
@@ -671,7 +791,7 @@ func _physics_process(_delta: float) -> void:
 	logo.modulate = Color(parla, parla, parla)
 	kahraman.position.y = ZEMIN - 30 - 18 + (1 if (t / 40) % 2 == 1 else 0)
 	Sprites.show(kahraman, Ayar.karakter_onek() + "_08_0", true)
-	kahraman.visible = sayfa != "kontrol" and sayfa != "jenerik"
+	kahraman.visible = sayfa != "kontrol" and sayfa != "jenerik" and sayfa != "enler"
 	if sayfa == "jenerik" and not jenerik_yazilar.is_empty():
 		jenerik_t += 1
 		if jenerik_t >= 300:
@@ -704,7 +824,11 @@ func _physics_process(_delta: float) -> void:
 		Ses.play("menu")
 		_guncelle()
 	var step := (1 if hit & Girdi.SAG else 0) - (1 if hit & Girdi.SOL else 0)
-	if step != 0 and sayfa == "jenerik":
+	if step != 0 and sayfa == "enler":
+		enler_sekme = wrapi(enler_sekme + step, 0, _enler_sekme_sayisi())
+		Ses.play("menu")
+		_enler_goster()
+	elif step != 0 and sayfa == "jenerik":
 		jenerik_sayfa = wrapi(jenerik_sayfa + step, 0, JENERIK.size())
 		jenerik_t = 0
 		Ses.play("menu")
@@ -803,6 +927,10 @@ func _sec(id: String) -> void:
 		"jenerik":
 			Ses.play("menu")
 			_sayfa_kur("jenerik")
+		"enler":
+			Ses.play("menu")
+			enler_sekme = 0
+			_sayfa_kur("enler")
 		"geri":
 			_geri()
 		_:
@@ -816,7 +944,7 @@ func _geri() -> void:
 		satir = maxi(0, ids.find("ayar2"))
 		_guncelle()
 		return
-	var donus := "ayarlar" if sayfa == "ayar" else ("jenerik" if sayfa == "jenerik" else "kontrol")
+	var donus := "ayarlar" if sayfa == "ayar" else ("jenerik" if sayfa == "jenerik" else ("enler" if sayfa == "enler" else "kontrol"))
 	_sayfa_kur("ana")
 	satir = maxi(0, ids.find(donus))
 	_guncelle()
