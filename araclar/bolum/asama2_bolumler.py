@@ -212,6 +212,7 @@ def b11():
     d = yaratiklar('C', 'P', 'X')
     d['E'] = 'alev_jeti 0'
     d['@'] = 'boss_tohum_kovani 0'
+    d['8'] = 'flying_capsule 11'          # v5.4: B sekmeli bomba
     b.yaz(11, baslik(11, 'DÜŞÜŞ BÖLGESİ', 'dusus', 'istila', 'boss_kovan',
                      'yanan orman, meteor kraterleri, ilk tohumlar. E: kraterlerin alev ağızları.', d,
                      'asagi_kaydir: evet\nhava: kivilcim'))
@@ -307,6 +308,7 @@ def b14():
     d['E'] = 'elektrik_zemin 3'
     d['M'] = 'ara_kurbaga_kral 0'
     d['@'] = 'boss_derin_kraken 0'
+    d['3'] = 'flying_capsule 10'          # v5.4: Z zincir şimşek
     b.yaz(14, baslik(14, 'BATIK ÜS', 'batik', 'bolum6', 'boss4',
                      'su basmış deniz üssü: mayınlar (A), sıçrayan balıklar (I), kısa devre zeminler (E).', d,
                      'asagi_kaydir: evet'))
@@ -402,6 +404,7 @@ def b17():
     d = yaratiklar('C', 'F')
     d['E'] = 'elektrik_zemin 4'
     d['@'] = 'boss_kadim_bekci 0'
+    d['2'] = 'flying_capsule 11'          # v5.4: B sekmeli bomba
     b.yaz(17, baslik(17, 'KADİM KALINTI', 'kalinti', 'bolum8', 'boss_kovan',
                      'çölde kovanın eski izleri: enerji levhaları (E), kadim taretler.', d,
                      'asagi_kaydir: evet\nhava: kum'))

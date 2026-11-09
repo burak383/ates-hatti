@@ -10,9 +10,9 @@
 class_name Gosterge
 extends CanvasLayer
 
-const WEAPON_LETTER := ["", "H", "Y", "L", "A", "G", "R"]
+const WEAPON_LETTER := ["", "H", "Y", "L", "A", "G", "R", "Z", "B"]
 const SILAH_RENK := [Color("a8a2b8"), Color("ff9a3a"), Color("ff4a5a"), Color("4ad8ff"), Color("ffc030"),
-	Color("6ae06a"), Color("c070ff")]
+	Color("6ae06a"), Color("c070ff"), Color("8af0ff"), Color("ffd860")]
 const W := Dunya.VIEW.x
 const ORTA := Dunya.VIEW.x / 2
 const KOYU := Color(0.03, 0.01, 0.06)
@@ -36,6 +36,7 @@ class Mini:
 		"O": ".##.#..##..##..##..#.##.", "-": "........####............",
 		"+": ".....#..###..#..........", " ": "........................",
 		"E": "#####...###.#...#...####", "K": "#..##.#.##..#.#.#..##..#",
+		"Z": "####...#..#..#..#...####",
 	}
 
 	static func genislik(s: String, o := 1) -> int:

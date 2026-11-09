@@ -38,6 +38,7 @@ const PATH := "user://ayarlar.cfg"
 
 var zorluk := KOLAY
 var acik_bolum := 1      # highest level that can be picked on the title screen
+var dereceler := {}      # v5.4: level number -> best grade ("S", "A", "B", "C")
 var ekstra_can_ayar := 0  # from kontroller.cfg; 0 = use the difficulty's value
 ## kontroller.cfg [oyun] asagi_zipla_atil: down + jump on the ground dashes
 var asagi_zipla_atil := true
@@ -88,6 +89,9 @@ func _ready() -> void:
 	if cfg.load(PATH) == OK:
 		zorluk = clampi(int(cfg.get_value("oyun", "zorluk", KOLAY)), KOLAY, ZOR)
 		acik_bolum = maxi(1, int(cfg.get_value("oyun", "acik_bolum", 1)))
+		if cfg.has_section("derece"):
+			for k in cfg.get_section_keys("derece"):
+				dereceler[int(k)] = str(cfg.get_value("derece", k))
 		# v5.3: 8. sıraya tekne bölümü girdi; eski kayıtta 8 ve sonrası bir kayar
 		if int(cfg.get_value("oyun", "bolum_duzeni", 1)) < 2 and acik_bolum >= 8:
 			acik_bolum += 1
@@ -187,6 +191,8 @@ func kaydet() -> void:
 	cfg.set_value("oyun", "zorluk", zorluk)
 	cfg.set_value("oyun", "acik_bolum", acik_bolum)
 	cfg.set_value("oyun", "bolum_duzeni", 2)
+	for n in dereceler:
+		cfg.set_value("derece", str(n), dereceler[n])
 	cfg.set_value("ayar", "muzik", ses_muzik)
 	cfg.set_value("ayar", "efekt", ses_efekt)
 	cfg.set_value("ayar", "mermi_parlak", mermi_parlak)
@@ -211,6 +217,14 @@ func ayar_degisti() -> void:
 	Ses.ayarla()
 	kaydet()
 	degisti.emit()
+
+
+## v5.4: a level was cleared with this grade; keeps the best one.
+func derece_kaydet(n: int, harf: String) -> void:
+	var sira := "CBAS"
+	if not dereceler.has(n) or sira.find(harf) > sira.find(str(dereceler[n])):
+		dereceler[n] = harf
+		kaydet()
 
 
 func bolum_acildi(n: int) -> void:

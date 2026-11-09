@@ -42,10 +42,13 @@ const RENK := {
 	"yagmur": [Color(0.78, 0.86, 1.0, 0.55), Color(0.7, 0.8, 0.95, 0.38), Color(0.6, 0.7, 0.9, 0.22)],
 	# tipi: savrulan kar çizgileri
 	"tipi": [Color(1, 1, 1, 0.85), Color(0.9, 0.95, 1.0, 0.6), Color(0.8, 0.88, 1.0, 0.4)],
+	# v5.4 kum fırtınası: savrulan kum çizgileri
+	"firtina": [Color(1.0, 0.86, 0.6, 0.85), Color(0.92, 0.72, 0.46, 0.6), Color(0.8, 0.6, 0.38, 0.45)],
 }
 const YAGMUR_ACI := -0.2        # damlanın yatay / dikey hızı (rüzgâr sola)
 const YAGMUR_PERDE := Color(0.32, 0.38, 0.5, 0.13)
 const TIPI_PERDE := Color(0.9, 0.94, 1.0)
+const FIRTINA_PERDE := Color(0.86, 0.62, 0.36)
 const TIPI_PERDE_SOL := 0.14    # perdenin yoğunluğu: solda (rüzgâr altı)...
 const TIPI_PERDE_SAG := 0.42    # ...sağda (rüzgârın geldiği yan)
 
@@ -60,7 +63,7 @@ func kur(lv, tanim: String) -> void:
 		elif p[k] == "simsek":
 			simsek = true
 	rng.seed = 11 + hash(tanim) % 97
-	var n: int = {"kar": 90, "kum": 70, "yaprak": 26, "kivilcim": 40, "yagmur": 150, "tipi": 130}.get(tur, 60)
+	var n: int = {"kar": 90, "kum": 70, "yaprak": 26, "kivilcim": 40, "yagmur": 150, "tipi": 130, "firtina": 150}.get(tur, 60)
 	for i in n:
 		parca.append(_yeni(true))
 	layer = 4
@@ -68,13 +71,17 @@ func kur(lv, tanim: String) -> void:
 	cizim.hava = self
 	add_child(cizim)
 	_simsek_bekle = rng.randf_range(3.0, 7.0)
-	if tur == "yagmur" or tur == "tipi":
-		Ses.ortam(tur, -60.0)
+	if tur == "yagmur" or tur == "tipi" or tur == "firtina":
+		Ses.ortam(_ses_adi(), -60.0)
 
 
 func _exit_tree() -> void:
-	if tur == "yagmur" or tur == "tipi":
-		Ses.ortam_dur(tur)
+	if tur == "yagmur" or tur == "tipi" or tur == "firtina":
+		Ses.ortam_dur(_ses_adi())
+
+
+func _ses_adi() -> String:
+	return "tipi" if tur == "firtina" else tur
 
 
 func _yeni(her_yer: bool) -> Array:
@@ -100,7 +107,7 @@ func _yeni(her_yer: bool) -> Array:
 				y = rng.randf_range(-30.0, -4.0)
 				x = rng.randf_range(-10.0, Level.VIEW.x + 60.0)
 			return [x, y, vy * YAGMUR_ACI, vy, 0.0, [9.0, 7.0, 5.0][k], k]
-		"tipi":
+		"tipi", "firtina":
 			# katman: 0 önde (hızlı, uzun), 2 arkada
 			var k := rng.randi_range(0, 2)
 			if not her_yer:
@@ -141,14 +148,15 @@ func _process(delta: float) -> void:
 		var g := guc() * (0.35 if duruyor else 1.0)
 		Ses.ortam_duzey("yagmur", linear_to_db(maxf(g, 0.001)) - 2.0)
 	var esinti := tipi_esinti()
-	if tur == "tipi":
+	if tur == "tipi" or tur == "firtina":
 		# bölgede hafif bir uğultu, eserken yüksek
 		var bolge: float = level.tipi_k(level.cam.x + Level.VIEW.x / 2.0)
 		var g := bolge * (0.18 + 0.82 * esinti) * (0.35 if duruyor else 1.0)
 		Ses.ortam_duzey("tipi", linear_to_db(maxf(g, 0.001)))
 		if esinti > 0.5 and not _tipi_ipucu and level.get("hud") != null:
 			_tipi_ipucu = true
-			level.hud.not_goster("TİPİ! RÜZGÂR SENİ GERİ İTİYOR")
+			level.hud.not_goster("KUM FIRTINASI! RÜZGÂR SENİ GERİ İTİYOR" if tur == "firtina" \
+				else "TİPİ! RÜZGÂR SENİ GERİ İTİYOR")
 	if duruyor:
 		return
 	# hareketler karede değil saniyede (yüksek tazelemeli ekranda da aynı hız)
@@ -167,7 +175,7 @@ func _process(delta: float) -> void:
 			p[4] += 0.05 * k
 		p[0] += (p[2] + sin(p[4]) * (0.35 if tur == "kar" or tur == "yaprak" else 0.0)) * k - dk.x
 		p[1] += p[3] * k - dk.y
-		if tur == "kar" and esinti > 0.0:
+		if (tur == "kar" or tur == "kum") and esinti > 0.0:
 			# tipide kar da yana savrulur
 			p[0] -= esinti * (3.0 + p[6]) * k
 			p[1] -= esinti * 0.4 * k
@@ -232,8 +240,8 @@ class Cizim extends Node2D:
 	var hava: Hava
 
 	func _draw() -> void:
-		if hava.tur == "tipi":
-			_tipi(hava.tipi_esinti(), Hava.RENK.tipi)
+		if hava.tur == "tipi" or hava.tur == "firtina":
+			_tipi(hava.tipi_esinti(), Hava.RENK[hava.tur])
 			return
 		var a := hava.guc()
 		if a <= 0.0:
@@ -316,10 +324,12 @@ class Cizim extends Node2D:
 		if a <= 0.0:
 			return
 		# perde: rüzgârın geldiği sağ yanda daha kalın (uzak görünmez)
-		var sol := Hava.TIPI_PERDE
-		sol.a = Hava.TIPI_PERDE_SOL * a
-		var sag := Hava.TIPI_PERDE
-		sag.a = Hava.TIPI_PERDE_SAG * a
+		var perde := Hava.FIRTINA_PERDE if hava.tur == "firtina" else Hava.TIPI_PERDE
+		var kat := 1.25 if hava.tur == "firtina" else 1.0
+		var sol := perde
+		sol.a = Hava.TIPI_PERDE_SOL * a * kat
+		var sag := perde
+		sag.a = Hava.TIPI_PERDE_SAG * a * kat
 		var v := Level.VIEW
 		draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(v.x, 0), v, Vector2(0, v.y)]),
 			PackedColorArray([sol, sag, sag, sol]))

@@ -6,7 +6,7 @@ extends Resource
 @export var kimlik := "normal"
 @export var harf := ""                 # HUD rozetindeki harf
 @export var renk := Color.WHITE        # rozet ve mermi ışığı
-@export var tur := "duz"               # duz, lazer, alev, gudumlu, roket
+@export var tur := "duz"               # duz, lazer, alev, gudumlu, roket, simsek, sekme
 @export var aralik := 0.1              # otomatik ateşte iki atış arası (s)
 @export var surekli := false           # basılı tutunca kendiliğinden ateşler
 @export var sinir := 4                 # ekranda en çok bu kadar mermi

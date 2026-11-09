@@ -13,7 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/cevre/cevre.png" id="11_cubnp"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="12_fttx6"]
 
-[node name="Bolum8" type="Node2D" unique_id=531190789]
+[node name="Bolum8" type="Node2D" unique_id=1903846348]
 script = ExtResource("1_55bxe")
 bolum_adi = "BÖLÜM 8"
 alt_baslik = "NEHİR GEÇİDİ"
@@ -26,60 +26,60 @@ tekne = "40 132:56 200:42 dur:262 selale:283 guverte:12"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=1798096182]
+[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=952835079]
 script = ExtResource("2_abuny")
 metadata/bolgeler = [["orman", 0], ["bataklik", 6400], ["lab", 6720]]
 
-[node name="Orman Gok" type="Sprite2D" parent="ArkaPlan" unique_id=463772086]
+[node name="Orman Gok" type="Sprite2D" parent="ArkaPlan" unique_id=101152559]
 texture = ExtResource("3_fkacy")
 centered = false
 metadata/hiz = Vector2(0, 0)
 metadata/bolge = "orman"
 
-[node name="Orman Uzak" type="Sprite2D" parent="ArkaPlan" unique_id=494606187]
+[node name="Orman Uzak" type="Sprite2D" parent="ArkaPlan" unique_id=1097379310]
 texture = ExtResource("4_ud8or")
 centered = false
 metadata/hiz = Vector2(0.1, 0.05)
 metadata/bolge = "orman"
 
-[node name="Orman Orta" type="Sprite2D" parent="ArkaPlan" unique_id=2106968311]
+[node name="Orman Orta" type="Sprite2D" parent="ArkaPlan" unique_id=336675252]
 texture = ExtResource("5_a277b")
 centered = false
 metadata/hiz = Vector2(0.25, 0.12)
 metadata/bolge = "orman"
 
-[node name="Bataklik Gok" type="Sprite2D" parent="ArkaPlan" unique_id=1527752613]
+[node name="Bataklik Gok" type="Sprite2D" parent="ArkaPlan" unique_id=190133435]
 texture = ExtResource("6_ulnb1")
 centered = false
 metadata/hiz = Vector2(0, 0)
 metadata/bolge = "bataklik"
 
-[node name="Bataklik Harabe" type="Sprite2D" parent="ArkaPlan" unique_id=1007888922]
+[node name="Bataklik Harabe" type="Sprite2D" parent="ArkaPlan" unique_id=2038910295]
 position = Vector2(0, 64)
 texture = ExtResource("7_n13ly")
 centered = false
 metadata/hiz = Vector2(0.12, 0.06)
 metadata/bolge = "bataklik"
 
-[node name="Lab Duvar" type="Sprite2D" parent="ArkaPlan" unique_id=1152073857]
+[node name="Lab Duvar" type="Sprite2D" parent="ArkaPlan" unique_id=1712776399]
 texture = ExtResource("8_76s38")
 centered = false
 metadata/hiz = Vector2(0.15, 0.08)
 metadata/bolge = "lab"
 
-[node name="Lab Tup" type="Sprite2D" parent="ArkaPlan" unique_id=1776234441]
+[node name="Lab Tup" type="Sprite2D" parent="ArkaPlan" unique_id=1915565114]
 texture = ExtResource("9_jbpgu")
 centered = false
 metadata/hiz = Vector2(0.3, 0.15)
 metadata/bolge = "lab"
 
-[node name="Arka" type="TileMapLayer" parent="." unique_id=99627895]
+[node name="Arka" type="TileMapLayer" parent="." unique_id=1558832516]
 position = Vector2(0, 6)
 tile_set = ExtResource("10_4il1r")
 
-[node name="Suslar" type="Node2D" parent="." unique_id=455970851]
+[node name="Suslar" type="Node2D" parent="." unique_id=871181775]
 
-[node name="cam_buyuk_264" type="Sprite2D" parent="Suslar" unique_id=132680350]
+[node name="cam_buyuk_264" type="Sprite2D" parent="Suslar" unique_id=485034650]
 modulate = Color(0.85, 0.95, 0.82, 1)
 position = Vector2(4188, 81)
 texture = ExtResource("11_cubnp")
@@ -87,7 +87,7 @@ centered = false
 region_enabled = true
 region_rect = Rect2(7, 137, 88, 119)
 
-[node name="cam_ince_269" type="Sprite2D" parent="Suslar" unique_id=693722890]
+[node name="cam_ince_269" type="Sprite2D" parent="Suslar" unique_id=774642511]
 modulate = Color(0.85, 0.95, 0.82, 1)
 position = Vector2(4289, 88)
 texture = ExtResource("11_cubnp")
@@ -95,375 +95,376 @@ centered = false
 region_enabled = true
 region_rect = Rect2(105, 272, 47, 112)
 
-[node name="Tiles" type="TileMapLayer" parent="." unique_id=885090852]
+[node name="Tiles" type="TileMapLayer" parent="." unique_id=1304414244]
 tile_map_data = PackedByteArray("AADOAAYAAAACAAEAAADPAAYAAAADAAEAAADQAAYAAAADAAEAAADRAAYAAAADAAEAAADSAAYAAAADAAEAAADTAAYAAAADAAEAAADUAAYAAAADAAEAAADVAAYAAAADAAEAAADWAAYAAAADAAEAAADXAAYAAAADAAEAAADYAAYAAAADAAEAAADZAAYAAAADAAEAAADaAAYAAAADAAEAAADbAAYAAAADAAEAAADcAAYAAAADAAEAAADdAAYAAAADAAEAAADeAAYAAAADAAEAAADfAAYAAAADAAEAAADgAAYAAAADAAEAAADhAAYAAAADAAEAAADiAAYAAAAEAAEAAAAaAAgAAAACAAEAAAAbAAgAAAADAAEAAAAcAAgAAAADAAEAAAAdAAgAAAADAAEAAAAeAAgAAAAEAAEAAABGAAgAAAACAAEAAABHAAgAAAADAAEAAABIAAgAAAADAAEAAABJAAgAAAADAAEAAABKAAgAAAAEAAEAAABUAAgAAAACAAEAAABVAAgAAAADAAEAAABWAAgAAAADAAEAAABXAAgAAAADAAEAAABYAAgAAAAEAAEAAABuAAgAAAACAAEAAABvAAgAAAADAAEAAABwAAgAAAADAAEAAABxAAgAAAADAAEAAAByAAgAAAAEAAEAAACYAAgAAAACAAEAAACZAAgAAAADAAEAAACaAAgAAAADAAEAAACbAAgAAAADAAEAAACcAAgAAAAEAAEAAACwAAgAAAACAAEAAACxAAgAAAADAAEAAACyAAgAAAADAAEAAACzAAgAAAADAAEAAAC0AAgAAAAEAAEAAADsAAgAAAACAAEAAADtAAgAAAADAAEAAADuAAgAAAADAAEAAADvAAgAAAADAAEAAADwAAgAAAAEAAEAAAAGAQwAAAADAAAAAAAHAQwAAAACAAAAAAAIAQwAAAAAAAAAAAAJAQwAAAABAAAAAAAKAQwAAAACAAAAAAALAQwAAAAAAAAAAAAMAQwAAAABAAAAAAANAQwAAAACAAAAAAAOAQwAAAAAAAAAAAAPAQwAAAAEAAAAAAAGAQ0AAAAIAAAAAAAHAQ0AAAAFAAAAAAAIAQ0AAAAGAAAAAAAJAQ0AAAAHAAAAAAAKAQ0AAAAFAAAAAAALAQ0AAAAGAAAAAAAMAQ0AAAAHAAAAAAANAQ0AAAAFAAAAAAAOAQ0AAAAGAAAAAAAPAQ0AAAAJAAAAAAAdAQ0AAAADAAAAAAAeAQ0AAAACAAAAAAAfAQ0AAAAEAAAAAAAGAQ4AAAAIAAAAAAAHAQ4AAAAGAAAAAAAIAQ4AAAAHAAAAAAAJAQ4AAAAFAAAAAAAKAQ4AAAAGAAAAAAALAQ4AAAAHAAAAAAAMAQ4AAAAFAAAAAAANAQ4AAAAGAAAAAAAOAQ4AAAAHAAAAAAAPAQ4AAAAJAAAAAAAdAQ4AAAAIAAAAAAAeAQ4AAAAFAAAAAAAfAQ4AAAAJAAAAAAA=")
 tile_set = ExtResource("10_4il1r")
 
-[node name="SandikAlt" type="TileMapLayer" parent="." unique_id=826944572]
+[node name="SandikAlt" type="TileMapLayer" parent="." unique_id=1558246937]
 tile_set = ExtResource("10_4il1r")
 
-[node name="Lav" type="TileMapLayer" parent="." unique_id=1179181590]
+[node name="Lav" type="TileMapLayer" parent="." unique_id=64940861]
 position = Vector2(0, 6)
 tile_set = ExtResource("10_4il1r")
 
-[node name="Dekor" type="TileMapLayer" parent="." unique_id=13743799]
+[node name="Dekor" type="TileMapLayer" parent="." unique_id=1966335204]
 position = Vector2(0, 6)
 tile_map_data = PackedByteArray("AAALAQsAAAAEAAMAAAAOAQsAAAAEAAMAAAA=")
 tile_set = ExtResource("10_4il1r")
 
-[node name="Enemies" type="Node2D" parent="." unique_id=1728455740]
+[node name="Enemies" type="Node2D" parent="." unique_id=1538372056]
 
-[node name="drone_1" type="Marker2D" parent="Enemies" unique_id=45752346]
+[node name="drone_1" type="Marker2D" parent="Enemies" unique_id=990566072]
 position = Vector2(1576, 72)
 script = ExtResource("12_fttx6")
 enemy_type = "drone"
 
-[node name="drone_2" type="Marker2D" parent="Enemies" unique_id=1734488294]
+[node name="drone_2" type="Marker2D" parent="Enemies" unique_id=716525209]
 position = Vector2(2568, 72)
 script = ExtResource("12_fttx6")
 enemy_type = "drone"
 attrs = 1
 
-[node name="flying_capsule_3" type="Marker2D" parent="Enemies" unique_id=684242205]
+[node name="flying_capsule_3" type="Marker2D" parent="Enemies" unique_id=1260855471]
 position = Vector2(3272, 72)
 script = ExtResource("12_fttx6")
 enemy_type = "flying_capsule"
 attrs = 7
 
-[node name="flying_capsule_4" type="Marker2D" parent="Enemies" unique_id=470543005]
+[node name="flying_capsule_4" type="Marker2D" parent="Enemies" unique_id=1426707097]
 position = Vector2(392, 88)
 script = ExtResource("12_fttx6")
 enemy_type = "flying_capsule"
 attrs = 1
 
-[node name="flying_capsule_5" type="Marker2D" parent="Enemies" unique_id=158995045]
+[node name="flying_capsule_5" type="Marker2D" parent="Enemies" unique_id=602964116]
 position = Vector2(2024, 88)
 script = ExtResource("12_fttx6")
 enemy_type = "flying_capsule"
+attrs = 10
 
-[node name="soldier_6" type="Marker2D" parent="Enemies" unique_id=1002470222]
+[node name="soldier_6" type="Marker2D" parent="Enemies" unique_id=1446217566]
 position = Vector2(3336, 87)
 script = ExtResource("12_fttx6")
 
-[node name="grenade_thrower_7" type="Marker2D" parent="Enemies" unique_id=798940191]
+[node name="grenade_thrower_7" type="Marker2D" parent="Enemies" unique_id=358000271]
 position = Vector2(3400, 87)
 script = ExtResource("12_fttx6")
 enemy_type = "grenade_thrower"
 attrs = 4
 
-[node name="sniper_8" type="Marker2D" parent="Enemies" unique_id=518306711]
+[node name="sniper_8" type="Marker2D" parent="Enemies" unique_id=1717649752]
 position = Vector2(3464, 87)
 script = ExtResource("12_fttx6")
 enemy_type = "sniper"
 attrs = 1
 
-[node name="grenade_thrower_9" type="Marker2D" parent="Enemies" unique_id=210632353]
+[node name="grenade_thrower_9" type="Marker2D" parent="Enemies" unique_id=170119928]
 position = Vector2(3528, 87)
 script = ExtResource("12_fttx6")
 enemy_type = "grenade_thrower"
 attrs = 4
 
-[node name="sniper_10" type="Marker2D" parent="Enemies" unique_id=472775970]
+[node name="sniper_10" type="Marker2D" parent="Enemies" unique_id=936124722]
 position = Vector2(3592, 87)
 script = ExtResource("12_fttx6")
 enemy_type = "sniper"
 attrs = 2
 
-[node name="flying_capsule_11" type="Marker2D" parent="Enemies" unique_id=1524687265]
+[node name="flying_capsule_11" type="Marker2D" parent="Enemies" unique_id=828300509]
 position = Vector2(4072, 88)
 script = ExtResource("12_fttx6")
 enemy_type = "flying_capsule"
 attrs = 5
 
-[node name="kulube_12" type="Marker2D" parent="Enemies" unique_id=2058758484]
+[node name="kulube_12" type="Marker2D" parent="Enemies" unique_id=1124959974]
 position = Vector2(424, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "kulube"
 
-[node name="sniper_13" type="Marker2D" parent="Enemies" unique_id=492020605]
+[node name="sniper_13" type="Marker2D" parent="Enemies" unique_id=94659038]
 position = Vector2(456, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "sniper"
 attrs = 1
 
-[node name="kulube_14" type="Marker2D" parent="Enemies" unique_id=427869160]
+[node name="kulube_14" type="Marker2D" parent="Enemies" unique_id=662257481]
 position = Vector2(1128, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "kulube"
 
-[node name="soldier_15" type="Marker2D" parent="Enemies" unique_id=514317529]
+[node name="soldier_15" type="Marker2D" parent="Enemies" unique_id=1286031606]
 position = Vector2(1160, 119)
 script = ExtResource("12_fttx6")
 
-[node name="sniper_16" type="Marker2D" parent="Enemies" unique_id=1576942366]
+[node name="sniper_16" type="Marker2D" parent="Enemies" unique_id=1166821166]
 position = Vector2(1192, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "sniper"
 attrs = 2
 
-[node name="kontrol_17" type="Marker2D" parent="Enemies" unique_id=1905927778]
+[node name="kontrol_17" type="Marker2D" parent="Enemies" unique_id=163003032]
 position = Vector2(1256, 246)
 script = ExtResource("12_fttx6")
 enemy_type = "kontrol"
 
-[node name="kulube_18" type="Marker2D" parent="Enemies" unique_id=907050956]
+[node name="kulube_18" type="Marker2D" parent="Enemies" unique_id=2045933944]
 position = Vector2(1352, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "kulube"
 
-[node name="sniper_19" type="Marker2D" parent="Enemies" unique_id=1115738762]
+[node name="sniper_19" type="Marker2D" parent="Enemies" unique_id=1618436247]
 position = Vector2(1384, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "sniper"
 attrs = 1
 
-[node name="grenade_thrower_20" type="Marker2D" parent="Enemies" unique_id=1252703272]
+[node name="grenade_thrower_20" type="Marker2D" parent="Enemies" unique_id=82774353]
 position = Vector2(1416, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "grenade_thrower"
 attrs = 4
 
-[node name="kulube_21" type="Marker2D" parent="Enemies" unique_id=1202558841]
+[node name="kulube_21" type="Marker2D" parent="Enemies" unique_id=450333078]
 position = Vector2(1768, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "kulube"
 
-[node name="turret_22" type="Marker2D" parent="Enemies" unique_id=904771395]
+[node name="turret_22" type="Marker2D" parent="Enemies" unique_id=751883038]
 position = Vector2(1800, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "turret"
 
-[node name="soldier_23" type="Marker2D" parent="Enemies" unique_id=2128186410]
+[node name="soldier_23" type="Marker2D" parent="Enemies" unique_id=502174861]
 position = Vector2(1832, 119)
 script = ExtResource("12_fttx6")
 
-[node name="kulube_24" type="Marker2D" parent="Enemies" unique_id=665761827]
+[node name="kulube_24" type="Marker2D" parent="Enemies" unique_id=1726723595]
 position = Vector2(2440, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "kulube"
 
-[node name="sniper_25" type="Marker2D" parent="Enemies" unique_id=879042696]
+[node name="sniper_25" type="Marker2D" parent="Enemies" unique_id=556595804]
 position = Vector2(2472, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "sniper"
 attrs = 2
 
-[node name="kontrol_26" type="Marker2D" parent="Enemies" unique_id=1043382303]
+[node name="kontrol_26" type="Marker2D" parent="Enemies" unique_id=511417602]
 position = Vector2(2504, 134)
 script = ExtResource("12_fttx6")
 enemy_type = "kontrol"
 
-[node name="kulube_27" type="Marker2D" parent="Enemies" unique_id=607481891]
+[node name="kulube_27" type="Marker2D" parent="Enemies" unique_id=1054827058]
 position = Vector2(2824, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "kulube"
 
-[node name="sniper_28" type="Marker2D" parent="Enemies" unique_id=856431236]
+[node name="sniper_28" type="Marker2D" parent="Enemies" unique_id=1806265702]
 position = Vector2(2856, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "sniper"
 attrs = 1
 
-[node name="grenade_thrower_29" type="Marker2D" parent="Enemies" unique_id=63206452]
+[node name="grenade_thrower_29" type="Marker2D" parent="Enemies" unique_id=110417767]
 position = Vector2(2888, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "grenade_thrower"
 attrs = 4
 
-[node name="kulube_30" type="Marker2D" parent="Enemies" unique_id=468081302]
+[node name="kulube_30" type="Marker2D" parent="Enemies" unique_id=2126235351]
 position = Vector2(3784, 119)
 script = ExtResource("12_fttx6")
 enemy_type = "kulube"
 
-[node name="soldier_31" type="Marker2D" parent="Enemies" unique_id=727091796]
+[node name="soldier_31" type="Marker2D" parent="Enemies" unique_id=281097402]
 position = Vector2(3816, 119)
 script = ExtResource("12_fttx6")
 
-[node name="kontrol_32" type="Marker2D" parent="Enemies" unique_id=1715559420]
+[node name="kontrol_32" type="Marker2D" parent="Enemies" unique_id=781333194]
 position = Vector2(3848, 134)
 script = ExtResource("12_fttx6")
 enemy_type = "kontrol"
 
-[node name="kutuk_33" type="Marker2D" parent="Enemies" unique_id=649971522]
+[node name="kutuk_33" type="Marker2D" parent="Enemies" unique_id=1193094955]
 position = Vector2(296, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "kutuk"
 
-[node name="dal_34" type="Marker2D" parent="Enemies" unique_id=297537919]
+[node name="dal_34" type="Marker2D" parent="Enemies" unique_id=339479640]
 position = Vector2(680, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "dal"
 
-[node name="kutuk_35" type="Marker2D" parent="Enemies" unique_id=1099061022]
+[node name="kutuk_35" type="Marker2D" parent="Enemies" unique_id=810566117]
 position = Vector2(1000, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "kutuk"
 
-[node name="dal_36" type="Marker2D" parent="Enemies" unique_id=1252935895]
+[node name="dal_36" type="Marker2D" parent="Enemies" unique_id=901357061]
 position = Vector2(1480, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "dal"
 
-[node name="kutuk_37" type="Marker2D" parent="Enemies" unique_id=1621455874]
+[node name="kutuk_37" type="Marker2D" parent="Enemies" unique_id=1978018195]
 position = Vector2(1896, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "kutuk"
 
-[node name="dal_38" type="Marker2D" parent="Enemies" unique_id=945301667]
+[node name="dal_38" type="Marker2D" parent="Enemies" unique_id=441789304]
 position = Vector2(2184, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "dal"
 
-[node name="kutuk_39" type="Marker2D" parent="Enemies" unique_id=8264306]
+[node name="kutuk_39" type="Marker2D" parent="Enemies" unique_id=1298944594]
 position = Vector2(2328, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "kutuk"
 
-[node name="dal_40" type="Marker2D" parent="Enemies" unique_id=1550428440]
+[node name="dal_40" type="Marker2D" parent="Enemies" unique_id=1135452652]
 position = Vector2(2632, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "dal"
 
-[node name="kutuk_41" type="Marker2D" parent="Enemies" unique_id=569428782]
+[node name="kutuk_41" type="Marker2D" parent="Enemies" unique_id=1599190512]
 position = Vector2(2760, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "kutuk"
 
-[node name="dal_42" type="Marker2D" parent="Enemies" unique_id=14396906]
+[node name="dal_42" type="Marker2D" parent="Enemies" unique_id=1739640119]
 position = Vector2(3144, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "dal"
 
-[node name="kutuk_43" type="Marker2D" parent="Enemies" unique_id=842614349]
+[node name="kutuk_43" type="Marker2D" parent="Enemies" unique_id=868786466]
 position = Vector2(3432, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "kutuk"
 
-[node name="dal_44" type="Marker2D" parent="Enemies" unique_id=2139364487]
+[node name="dal_44" type="Marker2D" parent="Enemies" unique_id=1142713238]
 position = Vector2(4008, 184)
 script = ExtResource("12_fttx6")
 enemy_type = "dal"
 
-[node name="nehir_mayini_45" type="Marker2D" parent="Enemies" unique_id=536086710]
+[node name="nehir_mayini_45" type="Marker2D" parent="Enemies" unique_id=1225656436]
 position = Vector2(584, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "nehir_mayini"
 
-[node name="yaratik_46" type="Marker2D" parent="Enemies" unique_id=1749580658]
+[node name="yaratik_46" type="Marker2D" parent="Enemies" unique_id=23845698]
 position = Vector2(776, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "yaratik"
 attrs = 6
 
-[node name="nehir_mayini_47" type="Marker2D" parent="Enemies" unique_id=811390528]
+[node name="nehir_mayini_47" type="Marker2D" parent="Enemies" unique_id=2012650087]
 position = Vector2(872, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "nehir_mayini"
 
-[node name="nehir_mayini_48" type="Marker2D" parent="Enemies" unique_id=1000765109]
+[node name="nehir_mayini_48" type="Marker2D" parent="Enemies" unique_id=281021819]
 position = Vector2(904, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "nehir_mayini"
 attrs = 1
 
-[node name="dusman_botu_49" type="Marker2D" parent="Enemies" unique_id=797884564]
+[node name="dusman_botu_49" type="Marker2D" parent="Enemies" unique_id=1499096450]
 position = Vector2(1064, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "dusman_botu"
 
-[node name="nehir_mayini_50" type="Marker2D" parent="Enemies" unique_id=1844710088]
+[node name="nehir_mayini_50" type="Marker2D" parent="Enemies" unique_id=937603600]
 position = Vector2(1608, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "nehir_mayini"
 attrs = 1
 
-[node name="nehir_mayini_51" type="Marker2D" parent="Enemies" unique_id=442009237]
+[node name="nehir_mayini_51" type="Marker2D" parent="Enemies" unique_id=1671309643]
 position = Vector2(1656, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "nehir_mayini"
 
-[node name="dusman_botu_52" type="Marker2D" parent="Enemies" unique_id=255422811]
+[node name="dusman_botu_52" type="Marker2D" parent="Enemies" unique_id=88876815]
 position = Vector2(1704, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "dusman_botu"
 attrs = 1
 
-[node name="yaratik_53" type="Marker2D" parent="Enemies" unique_id=1058808865]
+[node name="yaratik_53" type="Marker2D" parent="Enemies" unique_id=1520428256]
 position = Vector2(1992, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "yaratik"
 attrs = 6
 
-[node name="yaratik_54" type="Marker2D" parent="Enemies" unique_id=476455607]
+[node name="yaratik_54" type="Marker2D" parent="Enemies" unique_id=2109410617]
 position = Vector2(2056, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "yaratik"
 attrs = 6
 
-[node name="nehir_mayini_55" type="Marker2D" parent="Enemies" unique_id=527813267]
+[node name="nehir_mayini_55" type="Marker2D" parent="Enemies" unique_id=389186639]
 position = Vector2(2280, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "nehir_mayini"
 
-[node name="dusman_botu_56" type="Marker2D" parent="Enemies" unique_id=488755902]
+[node name="dusman_botu_56" type="Marker2D" parent="Enemies" unique_id=1733410792]
 position = Vector2(2408, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "dusman_botu"
 
-[node name="nehir_mayini_57" type="Marker2D" parent="Enemies" unique_id=1527673644]
+[node name="nehir_mayini_57" type="Marker2D" parent="Enemies" unique_id=1480778483]
 position = Vector2(2696, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "nehir_mayini"
 attrs = 1
 
-[node name="yaratik_58" type="Marker2D" parent="Enemies" unique_id=383494660]
+[node name="yaratik_58" type="Marker2D" parent="Enemies" unique_id=1045687451]
 position = Vector2(2728, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "yaratik"
 attrs = 6
 
-[node name="nehir_mayini_59" type="Marker2D" parent="Enemies" unique_id=1726956633]
+[node name="nehir_mayini_59" type="Marker2D" parent="Enemies" unique_id=1935263327]
 position = Vector2(2984, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "nehir_mayini"
 
-[node name="nehir_mayini_60" type="Marker2D" parent="Enemies" unique_id=1137606633]
+[node name="nehir_mayini_60" type="Marker2D" parent="Enemies" unique_id=653451246]
 position = Vector2(3016, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "nehir_mayini"
 
-[node name="dusman_botu_61" type="Marker2D" parent="Enemies" unique_id=721173947]
+[node name="dusman_botu_61" type="Marker2D" parent="Enemies" unique_id=2055627554]
 position = Vector2(3080, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "dusman_botu"
 attrs = 1
 
-[node name="yaratik_62" type="Marker2D" parent="Enemies" unique_id=19764502]
+[node name="yaratik_62" type="Marker2D" parent="Enemies" unique_id=1559043907]
 position = Vector2(3560, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "yaratik"
 attrs = 6
 
-[node name="dusman_botu_63" type="Marker2D" parent="Enemies" unique_id=1750287959]
+[node name="dusman_botu_63" type="Marker2D" parent="Enemies" unique_id=653373376]
 position = Vector2(3688, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "dusman_botu"
 
-[node name="nehir_mayini_64" type="Marker2D" parent="Enemies" unique_id=1864968121]
+[node name="nehir_mayini_64" type="Marker2D" parent="Enemies" unique_id=1627747779]
 position = Vector2(3912, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "nehir_mayini"
 attrs = 1
 
-[node name="nehir_mayini_65" type="Marker2D" parent="Enemies" unique_id=1421204281]
+[node name="nehir_mayini_65" type="Marker2D" parent="Enemies" unique_id=1527319022]
 position = Vector2(3944, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "nehir_mayini"
 
-[node name="boss_hucumbotu_66" type="Marker2D" parent="Enemies" unique_id=952342233]
+[node name="boss_hucumbotu_66" type="Marker2D" parent="Enemies" unique_id=2009903934]
 position = Vector2(4472, 200)
 script = ExtResource("12_fttx6")
 enemy_type = "boss_hucumbotu"
 
-[node name="PlayerStart" type="Marker2D" parent="." unique_id=876845749]
+[node name="PlayerStart" type="Marker2D" parent="." unique_id=2146955120]
 position = Vector2(72, 160)

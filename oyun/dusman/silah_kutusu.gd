@@ -1,11 +1,14 @@
 ## Silah kutusu: kapsülden fırlar, yere düşer, yanıp söner; oyuncu değince
 ## alır. attrs: 0 H (hızlı), 1 Y (yayılım), 2 L, 3 A (alev), 4 hızlı ateş,
-## 5 kalkan, 6 şahin (ekrandaki bütün düşmanlar), 7 G, 8 R, 9 D (yardımcı dron)
+## 5 kalkan, 6 şahin (ekrandaki bütün düşmanlar), 7 G, 8 R, 9 D (yardımcı dron),
+## v5.4: 10 Z (zincir şimşek), 11 B (sekmeli bomba)
 extends Dusman
 
 const YENI := {7: "G", 8: "R", 9: "D"}
 const SILAH := {0: Silahlar.HIZLI, 1: Silahlar.YAYILIM, 2: Silahlar.LAZER, 3: Silahlar.ALEV,
-	7: Silahlar.GUDUMLU, 8: Silahlar.ROKET}
+	7: Silahlar.GUDUMLU, 8: Silahlar.ROKET, 10: Silahlar.SIMSEK, 11: Silahlar.SEKME}
+## v5.4: çizimi olmayan yeni kutular kendi harfleriyle çizilir
+const CIZILEN := {10: ["Z", Color("8af0ff")], 11: ["B", Color("ffd860")]}
 
 var _yerde := false
 var _omur := 8.0
@@ -24,7 +27,10 @@ func kur() -> void:
 func davran(delta: float) -> void:
 	var t := attrs & 0x0f
 	var k: int = (dunya.frame >> 1) & 3
-	if YENI.has(t):
+	if CIZILEN.has(t):
+		anahtar = "-"
+		queue_redraw()
+	elif YENI.has(t):
 		anahtar = "silah_%s_%d" % [YENI[t], k]
 	else:
 		kod = 0x08 + t
@@ -69,3 +75,18 @@ func al(o) -> void:
 	dunya.puan_ekle(1000)
 	dunya.ses("power_up")
 	queue_free()
+
+
+func _draw() -> void:
+	var t := attrs & 0x0f
+	if not CIZILEN.has(t):
+		return
+	var renk: Color = CIZILEN[t][1]
+	var parla: float = 0.25 * (1 + ((dunya.frame >> 2) & 1)) if dunya else 0.0
+	# metal çerçeveli kutu, ortasında harf
+	draw_rect(Rect2(-9, -7, 18, 14), Color(0.05, 0.04, 0.08))
+	draw_rect(Rect2(-8, -6, 16, 12), Color(0.36, 0.38, 0.46))
+	draw_rect(Rect2(-8, -6, 16, 3), Color(0.62, 0.66, 0.76))
+	draw_rect(Rect2(-6, -3, 12, 8), renk.darkened(0.55))
+	draw_rect(Rect2(-6, -3, 12, 8), Color(renk, parla), true)
+	Gosterge.Mini.yaz(self, CIZILEN[t][0], Vector2(-2, -2), renk.lightened(0.3), 1)

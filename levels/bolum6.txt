@@ -9,7 +9,7 @@ boss_muzik: boss3
 asagi_kaydir: hayir
 su: petrol
 bolgeler: col 0, rafineri 92, depo 170, avlu 214
-hava: kum 0:94 214:252
+hava: kum 0:94 214:252; firtina 6:44 60:70 212:232
 dusman: F = alev_jeti 0
 dusman: X = alev_jeti 2
 dusman: M = ara_iki_ayakli 0

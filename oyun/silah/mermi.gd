@@ -2,6 +2,9 @@
 ## vurur, zemine değince patlar. Davranışı silahın türüne göre: düz, lazer
 ## (arka arkaya dizilen parçalar), alev (dalgalanan), güdümlü (en yakın
 ## hedefe döner), roket (hızlanır, patlayınca çevresini vurur).
+## v5.4: şimşek (hızlı ok; vurduğu düşmandan en yakın 3 düşmana sıçrar),
+## sekme (yay çizen bomba: zeminde ve duvarda seker, düşmana değince ya da
+## üçüncü sekişte patlar, çevresini vurur).
 class_name Mermi
 extends Area2D
 
@@ -9,6 +12,11 @@ const ROKET_SON_HIZ := 336.0
 const ROKET_IVME := 320.0
 const GUDUM_DONUS := 6.6            # rad/s
 const ROKET_ALAN := 36.0
+const ZINCIR_SAYI := 3
+const ZINCIR_MENZIL := 96.0
+const SEKME_YERCEKIMI := 560.0
+const SEKME_ALAN := 34.0
+const SEKME_SAYI := 3
 
 var dunya
 var sahip                            # ateş eden oyuncu
@@ -21,6 +29,7 @@ var omur := 0.0
 var hedef: Node2D = null
 var _parlak: Sprite2D
 var _bitti := false
+var _sekis := 0
 
 
 func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
@@ -33,6 +42,10 @@ func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
 	bekle = gecikme
 	collision_layer = Katman.bit(Katman.OYUNCU_MERMI)
 	collision_mask = Katman.maske([Katman.DUSMAN_HASAR, Katman.ZEMIN])
+	if v.tur == "sekme":
+		# zemine değince patlamaz, seker (kendi denetler)
+		collision_mask = Katman.maske([Katman.DUSMAN_HASAR])
+		hiz = (yon.normalized() * v.hiz + Vector2(0, -150)).limit_length(v.hiz * 1.3)
 	var cs := CollisionShape2D.new()
 	var sh := CircleShape2D.new()
 	sh.radius = 3.0 if v.tur != "alev" else 6.0
@@ -63,6 +76,11 @@ func _physics_process(delta: float) -> void:
 				queue_free()
 		"roket":
 			hiz = hiz.normalized() * minf(ROKET_SON_HIZ, hiz.length() + ROKET_IVME * delta)
+		"sekme":
+			hiz.y = minf(hiz.y + SEKME_YERCEKIMI * delta, 360.0)
+			if _sek(delta) or omur > 2.4:
+				patla()
+				return
 	position += hiz * delta
 	# bir alana girip de henüz vurmadıysa (patronun kaba kutusu) her kare yeniden dene
 	for a in get_overlapping_areas():
@@ -75,6 +93,10 @@ func _physics_process(delta: float) -> void:
 	Parlak.goster(_parlak, veri.parlak, hiz)
 	if veri.tur == "alev":
 		_parlak.scale = Vector2.ONE * (1.0 + 0.15 * sin(omur * 48.0))
+	elif veri.tur == "simsek":
+		_parlak.modulate = Color(0.7, 1.0, 1.0) * (1.2 + 0.4 * sin(omur * 90.0))
+	elif veri.tur == "sekme":
+		_parlak.rotation = omur * 14.0
 	if kizgin:
 		_parlak.modulate = Color(1.0, 0.62, 0.38)
 
@@ -89,6 +111,8 @@ func _alana_degdi(a: Area2D) -> void:
 		dunya.isabet += 1
 		if dunya.denetci and hk is Dusman:
 			dunya.denetci.dusman_vuruldu(dunya, hk)
+		if veri.tur == "simsek":
+			_zincir(hk)
 		patla()
 
 
@@ -100,6 +124,11 @@ func patla() -> void:
 		dunya.patlama(global_position, true)
 		for a in dunya.alan_icindeki_hedefler(global_position, ROKET_ALAN):
 			a.vur(1, self)
+	elif veri.tur == "sekme":
+		dunya.patlama(global_position, false)
+		dunya.ses("explosion")
+		for a in dunya.alan_icindeki_hedefler(global_position, SEKME_ALAN):
+			a.vur(2, self)
 	else:
 		dunya.kivilcim(global_position)
 	queue_free()
@@ -114,3 +143,93 @@ func _gudum(delta: float) -> void:
 	var a := hiz.angle()
 	a += clampf(wrapf(istenen - a, -PI, PI), -GUDUM_DONUS * delta, GUDUM_DONUS * delta)
 	hiz = Vector2.from_angle(a) * veri.hiz
+
+
+## v5.4 sekmeli bomba: bu karede bir şeye çarpacaksa seker. Üçüncü sekişte
+## (ya da suya / lava düşünce) true: patlasın.
+func _sek(delta: float) -> bool:
+	var fz = dunya.fizik
+	var sonraki := global_position + hiz * delta
+	var alt: int = fz.kod_px(sonraki + Vector2(0, 3))
+	var on: int = fz.kod_px(sonraki + Vector2(signf(hiz.x) * 3.0, -2))
+	if hiz.y > 0.0 and (alt == 2 or alt == 1 or alt >= 6):
+		if alt == 4:
+			return true
+		_sekis += 1
+		hiz.y = -absf(hiz.y) * 0.62
+		hiz.x *= 0.85
+		dunya.ses("land")
+		Parcacik.kivilcim(global_position + Vector2(0, 3), Vector2.UP, 3, Color(1.0, 0.85, 0.5))
+	elif alt == 4:
+		return true
+	if on == 2:
+		hiz.x = -hiz.x * 0.7
+		_sekis += 1
+	return _sekis >= SEKME_SAYI
+
+
+## v5.4 zincir şimşek: vurulan düşmandan en yakın düşmanlara sıçrar.
+func _zincir(ilk) -> void:
+	var noktalar := [global_position, ilk.global_position]
+	var vurulan := [ilk]
+	var son = ilk
+	for i in ZINCIR_SAYI:
+		var best = null
+		var bd := ZINCIR_MENZIL
+		for e in dunya.get_tree().get_nodes_in_group("hedef"):
+			if e in vurulan or not is_instance_valid(e) or not e.has_method("vurulabilir") or not e.vurulabilir():
+				continue
+			var dd: float = e.global_position.distance_to(son.global_position)
+			if dd < bd:
+				bd = dd
+				best = e
+		if best == null:
+			break
+		best.vur(1, self)
+		dunya.isabet += 1
+		vurulan.append(best)
+		noktalar.append(best.global_position)
+		son = best
+	var ef := ZincirIz.new()
+	ef.noktalar = noktalar
+	dunya.efektler.add_child(ef)
+	if noktalar.size() > 2:
+		dunya.ses("zincir")
+
+
+## Şimşeğin çatallı izi (kısa süre görünür).
+class ZincirIz extends Node2D:
+	var noktalar: Array = []
+	var _t := 0.18
+	var _cizgiler: Array = []
+
+	func _ready() -> void:
+		_yeniden()
+
+	func _yeniden() -> void:
+		_cizgiler.clear()
+		for i in range(noktalar.size() - 1):
+			var a: Vector2 = noktalar[i]
+			var b: Vector2 = noktalar[i + 1]
+			var pts := PackedVector2Array([a])
+			var n := maxi(3, int(a.distance_to(b) / 9.0))
+			var dik := (b - a).orthogonal().normalized()
+			for k in range(1, n):
+				pts.append(a.lerp(b, float(k) / n) + dik * randf_range(-5.0, 5.0))
+			pts.append(b)
+			_cizgiler.append(pts)
+
+	func _process(delta: float) -> void:
+		_t -= delta
+		if _t <= 0.0:
+			queue_free()
+			return
+		if Engine.get_process_frames() % 3 == 0:
+			_yeniden()
+		queue_redraw()
+
+	func _draw() -> void:
+		var a := clampf(_t / 0.18, 0.0, 1.0)
+		for pts in _cizgiler:
+			draw_polyline(pts, Color(0.35, 0.8, 1.0, 0.55 * a), 3.0)
+			draw_polyline(pts, Color(0.85, 1.0, 1.0, a), 1.0)

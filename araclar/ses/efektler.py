@@ -506,6 +506,44 @@ def motor():
     return x[:n - k] if False else x
 
 
+def ates_simsek():
+    """v5.4 chain lightning shot: a bright electric zap."""
+    rng = np.random.default_rng(41)
+    n = N(0.22)
+    t = np.arange(n) / SR
+    w = rng.standard_normal(n)
+    buzz = np.sign(np.sin(2 * np.pi * (900 - 2600 * t) * t)) * 0.5
+    x = (highpass_fast(w, 2500) * 0.8 + buzz) * np.exp(-t / 0.06)
+    x *= 0.6 + 0.4 * (rng.random(n) > 0.5)
+    return fade_tail(x, 0.03)
+
+
+def zincir():
+    """v5.4 the lightning jumping between enemies: crackle."""
+    rng = np.random.default_rng(43)
+    n = N(0.35)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for k in range(9):
+        a = N(rng.uniform(0, 0.28))
+        m = min(N(0.03), n - a)
+        burst = rng.standard_normal(m) * np.exp(-np.arange(m) / SR / 0.008)
+        x[a:a + m] += highpass_fast(burst, 1800) * rng.uniform(0.4, 1.0)
+    x += np.sin(2 * np.pi * 120 * t) * 0.25 * np.exp(-t / 0.12)
+    return fade_tail(x, 0.05)
+
+
+def ates_sekme():
+    """v5.4 bouncing bomb launch: a hollow thunk."""
+    n = N(0.25)
+    t = np.arange(n) / SR
+    f = 260 * np.exp(-t / 0.05) + 90
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.07)
+    rng = np.random.default_rng(45)
+    x += lowpass_fast(rng.standard_normal(n), 1500) * 0.3 * np.exp(-t / 0.02)
+    return fade_tail(x, 0.04)
+
+
 EFFECTS = {
     'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
     'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
@@ -516,7 +554,7 @@ EFFECTS = {
     'gaz': gaz, 'yumruk': yumruk, 'tirpan': tirpan, 'parca': parca, 'asit': asit, 'yazi': yazi,
     'carpma': carpma, 'bant': bant, 'asansor': asansor, 'durak': durak, 'merdiven': merdiven,
     'zipla_d': zipla_d, 'gorev': gorev, 'asiri_isi': asiri_isi, 'isi_dalga': isi_dalga,
-    'yagmur': yagmur, 'gok_gurultusu': gok_gurultusu, 'tipi': tipi, 'motor': motor,
+    'yagmur': yagmur, 'gok_gurultusu': gok_gurultusu, 'tipi': tipi, 'motor': motor, 'ates_simsek': ates_simsek, 'zincir': zincir, 'ates_sekme': ates_sekme,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
@@ -526,7 +564,7 @@ LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_l
          'atil': 0.55, 'sarj': 0.6, 'top_atis': 0.9, 'gaz': 0.55, 'yumruk': 0.8, 'tirpan': 0.6,
          'parca': 0.6, 'asit': 0.7, 'yazi': 0.42,
          'carpma': 0.9, 'bant': 0.35, 'asansor': 0.5, 'durak': 0.55, 'merdiven': 0.4, 'zipla_d': 0.5,
-         'gorev': 0.6, 'asiri_isi': 0.6, 'isi_dalga': 0.9, 'yagmur': 0.4, 'gok_gurultusu': 0.85, 'tipi': 0.5, 'motor': 0.35}
+         'gorev': 0.6, 'asiri_isi': 0.6, 'isi_dalga': 0.9, 'yagmur': 0.4, 'gok_gurultusu': 0.85, 'tipi': 0.5, 'motor': 0.35, 'ates_simsek': 0.5, 'zincir': 0.55, 'ates_sekme': 0.6}
 
 
 def main(only=None):

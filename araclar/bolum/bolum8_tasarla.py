@@ -157,5 +157,6 @@ dusman: X = dusman_botu 0
 dusman: Z = dusman_botu 1
 dusman: C = yaratik 6
 dusman: @ = boss_hucumbotu 0
+dusman: 1 = flying_capsule 10
 """
 h.yaz('bolum8.txt', header)

@@ -1,6 +1,12 @@
 ## Level clear screen (v2.0): the soldier, then the level's numbers counted
-## up one by one (score, time, deaths, enemies, accuracy), a grade stamped
-## on (S / A / B / C) and the rank from the total score so far.
+## up one by one, a grade stamped on (S / A / B / C) and the rank from the
+## total score so far.
+##
+## v5.4 grade: out of 100 - damage taken (35, -10 a hit; "HASARSIZ!" for
+## none), enemies destroyed of those that came (25), time against the
+## level's target time (20: full at or under it, none at twice it) and
+## accuracy (20). S 85+, A 65+, B 45+. The grade gives bonus points and the
+## best grade of each level is kept (shown in the level list).
 ## Jump / fire / START: count faster, then on. Emits `bitti`.
 class_name ZaferEkrani
 extends Node2D
@@ -23,23 +29,48 @@ var _satir := 0
 var _sayac := 0.0
 var _satirlar: Array = []     # [label Yazi, value Yazi, target, format]
 var derece: Yazi
+var hedef_yazi: Yazi
+var hasarsiz: Yazi
 var derece_kare := -1
 var rutbe: Yazi
 var asker: Sprite2D
 var serit: Node2D
 
 
+const BONUS := {"S": 10000, "A": 5000, "B": 2000, "C": 0}
+
+
+static func isabet_yuzde(ist_: Dictionary) -> float:
+	if int(ist_.get("atis", 0)) <= 0:
+		return 0.0
+	return 100.0 * int(ist_.get("isabet", 0)) / int(ist_.atis)
+
+
+static func oran_yuzde(ist_: Dictionary) -> float:
+	var dogan := int(ist_.get("dogan", 0))
+	if dogan <= 0:
+		return 100.0
+	return minf(100.0, 100.0 * int(ist_.get("oldurulen", 0)) / dogan)
+
+
+static func puan_hesap(ist_: Dictionary) -> float:
+	var hasar := int(ist_.get("vurulma", ist_.get("olum", 0)))
+	var p := maxf(0.0, 35.0 - hasar * 10.0)
+	p += 25.0 * oran_yuzde(ist_) / 100.0
+	var hedef := maxi(1, int(ist_.get("hedef", 10800)))
+	var sure := int(ist_.get("sure", 0))
+	p += 20.0 * clampf(2.0 - float(sure) / hedef, 0.0, 1.0)
+	p += minf(20.0, isabet_yuzde(ist_) * 0.3)
+	return p
+
+
 static func derece_hesap(ist_: Dictionary) -> String:
-	var isabet := 0.0
-	if int(ist_.get("atis", 0)) > 0:
-		isabet = 100.0 * int(ist_.get("isabet", 0)) / int(ist_.atis)
-	var p := maxf(0.0, 50.0 - int(ist_.get("olum", 0)) * 10.0) + minf(30.0, isabet * 0.6) \
-		+ minf(20.0, int(ist_.get("oldurulen", 0)) * 0.4)
-	if p >= 80:
+	var p := puan_hesap(ist_)
+	if p >= 85:
 		return "S"
-	if p >= 60:
+	if p >= 65:
 		return "A"
-	if p >= 40:
+	if p >= 45:
 		return "B"
 	return "C"
 
@@ -69,17 +100,25 @@ func _ready() -> void:
 	var isabet := 0
 	if int(ist.get("atis", 0)) > 0:
 		isabet = roundi(100.0 * int(ist.get("isabet", 0)) / int(ist.atis))
+	var harf := derece_hesap(ist)
 	var veri := [["PUAN", int(ist.get("puan", 0)), "%d"], ["SÜRE", sure, "sure"],
-		["ÖLÜM", int(ist.get("olum", 0)), "%d"], ["DÜŞMAN", int(ist.get("oldurulen", 0)), "%d"],
-		["İSABET", isabet, "%d%%"]]
+		["HASAR", int(ist.get("vurulma", ist.get("olum", 0))), "%d"],
+		["DÜŞMAN", roundi(oran_yuzde(ist)), "%d%%"],
+		["İSABET", isabet, "%d%%"], ["DERECE BONUSU", BONUS[harf], "+%d"]]
 	for i in veri.size():
-		var y := 70.0 + i * 20.0
+		var y := 66.0 + i * 16.0
 		var e := _yazi(Vector2(170, y), veri[i][0], Color("c8c0e0"))
 		var v := _yazi(Vector2(330, y), "", Color("ffffff"))
 		v.hiza = Yazi.Hiza.SAG
 		e.visible = false
 		_satirlar.append([e, v, veri[i][1], veri[i][2]])
-	derece = _yazi(Vector2(380, 104), derece_hesap(ist), Color("ffd66e"), Yazi.BUYUK)
+	derece = _yazi(Vector2(380, 104), harf, Color({"S": "ffd66e", "A": "9fd27a", "B": "8ab4ff", "C": "c8c0e0"}[harf]), Yazi.BUYUK)
+	hedef_yazi = _yazi(Vector2(334, 82), "/ %d:%02d" % [int(ist.get("hedef", 0)) / 3600, (int(ist.get("hedef", 0)) / 60) % 60],
+		Color("8a80a0"))
+	hedef_yazi.visible = false
+	hasarsiz = _yazi(Vector2(372, 140), "HASARSIZ!", Color("ff8a5a"))
+	hasarsiz.hiza = Yazi.Hiza.ORTA
+	hasarsiz.visible = false
 	derece.hiza = Yazi.Hiza.ORTA
 	derece.visible = false
 	rutbe = _yazi(Vector2(213, 190), "", Color("9fd27a"))
@@ -121,6 +160,8 @@ func _physics_process(_delta: float) -> void:
 	if _satir < _satirlar.size():
 		var s: Array = _satirlar[_satir]
 		s[0].visible = true
+		if _satir == 1:
+			hedef_yazi.visible = true
 		var hedef_ := float(s[2])
 		_sayac = minf(hedef_, _sayac + maxf(1.0, hedef_ / (8.0 if hizli else 40.0)))
 		_yaz(_satir, _sayac)
@@ -134,6 +175,7 @@ func _physics_process(_delta: float) -> void:
 	if derece_kare < 0:
 		derece_kare = _t
 		derece.visible = true
+		hasarsiz.visible = int(ist.get("vurulma", 1)) == 0
 		Ses.play("big_explosion")
 		rutbe.text = "TOPLAM PUAN %d   ·   RÜTBE: %s" % [toplam, rutbe_adi(toplam)]
 	var k := _t - derece_kare

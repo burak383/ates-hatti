@@ -10,6 +10,8 @@ const LAZER := 3       # L
 const ALEV := 4        # A
 const GUDUMLU := 5     # G
 const ROKET := 6       # R
+const SIMSEK := 7      # Z  v5.4 zincir şimşek: vurduğundan yakındakilere sıçrar
+const SEKME := 8       # B  v5.4 sekmeli bomba: yerde seker, değince / sonunda patlar
 
 static var _liste: Array = []
 
@@ -24,6 +26,8 @@ static func tum() -> Array:
 			_yap("alev", "A", Color(1.0, 0.6, 0.2), "alev", 0.17, false, 2, 1, 0.0, 300.0, 2, 2.2, "oyuncu_alev", "fire_4"),
 			_yap("gudumlu", "G", Color(0.75, 1.0, 0.5), "gudumlu", 0.2, false, 3, 1, 0.0, 204.0, 1, 2.8, "oyuncu_gudumlu", "fire_5"),
 			_yap("roket", "R", Color(1.0, 0.7, 0.35), "roket", 0.33, false, 2, 1, 0.0, 144.0, 2, 4.5, "oyuncu_roket", "fire_6"),
+			_yap("simsek", "Z", Color(0.55, 0.95, 1.0), "simsek", 0.22, false, 2, 1, 0.0, 460.0, 1, 3.2, "oyuncu_lazer", "fire_7"),
+			_yap("sekme", "B", Color(1.0, 0.85, 0.4), "sekme", 0.36, false, 3, 1, 0.0, 190.0, 2, 3.6, "oyuncu_roket", "fire_8"),
 		]
 	return _liste
 

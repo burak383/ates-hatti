@@ -211,7 +211,7 @@ func _yeni_motor() -> void:
 		dunya.ipucu = ""
 	add_child(dunya)
 	if bot:
-		denetci.bolum_basladi(dunya, d.n, _level_adi(level_i))
+		denetci.bolum_basladi(dunya, d.n, _level_adi(level_i, false))
 	if args.has("silah"):
 		var harf := str(args.silah).to_upper()
 		for i in Silahlar.tum().size():
@@ -247,6 +247,11 @@ func _on_finished(result: String) -> void:
 		var n: int = levels[level_i].n
 		var ist: Dictionary = dunya.istatistik()
 		carry = dunya.sonraki_icin()
+		# v5.4: the grade's bonus goes into the score; the best grade is kept
+		var harf := ZaferEkrani.derece_hesap(ist)
+		carry["score"] = int(carry.get("score", 0)) + int(ZaferEkrani.BONUS[harf])
+		if not bot:
+			Ayar.derece_kaydet(n, harf)
 		resume = {}
 		if level_i + 1 < levels.size():
 			Ayar.bolum_acildi(levels[level_i + 1].n)
@@ -337,8 +342,8 @@ func _sahne_testi(s: String) -> void:
 		"harita":
 			await _harita_goster(int(p[1]))
 		"zafer":
-			await _zafer_goster(int(p[1]), {"puan": 24300, "sure": 9000, "olum": 1, "oldurulen": 57,
-				"atis": 420, "isabet": 260}, 128400)
+			await _zafer_goster(int(p[1]), {"puan": 24300, "sure": 9000, "olum": 0, "oldurulen": 57,
+				"atis": 420, "isabet": 260, "vurulma": 0, "dogan": 62, "hedef": 10800}, 128400)
 		"son":
 			_ending()
 			return
@@ -386,7 +391,7 @@ func _text(parent: Node, t: String, pos: Vector2, color := Color.WHITE, buyuk :=
 
 
 ## "2. BÖLÜM: DEMİR FABRİKA" for the level at index i (title screen).
-func _level_adi(i: int) -> String:
+func _level_adi(i: int, derece := true) -> String:
 	var d: Dictionary = levels[i]
 	var ad := "BÖLÜM %d" % d.n
 	var alt := ""
@@ -403,7 +408,11 @@ func _level_adi(i: int) -> String:
 			match st.get_node_property_name(0, k):
 				"bolum_adi": ad = str(st.get_node_property_value(0, k))
 				"alt_baslik": alt = str(st.get_node_property_value(0, k))
-	return ad + (": " + alt if alt != "" else "")
+	var adi := ad + (": " + alt if alt != "" else "")
+	# v5.4: the best grade so far
+	if derece and Ayar.dereceler.has(int(d.n)):
+		adi += "  [%s]" % Ayar.dereceler[int(d.n)]
+	return adi
 
 
 func _show_title() -> void:

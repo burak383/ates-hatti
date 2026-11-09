@@ -20,6 +20,10 @@ const VIEW := Vector2(426, 240)
 const DUSMAN_SINIRI := 24
 ## Bölümün parçası olan mekanikler: düşman değiller, her zaman gelirler.
 const MEKANIK := ["asansor", "yatay_platform", "bant", "pres"]
+## v5.4: derecenin "öldürülen / doğan" oranına girmeyenler (mermiler, süsler, engeller)
+const SAYILMAZ := ["grenade", "shockwave", "tank_mermisi", "akbaba_fuze", "kaya_tasi", "kutuk", "dal",
+	"kulube", "weapon_item", "flying_capsule", "zehir_gazi", "gaz_bacasi", "alev_jeti", "elektrik_zemin",
+	"kiris", "soldier_generator", "grenade_generator"]
 
 static var aktif: Dunya
 
@@ -87,6 +91,7 @@ var _bilinmeyen := {}
 var denetci = null                  # test botunun denetçisi (Denetci5), çalışıyorsa
 var son_kare_usec := 0              # son fizik karesinin süresi (test botu için)
 var vurulma := 0                    # oyuncu kaç kez vuruldu
+var dogan := 0                      # v5.4: doğan (öldürülebilir) düşman sayısı (derece için)
 var hit_log: FileAccess = null      # --vurulma-log
 
 
@@ -224,7 +229,7 @@ func _ready() -> void:
 	# hava: birden çok tür ";" ile ("yaprak 0:92; yagmur 92:168")
 	for tanim in hava.split(";", false):
 		if tanim.strip_edges() != "":
-			if tanim.strip_edges().begins_with("tipi"):
+			if tanim.strip_edges().begins_with("tipi") or tanim.strip_edges().begins_with("firtina"):
 				_tipi_kur(tanim.strip_edges())
 			var hv := Hava.new()
 			add_child(hv)
@@ -368,7 +373,9 @@ func sonraki_icin() -> Dictionary:
 ## Bölüm sonu ekranının sayıları.
 func istatistik() -> Dictionary:
 	return {"puan": puan - bas_puan, "sure": frame, "olum": olum, "oldurulen": oldurulen,
-		"atis": atis, "isabet": isabet}
+		"atis": atis, "isabet": isabet, "vurulma": vurulma, "dogan": dogan,
+		# hedef süre: bölümün genişliğine göre (kare)
+		"hedef": int((level_size.x / 16.0 * 0.5 + 60.0) * 60.0)}
 
 
 func oyuncu_bitti(_o) -> void:
@@ -429,6 +436,8 @@ func dogur(tur: String, p: Vector2, attrs := 0) -> Node:
 	if get_tree().get_nodes_in_group("dusman").size() >= DUSMAN_SINIRI and not tur.begins_with("boss_"):
 		return null
 	var e: Node2D = betik.new()
+	if not tur in MEKANIK and not tur in SAYILMAZ and not tur.begins_with("boss_") and not tur.begins_with("ara_"):
+		dogan += 1
 	e.dunya = self
 	e.tur = tur
 	e.attrs = attrs
