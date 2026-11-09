@@ -35,6 +35,830 @@
   66,
   35
  ],
+ "drake_bas_0_0": [
+  24,
+  26
+ ],
+ "drake_bas_0_1": [
+  24,
+  26
+ ],
+ "drake_bas_0_2": [
+  24,
+  26
+ ],
+ "drake_bas_0_3": [
+  24,
+  26
+ ],
+ "drake_bas_0_4": [
+  24,
+  26
+ ],
+ "drake_bas_1_0": [
+  24,
+  26
+ ],
+ "drake_bas_1_1": [
+  24,
+  26
+ ],
+ "drake_bas_1_2": [
+  24,
+  26
+ ],
+ "drake_bas_1_3": [
+  24,
+  26
+ ],
+ "drake_bas_1_4": [
+  24,
+  26
+ ],
+ "drake_bas_2_0": [
+  24,
+  26
+ ],
+ "drake_bas_2_1": [
+  24,
+  26
+ ],
+ "drake_bas_2_2": [
+  24,
+  26
+ ],
+ "drake_bas_2_3": [
+  24,
+  26
+ ],
+ "drake_bas_2_4": [
+  24,
+  26
+ ],
+ "drake_duvar": [
+  -2,
+  237
+ ],
+ "drake_duvar_hasar": [
+  -2,
+  237
+ ],
+ "drake_govde_0_0": [
+  11,
+  9
+ ],
+ "drake_govde_0_1": [
+  11,
+  10
+ ],
+ "drake_govde_0_10": [
+  11,
+  11
+ ],
+ "drake_govde_0_11": [
+  10,
+  11
+ ],
+ "drake_govde_0_12": [
+  9,
+  11
+ ],
+ "drake_govde_0_13": [
+  10,
+  11
+ ],
+ "drake_govde_0_14": [
+  11,
+  11
+ ],
+ "drake_govde_0_15": [
+  11,
+  10
+ ],
+ "drake_govde_0_2": [
+  11,
+  11
+ ],
+ "drake_govde_0_3": [
+  10,
+  11
+ ],
+ "drake_govde_0_4": [
+  9,
+  11
+ ],
+ "drake_govde_0_5": [
+  10,
+  11
+ ],
+ "drake_govde_0_6": [
+  11,
+  11
+ ],
+ "drake_govde_0_7": [
+  11,
+  10
+ ],
+ "drake_govde_0_8": [
+  11,
+  9
+ ],
+ "drake_govde_0_9": [
+  11,
+  10
+ ],
+ "drake_govde_1_0": [
+  11,
+  9
+ ],
+ "drake_govde_1_1": [
+  11,
+  10
+ ],
+ "drake_govde_1_10": [
+  11,
+  11
+ ],
+ "drake_govde_1_11": [
+  10,
+  11
+ ],
+ "drake_govde_1_12": [
+  9,
+  11
+ ],
+ "drake_govde_1_13": [
+  10,
+  11
+ ],
+ "drake_govde_1_14": [
+  11,
+  11
+ ],
+ "drake_govde_1_15": [
+  11,
+  10
+ ],
+ "drake_govde_1_2": [
+  11,
+  11
+ ],
+ "drake_govde_1_3": [
+  10,
+  11
+ ],
+ "drake_govde_1_4": [
+  9,
+  11
+ ],
+ "drake_govde_1_5": [
+  10,
+  11
+ ],
+ "drake_govde_1_6": [
+  11,
+  11
+ ],
+ "drake_govde_1_7": [
+  11,
+  10
+ ],
+ "drake_govde_1_8": [
+  11,
+  9
+ ],
+ "drake_govde_1_9": [
+  11,
+  10
+ ],
+ "drake_govde_2_0": [
+  11,
+  9
+ ],
+ "drake_govde_2_1": [
+  11,
+  10
+ ],
+ "drake_govde_2_10": [
+  11,
+  11
+ ],
+ "drake_govde_2_11": [
+  10,
+  11
+ ],
+ "drake_govde_2_12": [
+  9,
+  11
+ ],
+ "drake_govde_2_13": [
+  10,
+  11
+ ],
+ "drake_govde_2_14": [
+  11,
+  11
+ ],
+ "drake_govde_2_15": [
+  11,
+  10
+ ],
+ "drake_govde_2_2": [
+  11,
+  11
+ ],
+ "drake_govde_2_3": [
+  10,
+  11
+ ],
+ "drake_govde_2_4": [
+  9,
+  11
+ ],
+ "drake_govde_2_5": [
+  10,
+  11
+ ],
+ "drake_govde_2_6": [
+  11,
+  11
+ ],
+ "drake_govde_2_7": [
+  11,
+  10
+ ],
+ "drake_govde_2_8": [
+  11,
+  9
+ ],
+ "drake_govde_2_9": [
+  11,
+  10
+ ],
+ "drake_govde_3_0": [
+  11,
+  9
+ ],
+ "drake_govde_3_1": [
+  11,
+  10
+ ],
+ "drake_govde_3_10": [
+  11,
+  11
+ ],
+ "drake_govde_3_11": [
+  10,
+  11
+ ],
+ "drake_govde_3_12": [
+  9,
+  11
+ ],
+ "drake_govde_3_13": [
+  10,
+  11
+ ],
+ "drake_govde_3_14": [
+  11,
+  11
+ ],
+ "drake_govde_3_15": [
+  11,
+  10
+ ],
+ "drake_govde_3_2": [
+  11,
+  11
+ ],
+ "drake_govde_3_3": [
+  10,
+  11
+ ],
+ "drake_govde_3_4": [
+  9,
+  11
+ ],
+ "drake_govde_3_5": [
+  10,
+  11
+ ],
+ "drake_govde_3_6": [
+  11,
+  11
+ ],
+ "drake_govde_3_7": [
+  11,
+  10
+ ],
+ "drake_govde_3_8": [
+  11,
+  9
+ ],
+ "drake_govde_3_9": [
+  11,
+  10
+ ],
+ "drake_govde_4_0": [
+  11,
+  9
+ ],
+ "drake_govde_4_1": [
+  11,
+  10
+ ],
+ "drake_govde_4_10": [
+  11,
+  11
+ ],
+ "drake_govde_4_11": [
+  10,
+  11
+ ],
+ "drake_govde_4_12": [
+  9,
+  11
+ ],
+ "drake_govde_4_13": [
+  10,
+  11
+ ],
+ "drake_govde_4_14": [
+  11,
+  11
+ ],
+ "drake_govde_4_15": [
+  11,
+  10
+ ],
+ "drake_govde_4_2": [
+  11,
+  11
+ ],
+ "drake_govde_4_3": [
+  10,
+  11
+ ],
+ "drake_govde_4_4": [
+  9,
+  11
+ ],
+ "drake_govde_4_5": [
+  10,
+  11
+ ],
+ "drake_govde_4_6": [
+  11,
+  11
+ ],
+ "drake_govde_4_7": [
+  11,
+  10
+ ],
+ "drake_govde_4_8": [
+  11,
+  9
+ ],
+ "drake_govde_4_9": [
+  11,
+  10
+ ],
+ "drake_kuyruk_0_0": [
+  10,
+  7
+ ],
+ "drake_kuyruk_0_1": [
+  11,
+  8
+ ],
+ "drake_kuyruk_0_10": [
+  10,
+  10
+ ],
+ "drake_kuyruk_0_11": [
+  8,
+  11
+ ],
+ "drake_kuyruk_0_12": [
+  7,
+  10
+ ],
+ "drake_kuyruk_0_13": [
+  8,
+  11
+ ],
+ "drake_kuyruk_0_14": [
+  10,
+  10
+ ],
+ "drake_kuyruk_0_15": [
+  11,
+  8
+ ],
+ "drake_kuyruk_0_2": [
+  10,
+  10
+ ],
+ "drake_kuyruk_0_3": [
+  8,
+  11
+ ],
+ "drake_kuyruk_0_4": [
+  7,
+  10
+ ],
+ "drake_kuyruk_0_5": [
+  8,
+  11
+ ],
+ "drake_kuyruk_0_6": [
+  10,
+  10
+ ],
+ "drake_kuyruk_0_7": [
+  11,
+  8
+ ],
+ "drake_kuyruk_0_8": [
+  10,
+  7
+ ],
+ "drake_kuyruk_0_9": [
+  11,
+  8
+ ],
+ "drake_kuyruk_1_0": [
+  10,
+  7
+ ],
+ "drake_kuyruk_1_1": [
+  11,
+  8
+ ],
+ "drake_kuyruk_1_10": [
+  10,
+  10
+ ],
+ "drake_kuyruk_1_11": [
+  8,
+  11
+ ],
+ "drake_kuyruk_1_12": [
+  7,
+  10
+ ],
+ "drake_kuyruk_1_13": [
+  8,
+  11
+ ],
+ "drake_kuyruk_1_14": [
+  10,
+  10
+ ],
+ "drake_kuyruk_1_15": [
+  11,
+  8
+ ],
+ "drake_kuyruk_1_2": [
+  10,
+  10
+ ],
+ "drake_kuyruk_1_3": [
+  8,
+  11
+ ],
+ "drake_kuyruk_1_4": [
+  7,
+  10
+ ],
+ "drake_kuyruk_1_5": [
+  8,
+  11
+ ],
+ "drake_kuyruk_1_6": [
+  10,
+  10
+ ],
+ "drake_kuyruk_1_7": [
+  11,
+  8
+ ],
+ "drake_kuyruk_1_8": [
+  10,
+  7
+ ],
+ "drake_kuyruk_1_9": [
+  11,
+  8
+ ],
+ "drake_kuyruk_2_0": [
+  10,
+  7
+ ],
+ "drake_kuyruk_2_1": [
+  11,
+  8
+ ],
+ "drake_kuyruk_2_10": [
+  10,
+  10
+ ],
+ "drake_kuyruk_2_11": [
+  8,
+  11
+ ],
+ "drake_kuyruk_2_12": [
+  7,
+  10
+ ],
+ "drake_kuyruk_2_13": [
+  8,
+  11
+ ],
+ "drake_kuyruk_2_14": [
+  10,
+  10
+ ],
+ "drake_kuyruk_2_15": [
+  11,
+  8
+ ],
+ "drake_kuyruk_2_2": [
+  10,
+  10
+ ],
+ "drake_kuyruk_2_3": [
+  8,
+  11
+ ],
+ "drake_kuyruk_2_4": [
+  7,
+  10
+ ],
+ "drake_kuyruk_2_5": [
+  8,
+  11
+ ],
+ "drake_kuyruk_2_6": [
+  10,
+  10
+ ],
+ "drake_kuyruk_2_7": [
+  11,
+  8
+ ],
+ "drake_kuyruk_2_8": [
+  10,
+  7
+ ],
+ "drake_kuyruk_2_9": [
+  11,
+  8
+ ],
+ "drake_kuyruk_3_0": [
+  10,
+  7
+ ],
+ "drake_kuyruk_3_1": [
+  11,
+  8
+ ],
+ "drake_kuyruk_3_10": [
+  10,
+  10
+ ],
+ "drake_kuyruk_3_11": [
+  8,
+  11
+ ],
+ "drake_kuyruk_3_12": [
+  7,
+  10
+ ],
+ "drake_kuyruk_3_13": [
+  8,
+  11
+ ],
+ "drake_kuyruk_3_14": [
+  10,
+  10
+ ],
+ "drake_kuyruk_3_15": [
+  11,
+  8
+ ],
+ "drake_kuyruk_3_2": [
+  10,
+  10
+ ],
+ "drake_kuyruk_3_3": [
+  8,
+  11
+ ],
+ "drake_kuyruk_3_4": [
+  7,
+  10
+ ],
+ "drake_kuyruk_3_5": [
+  8,
+  11
+ ],
+ "drake_kuyruk_3_6": [
+  10,
+  10
+ ],
+ "drake_kuyruk_3_7": [
+  11,
+  8
+ ],
+ "drake_kuyruk_3_8": [
+  10,
+  7
+ ],
+ "drake_kuyruk_3_9": [
+  11,
+  8
+ ],
+ "drake_kuyruk_4_0": [
+  10,
+  7
+ ],
+ "drake_kuyruk_4_1": [
+  11,
+  8
+ ],
+ "drake_kuyruk_4_10": [
+  10,
+  10
+ ],
+ "drake_kuyruk_4_11": [
+  8,
+  11
+ ],
+ "drake_kuyruk_4_12": [
+  7,
+  10
+ ],
+ "drake_kuyruk_4_13": [
+  8,
+  11
+ ],
+ "drake_kuyruk_4_14": [
+  10,
+  10
+ ],
+ "drake_kuyruk_4_15": [
+  11,
+  8
+ ],
+ "drake_kuyruk_4_2": [
+  10,
+  10
+ ],
+ "drake_kuyruk_4_3": [
+  8,
+  11
+ ],
+ "drake_kuyruk_4_4": [
+  7,
+  10
+ ],
+ "drake_kuyruk_4_5": [
+  8,
+  11
+ ],
+ "drake_kuyruk_4_6": [
+  10,
+  10
+ ],
+ "drake_kuyruk_4_7": [
+  11,
+  8
+ ],
+ "drake_kuyruk_4_8": [
+  10,
+  7
+ ],
+ "drake_kuyruk_4_9": [
+  11,
+  8
+ ],
+ "mech_comel": [
+  67,
+  116
+ ],
+ "mech_comel_r": [
+  67,
+  116
+ ],
+ "mech_comel_t": [
+  67,
+  116
+ ],
+ "mech_comel_tr": [
+  67,
+  116
+ ],
+ "mech_ezme": [
+  67,
+  116
+ ],
+ "mech_ezme_r": [
+  67,
+  116
+ ],
+ "mech_ezme_t": [
+  67,
+  116
+ ],
+ "mech_ezme_tr": [
+  67,
+  116
+ ],
+ "mech_x": [
+  67,
+  108
+ ],
+ "mech_yuru_0": [
+  67,
+  116
+ ],
+ "mech_yuru_0_r": [
+  67,
+  116
+ ],
+ "mech_yuru_0_t": [
+  67,
+  116
+ ],
+ "mech_yuru_0_tr": [
+  67,
+  116
+ ],
+ "mech_yuru_1": [
+  67,
+  116
+ ],
+ "mech_yuru_1_r": [
+  67,
+  116
+ ],
+ "mech_yuru_1_t": [
+  67,
+  116
+ ],
+ "mech_yuru_1_tr": [
+  67,
+  116
+ ],
+ "mech_yuru_2": [
+  67,
+  116
+ ],
+ "mech_yuru_2_r": [
+  67,
+  116
+ ],
+ "mech_yuru_2_t": [
+  67,
+  116
+ ],
+ "mech_yuru_2_tr": [
+  67,
+  116
+ ],
+ "mech_yuru_3": [
+  67,
+  116
+ ],
+ "mech_yuru_3_r": [
+  67,
+  116
+ ],
+ "mech_yuru_3_t": [
+  67,
+  116
+ ],
+ "mech_yuru_3_tr": [
+  67,
+  116
+ ],
+ "mech_zipla": [
+  67,
+  116
+ ],
+ "mech_zipla_r": [
+  67,
+  116
+ ],
+ "mech_zipla_t": [
+  67,
+  116
+ ],
+ "mech_zipla_tr": [
+  67,
+  116
+ ],
  "sahmeran_bas_0": [
   6,
   24

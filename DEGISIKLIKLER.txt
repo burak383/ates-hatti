@@ -1,6 +1,16 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.13 - ÇELİK DEV VE GİGA-DRAKE
+-------------------------------
+* ÇELİK DEV (2. bölüm): turuncu omuzlu, ağır yürüyen robotun yeni
+  çizimi; yürüme, ezme, çömelme, zıplama pozları ve enkazı bu çizimden
+  üretildi (kol topu ile roket kutusu kırılınca yine kopuyor).
+* GİGA-DRAKE (3. bölüm): reaktör duvarı yeni (turuncu ısı tankları,
+  borular; çekirdek yuvası, roket bataryası ve piston yerinde), hasarlı
+  hali de; lav ejderinin başı (açılıp kapanan çene, ısındıkça kızaran
+  pullar) ve 16 yöne dönen gövde halkaları ile kuyruğu yeni.
+
 v5.12 - KARA AKBABA VE YILANLAR
 -------------------------------
 * KARA AKBABA (4. bölüm): helikopterin gövdesi Stable Diffusion ile
