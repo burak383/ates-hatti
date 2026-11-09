@@ -12,29 +12,40 @@ from scipy import ndimage
 DIS = (12, 10, 18)
 
 
-def arka_plan_maskesi(rgb):
-    """Kenarlardan taşan açık ve az doygun alan (beyaz/gri zemin + yumuşak gölge)."""
+def arka_plan_maskesi(rgb, tol=40, golgeli=True):
+    """Kenarlara bağlı zemin (köşelerin rengine yakın) ve onun üstüne düşen
+    yumuşak gölge (aynı tonun koyusu, az doygun)."""
     a = rgb.astype(np.int32)
+    kose = np.concatenate([a[:8, :8].reshape(-1, 3), a[:8, -8:].reshape(-1, 3),
+                           a[-8:, :8].reshape(-1, 3), a[-8:, -8:].reshape(-1, 3)])
+    zemin = np.median(kose, axis=0)
+    fark = np.abs(a - zemin).sum(axis=2)
+    yakin = fark < tol
     mx = a.max(axis=2); mn = a.min(axis=2)
     doy = mx - mn
-    acik = (mx > 150) & (doy < 28)
-    # kenara bağlı olanlar
-    etiket, n = ndimage.label(acik)
+    # gölge: zeminden koyu ama gri (doygunluk düşük, değer zeminin %45'inden fazla)
+    golge = (doy < 24) & (mx > zemin.max() * 0.45) & (mx <= zemin.max() + 10)
+    aday = (yakin | golge) if golgeli else yakin
+    etiket, n = ndimage.label(aday)
     kenar = set(np.unique(np.concatenate([etiket[0], etiket[-1], etiket[:, 0], etiket[:, -1]]))) - {0}
     bg = np.isin(etiket, list(kenar))
-    # gölge: zemine bitişik, gri ve orta tonlu (konturdan açık)
-    golge = (doy < 22) & (mx > 95) & ~bg
-    etk2, _ = ndimage.label(golge | bg)
-    bagli = set(np.unique(etk2[bg])) - {0}
-    bg = np.isin(etk2, list(bagli)) & (golge | bg)
     return ndimage.binary_opening(bg, iterations=1)
 
 
-def isle(giris, cikis, genis, ayna=False, renk=40):
+def isle(giris, cikis, genis, ayna=False, renk=40, tol=40, golgeli=True):
     im = Image.open(giris).convert('RGB')
     rgb = np.asarray(im)
-    bg = arka_plan_maskesi(rgb)
-    on = ~bg
+    bg = arka_plan_maskesi(rgb, tol, golgeli)
+    on = ndimage.binary_fill_holes(~bg)
+    # içte kalan büyük zemin renkli boşluklar (boru halkalarının içi) yine zemin
+    kose = np.concatenate([rgb[:8, :8].reshape(-1, 3), rgb[-8:, -8:].reshape(-1, 3)]).astype(np.int32)
+    zr = np.median(kose, axis=0)
+    ic = (np.abs(rgb.astype(np.int32) - zr).sum(axis=2) < tol + 4) & on & ~bg
+    etk, n = ndimage.label(ic)
+    if n:
+        boy = ndimage.sum(ic, etk, range(1, n + 1))
+        buyuk = [i + 1 for i, b in enumerate(boy) if b > 2500]
+        on &= ~np.isin(etk, buyuk)
     on = ndimage.binary_opening(on, iterations=2)
     # en büyük parçalar (gürültüyü at)
     etk, n = ndimage.label(on)
@@ -68,4 +79,5 @@ def isle(giris, cikis, genis, ayna=False, renk=40):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    isle(a[0], a[1], int(a[2]), '--ayna' in a)
+    tol = int(a[a.index('--tol') + 1]) if '--tol' in a else 40
+    isle(a[0], a[1], int(a[2]), '--ayna' in a, tol=tol, golgeli='--golgesiz' not in a)

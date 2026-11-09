@@ -11,16 +11,27 @@ func _kur() -> void:
 	boss_adi = "BİYO-ÇEKİRDEK"
 	son = true
 	puan = 20000
-	serit = Serit.new("res://assets/v2/patron/biyo_cekirdek", 176, 1.0, Vector2(88, 175))
+	# v5.8: Stable Diffusion ile çizildi (assets/v57, araclar/grafik/sd); yoksa eski hali
+	var yeni := ResourceLoader.exists("res://assets/v57/patron/biyo_cekirdek/Idle.png")
+	serit = Serit.new("res://assets/v57/patron/biyo_cekirdek" if yeni else "res://assets/v2/patron/biyo_cekirdek",
+		192 if yeni else 176, 1.0, Vector2(96, 190) if yeni else Vector2(88, 175))
 	add_child(serit)
 	govde = Rect2(-88, -20, 176, 20)
 	giris_tur = "yerinde"
 	sabit_yon = true
 	geri_sicra = 0.0
 	lock_screen_x = Level.VIEW.x - 100.0
-	var sol := parca("SOL TÜP", 46, Rect2(6, 60, 34, 58), Vector2(23, 80))
-	var sag := parca("SAĞ TÜP", 46, Rect2(136, 60, 34, 58), Vector2(153, 80))
-	var kalp := parca("KALP", 64, Rect2(64, 58, 48, 50), Vector2(88, 82))
+	var sol: PatronParcasi
+	var sag: PatronParcasi
+	var kalp: PatronParcasi
+	if yeni:
+		sol = parca("SOL TÜP", 46, Rect2(33, 110, 28, 34), Vector2(47, 121))
+		sag = parca("SAĞ TÜP", 46, Rect2(132, 110, 28, 34), Vector2(146, 121))
+		kalp = parca("KALP", 64, Rect2(70, 66, 50, 48), Vector2(95, 91))
+	else:
+		sol = parca("SOL TÜP", 46, Rect2(6, 60, 34, 58), Vector2(23, 80))
+		sag = parca("SAĞ TÜP", 46, Rect2(136, 60, 34, 58), Vector2(153, 80))
+		kalp = parca("KALP", 64, Rect2(64, 58, 48, 50), Vector2(88, 82))
 	kilit = {kalp: [sol, sag]}
 	gerek = {"yelpaze": kalp}
 	ayar = {"yelpaze": {"adet": 6, "aci": 0.22, "v": 1.5, "tekrar": 3}, "lazer": {"alcak": false}}
