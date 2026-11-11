@@ -1,4 +1,4 @@
-# Grafik yenileme (v5.7 – v5.16)
+# Grafik yenileme (v5.7 – v5.17)
 
 Bu dosya, Stable Diffusion (SD) ile yapılan grafik yenilemesinin durumunu
 tutar: ne yenilendi, ne kaldı, neden bazıları bilerek eski bırakıldı.
@@ -15,7 +15,7 @@ Araçların nasıl kullanılacağı: `araclar/grafik/sd/OKU_BENI.md`.
 | Patronlar ve ara patronlar | 30 patronun 29'u yeni (Zehir Tankı bilerek eski) |
 | Yürüyen patron animasyonu | Kesme kukla (kollar, bacaklar, gövde eklemden döner) |
 | Normal düşmanlar | Bilerek eski (aşağıya bakın) |
-| Arka planlar | 21 bölümün 10'u yeni (1, 5, 6, 7, 8, 9, 12, 13, 17, 18) |
+| Arka planlar | 21 bölümün 18'i yeni; eski kalanlar 2, 4, 21 (aşağıya bakın) |
 | Küçük objeler (varil, kütük, mayın...) | Bilerek eski |
 
 ---
@@ -112,7 +112,16 @@ alınır.
 | 13 Karantina Şehri | `assets/karantina` | ✅ Yeni (v5.16) |
 | 17 Yaban Orman | `assets/yaban` | ✅ Yeni (v5.16) |
 | 18 Kadim Kalıntı | `assets/kalinti` | ✅ Yeni (v5.16) |
-| 3, 4, 10, 11, 14, 15, 16, 19, 20, 21 | çeşitli | Sırada: çoğu iç mekân; yeni SD üretimi gerekiyor, tek tek bakılacak |
+| 3 Proje Magma | `assets/magma` | ✅ Reaktör duvarı yeni (v5.17); kanyon ve şaft eski (iyi) |
+| 10 Yörünge İstasyonu | `assets/uzay` | ✅ İç koridor yeni (v5.17); dış uzay ve çekirdek eski (iyi) |
+| 11 Makine Çekirdeği | `assets/cekirdek` | ✅ Koridor yeni (v5.17); iniş ve çekirdek eski |
+| 14 Kanallar | `assets/kanal` | ✅ Yeni duvar (v5.17) |
+| 15 Batık Üs | `assets/batik` | ✅ Yeni (v5.17) |
+| 16 Kovan Mağarası | `assets/magara` | ✅ Yeni (v5.17) |
+| 19 Yörünge Asansörü | `assets/asansor` | ✅ Yeni gök (v5.17) |
+| 20 Ana Gemi | `assets/anagemi` | ✅ Yeni duvar (v5.17) |
+| 4 Neon Şehir | `assets/neon` | Bilerek eski: hazır paket, iyi görünüyor |
+| 21 Kızıl Kalp | `assets/kalp` | Eski: SD denemesi uygun çıkmadı (kart kalbi çizdi); başka istemle denenebilir |
 
 Ders: arka plan yenilemesi yalnız göğün büyük kısmının göründüğü açık hava
 bölümlerinde işe yarıyor. Her bölüm için önce oyun içi ekran görüntüsü
@@ -134,3 +143,4 @@ alınıp arka planın ne kadar göründüğüne bakılmalı.
 | v5.14 | 1. bölüm arka planı |
 | v5.15 | Sürpriz alanları (grafik değil) |
 | v5.16 | 5, 6, 7, 8, 9, 12, 13, 17, 18. bölüm arka planları (`arkaplan_v516.py`) |
+| v5.17 | 3, 10, 11, 14, 15, 16, 19, 20. bölüm iç mekân arka planları |

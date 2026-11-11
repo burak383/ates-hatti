@@ -1,6 +1,22 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.17 - İÇ MEKÂN BÖLÜMLERİNİN ARKA PLANLARI
+-------------------------------------------
+* Sekiz temanın iç mekân duvarı / manzarası Stable Diffusion ile yeniden
+  çizildi: 3 Proje Magma (reaktör: lav çatlaklı kaya duvar), 10 Yörünge
+  İstasyonu (iç koridor: pencereli çelik duvar), 11 Makine Çekirdeği
+  (koridor: sunucu kuleleri, kırmızı ışıklar), 14 Kanallar (tuğla kemerler),
+  15 Batık Üs (su altı harabesi), 16 Kovan Mağarası (yumurta keseli mor
+  mağara), 19 Yörünge Asansörü (halkalı gezegen ve mavi gezegen), 20 Ana
+  Gemi (biyomekanik koridor).
+* Oyun önde okunsun diye duvarlar temanın koyu rengine doğru karartıldı.
+* Değiştirilmeyenler: 2 Demir Fabrika (yine denendi, arka plan yalnız ince
+  bir şeritte görünüyor), 4 Neon Şehir ve 3. bölümün kanyonu (hazır paket,
+  zaten iyi), 10'un dış uzayı ve çekirdeği, 11'in iniş alanı ve çekirdeği,
+  21 Kızıl Kalp (SD "kalp" isteğini kart kalbi gibi çizdi; kullanılmadı).
+* Tarifler aynı dosyada: araclar/grafik/sd/arkaplan_v516.py.
+
 v5.16 - AÇIK HAVA BÖLÜMLERİNİN ARKA PLANLARI
 --------------------------------------------
 * Sekiz temanın arka planı Stable Diffusion (SDXL + pixel-art-xl, ev

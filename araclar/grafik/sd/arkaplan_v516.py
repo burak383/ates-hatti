@@ -203,5 +203,118 @@ def kalinti(onizle=False):
     yaz('kalinti', k, onizle)
 
 
+# ======================= v5.17: iç mekân bölümleri =========================
+def koyu(im, renk, guc):
+    return ton(im, renk, guc)
+
+
+def dikey_dikissiz(im, bindirme=32):
+    """Dikeyde de tekrar eden katman (yukarı-aşağı kayan duvarlar)."""
+    from arkaplan import _dikissiz
+    a = np.asarray(im.convert('RGBA'))
+    b = _dikissiz(np.ascontiguousarray(a.transpose(1, 0, 2)), bindirme)
+    return Image.fromarray(np.ascontiguousarray(b.transpose(1, 0, 2)), 'RGBA')
+
+
+# ------------------------------------------------------------- 2 DEMİR ----
+ONIZLE['demir'] = [('demir', [('gok', -84, 0), ('1', -84, .04), ('2', -84, .1), ('3', -84, .18), ('4', -84, .27), ('5', -84, .36)])]
+
+
+def demir(onizle=False):
+    """DENENDİ, KULLANILMIYOR (v5.14'teki gibi): 2. bölümde arka plan yalnız
+    üstte ince bir şeritte görünüyor, yeni duvar fark yaratmadı; eski
+    katmanlar duruyor. Çalıştırma."""
+    k = {}
+    k['3'] = koyu(opak(K('b2_fabrika', 3), TAM, (576, 324)), (20, 16, 50), .45)
+    k['4'] = bos((576, 324))
+    k['5'] = bos((576, 324))
+    yaz('demir', k, onizle)
+
+
+# ------------------------------------------------------------- 3 MAGMA ----
+ONIZLE['magma'] = [('reaktor', [('reaktor_doku', 0, .15), ('reaktor_isik', 120, 0)])]
+
+
+def magma(onizle=False):
+    k = {}
+    d = opak(K('b3_reaktor', 4), (0, 0, 1344, 757), (432, 288 + 32))
+    k['reaktor_doku'] = koyu(dikey_dikissiz(d), (30, 6, 6), .62)
+    yaz('magma', k, onizle)
+
+
+# -------------------------------------------------------------- 10 UZAY ---
+ONIZLE['uzay'] = [('ic', [('ic_duvar', 0, .2)])]
+
+
+def uzay(onizle=False):
+    k = {}
+    k['ic_duvar'] = koyu(opak(K('b10_ic', 1), TAM, (426, 240)), (14, 18, 40), .45)
+    yaz('uzay', k, onizle)
+
+
+# ----------------------------------------------------------- 11 ÇEKİRDEK --
+ONIZLE['cekirdek'] = [('koridor', [('koridor_duvar', 0, .12), ('koridor_yapi', 64, .25)])]
+
+
+def cekirdek(onizle=False):
+    k = {}
+    k['koridor_duvar'] = koyu(opak(K('b11_koridor', 1), TAM, (426, 240)), (20, 6, 10), .4)
+    k['koridor_yapi'] = bos((416, 176))
+    yaz('cekirdek', k, onizle)
+
+
+# -------------------------------------------------------------- 14 KANAL --
+ONIZLE['kanal'] = [('kanal', [('kanal_duvar', 0, .2), ('kanal_boru', 10, .35)])]
+
+
+def kanal(onizle=False):
+    k = {}
+    k['kanal_duvar'] = koyu(opak(K('b14_kanal', 4), TAM, (426, 240)), (10, 24, 16), .45)
+    yaz('kanal', k, onizle)
+
+
+# -------------------------------------------------------------- 15 BATIK --
+ONIZLE['batik'] = [('batik', [('batik_su', 0, .05), ('batik_kaya', 0, .2)])]
+
+
+def batik(onizle=False):
+    k = {}
+    k['batik_su'] = koyu(opak(K('b15_batik', 3), TAM, (426, 240)), (8, 24, 60), .35)
+    yaz('batik', k, onizle)
+
+
+# ------------------------------------------------------------- 16 MAĞARA --
+ONIZLE['magara'] = [('magara', [('magara_bg', 0, .05), ('magara_orta', 64, .2)])]
+
+
+def magara(onizle=False):
+    k = {}
+    k['magara_bg'] = koyu(opak(K('b16_magara', 3), TAM, (426, 240)), (30, 8, 50), .4)
+    k['magara_orta'] = bos((272, 176))
+    yaz('magara', k, onizle)
+
+
+# ------------------------------------------------------------ 19 ASANSÖR --
+ONIZLE['asansor'] = [('asansor', [('asansor_gok', 0, 0), ('asansor_yildiz', 0, .02), ('asansor_gezegen', 0, .05), ('asansor_kablo', 0, .3)])]
+
+
+def asansor(onizle=False):
+    k = {}
+    k['asansor_gok'] = opak(K('b19_yorunge', 1), TAM, (426, 240))
+    k['asansor_gezegen'] = bos((272, 240))
+    yaz('asansor', k, onizle)
+
+
+# ------------------------------------------------------------ 20 ANA GEMİ -
+ONIZLE['anagemi'] = [('anagemi', [('anagemi_duvar', 0, .15), ('anagemi_yapi', 64, .3)])]
+
+
+def anagemi(onizle=False):
+    k = {}
+    k['anagemi_duvar'] = koyu(opak(K('b20_anagemi', 1), TAM, (432, 240)), (24, 6, 40), .5)
+    k['anagemi_yapi'] = bos((416, 176))
+    yaz('anagemi', k, onizle)
+
+
 if __name__ == '__main__':
     globals()[sys.argv[1]](len(sys.argv) > 2)
