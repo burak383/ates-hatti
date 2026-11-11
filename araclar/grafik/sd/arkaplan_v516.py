@@ -316,5 +316,18 @@ def anagemi(onizle=False):
     yaz('anagemi', k, onizle)
 
 
+# ---------------------------------------------------------- 21 KIZIL KALP --
+ONIZLE['kalp'] = [('kalp', [('kalp_duvar', 0, .1), ('kalp_damar', 0, .2), ('kalp_yapi', 64, .3)])]
+
+
+def kalp(onizle=False):
+    """v5.18. "heart" kelimesi kart kalbi çizdiriyor; istem "flesh cavern
+    inside a giant alien organism" (b21_et)."""
+    k = {}
+    k['kalp_duvar'] = koyu(opak(K('b21_et', 3), TAM, (426, 240)), (30, 4, 8), .2)
+    k['kalp_yapi'] = bos((416, 176))
+    yaz('kalp', k, onizle)
+
+
 if __name__ == '__main__':
     globals()[sys.argv[1]](len(sys.argv) > 2)

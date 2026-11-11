@@ -1,4 +1,4 @@
-# Grafik yenileme (v5.7 – v5.17)
+# Grafik yenileme (v5.7 – v5.18)
 
 Bu dosya, Stable Diffusion (SD) ile yapılan grafik yenilemesinin durumunu
 tutar: ne yenilendi, ne kaldı, neden bazıları bilerek eski bırakıldı.
@@ -15,7 +15,7 @@ Araçların nasıl kullanılacağı: `araclar/grafik/sd/OKU_BENI.md`.
 | Patronlar ve ara patronlar | 30 patronun 29'u yeni (Zehir Tankı bilerek eski) |
 | Yürüyen patron animasyonu | Kesme kukla (kollar, bacaklar, gövde eklemden döner) |
 | Normal düşmanlar | Bilerek eski (aşağıya bakın) |
-| Arka planlar | 21 bölümün 18'i yeni; eski kalanlar 2, 4, 21 (aşağıya bakın) |
+| Arka planlar | 21 bölümün 19'u yeni; eski kalanlar 2 ve 4 (aşağıya bakın) |
 | Küçük objeler (varil, kütük, mayın...) | Bilerek eski |
 
 ---
@@ -121,7 +121,7 @@ alınır.
 | 19 Yörünge Asansörü | `assets/asansor` | ✅ Yeni gök (v5.17) |
 | 20 Ana Gemi | `assets/anagemi` | ✅ Yeni duvar (v5.17) |
 | 4 Neon Şehir | `assets/neon` | Bilerek eski: hazır paket, iyi görünüyor |
-| 21 Kızıl Kalp | `assets/kalp` | Eski: SD denemesi uygun çıkmadı (kart kalbi çizdi); başka istemle denenebilir |
+| 21 Kızıl Kalp | `assets/kalp` | ✅ Yeni duvar (v5.18): et mağarası. İstemde "heart" kullanma (kart kalbi çiziyor) |
 
 Ders: arka plan yenilemesi yalnız göğün büyük kısmının göründüğü açık hava
 bölümlerinde işe yarıyor. Her bölüm için önce oyun içi ekran görüntüsü
@@ -144,3 +144,4 @@ alınıp arka planın ne kadar göründüğüne bakılmalı.
 | v5.15 | Sürpriz alanları (grafik değil) |
 | v5.16 | 5, 6, 7, 8, 9, 12, 13, 17, 18. bölüm arka planları (`arkaplan_v516.py`) |
 | v5.17 | 3, 10, 11, 14, 15, 16, 19, 20. bölüm iç mekân arka planları |
+| v5.18 | 21. bölüm arka planı |

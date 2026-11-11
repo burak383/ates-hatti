@@ -1,6 +1,16 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.18 - 21. BÖLÜM ARKA PLANI
+-----------------------------
+* 21 Kızıl Kalp'in duvarı Stable Diffusion ile yeniden çizildi: dev bir
+  canlının içi gibi et mağarası, içinde kızıl parlayan bir boşluk. Eski
+  damar katmanı üstünde duruyor; makine/vinç gölgeleri (kalp_yapi) kaldırıldı.
+* İstemde "heart" kelimesi iskambil kalbi çizdiriyordu; "flesh cavern inside
+  a giant alien organism" ile oldu (tarif: arkaplan_v516.py, kalp).
+* Böylece 21 bölümün 19'unda arka plan yeni; eski kalanlar 2 (arka plan
+  görünmüyor) ve 4 (hazır paket, iyi).
+
 v5.17 - İÇ MEKÂN BÖLÜMLERİNİN ARKA PLANLARI
 -------------------------------------------
 * Sekiz temanın iç mekân duvarı / manzarası Stable Diffusion ile yeniden
