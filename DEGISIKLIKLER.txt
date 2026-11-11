@@ -1,6 +1,24 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.16 - AÇIK HAVA BÖLÜMLERİNİN ARKA PLANLARI
+--------------------------------------------
+* Sekiz temanın arka planı Stable Diffusion (SDXL + pixel-art-xl, ev
+  bilgisayarındaki ekran kartı) ile yeniden çizildi; 9 bölümü etkiliyor:
+  5 Buzul Üssü (kuzey ışıkları, karlı dağ, çamlar, pist üssü), 6 Çöl
+  Rafinerisi (gün batımı, mesa dağları, rafineri kuleleri), 7 Bataklık
+  Ormanı ve 8 Nehir Geçidi (sisli orman, sarmaşıklı ağaçlar, ay ışığında
+  bataklık ve harabeler), 9 Zırhlı Tren (gün batımı bulutları), 12 Düşüş
+  Bölgesi (ateş bulutu, volkan, yanan orman), 13 Karantina Şehri (mor
+  bulutlar, yıkık binalar), 17 Yaban Orman (dev mantar ağaçları), 18 Kadim
+  Kalıntı (ay, piramitler, kristalli sütunlar).
+* Tarif: araclar/grafik/sd/arkaplan_v516.py (tema adıyla çalıştır; "onizle"
+  ile yazmadan önizleme). Kaynak eşlemesi kaynak_v516.txt. Eski katmanlar
+  assets/<tema>/bg/eski/ altında.
+* Katman adları, yerleri ve kayma hızları aynı; yalnız resimler değişti.
+  Gereksiz kalan katmanlar (tren bulutları, orman_uzak, yaban_uzak,
+  kalinti_orta) boş saydam resim.
+
 v5.15 - SÜRPRİZ ALANLARI
 ------------------------
 * Bölümlere görünmez SÜRPRİZ ALANLARI konabiliyor (oyun/mekanik/

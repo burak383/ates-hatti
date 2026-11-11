@@ -65,6 +65,26 @@ def yaz(tema, kayit, onizle=False):
     sayfa.save('/tmp/claude-0/-home-claude/c5bf1095-5bb8-53fa-acbe-7ba80bd1342c/scratchpad/onizle_%s.png' % tema)
 
 
+def bos(boyut):
+    return Image.new('RGBA', boyut, (0, 0, 0, 0))
+
+
+def kucuk(im, oran):
+    return im.resize((max(1, int(im.width * oran)), max(1, int(im.height * oran))), Image.NEAREST)
+
+
+def beyaz_sil(im, esik=222):
+    """Kesimden artan beyaz kırıntıları (yaprak arası, kenar) saydam yapar."""
+    a = np.asarray(im.convert('RGBA')).copy()
+    m = (a[..., :3].min(axis=2) > esik)
+    a[m, 3] = 0
+    return Image.fromarray(a, 'RGBA')
+
+
+B = (255, 255, 255)
+GECE = (40, 50, 110)
+TAM = (0, 0, 1344, 757)
+
 # ------------------------------------------------------------- 5 BUZUL ----
 ONIZLE['buzul'] = [('kar', [('kar_gok', 0, 0), ('kar_dag', 52, .05), ('kar_kaya', 104, .14), ('kar_agac', 92, .3)]),
                    ('pist', [('pist_gok', 0, 0), ('pist_hangar', 84, .1)])]
@@ -72,14 +92,115 @@ ONIZLE['buzul'] = [('kar', [('kar_gok', 0, 0), ('kar_dag', 52, .05), ('kar_kaya'
 
 def buzul(onizle=False):
     k = {}
-    k['kar_gok'] = opak(K('b5_gok', 4), (0, 0, 1344, 757), (426, 240))
-    k['kar_dag'] = saydam(K('b5_dag', 1), (0, 0, 1344, 446), (512, 170), zemin_tol=40, zemin=(255, 255, 255))
-    k['kar_kaya'] = saydam(K('b5_kaya', 4), (0, 130, 1344, 498), (512, 140), zemin_tol=30, zemin=(255, 255, 255))
-    k['kar_agac'] = saydam(K('b5_agac', 1), (0, 60, 1344, 543), (426, 153), zemin_tol=40)
-    k['pist_gok'] = opak(K('b5_gok', 1), (0, 0, 1344, 757), (426, 240))
-    ust = saydam(K('b5_hangar', 4), (820, 590, 1330, 750), (286 - 32, 90), zemin_tol=30, zemin=(255, 255, 255), tum_kenar=True)
-    k['pist_hangar'] = bosluklu([(ust, 20), (ust.transpose(Image.FLIP_LEFT_RIGHT).crop((0, 0, 150, 90)), 270)], (426, 90))
+    k['kar_gok'] = opak(K('b5_gok', 3), TAM, (426, 240))
+    k['kar_dag'] = ton(saydam(K('b5_dag', 2), (0, 0, 1344, 610), (512, 170), zemin_tol=60), GECE, .38)
+    k['kar_kaya'] = ton(saydam(K('b5_kaya', 2), (0, 125, 1344, 492), (512, 140), zemin_tol=30, zemin=B), GECE, .3)
+    ag = saydam(K('b5_agac', 1), (0, 180, 1344, 663), (298, 107), zemin_tol=40)
+    k['kar_agac'] = ton(_yerlestir(ag, (298, 153)), GECE, .45)
+    k['pist_gok'] = opak(K('b5_gok', 2), TAM, (426, 240))
+    us = saydam(K('b5_hangar', 4), (300, 420, 1130, 745), (230 - 32, 90), zemin_tol=30, zemin=B, tum_kenar=True)
+    k['pist_hangar'] = ton(bosluklu([(us, 60)], (426, 90)), GECE, .25)
     yaz('buzul', k, onizle)
+
+
+# --------------------------------------------------------------- 6 ÇÖL ----
+ONIZLE['col'] = [('col', [('col_gok', 0, 0), ('col_kaya', 40, .12)]),
+                 ('rafineri', [('rafineri_gok', 0, 0), ('rafineri_kule', 52, .16)]),
+                 ('avlu', [('avlu_gok', 0, 0), ('avlu_kaya', 40, .12)])]
+GUNBATIMI = (200, 90, 60)
+
+
+def col(onizle=False):
+    k = {}
+    k['col_gok'] = opak(K('b6_gok', 2), TAM, (426, 240))
+    k['col_kaya'] = ton(saydam(K('b6_kaya', 4), (0, 100, 1344, 562), (512, 176), zemin_tol=30, zemin=B), GUNBATIMI, .3)
+    k['rafineri_gok'] = opak(K('b6_gok', 4), TAM, (426, 240))
+    kule = saydam(K('b6_rafineri', 2), (60, 40, 1280, 760), (254 - 32, 150), zemin_tol=30, zemin=B, tum_kenar=True)
+    k['rafineri_kule'] = ton(bosluklu([(kule, 90)], (426, 150)), GUNBATIMI, .3)
+    k['avlu_gok'] = opak(K('b6_gok', 3), TAM, (426, 240))
+    k['avlu_kaya'] = k['col_kaya'].transpose(Image.FLIP_LEFT_RIGHT)
+    yaz('col', k, onizle)
+
+
+# ------------------------------------------------------- 7-8 ORMAN --------
+ONIZLE['orman'] = [('orman', [('orman_gok', 0, 0), ('orman_uzak', 0, .1), ('orman_orta', 0, .25)]),
+                   ('bataklik', [('bataklik_gok', 0, 0), ('bataklik_harabe', 64, .12)])]
+SIS = (110, 170, 140)
+
+
+def orman(onizle=False):
+    k = {}
+    k['orman_gok'] = opak(K('b7_orman_gok', 3), TAM, (426, 240))
+    k['orman_uzak'] = bos((176, 240))
+    k['orman_orta'] = ton(beyaz_sil(saydam(K('b7_orman_agac', 3), TAM, (426, 240), zemin_tol=30, zemin=B, tum_kenar=True)), SIS, .3)
+    k['bataklik_gok'] = opak(K('b7_bataklik_gok', 1), TAM, (426, 240))
+    k['bataklik_harabe'] = ton(saydam(K('b7_harabe', 2), (0, 0, 1344, 760), (311, 176), zemin_tol=30, zemin=B, tum_kenar=True), (90, 130, 115), .4)
+    yaz('orman', k, onizle)
+
+
+# -------------------------------------------------------------- 9 TREN ----
+ONIZLE['tren'] = [('tren', [('tren_gok', 0, 0), ('tren_bulut_uzak', 6, 0), ('tren_bulut', 22, 0), ('tren_tepe', 80, 0)])]
+
+
+def tren(onizle=False):
+    k = {}
+    k['tren_gok'] = opak(K('b9_gok', 4), TAM, (426, 240))
+    k['tren_bulut_uzak'] = bos((512, 70))
+    k['tren_bulut'] = bos((512, 90))
+    yaz('tren', k, onizle)
+
+
+# ------------------------------------------------------------ 12 DÜŞÜŞ ----
+ONIZLE['dusus'] = [('dusus', [('dusus_gok', 0, 0), ('dusus_dag', 100, .06), ('dusus_orman', 126, .15)])]
+
+
+def dusus(onizle=False):
+    k = {}
+    k['dusus_gok'] = opak(K('b12_gok', 1), TAM, (426, 240))
+    dag = saydam(K('b12_dag', 2), (60, 100, 1300, 620), (262 - 32, 110), zemin_tol=30, zemin=B, tum_kenar=True)
+    k['dusus_dag'] = ton(bosluklu([(dag, 140)], (512, 110)), (30, 30, 50), .3)
+    k['dusus_orman'] = beyaz_sil(saydam(K('b12_orman', 3), (0, 235, 1344, 550), (512, 120), zemin_tol=30, zemin=B, tum_kenar=True))
+    yaz('dusus', k, onizle)
+
+
+# -------------------------------------------------------- 13 KARANTİNA ----
+ONIZLE['karantina'] = [('karantina', [('karantina_gok', 0, 0), ('karantina_uzak', 98, .06), ('karantina_bina', 96, .15), ('karantina_kovan', 92, .15)])]
+
+
+def karantina(onizle=False):
+    k = {}
+    k['karantina_gok'] = opak(K('b13_gok', 2), TAM, (426, 240))
+    k['karantina_uzak'] = ton(saydam(K('b13_uzak', 3), (0, 40, 1344, 488), (426, 142), zemin_tol=30, zemin=B, tum_kenar=True), (50, 40, 80), .45)
+    k['karantina_bina'] = ton(saydam(K('b13_bina', 2), (0, 30, 1344, 700), (301, 150), zemin_tol=30, zemin=B, tum_kenar=True), (40, 35, 70), .3)
+    yaz('karantina', k, onizle)
+
+
+# ------------------------------------------------------------ 17 YABAN ----
+ONIZLE['yaban'] = [('yaban', [('yaban_gok', 0, .04), ('yaban_uzak', 0, .12), ('yaban_orta', 0, .25)])]
+
+
+def yaban(onizle=False):
+    k = {}
+    k['yaban_gok'] = opak(K('b17_gok', 2), TAM, (426, 240))
+    k['yaban_uzak'] = bos((576, 240))
+    ag = beyaz_sil(saydam(K('b17_agac', 1), TAM, (256, 144), zemin_tol=30, zemin=B, tum_kenar=True))
+    k['yaban_orta'] = ton(_yerlestir(ag, (256, 240)), (30, 30, 80), .5)
+    yaz('yaban', k, onizle)
+
+
+# ---------------------------------------------------------- 18 KALINTI ----
+ONIZLE['kalinti'] = [('kalinti', [('kalinti_gok', 0, 0), ('kalinti_uzak', 70, .05), ('kalinti_kule', 80, .1), ('kalinti_orta', 92, .18)])]
+
+
+def kalinti(onizle=False):
+    k = {}
+    k['kalinti_gok'] = opak(K('b18_gok', 2), TAM, (426, 240))
+    pir = saydam(K('b18_uzak', 2), (0, 140, 1344, 400), (512, 99), zemin_tol=30, zemin=B, tum_kenar=True)
+    k['kalinti_uzak'] = ton(_yerlestir(pir, (512, 182), alt_bosluk=50), (150, 100, 140), .35)
+    kule = beyaz_sil(saydam(K('b18_kule', 2), (30, 20, 1310, 620), (256 - 32, 120), zemin_tol=30, zemin=B, tum_kenar=True))
+    k['kalinti_kule'] = ton(bosluklu([(kule, 40)], (520, 160)), (150, 100, 140), .35)
+    k['kalinti_orta'] = bos((256, 182))
+    yaz('kalinti', k, onizle)
 
 
 if __name__ == '__main__':

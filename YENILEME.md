@@ -1,4 +1,4 @@
-# Grafik yenileme (v5.7 – v5.14)
+# Grafik yenileme (v5.7 – v5.16)
 
 Bu dosya, Stable Diffusion (SD) ile yapılan grafik yenilemesinin durumunu
 tutar: ne yenilendi, ne kaldı, neden bazıları bilerek eski bırakıldı.
@@ -15,7 +15,7 @@ Araçların nasıl kullanılacağı: `araclar/grafik/sd/OKU_BENI.md`.
 | Patronlar ve ara patronlar | 30 patronun 29'u yeni (Zehir Tankı bilerek eski) |
 | Yürüyen patron animasyonu | Kesme kukla (kollar, bacaklar, gövde eklemden döner) |
 | Normal düşmanlar | Bilerek eski (aşağıya bakın) |
-| Arka planlar | 21 bölümün 1'i yeni (1. bölüm) |
+| Arka planlar | 21 bölümün 10'u yeni (1, 5, 6, 7, 8, 9, 12, 13, 17, 18) |
 | Küçük objeler (varil, kütük, mayın...) | Bilerek eski |
 
 ---
@@ -104,15 +104,15 @@ alınır.
 |---|---|---|
 | 1 Sınır Karakolu | `assets/bg` | ✅ Yeni (v5.14): gün batımı göğü, karlı dağlar, çam ormanı |
 | 2 Demir Fabrika | `assets/demir` | ❌ Denendi, geri alındı: kapalı alan, arka plan yalnız ince şeritte görünüyor |
-| 5 Buzul Üssü | `assets/buzul` | Sırada (açık hava) |
-| 6 Çöl Rafinerisi | `assets/col` | Sırada (açık hava) |
-| 7 Bataklık Ormanı | `assets/orman` | Sırada (açık hava) |
-| 9 Zırhlı Tren | `assets/tren` | Sırada (açık hava) |
-| 12 Düşüş Bölgesi | `assets/dusus` | Sırada (açık hava) |
-| 13 Karantina Şehri | `assets/karantina` | Sırada (açık hava) |
-| 17 Yaban Orman | `assets/yaban` | Sırada (açık hava) |
-| 18 Kadim Kalıntı | `assets/kalinti` | Sırada (açık hava) |
-| 3, 4, 8, 10, 11, 14, 15, 16, 19, 20, 21 | çeşitli | Önerilmiyor: çoğu iç mekân ya da arka plan az görünüyor; tek tek bakılacak |
+| 5 Buzul Üssü | `assets/buzul` | ✅ Yeni (v5.16): kuzey ışıkları, karlı dağ, çamlar, pist üssü |
+| 6 Çöl Rafinerisi | `assets/col` | ✅ Yeni (v5.16): gün batımı, mesalar, rafineri (depo iç mekânı eski) |
+| 7 Bataklık Ormanı, 8 Nehir Geçidi | `assets/orman` | ✅ Yeni (v5.16): sisli orman, bataklık, harabeler (laboratuvar eski) |
+| 9 Zırhlı Tren | `assets/tren` | ✅ Yeni gök (v5.16); tepe, direk, ray eski |
+| 12 Düşüş Bölgesi | `assets/dusus` | ✅ Yeni (v5.16) |
+| 13 Karantina Şehri | `assets/karantina` | ✅ Yeni (v5.16) |
+| 17 Yaban Orman | `assets/yaban` | ✅ Yeni (v5.16) |
+| 18 Kadim Kalıntı | `assets/kalinti` | ✅ Yeni (v5.16) |
+| 3, 4, 10, 11, 14, 15, 16, 19, 20, 21 | çeşitli | Sırada: çoğu iç mekân; yeni SD üretimi gerekiyor, tek tek bakılacak |
 
 Ders: arka plan yenilemesi yalnız göğün büyük kısmının göründüğü açık hava
 bölümlerinde işe yarıyor. Her bölüm için önce oyun içi ekran görüntüsü
@@ -132,3 +132,5 @@ alınıp arka planın ne kadar göründüğüne bakılmalı.
 | v5.12 | Kara Akbaba, Kum Solucanı, Şahmeran; `Sprites.ust` katmanı |
 | v5.13 | Çelik Dev, Giga-Drake |
 | v5.14 | 1. bölüm arka planı |
+| v5.15 | Sürpriz alanları (grafik değil) |
+| v5.16 | 5, 6, 7, 8, 9, 12, 13, 17, 18. bölüm arka planları (`arkaplan_v516.py`) |
