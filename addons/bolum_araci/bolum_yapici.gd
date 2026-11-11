@@ -466,6 +466,7 @@ func _make_scene(name: String) -> Node2D:
 				_add(root, enemies, m)
 			else:
 				errors.append("bilinmeyen karakter '%s' (%d,%d)" % [ch, x, y])
+	_surprizler(root)
 	if not tirmanma.is_empty():
 		root.set_meta("tirmanma", tirmanma)
 	# grass caps above the start piece of each slope
@@ -479,6 +480,51 @@ func _make_scene(name: String) -> Node2D:
 	if not root.has_node("PlayerStart"):
 		errors.append("oyuncu başlangıcı (*) yok")
 	return root
+
+
+## "surpriz: can 40:20 2x1; olum 60:27 3x1; isinla 80:25 2x3 30:26"
+## (v5.15) SurprizAlan'lar: tür, sol üst sütun:satır, genişlik x yükseklik
+## (karo), isinla için hedef sütun:satır (oyuncu o sütunda, altındaki
+## zemine iner).
+func _surprizler(root: Node) -> void:
+	var tanim := str(info.get("surpriz", "")).strip_edges()
+	if tanim == "":
+		return
+	var turler := {"can": 0, "olum": 1, "isinla": 2}
+	var betik: Script = load("res://oyun/mekanik/surpriz_alan.gd")
+	var n := 0
+	for parca in tanim.split(";", false):
+		var p := parca.strip_edges().split(" ", false)
+		if p.size() < 3 or not turler.has(p[0]) or not p[1].contains(":") or not p[2].contains("x"):
+			errors.append("surpriz: anlaşılmadı '%s'" % parca.strip_edges())
+			continue
+		n += 1
+		var c := int(p[1].get_slice(":", 0))
+		var r := int(p[1].get_slice(":", 1))
+		var boy := Vector2(int(p[2].get_slice("x", 0)), int(p[2].get_slice("x", 1))) * 16.0
+		var a := Area2D.new()
+		a.set_script(betik)
+		a.name = "surpriz_%s_%d" % [p[0], n]
+		a.position = Vector2(c * 16, r * 16) + boy / 2.0
+		a.set("tur", turler[p[0]])
+		_add(root, root, a)
+		var cs := CollisionShape2D.new()
+		cs.name = "Kutu"
+		var sh := RectangleShape2D.new()
+		sh.size = boy
+		cs.shape = sh
+		_add(root, a, cs)
+		if p[0] == "isinla":
+			if p.size() < 4 or not p[3].contains(":"):
+				errors.append("surpriz isinla: hedef sütun:satır yok '%s'" % parca.strip_edges())
+				continue
+			var hc := int(p[3].get_slice(":", 0))
+			var hr := int(p[3].get_slice(":", 1))
+			var m := Marker2D.new()
+			m.name = "Hedef"
+			_add(root, a, m)
+			m.position = Vector2(hc * 16 + 8, _ground_top_below(hc, hr) - 1) - a.position
+			a.set("hedef", m)
 
 
 ## The big props of the current theme.

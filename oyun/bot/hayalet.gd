@@ -268,6 +268,12 @@ func _son() -> void:
 	if c.x >= 0 and c.y >= 0 and c.x < dunya.fizik.gw and c.y < dunya.fizik.gh:
 		if dunya.fizik.lav[c.y * dunya.fizik.gw + c.x] == 1 or (dunya.asit and dunya.fizik.kod(c.x, c.y) == 4):
 			olum = "lav"
+	# sürpriz alanı tuzakları / yanlış yol (SurprizAlan)
+	var ayak := global_position - Vector2(0.0, 12.0)
+	for r in dunya.tuzak_kutulari():
+		if r.has_point(ayak):
+			olum = "tuzak"
+			break
 	if iz_tut:
 		iz.append(global_position)
 

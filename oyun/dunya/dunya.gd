@@ -593,6 +593,22 @@ func yazi(metin: String, p: Vector2, renk := Color.WHITE) -> void:
 	efektler.add_child(y)
 
 
+## Test botu: girilmemesi gereken sürpriz alanları (tuzak, yanlış yol).
+## Hayalet bunu çok sık sorar; karede bir kez hesaplanır.
+var _tuzak_kare := -1
+var _tuzaklar: Array[Rect2] = []
+
+func tuzak_kutulari() -> Array[Rect2]:
+	if _tuzak_kare != frame:
+		_tuzak_kare = frame
+		_tuzaklar.clear()
+		for a in get_tree().get_nodes_in_group("surpriz_alan"):
+			var r: Rect2 = a.kacinilacak()
+			if r.has_area():
+				_tuzaklar.append(r.grow_individual(6.0, 0.0, 6.0, 0.0))
+	return _tuzaklar
+
+
 func ses(ad: String) -> void:
 	Ses.play(ad)
 

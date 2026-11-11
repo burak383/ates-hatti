@@ -372,6 +372,7 @@ static func _sebep_adi(s: String) -> String:
 		"dusme": return "çukura düşme"
 		"lav": return "lav"
 		"asit": return "asit"
+		"tuzak": return "tuzak alanı"
 		"": return "bilinmiyor"
 	if s.begins_with("mermi:"):
 		return s.substr(6) + " mermisi"
