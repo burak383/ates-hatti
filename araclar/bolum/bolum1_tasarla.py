@@ -192,6 +192,7 @@ can: 3
 asagi_kaydir: hayir
 arkaplan: gunbatimi
 kamera: %s
+surpriz: can 27:25 2x2
 """ % ' '.join('%d:%d' % c for c in camera)
 
 

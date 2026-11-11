@@ -1,6 +1,19 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.15 - SÜRPRİZ ALANLARI
+------------------------
+* Bölümlere görünmez SÜRPRİZ ALANLARI konabiliyor (oyun/mekanik/
+  surpriz_alan.gd): GİZLİ CAN (giren oyuncuya +1 can, bir kez), TUZAK
+  (değen ölür) ve YANLIŞ YOL (ekran kararır, iki oyuncu birlikte geriye
+  taşınır, "YANLIŞ YOL!" yazar).
+* Bölüm dosyasında tek satır: "surpriz: can 27:25 2x2; olum 60:31 3x1;
+  isinla 80:28 2x3 30:31" (ayrıntı BOLUM_REHBERI.txt). Godot'da elle de
+  konabilir: sahnenin köküne Area2D + surpriz_alan.gd, türü Inspector'dan.
+* İlk gizli can 1. bölümde: baştaki ilk çelik köprünün üstünde zıpla.
+* Test botu tuzak ve yanlış yol alanlarını tanıyor: içine girmez,
+  üstünden zıplar; raporda "tuzak alanı" ölüm sebebi olarak görünür.
+
 v5.14 - YENİ ARKA PLAN: SINIR KARAKOLU
 --------------------------------------
 * 1. bölümün arka planı Stable Diffusion ile yeniden çizildi: pembe ve

@@ -17,7 +17,7 @@ Deneme: `godot --path . -- --yeni-motor --bolum 1`
 | `silah/` | SilahVerisi (bir silahın sayıları), Silahlar (liste), Mermi, DusmanMermisi |
 | `dusman/` | Dusman (temel), DusmanKatalogu (bölüm adları -> betikler), düşmanlar |
 | `dusman/patron/` | PatronTemel (eski AraPatron), VeriPatronu (veriyle tanımlanan patronlar), PatronParcasi, patron mermileri ve 40 patron |
-| `mekanik/` | HareketliZemin (AnimatableBody2D: asansör, kayan platform, bant), Pres, TitrekPlatform |
+| `mekanik/` | HareketliZemin (AnimatableBody2D: asansör, kayan platform, bant), Pres, TitrekPlatform, SurprizAlan (gizli can / tuzak / yanlış yol bölgesi; bölüm dosyasında `surpriz:`) |
 | `efekt/` | Patlama, UcanYazi |
 | `arayuz/` | Gosterge (bölüm içi HUD), EgitimGorevleri, MiniHud (eski geçici gösterge) |
 | `bot/` | Bot (test botu), YolHaritasi (A*), Hayalet (oyuncu hareketinin fizik dünyasındaki kopyası), PatronPilotu, Denetci5 (rapor) |

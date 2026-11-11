@@ -244,6 +244,10 @@ func _yuru(k: int, d: Dictionary, yon: int, out: Dictionary, kalkislar: Array) -
 	for i in 48:
 		f.adim(yon)
 		if f.olum != "":
+			# sürpriz alanı tuzağı: önündeki son güvenli yer bir kalkış yeri
+			# (çukur kenarı gibi; üstünden zıplanır)
+			if f.olum == "tuzak" and floori(px / 16.0) == cx:
+				kalkislar.append([px, py])
 			return
 		if not f.yerde():
 			if floori(px / 16.0) == cx:

@@ -133,6 +133,28 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
   su: petrol                 (v2.0) "su: asit" gibi yakar, ama ham petrol
                              olarak çizilir (6. bölüm).
   dusman: X = sniper 2       kendi düşman harfini tanımla (aşağıya bak)
+  surpriz: can 27:25 2x2; olum 60:31 3x1; isinla 80:28 2x3 30:31
+                             (v5.15) SÜRPRİZ ALANLARI: görünmez bölgeler,
+                             oyuncu girince bir şey olur. Aralarına ";"
+                             koyarak istediğin kadar yaz. Her biri:
+                             tür, sol üst köşe sütun:satır, genişlik x
+                             yükseklik (kare).
+                               can    : giren oyuncuya +1 can (bir kez).
+                                        Gizli yerlere koy (yüksek bir
+                                        çıkıntının üstü, zıplayınca değilen
+                                        bir boşluk).
+                               olum   : değen ölür (diken, tuzak; çukur
+                                        gibi sayılır, KOLAY'da bir kalp).
+                                        Üstünden zıplanabilecek kadar alçak
+                                        ve dar olsun (1 kare yüksek, en çok
+                                        3 kare geniş) ya da başka yol bırak.
+                               isinla : "YANLIŞ YOL!": ekran kararır, iki
+                                        oyuncu da sondaki sütun:satır'a
+                                        (o sütunda, altındaki zemine) taşınır;
+                                        bir kez çalışır. Asıl yolun üstüne
+                                        koyma: çıkmaz bir yan yola koy.
+                             Test botu olum ve isinla alanlarına girmez;
+                             tek yol oradan geçiyorsa YOL BULUNAMADI der.
 
 Sütun ve satırlar 0'dan başlar (sol üst köşe 0:0).
 
