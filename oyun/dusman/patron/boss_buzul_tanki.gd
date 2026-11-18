@@ -12,7 +12,7 @@ func _kur() -> void:
 	son = true
 	puan = 15000
 	# v5.7: Stable Diffusion ile çizildi (araclar/grafik/sd); yoksa eski resim
-	serit = Serit.new("res://assets/v57/patron/buzul_tanki", 240, 1.0, Vector2(120, 220))
+	serit = IskeletSerit.olustur("res://assets/v57/patron/buzul_tanki", 240, 1.0, Vector2(120, 220))
 	add_child(serit)
 	# only the hull stops bullets; above it shots fly on to the weapons
 	govde = Rect2(-104, -44, 208, 44)

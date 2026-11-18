@@ -9,7 +9,7 @@ func _kur() -> void:
 	puan = 9000
 	# v5.11: Stable Diffusion ile çizildi, bacak animasyonu araclar/grafik/sd/serit_yap.py
 	# (yuruyen_serit); yoksa eski hali
-	serit = Serit.new("res://assets/v57/patron/karakoncolos", 134, 1.0, Vector2(67, 133))
+	serit = IskeletSerit.olustur("res://assets/v57/patron/karakoncolos", 134, 1.0, Vector2(67, 133))
 	add_child(serit)
 	govde = Rect2(-30, -116, 60, 116)
 	hiz = 1.2

@@ -1,0 +1,509 @@
+## İskeletli patron görünümü (v5.31 animasyon pilotu): Serit ile AYNI arayüzü
+## sunar (klasor, kare, capa, kat, sola, goster(ad, i), uzunluk(), anim...),
+## ama kare kare şerit oynatmak yerine patronun Idle şeridinin ilk karesini
+## bir örgü (Polygon2D) olarak çizer ve Skeleton2D kemikleriyle her karede
+## (60 fps) BÜKER. Hareketler kodla üretilir: bekleme nefesi, yürüme
+## salınımı, saldırıda hazırlık / vuruş / sönümlü geri tepme, isabette
+## yaylı ezilme ve ölümde yalpalayıp çökme. Durumlar arası geçiş 0.1-0.25 sn
+## içinde karışır.
+##
+## Tanım dosyası: <klasor>/iskelet.json (bkz. assets/v57/patron/karakoncolos).
+## Dosya yoksa `IskeletSerit.olustur()` düz Serit döndürür (eski şerit oynatma).
+## Örgü ve kemik ağırlıkları çalışma anında üretilir: görselin saydam olmayan
+## yerini kaplayan ızgara, ağırlık = kemik doğru parçasına uzaklığa göre
+## yumuşak düşüş (kemik alanı: konum + bas_ofset boyunca aci yönünde uzunluk).
+## Elle ağırlık boyamak yok.
+##
+## Hareket verisi (iskelet.json > "hareket"): poz adı -> kemik adı -> terim
+## listesi. Terim: {rot (derece), x, y (px), sx, sy (ölçek farkı), f, faz, k}.
+## k: "s" sabit, "t" zamanla sinüs (f Hz), "a" yürüme adım fazıyla sinüs
+## (f = adım çevrimi başına katsayı), "c" ölümde çökme ilerlemesi (0..1),
+## "y" ölümde yalpa (sin(t) x çökmenin ortasında en güçlü). k yoksa: f varsa
+## "t", yoksa "s" ("olum" pozunda "c").
+class_name IskeletSerit
+extends Serit
+
+const K_S := 0
+const K_T := 1
+const K_A := 2
+const K_C := 3
+const K_Y := 4
+const POZLAR := ["bekle", "yuru", "hava", "saldiri", "isabet", "olum"]
+const PARLAMA_GOLGE := preload("res://game/iskelet_parlama.gdshader")
+
+## klasor -> hazır örgü {pts, uv, polys, tex, agirlik: Array[PackedFloat32Array]}
+static var _orgu_onbellek := {}
+static var _json_onbellek := {}
+
+var _ilk_klasor := ""
+var _veri: Dictionary = {}
+var _kok: Node2D          # ölçek (kat) ve sola dönme (aynalama)
+var _ic: Node2D           # resim koordinatlarını capa'ya göre kaydırır
+var _iskelet: Skeleton2D
+var _poli: Polygon2D
+var _kemikler: Array[Bone2D] = []
+var _kemik_ad: Array[String] = []
+var _kemik_dinlenme: Array[Vector2] = []
+var _isik := {}           # parça nesnesi -> parlama örgüsü
+var _poz := {}            # poz adı -> terim listesi (derlenmiş)
+var _hazir := false
+
+# durum
+var _durum := "Idle"
+var _t := 0.0
+var _adim := 0.0
+var _hiz := 0.0                 # px/sn (yumuşatılmış)
+var _son_konum := Vector2.ZERO
+var _w_yuru := 0.0
+var _w_hava := 0.0
+var _w_olum := 0.0
+var _sald_t := 99.0             # saldırı başlayalı beri süre
+var _sald_tut := 0.0
+var _isabet_h := 0.0
+var _isabet_v := 0.0
+var _son_parla := 0
+var _olum_t := 0.0
+
+# kemik başına birikim
+var _r: PackedFloat32Array
+var _px: PackedFloat32Array
+var _py: PackedFloat32Array
+var _sx: PackedFloat32Array
+var _sy: PackedFloat32Array
+
+
+func _init(folder := "", frame_size := 96, scale_by := 2.0, anchor := Vector2(48, 96)) -> void:
+	super(folder, frame_size, scale_by, anchor)
+	_ilk_klasor = folder
+	scale = Vector2.ONE
+
+
+## Klasörde iskelet.json varsa IskeletSerit, yoksa düz Serit döndürür. Patron
+## betikleri `Serit.new(...)` yerine bunu çağırır (aynı bağımsız değişkenler).
+static func olustur(folder: String, frame_size: int, scale_by: float, anchor: Vector2) -> Serit:
+	# test seçeneği: --iskeletsiz eski şerit oynatmayı zorlar (önce/sonra karşılaştırması)
+	if _json_oku(folder).is_empty() or "--iskeletsiz" in OS.get_cmdline_user_args():
+		return Serit.new(folder, frame_size, scale_by, anchor)
+	return IskeletSerit.new(folder, frame_size, scale_by, anchor)
+
+
+static func _dizin(folder: String) -> String:
+	return folder if folder.begins_with("res://") else "res://assets/craftpix/" + folder
+
+
+static func _json_oku(folder: String) -> Dictionary:
+	var yol := _dizin(folder) + "/iskelet.json"
+	if not _json_onbellek.has(yol):
+		var d := {}
+		if FileAccess.file_exists(yol):
+			var f := FileAccess.open(yol, FileAccess.READ)
+			var j = JSON.parse_string(f.get_as_text())
+			if j is Dictionary:
+				d = j
+			else:
+				push_warning("iskelet.json okunamadı: " + yol)
+		_json_onbellek[yol] = d
+	return _json_onbellek[yol]
+
+
+# ------------------------------------------------------------- kurulum --
+
+func _ready() -> void:
+	_kur_dugumler()
+
+
+func _kur_dugumler() -> void:
+	if _hazir:
+		return
+	_veri = _json_oku(_ilk_klasor)
+	if _veri.is_empty():
+		return
+	_hazir = true
+	_kok = Node2D.new()
+	_kok.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(_kok)
+	_ic = Node2D.new()
+	_ic.position = -capa
+	_kok.add_child(_ic)
+	_iskelet = Skeleton2D.new()
+	_ic.add_child(_iskelet)
+	_kemikleri_kur()
+	_poli = Polygon2D.new()
+	_poli.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if _veri.get("filtre", "dogrusal") == "dogrusal" else CanvasItem.TEXTURE_FILTER_NEAREST
+	_ic.add_child(_poli)
+	_poli.skeleton = _poli.get_path_to(_iskelet)
+	_pozlari_derle()
+	_kok.scale = Vector2(-kat if sola else kat, kat)
+
+
+func _kemikleri_kur() -> void:
+	var liste: Array = _veri.get("kemikler", [])
+	var bul := {}
+	var mutlak: Array[Vector2] = []
+	for k in liste:
+		var b := Bone2D.new()
+		b.name = k["ad"]
+		b.set_autocalculate_length_and_angle(false)
+		b.set_length(float(k.get("uzunluk", 10.0)))
+		var h := Vector2(k["konum"][0], k["konum"][1])
+		var ebeveyn: String = k.get("ebeveyn", "")
+		var yerel := h
+		if ebeveyn != "" and bul.has(ebeveyn):
+			yerel = h - mutlak[_kemik_ad.find(ebeveyn)]
+			(bul[ebeveyn] as Bone2D).add_child(b)
+		else:
+			_iskelet.add_child(b)
+		b.position = yerel
+		b.rest = Transform2D(0.0, yerel)
+		bul[k["ad"]] = b
+		_kemikler.append(b)
+		_kemik_ad.append(k["ad"])
+		_kemik_dinlenme.append(yerel)
+		mutlak.append(h)
+	var n := _kemikler.size()
+	_r.resize(n)
+	_px.resize(n)
+	_py.resize(n)
+	_sx.resize(n)
+	_sy.resize(n)
+
+
+func _pozlari_derle() -> void:
+	var hareket: Dictionary = _veri.get("hareket", {})
+	for ad in POZLAR:
+		var liste: Array = []
+		var poz: Dictionary = hareket.get(ad, {})
+		for kemik_ad in poz:
+			var bi := _kemik_ad.find(kemik_ad)
+			if bi < 0:
+				push_warning("iskelet.json: bilinmeyen kemik " + str(kemik_ad))
+				continue
+			var terimler = poz[kemik_ad]
+			if terimler is Dictionary:
+				terimler = [terimler]
+			for t in terimler:
+				var f := float(t.get("f", 0.0))
+				var kind := K_S
+				var k := str(t.get("k", ""))
+				if k == "":
+					k = "t" if f != 0.0 else ("c" if ad == "olum" else "s")
+				match k:
+					"t": kind = K_T
+					"a": kind = K_A
+					"c": kind = K_C
+					"y": kind = K_Y
+				liste.append([bi, kind, f, float(t.get("faz", 0.0)),
+					deg_to_rad(float(t.get("rot", 0.0))), float(t.get("x", 0.0)), float(t.get("y", 0.0)),
+					float(t.get("sx", 0.0)), float(t.get("sy", 0.0))])
+		_poz[ad] = liste
+
+
+## Geçerli klasörün Idle karesinden örgüyü ve kemik ağırlıklarını kurar.
+func _yukle(k: String) -> void:
+	_klasor_son = k
+	anim = ""
+	var o := _orgu(k)
+	if o.is_empty():
+		_poli.polygon = PackedVector2Array()
+		_poli.texture = null
+		visible = false
+		return
+	_poli.texture = o["tex"]
+	_poli.polygon = o["pts"]
+	_poli.uv = o["uv"]
+	_poli.polygons = o["polys"]
+	_poli.clear_bones()
+	for i in _kemikler.size():
+		_poli.add_bone(_poli.get_path_to(_kemikler[i]), o["agirlik"][i])
+	for p in _isik.values():
+		_isik_donat(p)
+
+
+func _isik_donat(p: Polygon2D) -> void:
+	var o := _orgu(klasor)
+	if o.is_empty():
+		return
+	p.texture = o["tex"]
+	p.polygon = o["pts"]
+	p.uv = o["uv"]
+	p.polygons = o["polys"]
+	p.clear_bones()
+	for i in _kemikler.size():
+		p.add_bone(p.get_path_to(_kemikler[i]), o["agirlik"][i])
+
+
+func _orgu(k: String) -> Dictionary:
+	if _orgu_onbellek.has(k):
+		return _orgu_onbellek[k]
+	var t0 := Olcum.basla()
+	var sonuc := {}
+	var tex := Serit.doku(k, _veri.get("kare_ad", "Idle"))
+	if tex != null:
+		var img: Image = tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		var ki := int(_veri.get("kare_i", 0))
+		var h := mini(img.get_height(), kare)
+		var parca := img.get_region(Rect2i(ki * kare, 0, kare, h))
+		parca.fix_alpha_edges()
+		sonuc = _orgu_uret(parca, ImageTexture.create_from_image(parca))
+	_orgu_onbellek[k] = sonuc
+	Olcum.bitir("iskelet orgu " + k.trim_prefix("res://assets/"), t0, 2.0)
+	return sonuc
+
+
+func _orgu_uret(img: Image, tex: ImageTexture) -> Dictionary:
+	var g := int(_veri.get("izgara", 8))
+	var w := img.get_width()
+	var h := img.get_height()
+	var nx := ceili(float(w) / g)
+	var ny := ceili(float(h) / g)
+	var idx := PackedInt32Array()
+	idx.resize((nx + 1) * (ny + 1))
+	idx.fill(-1)
+	var pts := PackedVector2Array()
+	var polys: Array = []
+	for cy in ny:
+		for cx in nx:
+			if not _hucre_dolu(img, cx * g, cy * g, g):
+				continue
+			var koseler := [Vector2i(cx, cy), Vector2i(cx + 1, cy), Vector2i(cx, cy + 1), Vector2i(cx + 1, cy + 1)]
+			var v: Array = []
+			for q in koseler:
+				var s: int = q.y * (nx + 1) + q.x
+				if idx[s] < 0:
+					idx[s] = pts.size()
+					pts.append(Vector2(mini(q.x * g, w), mini(q.y * g, h)))
+				v.append(idx[s])
+			polys.append(PackedInt32Array([v[0], v[1], v[2]]))
+			polys.append(PackedInt32Array([v[1], v[3], v[2]]))
+	var liste: Array = _veri.get("kemikler", [])
+	var nb := liste.size()
+	var duz := PackedFloat32Array()
+	duz.resize(pts.size() * nb)
+	for vi in pts.size():
+		var toplam := 0.0
+		for bi in nb:
+			var k: Dictionary = liste[bi]
+			var kafa := Vector2(k["konum"][0], k["konum"][1])
+			var a := deg_to_rad(float(k.get("aci", 90.0)))
+			var yon := Vector2(cos(a), sin(a))
+			var l := float(k.get("uzunluk", 10.0))
+			var bas := kafa + yon * float(k.get("bas_ofset", 0.0))
+			var bitis := bas + yon * l
+			var d := pts[vi].distance_to(Geometry2D.get_closest_point_to_segment(pts[vi], bas, bitis))
+			var e := maxf(1.0, float(k.get("etki", 16.0)))
+			var q := 1.0 / (1.0 + (d / e) * (d / e))
+			var ws := q * q * float(k.get("agirlik", 1.0))
+			duz[vi * nb + bi] = ws
+			toplam += ws
+		for bi in nb:
+			duz[vi * nb + bi] /= maxf(toplam, 0.000001)
+	var agirlik: Array = []
+	for bi in nb:
+		var w_k := PackedFloat32Array()
+		w_k.resize(pts.size())
+		for vi in pts.size():
+			w_k[vi] = duz[vi * nb + bi]
+		agirlik.append(w_k)
+	return {"pts": pts, "uv": pts.duplicate(), "polys": polys, "tex": tex, "agirlik": agirlik}
+
+
+static func _hucre_dolu(img: Image, x0: int, y0: int, g: int) -> bool:
+	var w := img.get_width()
+	var h := img.get_height()
+	for y in range(maxi(0, y0 - 1), mini(h, y0 + g + 1)):
+		for x in range(maxi(0, x0 - 1), mini(w, x0 + g + 1)):
+			if img.get_pixel(x, y).a > 0.02:
+				return true
+	return false
+
+
+# ------------------------------------------------------- Serit arayüzü --
+
+## Patronun her karedeki çağrısı: şerit adı seçilen DURUM'u belirler (Idle,
+## Walk, Attack, Death; başka ad Idle sayılır). Kare numarası kullanılmaz.
+func goster(ad: String, _i: int) -> void:
+	_kur_dugumler()
+	if not _hazir:
+		visible = false
+		return
+	if klasor != _klasor_son:
+		_yukle(klasor)
+	if _poli.texture == null:
+		visible = false
+		return
+	visible = true
+	anim = ad
+	var d := ad if ad in ["Walk", "Attack", "Death"] else "Idle"
+	if d != _durum:
+		if d == "Attack":
+			_sald_t = 0.0
+			_sald_tut = 0.0
+		if d == "Death":
+			_olum_t = 0.0
+		_durum = d
+	_kok.scale = Vector2(-kat if sola else kat, kat)
+
+
+func _physics_process(_delta: float) -> void:
+	if not _hazir:
+		return
+	var p := get_parent() as Node2D
+	if p == null:
+		return
+	var k := p.global_position
+	var dx := (k - _son_konum).length()
+	_son_konum = k
+	if dx < 40.0:
+		_hiz = lerpf(_hiz, dx * 60.0, 0.25)
+	# isabet: patronun gövde / parça parlaması yeni başladıysa yay tekmelenir
+	var parla := int(p.get("_parla")) if p.get("_parla") != null else 0
+	var parcalar = p.get("parcalar")
+	if parcalar is Array:
+		for pp in parcalar:
+			parla = maxi(parla, int(pp.flash))
+	if parla > _son_parla and _durum != "Death":
+		_isabet_v = clampf(_isabet_v + float(_veri.get("isabet_itis", 30.0)), -50.0, 50.0)
+	_son_parla = parla
+
+
+func _process(delta: float) -> void:
+	if not _hazir or not visible:
+		return
+	delta = minf(delta, 0.05)
+	_t += delta
+	var p := get_parent()
+	var havada: bool = bool(p.get("air")) if p != null and p.get("air") != null else false
+	var ham_hiz := maxf(_hiz, 0.0)
+
+	# --- adım fazı (yürümede hıza bağlı)
+	var adim_px := float(_veri.get("adim_px", 40.0))
+	var taban := float(_veri.get("adim_taban", 0.7))
+	if _durum == "Walk":
+		_adim += maxf(ham_hiz / adim_px, taban) * delta
+	elif ham_hiz > 8.0:
+		_adim += ham_hiz / adim_px * delta
+
+	# --- durum ağırlıkları (üstel yumuşatma, 0.1-0.25 sn)
+	_w_yuru = _yaklas(_w_yuru, 1.0 if _durum == "Walk" else 0.0, delta, 0.12)
+	_w_hava = _yaklas(_w_hava, 1.0 if havada and _durum != "Death" else 0.0, delta, 0.09)
+	_w_olum = _yaklas(_w_olum, 1.0 if _durum == "Death" else 0.0, delta, 0.15)
+	if _durum == "Death":
+		_olum_t += delta
+
+	# --- saldırı skaleri: geriye yaslan, öne it, sönümlü dön
+	_sald_t += delta
+	var a := _saldiri_degeri(delta)
+
+	# --- isabet yayı
+	var kn := float(_veri.get("isabet_yay", 900.0))
+	var sn := float(_veri.get("isabet_sonum", 18.0))
+	_isabet_v += (-kn * _isabet_h - sn * _isabet_v) * delta
+	_isabet_h += _isabet_v * delta
+
+	# --- ölüm ilerlemesi
+	var ol_sure := maxf(0.2, float(_veri.get("olum_sure", 1.5)))
+	var u := clampf(_olum_t / ol_sure, 0.0, 1.0)
+	var c := u * u * (3.0 - 2.0 * u)
+
+	# --- poz birikimi
+	for i in _kemikler.size():
+		_r[i] = 0.0
+		_px[i] = 0.0
+		_py[i] = 0.0
+		_sx[i] = 0.0
+		_sy[i] = 0.0
+	var diri := 1.0 - _w_olum
+	var kal := 1.0 - _w_yuru
+	_ekle(_poz["bekle"], kal * diri, c, u)
+	_ekle(_poz["yuru"], _w_yuru * diri, c, u)
+	_ekle(_poz["hava"], _w_hava * diri, c, u)
+	_ekle(_poz["saldiri"], a * diri, c, u)
+	_ekle(_poz["isabet"], clampf(_isabet_h, -1.5, 1.5) * diri, c, u)
+	_ekle(_poz["olum"], _w_olum, c, u)
+	for i in _kemikler.size():
+		var b := _kemikler[i]
+		b.position = _kemik_dinlenme[i] + Vector2(_px[i], _py[i])
+		b.rotation = _r[i]
+		b.scale = Vector2(1.0 + _sx[i], 1.0 + _sy[i])
+
+
+func _ekle(poz: Array, k: float, c: float, u: float) -> void:
+	if absf(k) < 0.0001:
+		return
+	for t in poz:
+		var g := 1.0
+		match int(t[1]):
+			K_T: g = sin(TAU * (t[2] * _t + t[3]))
+			K_A: g = sin(TAU * (t[2] * _adim + t[3]))
+			K_C: g = c
+			K_Y: g = sin(TAU * (t[2] * _t + t[3])) * sin(PI * u)
+		g *= k
+		var b: int = t[0]
+		_r[b] += t[4] * g
+		_px[b] += t[5] * g
+		_py[b] += t[6] * g
+		_sx[b] += t[7] * g
+		_sy[b] += t[8] * g
+
+
+## Saldırı eğrisi: hazırlık (negatif, geriye yaslanma) -> vuruş (pozitif,
+## öne itiş) -> sönümlü yayla sıfıra dönüş. Saldırı sürerken küçük bir
+## "tutma" payı kalır, bitince o da erir.
+func _saldiri_degeri(delta: float) -> float:
+	var th := float(_veri.get("saldiri_hazirlik", 0.2))
+	var tv := float(_veri.get("saldiri_vurus", 0.08))
+	var t := _sald_t
+	if t >= 90.0:
+		return 0.0
+	var a := 0.0
+	if t < th:
+		var u := t / th
+		a = -(1.0 - (1.0 - u) * (1.0 - u))
+	elif t < th + tv:
+		var u := (t - th) / tv
+		a = lerpf(-1.0, 1.15, u * u)
+	else:
+		var tau := t - th - tv
+		var sn := float(_veri.get("saldiri_sonum", 6.5))
+		var fr := float(_veri.get("saldiri_yay", 15.0))
+		a = 1.15 * exp(-sn * tau) * cos(fr * tau)
+		var hedef := float(_veri.get("saldiri_tut", 0.25)) if _durum == "Attack" else 0.0
+		_sald_tut = _yaklas(_sald_tut, hedef, delta, 0.15)
+		a += _sald_tut
+		if tau > 1.5 and absf(_sald_tut) < 0.003:
+			_sald_t = 99.0
+	return a
+
+
+static func _yaklas(x: float, hedef: float, delta: float, tau: float) -> float:
+	return lerpf(x, hedef, 1.0 - exp(-delta / tau))
+
+
+# ---------------------------------------------------------- parça parlaması --
+
+## Patron parçasının (PatronParcasi) vurulma parlaması: `r`, sağa bakan kare
+## resmindeki parça kutusu; `guc` 0 ise parlama kapanır.
+func parlat_bolge(sahip: Object, r: Rect2, guc: float) -> void:
+	if not _hazir or _poli == null:
+		return
+	var p: Polygon2D = _isik.get(sahip)
+	if p == null:
+		if guc <= 0.0:
+			return
+		p = Polygon2D.new()
+		var m := ShaderMaterial.new()
+		m.shader = PARLAMA_GOLGE
+		p.material = m
+		p.texture_filter = _poli.texture_filter
+		_ic.add_child(p)
+		p.skeleton = p.get_path_to(_iskelet)
+		_isik[sahip] = p
+		_isik_donat(p)
+	p.visible = guc > 0.0 and visible
+	if guc > 0.0:
+		var m2 := p.material as ShaderMaterial
+		m2.set_shader_parameter("bolge", Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
+		m2.set_shader_parameter("guc", guc)

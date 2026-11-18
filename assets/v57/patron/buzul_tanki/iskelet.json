@@ -1,0 +1,59 @@
+{
+	"_aciklama": "Buzul Tanki: araç. Gövde bir bütün (hafif yaylanır), kule, top ve anten ayrı kemikler, palet titreşir. Konumlar kare resmindeki px.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 30,
+	"adim_taban": 1.2,
+	"olum_sure": 1.4,
+	"isabet_itis": 26,
+	"saldiri_hazirlik": 0.22,
+	"saldiri_vurus": 0.07,
+	"saldiri_sonum": 7.0,
+	"saldiri_yay": 17.0,
+	"saldiri_tut": 0.15,
+	"kemikler": [
+		{"ad": "sasi", "ebeveyn": "", "konum": [120, 190], "aci": 0, "bas_ofset": -100, "uzunluk": 200, "etki": 34},
+		{"ad": "palet", "ebeveyn": "sasi", "konum": [120, 208], "aci": 0, "bas_ofset": -98, "uzunluk": 196, "etki": 9},
+		{"ad": "kule", "ebeveyn": "sasi", "konum": [118, 160], "aci": 0, "bas_ofset": -36, "uzunluk": 76, "etki": 16},
+		{"ad": "top", "ebeveyn": "kule", "konum": [166, 150], "aci": 0, "bas_ofset": 4, "uzunluk": 62, "etki": 8},
+		{"ad": "anten", "ebeveyn": "sasi", "konum": [84, 136], "aci": -90, "uzunluk": 52, "etki": 8}
+	],
+	"hareket": {
+		"bekle": {
+			"sasi": [{"y": 0.5, "f": 0.9}, {"rot": 0.25, "f": 0.4}],
+			"palet": {"sy": 0.012, "f": 1.8},
+			"kule": {"rot": 0.6, "f": 0.35, "faz": 0.2},
+			"top": {"rot": 0.5, "f": 0.5, "faz": 0.4},
+			"anten": [{"rot": 2.2, "f": 0.7}, {"rot": 0.9, "f": 1.9, "faz": 0.3}]
+		},
+		"yuru": {
+			"sasi": [{"y": 0.9, "f": 13.0}, {"y": 1.1, "f": 2, "k": "a"}, {"rot": 0.9, "f": 1, "k": "a"}],
+			"palet": [{"x": 1.4, "f": 3, "k": "a"}, {"sy": 0.03, "f": 6, "k": "a"}],
+			"kule": {"rot": -0.7, "f": 1, "faz": 0.1, "k": "a"},
+			"top": {"rot": 0.9, "f": 2, "faz": 0.3, "k": "a"},
+			"anten": [{"rot": 4.5, "f": 1, "faz": 0.3, "k": "a"}, {"rot": 2.0, "f": 2.3, "k": "a"}]
+		},
+		"hava": {},
+		"saldiri": {
+			"sasi": [{"rot": 1.6, "x": 3.0}, {"sy": -0.02}],
+			"palet": {"x": -1.5},
+			"kule": {"rot": -1.2},
+			"top": [{"x": -8.0}, {"rot": -1.0}],
+			"anten": {"rot": -9.0}
+		},
+		"isabet": {
+			"sasi": [{"y": 1.5, "sy": -0.04, "sx": 0.02}, {"rot": -0.8}],
+			"kule": {"rot": 1.5},
+			"top": {"rot": -2.0},
+			"anten": {"rot": 14.0}
+		},
+		"olum": {
+			"sasi": [{"y": 3.0, "rot": 2.6}, {"rot": 1.6, "f": 4.0, "k": "y"}, {"y": 1.8, "f": 9.0, "k": "y"}],
+			"palet": {"sy": -0.25},
+			"kule": [{"rot": -16.0, "y": -4.0}, {"rot": 4.0, "f": 3.3, "k": "y"}],
+			"top": [{"rot": 13.0}, {"rot": 5.0, "f": 2.6, "faz": 0.3, "k": "y"}],
+			"anten": [{"rot": 34.0}, {"rot": 9.0, "f": 3.0, "k": "y"}]
+		}
+	}
+}

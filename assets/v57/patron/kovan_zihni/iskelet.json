@@ -1,0 +1,72 @@
+{
+	"_aciklama": "Kovan Zihni: organik. Beyin kütlesi kalp gibi atar, yüz hafif salınır, dört dokunaç dalgalanır. Konumlar kare resmindeki px.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 40,
+	"adim_taban": 0.6,
+	"olum_sure": 1.7,
+	"isabet_itis": 34,
+	"saldiri_hazirlik": 0.24,
+	"saldiri_vurus": 0.09,
+	"saldiri_sonum": 5.5,
+	"saldiri_yay": 13.0,
+	"saldiri_tut": 0.3,
+	"kemikler": [
+		{"ad": "kok", "ebeveyn": "", "konum": [105, 150], "aci": 0, "bas_ofset": -55, "uzunluk": 110, "etki": 26},
+		{"ad": "beyin", "ebeveyn": "kok", "konum": [106, 128], "aci": -90, "uzunluk": 72, "etki": 30},
+		{"ad": "yuz", "ebeveyn": "kok", "konum": [105, 140], "aci": 90, "uzunluk": 36, "etki": 15},
+		{"ad": "kol_s", "ebeveyn": "kok", "konum": [58, 150], "aci": 118, "uzunluk": 36, "etki": 14},
+		{"ad": "uc_s", "ebeveyn": "kol_s", "konum": [44, 182], "aci": 105, "uzunluk": 24, "etki": 11},
+		{"ad": "kol_r", "ebeveyn": "kok", "konum": [152, 150], "aci": 62, "uzunluk": 36, "etki": 14},
+		{"ad": "uc_r", "ebeveyn": "kol_r", "konum": [166, 182], "aci": 75, "uzunluk": 24, "etki": 11}
+	],
+	"hareket": {
+		"bekle": {
+			"kok": [{"y": 1.0, "f": 0.7}, {"sy": 0.01, "f": 0.7}],
+			"beyin": [{"sx": 0.022, "sy": 0.03, "f": 0.7}, {"sx": 0.01, "sy": 0.014, "f": 1.4, "faz": 0.2}, {"rot": 0.8, "f": 0.25}],
+			"yuz": [{"rot": 2.0, "f": 0.3, "faz": 0.1}, {"y": 1.2, "f": 0.7, "faz": 0.3}],
+			"kol_s": {"rot": 5.0, "f": 0.5, "faz": 0.0},
+			"uc_s": {"rot": 8.0, "f": 0.5, "faz": 0.2},
+			"kol_r": {"rot": -5.0, "f": 0.5, "faz": 0.5},
+			"uc_r": {"rot": -8.0, "f": 0.5, "faz": 0.7}
+		},
+		"yuru": {
+			"kok": [{"y": 1.8, "f": 2, "k": "a"}, {"rot": 1.2, "f": 1, "k": "a"}],
+			"beyin": [{"sx": 0.03, "sy": 0.04, "f": 2, "faz": 0.1, "k": "a"}],
+			"yuz": {"rot": 3.0, "f": 1, "faz": 0.2, "k": "a"},
+			"kol_s": {"rot": 14.0, "f": 1, "k": "a"},
+			"uc_s": {"rot": 12.0, "f": 1, "faz": 0.2, "k": "a"},
+			"kol_r": {"rot": 14.0, "f": 1, "faz": 0.5, "k": "a"},
+			"uc_r": {"rot": 12.0, "f": 1, "faz": 0.7, "k": "a"}
+		},
+		"hava": {},
+		"saldiri": {
+			"kok": [{"y": 3.0, "sy": -0.03}],
+			"beyin": [{"sx": 0.05, "sy": 0.05}, {"rot": 1.5}],
+			"yuz": [{"y": 7.0, "rot": 4.0}],
+			"kol_s": {"rot": -22.0},
+			"uc_s": {"rot": -16.0},
+			"kol_r": {"rot": 22.0},
+			"uc_r": {"rot": 16.0}
+		},
+		"isabet": {
+			"kok": {"y": 1.8, "sy": -0.05, "sx": 0.03},
+			"beyin": {"sx": 0.05, "sy": -0.06},
+			"yuz": {"rot": -5.0, "y": -1.5},
+			"kol_s": {"rot": 9.0},
+			"uc_s": {"rot": 12.0},
+			"kol_r": {"rot": -9.0},
+			"uc_r": {"rot": -12.0}
+		},
+		"olum": {
+			"kok": [{"y": 12.0, "sy": -0.12, "rot": 5.0}, {"rot": 2.5, "f": 3.0, "k": "y"}, {"x": 2.0, "f": 4.0, "k": "y"}],
+			"beyin": [{"sx": 0.08, "sy": -0.16}, {"sx": 0.04, "sy": 0.05, "f": 5.0, "k": "y"}],
+			"yuz": [{"y": 6.0, "rot": 10.0}, {"rot": 6.0, "f": 3.5, "k": "y"}],
+			"kol_s": [{"rot": 30.0}, {"rot": 8.0, "f": 3.0, "k": "y"}],
+			"uc_s": {"rot": 24.0},
+			"kol_r": [{"rot": -30.0}, {"rot": 8.0, "f": 3.2, "faz": 0.4, "k": "y"}],
+			"uc_r": {"rot": -24.0}
+		}
+	}
+}

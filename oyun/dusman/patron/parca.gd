@@ -130,6 +130,11 @@ func parlat_atlas(key: String, r: Rect2, at := Vector2.ZERO) -> void:
 ## Flash over a Serit (CraftPix strip): `r` is the part's box in the frame,
 ## counted in the original right-facing picture.
 func parlat_serit(serit: Serit, r: Rect2) -> void:
+	# v5.31: iskeletli görünümde parlama bükülmüş örgünün üstünde çizilir
+	if serit is IskeletSerit:
+		parlama.visible = false
+		(serit as IskeletSerit).parlat_bolge(self, r, (2.6 if flash > 2 else 1.8) if flash > 0 and canli() else 0.0)
+		return
 	if flash <= 0 or not canli() or serit.texture == null or not serit.visible:
 		parlama.visible = false
 		return
