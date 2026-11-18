@@ -1,0 +1,267 @@
+{
+	"_aciklama": "Dev salyangoz: govde nefes alir, kabuk hafif sallanir, boynuzlar ve bas saldirida one atilir.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 34,
+	"adim_taban": 0.8,
+	"olum_sure": 1.5,
+	"isabet_itis": 26,
+	"kemikler": [
+		{
+			"ad": "govde",
+			"ebeveyn": "",
+			"konum": [
+				75,
+				108
+			],
+			"aci": 0,
+			"bas_ofset": -50,
+			"uzunluk": 105,
+			"etki": 24
+		},
+		{
+			"ad": "kabuk",
+			"ebeveyn": "govde",
+			"konum": [
+				50,
+				80
+			],
+			"aci": -90,
+			"uzunluk": 70,
+			"etki": 30
+		},
+		{
+			"ad": "bas",
+			"ebeveyn": "govde",
+			"konum": [
+				112,
+				90
+			],
+			"aci": -30,
+			"uzunluk": 22,
+			"etki": 12
+		},
+		{
+			"ad": "boynuz_a",
+			"ebeveyn": "bas",
+			"konum": [
+				113,
+				68
+			],
+			"aci": -40,
+			"uzunluk": 14,
+			"etki": 6
+		},
+		{
+			"ad": "boynuz_b",
+			"ebeveyn": "bas",
+			"konum": [
+				109,
+				79
+			],
+			"aci": -20,
+			"uzunluk": 16,
+			"etki": 6
+		},
+		{
+			"ad": "bez",
+			"ebeveyn": "govde",
+			"konum": [
+				70,
+				122
+			],
+			"aci": 0,
+			"bas_ofset": -55,
+			"uzunluk": 110,
+			"etki": 8
+		}
+	],
+	"hareket": {
+		"bekle": {
+			"govde": [
+				{
+					"sy": 0.012,
+					"f": 0.4
+				},
+				{
+					"y": 0.5,
+					"f": 0.4,
+					"faz": 0.2
+				}
+			],
+			"kabuk": {
+				"rot": 0.8,
+				"f": 0.3,
+				"faz": 0.1
+			},
+			"bas": [
+				{
+					"rot": 2.0,
+					"f": 0.35,
+					"faz": 0.2
+				},
+				{
+					"y": -0.7,
+					"f": 0.5
+				}
+			],
+			"boynuz_a": {
+				"rot": 6.0,
+				"f": 0.55,
+				"faz": 0.1
+			},
+			"boynuz_b": {
+				"rot": 7.0,
+				"f": 0.5,
+				"faz": 0.5
+			},
+			"bez": {
+				"sx": 0.012,
+				"f": 0.35
+			}
+		},
+		"yuru": {
+			"govde": [
+				{
+					"sx": 0.018,
+					"f": 2,
+					"k": "a"
+				},
+				{
+					"y": 0.8,
+					"f": 1,
+					"k": "a"
+				}
+			],
+			"kabuk": {
+				"rot": 1.0,
+				"f": 1,
+				"faz": 0.2,
+				"k": "a"
+			},
+			"bas": [
+				{
+					"y": 1.0,
+					"f": 2,
+					"faz": 0.3,
+					"k": "a"
+				},
+				{
+					"rot": 3.0,
+					"f": 1,
+					"k": "a"
+				}
+			],
+			"boynuz_a": {
+				"rot": 8.0,
+				"f": 2,
+				"k": "a"
+			},
+			"boynuz_b": {
+				"rot": 8.0,
+				"f": 2,
+				"faz": 0.5,
+				"k": "a"
+			},
+			"bez": {
+				"x": 1.5,
+				"f": 1,
+				"k": "a"
+			}
+		},
+		"hava": {},
+		"saldiri": {
+			"govde": [
+				{
+					"x": 2.0
+				},
+				{
+					"sy": -0.02
+				}
+			],
+			"kabuk": {
+				"rot": -1.5
+			},
+			"bas": {
+				"x": 6.0,
+				"rot": 6.0
+			},
+			"boynuz_a": {
+				"rot": -10.0
+			},
+			"boynuz_b": {
+				"rot": -8.0
+			},
+			"bez": {
+				"sx": 0.02
+			}
+		},
+		"isabet": {
+			"govde": {
+				"y": 1.2,
+				"sy": -0.04,
+				"sx": 0.015
+			},
+			"kabuk": {
+				"rot": -1.5
+			},
+			"bas": {
+				"rot": -7.0,
+				"x": -3.0
+			},
+			"boynuz_a": {
+				"rot": 20.0
+			},
+			"boynuz_b": {
+				"rot": 18.0
+			}
+		},
+		"olum": {
+			"govde": [
+				{
+					"y": 10.0,
+					"sy": -0.22,
+					"sx": 0.04
+				},
+				{
+					"rot": 1.5,
+					"f": 3.0,
+					"k": "y"
+				}
+			],
+			"kabuk": [
+				{
+					"rot": 6.0,
+					"y": 8.0
+				},
+				{
+					"rot": 2.5,
+					"f": 2.8,
+					"faz": 0.3,
+					"k": "y"
+				}
+			],
+			"bas": [
+				{
+					"rot": 22.0,
+					"y": 12.0
+				},
+				{
+					"rot": 6.0,
+					"f": 2.7,
+					"k": "y"
+				}
+			],
+			"boynuz_a": {
+				"rot": 35.0
+			},
+			"boynuz_b": {
+				"rot": 30.0
+			},
+			"bez": {
+				"sy": -0.3
+			}
+		}
+	}
+}

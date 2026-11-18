@@ -15,7 +15,7 @@ func _kur() -> void:
 	# v5.11: Stable Diffusion ile çizildi, bacak animasyonu araclar/grafik/sd/serit_yap.py
 	# (yuruyen_serit); yoksa eski hali. Albastı aynı çizimin soluk renklisi.
 	var klasor:= "res://assets/v57/patron/" + ("albasti" if boss_adi == "ALBASTI" else "bataklik_yaratigi")
-	serit = Serit.new(klasor, 120, 1.0, Vector2(60, 119))
+	serit = IskeletSerit.olustur(klasor, 120, 1.0, Vector2(60, 119))
 	add_child(serit)
 	govde = Rect2(-42, -60, 84, 60)
 	hiz = 1.6

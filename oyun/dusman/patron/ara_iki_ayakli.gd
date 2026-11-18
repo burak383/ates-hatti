@@ -10,7 +10,7 @@ func _kur() -> void:
 	puan = 9000
 	# v5.11: Stable Diffusion ile çizildi, bacak animasyonu araclar/grafik/sd/serit_yap.py
 	# (yuruyen_serit); yoksa eski hali
-	serit = Serit.new("res://assets/v57/patron/iki_ayakli", 96, 1.0, Vector2(48, 95))
+	serit = IskeletSerit.olustur("res://assets/v57/patron/iki_ayakli", 96, 1.0, Vector2(48, 95))
 	add_child(serit)
 	# only the legs and the hull's belly stop bullets
 	govde = Rect2(-34, -70, 68, 70)

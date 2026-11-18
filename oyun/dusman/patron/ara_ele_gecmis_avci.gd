@@ -8,7 +8,7 @@ func _kur() -> void:
 	boss_adi = "ELE GEÇMİŞ AVCI"
 	puan = 11000
 	# v5.8: Stable Diffusion ile çizildi (assets/v57, araclar/grafik/sd); yoksa eski hali
-	serit = Serit.new("res://assets/v57/patron/ele_gecmis_avci", 212, 1.0, Vector2(106, 104))
+	serit = IskeletSerit.olustur("res://assets/v57/patron/ele_gecmis_avci", 212, 1.0, Vector2(106, 104))
 	add_child(serit)
 	govde = Rect2(-92, -40, 184, 80)
 	ucan = true

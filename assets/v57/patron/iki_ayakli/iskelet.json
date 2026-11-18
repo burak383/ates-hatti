@@ -1,0 +1,350 @@
+{
+	"_aciklama": "Iki ayakli mekanik: govde nefesi, kule/omuz topu, kollar ve iki bacak ayri kemikler.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 30,
+	"adim_taban": 0.8,
+	"olum_sure": 1.5,
+	"isabet_itis": 26,
+	"kemikler": [
+		{
+			"ad": "kalca",
+			"ebeveyn": "",
+			"konum": [
+				48,
+				64
+			],
+			"aci": 0,
+			"bas_ofset": -18,
+			"uzunluk": 36,
+			"etki": 18
+		},
+		{
+			"ad": "govde",
+			"ebeveyn": "kalca",
+			"konum": [
+				48,
+				62
+			],
+			"aci": -90,
+			"uzunluk": 26,
+			"etki": 22
+		},
+		{
+			"ad": "kule",
+			"ebeveyn": "govde",
+			"konum": [
+				48,
+				40
+			],
+			"aci": -90,
+			"uzunluk": 10,
+			"etki": 10
+		},
+		{
+			"ad": "top_s",
+			"ebeveyn": "govde",
+			"konum": [
+				35,
+				33
+			],
+			"aci": -155,
+			"uzunluk": 22,
+			"etki": 6
+		},
+		{
+			"ad": "kol_s",
+			"ebeveyn": "govde",
+			"konum": [
+				22,
+				44
+			],
+			"aci": 90,
+			"bas_ofset": -4,
+			"uzunluk": 28,
+			"etki": 14
+		},
+		{
+			"ad": "kol_r",
+			"ebeveyn": "govde",
+			"konum": [
+				80,
+				50
+			],
+			"aci": 90,
+			"bas_ofset": -6,
+			"uzunluk": 28,
+			"etki": 10
+		},
+		{
+			"ad": "bacak_s",
+			"ebeveyn": "kalca",
+			"konum": [
+				34,
+				80
+			],
+			"aci": 105,
+			"uzunluk": 16,
+			"etki": 11
+		},
+		{
+			"ad": "bacak_r",
+			"ebeveyn": "kalca",
+			"konum": [
+				66,
+				80
+			],
+			"aci": 75,
+			"uzunluk": 16,
+			"etki": 11
+		}
+	],
+	"hareket": {
+		"bekle": {
+			"kalca": [
+				{
+					"sy": 0.01,
+					"f": 0.5
+				},
+				{
+					"y": 0.5,
+					"f": 0.5,
+					"faz": 0.25
+				}
+			],
+			"govde": {
+				"sy": 0.015,
+				"f": 0.5,
+				"faz": 0.1
+			},
+			"kule": {
+				"rot": 1.5,
+				"f": 0.3,
+				"faz": 0.2
+			},
+			"top_s": {
+				"rot": 2.0,
+				"f": 0.45,
+				"faz": 0.3
+			},
+			"kol_s": {
+				"rot": 1.5,
+				"f": 0.4,
+				"faz": 0.2
+			},
+			"kol_r": {
+				"rot": -1.5,
+				"f": 0.4,
+				"faz": 0.2
+			}
+		},
+		"yuru": {
+			"kalca": [
+				{
+					"y": 1.6,
+					"f": 2,
+					"k": "a"
+				},
+				{
+					"rot": 1.8,
+					"f": 1,
+					"k": "a"
+				}
+			],
+			"govde": {
+				"rot": -1.2,
+				"f": 1,
+				"faz": 0.25,
+				"k": "a"
+			},
+			"kule": {
+				"rot": 1.5,
+				"f": 2,
+				"faz": 0.3,
+				"k": "a"
+			},
+			"top_s": {
+				"rot": 2.5,
+				"f": 2,
+				"faz": 0.2,
+				"k": "a"
+			},
+			"bacak_s": [
+				{
+					"rot": 14.0,
+					"f": 1,
+					"k": "a"
+				},
+				{
+					"y": 1.6,
+					"f": 1,
+					"faz": 0.25,
+					"k": "a"
+				}
+			],
+			"bacak_r": [
+				{
+					"rot": 14.0,
+					"f": 1,
+					"faz": 0.5,
+					"k": "a"
+				},
+				{
+					"y": 1.6,
+					"f": 1,
+					"faz": 0.75,
+					"k": "a"
+				}
+			],
+			"kol_s": {
+				"rot": 3.0,
+				"f": 1,
+				"faz": 0.5,
+				"k": "a"
+			},
+			"kol_r": {
+				"rot": 3.0,
+				"f": 1,
+				"k": "a"
+			}
+		},
+		"hava": {
+			"kalca": {
+				"sy": 0.04
+			},
+			"bacak_s": {
+				"rot": 10.0
+			},
+			"bacak_r": {
+				"rot": -10.0
+			}
+		},
+		"saldiri": {
+			"kalca": [
+				{
+					"rot": 3.0,
+					"x": 3.0
+				},
+				{
+					"y": 1.0
+				}
+			],
+			"govde": [
+				{
+					"rot": 4.0
+				},
+				{
+					"sy": -0.03
+				}
+			],
+			"kule": {
+				"rot": 4.0,
+				"x": 2.0
+			},
+			"top_s": {
+				"rot": -5.0
+			},
+			"kol_s": {
+				"rot": -6.0
+			},
+			"kol_r": {
+				"rot": -8.0,
+				"x": 2.0
+			}
+		},
+		"isabet": {
+			"kalca": {
+				"y": 1.4,
+				"sy": -0.05,
+				"sx": 0.03
+			},
+			"govde": {
+				"rot": -3.0
+			},
+			"kule": {
+				"rot": -5.0,
+				"x": -1.5
+			},
+			"top_s": {
+				"rot": 5.0
+			},
+			"kol_s": {
+				"rot": 4.0
+			},
+			"kol_r": {
+				"rot": -4.0
+			}
+		},
+		"olum": {
+			"kalca": [
+				{
+					"y": 12.0,
+					"sy": -0.1,
+					"rot": 12.0
+				},
+				{
+					"rot": 4.0,
+					"f": 3.0,
+					"k": "y"
+				}
+			],
+			"govde": [
+				{
+					"rot": 18.0
+				},
+				{
+					"rot": 5.0,
+					"f": 3.4,
+					"faz": 0.3,
+					"k": "y"
+				}
+			],
+			"kule": [
+				{
+					"rot": 20.0,
+					"y": 5.0
+				},
+				{
+					"rot": 8.0,
+					"f": 2.7,
+					"k": "y"
+				}
+			],
+			"top_s": {
+				"rot": -25.0
+			},
+			"kol_s": [
+				{
+					"rot": 28.0
+				},
+				{
+					"rot": 6.0,
+					"f": 3.0,
+					"k": "y"
+				}
+			],
+			"kol_r": [
+				{
+					"rot": -35.0
+				},
+				{
+					"rot": 6.0,
+					"f": 3.2,
+					"faz": 0.4,
+					"k": "y"
+				}
+			],
+			"bacak_s": {
+				"sy": -0.3,
+				"y": -7.0,
+				"rot": 10.0
+			},
+			"bacak_r": {
+				"sy": -0.3,
+				"y": -7.0,
+				"rot": -10.0
+			}
+		}
+	}
+}
