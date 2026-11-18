@@ -1,6 +1,37 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.31 - AKICI ANİMASYONLAR (ve kurtarma)
+---------------------------------------
+* Kurtarma: bulut çalışma alanı silindiği için v5.30'un kaynağı Windows
+  paketinden geri çıkarıldı (derlenmiş betikler çözüldü, v5.18 yedeğiyle
+  birleştirildi, yorumlar yeniden yazıldı). Oyun v5.30 ile aynı davranır.
+* Oyuncu koşusu 8 yerine 24 kare (bütün nişan yönleri, iki oyuncu rengi).
+  Gövde, kollar ve silah RIFE ara kareleriyle akar; bacaklar gerçek
+  karelerden gelir (erimiş/çift bacak olmasın diye). Koşu hızı aynı.
+  Kaynak: araclar/grafik/v531/kosu_ara_kare.py.
+* Düşmanların koşusu 3 kat kare (askerler 11 -> 33, 4. bölüm 10 -> 30),
+  iki setin uçan düşmanları 8 -> 24 kare. Dönüş kareleri bozuk çıkan uçma
+  dizileri eski haliyle kaldı. Kaynak: araclar/grafik/v531/dusman_ara_kare.py.
+* Patronlar iskeletli animasyonla saniyede 60 karede oynuyor (26 patron):
+  tek görsel kemiklerle bükülür, nefes alır, yürür, saldırıda hazırlanıp
+  vurur ve geri teper, isabette yaylanarak ezilir, ölürken yalpalayıp
+  çöker; durumlar arası geçişler karışarak olur. Her patronun kemikleri
+  assets/v57/patron/<ad>/iskelet.json'da (game/iskelet_serit.gd). Eski
+  çizimli 4 ara patron (Kaya, Tırpan, Komiser, Muhafız) ve eski tank
+  değişmedi. Test için --iskeletsiz eski şeritleri gösterir.
+* Oyuncunun geçişleri: koşu ayakta duruşa en yakın kareden başlar, durunca
+  adımını tamamlar; zıplarken kısa uzama, inişte hızına göre ezilme ve
+  toz; atılmanın başında/sonunda esneme; her atışta 1 px geri itiş; suya
+  yumuşak batma. Fizik, hız ve vuruş kutuları değişmedi.
+* Düzeltilen çizim hataları: doğuşta ilk karede ayakların yere gömülmesi,
+  esnerken silah boyasının kayması, atılma hayaletlerinin yeni koşu
+  karelerini yanlış göstermesi.
+* Bilinen sınırlar: koşuda bacaklar 8 gerçek kareden geldiği için basan
+  ayak hafif kayar; zıplamada nişan yönü başına tek poz var; patronların
+  vuruş kutuları kemiklerle oynamaz (hareketler küçük tutuldu); büyük kol
+  savurmalarında ince doku şeridi görülebilir.
+
 v5.30 - DALLANAN YOLLAR
 -----------------------
 * 13. bölümde (KARANTİNA ŞEHRİ) ve 17. bölümde (YABAN ORMAN) yerin
