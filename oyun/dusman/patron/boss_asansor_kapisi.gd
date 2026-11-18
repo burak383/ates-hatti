@@ -10,7 +10,7 @@ func _kur() -> void:
 	puan = 22000
 	# v5.10: Stable Diffusion ile çizildi (assets/v57, araclar/grafik/sd; taretler
 	# taret_ciz.py ile eklendi); yoksa eski hali
-	serit = Serit.new("res://assets/v57/patron/kaf_kapisi", 216, 1.0, Vector2(105, 215))
+	serit = IskeletSerit.olustur("res://assets/v57/patron/kaf_kapisi", 216, 1.0, Vector2(105, 215))
 	add_child(serit)
 	govde = Rect2(-92, -192, 170, 192)
 	giris_tur = "yerinde"

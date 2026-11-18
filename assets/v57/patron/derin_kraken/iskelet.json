@@ -1,0 +1,65 @@
+{
+	"_aciklama": "Derin Kraken: ahtapot. Mantar kafa nefes alır, iki üst dokunaç yüksekte dalgalanır, üç alt dokunaç süzülür; saldırıda öne atılır. Konumlar kare resmindeki px.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 40,
+	"adim_taban": 0.6,
+	"olum_sure": 1.7,
+	"isabet_itis": 32,
+	"saldiri_hazirlik": 0.24,
+	"saldiri_vurus": 0.09,
+	"saldiri_sonum": 5.5,
+	"saldiri_yay": 13.0,
+	"saldiri_tut": 0.3,
+	"kemikler": [
+		{"ad": "kok", "ebeveyn": "", "konum": [104, 130], "aci": -90, "uzunluk": 95, "etki": 36},
+		{"ad": "dok_s", "ebeveyn": "kok", "konum": [38, 132], "aci": -90, "uzunluk": 66, "etki": 16},
+		{"ad": "dok_r", "ebeveyn": "kok", "konum": [170, 132], "aci": -90, "uzunluk": 66, "etki": 16},
+		{"ad": "alt_s", "ebeveyn": "kok", "konum": [78, 150], "aci": 100, "uzunluk": 50, "etki": 14},
+		{"ad": "alt_o", "ebeveyn": "kok", "konum": [104, 145], "aci": 90, "uzunluk": 58, "etki": 12},
+		{"ad": "alt_r", "ebeveyn": "kok", "konum": [130, 150], "aci": 80, "uzunluk": 50, "etki": 14}
+	],
+	"hareket": {
+		"bekle": {
+			"kok": [{"y": 1.2, "f": 0.6}, {"sx": 0.012, "sy": 0.02, "f": 0.6}],
+			"dok_s": {"rot": 4.0, "f": 0.4},
+			"dok_r": {"rot": -4.0, "f": 0.4, "faz": 0.3},
+			"alt_s": {"rot": 4.5, "f": 0.5, "faz": 0.2},
+			"alt_o": {"rot": 3.5, "f": 0.45, "faz": 0.5},
+			"alt_r": {"rot": -4.5, "f": 0.5, "faz": 0.7}
+		},
+		"yuru": {
+			"kok": [{"y": 1.8, "f": 2, "k": "a"}, {"rot": 1.0, "f": 1, "k": "a"}],
+			"dok_s": {"rot": 7.0, "f": 1, "k": "a"},
+			"dok_r": {"rot": -7.0, "f": 1, "faz": 0.5, "k": "a"},
+			"alt_s": {"rot": 10.0, "f": 1, "k": "a"},
+			"alt_o": {"rot": 8.0, "f": 1, "faz": 0.33, "k": "a"},
+			"alt_r": {"rot": 10.0, "f": 1, "faz": 0.66, "k": "a"}
+		},
+		"hava": {},
+		"saldiri": {
+			"kok": [{"y": 3.0, "sy": -0.04}, {"sx": 0.02}],
+			"dok_s": {"rot": 14.0},
+			"dok_r": {"rot": -14.0},
+			"alt_s": {"rot": -9.0},
+			"alt_o": {"rot": 6.0},
+			"alt_r": {"rot": 9.0}
+		},
+		"isabet": {
+			"kok": {"y": 2.0, "sy": -0.05, "sx": 0.03},
+			"dok_s": {"rot": -6.0},
+			"dok_r": {"rot": 6.0},
+			"alt_s": {"rot": 7.0},
+			"alt_r": {"rot": -7.0}
+		},
+		"olum": {
+			"kok": [{"y": 12.0, "sy": -0.14, "sx": 0.06}, {"rot": 2.0, "f": 3.0, "k": "y"}],
+			"dok_s": [{"rot": 22.0}, {"rot": 8.0, "f": 3.0, "k": "y"}],
+			"dok_r": [{"rot": -22.0}, {"rot": 8.0, "f": 3.3, "faz": 0.4, "k": "y"}],
+			"alt_s": [{"rot": -16.0}, {"rot": 6.0, "f": 3.4, "k": "y"}],
+			"alt_o": {"rot": 8.0},
+			"alt_r": [{"rot": 16.0}, {"rot": 6.0, "f": 3.1, "faz": 0.3, "k": "y"}]
+		}
+	}
+}

@@ -1,0 +1,71 @@
+{
+	"_aciklama": "Orman Ruhu (arcura): uçan ağaç ruhu. Gövde süzülür, yüz salınır, taç dalları ve iki kol dalgalanır, kökler sallanır; saldırıda öne eğilir. Konumlar kare resmindeki px.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 40,
+	"adim_taban": 0.6,
+	"olum_sure": 1.7,
+	"isabet_itis": 30,
+	"saldiri_hazirlik": 0.24,
+	"saldiri_vurus": 0.09,
+	"saldiri_sonum": 5.5,
+	"saldiri_yay": 13.0,
+	"saldiri_tut": 0.3,
+	"kemikler": [
+		{"ad": "kok", "ebeveyn": "", "konum": [88, 125], "aci": -90, "uzunluk": 90, "etki": 32},
+		{"ad": "kafa", "ebeveyn": "kok", "konum": [88, 75], "aci": -90, "uzunluk": 40, "etki": 20},
+		{"ad": "dal_s", "ebeveyn": "kok", "konum": [34, 70], "aci": -80, "uzunluk": 52, "etki": 20},
+		{"ad": "dal_r", "ebeveyn": "kok", "konum": [142, 70], "aci": -100, "uzunluk": 52, "etki": 20},
+		{"ad": "kol_s", "ebeveyn": "kok", "konum": [68, 95], "aci": 180, "uzunluk": 50, "etki": 13},
+		{"ad": "kol_r", "ebeveyn": "kok", "konum": [108, 93], "aci": 0, "uzunluk": 48, "etki": 13},
+		{"ad": "koklar", "ebeveyn": "kok", "konum": [88, 138], "aci": 0, "bas_ofset": -60, "uzunluk": 120, "etki": 13}
+	],
+	"hareket": {
+		"bekle": {
+			"kok": [{"y": 1.5, "f": 0.5}, {"rot": 0.8, "f": 0.25}],
+			"kafa": [{"rot": 1.5, "f": 0.3, "faz": 0.1}, {"y": 0.8, "f": 0.5, "faz": 0.3}],
+			"dal_s": {"rot": 3.5, "f": 0.4},
+			"dal_r": {"rot": -3.5, "f": 0.4, "faz": 0.3},
+			"kol_s": {"rot": 4.0, "f": 0.5, "faz": 0.2},
+			"kol_r": {"rot": -4.0, "f": 0.5, "faz": 0.6},
+			"koklar": [{"y": 1.0, "f": 0.8, "faz": 0.4}, {"sy": 0.02, "f": 0.6}]
+		},
+		"yuru": {
+			"kok": [{"y": 2.0, "f": 2, "k": "a"}, {"rot": 1.5, "f": 1, "k": "a"}],
+			"kafa": {"rot": 2.0, "f": 1, "faz": 0.2, "k": "a"},
+			"dal_s": {"rot": 6.0, "f": 1, "k": "a"},
+			"dal_r": {"rot": -6.0, "f": 1, "faz": 0.5, "k": "a"},
+			"kol_s": {"rot": 7.0, "f": 1, "faz": 0.2, "k": "a"},
+			"kol_r": {"rot": 7.0, "f": 1, "faz": 0.7, "k": "a"},
+			"koklar": {"y": 1.8, "f": 2, "faz": 0.3, "k": "a"}
+		},
+		"hava": {},
+		"saldiri": {
+			"kok": [{"y": 2.5, "rot": 1.5}, {"sy": -0.02}],
+			"kafa": {"y": 4.0, "rot": 3.0},
+			"dal_s": {"rot": -9.0},
+			"dal_r": {"rot": 9.0},
+			"kol_s": {"rot": -12.0},
+			"kol_r": {"rot": 12.0},
+			"koklar": {"x": -2.0}
+		},
+		"isabet": {
+			"kok": {"y": 1.8, "sy": -0.04, "sx": 0.025},
+			"kafa": {"rot": -4.0},
+			"dal_s": {"rot": 5.0},
+			"dal_r": {"rot": -5.0},
+			"kol_s": {"rot": 6.0},
+			"kol_r": {"rot": -6.0}
+		},
+		"olum": {
+			"kok": [{"y": 10.0, "sy": -0.1, "rot": 4.0}, {"rot": 2.0, "f": 3.0, "k": "y"}, {"x": 2.0, "f": 4.0, "k": "y"}],
+			"kafa": [{"y": 5.0, "rot": 8.0}, {"rot": 5.0, "f": 3.5, "k": "y"}],
+			"dal_s": [{"rot": -14.0}, {"rot": 6.0, "f": 3.0, "k": "y"}],
+			"dal_r": [{"rot": 14.0}, {"rot": 6.0, "f": 3.2, "faz": 0.4, "k": "y"}],
+			"kol_s": [{"rot": 22.0}, {"rot": 7.0, "f": 3.4, "k": "y"}],
+			"kol_r": [{"rot": -22.0}, {"rot": 7.0, "f": 3.1, "faz": 0.3, "k": "y"}],
+			"koklar": {"sy": -0.1}
+		}
+	}
+}

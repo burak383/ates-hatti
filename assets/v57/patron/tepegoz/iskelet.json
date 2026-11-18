@@ -1,0 +1,62 @@
+{
+	"_aciklama": "Kadim Bekçi (tepegöz): taş dev. Gövde ağır nefes alır, tek gözlü üst gövde hafif döner, yosunlu kollar sallanır, bacaklar basar; saldırıda yumruklar öne. Konumlar kare resmindeki px.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 34,
+	"adim_taban": 0.55,
+	"olum_sure": 1.8,
+	"isabet_itis": 26,
+	"saldiri_hazirlik": 0.28,
+	"saldiri_vurus": 0.1,
+	"saldiri_sonum": 5.0,
+	"saldiri_yay": 12.0,
+	"saldiri_tut": 0.3,
+	"kemikler": [
+		{"ad": "kok", "ebeveyn": "", "konum": [94, 140], "aci": 90, "bas_ofset": -80, "uzunluk": 150, "etki": 36},
+		{"ad": "gogus", "ebeveyn": "kok", "konum": [94, 85], "aci": -90, "uzunluk": 65, "etki": 26},
+		{"ad": "kol_s", "ebeveyn": "gogus", "konum": [36, 66], "aci": 80, "uzunluk": 78, "etki": 20},
+		{"ad": "kol_r", "ebeveyn": "gogus", "konum": [154, 66], "aci": 100, "uzunluk": 78, "etki": 20},
+		{"ad": "bacak_s", "ebeveyn": "kok", "konum": [64, 150], "aci": 90, "uzunluk": 34, "etki": 14},
+		{"ad": "bacak_r", "ebeveyn": "kok", "konum": [124, 150], "aci": 90, "uzunluk": 34, "etki": 14}
+	],
+	"hareket": {
+		"bekle": {
+			"kok": [{"y": 0.8, "f": 0.5}, {"sy": 0.006, "f": 0.5}],
+			"gogus": [{"rot": 0.6, "f": 0.25}, {"sy": 0.01, "f": 0.5, "faz": 0.1}],
+			"kol_s": {"rot": 2.5, "f": 0.4},
+			"kol_r": {"rot": -2.5, "f": 0.4, "faz": 0.5},
+			"bacak_s": {"sy": 0.01, "f": 0.5},
+			"bacak_r": {"sy": 0.01, "f": 0.5, "faz": 0.5}
+		},
+		"yuru": {
+			"kok": [{"y": 1.8, "f": 2, "k": "a"}, {"rot": 1.2, "f": 1, "k": "a"}],
+			"gogus": {"rot": 1.5, "f": 1, "faz": 0.25, "k": "a"},
+			"kol_s": {"rot": 7.0, "f": 1, "k": "a"},
+			"kol_r": {"rot": 7.0, "f": 1, "faz": 0.5, "k": "a"},
+			"bacak_s": {"rot": 4.0, "f": 1, "faz": 0.5, "k": "a"},
+			"bacak_r": {"rot": 4.0, "f": 1, "k": "a"}
+		},
+		"hava": {},
+		"saldiri": {
+			"kok": [{"y": 2.5, "sy": -0.02}],
+			"gogus": {"rot": 2.0, "y": 2.0},
+			"kol_s": {"rot": -14.0},
+			"kol_r": {"rot": 14.0}
+		},
+		"isabet": {
+			"kok": {"y": 1.5, "sy": -0.035, "sx": 0.02},
+			"gogus": {"rot": -2.0},
+			"kol_s": {"rot": 4.0},
+			"kol_r": {"rot": -4.0}
+		},
+		"olum": {
+			"kok": [{"y": 12.0, "sy": -0.12, "rot": 3.0}, {"rot": 1.5, "f": 3.0, "k": "y"}, {"x": 2.0, "f": 4.0, "k": "y"}],
+			"gogus": [{"rot": 4.0, "y": 4.0}, {"rot": 3.0, "f": 3.5, "k": "y"}],
+			"kol_s": [{"rot": 16.0}, {"rot": 6.0, "f": 3.0, "k": "y"}],
+			"kol_r": [{"rot": -16.0}, {"rot": 6.0, "f": 3.2, "faz": 0.4, "k": "y"}],
+			"bacak_s": {"sy": -0.1},
+			"bacak_r": {"sy": -0.1}
+		}
+	}
+}

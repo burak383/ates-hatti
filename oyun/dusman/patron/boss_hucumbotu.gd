@@ -16,7 +16,7 @@ func _kur() -> void:
 	son = true
 	puan = 16000
 	# v5.7: Stable Diffusion ile çizildi (assets/v57, araclar/grafik/sd/sd_isle.py);
-	serit = Serit.new("res://assets/v57/patron/hucumbotu",
+	serit = IskeletSerit.olustur("res://assets/v57/patron/hucumbotu",
 		200, 1.0, Vector2(100, 150))
 	add_child(serit)
 	# the hull above the water stops bullets; shots over it fly on to the weapons

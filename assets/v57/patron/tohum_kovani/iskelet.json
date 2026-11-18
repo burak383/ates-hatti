@@ -1,0 +1,82 @@
+{
+	"_aciklama": "Tohum Kovanı: iri kabuklu koza. Gövde nefes alır, iki turuncu kabuk lobu kalkıp iner, iç küre atar, ağız açılıp kapanır, iki anten ve iki alt dokunaç sallanır. Konumlar kare resmindeki px.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 40,
+	"adim_taban": 0.6,
+	"olum_sure": 1.7,
+	"isabet_itis": 26,
+	"saldiri_hazirlik": 0.24,
+	"saldiri_vurus": 0.09,
+	"saldiri_sonum": 5.5,
+	"saldiri_yay": 13.0,
+	"saldiri_tut": 0.3,
+	"kemikler": [
+		{"ad": "kok", "ebeveyn": "", "konum": [88, 160], "aci": -90, "uzunluk": 140, "etki": 40},
+		{"ad": "kure", "ebeveyn": "kok", "konum": [88, 75], "aci": 0, "bas_ofset": -26, "uzunluk": 52, "etki": 20},
+		{"ad": "agiz", "ebeveyn": "kok", "konum": [88, 122], "aci": 90, "uzunluk": 26, "etki": 15},
+		{"ad": "lob_s", "ebeveyn": "kok", "konum": [40, 62], "aci": 0, "bas_ofset": -26, "uzunluk": 52, "etki": 22},
+		{"ad": "lob_r", "ebeveyn": "kok", "konum": [136, 62], "aci": 0, "bas_ofset": -26, "uzunluk": 52, "etki": 22},
+		{"ad": "anten_s", "ebeveyn": "kok", "konum": [66, 14], "aci": 180, "uzunluk": 30, "etki": 8},
+		{"ad": "anten_r", "ebeveyn": "kok", "konum": [110, 14], "aci": 0, "uzunluk": 30, "etki": 8},
+		{"ad": "dok_s", "ebeveyn": "kok", "konum": [36, 140], "aci": 70, "uzunluk": 32, "etki": 12},
+		{"ad": "dok_r", "ebeveyn": "kok", "konum": [140, 140], "aci": 110, "uzunluk": 32, "etki": 12}
+	],
+	"hareket": {
+		"bekle": {
+			"kok": [{"y": 1.0, "f": 0.6}, {"sy": 0.008, "f": 0.6}],
+			"kure": {"sx": 0.05, "sy": 0.05, "f": 1.1},
+			"agiz": {"sy": 0.06, "f": 0.9, "faz": 0.2},
+			"lob_s": {"rot": -1.5, "y": -0.8, "f": 0.6},
+			"lob_r": {"rot": 1.5, "y": -0.8, "f": 0.6, "faz": 0.1},
+			"anten_s": {"rot": 5.0, "f": 0.9},
+			"anten_r": {"rot": -5.0, "f": 0.9, "faz": 0.4},
+			"dok_s": {"rot": 5.0, "f": 0.5, "faz": 0.1},
+			"dok_r": {"rot": -5.0, "f": 0.5, "faz": 0.6}
+		},
+		"yuru": {
+			"kok": [{"y": 1.5, "f": 2, "k": "a"}, {"rot": 1.0, "f": 1, "k": "a"}],
+			"kure": {"sx": 0.05, "sy": 0.05, "f": 2, "k": "a"},
+			"agiz": {"sy": 0.08, "f": 2, "k": "a"},
+			"lob_s": {"y": -1.2, "f": 2, "k": "a"},
+			"lob_r": {"y": -1.2, "f": 2, "faz": 0.25, "k": "a"},
+			"anten_s": {"rot": 6.0, "f": 2, "k": "a"},
+			"anten_r": {"rot": -6.0, "f": 2, "faz": 0.3, "k": "a"},
+			"dok_s": {"rot": 9.0, "f": 1, "k": "a"},
+			"dok_r": {"rot": 9.0, "f": 1, "faz": 0.5, "k": "a"}
+		},
+		"hava": {},
+		"saldiri": {
+			"kok": [{"y": 2.5, "sy": -0.03}],
+			"kure": {"sx": 0.18, "sy": 0.18},
+			"agiz": {"sy": 0.22},
+			"lob_s": {"rot": -4.0, "y": -2.5},
+			"lob_r": {"rot": 4.0, "y": -2.5},
+			"anten_s": {"rot": -7.0},
+			"anten_r": {"rot": 7.0},
+			"dok_s": {"rot": -10.0},
+			"dok_r": {"rot": 10.0}
+		},
+		"isabet": {
+			"kok": {"y": 1.6, "sy": -0.05, "sx": 0.03},
+			"kure": {"sx": -0.1, "sy": -0.1},
+			"agiz": {"sy": 0.12},
+			"anten_s": {"rot": 8.0},
+			"anten_r": {"rot": -8.0},
+			"dok_s": {"rot": 6.0},
+			"dok_r": {"rot": -6.0}
+		},
+		"olum": {
+			"kok": [{"y": 10.0, "sy": -0.12, "sx": 0.04}, {"rot": 1.5, "f": 3.0, "k": "y"}, {"x": 2.0, "f": 4.0, "k": "y"}],
+			"kure": [{"sx": -0.3, "sy": -0.3}, {"sx": 0.1, "sy": 0.1, "f": 6.0, "k": "y"}],
+			"agiz": {"sy": 0.3},
+			"lob_s": [{"rot": -6.0, "y": 5.0}, {"rot": 3.0, "f": 3.0, "k": "y"}],
+			"lob_r": [{"rot": 6.0, "y": 5.0}, {"rot": 3.0, "f": 3.2, "faz": 0.3, "k": "y"}],
+			"anten_s": {"rot": 22.0},
+			"anten_r": {"rot": -22.0},
+			"dok_s": {"rot": 16.0},
+			"dok_r": {"rot": -16.0}
+		}
+	}
+}

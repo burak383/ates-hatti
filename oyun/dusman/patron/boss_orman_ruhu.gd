@@ -9,7 +9,7 @@ func _kur() -> void:
 	son = true
 	puan = 22000
 	# v5.10: Stable Diffusion ile çizildi (assets/v57, araclar/grafik/sd); yoksa eski hali
-	serit = Serit.new("res://assets/v57/patron/arcura", 176, 1.0, Vector2(88, 70))
+	serit = IskeletSerit.olustur("res://assets/v57/patron/arcura", 176, 1.0, Vector2(88, 70))
 	add_child(serit)
 	govde = Rect2(-50, -50, 100, 140)
 	ucan = true

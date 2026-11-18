@@ -1,0 +1,75 @@
+{
+	"_aciklama": "Ana Yengeç: kabuklu yaratık. Gövde nefes alır, iki büyük kıskaç (dış kol + iç kol) açılıp kapanır, alt bacaklar adımlar, ağız titrer. Konumlar kare resmindeki px.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 36,
+	"adim_taban": 0.6,
+	"olum_sure": 1.7,
+	"isabet_itis": 30,
+	"saldiri_hazirlik": 0.26,
+	"saldiri_vurus": 0.09,
+	"saldiri_sonum": 5.5,
+	"saldiri_yay": 13.0,
+	"saldiri_tut": 0.3,
+	"kemikler": [
+		{"ad": "kok", "ebeveyn": "", "konum": [96, 125], "aci": 90, "bas_ofset": -45, "uzunluk": 90, "etki": 34},
+		{"ad": "agiz", "ebeveyn": "kok", "konum": [96, 136], "aci": 90, "uzunluk": 22, "etki": 14},
+		{"ad": "kol_s", "ebeveyn": "kok", "konum": [48, 100], "aci": -115, "uzunluk": 62, "etki": 18},
+		{"ad": "ic_s", "ebeveyn": "kok", "konum": [66, 94], "aci": -70, "uzunluk": 42, "etki": 13},
+		{"ad": "kol_r", "ebeveyn": "kok", "konum": [144, 100], "aci": -65, "uzunluk": 62, "etki": 18},
+		{"ad": "ic_r", "ebeveyn": "kok", "konum": [126, 94], "aci": -110, "uzunluk": 42, "etki": 13},
+		{"ad": "bacak_s", "ebeveyn": "kok", "konum": [42, 140], "aci": 80, "uzunluk": 50, "etki": 15},
+		{"ad": "bacak_r", "ebeveyn": "kok", "konum": [150, 140], "aci": 100, "uzunluk": 50, "etki": 15}
+	],
+	"hareket": {
+		"bekle": {
+			"kok": [{"y": 1.0, "f": 0.7}, {"sy": 0.008, "f": 0.7}],
+			"agiz": {"sy": 0.05, "f": 1.1, "faz": 0.2},
+			"kol_s": {"rot": 4.0, "f": 0.45},
+			"ic_s": {"rot": -5.0, "f": 0.45, "faz": 0.2},
+			"kol_r": {"rot": -4.0, "f": 0.45, "faz": 0.5},
+			"ic_r": {"rot": 5.0, "f": 0.45, "faz": 0.7},
+			"bacak_s": {"rot": 1.5, "f": 0.6, "faz": 0.3},
+			"bacak_r": {"rot": -1.5, "f": 0.6, "faz": 0.8}
+		},
+		"yuru": {
+			"kok": [{"y": 1.6, "f": 2, "k": "a"}, {"rot": 1.2, "f": 1, "k": "a"}],
+			"agiz": {"sy": 0.06, "f": 2, "k": "a"},
+			"kol_s": {"rot": 6.0, "f": 1, "k": "a"},
+			"ic_s": {"rot": -7.0, "f": 1, "faz": 0.2, "k": "a"},
+			"kol_r": {"rot": 6.0, "f": 1, "faz": 0.5, "k": "a"},
+			"ic_r": {"rot": -7.0, "f": 1, "faz": 0.7, "k": "a"},
+			"bacak_s": {"rot": 9.0, "f": 1, "k": "a"},
+			"bacak_r": {"rot": 9.0, "f": 1, "faz": 0.5, "k": "a"}
+		},
+		"hava": {},
+		"saldiri": {
+			"kok": [{"y": 3.0, "sy": -0.03}],
+			"agiz": {"sy": 0.1},
+			"kol_s": {"rot": 15.0},
+			"ic_s": {"rot": 13.0},
+			"kol_r": {"rot": -15.0},
+			"ic_r": {"rot": -13.0},
+			"bacak_s": {"rot": -3.0},
+			"bacak_r": {"rot": 3.0}
+		},
+		"isabet": {
+			"kok": {"y": 1.8, "sy": -0.05, "sx": 0.03},
+			"kol_s": {"rot": -6.0},
+			"ic_s": {"rot": 6.0},
+			"kol_r": {"rot": 6.0},
+			"ic_r": {"rot": -6.0}
+		},
+		"olum": {
+			"kok": [{"y": 10.0, "sy": -0.1, "rot": 4.0}, {"rot": 2.0, "f": 3.0, "k": "y"}],
+			"agiz": {"sy": 0.15},
+			"kol_s": [{"rot": 22.0}, {"rot": 6.0, "f": 3.0, "k": "y"}],
+			"ic_s": {"rot": 16.0},
+			"kol_r": [{"rot": -22.0}, {"rot": 6.0, "f": 3.2, "faz": 0.4, "k": "y"}],
+			"ic_r": {"rot": -16.0},
+			"bacak_s": {"rot": -10.0},
+			"bacak_r": {"rot": 10.0}
+		}
+	}
+}

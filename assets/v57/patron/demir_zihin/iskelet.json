@@ -1,0 +1,66 @@
+{
+	"_aciklama": "Demir Zihin: iri robot. Gövde ağır nefes alır, kafa hafif döner, iki anten titrer, kollar sallanır; saldırıda yumruklar öne atılır. demir_zihin_hasar klasörü de bu kemikleri kullanır. Konumlar kare resmindeki px.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 36,
+	"adim_taban": 0.6,
+	"olum_sure": 1.7,
+	"isabet_itis": 28,
+	"saldiri_hazirlik": 0.26,
+	"saldiri_vurus": 0.09,
+	"saldiri_sonum": 5.5,
+	"saldiri_yay": 13.0,
+	"saldiri_tut": 0.3,
+	"kemikler": [
+		{"ad": "kok", "ebeveyn": "", "konum": [104, 140], "aci": 90, "bas_ofset": -80, "uzunluk": 150, "etki": 38},
+		{"ad": "kafa", "ebeveyn": "kok", "konum": [104, 92], "aci": -90, "uzunluk": 40, "etki": 22},
+		{"ad": "anten_s", "ebeveyn": "kafa", "konum": [70, 58], "aci": 180, "uzunluk": 40, "etki": 8},
+		{"ad": "anten_r", "ebeveyn": "kafa", "konum": [138, 58], "aci": 0, "uzunluk": 40, "etki": 8},
+		{"ad": "kol_s", "ebeveyn": "kok", "konum": [48, 98], "aci": 95, "uzunluk": 82, "etki": 17},
+		{"ad": "kol_r", "ebeveyn": "kok", "konum": [160, 98], "aci": 85, "uzunluk": 82, "etki": 17}
+	],
+	"hareket": {
+		"bekle": {
+			"kok": [{"y": 0.9, "f": 0.6}, {"sy": 0.008, "f": 0.6}],
+			"kafa": [{"rot": 1.0, "f": 0.25}, {"y": 0.8, "f": 0.6, "faz": 0.2}],
+			"anten_s": {"rot": 3.0, "f": 1.1},
+			"anten_r": {"rot": -3.0, "f": 1.1, "faz": 0.4},
+			"kol_s": {"rot": 2.5, "f": 0.4},
+			"kol_r": {"rot": -2.5, "f": 0.4, "faz": 0.5}
+		},
+		"yuru": {
+			"kok": [{"y": 1.5, "f": 2, "k": "a"}, {"rot": 1.4, "f": 1, "k": "a"}],
+			"kafa": {"rot": 1.5, "f": 1, "faz": 0.2, "k": "a"},
+			"anten_s": {"rot": 5.0, "f": 2, "k": "a"},
+			"anten_r": {"rot": -5.0, "f": 2, "faz": 0.3, "k": "a"},
+			"kol_s": {"rot": 7.0, "f": 1, "k": "a"},
+			"kol_r": {"rot": 7.0, "f": 1, "faz": 0.5, "k": "a"}
+		},
+		"hava": {},
+		"saldiri": {
+			"kok": [{"y": 2.5, "sy": -0.025}],
+			"kafa": {"y": 4.0, "rot": 2.0},
+			"anten_s": {"rot": -6.0},
+			"anten_r": {"rot": 6.0},
+			"kol_s": {"rot": -14.0},
+			"kol_r": {"rot": 14.0}
+		},
+		"isabet": {
+			"kok": {"y": 1.6, "sy": -0.04, "sx": 0.025},
+			"kafa": {"rot": -3.0},
+			"anten_s": {"rot": 8.0},
+			"anten_r": {"rot": -8.0},
+			"kol_s": {"rot": 5.0},
+			"kol_r": {"rot": -5.0}
+		},
+		"olum": {
+			"kok": [{"y": 10.0, "sy": -0.1, "rot": 4.0}, {"rot": 2.0, "f": 3.0, "k": "y"}, {"x": 2.0, "f": 4.0, "k": "y"}],
+			"kafa": [{"y": 6.0, "rot": 8.0}, {"rot": 5.0, "f": 3.5, "k": "y"}],
+			"anten_s": [{"rot": 20.0}, {"rot": 6.0, "f": 4.0, "k": "y"}],
+			"anten_r": [{"rot": -20.0}, {"rot": 6.0, "f": 4.3, "k": "y"}],
+			"kol_s": [{"rot": 18.0}, {"rot": 6.0, "f": 3.0, "k": "y"}],
+			"kol_r": [{"rot": -18.0}, {"rot": 6.0, "f": 3.2, "faz": 0.4, "k": "y"}]
+		}
+	}
+}

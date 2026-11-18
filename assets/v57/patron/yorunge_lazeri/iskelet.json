@@ -1,0 +1,58 @@
+{
+	"_aciklama": "Yörünge Lazeri: kule/makine. Taban sabit, kule hafif titrer ve yaylanır, üç namlu saldırıda geri tepmeyle geri kayar, sarı lamba atar, yan modül hafif sallanır. Vuruş kutuları ve namlu noktaları oynamaz: sapmalar en çok 6-7 px. Konumlar kare resmindeki px.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 40,
+	"adim_taban": 0.6,
+	"olum_sure": 1.5,
+	"isabet_itis": 22,
+	"saldiri_hazirlik": 0.22,
+	"saldiri_vurus": 0.07,
+	"saldiri_sonum": 7.0,
+	"saldiri_yay": 17.0,
+	"saldiri_tut": 0.15,
+	"kemikler": [
+		{"ad": "sasi", "ebeveyn": "", "konum": [130, 225], "aci": 0, "bas_ofset": -70, "uzunluk": 140, "etki": 22},
+		{"ad": "kule", "ebeveyn": "sasi", "konum": [130, 170], "aci": 0, "bas_ofset": -52, "uzunluk": 120, "etki": 30},
+		{"ad": "namlu", "ebeveyn": "kule", "konum": [165, 155], "aci": 0, "uzunluk": 76, "etki": 14},
+		{"ad": "kabin", "ebeveyn": "sasi", "konum": [48, 190], "aci": 0, "bas_ofset": -34, "uzunluk": 68, "etki": 24},
+		{"ad": "lamba", "ebeveyn": "kule", "konum": [82, 142], "aci": -90, "uzunluk": 14, "etki": 12}
+	],
+	"hareket": {
+		"bekle": {
+			"sasi": {"y": 0.3, "f": 0.9},
+			"kule": [{"y": 0.5, "f": 0.7}, {"rot": 0.3, "f": 0.3, "faz": 0.2}],
+			"namlu": {"rot": 0.5, "f": 0.45, "faz": 0.3},
+			"kabin": {"rot": 0.5, "f": 0.4, "faz": 0.5},
+			"lamba": {"sx": 0.1, "sy": 0.1, "f": 1.3}
+		},
+		"yuru": {
+			"sasi": {"y": 0.5, "f": 2, "k": "a"},
+			"kule": [{"y": 0.8, "f": 2, "k": "a"}, {"rot": 0.5, "f": 1, "k": "a"}],
+			"namlu": {"rot": 0.8, "f": 2, "faz": 0.3, "k": "a"},
+			"kabin": {"rot": 0.8, "f": 1, "k": "a"},
+			"lamba": {"sx": 0.12, "sy": 0.12, "f": 2, "k": "a"}
+		},
+		"hava": {},
+		"saldiri": {
+			"kule": [{"rot": -0.8}, {"x": -2.5}],
+			"namlu": {"x": -6.0},
+			"kabin": {"rot": -1.0},
+			"lamba": {"sx": 0.3, "sy": 0.3}
+		},
+		"isabet": {
+			"sasi": {"y": 0.8},
+			"kule": [{"y": 1.2, "sy": -0.015}, {"rot": 0.8}],
+			"namlu": {"rot": -1.2},
+			"kabin": {"rot": 1.0}
+		},
+		"olum": {
+			"sasi": [{"y": 2.0, "sy": -0.03}, {"x": 1.2, "f": 9.0, "k": "y"}],
+			"kule": [{"y": 4.0, "rot": 2.0}, {"rot": 1.0, "f": 4.0, "k": "y"}],
+			"namlu": [{"rot": 6.0}, {"rot": 2.0, "f": 3.0, "k": "y"}],
+			"kabin": {"rot": -3.0},
+			"lamba": {"sx": -0.5, "sy": -0.5}
+		}
+	}
+}

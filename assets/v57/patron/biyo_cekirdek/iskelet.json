@@ -1,0 +1,71 @@
+{
+	"_aciklama": "Biyo Çekirdek: makine + canlı küre. Taban sabit, küre kalp gibi atar, borular titrer, yan tüpler salınır. Konumlar kare resmindeki px.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 40,
+	"adim_taban": 0.6,
+	"olum_sure": 1.6,
+	"isabet_itis": 22,
+	"saldiri_hazirlik": 0.24,
+	"saldiri_vurus": 0.08,
+	"saldiri_sonum": 6.0,
+	"saldiri_yay": 15.0,
+	"saldiri_tut": 0.2,
+	"kemikler": [
+		{"ad": "kok", "ebeveyn": "", "konum": [96, 180], "aci": 0, "bas_ofset": -85, "uzunluk": 170, "etki": 30},
+		{"ad": "kure", "ebeveyn": "kok", "konum": [96, 82], "aci": 0, "bas_ofset": -45, "uzunluk": 90, "etki": 38},
+		{"ad": "cekirdek", "ebeveyn": "kure", "konum": [96, 85], "aci": 0, "bas_ofset": -18, "uzunluk": 36, "etki": 16},
+		{"ad": "boru_s", "ebeveyn": "kok", "konum": [14, 38], "aci": 90, "uzunluk": 66, "etki": 11},
+		{"ad": "boru_r", "ebeveyn": "kok", "konum": [177, 46], "aci": 90, "uzunluk": 60, "etki": 11},
+		{"ad": "boru_u", "ebeveyn": "kok", "konum": [96, 28], "aci": 0, "bas_ofset": -75, "uzunluk": 150, "etki": 9},
+		{"ad": "tup_s", "ebeveyn": "kok", "konum": [47, 120], "aci": 90, "uzunluk": 22, "etki": 13},
+		{"ad": "tup_r", "ebeveyn": "kok", "konum": [145, 120], "aci": 90, "uzunluk": 22, "etki": 13}
+	],
+	"hareket": {
+		"bekle": {
+			"kok": {"y": 0.4, "f": 0.8},
+			"kure": [{"sx": 0.012, "sy": 0.016, "f": 0.7}, {"y": 0.6, "f": 0.7, "faz": 0.1}],
+			"cekirdek": [{"sx": 0.07, "sy": 0.07, "f": 1.4}, {"sx": 0.03, "sy": 0.03, "f": 0.7, "faz": 0.3}],
+			"boru_s": {"rot": 1.0, "f": 0.5},
+			"boru_r": {"rot": -1.0, "f": 0.5, "faz": 0.3},
+			"boru_u": {"y": 0.8, "f": 0.6, "faz": 0.2},
+			"tup_s": {"rot": 3.0, "f": 0.6, "faz": 0.1},
+			"tup_r": {"rot": -3.0, "f": 0.6, "faz": 0.6}
+		},
+		"yuru": {
+			"kok": {"y": 0.8, "f": 2, "k": "a"},
+			"kure": {"sy": 0.02, "f": 2, "k": "a"},
+			"cekirdek": {"sx": 0.08, "sy": 0.08, "f": 2, "k": "a"},
+			"tup_s": {"rot": 4.0, "f": 1, "k": "a"},
+			"tup_r": {"rot": -4.0, "f": 1, "k": "a"}
+		},
+		"hava": {},
+		"saldiri": {
+			"kure": [{"sx": 0.04, "sy": 0.05}, {"y": -2.0}],
+			"cekirdek": {"sx": 0.25, "sy": 0.25},
+			"boru_s": {"rot": -3.0},
+			"boru_r": {"rot": 3.0},
+			"boru_u": {"y": -1.5},
+			"tup_s": {"rot": -6.0},
+			"tup_r": {"rot": 6.0}
+		},
+		"isabet": {
+			"kok": {"y": 0.8},
+			"kure": {"sx": 0.03, "sy": -0.04},
+			"cekirdek": {"sx": -0.12, "sy": -0.12},
+			"boru_s": {"rot": 3.0},
+			"boru_r": {"rot": -3.0}
+		},
+		"olum": {
+			"kok": [{"y": 4.0, "sy": -0.03}, {"x": 1.5, "f": 9.0, "k": "y"}],
+			"kure": [{"sx": 0.05, "sy": -0.1}, {"sx": 0.03, "sy": 0.03, "f": 5.0, "k": "y"}],
+			"cekirdek": [{"sx": -0.3, "sy": -0.3}, {"sx": 0.1, "sy": 0.1, "f": 6.0, "k": "y"}],
+			"boru_s": [{"rot": 8.0}, {"rot": 3.0, "f": 3.0, "k": "y"}],
+			"boru_r": [{"rot": -8.0}, {"rot": 3.0, "f": 3.2, "k": "y"}],
+			"boru_u": {"y": 4.0},
+			"tup_s": {"rot": 12.0},
+			"tup_r": {"rot": -12.0}
+		}
+	}
+}

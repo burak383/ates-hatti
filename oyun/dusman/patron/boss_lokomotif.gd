@@ -12,7 +12,7 @@ func _kur() -> void:
 	son = true
 	puan = 22000
 	# v5.7: Stable Diffusion ile çizildi (araclar/grafik/sd); yoksa eski resim
-	serit = Serit.new("res://assets/v57/patron/lokomotif", 220, 1.0, Vector2(110, 210))
+	serit = IskeletSerit.olustur("res://assets/v57/patron/lokomotif", 220, 1.0, Vector2(110, 210))
 	add_child(serit)
 	govde = Rect2(-100, -48, 200, 48)
 	giris_tur = "sur"

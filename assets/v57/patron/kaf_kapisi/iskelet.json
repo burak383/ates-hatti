@@ -1,0 +1,65 @@
+{
+	"_aciklama": "Kadim Asansör Kapısı: sarmaşıklı taş kapı. Gövde bütün (hafif titreşir), kapı kanadı yaylanır, göz atar, sarmaşıklar sallanır, iki top geri tepmeyle geri kayar. Konumlar kare resmindeki px.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 40,
+	"adim_taban": 0.6,
+	"olum_sure": 1.6,
+	"isabet_itis": 20,
+	"saldiri_hazirlik": 0.22,
+	"saldiri_vurus": 0.07,
+	"saldiri_sonum": 7.0,
+	"saldiri_yay": 17.0,
+	"saldiri_tut": 0.15,
+	"kemikler": [
+		{"ad": "kok", "ebeveyn": "", "konum": [105, 205], "aci": -90, "uzunluk": 190, "etki": 55},
+		{"ad": "kapi", "ebeveyn": "kok", "konum": [105, 70], "aci": 90, "uzunluk": 125, "etki": 22},
+		{"ad": "goz", "ebeveyn": "kapi", "konum": [101, 92], "aci": 0, "bas_ofset": -12, "uzunluk": 24, "etki": 10},
+		{"ad": "yaprak_s", "ebeveyn": "kok", "konum": [50, 24], "aci": 90, "uzunluk": 42, "etki": 22},
+		{"ad": "yaprak_r", "ebeveyn": "kok", "konum": [160, 24], "aci": 90, "uzunluk": 42, "etki": 22},
+		{"ad": "top_u", "ebeveyn": "kok", "konum": [172, 87], "aci": 0, "uzunluk": 32, "etki": 9},
+		{"ad": "top_a", "ebeveyn": "kok", "konum": [172, 157], "aci": 0, "uzunluk": 32, "etki": 9}
+	],
+	"hareket": {
+		"bekle": {
+			"kok": [{"y": 0.5, "f": 0.5}, {"rot": 0.18, "f": 0.3}],
+			"kapi": {"sy": 0.006, "f": 0.5, "faz": 0.2},
+			"goz": {"sx": 0.08, "sy": 0.08, "f": 0.9},
+			"yaprak_s": {"rot": 1.8, "f": 0.4},
+			"yaprak_r": {"rot": -1.8, "f": 0.4, "faz": 0.3},
+			"top_u": {"rot": 0.7, "f": 0.5, "faz": 0.1},
+			"top_a": {"rot": -0.7, "f": 0.5, "faz": 0.6}
+		},
+		"yuru": {
+			"kok": [{"y": 0.8, "f": 2, "k": "a"}, {"rot": 0.4, "f": 1, "k": "a"}],
+			"yaprak_s": {"rot": 3.0, "f": 2, "k": "a"},
+			"yaprak_r": {"rot": -3.0, "f": 2, "faz": 0.3, "k": "a"}
+		},
+		"hava": {},
+		"saldiri": {
+			"kok": [{"y": 1.0}, {"sy": -0.01}],
+			"kapi": {"sy": 0.02},
+			"goz": {"sx": 0.25, "sy": 0.25},
+			"yaprak_s": {"rot": -3.0},
+			"yaprak_r": {"rot": 3.0},
+			"top_u": {"x": -6.0},
+			"top_a": {"x": -6.0}
+		},
+		"isabet": {
+			"kok": {"y": 1.2, "sy": -0.015},
+			"kapi": {"rot": 0.6},
+			"yaprak_s": {"rot": 4.0},
+			"yaprak_r": {"rot": -4.0}
+		},
+		"olum": {
+			"kok": [{"y": 6.0, "sy": -0.06, "rot": 1.2}, {"rot": 0.7, "f": 5.0, "k": "y"}, {"x": 2.0, "f": 9.0, "k": "y"}],
+			"kapi": {"sy": -0.03},
+			"goz": {"sx": -0.4, "sy": -0.4},
+			"yaprak_s": {"rot": 9.0},
+			"yaprak_r": {"rot": -9.0},
+			"top_u": {"rot": 6.0},
+			"top_a": {"rot": -6.0}
+		}
+	}
+}
