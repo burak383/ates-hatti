@@ -22,6 +22,7 @@ const KOS_SATIR := {0x01: "n", 0x02: "n", 0x03: "n", 0x04: "n", 0x05: "n",
 	0x06: "f", 0x07: "f", 0x08: "f", 0x09: "f", 0x0a: "f",
 	0x0c: "u", 0x0d: "u", 0x0e: "u", 0x0f: "u", 0x10: "u",
 	0x11: "d", 0x12: "d", 0x13: "d", 0x14: "d", 0x15: "d"}
+const KOS_KARE := 24                # v5.31: KOMANDO koşu döngüsündeki kare sayısı
 const HAVA_NISAN := ["y", "u", "f", "d", "f", "f", "a", "f", "f", "d", "f", "u", "y"]
 const AYAK := 18.0                  # karelerin kökü ayağın bu kadar üstünde
 
@@ -263,7 +264,9 @@ func _anahtar() -> String:
 		var satir: String = KOS_SATIR[kod]
 		if satir == "f":
 			ates = true
-		return "%s_%s_%s_%d_%d" % [pre, "kosa" if ates else "kos", satir, (_kos / 5) % 8, pal]
+		# v5.31: koşu 24 kare (RIFE ara kareleri, araclar/grafik/v531); döngü
+		# süresi eskisiyle aynı (40 fizik karesi), kare başına 5/3 fizik karesi
+		return "%s_%s_%s_%d_%d" % [pre, "kosa" if ates else "kos", satir, (_kos * 3 / 5) % KOS_KARE, pal]
 	return "%s_%02x_%d" % [pre, kod, pal]
 
 
@@ -271,6 +274,9 @@ func hayalet() -> void:
 	for g in _hayaletler:
 		if g[1] <= 0:
 			var s: Sprite2D = g[0]
+			# v5.31: kare atlas yerine Sprites.ust dokusundan da gelebilir
+			s.texture = sprite.texture
+			s.region_enabled = sprite.region_enabled
 			s.region_rect = sprite.region_rect
 			s.offset = sprite.offset
 			s.flip_h = sprite.flip_h
