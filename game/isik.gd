@@ -157,6 +157,8 @@ static func _yeni_isik(renk: Color, boy: float, guc: float) -> PointLight2D:
 func kur(lv) -> void:
 	level = lv
 	aktif = self
+
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	name = "HDIsik"
 	_tema = ORTAM.get(str(level.tema), {})
 	ortam = CanvasModulate.new()

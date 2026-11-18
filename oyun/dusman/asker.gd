@@ -48,7 +48,7 @@ func _sag() -> bool:
 
 
 func _yuz() -> void:
-	kod_attr = 0x03 | (0 if _sag() else 0x40)
+	kod_attr = 3 | (0 if _sag() else 64)
 
 
 func davran(delta: float) -> void:
@@ -88,6 +88,13 @@ func davran(delta: float) -> void:
 			if dy >= 16.0 or (dy <= -16.0 and randf() < 0.5):
 				vy = ZIPLA
 		_zipla(vy)
+		return
+	if dunya.col_at(global_position.x, global_position.y + 12.0) == 4:
+
+		Parcacik.kivilcim(global_position + Vector2(0, 10), Vector2.UP, 8, Color(0.6, 0.85, 1.0))
+		olu = true
+		_kutulari_kapat()
+		queue_free()
 		return
 	_kare_t += 1
 	if _kare_t >= 7:

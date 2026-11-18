@@ -122,6 +122,8 @@ const TEMALAR := {
 		"katman": [["batik_su", 0, 0.05, 0.02], ["batik_kaya", 0, 0.2, 0.1]]},
 	"magara": {"tiles": "res://assets/magara/tiles.tres", "json": "res://assets/magara/tiles.json",
 		"bg": "res://assets/magara/bg", "dusman": "x", "sus_renk": Color(0.85, 0.75, 0.95),
+
+		"sus_ozel": { "buz_kaya": Color(0.34, 0.25, 0.47), "kaya_buyuk": Color(0.55, 0.45, 0.68) },
 		"katman": [["magara_bg", 0, 0.05, 0.03], ["magara_orta", 64, 0.2, 0.1]]},
 	"yaban": {"tiles": "res://assets/yaban/tiles.tres", "json": "res://assets/yaban/tiles.json",
 		"bg": "res://assets/yaban/bg", "dusman": "x", "sus_renk": Color(0.8, 0.95, 0.8),
@@ -554,7 +556,7 @@ func _sus(root: Node, parent: Node, x: int, y: int, ch: String) -> void:
 	var gy := _ground_top_below(x, y)
 	# the surface is 6 px below the cell top; sink the foot 2 px into it
 	s.position = Vector2(x * 16 + 8 - floorf(r.size.x / 2), gy + 8 - r.size.y)
-	s.modulate = tema.get("sus_renk", Color.WHITE)
+	s.modulate = tema.get("sus_ozel", { }).get(d[0], tema.get("sus_renk", Color.WHITE))
 	_add(root, parent, s)
 
 

@@ -1,6 +1,230 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.30 - DALLANAN YOLLAR
+-----------------------
+* 13. bölümde (KARANTİNA ŞEHRİ) ve 17. bölümde (YABAN ORMAN) yerin
+  yukarısından giden ikinci bir güzergâh var (10. satırda çelik geçitler):
+  - 17. bölüm, 26-88. sütunlar: ilk tepeden yukarı zıplayınca ağaç
+    tepelerinden giden üst yol başlar. Alttaki zehirli havuzu ve çukur
+    köprülerini atlar; üstte sıçrayanlar, salyangoz ve sporlar bekler,
+    3 kapsülü üst yolun üstündedir.
+  - 13. bölüm, 134-180. sütunlar: tepeden çatı geçitlerine çıkılır, yol
+    tavan bloğunun altından geçer; askerler ve spor bekler, 9 kapsülü bu
+    yoldadır.
+  - Her iki üst yolun sonunda zıplayınca alınan gizli bir can var.
+  - Aradaki boşluklardan düşen alt yola iner, ölmez. Araç üst yola
+    çıkamaz (araçla gelen alt yoldan gider).
+* Bölüm dosyaları (levels/bolum13.txt, bolum17.txt) elle düzenlendi;
+  araclar/bolum/asama2_bolumler.py ile yeniden üretilmemeli.
+
+v5.29 - ARKA PLAN HEDEFLERİ: UFUKTAKİ TOPÇU KULELERİ
+---------------------------------------------------
+* 6, 7, 13, 17 ve 18. bölümlerde ufukta topçu kuleleri var (Galuga'daki
+  arka plan topları gibi). Bütün ön planın ardında, puslu renkte durur ve
+  kamera kayarken yavaş kayar; uzakta olduğu hissedilir.
+* Ekrandayken arada bir ateş eder: durduğun yere kırmızı bir nişan
+  halkası düşer, üstüne soluk bir ışın iner. Halka daralıp yanıp sönmeye
+  başlar, sonunda mermi yukarıdan iner ve orada patlar: halkadan çekil.
+  Araçtayken mermi aracı vurur.
+* Kulenin tepesine yalnız yukarı ya da çapraz yukarı giden mermiler
+  ulaşır (düz atışlar önündeki düşmanlara gitsin diye içinden geçer).
+  Yıkılınca 3000 puan ve "ARKA PLAN HEDEFİ!" yazısı.
+* Patron savaşında ve bölüm sonunda ateş etmez. Bot koşularında ve
+  meydan okumalarda konmaz. Yerini oyun seçer (Dunya.ARKA_HEDEF_BOLUM),
+  bölüm dosyaları değişmedi. Kod: oyun/dusman/arka_topcu.gd (çizim kodla).
+
+v5.28 - ÇELİK KAPLAN: BİNİLEBİLEN ARAÇ
+-------------------------------------
+* 6, 13, 17 ve 18. bölümlerde düz bir zemine küçük bir zırhlı araç
+  konuldu (Metal Slug'daki tank gibi). Yanındayken AŞAĞI'ya bas ya da
+  üstüne zıplayıp in: binersin (ilk seferde "ARACA BİN: AŞAĞI" yazar,
+  yanındayken üstünde bir ok yanıp söner).
+* İçerideyken: SOL/SAĞ sür, ZIPLA hopla, ATEŞ makineli (YUKARI ile yukarı,
+  YUKARI+yön ile çapraz, AŞAĞI ile çapraz aşağı nişan), ATIL top (yavaş
+  dolar, geri teper), AŞAĞI+ZIPLA in. Küçük düşmanları ezer.
+* Sen vurulmazsın, hasarı araç alır (üstündeki çubuk). Canı azalınca
+  duman çıkarır; bitince seni dışarı fırlatır (kısa koruma), yanıp söner
+  ve patlayıp çevresindeki düşmanlara vurur. Araçla çukura düşersen sen
+  de düşersin.
+* Toplanırlar araçtayken de alınır. Bot koşularında ve meydan
+  okumalarda araç konmaz. Çizim: araclar/grafik/v528/arac_v528.py.
+  Test: ARAC_CAN=3 ortam değişkeni aracı düşük canla başlatır.
+
+v5.27 - ÜÇ CİNS YARDIMCI DRON
+-----------------------------
+* Dronun varken yeni bir D kapsülü alınca dron sıradaki cinse dönüşür
+  (adı yazar, rengi değişir): SALDIRI (eskisi: sen ateş ettikçe ateş eder)
+  -> KALKAN (çevrende döner, değdiği düşman mermisini söndürür, her
+  mermiden sonra kısa dinlenir) -> AVCI (kendi başına en yakın düşmana
+  ateş eder) -> yine SALDIRI. Test: --silah H --dron 0|1|2.
+
+v5.26 - ZİHİN PARÇALARI VE GİZLİ SON
+------------------------------------
+* ZİHİN PARÇASI: Demir Zihin'in çekirdeğinden kopmuş beş parça 2, 6, 10, 14
+  ve 18. bölümlere saklandı. Yerden yüksekte süzülür, yalnız yakınındayken
+  görünür (uzaktan arada bir kıvılcım atar); zıplayıp dokunan alır (5000
+  puan). Bölüm başında "BU BÖLÜMDE BİR ZİHİN PARÇASI SAKLI" yazar; alınan
+  parça kalıcıdır, o bölümde bir daha çıkmaz. Yerini oyun seçer
+  (Dunya.PARCA_BOLUM), bölüm dosyaları değişmedi.
+* GİZLİ SON: beş parça da alınmışken oyun (hikâye ya da arcade) bitirilirse
+  jenerikten önce ayrı bir son gösterilir. Test: --gizli-son.
+
+v5.25 - ELE GEÇİRİLMİŞ MAKİNELER
+--------------------------------
+* 2. perdede (12. bölüm ve sonrası) Demir Zihin'in makinelerini Kovan
+  sarmış görünür: asker, nişancı, siper nişancısı, dron, taret ve lazer
+  taretinin üstünde nabız gibi atan mor et lekeleri (bulasik.gdshader) ve
+  kıpırdayan dallar var.
+* Bu makineler ölünce içlerinden Kovan yaratığı çıkar: asker (%60) ve
+  dron, taretten süzülen spor; nişancı (%60) ve siper nişancısından
+  yengeç; lazer taretinden sıçrayan. Tanım: Dusman.BULASIK.
+* 1. perde (1-11. bölümler) değişmedi.
+
+v5.24 - SEKTİRME VE KIRILIR SİPER
+---------------------------------
+* SEKTİRME: atılmanın ilk 0,15 saniyesinde değen düşman mermisi sönmez;
+  güçlü bir mermi olarak en yakın düşmana (yoksa geldiği yöne) geri gider.
+  "SEKTİ!" yazar, 200 puan, kısa ağır çekim. Atış sayılmaz.
+* KIRILIR SİPER: sabit nişancıların (taret, lazer tareti, siper ve
+  nişancı) 76 piksel önüne, düz zemine çelik siper konur (21 bölümde 41
+  tane; yerleri oyun kendisi seçer, bölüm dosyaları değişmedi). Düşman
+  mermileri sipere çarpıp söner; 6 mermide dağılır, hasarı üstünde görünür.
+  Oyuncunun mermisi ve gövdeler ona takılmaz. Çizim:
+  araclar/grafik/v524/siper_v524.py.
+
+v5.23 - AŞIRI YÜKLEME VE TEK VURUŞ
+----------------------------------
+* AŞIRI YÜKLEME: SELECT'i basılı tut (yaklaşık yarım saniye). Eldeki özel
+  silahın bir seviyesi feda edilir (1. seviyedeyse silah gider, yedek varsa
+  o ele gelir); karşılığında çevredeki düşman mermileri söner, düşmanlar
+  hasar alır, kısa dokunulmazlık gelir. Etki silahın seviyesiyle büyür;
+  3. seviyede ekrandaki bütün mermiler söner. Kısa basış yine silah
+  değiştirir. Tüfekle yapılamaz.
+* TEK VURUŞ (ÖZEL MODLAR): açıkken her zorlukta tek kalp; bölüm kredisi
+  1,5 kat. MEYDAN OKUMA'yı etkilemez.
+
+v5.22 - MAĞAZA VE İKİNCİ SİLAH YUVASI
+-------------------------------------
+* KREDİ: her bölüm sonunda o bölümde toplanan puanın yüzde biri kadar kredi
+  (NORMAL x1.5, ZOR x2); MEYDAN OKUMA'da yeni rekor madalyası da kredi verir
+  (bronz 40, gümüş 80, altın 150).
+* MAĞAZA (ÖZEL MODLAR > MAĞAZA): krediyle kalıcı yetenek alınır, aynı anda
+  en çok ikisi takılır: ZIRH PLAKASI (+1 kalp), YEDEK ASKER (+1 can), HAZIR
+  SİLAH (yeni silah 2. seviyeden), SAĞLAM KABZA (vurulunca seviye düşmez),
+  SİLAH MİRASI (ölünce silah kalır), SOĞUTUCU (üçte bir az ısınma),
+  REFAKATÇİ DRON (her bölüme dronla başla). Yetenekler MEYDAN OKUMA'da ve
+  test botunda sayılmaz. Tanımlar: game/magaza.gd.
+* İKİNCİ SİLAH YUVASI: elinde özel silah varken başka bir silah alırsan
+  eskisi yedeğe geçer; SELECT (klavyede \ ya da Shift) ile ikisi arasında
+  geçilir. Yedekteki silahın aynısını alınca ona geçip güçlenir; silahını
+  kaybedince yedek eline gelir. Göstergede rozetin yanında küçük kutu.
+  Yedek silah sonraki bölüme taşınır.
+* Test seçeneği: --yedek HARF.
+
+v5.21 - ARCADE VE MEYDAN OKUMA
+------------------------------
+Operation Galuga ve türün yeni oyunlarıyla karşılaştırmadan çıkan ilk adım:
+bölümleri bitirenin dönüp oynayacağı iki mod. Ana menüde ÖZEL MODLAR
+(TEST BOTU da oraya taşındı).
+* ARCADE: hikâye, harita ve karne yok; 21 bölüm arka arkaya, devam hakkı
+  yok. Vurulmadan öldürdükçe puan çarpanı büyür (düşman başına +0.1, en çok
+  x5; vurulunca x1'e döner), ekranın altında yazar. Ayrı sıralama: EN İYİLER'de
+  ARCADE 1 OYUNCU / ARCADE 2 OYUNCU sayfaları.
+* MEYDAN OKUMA: 10 kısa görev (game/meydan.gd): süreye karşı koşu (1 ve 5),
+  hasarsız patron (Zehir Tankı, Kara Akbaba, Şahmeran), belirli silahla
+  patron (Çelik Dev, Ağır Muhafız, Demir Zihin), ateş etmeden geçiş (7),
+  son patron. Görev patronun hemen önünde başlar; süreye göre altın / gümüş
+  / bronz madalya, en iyisi saklanır. Görevin bölümü açılmış olmalı.
+* Test seçenekleri: --meydan ID, --arcade.
+
+v5.20 - GEÇİŞLER VE TAM OYUN İNCELEMESİ
+---------------------------------------
+Test botu 21 bölümü pencereli olarak baştan sona oynadı; her bölümden sık
+aralıklı görüntü alındı, yeni denetimler (aşağıda) çalıştırıldı.
+Geçişler
+* Doğuş: oyuncu ekrana bir anda konmuyor. Gökten ışık sütunu iner, karakter
+  ışının içinde incecik belirip yerine oturur (bölüm başı, can kaybı, çukurdan
+  kurtulma); yeni "dogus" sesi.
+* Çukura düşünce kamera aşağıda kaldıysa artık bir karede zıplamıyor: önce
+  hızla yukarı kayar, oyuncu sonra iner.
+* Kamera oyuncuya bir karede en çok 5 px (dikeyde 6) yetişir: ara patron
+  yenilip ekran kilidi açılınca ya da kamera durağı bitince görüntü
+  sıçramaz, kayar.
+* Bölüm sonu: eskiden patron ölünce her şey (havadaki oyuncu ve mermiler
+  dahil) donuyordu. Artık düşmanlar durur, düşman mermileri kıvılcımla
+  söner, oyuncu yere iner ve silahını havaya kaldırır; kendi mermileri
+  yoluna devam eder.
+* Müzik bıçak gibi kesilmiyor: çalan şarkı yarım saniyede sönerken yenisi
+  başlar (patron müziği, bölüm sonu, ekranlar arası).
+* Can gidince karakter kızıl parlar, ekran kısa sarsılır; yerdeki ceset
+  yok olmadan önce yanıp söner, ardında küçük bir toz kalır.
+* Görünmez asker kapısı ekranın içindeyse asker yoktan var olmuyor: önce
+  kızıl bir ışınlanma sütunu, asker onun içinden çıkar.
+* Patron parçası parlaması, gaz bulutu ve silah boyası gölgelendiricileri
+  açılışta önceden derleniyor (ilk görünüşteki bir karelik takılma).
+Çizim
+* Patron parçasına isabet: keskin kenarlı dikdörtgen parlama yerine
+  kenarlara doğru sönen yumuşak ışıma.
+* Zehirli gaz bulutu düz yeşil leke değil: kaynayan dört tonlu piksel doku.
+* Kovan Mağarası'ndaki açık lila kaya lekeleri koyu mor kaya oldu.
+* Çöl Rafinerisi'nin depo duvarı karartıldı (öndeki oyunla yarışıyordu).
+* Elektrikli zeminin ışığı yarıya indi (Kadim Kalıntı'da ekranı yakıyordu).
+Mantık
+* Suya inen asker suda dikilip kalmıyor, batıyor.
+* Botun "dar zıplama, tek yol, ıskalayan ölür" dediği üç yer kolaylaştı:
+  4. bölüm sütun 123 (son basamak kuleye bir karo yaklaştı), 10. bölüm sütun
+  123 (alt platform bir karo uzadı, üstündeki nişancı geriye alındı), 16.
+  bölüm sütun 57 ve 197 (platformlar birer karo uzadı).
+Test araçları
+* --dusman-denet artık şunları da yazar: çizimin altı ile zemin arasındaki
+  fark (havada / gömülü çizim), ekranın ortasında beliren düşman, kamera ve
+  oyuncu sıçramaları, istenip bulunamayan kareler.
+* --shots hızlı botta da çalışır, pencerenin tamamını (gösterge dahil) çeker.
+
+v5.19 - AKICILIK, MERMİLER, DÜŞMANLAR, SİLAH VE PATRONLAR
+---------------------------------------------------------
+Akıcılık
+* Fizik ara değerlemesi açık: 60 karelik fizik 120/144/360 Hz ekranda
+  pürüzsüz çiziliyor; ışınlanma/doğuşta sıfırlanıyor, yeni düğümler (0,0)'dan
+  kaymıyor. Paralaks arka plan alt piksel kayıyor.
+* Düşman/patron/ses betikleri bölüm başında arka planda önceden yükleniyor
+  (OnYukleyici): ilk karşılaşmadaki 13-40 ms takılmalar gitti.
+* HD iç ölçek en çok 6 kat, ışıma (bloom) daha ucuz: 4K'da ekran kartı yükü azaldı.
+Mermiler
+* Mermi sınırı dolunca artık ses çıkmıyor (eskiden ses var mermi yoktu).
+  Sınırlar ve hızlar arttı; oyuncu mermilerinin yeni resimleri ilk karede görünür.
+Düşmanlar
+* Demir Fabrika sandığı tam boy çizildi: üstündeki nişancılar havada durmuyor,
+  üst üste sandıklar arasında boşluk yok.
+* Kum torbası nişancısı torbaların ardına saklanıyor (o sırada mermiyi
+  torbalar tutar), kalkıp nişan alıyor, ikişer atıp yeniden saklanıyor.
+* Ayakta nişancı atışta geri tepiyor; büyük düşman setlerinde ağız alevi yalnız
+  atışta görünüyor ve seriler arasında birkaç adım yer değiştiriyor.
+* Bir anda çok düşman çıkmıyor: hareketli düşmanlar en az 9 karede bir doğar,
+  ekranda en çok 5 tanesi birlikte bulunur (asker kapıları da bekler).
+Oyuncu ve silah
+* Suda yüzerken karakter göğsüne kadar suya gömülü; dalınca yalnız miğferi
+  görünüyor; namlu da aynı yerden ateş ediyor.
+* Elindeki silah silahın renginde ve her silahın namluda kendi kiti var
+  (soğutma delikleri, üç ağızlı namlu, lazer bobinleri, yakıt tüpü, hedef
+  lazeri, roket tüpü, şimşek çatalları, bomba tamburu).
+* Yeni silah alınca adı yazıyor, silahın renginde halka ve ışık, karakter o
+  renkte parlıyor, göstergedeki rozet yanıp sönüyor.
+Patronlar
+* Saldırılar her turda karışık sırayla geliyor (ilk saldırı hariç), aynısı
+  art arda gelmiyor; molalar değişken.
+* Veriyle tanımlı 26 patronun her saldırısının iki başka biçimi var
+  (süpürme, kaydırmalı yelpaze, roket duvarı, aldatmalı hücum, çift sıçrayış,
+  iki dalga yağmur, gidip dönen dalış...).
+* 2. evrede ara sıra iki saldırı arka arkaya; canın %30'u kalınca öfke:
+  kısa molalar, kızıl nabız.
+Temizlik
+* Kullanılmayan eski patron çizimleri ve yedek arka planlar silindi, patron
+  betiklerindeki eski/yeni çatalları kaldırıldı (bkz. TEMIZLIK.md).
+* Test: 21 bölümün hepsi test botuyla bitti.
+* Yeni test seçenekleri: --olcum DOSYA (kare süreleri), --dusman-denet DOSYA.
+
 v5.18 - 21. BÖLÜM ARKA PLANI
 -----------------------------
 * 21 Kızıl Kalp'in duvarı Stable Diffusion ile yeniden çizildi: dev bir

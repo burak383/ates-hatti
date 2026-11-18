@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Ateş Hattı"
-config/version="5.18"
+config/version="5.30"
 config/description="Ateş Hattı - yandan kaydırmalı aksiyon oyunu"
 run/main_scene="res://game/ekran.tscn"
 config/features=PackedStringArray("4.7")
@@ -28,6 +28,7 @@ window/size/viewport_height=720
 
 common/physics_ticks_per_second=60
 common/max_physics_steps_per_frame=4
+common/physics_interpolation=true
 
 [rendering]
 

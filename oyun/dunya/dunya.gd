@@ -25,6 +25,16 @@ const SAYILMAZ := ["grenade", "shockwave", "tank_mermisi", "akbaba_fuze", "kaya_
 	"kulube", "weapon_item", "flying_capsule", "zehir_gazi", "gaz_bacasi", "alev_jeti", "elektrik_zemin",
 	"kiris", "soldier_generator", "grenade_generator"]
 
+
+
+
+
+const ON_YUKLE:= ["soldier", "drone", "yaratik", "grenade", "shockwave", "tank_mermisi", "akbaba_fuze",
+	"kaya_tasi", "weapon_item", "zehir_gazi", "dusen", "flying_capsule"]
+const KALABALIK_TURLER:= ["soldier", "yaratik", "uzayli", "orumcek_bot", "drone", "grenade_thrower"]
+const KALABALIK_SINIRI:= 5
+const KALABALIK_ARA:= 9
+
 static var aktif: Dunya
 
 # -------------------------------------------------- bölüm özellikleri ----
@@ -91,10 +101,38 @@ var _bilinmeyen := {}
 var denetci = null                  # test botunun denetçisi (Denetci5), çalışıyorsa
 var son_kare_usec := 0              # son fizik karesinin süresi (test botu için)
 var vurulma := 0                    # oyuncu kaç kez vuruldu
+var _son_kalabalik_dogum:= -999
+var _kalabalik_kare:= -1
+var _kalabalik:= 0
 var dogan := 0                      # v5.4: doğan (öldürülebilir) düşman sayısı (derece için)
 var nehre_dusme := 0                # v5.5: başarımlar için
 var _patron_vurulma := -1           # patron gelince kaç kez vurulmuştu
 var hit_log: FileAccess = null      # --vurulma-log
+
+
+const SIPER_ONUNE:= ["turret", "lazer_taret", "sandbag_sniper", "sniper"]
+const SIPER_UZAK:= 76.0
+const SIPER_ARA:= 110.0
+var _siper_adaylari: Array = []
+
+
+const PARCA_BOLUM:= { 2: 0.35, 6: 0.6, 10: 0.45, 14: 0.7, 18: 0.5 }
+const PARCA_YUKSEK:= 76.0
+
+
+const ARAC_BOLUM:= { 6: 0.1, 13: 0.12, 17: 0.08, 18: 0.1 }
+static var arac_etkin:= true
+
+
+const ARKA_HEDEF_BOLUM:= { 6: [0.3, 0.68], 7: [0.4], 13: [0.45], 17: [0.35, 0.7], 18: [0.3, 0.72] }
+
+var carpan_acik:= false
+var carpan:= 1.0
+const CARPAN_ADIM:= 0.1
+const CARPAN_SINIR:= 5.0
+
+var meydan:= { }
+var meydan_neden:= ""
 
 
 ## `sahne`: bolumN.tscn'den açılmış ama ağaca eklenmemiş kök.
@@ -146,9 +184,28 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 				_bayrak_ekle(m.position)
 			else:
 				_yerler.append({"tur": t, "attrs": int(m.get("attrs")), "pos": m.position, "oldu": false})
+	_siper_adaylari = []
+	for y in _yerler:
+		if y.tur in SIPER_ONUNE:
+			_siper_adaylari.append(y.pos)
+
+
+	for y in _yerler:
+		DusmanKatalogu.betik(y.tur)
+	for tur_ in ON_YUKLE:
+		DusmanKatalogu.betik(tur_)
 	var patronlu := _yerler.any(func(y): return y.tur.begins_with("boss_"))
 	if end_x <= 0.0 and not patronlu:
 		end_x = level_size.x - 96.0
+	if not meydan.is_empty() and meydan.bas is String:
+
+		var on_ek: String = "boss_" if meydan.bas == "patron" else "ara_"
+		for y in _yerler:
+			if y.tur.begins_with(on_ek):
+				test_x = maxf(0.0, y.pos.x - VIEW.x - 24.0)
+				break
+	elif not meydan.is_empty() and int(meydan.bas) > 0:
+		test_x = int(meydan.bas) * 16.0
 	sahne.free()
 	var fiz := Node2D.new()
 	fiz.name = "Fizik"
@@ -201,12 +258,18 @@ func _ready() -> void:
 		o.girdi = girdiler[i]
 		o.dunya = self
 		var ek := "" if i == 0 else "2"
-		o.canlar = int(tasinan.get("lives" + ek, Ayar.d("can")))
+		o.canlar = int(tasinan.get("lives" + ek, int(Ayar.d("can")) + (1 if Magaza.var_mi("yedek") else 0)))
 		o.silah_no = int(tasinan.get("weapon" + ek, Silahlar.NORMAL))
 		o.silah_seviye = int(tasinan.get("seviye" + ek, 1))
+		o.yedek_silah = int(tasinan.get("yedek" + ek, -1))
+		o.yedek_seviye = int(tasinan.get("yedek_sev" + ek, 1))
 		o.hizli = bool(tasinan.get("rapid" + ek, false))
 		aktorler.add_child(o)
 		oyuncular.append(o)
+	_siperleri_yerlestir()
+	_parca_yerlestir()
+	_arac_yerlestir()
+	_arka_hedef_yerlestir()
 	# HD-2D ışıklar, parçacıklar, merdivenler, köprü direkleri, hava
 	HDIsik.aktif = null
 	Parcacik.aktif = null
@@ -263,6 +326,11 @@ var _bot_us := 0
 
 
 func _physics_process(delta: float) -> void:
+
+
+	if kamera:
+		kamera.cam_onceki = cam
+		kamera.onceki = kamera.position
 	if tamam:
 		return
 	# bir oyun karesinin süresi: bu kareden öncekine kadar geçen zaman, botun
@@ -308,15 +376,146 @@ func _physics_process(delta: float) -> void:
 				break
 	if hud:
 		hud.yenile()
+	if not meydan.is_empty() and _meydan_adim():
+		return
 	for o in oyuncular:
 		if o.canli() and end_x > 0.0 and o.global_position.x >= end_x:
 			bolum_bitti()
 			break
 
 
+func _arka_hedef_yerlestir() -> void:
+	if not arac_etkin or not ARKA_HEDEF_BOLUM.has(bolum_no) or not meydan.is_empty():
+		return
+	for oran in ARKA_HEDEF_BOLUM[bolum_no]:
+		var x: float = fizik.gw * 16.0 * float(oran)
+		var y: float = fizik.zemin_y(x, 0.0)
+		if y == INF:
+			continue
+		var t:= ArkaTopcu.new()
+		t.dunya = self
+		t.tur = "arka_topcu"
+		t.position = Vector2(x, y + 18.0)
+		add_child(t)
+		move_child(t, 0)
+
+
+func _arac_yerlestir() -> void:
+	if not arac_etkin or not ARAC_BOLUM.has(bolum_no) or not meydan.is_empty():
+		return
+	var cx:= int(fizik.gw * float(ARAC_BOLUM[bolum_no]))
+	for dene in 120:
+		cx += 1
+		for cy in range(6, fizik.gh - 1):
+			if not fizik.kati_mi(cx, cy):
+				continue
+
+			var uygun:= cy - 3 >= 0
+			for dx in range(-2, 3):
+				if not fizik.kati_mi(cx + dx, cy):
+					uygun = false
+				for k in range(1, 4):
+					if fizik.kod(cx + dx, cy - k) != 0:
+						uygun = false
+
+			for c in aktorler.get_children():
+				if c is KirilirSiper and absf(c.position.x - (cx * 16.0 + 8.0)) < 56.0:
+					uygun = false
+			if uygun:
+				var a:= ZirhliArac.new()
+				a.dunya = self
+				a.position = Vector2(cx * 16.0 + 8.0, cy * 16.0 + FizikKurucu.YUZEY - 2.0)
+				aktorler.add_child(a)
+				return
+			break
+
+
+func _parca_yerlestir() -> void:
+	if not PARCA_BOLUM.has(bolum_no) or bolum_no in Ayar.parcalar or not meydan.is_empty():
+		return
+	var cx:= int(fizik.gw * float(PARCA_BOLUM[bolum_no]))
+	for dene in 60:
+		cx += 1
+		for cy in range(8, fizik.gh - 1):
+			if not fizik.kati_mi(cx, cy):
+				continue
+			var bos:= true
+			for k in range(1, 7):
+				for dx in [-1, 0, 1]:
+					if fizik.kod(cx + dx, cy - k) != 0:
+						bos = false
+			if bos and fizik.kati_mi(cx - 1, cy) and fizik.kati_mi(cx + 1, cy) and cy - 6 >= 0:
+				var zp:= ZihinParcasi.new()
+				zp.dunya = self
+				zp.position = Vector2(cx * 16.0 + 8.0, cy * 16.0 + FizikKurucu.YUZEY - PARCA_YUKSEK)
+				zp.modulate.a = 0.0
+				aktorler.add_child(zp)
+				ipucu = "BU BÖLÜMDE BİR ZİHİN PARÇASI SAKLI" if ipucu == "" else ipucu
+				return
+			break
+
+
+func _siperleri_yerlestir() -> void:
+	var son_x:= -1000000000.0
+	_siper_adaylari.sort_custom(func(a, b): return a.x < b.x)
+	for hp in _siper_adaylari:
+		var x: float = floorf((hp.x - SIPER_UZAK) / 16.0) * 16.0 + 8.0
+		if x - son_x < SIPER_ARA or x < 120.0:
+			continue
+		var kendi: float = fizik.zemin_y(hp.x, hp.y - 24.0)
+		var y: float = fizik.zemin_y(x, hp.y - 24.0)
+		if y == INF or absf(y - kendi) > 1.0:
+			continue
+
+		var cx:= int(x) >> 4
+		var cy:= int(y) >> 4
+		if not fizik.kati_mi(cx, cy) or fizik.kod(cx, cy - 1) != 0 or fizik.kod(cx, cy - 2) != 0:
+			continue
+		if fizik.zemin_y(x - 16.0, hp.y - 24.0) != y or fizik.zemin_y(x + 16.0, hp.y - 24.0) != y:
+			continue
+		var sp:= KirilirSiper.new()
+		sp.dunya = self
+		sp.position = Vector2(x, y)
+		aktorler.add_child(sp)
+		son_x = x
+
+
+
+func _meydan_adim() -> bool:
+	var neden:= ""
+	if meydan.get("hasarsiz", false) and vurulma > 0:
+		neden = "VURULDUN"
+	elif meydan.get("atessiz", false) and atis > 0:
+		neden = "ATEŞ ETTİN"
+	elif frame > int(meydan.sure[2]) * 60:
+		neden = "SÜRE DOLDU"
+	if neden != "":
+		meydan_bitir(false, neden)
+		return true
+	if not meydan.hedef is String:
+		for o in oyuncular:
+			if o.canli() and o.global_position.x >= int(meydan.hedef) * 16.0:
+				meydan_bitir(true)
+				return true
+	return false
+
+
+func meydan_bitir(basari: bool, neden:= "") -> void:
+	if tamam:
+		return
+	meydan_neden = neden
+	if basari:
+		bolum_bitti()
+	else:
+		tamam = true
+		Ses.song("oyun_bitti", false)
+		bitti.emit("meydan_fail")
+
+
 ## Oyuncu vuruldu (test botu raporu).
 func oyuncu_vuruldu(o, sebep: String, olumcul: bool) -> void:
 	vurulma += 1
+	carpan = 1.0
 	if sebep == "nehir":
 		nehre_dusme += 1
 	if hit_log:
@@ -332,6 +531,7 @@ func isinla(nokta: Vector2, o = null) -> void:
 		o = oyuncular[0]
 	o.global_position = nokta
 	o.velocity = Vector2.ZERO
+	o.reset_physics_interpolation()
 	if not o.canli():
 		return
 	o._konum_tazele()
@@ -354,9 +554,22 @@ func bolum_bitti() -> void:
 		return
 	print("V5 BOLUM BITTI %d kare=%d" % [bolum_no, frame])
 	tamam = true
-	aktorler.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+
+	for c in aktorler.get_children():
+		if c is Oyuncu or c is Mermi:
+			continue
+		if c is DusmanMermisi:
+			Parcacik.kivilcim(c.global_position, Vector2.UP, 3)
+			c.queue_free()
+			continue
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	for g in girdiler:
+		g.simdi = Girdi.YUKARI
+		g.onceki = Girdi.YUKARI
 	Ses.song("bolum_sonu", false)
-	if hud:
+	if hud and meydan.is_empty():
 		hud.bolum_tamam()
 	bitti.emit("clear")
 
@@ -365,9 +578,11 @@ func bolum_bitti() -> void:
 func sonraki_icin() -> Dictionary:
 	var o = oyuncular[0]
 	var out := {"lives": o.canlar + (1 if o.canli() else 0), "weapon": o.silah_no, "rapid": o.hizli, "score": puan,
-		"seviye": o.silah_seviye}
+		"seviye": o.silah_seviye, "yedek": o.yedek_silah, "yedek_sev": o.yedek_seviye }
 	if oyuncular.size() > 1:
 		var o2 = oyuncular[1]
+		out["yedek2"] = o2.yedek_silah
+		out["yedek_sev2"] = o2.yedek_seviye
 		out["lives2"] = maxi(1, o2.canlar + (1 if o2.canli() else 0))
 		out["weapon2"] = o2.silah_no
 		out["seviye2"] = o2.silah_seviye
@@ -431,10 +646,36 @@ func _dusmanlari_dogur() -> void:
 		if patron != null and not (tur.begins_with("boss_") or tur.begins_with("ara_") \
 				or tur == "flying_capsule" or tur in MEKANIK):
 			continue
+		if tur in KALABALIK_TURLER and not kalabalik_izni():
+			if p.x < cam.x + VIEW.x - 8.0:
+				s.oldu = true
+			continue
 		s.oldu = true
 		if p.x < cam.x - 16:
 			continue
-		dogur(tur, p, s.attrs)
+		if dogur(tur, p, s.attrs) and tur in KALABALIK_TURLER:
+			kalabalik_dogdu()
+
+
+
+func kalabalik_izni() -> bool:
+	if frame - _son_kalabalik_dogum < KALABALIK_ARA:
+		return false
+	if _kalabalik_kare != frame:
+		_kalabalik_kare = frame
+		_kalabalik = 0
+		for d in get_tree().get_nodes_in_group("dusman"):
+			if not d.tur in KALABALIK_TURLER or d.olu:
+				continue
+			var e: Vector2 = d.global_position - cam
+			if e.x > -16.0 and e.x < VIEW.x + 16.0 and e.y > -32.0 and e.y < VIEW.y + 32.0:
+				_kalabalik += 1
+	return _kalabalik < KALABALIK_SINIRI
+
+
+func kalabalik_dogdu() -> void:
+	_son_kalabalik_dogum = frame
+	_kalabalik += 1
 
 
 ## Bir düşman yaratır (DusmanKatalogu'nda yoksa sessizce atlar).
@@ -447,7 +688,9 @@ func dogur(tur: String, p: Vector2, attrs := 0) -> Node:
 		return null
 	if get_tree().get_nodes_in_group("dusman").size() >= DUSMAN_SINIRI and not tur.begins_with("boss_"):
 		return null
+	var t:= Olcum.basla()
 	var e: Node2D = betik.new()
+	Olcum.bitir("dogur new " + tur, t, 0.5)
 	if not tur in MEKANIK and not tur in SAYILMAZ and not tur.begins_with("boss_") and not tur.begins_with("ara_"):
 		dogan += 1
 	e.dunya = self
@@ -563,6 +806,9 @@ func ara_patron_bitti(b) -> void:
 	print("V5 ARA PATRON YENILDI %s kare=%d" % [b.tur, frame])
 	if patron == b:
 		patron = null
+	if meydan.get("hedef", 0) is String and meydan.hedef == "ara":
+		meydan_bitir(true)
+		return
 	kamera.sinir_x = INF
 	Ses.song(muzik)
 	if hud:
@@ -618,6 +864,8 @@ func salla(sure := 0.3) -> void:
 
 
 func puan_ekle(n: int) -> void:
+	if carpan_acik:
+		n = roundi(n * carpan)
 	var once := puan
 	puan += n
 	var adim := Ayar.ekstra_can()

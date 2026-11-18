@@ -26,7 +26,7 @@ func davran(_delta: float) -> void:
 	_bekle -= 1
 	if _bekle > 0:
 		return
-	if dunya.dogur("grenade", global_position + Vector2(0, -21), (0x80 if kod_attr & 0x40 else 0) | 0x01):
+	if dunya.dogur("grenade", global_position + Vector2(0, -21), (128 if kod_attr & 64 else 0) | 1):
 		_atis = 0x0c
 	_bekle = 0x18
 	_kalan -= 1

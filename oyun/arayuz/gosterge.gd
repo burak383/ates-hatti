@@ -84,6 +84,7 @@ class Ust extends Node2D:
 	var hp_max := 1
 	var silah := 0
 	var hizli := false
+	var yedek:= -1
 	var dron := false
 	# v4.0 heat: 0..1, locked, the marker and the vent window while locked
 	var isi := 0.0
@@ -97,6 +98,7 @@ class Ust extends Node2D:
 	var renkler: Array = []
 	var harfler: Array = []
 	var seviye := 1
+	var degisim:= 0
 
 	func _ready() -> void:
 		for p in Ayar.KARAKTER_ONEK:
@@ -140,6 +142,14 @@ class Ust extends Node2D:
 						_pip(Vector2(pip_x, 14), (i < hp) if not sag else (hp_max - 1 - i < hp))
 				var ex := 30.0 + maxf(30.0, hp_max * 7.0 if hp_max > 1 else 0.0) + 6.0
 				_amblem(Vector2(X.call(ex, 20.0), 4), renkler[silah], harfler[silah], SilahIkon.SILAH[silah] if silah < SilahIkon.SILAH.size() else "normal")
+				if degisim > 0:
+
+					var dp:= Vector2(X.call(ex, 20.0), 4)
+					var k:= 1.0 - degisim / 40.0
+					draw_rect(Rect2(dp, Vector2(20, 20)), Color(1, 1, 1, 0.55 * (1.0 - k)))
+					var g:= 2.0 + k * 10.0
+					draw_rect(Rect2(dp - Vector2(g, g), Vector2(20 + 2 * g, 20 + 2 * g)),
+						Color(renkler[silah].lightened(0.4), 1.0 - k), false, 1.0)
 				# v5.5: seviye rozetin çerçevesinde de görünür: 2 gümüş, 3 parıldayan altın
 				if seviye >= 2:
 					var rp := Vector2(X.call(ex, 20.0), 4)
@@ -168,6 +178,13 @@ class Ust extends Node2D:
 					Mini.yaz(self, "+", Vector2(ix, 5), Color("ffe060"))
 				if dron:
 					Mini.yaz(self, "D", Vector2(ix, 13), Color("8ae0ff"))
+				if yedek >= 0 and yedek < renkler.size():
+
+					var yx: float = X.call(ex + 35.0, 11.0)
+					draw_rect(Rect2(yx - 1, 8, 13, 13), KOYU)
+					draw_rect(Rect2(yx, 9, 11, 11), renkler[yedek].darkened(0.35))
+					draw_rect(Rect2(yx, 9, 11, 1), renkler[yedek].lightened(0.3))
+					Mini.yaz(self, harfler[yedek], Vector2(yx + 3, 12), Color.WHITE)
 		if puan_yeri == "" or (puan_yeri == "orta" and boss_var):
 			return
 		# the score: digits (leading zeros dim), the next-life bar under them
@@ -419,9 +436,15 @@ func _ust_doldur(u: Ust, p) -> void:
 	u.can_yanip = lives_flash > 0 and (lives_flash >> 3) & 1 == 1
 	u.hp = p.can.kalan
 	u.hp_max = p.can.en_cok
-	u.silah = clampi(p.silah_no, 0, SILAH_RENK.size() - 1)
+	var yeni_silah:= clampi(p.silah_no, 0, SILAH_RENK.size() - 1)
+	if yeni_silah != u.silah and u.kare > 0:
+		u.degisim = 40
+	elif u.degisim > 0:
+		u.degisim -= 1
+	u.silah = yeni_silah
 	u.seviye = p.silah_seviye
 	u.hizli = p.hizli
+	u.yedek = p.yedek_silah
 	u.dron = p.get("dron") != null and is_instance_valid(p.get("dron"))
 	u.isi_acik = Ayar.isi_sistemi
 	u.isi = p.tabanca.isi / 100.0
@@ -489,7 +512,7 @@ func _kurdele(k: Kurdele, metin: String, boyut: int, y: float, renk := Color(1.0
 func _boss_bar() -> void:
 	var b = dunya.patron
 	var on: bool = b != null and is_instance_valid(b) and "max_hp" in b and b.max_hp > 0 and b.hp > 0 \
-		and not b.is_queued_for_deletion()
+			and not b.is_queued_for_deletion()
 	var parts: Array = b.parcalar if on and "parcalar" in b else []
 	bar_name.visible = on
 	for i in seg_name.size():

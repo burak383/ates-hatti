@@ -1,3 +1,6 @@
+
+
+
 ## v5.5: silahın seviyesi oyuncunun üstünde gözle görülür (Oyuncu'nun çocuğu).
 ##   seviye 1  hiçbir şey (çıplak silah)
 ##   seviye 2  namlunun ucunda silahın renginde dönen enerji halkası, namlu
@@ -9,6 +12,8 @@ class_name SilahAurasi
 extends Node2D
 
 const ALTIN := Color(1.0, 0.82, 0.3)
+const METAL:= Color("26262f")
+const METAL_ACIK:= Color("8c8ca4")
 
 var oyuncu
 var _t := 0.0
@@ -21,10 +26,10 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var o = oyuncu
-	if o == null or not o.canli() or o.silah_seviye < 2 or not o.visible:
+	if o == null or not o.canli() or not o.visible:
 		return
-	if o.dm.ad == "merdiven" and not o.is_on_floor():
-		pass
+	if o.dalgin() or not o.gorunum.sprite.visible:
+		return
 	var v: SilahVerisi = o.tabanca.veri()
 	var renk: Color = v.renk
 	var s: int = o.silah_seviye
@@ -32,10 +37,14 @@ func _draw() -> void:
 	var namlu: Vector2 = o.tabanca.namlu_konum(o.nisan, egimde, o.tabanca.durum())
 	var aci := deg_to_rad(Tabanca.aci_derece(o.nisan, egimde))
 	var yon := Vector2.from_angle(aci)
+	if o.dm.ad != "merdiven":
+		_kit(v.kimlik, namlu - yon * 2.0, yon, renk)
+	if s < 2:
+		return
 	var nabiz := 0.5 + 0.5 * sin(_t * 9.0)
 	# 3: oyuncunun çevresinde altın ışık
 	if s >= 3:
-		var ga := 0.10 + 0.08 * nabiz
+		var ga:= 0.1 + 0.08 * nabiz
 		draw_circle(Vector2(0, -16), 15.0, Color(ALTIN, ga * 0.6))
 		draw_circle(Vector2(0, -16), 10.0, Color(ALTIN, ga))
 	# namlu boyunca parlayan şerit (geriye doğru)
@@ -51,6 +60,84 @@ func _draw() -> void:
 			var a := _t * 7.0 + k * TAU / 3.0
 			var p := namlu + Vector2(cos(a), sin(a) * 0.6) * (r + 4.0)
 			draw_rect(Rect2(p.round() - Vector2(0.5, 0.5), Vector2(1.5, 1.5)), Color(1.0, 0.95, 0.6))
+
+
+
+func _kit(kimlik: String, b: Vector2, yon: Vector2, renk: Color) -> void:
+	var u:= Vector2(yon.y, -yon.x)
+	if yon.x < -0.1 or (absf(yon.x) <= 0.1 and u.x > 0.0):
+		u = -u
+	var nabiz:= 0.5 + 0.5 * sin(_t * 6.0)
+	var parlak:= renk.lightened(0.45)
+	var kare:= int(_t * 60.0)
+	match kimlik:
+		"normal":
+
+			_p(b - yon * 9.0 + u * 2.0, Color(parlak, 0.5 + 0.5 * nabiz))
+		"hizli":
+
+			for t in [5.0, 8.0, 11.0]:
+				_p(b - yon * t + u * 1.0, Color(parlak, 0.6 + 0.4 * nabiz))
+			_cizgi(b + u * 2.0, b - u * 2.0, METAL)
+			_p(b + u * 2.0, METAL_ACIK)
+		"yayilim":
+
+			for a in [-0.55, 0.0, 0.55]:
+				var d:= yon.rotated(a)
+				_cizgi(b, b + d * 4.0, METAL)
+				_p(b + d * 4.0, parlak)
+		"lazer":
+
+			for t in [3.0, 6.0, 9.0]:
+				var c:= Color(parlak, 0.55 + 0.45 * sin(_t * 8.0 - t))
+				_cizgi(b - yon * t + u * 2.0, b - yon * t - u * 2.0, c)
+			draw_circle(b, 2.2, Color(renk, 0.35 + 0.25 * nabiz))
+			_p(b, Color.WHITE)
+		"alev":
+
+			_cizgi(b - yon * 6.0 - u * 3.0, b - yon * 13.0 - u * 3.0, Color("ff8a30"))
+			_cizgi(b - yon * 6.0 - u * 4.0, b - yon * 13.0 - u * 4.0, Color("8a3a14"))
+			var titre:= float((kare / 3) % 3)
+			_p(b + yon * (1.0 + titre * 0.5), Color("ffd040"))
+			_p(b + yon * 1.0 + u * (1.0 if titre == 1.0 else 0.0), Color("ff7020"))
+		"gudumlu":
+
+			for t in range(4, 44, 4):
+				_p(b + yon * float(t), Color(parlak, 0.55 * (1.0 - t / 44.0)))
+			_cizgi(b - yon * 7.0 + u * 2.0, b - yon * 7.0 + u * 3.0, METAL_ACIK)
+			_p(b - yon * 6.0 + u * 3.0, Color(parlak, 0.7 + 0.3 * nabiz))
+		"roket":
+
+			_cizgi(b + u * 2.0, b - yon * 14.0 + u * 2.0, METAL)
+			_cizgi(b - u * 2.0, b - yon * 14.0 - u * 2.0, METAL)
+			_cizgi(b - yon * 9.0 + u * 2.0, b - yon * 9.0 - u * 2.0, Color("ff9a30"))
+			_cizgi(b - yon * 10.0 + u * 2.0, b - yon * 10.0 - u * 2.0, Color("ff9a30"))
+			_p(b + yon * 1.0, Color("ffb050"))
+		"simsek":
+
+			_cizgi(b + u * 2.0, b + u * 2.0 + yon * 3.0, METAL_ACIK)
+			_cizgi(b - u * 2.0, b - u * 2.0 + yon * 3.0, METAL_ACIK)
+			if (kare / 2) % 3 != 0:
+				var k:= float((kare / 2) % 2) * 2.0 - 1.0
+				_p(b + yon * 3.0 + u * 1.0, Color.WHITE)
+				_p(b + yon * (3.0 + k), parlak)
+				_p(b + yon * 3.0 - u * 1.0, Color.WHITE)
+		"sekme":
+
+			var m:= b - yon * 9.0 - u * 3.0
+			draw_circle(m.floor() + Vector2(0.5, 0.5), 3.0, METAL)
+			_cizgi(m - yon * 2.0, m + yon * 2.0, Color("ffd060"))
+			_p(m + u * 1.0, METAL_ACIK)
+
+
+func _p(p: Vector2, c: Color) -> void:
+	draw_rect(Rect2(p.floor(), Vector2.ONE), c)
+
+
+func _cizgi(a: Vector2, b: Vector2, c: Color) -> void:
+	var n:= int(maxf(absf(b.x - a.x), absf(b.y - a.y)))
+	for i in n + 1:
+		_p(a.lerp(b, float(i) / maxf(n, 1)), c)
 
 
 func _halka(m: Vector2, r: float, c: Color, bas: float) -> void:

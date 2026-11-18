@@ -37,7 +37,9 @@ static func doku(folder: String, name: String) -> Texture2D:
 	var dir := folder if folder.begins_with("res://") else "res://assets/craftpix/" + folder
 	var path := "%s/%s.png" % [dir, name]
 	if not _cache.has(path):
+		var t:= Olcum.basla()
 		_cache[path] = load(path) if ResourceLoader.exists(path) else null
+		Olcum.bitir("serit yukle " + path.trim_prefix("res://assets/"), t, 0.5)
 	return _cache[path]
 
 

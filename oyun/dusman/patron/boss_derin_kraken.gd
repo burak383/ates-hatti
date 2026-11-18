@@ -9,8 +9,7 @@ func _kur() -> void:
 	son = true
 	puan = 22000
 	# v5.9: Stable Diffusion ile çizildi (assets/v57, araclar/grafik/sd); yoksa eski hali
-	var yeni := ResourceLoader.exists("res://assets/v57/patron/derin_kraken/Idle.png")
-	serit = Serit.new("res://assets/v57/patron/derin_kraken" if yeni else "res://assets/v40/patron/su_anasi",
+	serit = Serit.new("res://assets/v57/patron/derin_kraken",
 		208, 1.0, Vector2(104, 207))
 	add_child(serit)
 	govde = Rect2(-90, -24, 180, 24)
@@ -21,14 +20,9 @@ func _kur() -> void:
 	var sol: PatronParcasi
 	var sag: PatronParcasi
 	var goz: PatronParcasi
-	if yeni:
-		sol = parca("SOL KOL", 38, Rect2(17, 59, 39, 63), Vector2(36, 72))
-		sag = parca("SAĞ KOL", 38, Rect2(152, 59, 39, 63), Vector2(172, 72))
-		goz = parca("GÖZ", 56, Rect2(85, 41, 39, 31), Vector2(105, 57))
-	else:
-		sol = parca("SOL KOL", 38, Rect2(14, 100, 56, 70), Vector2(40, 120))
-		sag = parca("SAĞ KOL", 38, Rect2(138, 100, 56, 70), Vector2(168, 120))
-		goz = parca("GÖZ", 56, Rect2(84, 116, 40, 36), Vector2(104, 134))
+	sol = parca("SOL KOL", 38, Rect2(17, 59, 39, 63), Vector2(36, 72))
+	sag = parca("SAĞ KOL", 38, Rect2(152, 59, 39, 63), Vector2(172, 72))
+	goz = parca("GÖZ", 56, Rect2(85, 41, 39, 31), Vector2(105, 57))
 	kilit = {goz: [sol, sag]}
 	gerek = {"bomba": sol, "ates": sag, "yelpaze": goz, "lazer": goz}
 	ayar = {"bomba": {"sayi": 3}, "ates": {"sayi": 4, "ara": 10, "hiz": 1},

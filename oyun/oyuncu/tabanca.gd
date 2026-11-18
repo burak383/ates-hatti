@@ -134,6 +134,11 @@ func ates() -> void:
 	var aci := aci_derece(o.nisan, egimde)
 	var namlu: Vector2 = o.global_position + namlu_konum(o.nisan, egimde, durum())
 	var kiz := kizgin()
+
+
+	var bos:= v.sinir - _mermi_sayisi()
+	if bos <= 0 or (v.adet > 1 and v.tur != "lazer" and bos < v.adet):
+		return
 	for i in v.adet:
 		if _mermi_sayisi() >= v.sinir:
 			break
@@ -190,6 +195,8 @@ static func namlu_konum(nisan: int, egimde: bool, durum_ := YER) -> Vector2:
 			if KOMANDO_NAMLU.has(Vector2i(i, d)):
 				m = KOMANDO_NAMLU[Vector2i(i, d)]
 				break
+	if durum_ == SU:
+		m.y += OyuncuGorunum.SU_BATMA
 	return m if sag else Vector2(-m.x, m.y)
 
 
@@ -228,7 +235,7 @@ func _isi_ekle(v: SilahVerisi) -> void:
 	if not isi_acik():
 		return
 	_son_atis = 0.0
-	isi += v.isi
+	isi += v.isi * (0.67 if Magaza.var_mi("sogutucu") else 1.0)
 	if isi >= 100.0:
 		isi = 100.0
 		kilit = ISI_KILIT

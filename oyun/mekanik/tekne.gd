@@ -58,7 +58,7 @@ func kur(d, tanim: String, x: float, y: float) -> void:
 	# v5.6: Blender'da render edilmiş tekne (araclar/grafik/blender/tekne_3d.py);
 	# tekne.json resimdeki güverte çizgisinin yerini söyler
 	var j = JSON.parse_string(FileAccess.get_file_as_string("res://assets/v56/tekne.json")) \
-		if FileAccess.file_exists("res://assets/v56/tekne.json") else null
+			if FileAccess.file_exists("res://assets/v56/tekne.json") else null
 	if j is Dictionary and ResourceLoader.exists("res://assets/v56/tekne.png"):
 		_resim.texture = load("res://assets/v56/tekne.png")
 		_resim_kayma = -Vector2(roundf(j.capa[0]), roundf(j.capa[1]))

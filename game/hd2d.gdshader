@@ -18,6 +18,9 @@ uniform float vinyet = 0.28;
 uniform float doygunluk = 1.08;
 uniform float kontrast = 1.05;
 
+const vec2 YON0[8] = vec2[8](vec2(1.0000, 0.0000), vec2(0.7071, 0.7071), vec2(0.0000, 1.0000), vec2(-0.7071, 0.7071), vec2(-1.0000, 0.0000), vec2(-0.7071, -0.7071), vec2(-0.0000, -1.0000), vec2(0.7071, -0.7071));
+const vec2 YON1[8] = vec2[8](vec2(0.9249, 0.3802), vec2(0.3852, 0.9228), vec2(-0.3802, 0.9249), vec2(-0.9228, 0.3852), vec2(-0.9249, -0.3802), vec2(-0.3852, -0.9228), vec2(0.3802, -0.9249), vec2(0.9228, -0.3852));
+
 vec3 parlak_kisim(vec3 c) {
 	float l = max(c.r, max(c.g, c.b));
 	return c * clamp((l - bloom_esik) / (1.0 - bloom_esik), 0.0, 1.0);
@@ -32,18 +35,14 @@ void fragment() {
 	vec4 renk = texture(TEXTURE, (taban + f) / kaynak);
 	if (efekt > 0.0) {
 		// bloom: three rings of 8 taps, 1.5 / 3.5 / 7 game pixels out
+		// (v5.19: yönler sabit tabloda; eskiden her pikselde 24 sin/cos)
 		vec3 b = parlak_kisim(renk.rgb) * 1.2;
-		float top = 1.2;
+		float top = 1.2 + 8.0 * (1.0 + 0.7 + 0.4);
 		vec2 gp = 1.0 / oyun;
-		for (int halka = 0; halka < 3; halka++) {
-			float r = halka == 0 ? 1.5 : (halka == 1 ? 3.5 : 7.0);
-			float w = halka == 0 ? 1.0 : (halka == 1 ? 0.7 : 0.4);
-			for (int i = 0; i < 8; i++) {
-				float a = float(i) * 0.785398 + float(halka) * 0.39;
-				vec2 o = vec2(cos(a), sin(a)) * r * gp;
-				b += parlak_kisim(texture(TEXTURE, UV + o).rgb) * w;
-				top += w;
-			}
+		for (int i = 0; i < 8; i++) {
+			b += parlak_kisim(texture(TEXTURE, UV + YON0[i] * 1.5 * gp).rgb);
+			b += parlak_kisim(texture(TEXTURE, UV + YON1[i] * 3.5 * gp).rgb) * 0.7;
+			b += parlak_kisim(texture(TEXTURE, UV + YON0[i] * 7.0 * gp).rgb) * 0.4;
 		}
 		b /= top;
 		vec3 c = renk.rgb + b * bloom_guc * 2.2 * efekt;

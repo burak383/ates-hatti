@@ -1,0 +1,65 @@
+
+
+
+
+
+class_name ZihinParcasi
+extends Node2D
+
+const GORUNME:= 84.0
+const PUAN:= 5000
+
+var dunya
+var _t:= 0.0
+var _alindi:= false
+
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	if _alindi:
+		return
+	var yakin:= 1000000000.0
+	for o in dunya.oyuncular:
+		if not o.canli():
+			continue
+		var fark: Vector2 = o.global_position + Vector2(0, -18) - global_position
+		yakin = minf(yakin, fark.length())
+		if absf(fark.x) < 13.0 and absf(fark.y) < 22.0:
+			_al(o)
+			return
+	modulate.a = move_toward(modulate.a, 1.0 if yakin < GORUNME else 0.0, delta * 3.0)
+	if yakin >= GORUNME and int(_t * 60.0) % 150 == 0 and dunya.ekranda(global_position, 0.0):
+		Parcacik.kivilcim(global_position, Vector2.UP, 3, Color(0.5, 0.95, 1.0))
+	queue_redraw()
+
+
+func _al(o) -> void:
+	_alindi = true
+	visible = false
+	var yeni: bool = not dunya.bolum_no in Ayar.parcalar
+	if yeni and Skor.etkin and Magaza.etkin:
+		Ayar.parcalar.append(dunya.bolum_no)
+		Ayar.kaydet()
+	dunya.puan_ekle(PUAN)
+	dunya.ses("weapon")
+	dunya.ses("charge")
+	dunya.salla(0.15)
+	dunya.yazi("ZİHİN PARÇASI %d / %d" % [Ayar.parcalar.size(), Dunya.PARCA_BOLUM.size()],
+		o.global_position + Vector2(0, -52), Color("8ff0ff"))
+	HDIsik.parla(global_position, Color(0.5, 0.9, 1.0), 2.0, 40, 0.7)
+	Parcacik.kivilcim(global_position, Vector2.UP, 16, Color(0.6, 0.95, 1.0))
+	queue_free()
+
+
+func _draw() -> void:
+
+	var y0:= roundf(sin(_t * 2.4) * 2.0)
+	var nabiz:= 0.5 + 0.5 * sin(_t * 6.0)
+	draw_circle(Vector2(0.5, y0 + 0.5), 9.0, Color(0.4, 0.85, 1.0, 0.1 + 0.08 * nabiz))
+	for dy in range(-5, 6):
+		var yari:= 3 - int(absf(dy) * 0.6)
+		for dx in range(-yari, yari + 1):
+			var kenar:= absi(dx) == yari or absi(dy) == 5
+			var c:= Color("123a6a") if kenar else (Color("bff6ff") if dx < 0 else Color("4fc4f0"))
+			draw_rect(Rect2(dx, y0 + dy, 1, 1), c)
+	draw_rect(Rect2(-1, y0 - 1, 2, 2), Color(1, 1, 1, 0.6 + 0.4 * nabiz))

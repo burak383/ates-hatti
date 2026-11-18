@@ -451,7 +451,7 @@ func _parca_patladi(pp: PatronParcasi) -> void:
 	dunya.ses("big_explosion")
 	_hp_guncelle()
 	kirik = ("t" if not p_top.canli() else "") + ("g" if not p_gaz.canli() else "") \
-		+ ("p" if not p_pilot.canli() else "")
+			+ ("p" if not p_pilot.canli() else "")
 	serit.klasor = "tank/hasar_" + kirik
 	serit.anim = ""
 	mask = Serit.maske(serit.klasor, "Idle", 0)
@@ -461,7 +461,7 @@ func _parca_patladi(pp: PatronParcasi) -> void:
 	dunya.hud.not_goster("%s PATLADI!" % pp.ad)
 	# the attack that used it stops
 	var stop: bool = (pp == p_top and act == "shells") or (pp == p_gaz and act == "gas" and adim < 2) \
-		or (pp == p_pilot and act == "pilot")
+			or (pp == p_pilot and act == "pilot")
 	if pp == p_pilot:
 		pilot_out = false
 		dunya.patlama(pos + Vector2(0, -116), true)

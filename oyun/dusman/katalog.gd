@@ -88,6 +88,8 @@ static func betik(tur: String):
 		return _onbellek[tur]
 	var b = null
 	if YOLLAR.has(tur) and ResourceLoader.exists(YOLLAR[tur]):
+		var t:= Olcum.basla()
 		b = load(YOLLAR[tur])
+		Olcum.bitir("betik yukle " + tur, t, 0.5)
 	_onbellek[tur] = b
 	return b

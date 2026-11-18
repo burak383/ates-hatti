@@ -245,7 +245,7 @@ func _drake_dodge(dunya, p, pp: Vector2, b) -> int:
 
 func _closest_enemy(dunya, pp: Vector2):
 	var best = null
-	var bd := 1e9
+	var bd:= 1000000000.0
 	for e in BotOrtak.dusmanlar(dunya):
 		if not e.vurulabilir() or e.has_method("al"):
 			continue
@@ -274,7 +274,7 @@ func _wall_ahead(dunya, p) -> bool:
 	var f: FizikKurucu = dunya.fizik
 	var x: float = p.global_position.x + 14
 	return f.kati_mi(floori(x) >> 4, floori(p.global_position.y - 14) >> 4) \
-		or f.kati_mi(floori(x) >> 4, floori(p.global_position.y - 26) >> 4)
+			or f.kati_mi(floori(x) >> 4, floori(p.global_position.y - 26) >> 4)
 
 
 func _bullet_coming(dunya, pp: Vector2) -> bool:

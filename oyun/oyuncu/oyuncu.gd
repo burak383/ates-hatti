@@ -66,6 +66,25 @@ var _cukur_kurtar := false
 var _olu_sure := 0.0
 var merdiven_adim := 0
 var dron = null                     # yardımcı dron (D kapsülü)
+
+
+
+var yedek_silah:= -1
+var yedek_seviye:= 1
+var _yedek_ipucu:= false
+
+
+
+
+const YUKLEME_BASILI:= 26
+
+
+
+const SEKTIRME_PENCERE:= 0.15
+const SEKTIRME_HASAR:= 6
+const SEKTIRME_PUAN:= 200
+var _select_kare:= 0
+var _yukleme_ipucu:= false
 var _ust_merdiven := false
 var _teknede := false               # v5.3: en son teknenin güvertesine bastı
 
@@ -89,7 +108,7 @@ func _ready() -> void:
 		[Katman.DUSMAN_VURUS, Katman.TOPLANIR])
 	add_child(hasar_kutusu)
 	add_child(can)
-	can.kur(int(Ayar.d("zirh")))
+	can.kur(_kalp_sayisi())
 	gorunum = OyuncuGorunum.new()
 	gorunum.oyuncu = self
 	add_child(gorunum)
@@ -109,7 +128,7 @@ func govde_rect() -> Rect2:
 
 
 func canli() -> bool:
-	return dm.ad in ["oyun", "atil", "merdiven"]
+	return dm.ad in ["oyun", "atil", "merdiven", "arac"]
 
 
 ## Oyunda mı (canı bitip seyirci olmadı mı)?
@@ -131,7 +150,7 @@ func dalgin() -> bool:
 
 func yatiyor() -> bool:
 	return dm.ad == "oyun" and is_on_floor() and not suda and girdi.basili(Girdi.ASAGI) \
-		and girdi.yatay() == 0.0
+			and girdi.yatay() == 0.0
 
 
 func asit_suyu() -> bool:
@@ -153,7 +172,21 @@ func _physics_process(delta: float) -> void:
 			set_collision_mask_value(Katman.PLATFORM, true)
 	dm.fizik(delta)
 	if OS.has_environment("V5IZ") and dunya.frame % 10 == 0 and dunya.frame > int(OS.get_environment("V5IZ")): print("IZ ", dunya.frame, " ", global_position.round(), " ", dm.ad, " f=", is_on_floor(), " w=", is_on_wall(), " v=", velocity.round())
-	tabanca.isle(delta, canli() and not dalgin())
+	tabanca.isle(delta, canli() and not dalgin() and dm.ad != "arac")
+	if canli() and dm.ad != "arac" and not dunya.tamam and not dunya.duraklatildi:
+		if girdi.basili(Girdi.SELECT):
+			_select_kare += 1
+			if _select_kare == YUKLEME_BASILI:
+				asiri_yukle()
+			elif _select_kare > 8 and _select_kare < YUKLEME_BASILI and silah_no != Silahlar.NORMAL and _select_kare % 4 == 0:
+
+				Parcacik.kivilcim(global_position + Vector2(0, -18), Vector2.UP, 2, Silahlar.al(silah_no).renk.lightened(0.4))
+		else:
+			if _select_kare > 0 and _select_kare < YUKLEME_BASILI:
+				silah_degistir()
+			_select_kare = 0
+	else:
+		_select_kare = 0
 	if canli():
 		_isabetleri_denetle()
 		if canli() and _nehir_denetle():
@@ -166,6 +199,46 @@ func _physics_process(delta: float) -> void:
 
 # ------------------------------------------------------------ doğuş ----
 
+
+
+var arac = null
+
+
+func araca_bin(a) -> void:
+	arac = a
+	dm.gec("arac")
+
+
+func aractan_in(zipla: bool) -> void:
+	dm.gec("oyun")
+	global_position.y -= 22.0
+	reset_physics_interpolation()
+	velocity = Vector2(0.0, ZIPLA * 0.85 if zipla else 0.0)
+	zipliyor = zipla
+	koruma = maxf(koruma, 1.0)
+
+
+func _arac_gir() -> void:
+	velocity = Vector2.ZERO
+	collision_mask = 0
+	atil_koruma = 0.0
+
+
+func _arac_fizik(_delta: float) -> void:
+	if arac == null or not is_instance_valid(arac):
+		dm.gec("oyun")
+		return
+	global_position = arac.global_position
+	sola = arac.sola
+
+
+func _arac_cik() -> void:
+	arac = null
+	collision_mask = Katman.maske([Katman.ZEMIN, Katman.PLATFORM, Katman.SU_ZEMIN])
+
+
+
+
 func _dogus_gir() -> void:
 	visible = true
 	velocity = Vector2.ZERO
@@ -174,7 +247,25 @@ func _dogus_gir() -> void:
 	tabanca.sifirla()
 	set_collision_mask_value(Katman.PLATFORM, true)
 	set_collision_mask_value(Katman.ZEMIN, true)
-	dunya.kamera.dogus_oncesi()
+
+	if dunya.kamera.dogus_oncesi():
+		visible = false
+		_dogus_bekliyor = true
+		return
+	_dogus_yap()
+
+
+var _dogus_bekliyor:= false
+
+
+func _dogus_fizik(_delta: float) -> void:
+	if _dogus_bekliyor and not dunya.kamera.donuyor():
+		_dogus_bekliyor = false
+		visible = true
+		_dogus_yap()
+
+
+func _dogus_yap() -> void:
 	var cam: Vector2 = dunya.cam
 	var y: float = cam.y + 96.0 + 18.0
 	var x: float = cam.x + 72.0 - float(int(cam.x) & 15) + (24.0 if no == 2 else 0.0)
@@ -199,13 +290,16 @@ func _dogus_gir() -> void:
 		y = tk.global_position.y - 36.0
 		_teknede = true
 	global_position = Vector2(x, y)
+	reset_physics_interpolation()
 	if _cukur_kurtar:
 		_cukur_kurtar = false
 	else:
 		canlar -= 1
-		can.kur(int(Ayar.d("zirh")))
+		can.kur(_kalp_sayisi())
 	koruma = float(Ayar.d("dogus_koruma")) / 60.0 + (koruma if koruma > 0.0 else 0.0)
 	_konum_tazele()
+	gorunum.dogus_efekti()
+	dunya.ses("dogus")
 	dm.gec("oyun")
 
 
@@ -548,6 +642,9 @@ func _isabetleri_denetle() -> void:
 			continue
 		if not canli():
 			return
+		if a is DusmanMermisi and atil_koruma > ATIL_KORUMA - SEKTIRME_PENCERE and not a.is_queued_for_deletion():
+			_sektir(a)
+			continue
 		if vur(str(a.get_meta("sebep")), a.get_meta("oldurur", false)) and a is DusmanMermisi:
 			a.queue_free()
 
@@ -556,7 +653,7 @@ func _isabetleri_denetle() -> void:
 ## Çukur, lav ve asit zırhı geçer (kolay zorlukta çukur bir kalp alır).
 ## Vuruş sayıldıysa true.
 func vur(sebep: String, oldurur := false) -> bool:
-	if not canli():
+	if not canli() or dunya.tamam or dm.ad == "arac":
 		return false
 	if sebep == "nehir":
 		# v5.3: nehre düşen tekneye geri çıkarılır; son kalbi değilse ölmez
@@ -582,8 +679,12 @@ func vur(sebep: String, oldurur := false) -> bool:
 		can.vur(1)
 		koruma = 1.5
 		# v5.4: vurulunca silah bir seviye düşer
-		silah_seviye = maxi(1, silah_seviye - 1)
+		if not Magaza.var_mi("saglam"):
+			silah_seviye = maxi(1, silah_seviye - 1)
 		dunya.ses("player_hurt")
+
+		gorunum.silah_parla(Color(1.0, 0.25, 0.2))
+		dunya.salla(0.12)
 		if cukur:
 			_cukur_kurtar = true
 			dm.gec("dogus")
@@ -598,8 +699,144 @@ func vur(sebep: String, oldurur := false) -> bool:
 	return true
 
 
+
+func _kalp_sayisi() -> int:
+	if Ayar.tek_vurus and Magaza.etkin:
+		return 1
+	return int(Ayar.d("zirh")) + (1 if Magaza.var_mi("kalp") else 0)
+
+
+func _sektir(dm_: DusmanMermisi) -> void:
+	var p: Vector2 = dm_.global_position
+	var yon: Vector2 = -dm_.hiz.normalized() if dm_.hiz.length() > 1.0 else Vector2(-1.0 if sola else 1.0, 0.0)
+	var en:= 1000000000.0
+	for e in get_tree().get_nodes_in_group("hedef"):
+		if not e.vurulabilir() or not dunya.ekranda(e.global_position, 0.0):
+			continue
+		var u: float = e.global_position.distance_to(p)
+		if u < en:
+			en = u
+			yon = (e.global_position - p).normalized()
+	dm_.queue_free()
+	var m:= Mermi.new()
+	m.position = p
+	m.kur(dunya, self, Silahlar.al(Silahlar.NORMAL), yon, true)
+	m.hiz *= 1.5
+	m.hasar = SEKTIRME_HASAR
+	dunya.aktorler.add_child(m)
+	dunya.puan_ekle(SEKTIRME_PUAN)
+	dunya.ses("hit")
+	dunya.ses("weapon")
+	dunya.yazi("SEKTİ!", global_position + Vector2(0, -44), Color("9af0ff"))
+	Parcacik.kivilcim(p, yon, 8, Color(0.7, 0.95, 1.0))
+	HDIsik.parla(p, Color(0.6, 0.9, 1.0), 1.6, 26, 0.5)
+	gorunum.silah_parla(Color(0.6, 0.9, 1.0))
+	Skor.olay("sektirme")
+
+	if is_equal_approx(Engine.time_scale, 1.0):
+		Engine.time_scale = 0.35
+		get_tree().create_timer(0.14, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
+
+
+func asiri_yukle() -> void:
+	if silah_no == Silahlar.NORMAL:
+		dunya.ses("hit")
+		return
+	var sv:= silah_seviye
+	var renk: Color = Silahlar.al(silah_no).renk
+
+	if silah_seviye > 1:
+		silah_seviye -= 1
+	elif yedek_silah >= 0:
+		silah_no = yedek_silah
+		silah_seviye = yedek_seviye
+		yedek_silah = -1
+		yedek_seviye = 1
+	else:
+		silah_no = Silahlar.NORMAL
+		silah_seviye = 1
+
+	var p: Vector2 = global_position + Vector2(0, -16)
+	var yaricap:= 80.0 + 30.0 * sv
+	for m in get_tree().get_nodes_in_group("dusman_mermisi"):
+		if sv >= 3 or m.global_position.distance_to(p) <= yaricap:
+			Parcacik.duman(m.global_position, 1, Color(renk.lightened(0.5), 0.6))
+			m.queue_free()
+	for e in get_tree().get_nodes_in_group("hedef"):
+		if not e.vurulabilir():
+			continue
+		var uzak: float = e.global_position.distance_to(p)
+		if e.patron:
+			if uzak < yaricap + 90.0:
+				for i in sv + 1:
+					e.dalga_vurur()
+		elif uzak <= yaricap:
+			e.can.vur(4 + 6 * sv)
+	koruma = maxf(koruma, 0.8 + 0.5 * sv)
+	dunya.ses("explosion")
+	dunya.ses("vent")
+	dunya.salla(0.2 + 0.08 * sv)
+	dunya.yazi("AŞIRI YÜKLEME!", global_position + Vector2(0, -50), renk.lightened(0.4))
+	HDIsik.parla(p, renk, 2.2, int(yaricap), 0.6)
+	var h:= YuklemeHalkasi.new()
+	h.renk = renk
+	h.yaricap = yaricap
+	h.position = p
+	dunya.efektler.add_child(h)
+	gorunum.silah_parla(renk)
+	Skor.olay("yukleme", sv)
+
+
+
+class YuklemeHalkasi extends Node2D:
+	var renk:= Color.WHITE
+	var yaricap:= 100.0
+	var t:= 0.0
+
+	func _physics_process(delta: float) -> void:
+		t += delta
+		if t > 0.4:
+			queue_free()
+		queue_redraw()
+
+	func _draw() -> void:
+		var k:= t / 0.4
+		var r:= yaricap * (0.15 + 0.85 * sqrt(k))
+		draw_circle(Vector2.ZERO, r, Color(renk.lightened(0.6), 0.22 * (1.0 - k)))
+		draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(renk.lightened(0.7), 1.0 - k), 4.0)
+		draw_arc(Vector2.ZERO, r * 0.72, 0.0, TAU, 40, Color(renk, (1.0 - k) * 0.7), 2.0)
+		for i in 12:
+			var yon:= Vector2.from_angle(i * TAU / 12.0 + 0.2)
+			draw_line(yon * r * 0.5, yon * r, Color(1, 1, 1, (1.0 - k) * 0.6), 1.0)
+
+
+
+func silah_degistir() -> void:
+	if yedek_silah < 0:
+		return
+	var s:= silah_no
+	var sv:= silah_seviye
+	silah_no = yedek_silah
+	silah_seviye = yedek_seviye
+	yedek_silah = s
+	yedek_seviye = sv
+	gorunum.silah_parla(Silahlar.al(silah_no).renk)
+	dunya.ses("weapon")
+
+
 func _silah_kaybet() -> void:
+	if Magaza.var_mi("miras"):
+		return
 	if not Ayar.d("silah_kalir"):
+		if yedek_silah >= 0:
+
+			silah_no = yedek_silah
+			silah_seviye = yedek_seviye
+			yedek_silah = -1
+			yedek_seviye = 1
+			hizli = false
+			dron_kaybet()
+			return
 		silah_no = Silahlar.NORMAL
 		silah_seviye = 1
 		hizli = false
@@ -611,6 +848,9 @@ func _silah_kaybet() -> void:
 ## D kapsülü: yardımcı dron (can kaybedince gider).
 func dron_al() -> void:
 	if dron and is_instance_valid(dron):
+
+		dron.cins_degis((dron.cins + 1) % YardimciDron.ADLAR.size())
+		dunya.ses("power_up")
 		return
 	dron = YardimciDron.new()
 	dron.kur(dunya, self)
@@ -648,8 +888,25 @@ func _yerde_olu_fizik(_delta: float) -> void:
 		dunya.oyuncu_bitti(self)
 		return
 	_silah_kaybet()
+
+	Parcacik.kivilcim(global_position + Vector2(0, -4), Vector2.UP, 6, Color(0.8, 0.85, 1.0))
 	dm.gec("dogus")
 
+
+
+
+
+func _yeni_silah_goster() -> void:
+	var v: SilahVerisi = Silahlar.al(silah_no)
+	var renk: Color = v.renk
+	dunya.yazi(Silahlar.ADLAR.get(v.kimlik, ""), global_position + Vector2(0, -48), renk.lightened(0.35))
+	HDIsik.parla(global_position + Vector2(0, -18), renk, 1.2, 26, 0.45)
+	var pt:= SilahAurasi.SeviyePatlamasi.new()
+	pt.renk = renk
+	pt.seviye = 1
+	pt.position = global_position + Vector2(0, -16)
+	dunya.efektler.add_child(pt)
+	gorunum.silah_parla(renk)
 
 ## Silah kutusundan: yeni silah (R hızlı ateşi açar).
 func silah_al(no_: int) -> void:
@@ -670,12 +927,27 @@ func silah_al(no_: int) -> void:
 			pt.position = global_position + Vector2(0, -16)
 			dunya.efektler.add_child(pt)
 			dunya.salla(0.12)
+			if not _yukleme_ipucu and dunya.hud:
+				_yukleme_ipucu = true
+				dunya.hud.not_goster("SELECT BASILI TUT: AŞIRI YÜKLEME")
 		else:
 			dunya.puan_ekle(2000)
 			dunya.yazi("+2000", global_position + Vector2(0, -44), Color("ffe060"))
+	elif no_ == yedek_silah:
+
+		silah_degistir()
+		silah_al(no_)
+		return
 	else:
+		if silah_no != Silahlar.NORMAL and yedek_silah < 0:
+			yedek_silah = silah_no
+			yedek_seviye = silah_seviye
+			if not _yedek_ipucu and dunya.hud:
+				_yedek_ipucu = true
+				dunya.hud.not_goster("SELECT: SİLAH DEĞİŞTİR")
 		silah_no = no_
-		silah_seviye = 1
+		silah_seviye = 2 if Magaza.var_mi("hazir") and no_ > 0 else 1
+		_yeni_silah_goster()
 	if no_ >= 0:
 		Skor.olay("silah", no_)
 	dunya.ses("weapon")

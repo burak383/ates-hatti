@@ -25,6 +25,9 @@ func kur() -> void:
 	can.zirhli = true
 	_serit = Serit.new("tank", 96, 2.0, CAPA)
 	_serit.z_index = -1
+	var m:= ShaderMaterial.new()
+	m.shader = preload("res://oyun/dusman/gaz.gdshader")
+	_serit.material = m
 	add_child(_serit)
 	_dip = float(attrs) - 16.0 - 46.0
 	_alan = tehlike(Rect2(0, 0, 1, 1), "gaz")

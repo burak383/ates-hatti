@@ -19,6 +19,7 @@ var duman: Array = []        # [Sprite2D, world pos, velocity, life, max life]
 var alev: Sprite2D
 ## Overlay that flashes only this part (a child of the boss, see parlat_*).
 var parlama: Sprite2D
+const PARLAMA_GOLGE:= preload("res://oyun/dusman/patron/parca_parlama.gdshader")
 
 
 func _init(name := "", hit_points := 10) -> void:
@@ -33,6 +34,9 @@ func kur(boss: Node2D) -> void:
 	parlama = Sprite2D.new()
 	parlama.centered = false
 	parlama.visible = false
+	var m:= ShaderMaterial.new()
+	m.shader = PARLAMA_GOLGE
+	parlama.material = m
 	boss.add_child(parlama)
 	alev = Sprites.make_sprite()
 	add_child(alev)

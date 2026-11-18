@@ -594,4 +594,3 @@ func _ciz_patron() -> void:
 	isik.tepe = Vector2(LAMBA.x * -yon, LAMBA.y)
 	isik.zemin = Vector2(lock_x - pos.x, floor_y - pos.y + 4)
 	isik.queue_redraw()
-

@@ -31,6 +31,10 @@ var adim := 0
 var t := 0
 var delay := 0
 var queue: Array = []
+
+
+var varyant:= 0
+var _ofke_duyuruldu:= false
 var facing_left := true
 var floor_y := 0.0
 var x_min := 0.0
@@ -123,7 +127,7 @@ func _arena(lock: float) -> void:
 
 func _floor_same(x: float) -> bool:
 	return dunya.col_at(x, floor_y + 4) != 0 and dunya.col_at(x, floor_y - 12) == 0 \
-		and dunya.col_at(x, floor_y - 40) == 0
+			and dunya.col_at(x, floor_y - 40) == 0
 
 
 func phase2() -> bool:
@@ -263,23 +267,47 @@ func _fight() -> void:
 	call("_" + act)
 
 
+
+
+
 func _next_act() -> void:
 	if queue.is_empty():
 		queue = _sira(phase2())
-		if phase2():
+		if act_no > 0:
 			queue.shuffle()
 			if queue.size() > 1 and queue[0] == last_act:
 				queue.push_back(queue.pop_front())
+		elif queue.size() > 2:
+			var ilk = queue.pop_front()
+			queue.shuffle()
+			queue.push_front(ilk)
 	act = queue.pop_front()
 	last_act = act
 	act_no += 1
 	adim = 0
 	t = 0
+	var r:= randf()
+	varyant = 0 if r < 0.4 or act_no == 1 else (1 if r < 0.7 else 2)
+
+
+
+func ofke_evresi() -> bool:
+	return hp * 10 <= max_hp * 3 and hp > 0
 
 
 func _end_act() -> void:
 	act = "rest"
-	t = ates_arasi(40 if phase2() else 70)
+	var taban:= 40 if phase2() else 70
+	if ofke_evresi():
+		taban = 26
+		if not _ofke_duyuruldu:
+			_ofke_duyuruldu = true
+			dunya.salla(0.25)
+			dunya.ses("charge")
+	t = ates_arasi(roundi(taban * randf_range(0.75, 1.3)))
+
+	if phase2() and randf() < (0.4 if ofke_evresi() else 0.25):
+		t = mini(t, 16)
 
 
 ## Sağa bakan patron için verilmiş bir kutu, dünyada ve şimdiki yönde.
@@ -389,6 +417,7 @@ func _start_death() -> void:
 	pos.y = floor_y
 	dunya.puan_ekle(puan)
 	dunya.oldurulen += 1
+	dunya.carpan = minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
 	_play("Death", 7, false)
 	for e in get_tree().get_nodes_in_group("dusman_mermisi"):
 		e.queue_free()
@@ -424,7 +453,11 @@ func _die() -> void:
 func _ciz() -> void:
 	if _parla > 0:
 		_parla -= 1
-	modulate = Color(2.2, 2.2, 2.2, alpha) if _parla > 0 else Color(renk, alpha)
+	var r:= renk
+	if evre == 1 and ofke_evresi():
+
+		r = renk.lerp(Color(1.5, 0.55, 0.45), 0.25 + 0.2 * sin(dunya.frame * 0.15))
+	modulate = Color(2.2, 2.2, 2.2, alpha) if _parla > 0 else Color(r, alpha)
 
 
 func _ciz_patron() -> void:

@@ -39,6 +39,12 @@ const PATH := "user://ayarlar.cfg"
 var zorluk := KOLAY
 var acik_bolum := 1      # highest level that can be picked on the title screen
 var dereceler := {}      # v5.4: level number -> best grade ("S", "A", "B", "C")
+var madalyalar:= { }
+var kredi:= 0
+var parcalar: Array = []
+var tek_vurus:= false
+var yetenek_alinan: Array = []
+var yetenek_takili: Array = []
 var ekstra_can_ayar := 0  # from kontroller.cfg; 0 = use the difficulty's value
 ## kontroller.cfg [oyun] asagi_zipla_atil: down + jump on the ground dashes
 var asagi_zipla_atil := true
@@ -92,6 +98,14 @@ func _ready() -> void:
 		if cfg.has_section("derece"):
 			for k in cfg.get_section_keys("derece"):
 				dereceler[int(k)] = str(cfg.get_value("derece", k))
+		kredi = int(cfg.get_value("magaza", "kredi", 0))
+		tek_vurus = bool(cfg.get_value("ayar", "tek_vurus", false))
+		parcalar = Array(cfg.get_value("oyun", "parcalar", []))
+		yetenek_alinan = Array(cfg.get_value("magaza", "alinan", []))
+		yetenek_takili = Array(cfg.get_value("magaza", "takili", []))
+		if cfg.has_section("meydan"):
+			for k in cfg.get_section_keys("meydan"):
+				madalyalar[k] = cfg.get_value("meydan", k)
 		# v5.3: 8. sıraya tekne bölümü girdi; eski kayıtta 8 ve sonrası bir kayar
 		if int(cfg.get_value("oyun", "bolum_duzeni", 1)) < 2 and acik_bolum >= 8:
 			acik_bolum += 1
@@ -193,6 +207,13 @@ func kaydet() -> void:
 	cfg.set_value("oyun", "bolum_duzeni", 2)
 	for n in dereceler:
 		cfg.set_value("derece", str(n), dereceler[n])
+	for k in madalyalar:
+		cfg.set_value("meydan", k, madalyalar[k])
+	cfg.set_value("magaza", "kredi", kredi)
+	cfg.set_value("ayar", "tek_vurus", tek_vurus)
+	cfg.set_value("oyun", "parcalar", parcalar)
+	cfg.set_value("magaza", "alinan", yetenek_alinan)
+	cfg.set_value("magaza", "takili", yetenek_takili)
 	cfg.set_value("ayar", "muzik", ses_muzik)
 	cfg.set_value("ayar", "efekt", ses_efekt)
 	cfg.set_value("ayar", "mermi_parlak", mermi_parlak)
@@ -225,6 +246,18 @@ func derece_kaydet(n: int, harf: String) -> void:
 	if not dereceler.has(n) or sira.find(harf) > sira.find(str(dereceler[n])):
 		dereceler[n] = harf
 		kaydet()
+
+
+
+func madalya_kaydet(id: String, harf: String, kare: int) -> bool:
+	var sira:= "BGA"
+	var e: Dictionary = madalyalar.get(id, { })
+	var eski:= sira.find(str(e.get("m", "")))
+	if eski > sira.find(harf) or (eski == sira.find(harf) and int(e.get("sure", 1 << 30)) <= kare):
+		return false
+	madalyalar[id] = { "m": harf, "sure": kare }
+	kaydet()
+	return true
 
 
 func bolum_acildi(n: int) -> void:

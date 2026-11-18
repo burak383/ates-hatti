@@ -18,6 +18,7 @@ const EFEKT := {
 	"creature_jump": "zipla_d", "task": "gorev",
 	# v4.0
 	"overheat": "asiri_isi", "vent": "isi_dalga",
+	"dogus": "dogus",
 }
 const VOICES := 8
 
@@ -53,6 +54,9 @@ func _ready() -> void:
 	music = AudioStreamPlayer.new()
 	music.volume_db = music_volume_db
 	add_child(music)
+	_sonen = AudioStreamPlayer.new()
+	add_child(_sonen)
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _stream(path: String) -> AudioStream:
@@ -60,7 +64,9 @@ func _stream(path: String) -> AudioStream:
 		return cache[path]
 	var s: AudioStream = null
 	if ResourceLoader.exists(path):
+		var t:= Olcum.basla()
 		s = load(path)
+		Olcum.bitir("ses yukle " + path.get_file(), t, 0.5)
 	cache[path] = s
 	return s
 
@@ -113,8 +119,32 @@ func song(name: String, loop := true) -> void:
 		var info = loops.get(name, {})
 		if info is Dictionary and info.get("dongu_basi") != null:
 			s.loop_offset = float(info.dongu_basi)
+	_muzik_gecisi()
 	music.stream = s
+	music.volume_db = music_volume_db
 	music.play()
+
+
+
+
+const MUZIK_SONME:= 0.45
+var _sonen: AudioStreamPlayer
+
+
+func _muzik_gecisi() -> void:
+	if not music.playing or music.stream_paused:
+		return
+	_sonen.stop()
+	var t:= music
+	music = _sonen
+	_sonen = t
+
+
+func _process(delta: float) -> void:
+	if _sonen != null and _sonen.playing:
+		_sonen.volume_db -= 50.0 * delta / MUZIK_SONME
+		if _sonen.volume_db < music_volume_db - 50.0:
+			_sonen.stop()
 
 
 func pause_song(on: bool) -> void:
@@ -123,6 +153,7 @@ func pause_song(on: bool) -> void:
 
 func stop_song() -> void:
 	current = ""
+	_muzik_gecisi()
 	music.stop()
 
 

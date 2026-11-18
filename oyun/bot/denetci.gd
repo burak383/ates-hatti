@@ -157,7 +157,7 @@ func _oyuncu(level, p) -> void:
 		bulgu(level, "OYUNCU HARİTA DIŞINDA", HATA, "Oyuncunun konumu bozuk (NaN / sonsuz).", Vector2.ZERO)
 		return
 	var dis: bool = p.global_position.x < -8 or p.global_position.x > level.level_size.x + 8 or p.global_position.y < -64 \
-		or p.global_position.y > level.level_size.y + 32
+			or p.global_position.y > level.level_size.y + 32
 	if _say("dis", dis) == 20:
 		bulgu(level, "OYUNCU HARİTA DIŞINDA", HATA, "Oyuncu bölümün sınırlarının dışına çıktı.", p.global_position)
 	# gövdenin ortası ve dizleri (ayağın 20 ve 8 px üstü)
@@ -686,21 +686,4 @@ func _kart(ad: String, deger: String, sinif: String) -> String:
 
 
 func _html_bas() -> String:
-	return """<!doctype html><html lang=tr><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>
-<title>Test Botu Raporu</title><style>
-:root{--zemin:#f6f4fa;--kart:#fff;--yazi:#1d1828;--soluk:#6b6480;--cizgi:#e2ddec;--iyi:#1f9d55;--orta:#c27c0e;--kotu:#d0312d;--bilgi:#3b6fd8}
-@media (prefers-color-scheme:dark){:root{--zemin:#14111b;--kart:#1e1a28;--yazi:#ece8f4;--soluk:#a39cb8;--cizgi:#322b42;--iyi:#3ecf7a;--orta:#f0a53a;--kotu:#ff6b61;--bilgi:#7aa2ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--zemin);color:var(--yazi);font:15px/1.5 system-ui,Segoe UI,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:16px}header h1{margin:8px 0 2px;font-size:26px}.alt{color:var(--soluk);font-size:13px;margin:2px 0}
-section{background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:14px 16px;margin:14px 0}
-h2{font-size:19px;margin:0 0 8px}.kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:none;border:0;padding:0}
-.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:12px 14px}.kart .deger{font-size:28px;font-weight:700}.kart .ad{color:var(--soluk);font-size:13px}
-.kart.iyi .deger,.iyi{color:var(--iyi)}.kart.orta .deger,td.orta{color:var(--orta)}.kart.kotu .deger,td.kotu,tr.kotu td{color:var(--kotu)}
-.tablo{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cizgi);vertical-align:top}
-th{color:var(--soluk);font-weight:600}a{color:var(--bilgi)}code{font-size:12px;word-break:break-all}
-.harita{overflow-x:auto;background:#17121f;border-radius:6px;padding:6px;margin:8px 0}.harita img{image-rendering:pixelated;display:block;height:auto;min-width:100%}
-.rozet{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff;background:var(--soluk)}
-.rozet.iyi{background:var(--iyi)}.rozet.kotu,.rozet.c2{background:var(--kotu)}.rozet.c1{background:var(--orta)}.rozet.c0{background:var(--bilgi)}
-.bulgu{border-left:4px solid var(--bilgi);padding:6px 10px;margin:10px 0;background:color-mix(in srgb,var(--kart) 92%,var(--yazi))}.bulgu.c2{border-color:var(--kotu)}.bulgu.c1{border-color:var(--orta)}
-.bulgu p{margin:4px 0}.resim{max-width:100%;width:520px;border-radius:6px;border:1px solid var(--cizgi);display:block;margin-top:6px}.lejant span{font-size:16px}
-</style></head><body><main>"""
+	return "<!doctype html><html lang=tr><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>\n<title>Test Botu Raporu</title><style>\n:root{--zemin:#f6f4fa;--kart:#fff;--yazi:#1d1828;--soluk:#6b6480;--cizgi:#e2ddec;--iyi:#1f9d55;--orta:#c27c0e;--kotu:#d0312d;--bilgi:#3b6fd8}\n@media (prefers-color-scheme:dark){:root{--zemin:#14111b;--kart:#1e1a28;--yazi:#ece8f4;--soluk:#a39cb8;--cizgi:#322b42;--iyi:#3ecf7a;--orta:#f0a53a;--kotu:#ff6b61;--bilgi:#7aa2ff}}\n*{box-sizing:border-box}body{margin:0;background:var(--zemin);color:var(--yazi);font:15px/1.5 system-ui,Segoe UI,sans-serif}\nmain{max-width:1100px;margin:0 auto;padding:16px}header h1{margin:8px 0 2px;font-size:26px}.alt{color:var(--soluk);font-size:13px;margin:2px 0}\nsection{background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:14px 16px;margin:14px 0}\nh2{font-size:19px;margin:0 0 8px}.kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:none;border:0;padding:0}\n.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:12px 14px}.kart .deger{font-size:28px;font-weight:700}.kart .ad{color:var(--soluk);font-size:13px}\n.kart.iyi .deger,.iyi{color:var(--iyi)}.kart.orta .deger,td.orta{color:var(--orta)}.kart.kotu .deger,td.kotu,tr.kotu td{color:var(--kotu)}\n.tablo{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cizgi);vertical-align:top}\nth{color:var(--soluk);font-weight:600}a{color:var(--bilgi)}code{font-size:12px;word-break:break-all}\n.harita{overflow-x:auto;background:#17121f;border-radius:6px;padding:6px;margin:8px 0}.harita img{image-rendering:pixelated;display:block;height:auto;min-width:100%}\n.rozet{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff;background:var(--soluk)}\n.rozet.iyi{background:var(--iyi)}.rozet.kotu,.rozet.c2{background:var(--kotu)}.rozet.c1{background:var(--orta)}.rozet.c0{background:var(--bilgi)}\n.bulgu{border-left:4px solid var(--bilgi);padding:6px 10px;margin:10px 0;background:color-mix(in srgb,var(--kart) 92%,var(--yazi))}.bulgu.c2{border-color:var(--kotu)}.bulgu.c1{border-color:var(--orta)}\n.bulgu p{margin:4px 0}.resim{max-width:100%;width:520px;border-radius:6px;border:1px solid var(--cizgi);display:block;margin-top:6px}.lejant span{font-size:16px}\n</style></head><body><main>"

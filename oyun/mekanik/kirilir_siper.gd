@@ -1,0 +1,64 @@
+
+
+
+
+
+
+class_name KirilirSiper
+extends Area2D
+
+const DAYANIM:= 6
+const DOKU:= [preload("res://assets/mekanik/siper_0.png"), preload("res://assets/mekanik/siper_1.png"),
+	preload("res://assets/mekanik/siper_2.png")]
+
+var dunya
+var can:= DAYANIM
+var _sars:= 0
+var _sprite: Sprite2D
+
+
+func _ready() -> void:
+	collision_layer = 0
+	collision_mask = Katman.bit(Katman.DUSMAN_VURUS)
+	monitorable = false
+	var cs:= CollisionShape2D.new()
+	var sh:= RectangleShape2D.new()
+	sh.size = Vector2(14, 31)
+	cs.shape = sh
+	cs.position = Vector2(0, -15.5)
+	add_child(cs)
+	_sprite = Sprite2D.new()
+	_sprite.texture = DOKU[0]
+	_sprite.centered = false
+	_sprite.offset = Vector2(-11, -34)
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_sprite)
+	z_index = 1
+
+
+func _physics_process(_delta: float) -> void:
+	if _sars > 0:
+		_sars -= 1
+		_sprite.position.x = 1.0 if _sars & 2 else (-1.0 if _sars > 0 else 0.0)
+	if not dunya.ekranda(global_position, 24.0):
+		return
+	for a in get_overlapping_areas():
+		if a is DusmanMermisi and not a.is_queued_for_deletion():
+			Parcacik.kivilcim(a.global_position, Vector2.UP, 4, Color(0.8, 0.9, 1.0))
+			a.queue_free()
+			can -= 1
+			_sars = 8
+			dunya.ses("hit")
+			if can <= 0:
+				_dagil()
+				return
+			_sprite.texture = DOKU[0 if can > 4 else (1 if can > 2 else 2)]
+
+
+func _dagil() -> void:
+	var p:= global_position + Vector2(0, -16)
+	Parcacik.kivilcim(p, Vector2.UP, 14, Color(0.65, 0.75, 0.9))
+	Parcacik.duman(p, 4, Color(0.6, 0.65, 0.75, 0.7))
+	dunya.ses("explosion")
+	dunya.salla(0.1)
+	queue_free()

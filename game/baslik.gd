@@ -30,6 +30,7 @@ var input_source: Callable
 var level_adlari: Array = []    # names of the levels that can be picked
 var pickable := 0               # last level index that can be picked
 var level_i := 0
+var meydan_i:= 0
 var surum := ""
 var satir_adim := 15.0          # row spacing of the current page
 
@@ -88,18 +89,18 @@ const JENERIK := [
 		"Ayrıntılı liste: KAYNAKLAR.txt", "Oynadığın için teşekkürler!"],
 ]
 
-const LOGO_SHADER := """
-shader_type canvas_item;
-uniform float sweep = -1.0;
-void fragment() {
-	vec2 px = floor(UV / TEXTURE_PIXEL_SIZE);
-	vec2 size = 1.0 / TEXTURE_PIXEL_SIZE;
-	float d = (px.x + px.y * 0.6) / (size.x + size.y * 0.6) - sweep;
-	vec4 c = texture(TEXTURE, UV);
-	float band = step(abs(d), 0.018) + 0.5 * step(abs(d - 0.04), 0.008);
-	COLOR = vec4(mix(c.rgb, vec3(1.0, 0.98, 0.85), band * 0.75 * c.a), c.a) * COLOR;
-}
-"""
+const LOGO_SHADER:= "\nshader_type canvas_item;\nuniform float sweep = -1.0;\nvoid fragment() {\n\tvec2 px = floor(UV / TEXTURE_PIXEL_SIZE);\n\tvec2 size = 1.0 / TEXTURE_PIXEL_SIZE;\n\tfloat d = (px.x + px.y * 0.6) / (size.x + size.y * 0.6) - sweep;\n\tvec4 c = texture(TEXTURE, UV);\n\tfloat band = step(abs(d), 0.018) + 0.5 * step(abs(d - 0.04), 0.008);\n\tCOLOR = vec4(mix(c.rgb, vec3(1.0, 0.98, 0.85), band * 0.75 * c.a), c.a) * COLOR;\n}\n"
+
+
+
+
+
+
+
+
+
+
+
 
 
 ## Panel (v3.6): drop shadow, a dark violet gradient, a double frame (dark
@@ -416,7 +417,7 @@ func _sayfa_kur(ad: String) -> void:
 			if pickable > 0:
 				satirlar.append(["bolum", "BÖLÜM"])
 			satirlar += [["zorluk", "ZORLUK"], ["enler", "EN İYİLER"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"],
-				["jenerik", "JENERİK"], ["testbotu", "TEST BOTU"], ["cikis", "ÇIKIŞ"]]
+				["jenerik", "JENERİK"], ["modlar", "ÖZEL MODLAR"], ["cikis", "ÇIKIŞ"]]
 			if satirlar.size() >= 9:
 				adim = 11.5
 				ust = 92.0
@@ -442,6 +443,18 @@ func _sayfa_kur(ad: String) -> void:
 				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
 			ust = 86.0
 			adim = 12.5
+		"modlar":
+
+			genislik = 250.0
+			satirlar = [["arcade", "ARCADE"], ["meydan", "MEYDAN OKUMA"], ["magaza", "MAĞAZA"], ["tekvurus", "TEK VURUŞ"], ["testbotu", "TEST BOTU"], ["geri", "GERİ"]]
+		"magaza":
+
+			genislik = 260.0
+			for y in Magaza.LISTE:
+				satirlar.append(["y_" + str(y.id), str(y.ad)])
+			satirlar.append(["geri", "GERİ"])
+			ust = 80.0
+			adim = 12.5
 		"kontrol", "jenerik", "enler":
 			genislik = 380.0
 			satirlar = [["geri", "GERİ"]]
@@ -457,7 +470,7 @@ func _sayfa_kur(ad: String) -> void:
 	kutu.boyut = Vector2(genislik, yuk)
 	kutu.position = Vector2(floorf(ORTA - genislik / 2), ust)
 	kutu.baslik = {"ayar": "AYARLAR", "ayar2": "GÖRÜNTÜ VE SES", "kontrol": "KONTROLLER", "jenerik": "JENERİK",
-		"enler": "EN İYİLER"}.get(ad, "")
+		"enler": "EN İYİLER", "modlar": "ÖZEL MODLAR", "magaza": "MAĞAZA" }.get(ad, "")
 	sayfa_kok.add_child(kutu)
 	if kutu.baslik != "":
 		var bt := _yazi(kutu.baslik, Vector2(ORTA, ust - 5), Color("ffe6b0"), sayfa_kok)
@@ -516,13 +529,14 @@ func _sayfa_kur(ad: String) -> void:
 
 # --------------------------------------------- v5.5: EN İYİLER ----
 
+var _ozel:= ""
 var enler_kok: Node2D
 var enler_sekme := 0
 const ENLER_SAYFA := 7          # başarım sayfasında kaç satır
 
 
 func _enler_sekme_sayisi() -> int:
-	return 3 + ceili(Basarimlar.TANIM.size() / float(ENLER_SAYFA))
+	return 5 + ceili(Basarimlar.TANIM.size() / float(ENLER_SAYFA))
 
 
 func _enler_goster() -> void:
@@ -532,9 +546,9 @@ func _enler_goster() -> void:
 		c.queue_free()
 	var x0 := kutu.position.x
 	var ust := kutu.position.y
-	var sekme_adlari := ["1 OYUNCU", "2 OYUNCU", "ÇEVRİMİÇİ"]
+	var sekme_adlari:= ["1 OYUNCU", "2 OYUNCU", "ARCADE 1 OYUNCU", "ARCADE 2 OYUNCU", "ÇEVRİMİÇİ"]
 	var baslik := ""
-	if enler_sekme < 3:
+	if enler_sekme < 5:
 		baslik = sekme_adlari[enler_sekme]
 	else:
 		baslik = "BAŞARIMLAR %d / %d" % [Skor.acik_sayisi(), Basarimlar.TANIM.size()]
@@ -542,9 +556,9 @@ func _enler_goster() -> void:
 	b.hiza = Yazi.Hiza.ORTA
 	var sayfa_no := _yazi("%d / %d" % [enler_sekme + 1, _enler_sekme_sayisi()], Vector2(x0 + kutu.boyut.x - 10, ust + 6), SOLUK, enler_kok)
 	sayfa_no.hiza = Yazi.Hiza.SAG
-	if enler_sekme < 2:
-		_enler_liste(Skor.liste("1P" if enler_sekme == 0 else "2P"), ust)
-	elif enler_sekme == 2:
+	if enler_sekme < 4:
+		_enler_liste(Skor.liste(["1P", "2P", "A1P", "A2P"][enler_sekme]), ust)
+	elif enler_sekme == 4:
 		if not Skor.cevrimici_var():
 			_enler_not("Çevrimiçi sıralama için sunucu ayarlı değil.\nkontroller.cfg > [online] skor_sunucu", ust)
 		else:
@@ -554,7 +568,7 @@ func _enler_goster() -> void:
 			Skor.cevrimici_iste("2P" if Ayar.oyuncu_sayisi == 2 else "1P")
 	else:
 		var ids: Array = Basarimlar.TANIM.keys()
-		var bas := (enler_sekme - 3) * ENLER_SAYFA
+		var bas:= (enler_sekme - 5) * ENLER_SAYFA
 		for i in range(bas, mini(bas + ENLER_SAYFA, ids.size())):
 			var id: String = ids[i]
 			var t: Dictionary = Basarimlar.TANIM[id]
@@ -644,11 +658,22 @@ func _kontrol_yazilari(x0: float, ust: float) -> void:
 
 
 func _deger(id: String) -> String:
+	if id.begins_with("y_"):
+		var yid:= id.substr(2)
+		if yid in Ayar.yetenek_takili:
+			return "TAKILI"
+		if yid in Ayar.yetenek_alinan:
+			return "ALINDI"
+		return "%d KR" % int(Magaza.bul(yid).fiyat)
 	match id:
 		"bolum":
 			return "< %d >" % (level_i + 1)
 		"zorluk":
 			return "< %s >" % Ayar.ad()
+		"meydan":
+			return "< %d / %d >" % [meydan_i + 1, Meydan.LISTE.size()]
+		"tekvurus":
+			return "< AÇIK >" if Ayar.tek_vurus else "< KAPALI >"
 		"muzik":
 			return "%d" % Ayar.ses_muzik
 		"efekt":
@@ -677,7 +702,14 @@ func _deger(id: String) -> String:
 
 
 func _aciklama(id: String) -> String:
+	if id.begins_with("y_"):
+		return "%s\nKREDİ %d, TAKILI %d / %d" % [str(Magaza.bul(id.substr(2)).aciklama), Ayar.kredi,
+			Ayar.yetenek_takili.size(), Magaza.TAKILI_SINIR]
 	match id:
+		"tekvurus":
+			return "Klasik Contra: her zorlukta tek vuruşta ölürsün.\nKarşılığında bölüm kredisi 1,5 kat."
+		"magaza":
+			return "Kazandığın krediyle kalıcı yetenek al.\nKREDİ %d" % Ayar.kredi
 		"basla":
 			if Ayar.oyuncu_sayisi == 2:
 				return "1P: ok tuşları + Z X C, ya da 1. kol\n2P: I J K L + U O P, ya da 2. kol"
@@ -702,6 +734,19 @@ func _aciklama(id: String) -> String:
 			return "Silah ateş ettikçe ısınır, kızınca sert vurur.\nKilitlenince yeşilde ateşle: soğutma dalgası!"
 		"jenerik":
 			return "Oyunda kullanılan çizim, müzik ve yazı tiplerinin\nsahipleri ve lisansları."
+		"modlar":
+			return "Arcade, meydan okuma görevleri ve test botu."
+		"arcade":
+			return "Hikâyesiz, 21 bölüm arka arkaya, devam hakkı yok.\nVurulmadan öldürdükçe puan çarpanı büyür."
+		"meydan":
+			var g: Dictionary = Meydan.LISTE[meydan_i]
+			if int(g.bolum) > Ayar.acik_bolum:
+				return "%s\nÖnce %d. bölüme ulaş." % [str(g.ad), int(g.bolum)]
+			var ust: String = str(g.ad)
+			if Ayar.madalyalar.has(g.id):
+				var e: Dictionary = Ayar.madalyalar[g.id]
+				ust += ", %s, %s" % [Meydan.MADALYA_AD[str(e.m)], Meydan.sure_yazi(int(e.sure))]
+			return ust + "\n" + str(g.aciklama)
 		"testbotu":
 			return "Bot oyunu senin yerine baştan sona oynar ve\nbulduğu hataları raporlar (Select: durdur)."
 		"muzik":
@@ -850,6 +895,10 @@ func _degistir(id: String, step: int) -> void:
 			Ayar.ayar_degisti()
 		"zorluk":
 			Ayar.zorluk = wrapi(Ayar.zorluk + step, 0, Ayar.ADLAR.size())
+		"meydan":
+			meydan_i = wrapi(meydan_i + step, 0, Meydan.LISTE.size())
+		"tekvurus":
+			Ayar.tek_vurus = not Ayar.tek_vurus
 		"muzik":
 			Ayar.ses_muzik = clampi(Ayar.ses_muzik + step, 0, 10)
 			Ayar.ayar_degisti()
@@ -904,7 +953,17 @@ func _degistir(id: String, step: int) -> void:
 
 
 func _sec(id: String) -> void:
+	if id.begins_with("y_"):
+		var ne:= Magaza.sec(id.substr(2))
+		Ses.play("weapon" if ne == "alindi" else ("menu" if ne in ["takildi", "cikti"] else "hit"))
+		if ne == "alindi":
+			flas.color.a = 0.3
+		_guncelle()
+		return
 	match id:
+		"magaza":
+			Ses.play("menu")
+			_sayfa_kur("magaza")
 		"basla":
 			Ses.play("start")
 			Ses.stop_song()
@@ -918,6 +977,18 @@ func _sec(id: String) -> void:
 		"ayarlar":
 			Ses.play("menu")
 			_sayfa_kur("ayar")
+		"modlar":
+			Ses.play("menu")
+			_sayfa_kur("modlar")
+		"arcade", "meydan":
+			if id == "meydan" and int(Meydan.LISTE[meydan_i].bolum) > Ayar.acik_bolum:
+				Ses.play("menu")
+				return
+			_ozel = id
+			Ses.play("start")
+			Ses.stop_song()
+			flas.color.a = 0.85
+			cikis = 50
 		"ayar2":
 			Ses.play("menu")
 			_sayfa_kur("ayar2")
@@ -939,12 +1010,17 @@ func _sec(id: String) -> void:
 
 func _geri() -> void:
 	Ses.play("menu")
+	if sayfa == "magaza":
+		_sayfa_kur("modlar")
+		satir = maxi(0, ids.find("magaza"))
+		_guncelle()
+		return
 	if sayfa == "ayar2":
 		_sayfa_kur("ayar")
 		satir = maxi(0, ids.find("ayar2"))
 		_guncelle()
 		return
-	var donus := "ayarlar" if sayfa == "ayar" else ("jenerik" if sayfa == "jenerik" else ("enler" if sayfa == "enler" else "kontrol"))
+	var donus:= "modlar" if sayfa == "modlar" else "ayarlar" if sayfa == "ayar" else ("jenerik" if sayfa == "jenerik" else ("enler" if sayfa == "enler" else "kontrol"))
 	_sayfa_kur("ana")
 	satir = maxi(0, ids.find(donus))
 	_guncelle()
@@ -968,4 +1044,4 @@ func _cikis_adim() -> void:
 	yanan.visible = (cikis >> 2) & 1 == 0
 	karanlik.color.a = clampf((30 - cikis) / 30.0, 0.0, 1.0)
 	if cikis == 0:
-		secim.emit("basla")
+		secim.emit(_ozel if _ozel != "" else "basla")

@@ -10,6 +10,12 @@ const TAKIP_X := 176.0          # oyuncu ekranın bu kadar sağına gelince kaya
 const UST := 96.0               # oyuncu ekran tepesine bundan çok yaklaşırsa yükselir
 const ALT := 160.0              # ve bundan aşağı inerse alçalır
 const ARENA_HIZ := 120.0        # px/s: arenaya kayarken
+
+
+
+
+const YETISME_X:= 5.0
+const YETISME_Y:= 6.0
 const TEKNE_SOL := 56.0         # v5.3: tekne yoldayken güvertenin sol ucu ekranın bu x'inde
 
 var dunya
@@ -20,6 +26,10 @@ var guvenli_x := -1.0
 var _sarsinti := 0.0
 var _oto_sira := 0
 var _oto_hedef := -1.0
+
+
+var onceki:= Vector2.ZERO
+var cam_onceki:= Vector2.ZERO
 
 
 func kur(d) -> void:
@@ -35,6 +45,9 @@ func baslat(nokta: Vector2) -> void:
 	while _oto_sira < dunya.camera_autoscroll.size() and dunya.camera_autoscroll[_oto_sira].x <= dunya.cam.x:
 		_oto_sira += 1
 	position = dunya.cam
+	onceki = position
+	cam_onceki = dunya.cam
+	reset_physics_interpolation()
 
 
 func salla(sure := 0.3) -> void:
@@ -42,7 +55,14 @@ func salla(sure := 0.3) -> void:
 
 
 func guncelle(delta: float) -> void:
+	onceki = position
+	cam_onceki = dunya.cam
 	var cam: Vector2 = dunya.cam
+	if _donus_y >= 0.0:
+		cam.y = move_toward(cam.y, _donus_y, DONUS_HIZ)
+		dunya.cam = cam
+		if cam.y == _donus_y:
+			_donus_y = -1.0
 	var o = dunya.ondeki_oyuncu()
 	if dunya.patron != null and cam.x < sinir_x and sinir_x < INF:
 		# patron ekranı ileride kilitledi: oraya kay, geride kalanları it
@@ -70,7 +90,7 @@ func guncelle(delta: float) -> void:
 			for p in dunya.oyuncular:
 				if p != o and p.canli():
 					sinir = minf(sinir, maxf(cam.x, p.global_position.x - 64))
-			cam.x = minf(o.global_position.x - TAKIP_X, sinir)
+			cam.x = minf(minf(o.global_position.x - TAKIP_X, sinir), cam.x + YETISME_X)
 		_oto_kay(cam)
 		cam = dunya.cam
 		if kilit_y >= 0:
@@ -82,9 +102,9 @@ func guncelle(delta: float) -> void:
 					ust_y = p.global_position.y
 			# oyuncunun başı (ayaktan ~18 px yukarısı) eski kodla aynı yerde dursun
 			if ust_y - 18.0 - cam.y < UST:
-				cam.y = ust_y - 18.0 - UST
+				cam.y = maxf(ust_y - 18.0 - UST, cam.y - YETISME_Y)
 			elif s.y - 18.0 > ALT and dunya.allow_scroll_down:
-				cam.y = minf(o.global_position.y - 18.0 - ALT, ust_y - 18.0 - 32.0)
+				cam.y = minf(minf(o.global_position.y - 18.0 - ALT, ust_y - 18.0 - 32.0), cam.y + YETISME_Y)
 	dunya.cam = _sinirla(cam)
 	var off := Vector2.ZERO
 	if _sarsinti > 0.0:
@@ -94,10 +114,27 @@ func guncelle(delta: float) -> void:
 
 
 ## Yeni can: kamera aşağı kaymışsa oyuncunun en son durduğu yüksekliğe döner.
-func dogus_oncesi() -> void:
+
+
+const DONUS_HIZ:= 9.0
+var _donus_y:= -1.0
+
+
+func dogus_oncesi() -> bool:
 	if dunya.allow_scroll_down and guvenli_y >= 0 and dunya.cam.y > guvenli_y:
+		if dunya.cam.y - guvenli_y > 12.0:
+			_donus_y = guvenli_y
+			return true
 		dunya.cam.y = guvenli_y
 		position = dunya.cam.floor()
+		onceki = position
+		cam_onceki = dunya.cam
+		reset_physics_interpolation()
+	return false
+
+
+func donuyor() -> bool:
+	return _donus_y >= 0.0
 
 
 func _oto_kay(cam: Vector2) -> void:

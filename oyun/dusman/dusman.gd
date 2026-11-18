@@ -44,7 +44,17 @@ var _parla := 0
 var _dusus_t := -1.0
 
 
+
+
+const BULASIK_BOLUM:= 12
+const BULASIK:= { "soldier": [7, 0.6], "sniper": [0, 0.6], "sandbag_sniper": [0, 1.0], "drone": [7, 1.0],
+	"turret": [7, 1.0], "lazer_taret": [1, 1.0], "grenade_thrower": [0, 1.0], "orumcek_bot": [7, 1.0] }
+const BULASIK_GOLGE:= preload("res://oyun/dusman/bulasik.gdshader")
+var bulasik:= false
+
+
 func _ready() -> void:
+	var _t_olcum:= Olcum.basla()
 	collision_layer = 0
 	collision_mask = 0
 	sprite = Sprites.make_sprite()
@@ -54,8 +64,17 @@ func _ready() -> void:
 	can.bitti.connect(func(_k): _can_bitti())
 	can.hasar_aldi.connect(func(m, _k): _hasar(m))
 	kur()
+	if dunya.bolum_no >= BULASIK_BOLUM and BULASIK.has(tur):
+		bulasik = true
+		var mt:= ShaderMaterial.new()
+		mt.shader = BULASIK_GOLGE
+		mt.set_shader_parameter("tohum", randf() * 40.0)
+		sprite.material = mt
+		if tur != "sandbag_sniper":
+			add_child(BulasikDallar.new())
 	if not patron and can.en_cok > 1 and not can.zirhli:
 		can.kur(maxi(1, ceili(can.en_cok * float(Ayar.d("dusman_can")))))
+	Olcum.bitir("dusman _ready " + tur, _t_olcum, 0.5)
 
 
 ## Alt sınıflar: bir kez, sahneye girince.
@@ -142,7 +161,7 @@ func kare_anahtari(k: int, a: int) -> String:
 		var ucan: String = Sprites.ucan_seti(ds)
 		var sira := int(get_instance_id() % 8)
 		var anim: int = ((dunya.frame >> 2) + sira) & 7
-		if k >= 0x1b and k <= 0x1f:
+		if k >= 27 and k <= 31:
 			var n := Sprites.kos_sayisi(ds)
 			return "%s_kos_%d" % [ds, ((dunya.frame >> 2) + sira) % n]
 		if k == 0x50 or k == 0x51:
@@ -187,9 +206,40 @@ func _can_bitti() -> void:
 	dunya.puan_ekle(puan)
 	if tur != "flying_capsule":
 		dunya.oldurulen += 1
+		dunya.carpan = minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
 		Skor.olay("dusman")
 	_kutulari_kapat()
+	if bulasik and randf() < float(BULASIK[tur][1]):
+		_parazit_cikar(int(BULASIK[tur][0]))
 	oldu()
+
+
+
+func _parazit_cikar(cins: int) -> void:
+	var p:= global_position + Vector2(0, -6)
+	Parcacik.kivilcim(p, Vector2.UP, 10, Color(0.6, 1.0, 0.4))
+	Parcacik.duman(p, 2, Color(0.7, 0.3, 0.6, 0.6))
+	dunya.dogur("yaratik", p + Vector2(0, -6 if cins == 7 else 0), cins)
+
+
+
+class BulasikDallar extends Node2D:
+	var _t:= randf() * 10.0
+	const KOK:= [Vector2(-5, -9), Vector2(2, -12), Vector2(6, -7)]
+
+	func _physics_process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		for i in KOK.size():
+			var boy:= 6 + i * 2
+			for k in boy:
+				var s:= sin(_t * 3.0 + i * 2.1 + k * 0.55) * (k * 0.35)
+				var c:= Color(0.85, 0.3, 0.7) if k < boy - 1 else Color(0.7, 1.0, 0.45)
+				draw_rect(Rect2(floorf(KOK[i].x + s), KOK[i].y - k, 1, 1), c)
+				if k < 2:
+					draw_rect(Rect2(floorf(KOK[i].x + s) + 1, KOK[i].y - k, 1, 1), Color(0.5, 0.12, 0.4))
 
 
 func _kutulari_kapat() -> void:
@@ -206,7 +256,7 @@ func dusus_baslat(k: int) -> void:
 	_kutulari_kapat()
 	kod = k
 	anahtar = ""
-	velocity = Vector2(DUSUS_HIZ.x if kod_attr & 0x40 else -DUSUS_HIZ.x, DUSUS_HIZ.y)
+	velocity = Vector2(DUSUS_HIZ.x if kod_attr & 64 else -DUSUS_HIZ.x, DUSUS_HIZ.y)
 	var sx: float = global_position.x - dunya.cam.x
 	if sx < 16.0 or sx >= Dunya.VIEW.x - 16.0:
 		velocity.x = 0.0

@@ -181,7 +181,9 @@ func _yuru(d, p) -> int:
 	if not plan.is_empty() and plan_bas != k and k == plan[0].to:
 		_ilerle(k)
 	if plan.is_empty() or plan_bas != k:
+		var t:= Olcum.basla()
 		_planla(k)
+		Olcum.bitir("BOT plan", t, 1.0)
 	if plan.is_empty():
 		if harita.dugumler[k].x >= harita.hedef_x:
 			return pilot.karar(d)
@@ -402,7 +404,7 @@ func _savas(d, p, bits: int) -> int:
 
 func _en_yakin(d, pp: Vector2):
 	var best = null
-	var bd := 1e9
+	var bd:= 1000000000.0
 	for e in BotOrtak.dusmanlar(d):
 		if not e.vurulabilir() or e.has_method("al") or e.can.zirhli:
 			continue
@@ -456,7 +458,7 @@ func _isinla(d, p, neden: String) -> void:
 func _sagdaki_zemin(d, p, x0: float) -> Vector2:
 	var cx0 := floori(x0 / 16.0)
 	var en_iyi := Vector2(-1, -1)
-	var en_iyi_d := 1e9
+	var en_iyi_d:= 1000000000.0
 	for cx in range(cx0, mini(cx0 + 20, d.gw)):
 		for cy in range(1, d.gh):
 			var c: int = d.col_at(cx * 16 + 8, cy * 16 + 8)

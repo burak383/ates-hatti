@@ -55,6 +55,9 @@ func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
 	add_child(cs)
 	_parlak = Parlak.sprite()
 	add_child(_parlak)
+
+	Parlak.goster(_parlak, v.parlak, hiz)
+	_parlak.scale = Vector2.ONE * v.olcek
 	area_entered.connect(_alana_degdi)
 	body_entered.connect(func(_b): patla())
 	visible = bekle <= 0.0

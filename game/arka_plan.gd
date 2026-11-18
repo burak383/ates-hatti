@@ -19,6 +19,9 @@ const GECIS := 96.0      # pixels over which one part's layers fade into the nex
 
 func _ready() -> void:
 	layer = -10
+
+
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for c in get_children():
 		if c is Sprite2D and c.texture:
 			c.centered = false
@@ -34,6 +37,15 @@ func _process(_delta: float) -> void:
 	if Engine.is_editor_hint() or level == null or not ("cam" in level):
 		return
 	var cam: Vector2 = level.cam
+	var oran:= Engine.get_physics_interpolation_fraction()
+	var km = level.get("kamera")
+	if km != null and is_instance_valid(km) and ProjectSettings.get_setting("physics/common/physics_interpolation", false):
+		cam = km.cam_onceki.lerp(level.cam, oran)
+	else:
+		oran = 0.0
+
+
+	var ince: bool = Ekran.ic > 1
 	var bottom: float = max(level.level_size.y - Level.VIEW.y, 0.0)
 	var zones: Array = get_meta("bolgeler", [])
 	for c in get_children():
@@ -48,11 +60,13 @@ func _process(_delta: float) -> void:
 			if a <= 0.0:
 				continue
 		if c.get_meta("dikey", false):
-			c.region_rect = Rect2(floorf(cam.x * hiz.x), floorf(cam.y * hiz.y), Level.VIEW.x, Level.VIEW.y)
+			var dk:= Vector2(cam.x * hiz.x, cam.y * hiz.y)
+			c.region_rect = Rect2(dk if ince else dk.floor(), Level.VIEW)
 			c.position = Vector2.ZERO
 			continue
-		var kay: float = c.get_meta("kayma", 0.0) * float(level.frame)
-		c.region_rect.position.x = floorf(cam.x * hiz.x + kay)
+		var kay: float = c.get_meta("kayma", 0.0) * (float(level.frame) + oran)
+		var rx: float = cam.x * hiz.x + kay
+		c.region_rect.position.x = rx if ince else floorf(rx)
 		c.position.y = floorf(base.y + (bottom - cam.y) * hiz.y)
 
 

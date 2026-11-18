@@ -59,7 +59,7 @@ func davran(_delta: float) -> void:
 				_evre = 0
 				_t = ates_arasi(BEKLE)
 	anahtar = "yumurta_%d" % _kare
-	kod_attr = 0 if _sola else 0x40
+	kod_attr = 0 if _sola else 64
 
 
 func oldu() -> void:

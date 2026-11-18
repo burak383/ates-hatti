@@ -1,8 +1,25 @@
+
+
+
+
+
 ## v5 motoru: yardımcı dron (D kapsülü). Oyuncunun omzunun arkasında uçar,
 ## oyuncu her ateş ettiğinde aynı yöne kendi mermisini atar. Oyuncu can
 ## kaybedince uçup gider.
 class_name YardimciDron
 extends Node2D
+
+enum { SALDIRI, KALKAN, AVCI }
+const ADLAR:= ["SALDIRI DRONU", "KALKAN DRONU", "AVCI DRONU"]
+const RENKLER:= [Color(1, 1, 1), Color(0.55, 0.95, 1.5), Color(1.5, 0.85, 0.45)]
+const KALKAN_YARICAP:= 9.0
+const KALKAN_DINLENME:= 40
+const AVCI_ARA:= 34
+const AVCI_MENZIL:= 230.0
+
+var cins:= SALDIRI
+var _aci:= 0.0
+var _dinlen:= 0
 
 var dunya
 var oyuncu
@@ -31,13 +48,62 @@ func _physics_process(_delta: float) -> void:
 	elif oyuncu and is_instance_valid(oyuncu):
 		var arka := 1.0 if oyuncu.sola else -1.0
 		var hedef: Vector2 = oyuncu.global_position + Vector2(arka * 18.0, -44.0 + sin(_t * 0.08) * 3.0)
-		global_position = global_position.lerp(hedef, 0.12)
+		if cins == KALKAN:
+			_aci += 0.085
+			hedef = oyuncu.global_position + Vector2(0, -18) + Vector2(cos(_aci) * 24.0, sin(_aci) * 17.0)
+			global_position = global_position.lerp(hedef, 0.35)
+			_kalkan()
+		else:
+			global_position = global_position.lerp(hedef, 0.12)
+			if cins == AVCI and _t % AVCI_ARA == 0 and oyuncu.canli():
+				_avla()
 	Sprites.show(_sprite, "yardimci_%d" % ((_t >> 2) & 1), oyuncu != null and oyuncu.sola)
+	var r: Color = RENKLER[cins]
+	_sprite.modulate = r.darkened(0.45) if cins == KALKAN and _dinlen > 0 else r
+
+
+func cins_degis(c: int) -> void:
+	cins = c
+	_dinlen = 0
+	dunya.yazi(ADLAR[cins], global_position + Vector2(0, -12), Color(RENKLER[cins].r, RENKLER[cins].g, RENKLER[cins].b).lightened(0.2))
+	Parcacik.kivilcim(global_position, Vector2.UP, 8, Color(0.6, 0.9, 1.0))
+
+
+func _kalkan() -> void:
+	if _dinlen > 0:
+		_dinlen -= 1
+		return
+	for m in get_tree().get_nodes_in_group("dusman_mermisi"):
+		if not m.is_queued_for_deletion() and m.global_position.distance_to(global_position) <= KALKAN_YARICAP:
+			Parcacik.kivilcim(m.global_position, Vector2.UP, 5, Color(0.6, 0.95, 1.0))
+			m.queue_free()
+			dunya.ses("hit")
+			_dinlen = KALKAN_DINLENME
+			return
+
+
+func _avla() -> void:
+	var en:= AVCI_MENZIL
+	var yon:= Vector2.ZERO
+	for e in get_tree().get_nodes_in_group("hedef"):
+		if not e.vurulabilir() or not dunya.ekranda(e.global_position, 0.0):
+			continue
+		var u: float = e.global_position.distance_to(global_position)
+		if u < en:
+			en = u
+			yon = (e.global_position - global_position).normalized()
+	if yon == Vector2.ZERO:
+		return
+	var m:= Mermi.new()
+	m.position = global_position + Vector2(0, 2)
+	m.kur(dunya, oyuncu, Silahlar.al(Silahlar.NORMAL), yon, false)
+	dunya.aktorler.add_child(m)
+	dunya.ses("enemy_fire")
 
 
 ## Oyuncunun nişanı boyunca normal bir mermi.
 func ates(yon: Vector2) -> void:
-	if gidiyor or oyuncu == null:
+	if gidiyor or oyuncu == null or cins != SALDIRI:
 		return
 	if get_tree().get_nodes_in_group("oyuncu_mermisi_%d" % oyuncu.no).size() > 12:
 		return

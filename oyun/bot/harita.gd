@@ -452,7 +452,7 @@ func pencere(e: Dictionary, k: int) -> Dictionary:
 		var f := _fz(x, y0)
 		if f.yerde() and f.olum == "" and f.oyna(e.plan, 220) >= 0 \
 				and satir(anahtar(f.global_position.x, f.global_position.y)) == z2[2] \
-				and f.global_position.x >= z2[0] - 1 and f.global_position.x <= z2[1] + 1:
+						and f.global_position.x >= z2[0] - 1 and f.global_position.x <= z2[1] + 1:
 			tutan.append(x)
 		_birak()
 		x += 1.0

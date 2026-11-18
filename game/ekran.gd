@@ -128,7 +128,9 @@ func _yerlestir() -> void:
 	resim.size = boyut
 	resim.position = ((pencere - boyut) / 2.0).floor()
 	# HD-2D: render at the biggest whole multiple that fits (max 9x = 4K)
-	var yeni := clampi(int(floorf(k + 0.01)), 1, 9) if Ayar.grafik_hd else 1
+
+
+	var yeni:= clampi(int(floorf(k + 0.01)), 1, 6) if Ayar.grafik_hd else 1
 	if yeni != ic or vp.size != OYUN * yeni:
 		ic = yeni
 		vp.size = OYUN * ic

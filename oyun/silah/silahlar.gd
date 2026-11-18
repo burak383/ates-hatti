@@ -15,13 +15,17 @@ const SEKME := 8       # B  v5.4 sekmeli bomba: yerde seker, değince / sonunda 
 
 static var _liste: Array = []
 
+const ADLAR:= { "normal": "TÜFEK", "hizli": "MAKİNELİ", "yayilim": "YAYILIM", "lazer": "LAZER",
+	"alev": "ALEV SİLAHI", "gudumlu": "GÜDÜMLÜ", "roket": "ROKETATAR", "simsek": "ŞİMŞEK",
+	"sekme": "SEKEN BOMBA" }
+
 
 static func tum() -> Array:
 	if _liste.is_empty():
 		_liste = [
-			_yap("normal", "", Color(0.55, 0.85, 1.0), "duz", 0.1, false, 4, 1, 0.0, 252.0, 1, 1.6, "oyuncu_normal", "fire_0"),
-			_yap("hizli", "H", Color(0.6, 1.0, 0.75), "duz", 0.11, true, 6, 1, 0.0, 300.0, 1, 1.2, "oyuncu_hizli", "fire_1"),
-			_yap("yayilim", "Y", Color(1.0, 0.55, 0.45), "duz", 0.17, false, 10, 5, 10.0, 252.0, 1, 2.8, "oyuncu_yayilim", "fire_2"),
+			_yap("normal", "", Color(0.55, 0.85, 1.0), "duz", 0.1, false, 7, 1, 0.0, 330.0, 1, 1.6, "oyuncu_normal", "fire_0"),
+			_yap("hizli", "H", Color(0.6, 1.0, 0.75), "duz", 0.11, true, 8, 1, 0.0, 360.0, 1, 1.2, "oyuncu_hizli", "fire_1"),
+			_yap("yayilim", "Y", Color(1.0, 0.55, 0.45), "duz", 0.17, false, 15, 5, 10.0, 300.0, 1, 2.8, "oyuncu_yayilim", "fire_2"),
 			_yap("lazer", "L", Color(0.5, 0.75, 1.0), "lazer", 0.17, false, 5, 5, 0.0, 420.0, 1, 4.0, "oyuncu_lazer", "fire_3"),
 			_yap("alev", "A", Color(1.0, 0.6, 0.2), "alev", 0.17, false, 2, 1, 0.0, 300.0, 2, 2.2, "oyuncu_alev", "fire_4"),
 			_yap("gudumlu", "G", Color(0.75, 1.0, 0.5), "gudumlu", 0.2, false, 3, 1, 0.0, 204.0, 1, 2.8, "oyuncu_gudumlu", "fire_5"),
@@ -56,15 +60,15 @@ static func seviyeli(no: int, seviye: int) -> SilahVerisi:
 		"normal":
 			v.adet = seviye
 			v.yayilim = 5.0 if seviye > 1 else 0.0
-			v.sinir = 4 + 3 * (seviye - 1)
+			v.sinir = [7, 16, 24][seviye - 1]
 		"hizli":
-			v.sinir += 2 * (seviye - 1)
+			v.sinir = [8, 11, 20][seviye - 1]
 			if seviye == 3:
 				v.adet = 2
 				v.yayilim = 4.0
 		"yayilim":
 			v.adet = [5, 7, 9][seviye - 1]
-			v.sinir = [10, 14, 18][seviye - 1]
+			v.sinir = [15, 21, 27][seviye - 1]
 		"lazer":
 			v.adet = [5, 7, 8][seviye - 1]
 			v.sinir = v.adet

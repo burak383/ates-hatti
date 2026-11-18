@@ -1,3 +1,13 @@
+
+
+
+
+
+
+
+
+
+
 ## v5 motoru: veriyle tanımlanan patron / ara patron (eski GenelPatron).
 ## Alt sınıf _kur() içinde resmi (kare kare bir Serit), silahlarını
 ## (PatronParcasi; resimdeki kutusu ve namlusu) ve saldırılarını kurar;
@@ -48,6 +58,7 @@ var _isin_y := 0.0
 var _kalan := 0
 var _hedefler: Array = []
 var _giris_x := 0.0
+var _tekrar:= 0
 
 
 ## Bir silah: ad, can (zorluğun patron_can'ı ile çarpılır), resimdeki kutu
@@ -157,6 +168,11 @@ func _play(name: String, speed := 6, loop := true) -> void:
 	super._play(name, speed, loop)
 
 
+func _next_act() -> void:
+	super._next_act()
+	_tekrar = 0
+
+
 func _sira(p2: bool) -> Array:
 	var q: Array = (saldiri_2 if p2 and not saldiri_2.is_empty() else saldiri_1).duplicate()
 	q = q.filter(_var_mi)
@@ -231,6 +247,7 @@ func _ates() -> void:
 			t = _warn(34)
 			_play("Attack", 6)
 			_kalan = int(_a("ates", "sayi", 6)) + (2 if phase2() else 0)
+			_tekrar = _kalan
 			adim = 1
 		1:
 			t -= 1
@@ -243,9 +260,26 @@ func _ates() -> void:
 				if not pp.canli():
 					_end_act()
 					return
-				nisanla_ates(_namlu(pp), int(_a("ates", "hiz", 1)))
+				var from:= _namlu(pp)
+				match varyant:
+					1:
+
+						var k:= 1.0 - float(_kalan - 1) / maxf(_tekrar - 1, 1)
+						var a:= lerpf(-0.55, 0.35, k)
+						var yon:= Vector2(-1.0 if facing_left else 1.0, 0).rotated(a if not facing_left else -a)
+						dunya.dusman_mermisi(from, yon * 1.7 * Ayar.mermi_ayari() * 60.0, tur)
+						dunya.ses("enemy_fire")
+					2:
+
+						var m:= nisanla_ates(from, int(_a("ates", "hiz", 1)))
+						if m:
+							dunya.dusman_mermisi(from, m.hiz.rotated(0.14) / maxf(Ayar.mermi_carpani(), 0.01), tur)
+					_:
+						nisanla_ates(from, int(_a("ates", "hiz", 1)))
 				_kalan -= 1
-				t = int(_a("ates", "ara", 9))
+				t = int(_a("ates", "ara", 9)) * (2 if varyant == 2 else 1)
+				if varyant == 1:
+					t = maxi(5, t - 3)
 				if _kalan <= 0:
 					_end_act()
 
@@ -257,7 +291,7 @@ func _yelpaze() -> void:
 			face_player()
 			t = _warn(36)
 			_play("Attack", 6)
-			_kalan = int(_a("yelpaze", "tekrar", 3))
+			_kalan = int(_a("yelpaze", "tekrar", 3)) + (1 if varyant == 2 else 0)
 			adim = 1
 		1:
 			t -= 1
@@ -271,12 +305,19 @@ func _yelpaze() -> void:
 				var n := int(_a("yelpaze", "adet", 5))
 				var aci := float(_a("yelpaze", "aci", 0.22))
 				var v := float(_a("yelpaze", "v", 1.6)) * Ayar.mermi_ayari() * 60.0
+				var kay:= 0.0
+				if varyant == 1 and _kalan % 2 == 0:
+					kay = aci * 0.5
+				elif varyant == 2:
+					v *= 1.2
 				for i in n:
-					var a: float = ana + (i - (n - 1) / 2.0) * aci
+					var a: float = ana + (i - (n - 1) / 2.0) * aci + kay
 					dunya.dusman_mermisi(from, Vector2.from_angle(a) * v, tur)
 				dunya.ses("enemy_fire")
 				_kalan -= 1
 				t = 34 if not phase2() else 26
+				if varyant == 2:
+					t = roundi(t * 0.6)
 				if _kalan <= 0:
 					_end_act()
 
@@ -305,8 +346,14 @@ func _fuze() -> void:
 			var o = en_yakin_oyuncu()
 			var px: float = o.global_position.x if o else pos.x
 			var xler := []
+			var yon:= -1.0 if pos.x > px else 1.0
 			for i in _kalan:
-				var x := clampf(px + (i - (_kalan - 1) / 2.0) * 46.0, dunya.cam.x + 20, dunya.cam.x + Dunya.VIEW.x - 20)
+				var dx: float = (i - (_kalan - 1) / 2.0) * 46.0
+				if varyant == 1:
+					dx = (i - 0.5) * 36.0 * yon
+				elif varyant == 2:
+					dx = 0.0
+				var x:= clampf(px + dx, dunya.cam.x + 20, dunya.cam.x + Dunya.VIEW.x - 20)
 				_hedefler.append(Vector2(x, floor_y))
 				xler.append(x)
 			_isaret_goster(xler)
@@ -329,10 +376,16 @@ func _fuze() -> void:
 				if r:
 					r.velocity = Vector2(1.6 * (-1.0 if facing_left else 1.0), -2.4) * 60.0
 					r.hedef = _hedefler[_hedefler.size() - _kalan]
+					if varyant == 2:
+
+						var o2 = en_yakin_oyuncu()
+						if o2:
+							r.hedef = Vector2(o2.global_position.x, floor_y)
+							_isaret_goster([o2.global_position.x])
 					r.hiz = (3.0 if phase2() else 2.6) * Ayar.mermi_ayari()
 				dunya.ses("cannon")
 				_kalan -= 1
-				t = 16
+				t = 16 if varyant != 2 else 28
 
 
 func _bomba() -> void:
@@ -342,7 +395,8 @@ func _bomba() -> void:
 			face_player()
 			t = _warn(34)
 			_play("Attack", 6)
-			_kalan = int(_a("bomba", "sayi", 3)) + (1 if phase2() else 0)
+			_kalan = int(_a("bomba", "sayi", 3)) + (1 if phase2() else 0) + (2 if varyant == 2 else 0)
+			_tekrar = _kalan
 			adim = 1
 		1:
 			t -= 1
@@ -353,6 +407,10 @@ func _bomba() -> void:
 				var o = en_yakin_oyuncu()
 				var from := _namlu(pp)
 				var k: int = int(_a("bomba", "sayi", 3)) - _kalan
+				if varyant == 1:
+					k = _kalan - 2
+				elif varyant == 2:
+					k = (_tekrar - _kalan) % 3 + randi_range(-1, 1)
 				var to := Vector2((o.global_position.x if o else pos.x) + (k - 1) * 30.0, floor_y)
 				var b = dunya.dogur("tank_mermisi", from, 0)
 				if b:
@@ -360,7 +418,7 @@ func _bomba() -> void:
 					b.velocity = Vector2((to.x - from.x) / fl, (to.y - from.y) / fl - 0.5 * 0.14 * fl) * 60.0
 				dunya.ses("cannon")
 				_kalan -= 1
-				t = 22
+				t = 22 if varyant != 2 else 13
 
 
 func _lazer() -> void:
@@ -371,6 +429,8 @@ func _lazer() -> void:
 			t = _warn(30)
 			_play("Attack", 6)
 			var alcak: bool = _a("lazer", "alcak", false) if not phase2() else (act_no % 2 == 0)
+			if varyant != 0:
+				alcak = randf() < 0.5
 			_isin_y = floor_y - (8.0 if alcak else 26.0)
 			_isin.color = Color(1, 0.2, 0.2, 0.7)
 			_isin.size = Vector2(Dunya.VIEW.x, 1)
@@ -420,17 +480,40 @@ func _hucum() -> void:
 				adim = 2
 				target_x = x_min if facing_left else x_max
 				dunya.ses("punch")
+				_tekrar = 0
 		2:
 			_play("Walk", 3)
-			pos.x = move_toward(pos.x, target_x, hiz * (2.6 if phase2() else 2.2))
-			if absf(pos.x - target_x) < 1.0:
+			var hedef:= target_x
+			if varyant == 1 and _tekrar == 0:
+				hedef = (x_min + x_max) / 2.0
+			pos.x = move_toward(pos.x, hedef, hiz * (2.6 if phase2() else 2.2))
+			if absf(pos.x - hedef) < 1.0:
+				if varyant == 1 and _tekrar == 0:
+					_tekrar = 1
+					adim = 4
+					t = 14
+					_play("Idle", 4)
+					return
 				adim = 3
 				t = 20
 				dunya.salla(8 / 60.0)
 		3:
 			t -= 1
 			if t <= 0:
+				if varyant == 2 and _tekrar == 0:
+
+					_tekrar = 1
+					facing_left = not facing_left
+					target_x = x_min if facing_left else x_max
+					dunya.ses("punch")
+					adim = 2
+					return
 				_end_act()
+		4:
+			t -= 1
+			if t <= 0:
+				dunya.ses("punch")
+				adim = 2
 
 
 func _sicra() -> void:
@@ -442,12 +525,14 @@ func _sicra() -> void:
 			t = _warn(30)
 			_play("Idle", 4)
 			_isaret_goster([target_x])
+			if varyant == 1:
+				_tekrar = 2
 			adim = 1
 		1:
 			t -= 1
 			if t <= 0:
 				air = true
-				var fl := 44.0
+				var fl:= 44.0 if varyant != 2 else 62.0
 				air_vel = Vector2((target_x - pos.x) / fl, -G * fl / 2.0)
 				adim = 2
 		2:
@@ -459,12 +544,22 @@ func _sicra() -> void:
 				for dir in [-1, 1]:
 					var w = dunya.dogur("shockwave", Vector2(pos.x + dir * 30, floor_y), 0 if dir < 0 else 1)
 					if w:
-						w.hiz = 2.6 if phase2() else 2.1
+						w.hiz = (2.6 if phase2() else 2.1) * (1.25 if varyant == 2 else 1.0)
 				adim = 3
 				t = 26
 		3:
 			t -= 1
 			if t <= 0:
+				if _tekrar > 1:
+
+					_tekrar = 1
+					var o = en_yakin_oyuncu()
+					target_x = clampf(o.global_position.x if o else pos.x, x_min, x_max)
+					_isaret_goster([target_x])
+					t = 16
+					adim = 1
+					return
+				_tekrar = 0
 				_end_act()
 
 
@@ -501,9 +596,19 @@ func _yagmur() -> void:
 			var o = en_yakin_oyuncu()
 			var px: float = o.global_position.x if o else pos.x
 			_hedefler = []
-			for i in 3 + (1 if phase2() else 0):
-				_hedefler.append(clampf(px + (i - 1) * 52.0 + randf_range(-10, 10), dunya.cam.x + 16, dunya.cam.x + Dunya.VIEW.x - 16))
+			if varyant == 1:
+
+				var bosluk:= px + (40.0 if randf() < 0.5 else -40.0)
+				var x: float = dunya.cam.x + 24.0
+				while x < dunya.cam.x + Dunya.VIEW.x - 16 and _hedefler.size() < _isaretler.size():
+					if absf(x - bosluk) > 30.0:
+						_hedefler.append(x)
+					x += 48.0
+			else:
+				for i in 3 + (1 if phase2() else 0):
+					_hedefler.append(clampf(px + (i - 1) * 52.0 + randf_range(-10, 10), dunya.cam.x + 16, dunya.cam.x + Dunya.VIEW.x - 16))
 			_isaret_goster(_hedefler)
+			_tekrar = 1 if varyant == 2 else 0
 			adim = 1
 			t = 50
 		1:
@@ -519,6 +624,17 @@ func _yagmur() -> void:
 				dunya.salla(6 / 60.0)
 				adim = 2
 				t = 40
+				if _tekrar > 0:
+
+					_tekrar = 0
+					var o = en_yakin_oyuncu()
+					var px: float = o.global_position.x if o else pos.x
+					_hedefler = []
+					for i in 3:
+						_hedefler.append(clampf(px + (i - 1) * 40.0, dunya.cam.x + 16, dunya.cam.x + Dunya.VIEW.x - 16))
+					_isaret_goster(_hedefler)
+					adim = 1
+					t = 34
 		2:
 			t -= 1
 			if t <= 0:
@@ -531,6 +647,7 @@ func _dalis() -> void:
 			face_player()
 			t = _warn(34)
 			adim = 1
+			_tekrar = 1 if varyant == 2 else 0
 			target_x = x_min if facing_left else x_max
 		1:
 			t -= 1
@@ -540,8 +657,17 @@ func _dalis() -> void:
 				dunya.ses("dive")
 		2:
 			pos.x = move_toward(pos.x, target_x, hiz * 2.4)
-			pos.y = move_toward(pos.y, floor_y - float(_a("dalis", "yukseklik", 24)), 3.0)
+			var yuk:= float(_a("dalis", "yukseklik", 24))
+			if varyant == 1:
+				yuk = 44.0
+			pos.y = move_toward(pos.y, floor_y - yuk, 3.0)
 			if absf(pos.x - target_x) < 2.0:
+				if _tekrar > 0:
+					_tekrar = 0
+					facing_left = not facing_left
+					target_x = x_min if facing_left else x_max
+					dunya.ses("dive")
+					return
 				adim = 3
 		3:
 			pos.y = move_toward(pos.y, floor_y + ucus_y, 1.8)

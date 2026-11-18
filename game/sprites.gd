@@ -17,6 +17,9 @@ var index := {}
 const UST_DIR := "res://assets/v57/sprite"
 var ust := {}       # anahtar -> [Texture2D, ox, oy]
 
+var eksik:= { }
+var eksik_say:= false
+
 
 func _init() -> void:
 	setup()
@@ -114,6 +117,8 @@ func show(s: Sprite2D, key: String, flip_h := false, flip_v := false) -> void:
 	var o = index.get(key)
 	if o == null:
 		s.visible = false
+		if eksik_say and key != "" and key != "-":
+			eksik[key] = int(eksik.get(key, 0)) + 1
 		return
 	if s.texture != atlas:
 		s.texture = atlas

@@ -54,6 +54,7 @@ const TIPI_PERDE_SAG := 0.42    # ...sağda (rüzgârın geldiği yan)
 
 
 func kur(lv, tanim: String) -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	level = lv
 	var p := tanim.split(" ", false)
 	tur = p[0] if p.size() > 0 else "kar"
@@ -156,7 +157,7 @@ func _process(delta: float) -> void:
 		if esinti > 0.5 and not _tipi_ipucu and level.get("hud") != null:
 			_tipi_ipucu = true
 			level.hud.not_goster("KUM FIRTINASI! RÜZGÂR SENİ GERİ İTİYOR" if tur == "firtina" \
-				else "TİPİ! RÜZGÂR SENİ GERİ İTİYOR")
+					else "TİPİ! RÜZGÂR SENİ GERİ İTİYOR")
 	if duruyor:
 		return
 	# hareketler karede değil saniyede (yüksek tazelemeli ekranda da aynı hız)

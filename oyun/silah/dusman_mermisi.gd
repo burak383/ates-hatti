@@ -49,4 +49,4 @@ func _physics_process(delta: float) -> void:
 		_parlak.scale = Vector2.ONE * (1.0 + 0.12 * sin(_t * 0.6))
 	else:
 		_parlak.visible = false
-		Sprites.show(_sprite, "e_%02x_%d" % [0x32 if gumus else 0x31, (_t >> 2) & 3])
+		Sprites.show(_sprite, "e_%02x_%d" % [50 if gumus else 49, (_t >> 2) & 3])
