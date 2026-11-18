@@ -9,6 +9,10 @@
 ## v5.20: doğuşta gökten ışık sütunu (DogusIsini) iner, karakter ışının
 ## içinde incecik belirip yerine oturur; ölü karakter yok olmadan önce
 ## yanıp söner.
+## v5.31: akıcılık: koşu başlarken döngü hep 0. kareden başlar, dururken
+## adım en yakın "ayaklar yerde" karesinde (0 ya da 12) 3-6 fizik karesinde biter;
+## inişte kısa ezilme + toz, zıplama başında kısa uzama, ateşte 1 px itiş.
+## Hepsi yalnız çizimdedir; fizik, hız ve vuruş kutuları değişmez.
 class_name OyuncuGorunum
 extends Node2D
 
@@ -31,6 +35,7 @@ const AYAK := 18.0                  # karelerin kökü ayağın bu kadar üstün
 # region_rect ile kesilir.
 const SU_BATMA := 20.0
 const DALIS_GORUNUR := 5.0
+const SU_ADIM := 3.5               # v5.31: suya batışta kare başına en çok px
 const SU_YUZEY := -FizikKurucu.YUZEY
 
 var oyuncu
@@ -43,6 +48,32 @@ var _olum_kare := 0
 var _olum_t := 0
 var _hayaletler: Array = []         # [Sprite2D, kalan kare]
 var _su_halka: SuHalkasi       # suyun yüzeyindeki küçük halka (yüzerken)
+# v5.31: koşu fazı ve geçişler (yalnız çizim)
+const KOS_DURGUN := 0
+const KOS_KOSUYOR := 1
+const KOS_DURUYOR := 2          # koşu bitti, bacaklar en yakın "ayak yerde" karesine varıyor
+const INIS_K := [1.0, 0.8, 0.5, 0.2, -0.2, -0.08]     # iniş ezilmesi (yaylı dönüş, 6 kare)
+const ZIPLA_K := [1.0, 0.65, 0.3]                     # zıplama başı uzaması (3 kare)
+const ATIL_K := [1.0, 0.6, 0.25]                      # atılma başı / sonu (3 kare)
+const TEPME_KARE := 2           # ateşte ek 1 px itişin süresi
+var _su_y := -AYAK              # çizilen su içi yüksekliği (yumuşatılmış)
+var _kos_durum := KOS_DURGUN
+var _kos_kare := 0              # çizilecek koşu karesi (0..KOS_KARE-1)
+var _kos_goster := false        # bu karede koşu karesi (ya da duruş geçişi) çiziliyor
+var _dur_f := 0.0
+var _dur_hiz := 0.0
+var _dur_t := 0
+var _yerde_once := true
+var _hava_t := 0
+var _vy_son := 0.0
+var _inis_t := 0
+var _inis_g := 1.0
+var _zipla_t := 0
+var _tepme_once := 0.0
+var _tepme_t := 0
+var _dm_once := ""
+var _atil_t := 0                # atılma başı: kısa yatay uzama
+var _atil_son_t := 0            # atılma sonu: kısa toparlanma
 var _parla_t := 0              # yeni silah parlamasının kalan karesi
 var _parla_renk := Color.WHITE
 
@@ -91,7 +122,7 @@ func _silah_boya(o) -> void:
 	var egimde: bool = v.yayilim == 0.0 and o.egimde()
 	var namlu: Vector2 = o.tabanca.namlu_konum(o.nisan, egimde, o.tabanca.durum())
 	var yon := Vector2.from_angle(deg_to_rad(Tabanca.aci_derece(o.nisan, egimde)))
-	var uc: Vector2 = namlu - yon * 2.0 - sprite.position
+	var uc: Vector2 = (namlu - yon * 2.0 - sprite.position) / sprite.scale
 	_boya.set_shader_parameter("a", uc)
 	var boy := 30.0 if absf(yon.x) > 0.3 and absf(yon.y) > 0.3 else 24.0
 	_boya.set_shader_parameter("b", uc - yon * boy)
@@ -141,15 +172,18 @@ func guncelle(_delta: float) -> void:
 			kod = OLUM[_olum_kare]
 		_:
 			kod = 0
+	if not o.dm.ad in ["oyun", "atil"]:
+		_kos_durum = KOS_DURGUN
 	if o.dm.ad == "vuruldu" and o.dm.kare == 1:
 		_olum_kare = 0
 		_olum_t = 6
+	_gecisleri_izle(o)
 	# Suda yüzerken hasar kutusu aşağıda görünen kısma göre boyutlanır (aşağıda).
 	var suda_yuzuyor: bool = o.suda and o.canli() and o.dm.ad == "oyun"
 	if not suda_yuzuyor:
 		Kutular.boyutla(o.hasar_kutusu, Rect2(-5, 3.0 - h, 10, h))
 	_su_halka.visible = suda_yuzuyor
-	sprite.position.y = -AYAK
+	sprite.position = Vector2(0, -AYAK)
 	sprite.scale = Vector2.ONE
 	if _belir_t > 0:
 		_belir_t -= 1
@@ -163,17 +197,30 @@ func guncelle(_delta: float) -> void:
 	if _belir_t > 0:
 		var k := float(_belir_t) / BELIRME
 		sprite.scale = Vector2(1.0 - 0.7 * k, 1.0 + 0.9 * k)
+		# v5.31: ölçek çapa noktasında uygulanır; ayak yerde kalsın (eskiden ilk karelerde
+		# 15 px yere gömülüyordu)
+		sprite.position.y = -AYAK * sprite.scale.y
+	if not suda_yuzuyor:
+		_su_y = -AYAK
 	if suda_yuzuyor and sprite.region_enabled:
 		# Göğse kadar suya gömül, 24 karede bir 1 px hafif sallan; dalınca
 		# yalnız miğfer görünsün. Su yüzeyinin altı kesilir ve hasar kutusu
 		# görünen kısma küçülür.
-		sprite.position.y = -AYAK + SU_BATMA + su_sallanma(o.dunya.frame)
+		# v5.31: çizim hedef yüksekliğe en çok SU_ADIM px/kare ile iner (suya
+		# girişte / dalışta 20 px'lik ani sıçrama olmasın); hasar kutusu eskisi gibi
+		# doğrudan hedefe göre boyutlanır.
+		var hedef_y: float = -AYAK + SU_BATMA + su_sallanma(o.dunya.frame)
 		if o.dalgin():
-			sprite.position.y = SU_YUZEY - DALIS_GORUNUR - sprite.offset.y
+			hedef_y = SU_YUZEY - DALIS_GORUNUR - sprite.offset.y
+		_su_y = move_toward(_su_y, hedef_y, SU_ADIM)
+		sprite.position.y = _su_y
 		var ust: float = sprite.position.y + sprite.offset.y
-		var gorunur := clampf(SU_YUZEY - ust, 0.0, sprite.region_rect.size.y)
-		sprite.region_rect.size.y = gorunur
-		Kutular.boyutla(o.hasar_kutusu, Rect2(-5, ust + 2.0, 10, maxf(gorunur - 2.0, 6.0)))
+		var tam: float = sprite.region_rect.size.y
+		sprite.region_rect.size.y = clampf(SU_YUZEY - ust, 0.0, tam)
+		var ust_h: float = hedef_y + sprite.offset.y
+		var gorunur_h := clampf(SU_YUZEY - ust_h, 0.0, tam)
+		Kutular.boyutla(o.hasar_kutusu, Rect2(-5, ust_h + 2.0, 10, maxf(gorunur_h - 2.0, 6.0)))
+	_ezilme_uygula(o, suda_yuzuyor)
 	_silah_boya(o)
 	# kalkan: eski oyundaki gibi renk yanıp söner
 	sprite.modulate = Color(1.6, 1.3, 0.6) if o.kalkan > 0.0 and (o.dunya.frame >> 2) & 1 else Color.WHITE
@@ -190,6 +237,96 @@ static func su_sallanma(kare: int) -> float:
 	return 1.0 if (kare / 24) % 2 == 1 else 0.0
 
 
+## v5.31: koşu bitince bacakların varacağı kare ve süre. Hedef 0. ya da 12. kare
+## (ayakta duruşa en çok benzeyen geniş duruşlar); adım hep ileri tamamlanır
+## (bacaklar geri yürümesin), en çok 6 karede ve en çok kare başına 2 kare hızla.
+## 1 kare ya da daha yakınsa geçiş gerekmez. Dönüş: geçiş başladı mı.
+func _durus_planla() -> bool:
+	var f: int = (_kos * 3 / 5) % KOS_KARE
+	var n: int = (12 - f % 12) % 12
+	if n < 2:
+		return false
+	_dur_t = clampi(ceili(n * 0.6), 3, 6)
+	_dur_f = float(f)
+	_dur_hiz = float(n) / _dur_t
+	return true
+
+
+## v5.31: yerden kopma / yere değme / ateş itişi için sayaçları işletir.
+func _gecisleri_izle(o) -> void:
+	var yerde: bool = o.is_on_floor()
+	var oyunda: bool = o.dm.ad == "oyun" and kod != 0
+	if not yerde:
+		_hava_t += 1
+		_vy_son = o.velocity.y
+		if _yerde_once and oyunda and o.zipliyor and o.velocity.y < 0.0:
+			_zipla_t = ZIPLA_K.size()
+	elif not _yerde_once:
+		# yere değdi: yeterince uzun süre düşüldüyse ezilme + toz
+		if oyunda and not o.suda and o.dunya.fizik.kod_px(o.global_position + Vector2(0, -4)) != 4 \
+				and _hava_t >= 4 and _vy_son > 100.0:
+			_inis_g = clampf((_vy_son - 100.0) / 140.0, 0.4, 1.0)
+			_inis_t = INIS_K.size()
+			if _inis_g > 0.75:
+				var t := IniszToz.new()
+				t.position = o.global_position
+				o.dunya.efektler.add_child(t)
+		_hava_t = 0
+		_zipla_t = 0
+	_yerde_once = yerde
+	var tepme: float = o.tabanca.geri_tepme
+	if tepme > _tepme_once + 0.0001:
+		_tepme_t = TEPME_KARE
+	_tepme_once = tepme
+	if o.dm.ad == "atil" and _dm_once != "atil":
+		_atil_t = ATIL_K.size()
+	elif o.dm.ad == "oyun" and _dm_once == "atil":
+		_atil_son_t = ATIL_K.size()
+	_dm_once = o.dm.ad
+	if o.dm.ad != "oyun":
+		_inis_t = 0
+		_zipla_t = 0
+		_tepme_t = 0
+	if o.dm.ad != "atil":
+		_atil_t = 0
+	if o.dm.ad != "oyun":
+		_atil_son_t = 0
+
+
+## v5.31: ezilme / uzama ölçeği ve ateş itişi. Ayak hep yerde kalır
+## (ölçek çapa noktasında uygulandığından konum ölçekle birlikte kaydırılır);
+## ölçekler küçük ve birkaç kare sürer. Suda ve doğuş belirmesinde uygulanmaz.
+func _ezilme_uygula(o, suda_yuzuyor: bool) -> void:
+	if suda_yuzuyor or _belir_t > 0:
+		return
+	var k := 0.0      # >0 ezilme, <0 uzama
+	if _inis_t > 0:
+		k = INIS_K[INIS_K.size() - _inis_t] * _inis_g * 0.08
+		_inis_t -= 1
+	elif _zipla_t > 0:
+		k = -ZIPLA_K[ZIPLA_K.size() - _zipla_t] * 0.08
+		_zipla_t -= 1
+	if k != 0.0:
+		sprite.scale = Vector2(1.0 + k, 1.0 - k)
+		sprite.position.y = -AYAK * sprite.scale.y
+	elif _atil_t > 0:
+		# atılma başı: öne doğru yatay uzama
+		var q: float = ATIL_K[ATIL_K.size() - _atil_t]
+		sprite.scale = Vector2(1.0 + 0.10 * q, 1.0 - 0.06 * q)
+		sprite.position.y = -AYAK * sprite.scale.y
+		_atil_t -= 1
+	elif _atil_son_t > 0:
+		# atılma sonu: hafif dikleşme
+		var q: float = ATIL_K[ATIL_K.size() - _atil_son_t]
+		sprite.scale = Vector2(1.0 - 0.05 * q, 1.0 + 0.05 * q)
+		sprite.position.y = -AYAK * sprite.scale.y
+		_atil_son_t -= 1
+	if _tepme_t > 0:
+		sprite.position.x += 1.0 if o.sola else -1.0
+		_tepme_t -= 1
+
+
+
 func _kod_hesapla() -> void:
 	var o = oyuncu
 	var g: Girdi = o.girdi
@@ -197,8 +334,10 @@ func _kod_hesapla() -> void:
 	var hareket := g.yatay() != 0.0
 	if o.dm.ad == "merdiven":
 		kod = 0x18
+		_kos_durum = KOS_DURGUN
 		return
 	if o.suda:
+		_kos_durum = KOS_DURGUN
 		var y := 2 if g.basili(Girdi.ASAGI) else 0
 		if ates and y == 0:
 			y = 4
@@ -208,8 +347,11 @@ func _kod_hesapla() -> void:
 		return
 	if o.dm.ad == "atil":
 		kod = KOS[3]
+		_kos_durum = KOS_DURGUN
 		return
 	if not o.is_on_floor():
+		if not hareket or _kos_durum == KOS_DURUYOR:
+			_kos_durum = KOS_DURGUN
 		if o.zipliyor:
 			_kare_t += 1
 			if _kare_t >= 5:
@@ -219,8 +361,19 @@ func _kod_hesapla() -> void:
 		else:
 			kod = 0x01
 		return
+	var yon_tusu: bool = g.basili(Girdi.ASAGI) or g.basili(Girdi.YUKARI)
+	_kos_goster = false
 	if hareket:
+		# v5.31: durgundan başlarken döngü 0. kareden (ayakta duruşa en yakın) başlar;
+		# duruş geçişi yarıda kalmışsa bacaklar bulundukları fazdan sürer.
+		if _kos_durum == KOS_DURGUN:
+			_kos = 0
+		elif _kos_durum == KOS_DURUYOR:
+			_kos = ceili(_dur_f * 5.0 / 3.0) - 1
+		_kos_durum = KOS_KOSUYOR
 		_kos += 1
+		_kos_kare = (_kos * 3 / 5) % KOS_KARE
+		_kos_goster = true
 		_kare_t += 1
 		if _kare_t >= 6:
 			_kare_t = 0
@@ -228,6 +381,18 @@ func _kod_hesapla() -> void:
 	else:
 		_kare_t = 0
 		_kare = 2
+		if _kos_durum == KOS_KOSUYOR:
+			_kos_durum = KOS_DURUYOR if not yon_tusu and _durus_planla() else KOS_DURGUN
+		if _kos_durum == KOS_DURUYOR:
+			if yon_tusu:
+				_kos_durum = KOS_DURGUN
+			else:
+				_dur_f += _dur_hiz
+				_dur_t -= 1
+				_kos_kare = posmod(roundi(_dur_f), KOS_KARE)
+				_kos_goster = true
+				if _dur_t <= 0:
+					_kos_durum = KOS_DURGUN
 	if g.basili(Girdi.ASAGI) or g.basili(Girdi.YUKARI):
 		if hareket:
 			kod = (KOS_ASAGI if g.basili(Girdi.ASAGI) else KOS_YUKARI)[_kare]
@@ -239,9 +404,9 @@ func _kod_hesapla() -> void:
 				s += 1
 			kod = [0x16, 0x17, 0x18, 0x19, 0x23, 0x24][s]
 	elif ates:
-		kod = KOS_ATES[_kare] if hareket else 11
+		kod = KOS_ATES[_kare] if _kos_goster else 11
 	else:
-		kod = KOS[_kare] if hareket else 8
+		kod = KOS[_kare] if _kos_goster else 8
 
 
 ## Seçilen görünümde (AYARLAR > KARAKTER) karenin anahtarı.
@@ -260,13 +425,13 @@ func _anahtar() -> String:
 	var ates: bool = o.tabanca.geri_tepme > 0.0
 	if not o.is_on_floor() and o.zipliyor and not o.suda and o.dm.ad == "oyun":
 		return "%s_%s_%s_%d" % [pre, "ziplaa" if ates else "zipla", HAVA_NISAN[clampi(o.nisan, 0, 12)], pal]
-	if o.dm.ad == "oyun" and o.girdi.yatay() != 0.0 and o.is_on_floor() and not o.suda and KOS_SATIR.has(kod):
+	if o.dm.ad == "oyun" and _kos_goster and o.is_on_floor() and not o.suda and KOS_SATIR.has(kod):
 		var satir: String = KOS_SATIR[kod]
 		if satir == "f":
 			ates = true
 		# v5.31: koşu 24 kare (RIFE ara kareleri, araclar/grafik/v531); döngü
 		# süresi eskisiyle aynı (40 fizik karesi), kare başına 5/3 fizik karesi
-		return "%s_%s_%s_%d_%d" % [pre, "kosa" if ates else "kos", satir, (_kos * 3 / 5) % KOS_KARE, pal]
+		return "%s_%s_%s_%d_%d" % [pre, "kosa" if ates else "kos", satir, _kos_kare, pal]
 	return "%s_%02x_%d" % [pre, kod, pal]
 
 
@@ -293,6 +458,33 @@ func _hayaletleri_isle() -> void:
 			g[1] -= 1
 			s.modulate = Color(0.45, 0.95, 1.6, g[1] / 16.0)
 		s.visible = g[1] > 0
+
+
+# v5.31: iniş tozu: yere değen ayağın iki yanından yayılan birkaç açık renkli
+# piksel (ilk karelerde 2x2, sonra 1x1); 12 fizik karesinde söner.
+class IniszToz extends Node2D:
+	const OMUR := 12
+	var _t := 0
+
+	func _ready() -> void:
+		z_index = 1
+
+	func _physics_process(_delta: float) -> void:
+		_t += 1
+		if _t >= OMUR:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var a := 1.0 - float(_t) / OMUR
+		var c := Color(0.95, 0.9, 0.8, minf(1.0, 1.4 * a))
+		var boy := 2 if _t < 5 else 1
+		for yon: float in [-1.0, 1.0]:
+			for i in 4:
+				var x: float = yon * (4.0 + i * 2.5 + _t * (0.8 - i * 0.12))
+				var y := -boy - i * 0.7 - _t * 0.15 * (i + 1)
+				draw_rect(Rect2(floorf(x), floorf(y), boy, boy), c)
 
 
 # Yüzen oyuncunun su yüzeyindeki halkası: ortada ince çizgi, iki yanda
