@@ -31,10 +31,11 @@ var adim := 0
 var t := 0
 var delay := 0
 var queue: Array = []
-
-
-var varyant:= 0
-var _ofke_duyuruldu:= false
+# v5.19: saldırının hangi biçimi oynanıyor (0 asıl, 1 ve 2 yeni biçimler);
+# _next_act her saldırıda seçer, VeriPatronu / alt sınıflar saldırıda okur.
+var varyant := 0
+# v5.19: canın %30'u kalınca öfke evresi bir kez duyurulur (sarsıntı + ses)
+var _ofke_duyuruldu := false
 var facing_left := true
 var floor_y := 0.0
 var x_min := 0.0
@@ -267,9 +268,10 @@ func _fight() -> void:
 	call("_" + act)
 
 
-
-
-
+# v5.19: saldırı sırası her turda karışık gelir ve aynı saldırı art arda
+# gelmez (tur sonu ile başı aynıysa başa gelen sona atılır). Patronun ilk
+# turunda (act_no == 0) listenin ilk saldırısı yerinde kalır, geri kalanlar
+# karışır.
 func _next_act() -> void:
 	if queue.is_empty():
 		queue = _sira(phase2())
@@ -286,18 +288,22 @@ func _next_act() -> void:
 	act_no += 1
 	adim = 0
 	t = 0
-	var r:= randf()
+	# Biçim: %40 asıl, %30 ve %30 diğer ikisi; patronun ilk saldırısı hep asıl.
+	var r := randf()
 	varyant = 0 if r < 0.4 or act_no == 1 else (1 if r < 0.7 else 2)
 
 
-
+# v5.19: canın %30'u ya da altı (ölmemişse): kısa molalar, kızıl nabız.
 func ofke_evresi() -> bool:
 	return hp * 10 <= max_hp * 3 and hp > 0
 
 
 func _end_act() -> void:
 	act = "rest"
-	var taban:= 40 if phase2() else 70
+	# Mola (kare): 1. evrede 70, 2. evrede 40, öfkede 26; her seferinde
+	# %75-130 arası değişir. 2. evrede ara sıra (öfkede daha sık) mola 16
+	# kareye iner: iki saldırı neredeyse arka arkaya gelir.
+	var taban := 40 if phase2() else 70
 	if ofke_evresi():
 		taban = 26
 		if not _ofke_duyuruldu:
@@ -305,7 +311,6 @@ func _end_act() -> void:
 			dunya.salla(0.25)
 			dunya.ses("charge")
 	t = ates_arasi(roundi(taban * randf_range(0.75, 1.3)))
-
 	if phase2() and randf() < (0.4 if ofke_evresi() else 0.25):
 		t = mini(t, 16)
 
@@ -417,7 +422,8 @@ func _start_death() -> void:
 	pos.y = floor_y
 	dunya.puan_ekle(puan)
 	dunya.oldurulen += 1
-	dunya.carpan = minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
+	# v5.21 ARCADE puan çarpanı
+	dunya.carpan =minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
 	_play("Death", 7, false)
 	for e in get_tree().get_nodes_in_group("dusman_mermisi"):
 		e.queue_free()
@@ -453,9 +459,9 @@ func _die() -> void:
 func _ciz() -> void:
 	if _parla > 0:
 		_parla -= 1
-	var r:= renk
+	var r := renk
+	# Öfke evresinde patron kızıla doğru nabız gibi atar (v5.19).
 	if evre == 1 and ofke_evresi():
-
 		r = renk.lerp(Color(1.5, 0.55, 0.45), 0.25 + 0.2 * sin(dunya.frame * 0.15))
 	modulate = Color(2.2, 2.2, 2.2, alpha) if _parla > 0 else Color(r, alpha)
 

@@ -10,6 +10,14 @@
 ## Eski yardımcılar (ArkaPlan, HDIsik, Merdivenler, Hava, Destek) Level'in
 ## birkaç alanını okur: cam, frame, level_size, tema, tiles, tirmanma, gw,
 ## gh, col_at(). Dunya bunları da sunar.
+##
+## v5.19-v5.30'da eklenenler (ayrıntı DEGISIKLIKLER.txt): düşman betiklerini
+## önceden yükleme ve kalabalık sınırı (v5.19); ARCADE puan çarpanı (v5.21)
+## ve MEYDAN OKUMA görev adımı (_meydan_adim); bölüm dosyalarını değiştirmeden
+## oyunun kendi seçtiği yerleşimler: kırılır siperler (v5.24), zihin parçası
+## (v5.26), zırhlı araç (v5.28), arka plan topçu kuleleri (v5.29); ikinci
+## silah yuvasının bölümler arası taşınması; bölüm sonunda düşman mermilerinin
+## sönmesi (v5.20).
 class_name Dunya
 extends Node2D
 
@@ -25,15 +33,16 @@ const SAYILMAZ := ["grenade", "shockwave", "tank_mermisi", "akbaba_fuze", "kaya_
 	"kulube", "weapon_item", "flying_capsule", "zehir_gazi", "gaz_bacasi", "alev_jeti", "elektrik_zemin",
 	"kiris", "soldier_generator", "grenade_generator"]
 
-
-
-
-
-const ON_YUKLE:= ["soldier", "drone", "yaratik", "grenade", "shockwave", "tank_mermisi", "akbaba_fuze",
+# v5.19: bölüm açılırken betikleri henüz sahnede olmasa da önceden yüklenen
+# türler (ilk doğuşta yükleme takılması olmasın; ayrıca bkz. OnYukleyici).
+const ON_YUKLE := ["soldier", "drone", "yaratik", "grenade", "shockwave", "tank_mermisi", "akbaba_fuze",
 	"kaya_tasi", "weapon_item", "zehir_gazi", "dusen", "flying_capsule"]
-const KALABALIK_TURLER:= ["soldier", "yaratik", "uzayli", "orumcek_bot", "drone", "grenade_thrower"]
-const KALABALIK_SINIRI:= 5
-const KALABALIK_ARA:= 9
+# v5.19: bir anda çok düşman çıkmasın. Bu türlerden ekranda en çok
+# KALABALIK_SINIRI tane bulunur; hareketli düşmanlar en az KALABALIK_ARA
+# karede bir doğar (bkz. kalabalik_izni).
+const KALABALIK_TURLER := ["soldier", "yaratik", "uzayli", "orumcek_bot", "drone", "grenade_thrower"]
+const KALABALIK_SINIRI := 5
+const KALABALIK_ARA := 9
 
 static var aktif: Dunya
 
@@ -101,38 +110,49 @@ var _bilinmeyen := {}
 var denetci = null                  # test botunun denetçisi (Denetci5), çalışıyorsa
 var son_kare_usec := 0              # son fizik karesinin süresi (test botu için)
 var vurulma := 0                    # oyuncu kaç kez vuruldu
-var _son_kalabalik_dogum:= -999
-var _kalabalik_kare:= -1
-var _kalabalik:= 0
+var _son_kalabalik_dogum := -999    # kalabalık türünden son doğumun karesi
+var _kalabalik_kare := -1           # ekrandaki sayımın yapıldığı kare (kare başına bir kez sayılır)
+var _kalabalik := 0                 # o karedeki ekranda bulunan kalabalık türü sayısı
 var dogan := 0                      # v5.4: doğan (öldürülebilir) düşman sayısı (derece için)
 var nehre_dusme := 0                # v5.5: başarımlar için
 var _patron_vurulma := -1           # patron gelince kaç kez vurulmuştu
 var hit_log: FileAccess = null      # --vurulma-log
 
 
-const SIPER_ONUNE:= ["turret", "lazer_taret", "sandbag_sniper", "sniper"]
-const SIPER_UZAK:= 76.0
-const SIPER_ARA:= 110.0
+# v5.24: KIRILIR SİPER. Bu türlerin (sabit nişancılar) SIPER_UZAK px önüne,
+# düz zemine, birbirinden en az SIPER_ARA px arayla bir KirilirSiper konur
+# (_siperleri_yerlestir). Adaylar kur() sırasında toplanır.
+const SIPER_ONUNE := ["turret", "lazer_taret", "sandbag_sniper", "sniper"]
+const SIPER_UZAK := 76.0
+const SIPER_ARA := 110.0
 var _siper_adaylari: Array = []
 
+# v5.26: ZİHİN PARÇASI. Bölüm no -> parçanın bölümün genişliğindeki konum
+# oranı; oradan sağa doğru ilk uygun açıklıkta (_parca_yerlestir) yerden
+# PARCA_YUKSEK px yukarıda süzülür. Alınmış parça yeniden konmaz.
+const PARCA_BOLUM := { 2: 0.35, 6: 0.6, 10: 0.45, 14: 0.7, 18: 0.5 }
+const PARCA_YUKSEK := 76.0
 
-const PARCA_BOLUM:= { 2: 0.35, 6: 0.6, 10: 0.45, 14: 0.7, 18: 0.5 }
-const PARCA_YUKSEK:= 76.0
+# v5.28: ZIRHLI ARAÇ. Bölüm no -> aracın konum oranı (_arac_yerlestir, düz bir
+# zemin arar). arac_etkin test botu için kapatılır.
+const ARAC_BOLUM := { 6: 0.1, 13: 0.12, 17: 0.08, 18: 0.1 }
+static var arac_etkin := true
 
+# v5.29: ARKA PLAN HEDEFİ (ArkaTopcu). Bölüm no -> kulelerin konum oranları.
+const ARKA_HEDEF_BOLUM := { 6: [0.3, 0.68], 7: [0.4], 13: [0.45], 17: [0.35, 0.7], 18: [0.3, 0.72] }
 
-const ARAC_BOLUM:= { 6: 0.1, 13: 0.12, 17: 0.08, 18: 0.1 }
-static var arac_etkin:= true
+# v5.21: ARCADE puan çarpanı. carpan_acik iken puan_ekle puanı çarpanla
+# büyütür; düşman öldükçe CARPAN_ADIM artar (en çok CARPAN_SINIR), oyuncu
+# vurulunca 1'e döner.
+var carpan_acik := false
+var carpan := 1.0
+const CARPAN_ADIM := 0.1
+const CARPAN_SINIR := 5.0
 
-
-const ARKA_HEDEF_BOLUM:= { 6: [0.3, 0.68], 7: [0.4], 13: [0.45], 17: [0.35, 0.7], 18: [0.3, 0.72] }
-
-var carpan_acik:= false
-var carpan:= 1.0
-const CARPAN_ADIM:= 0.1
-const CARPAN_SINIR:= 5.0
-
-var meydan:= { }
-var meydan_neden:= ""
+# v5.21: MEYDAN OKUMA. Boş değilse Meydan.LISTE'den seçilmiş görev (Main
+# koyar). meydan_neden: görev başarısız olunca ekranda yazan sebep.
+var meydan := { }
+var meydan_neden := ""
 
 
 ## `sahne`: bolumN.tscn'den açılmış ama ağaca eklenmemiş kök.
@@ -184,12 +204,12 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 				_bayrak_ekle(m.position)
 			else:
 				_yerler.append({"tur": t, "attrs": int(m.get("attrs")), "pos": m.position, "oldu": false})
+	# Siper adayları: sabit nişancıların yerleri (siperler _ready'de konur).
 	_siper_adaylari = []
 	for y in _yerler:
 		if y.tur in SIPER_ONUNE:
 			_siper_adaylari.append(y.pos)
-
-
+	# v5.19: bölümde geçen ve sık doğan türlerin betikleri baştan yüklenir.
 	for y in _yerler:
 		DusmanKatalogu.betik(y.tur)
 	for tur_ in ON_YUKLE:
@@ -197,8 +217,9 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 	var patronlu := _yerler.any(func(y): return y.tur.begins_with("boss_"))
 	if end_x <= 0.0 and not patronlu:
 		end_x = level_size.x - 96.0
+	# Meydan okuma başlangıcı: "patron" / "ara" ise kamera ilk patron (ara patron)
+	# bir ekran genişliği kadar önünde başlar; sayıysa o sütunda.
 	if not meydan.is_empty() and meydan.bas is String:
-
 		var on_ek: String = "boss_" if meydan.bas == "patron" else "ara_"
 		for y in _yerler:
 			if y.tur.begins_with(on_ek):
@@ -258,14 +279,17 @@ func _ready() -> void:
 		o.girdi = girdiler[i]
 		o.dunya = self
 		var ek := "" if i == 0 else "2"
+		# YEDEK ASKER (mağaza) ilk bölümde bir can fazla verir.
 		o.canlar = int(tasinan.get("lives" + ek, int(Ayar.d("can")) + (1 if Magaza.var_mi("yedek") else 0)))
 		o.silah_no = int(tasinan.get("weapon" + ek, Silahlar.NORMAL))
 		o.silah_seviye = int(tasinan.get("seviye" + ek, 1))
+		# v5.22: yedek silah sonraki bölüme taşınır.
 		o.yedek_silah = int(tasinan.get("yedek" + ek, -1))
 		o.yedek_seviye = int(tasinan.get("yedek_sev" + ek, 1))
 		o.hizli = bool(tasinan.get("rapid" + ek, false))
 		aktorler.add_child(o)
 		oyuncular.append(o)
+	# Oyunun kendi seçtiği yerleşimler (bölüm dosyaları değişmedi).
 	_siperleri_yerlestir()
 	_parca_yerlestir()
 	_arac_yerlestir()
@@ -326,8 +350,8 @@ var _bot_us := 0
 
 
 func _physics_process(delta: float) -> void:
-
-
+	# v5.19: fizik ara değerlemesi için bu karenin başındaki kamera konumu
+	# saklanır (ArkaPlan ve Kamera önceki-şimdiki arasını çizer).
 	if kamera:
 		kamera.cam_onceki = cam
 		kamera.onceki = kamera.position
@@ -376,6 +400,7 @@ func _physics_process(delta: float) -> void:
 				break
 	if hud:
 		hud.yenile()
+	# Meydan okuma bittiyse (başarı / başarısızlık) bölüm sonu denetimi yapılmaz.
 	if not meydan.is_empty() and _meydan_adim():
 		return
 	for o in oyuncular:
@@ -384,6 +409,9 @@ func _physics_process(delta: float) -> void:
 			break
 
 
+# v5.29: ufuk topçu kuleleri. Konumlar ARKA_HEDEF_BOLUM'daki oranlardır; kule
+# zemine oturur, sahnenin ilk çocuğu olur (her şeyin ardında çizilsin).
+# Bot koşularında, meydan okumada ve araç kapalıyken konmaz.
 func _arka_hedef_yerlestir() -> void:
 	if not arac_etkin or not ARKA_HEDEF_BOLUM.has(bolum_no) or not meydan.is_empty():
 		return
@@ -392,7 +420,7 @@ func _arka_hedef_yerlestir() -> void:
 		var y: float = fizik.zemin_y(x, 0.0)
 		if y == INF:
 			continue
-		var t:= ArkaTopcu.new()
+		var t := ArkaTopcu.new()
 		t.dunya = self
 		t.tur = "arka_topcu"
 		t.position = Vector2(x, y + 18.0)
@@ -400,17 +428,20 @@ func _arka_hedef_yerlestir() -> void:
 		move_child(t, 0)
 
 
+# v5.28: ARAC_BOLUM'daki orandan sağa doğru, beş karo genişliğinde katı ve
+# üstünde üç karo boşluk olan ilk zemine zırhlı aracı koyar; bir kırılır siperin
+# yakınına (56 px içine) koymaz.
 func _arac_yerlestir() -> void:
 	if not arac_etkin or not ARAC_BOLUM.has(bolum_no) or not meydan.is_empty():
 		return
-	var cx:= int(fizik.gw * float(ARAC_BOLUM[bolum_no]))
+	var cx := int(fizik.gw * float(ARAC_BOLUM[bolum_no]))
 	for dene in 120:
 		cx += 1
 		for cy in range(6, fizik.gh - 1):
 			if not fizik.kati_mi(cx, cy):
 				continue
-
-			var uygun:= cy - 3 >= 0
+			# İlk katı karo bulundu (zemin): yeterince geniş ve açık mı?
+			var uygun := cy - 3 >= 0
 			for dx in range(-2, 3):
 				if not fizik.kati_mi(cx + dx, cy):
 					uygun = false
@@ -422,7 +453,7 @@ func _arac_yerlestir() -> void:
 				if c is KirilirSiper and absf(c.position.x - (cx * 16.0 + 8.0)) < 56.0:
 					uygun = false
 			if uygun:
-				var a:= ZirhliArac.new()
+				var a := ZirhliArac.new()
 				a.dunya = self
 				a.position = Vector2(cx * 16.0 + 8.0, cy * 16.0 + FizikKurucu.YUZEY - 2.0)
 				aktorler.add_child(a)
@@ -430,22 +461,26 @@ func _arac_yerlestir() -> void:
 			break
 
 
+# v5.26: PARCA_BOLUM'daki orandan sağa, üstünde altı karo boşluk olan ve yanları
+# da katı bir zemin arar; parçayı PARCA_YUKSEK px yukarıda başlatır. Yerleşince
+# bölüm başında "BU BÖLÜMDE BİR ZİHİN PARÇASI SAKLI" ipucu çıkar. Alınmış
+# parça ve meydan okumada konmaz.
 func _parca_yerlestir() -> void:
 	if not PARCA_BOLUM.has(bolum_no) or bolum_no in Ayar.parcalar or not meydan.is_empty():
 		return
-	var cx:= int(fizik.gw * float(PARCA_BOLUM[bolum_no]))
+	var cx := int(fizik.gw * float(PARCA_BOLUM[bolum_no]))
 	for dene in 60:
 		cx += 1
 		for cy in range(8, fizik.gh - 1):
 			if not fizik.kati_mi(cx, cy):
 				continue
-			var bos:= true
+			var bos := true
 			for k in range(1, 7):
 				for dx in [-1, 0, 1]:
 					if fizik.kod(cx + dx, cy - k) != 0:
 						bos = false
 			if bos and fizik.kati_mi(cx - 1, cy) and fizik.kati_mi(cx + 1, cy) and cy - 6 >= 0:
-				var zp:= ZihinParcasi.new()
+				var zp := ZihinParcasi.new()
 				zp.dunya = self
 				zp.position = Vector2(cx * 16.0 + 8.0, cy * 16.0 + FizikKurucu.YUZEY - PARCA_YUKSEK)
 				zp.modulate.a = 0.0
@@ -455,8 +490,11 @@ func _parca_yerlestir() -> void:
 			break
 
 
+# v5.24: her sabit nişancının SIPER_UZAK px soluna (oyuncunun geldiği yöne),
+# nişancı ile aynı yükseklikteki düz zemine bir KirilirSiper koyar. Çok yakın (SIPER_ARA),
+# ekran başındaki (x < 120) ve eğimli / basamaklı yerler atlanır.
 func _siperleri_yerlestir() -> void:
-	var son_x:= -1000000000.0
+	var son_x := -1000000000.0
 	_siper_adaylari.sort_custom(func(a, b): return a.x < b.x)
 	for hp in _siper_adaylari:
 		var x: float = floorf((hp.x - SIPER_UZAK) / 16.0) * 16.0 + 8.0
@@ -466,23 +504,26 @@ func _siperleri_yerlestir() -> void:
 		var y: float = fizik.zemin_y(x, hp.y - 24.0)
 		if y == INF or absf(y - kendi) > 1.0:
 			continue
-
-		var cx:= int(x) >> 4
-		var cy:= int(y) >> 4
+		# Siperin durduğu karo katı, üstü iki karo boş ve yanları aynı yükseklikte olmalı.
+		var cx := int(x) >> 4
+		var cy := int(y) >> 4
 		if not fizik.kati_mi(cx, cy) or fizik.kod(cx, cy - 1) != 0 or fizik.kod(cx, cy - 2) != 0:
 			continue
 		if fizik.zemin_y(x - 16.0, hp.y - 24.0) != y or fizik.zemin_y(x + 16.0, hp.y - 24.0) != y:
 			continue
-		var sp:= KirilirSiper.new()
+		var sp := KirilirSiper.new()
 		sp.dunya = self
 		sp.position = Vector2(x, y)
 		aktorler.add_child(sp)
 		son_x = x
 
 
-
+# v5.21: meydan okuma kuralları her karede denetlenir. Kural çiğnendiyse ya da
+# süre dolduysa (bronz sınırı) görev başarısız biter; sayı hedefine varıldıysa
+# başarıyla. "patron" / "ara" hedefleri patron ölünce bölüm bitişinden gelir.
+# true dönerse görev bitmiştir.
 func _meydan_adim() -> bool:
-	var neden:= ""
+	var neden := ""
 	if meydan.get("hasarsiz", false) and vurulma > 0:
 		neden = "VURULDUN"
 	elif meydan.get("atessiz", false) and atis > 0:
@@ -500,7 +541,8 @@ func _meydan_adim() -> bool:
 	return false
 
 
-func meydan_bitir(basari: bool, neden:= "") -> void:
+# Başarıda normal bölüm sonu akışı; başarısızlıkta "meydan_fail" sinyali.
+func meydan_bitir(basari: bool, neden := "") -> void:
 	if tamam:
 		return
 	meydan_neden = neden
@@ -515,7 +557,7 @@ func meydan_bitir(basari: bool, neden:= "") -> void:
 ## Oyuncu vuruldu (test botu raporu).
 func oyuncu_vuruldu(o, sebep: String, olumcul: bool) -> void:
 	vurulma += 1
-	carpan = 1.0
+	carpan = 1.0    # ARCADE: vurulunca çarpan x1'e döner
 	if sebep == "nehir":
 		nehre_dusme += 1
 	if hit_log:
@@ -531,7 +573,7 @@ func isinla(nokta: Vector2, o = null) -> void:
 		o = oyuncular[0]
 	o.global_position = nokta
 	o.velocity = Vector2.ZERO
-	o.reset_physics_interpolation()
+	o.reset_physics_interpolation()    # ışınlanmada eski konumdan süzülmesin (v5.19)
 	if not o.canli():
 		return
 	o._konum_tazele()
@@ -554,9 +596,9 @@ func bolum_bitti() -> void:
 		return
 	print("V5 BOLUM BITTI %d kare=%d" % [bolum_no, frame])
 	tamam = true
-
-
-
+	# v5.20: bölüm sonunda eskiden her şey donuyordu. Şimdi düşmanlar durur,
+	# düşman mermileri kıvılcımla söner; oyuncu ve oyuncunun mermileri
+	# çalışmaya devam eder (oyuncu yere iner, silahını kaldırır).
 	for c in aktorler.get_children():
 		if c is Oyuncu or c is Mermi:
 			continue
@@ -565,6 +607,7 @@ func bolum_bitti() -> void:
 			c.queue_free()
 			continue
 		c.process_mode = Node.PROCESS_MODE_DISABLED
+	# Basılı kalmış tuşlar sıfırlanır (yalnız YUKARI basılı sayılır: silah kalkık).
 	for g in girdiler:
 		g.simdi = Girdi.YUKARI
 		g.onceki = Girdi.YUKARI
@@ -578,7 +621,7 @@ func bolum_bitti() -> void:
 func sonraki_icin() -> Dictionary:
 	var o = oyuncular[0]
 	var out := {"lives": o.canlar + (1 if o.canli() else 0), "weapon": o.silah_no, "rapid": o.hizli, "score": puan,
-		"seviye": o.silah_seviye, "yedek": o.yedek_silah, "yedek_sev": o.yedek_seviye }
+		"seviye": o.silah_seviye, "yedek": o.yedek_silah, "yedek_sev": o.yedek_seviye }    # v5.22: yedek silah da taşınır
 	if oyuncular.size() > 1:
 		var o2 = oyuncular[1]
 		out["yedek2"] = o2.yedek_silah
@@ -646,6 +689,9 @@ func _dusmanlari_dogur() -> void:
 		if patron != null and not (tur.begins_with("boss_") or tur.begins_with("ara_") \
 				or tur == "flying_capsule" or tur in MEKANIK):
 			continue
+		# v5.19: kalabalık sınırı doluysa bu düşman şimdi doğmaz. Yeri ekranın
+		# sağ kenarına henüz gelmemişse sonraki karede yeniden denenir; ekranın
+		# içine girmişse ve hâlâ izin yoksa tümüyle atlanır (geriden gelmesin).
 		if tur in KALABALIK_TURLER and not kalabalik_izni():
 			if p.x < cam.x + VIEW.x - 8.0:
 				s.oldu = true
@@ -657,7 +703,9 @@ func _dusmanlari_dogur() -> void:
 			kalabalik_dogdu()
 
 
-
+# Yeni bir kalabalık türü düşmanın doğmasına izin var mı? Son doğumdan beri en
+# az KALABALIK_ARA kare geçmiş ve ekranda (kenarlardan biraz taşkın) en çok
+# KALABALIK_SINIRI - 1 tane olmalı. Sayım kare başına bir kez yapılır.
 func kalabalik_izni() -> bool:
 	if frame - _son_kalabalik_dogum < KALABALIK_ARA:
 		return false
@@ -673,6 +721,7 @@ func kalabalik_izni() -> bool:
 	return _kalabalik < KALABALIK_SINIRI
 
 
+# Doğuma izin verildiğinde çağrılır: aralığı başlatır, aynı kare içinde de saysın.
 func kalabalik_dogdu() -> void:
 	_son_kalabalik_dogum = frame
 	_kalabalik += 1
@@ -688,7 +737,7 @@ func dogur(tur: String, p: Vector2, attrs := 0) -> Node:
 		return null
 	if get_tree().get_nodes_in_group("dusman").size() >= DUSMAN_SINIRI and not tur.begins_with("boss_"):
 		return null
-	var t:= Olcum.basla()
+	var t := Olcum.basla()
 	var e: Node2D = betik.new()
 	Olcum.bitir("dogur new " + tur, t, 0.5)
 	if not tur in MEKANIK and not tur in SAYILMAZ and not tur.begins_with("boss_") and not tur.begins_with("ara_"):
@@ -806,6 +855,7 @@ func ara_patron_bitti(b) -> void:
 	print("V5 ARA PATRON YENILDI %s kare=%d" % [b.tur, frame])
 	if patron == b:
 		patron = null
+	# Meydan okuma hedefi "ara" ise ara patronun ölümü görevi bitirir.
 	if meydan.get("hedef", 0) is String and meydan.hedef == "ara":
 		meydan_bitir(true)
 		return
@@ -864,6 +914,7 @@ func salla(sure := 0.3) -> void:
 
 
 func puan_ekle(n: int) -> void:
+	# ARCADE: puan çarpanla büyür (v5.21).
 	if carpan_acik:
 		n = roundi(n * carpan)
 	var once := puan

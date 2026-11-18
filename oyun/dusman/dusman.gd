@@ -44,17 +44,22 @@ var _parla := 0
 var _dusus_t := -1.0
 
 
-
-
-const BULASIK_BOLUM:= 12
-const BULASIK:= { "soldier": [7, 0.6], "sniper": [0, 0.6], "sandbag_sniper": [0, 1.0], "drone": [7, 1.0],
+# v5.25: ELE GEÇİRİLMİŞ MAKİNELER. 2. perdede (12. bölüm ve sonrası)
+# Kovan, Demir Zihin'in makinelerini sarmıştır: çizime nabız gibi atan mor
+# et lekesi gölgelendiricisi (bulasik.gdshader) ve kıpırdayan dallar
+# (BulasikDallar) eklenir; makine ölünce içinden Kovan yaratığı çıkabilir.
+# BULASIK: düşman türü -> [çıkan yaratığın cinsi, çıkma ihtimali].
+# Cins: 7 süzülen spor, 0 yengeç, 1 sıçrayan (asker/dron/taret spor; nişancı
+# yengeç; lazer tareti sıçrayan).
+const BULASIK_BOLUM := 12
+const BULASIK := { "soldier": [7, 0.6], "sniper": [0, 0.6], "sandbag_sniper": [0, 1.0], "drone": [7, 1.0],
 	"turret": [7, 1.0], "lazer_taret": [1, 1.0], "grenade_thrower": [0, 1.0], "orumcek_bot": [7, 1.0] }
-const BULASIK_GOLGE:= preload("res://oyun/dusman/bulasik.gdshader")
-var bulasik:= false
+const BULASIK_GOLGE := preload("res://oyun/dusman/bulasik.gdshader")
+var bulasik := false    # bu düşman Kovan tarafından sarılmış mı
 
 
 func _ready() -> void:
-	var _t_olcum:= Olcum.basla()
+	var _t_olcum := Olcum.basla()    # v5.19: kurulumu yavaş türler --olcum ile bulunur
 	collision_layer = 0
 	collision_mask = 0
 	sprite = Sprites.make_sprite()
@@ -66,9 +71,9 @@ func _ready() -> void:
 	kur()
 	if dunya.bolum_no >= BULASIK_BOLUM and BULASIK.has(tur):
 		bulasik = true
-		var mt:= ShaderMaterial.new()
+		var mt := ShaderMaterial.new()
 		mt.shader = BULASIK_GOLGE
-		mt.set_shader_parameter("tohum", randf() * 40.0)
+		mt.set_shader_parameter("tohum", randf() * 40.0)    # her düşmanın nabzı farklı fazda
 		sprite.material = mt
 		if tur != "sandbag_sniper":
 			add_child(BulasikDallar.new())
@@ -206,7 +211,8 @@ func _can_bitti() -> void:
 	dunya.puan_ekle(puan)
 	if tur != "flying_capsule":
 		dunya.oldurulen += 1
-		dunya.carpan = minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
+		# v5.21 ARCADE: her öldürme puan çarpanını yükseltir (vurulunca x1'e döner).
+		dunya.carpan =minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
 		Skor.olay("dusman")
 	_kutulari_kapat()
 	if bulasik and randf() < float(BULASIK[tur][1]):
@@ -214,18 +220,19 @@ func _can_bitti() -> void:
 	oldu()
 
 
-
+# Ele geçirilmiş makinenin içinden Kovan yaratığı çıkar (dunya.dogur ile).
 func _parazit_cikar(cins: int) -> void:
-	var p:= global_position + Vector2(0, -6)
+	var p := global_position + Vector2(0, -6)
 	Parcacik.kivilcim(p, Vector2.UP, 10, Color(0.6, 1.0, 0.4))
 	Parcacik.duman(p, 2, Color(0.7, 0.3, 0.6, 0.6))
 	dunya.dogur("yaratik", p + Vector2(0, -6 if cins == 7 else 0), cins)
 
 
-
+# Makinenin üstünde kıpırdayan dallar (kodla çizilir): her dal pembe gövde,
+# yeşil uç; sinüsle yana salınır, kök kısmı koyu mor kalındır.
 class BulasikDallar extends Node2D:
-	var _t:= randf() * 10.0
-	const KOK:= [Vector2(-5, -9), Vector2(2, -12), Vector2(6, -7)]
+	var _t := randf() * 10.0
+	const KOK := [Vector2(-5, -9), Vector2(2, -12), Vector2(6, -7)]
 
 	func _physics_process(delta: float) -> void:
 		_t += delta
@@ -233,10 +240,10 @@ class BulasikDallar extends Node2D:
 
 	func _draw() -> void:
 		for i in KOK.size():
-			var boy:= 6 + i * 2
+			var boy := 6 + i * 2
 			for k in boy:
-				var s:= sin(_t * 3.0 + i * 2.1 + k * 0.55) * (k * 0.35)
-				var c:= Color(0.85, 0.3, 0.7) if k < boy - 1 else Color(0.7, 1.0, 0.45)
+				var s := sin(_t * 3.0 + i * 2.1 + k * 0.55) * (k * 0.35)
+				var c := Color(0.85, 0.3, 0.7) if k < boy - 1 else Color(0.7, 1.0, 0.45)
 				draw_rect(Rect2(floorf(KOK[i].x + s), KOK[i].y - k, 1, 1), c)
 				if k < 2:
 					draw_rect(Rect2(floorf(KOK[i].x + s) + 1, KOK[i].y - k, 1, 1), Color(0.5, 0.12, 0.4))

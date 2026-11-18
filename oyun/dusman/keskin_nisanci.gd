@@ -1,24 +1,26 @@
-
-
-
 ## Ayakta duran keskin nişancı: oyuncuya döner, üç açıdan biriyle nişan
 ## alır, seri atar. attrs bit 0-1: seride kaç atış.
+## v5.19: atışta geri tepiyor; büyük (HD) düşman setlerinde ağız alevi
+## yalnız atış anında görünür ve her seriden sonra, oyuncu yakında değilse,
+## başladığı yerin etrafında birkaç adım yer değiştirir (_yuru).
 extends Dusman
 
+# Namlu ucu (yukarı, düz, aşağı bakan kare için), dosyada sol/sağ yön ayna alınır.
 const NAMLU := [Vector2(10, -13), Vector2(13, -4), Vector2(10, 0)]
-const HD_SET:= ["c", "k", "m", "o", "t", "u", "x", "z"]
-const HD_NAMLU:= Vector2(15, -10)
-const ADIM_HIZ:= 30.0
-const MENZIL:= 22.0
+# HD (büyük çizimli) düşman setleri; bunlarda yürüme ve tek namlu noktası vardır.
+const HD_SET := ["c", "k", "m", "o", "t", "u", "x", "z"]
+const HD_NAMLU := Vector2(15, -10)
+const ADIM_HIZ := 30.0    # px/s, yer değiştirirken
+const MENZIL := 22.0      # başladığı x'ten en çok bu kadar uzaklaşır (px)
 
 var _seri := 0
 var _kalan := 0
 var _bekle := 0
-var _tepme := 0
-var _hd:= false
-var _bas_x:= 0.0
-var _hedef_x:= INF
-var _yuru_t:= 0
+var _tepme := 0          # atıştan sonra geri tepme karesi sayacı
+var _hd := false
+var _bas_x := 0.0        # doğduğu x; yer değiştirmenin merkezi
+var _hedef_x := INF      # INF: yürümüyor
+var _yuru_t := 0         # yürümenin kalan karesi (en çok 70)
 
 
 func kur() -> void:
@@ -68,17 +70,19 @@ func davran(delta: float) -> void:
 	if _kalan <= 0:
 		_kalan = _seri
 		_bekle = ates_arasi(0x60)
-
+		# Seri bitti: HD sette %60 ihtimalle (oyuncu 40 px'ten uzaktaysa) birkaç adım at.
 		if _hd and randf() < 0.6 and (o == null or absf(o.global_position.x - global_position.x) > 40.0):
 			_hedef_x = _bas_x + randf_range(-MENZIL, MENZIL)
 			_yuru_t = 70
 
 
+# Hedef x'e yürür; vardıysa, süre bittiyse ya da yol tıkandıysa durup en az
+# 18 kare bekler.
 func _yuru(delta: float) -> void:
-	var dx:= _hedef_x - global_position.x
+	var dx := _hedef_x - global_position.x
 	_yuru_t -= 1
 	_bekle -= 1
-	var yon:= signf(dx)
+	var yon := signf(dx)
 	if absf(dx) < 1.5 or _yuru_t <= 0 or not yuru(yon, ADIM_HIZ, delta):
 		_hedef_x = INF
 		velocity.x = 0.0
@@ -90,8 +94,8 @@ func _yuru(delta: float) -> void:
 
 func _ciz() -> void:
 	super._ciz()
-
-	var geri:= 1.0 if _tepme > 2 and not olu else 0.0
+	# Geri tepme: çizim bakılan yönün tersine 1 px kayar.
+	var geri := 1.0 if _tepme > 2 and not olu else 0.0
 	sprite.position.x = geri if kod_attr & 64 else -geri
 
 

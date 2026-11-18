@@ -9,6 +9,15 @@
 ## Eski oyuna göre iyileştirmeler: kenardan düşünce kısa bir süre daha
 ## zıplanabilir (coyote time), yere değmeden az önce basılan zıplama
 ## sayılır (jump buffer), zıplama erken bırakılırsa daha alçak zıplanır.
+##
+## v5.19-v5.28'de eklenenler (ayrıntı DEGISIKLIKLER.txt):
+##   v5.19  yeni silahta ad / halka / parlama; suda göğüse kadar gömülme
+##   v5.20  ışık sütunuyla doğuş (kamera dönüşü beklenir), can gidince kızıl parlama
+##   v5.22  ikinci silah yuvası (yedek_silah, SELECT ile geçiş), mağaza yetenekleri
+##   v5.23  SELECT basılı tutulunca AŞIRI YÜKLEME, TEK VURUŞ modu (tek kalp)
+##   v5.24  atılırken değen düşman mermisi SEKER
+##   v5.27  dron varken D kapsülü dronun cinsini değiştirir
+##   v5.28  "arac" durumu: zırhlı araca binince hasarı araç alır
 class_name Oyuncu
 extends CharacterBody2D
 
@@ -67,24 +76,23 @@ var _olu_sure := 0.0
 var merdiven_adim := 0
 var dron = null                     # yardımcı dron (D kapsülü)
 
+# v5.22: İKİNCİ SİLAH YUVASI. Elinde özel silah varken başka silah alınırsa
+# eskisi buraya geçer (-1: boş); SELECT ile ikisi arasında geçilir.
+var yedek_silah := -1
+var yedek_seviye := 1
+var _yedek_ipucu := false        # "SELECT: SİLAH DEĞİŞTİR" ipucu bir kez gösterilir
 
+# v5.23: AŞIRI YÜKLEME. SELECT bu kadar kare (yaklaşık yarım saniye) basılı
+# tutulursa asiri_yukle() çalışır; daha kısa basış silah değiştirir.
+const YUKLEME_BASILI := 26
 
-var yedek_silah:= -1
-var yedek_seviye:= 1
-var _yedek_ipucu:= false
-
-
-
-
-const YUKLEME_BASILI:= 26
-
-
-
-const SEKTIRME_PENCERE:= 0.15
-const SEKTIRME_HASAR:= 6
-const SEKTIRME_PUAN:= 200
-var _select_kare:= 0
-var _yukleme_ipucu:= false
+# v5.24: SEKTİRME. Atılmanın (atıl) ilk SEKTIRME_PENCERE saniyesinde değen
+# düşman mermisi sönmez, güçlü bir mermi olarak geri gönderilir (_sektir).
+const SEKTIRME_PENCERE := 0.15
+const SEKTIRME_HASAR := 6
+const SEKTIRME_PUAN := 200
+var _select_kare := 0            # SELECT kaç karedir basılı
+var _yukleme_ipucu := false      # "SELECT BASILI TUT" ipucu bir kez gösterilir
 var _ust_merdiven := false
 var _teknede := false               # v5.3: en son teknenin güvertesine bastı
 
@@ -127,6 +135,7 @@ func govde_rect() -> Rect2:
 	return Rect2(global_position + cs.position - b / 2.0, b)
 
 
+# "arac": v5.28'de zırhlı araçtayken de oyuncu canlı sayılır (hasarı araç alır).
 func canli() -> bool:
 	return dm.ad in ["oyun", "atil", "merdiven", "arac"]
 
@@ -173,13 +182,16 @@ func _physics_process(delta: float) -> void:
 	dm.fizik(delta)
 	if OS.has_environment("V5IZ") and dunya.frame % 10 == 0 and dunya.frame > int(OS.get_environment("V5IZ")): print("IZ ", dunya.frame, " ", global_position.round(), " ", dm.ad, " f=", is_on_floor(), " w=", is_on_wall(), " v=", velocity.round())
 	tabanca.isle(delta, canli() and not dalgin() and dm.ad != "arac")
+	# SELECT: kısa basış silah değiştirir (bırakılınca), YUKLEME_BASILI kare
+	# basılı tutuş aşırı yüklemeyi başlatır. Tutarken silah renginde kıvılcım
+	# çıkar (ipucu). Araçtayken (araç kendi silahını kullanır) ve ekran
+	# durmuşken sayılmaz.
 	if canli() and dm.ad != "arac" and not dunya.tamam and not dunya.duraklatildi:
 		if girdi.basili(Girdi.SELECT):
 			_select_kare += 1
 			if _select_kare == YUKLEME_BASILI:
 				asiri_yukle()
 			elif _select_kare > 8 and _select_kare < YUKLEME_BASILI and silah_no != Silahlar.NORMAL and _select_kare % 4 == 0:
-
 				Parcacik.kivilcim(global_position + Vector2(0, -18), Vector2.UP, 2, Silahlar.al(silah_no).renk.lightened(0.4))
 		else:
 			if _select_kare > 0 and _select_kare < YUKLEME_BASILI:
@@ -200,7 +212,9 @@ func _physics_process(delta: float) -> void:
 # ------------------------------------------------------------ doğuş ----
 
 
-
+# v5.28: ZIRHLI ARAÇ (oyun/mekanik/zirhli_arac.gd). Binince "arac" durumuna
+# geçilir: oyuncu aracın konumunu ve yönünü izler, çarpışması kapanır, hasarı
+# araç alır (vur() erken döner).
 var arac = null
 
 
@@ -209,6 +223,8 @@ func araca_bin(a) -> void:
 	dm.gec("arac")
 
 
+# Araçtan iner (zipla: AŞAĞI+ZIPLA ile hoplayarak). Aracın içinden çıkıp
+# yere gömülmesin diye 22 px yukarı alınır; kısa koruma verilir.
 func aractan_in(zipla: bool) -> void:
 	dm.gec("oyun")
 	global_position.y -= 22.0
@@ -218,6 +234,7 @@ func aractan_in(zipla: bool) -> void:
 	koruma = maxf(koruma, 1.0)
 
 
+# "arac" durumunun giriş / her kare / çıkış kancaları.
 func _arac_gir() -> void:
 	velocity = Vector2.ZERO
 	collision_mask = 0
@@ -237,8 +254,9 @@ func _arac_cik() -> void:
 	collision_mask = Katman.maske([Katman.ZEMIN, Katman.PLATFORM, Katman.SU_ZEMIN])
 
 
-
-
+# Doğuş iki aşamalıdır (v5.20): _dogus_gir kamera gerekirse önce yukarı
+# döner (kamera.dogus_oncesi); dönüş bitince _dogus_yap oyuncuyu ışık
+# sütunuyla yerleştirir.
 func _dogus_gir() -> void:
 	visible = true
 	velocity = Vector2.ZERO
@@ -247,7 +265,7 @@ func _dogus_gir() -> void:
 	tabanca.sifirla()
 	set_collision_mask_value(Katman.PLATFORM, true)
 	set_collision_mask_value(Katman.ZEMIN, true)
-
+	# Kamera uzun bir dönüşe girdiyse oyuncu görünmez bekler.
 	if dunya.kamera.dogus_oncesi():
 		visible = false
 		_dogus_bekliyor = true
@@ -255,9 +273,10 @@ func _dogus_gir() -> void:
 	_dogus_yap()
 
 
-var _dogus_bekliyor:= false
+var _dogus_bekliyor := false
 
 
+# Doğuş durumunun her karesi: kamera dönüşü bitince doğuşu tamamlar.
 func _dogus_fizik(_delta: float) -> void:
 	if _dogus_bekliyor and not dunya.kamera.donuyor():
 		_dogus_bekliyor = false
@@ -265,6 +284,8 @@ func _dogus_fizik(_delta: float) -> void:
 		_dogus_yap()
 
 
+# Oyuncuyu kameranın içine yerleştirir, canı / korumayı verir, ışık sütununu
+# ve sesi başlatır.
 func _dogus_yap() -> void:
 	var cam: Vector2 = dunya.cam
 	var y: float = cam.y + 96.0 + 18.0
@@ -290,7 +311,7 @@ func _dogus_yap() -> void:
 		y = tk.global_position.y - 36.0
 		_teknede = true
 	global_position = Vector2(x, y)
-	reset_physics_interpolation()
+	reset_physics_interpolation()    # v5.19: yeni yerde eski konumdan süzülmesin
 	if _cukur_kurtar:
 		_cukur_kurtar = false
 	else:
@@ -642,6 +663,7 @@ func _isabetleri_denetle() -> void:
 			continue
 		if not canli():
 			return
+		# v5.24: atılmanın ilk anlarında (SEKTIRME_PENCERE) mermi vurmaz, sekler.
 		if a is DusmanMermisi and atil_koruma > ATIL_KORUMA - SEKTIRME_PENCERE and not a.is_queued_for_deletion():
 			_sektir(a)
 			continue
@@ -653,6 +675,7 @@ func _isabetleri_denetle() -> void:
 ## Çukur, lav ve asit zırhı geçer (kolay zorlukta çukur bir kalp alır).
 ## Vuruş sayıldıysa true.
 func vur(sebep: String, oldurur := false) -> bool:
+	# Bölüm bitmişken ve araçtayken (hasarı araç alır) oyuncu vurulmaz.
 	if not canli() or dunya.tamam or dm.ad == "arac":
 		return false
 	if sebep == "nehir":
@@ -679,10 +702,11 @@ func vur(sebep: String, oldurur := false) -> bool:
 		can.vur(1)
 		koruma = 1.5
 		# v5.4: vurulunca silah bir seviye düşer
+		# SAĞLAM KABZA (mağaza) seviye kaybını önler.
 		if not Magaza.var_mi("saglam"):
 			silah_seviye = maxi(1, silah_seviye - 1)
 		dunya.ses("player_hurt")
-
+		# v5.20: can gidince karakter kızıl parlar, ekran kısa sarsılır.
 		gorunum.silah_parla(Color(1.0, 0.25, 0.2))
 		dunya.salla(0.12)
 		if cukur:
@@ -699,17 +723,22 @@ func vur(sebep: String, oldurur := false) -> bool:
 	return true
 
 
-
+# Doğuşta verilen kalp sayısı: zorluğun zırhı (+ ZIRH PLAKASI mağaza
+# yeteneği); TEK VURUŞ modunda (meydan okuma dışında) her zorlukta tek kalp.
 func _kalp_sayisi() -> int:
 	if Ayar.tek_vurus and Magaza.etkin:
 		return 1
 	return int(Ayar.d("zirh")) + (1 if Magaza.var_mi("kalp") else 0)
 
 
+# v5.24 SEKTİRME: atıl sırasında değen düşman mermisi sönmek yerine güçlü
+# (1,5 kat hızlı, SEKTIRME_HASAR) bir oyuncu mermisi olarak geri gider: ekrandaki
+# en yakın düşmana, yoksa geldiği yöne. Bonus puan, "SEKTİ!" yazısı ve
+# 0,14 sn'lik ağır çekim verir.
 func _sektir(dm_: DusmanMermisi) -> void:
 	var p: Vector2 = dm_.global_position
 	var yon: Vector2 = -dm_.hiz.normalized() if dm_.hiz.length() > 1.0 else Vector2(-1.0 if sola else 1.0, 0.0)
-	var en:= 1000000000.0
+	var en := 1000000000.0
 	for e in get_tree().get_nodes_in_group("hedef"):
 		if not e.vurulabilir() or not dunya.ekranda(e.global_position, 0.0):
 			continue
@@ -718,7 +747,7 @@ func _sektir(dm_: DusmanMermisi) -> void:
 			en = u
 			yon = (e.global_position - p).normalized()
 	dm_.queue_free()
-	var m:= Mermi.new()
+	var m := Mermi.new()
 	m.position = p
 	m.kur(dunya, self, Silahlar.al(Silahlar.NORMAL), yon, true)
 	m.hiz *= 1.5
@@ -732,19 +761,25 @@ func _sektir(dm_: DusmanMermisi) -> void:
 	HDIsik.parla(p, Color(0.6, 0.9, 1.0), 1.6, 26, 0.5)
 	gorunum.silah_parla(Color(0.6, 0.9, 1.0))
 	Skor.olay("sektirme")
-
+	# Kısa ağır çekim; başka bir ağır çekim sürerken üst üste binmez.
 	if is_equal_approx(Engine.time_scale, 1.0):
 		Engine.time_scale = 0.35
 		get_tree().create_timer(0.14, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
 
 
+# v5.23 AŞIRI YÜKLEME: elindeki özel silahın bir seviyesi feda edilir
+# (1. seviyedeyse silah gider; yedek varsa o ele gelir). Karşılığında
+# silahın seviyesine (sv) göre büyüyen bir yarıçapta düşman mermileri söner
+# (3. seviyede ekrandakilerin hepsi), düşmanlar hasar alır (patronlar
+# dalga_vurur ile birkaç vuruş), kısa dokunulmazlık gelir. Tüfekte (NORMAL)
+# yapılamaz.
 func asiri_yukle() -> void:
 	if silah_no == Silahlar.NORMAL:
 		dunya.ses("hit")
 		return
-	var sv:= silah_seviye
+	var sv := silah_seviye
 	var renk: Color = Silahlar.al(silah_no).renk
-
+	# Bedel: silah bir seviye düşer ya da yedeğe / tüfeğe dönülür.
 	if silah_seviye > 1:
 		silah_seviye -= 1
 	elif yedek_silah >= 0:
@@ -755,9 +790,9 @@ func asiri_yukle() -> void:
 	else:
 		silah_no = Silahlar.NORMAL
 		silah_seviye = 1
-
+	# Etki: mermileri söndür, hedeflere hasar ver, korunma süresi kazan.
 	var p: Vector2 = global_position + Vector2(0, -16)
-	var yaricap:= 80.0 + 30.0 * sv
+	var yaricap := 80.0 + 30.0 * sv
 	for m in get_tree().get_nodes_in_group("dusman_mermisi"):
 		if sv >= 3 or m.global_position.distance_to(p) <= yaricap:
 			Parcacik.duman(m.global_position, 1, Color(renk.lightened(0.5), 0.6))
@@ -778,7 +813,7 @@ func asiri_yukle() -> void:
 	dunya.salla(0.2 + 0.08 * sv)
 	dunya.yazi("AŞIRI YÜKLEME!", global_position + Vector2(0, -50), renk.lightened(0.4))
 	HDIsik.parla(p, renk, 2.2, int(yaricap), 0.6)
-	var h:= YuklemeHalkasi.new()
+	var h := YuklemeHalkasi.new()
 	h.renk = renk
 	h.yaricap = yaricap
 	h.position = p
@@ -787,11 +822,11 @@ func asiri_yukle() -> void:
 	Skor.olay("yukleme", sv)
 
 
-
+# Aşırı yükleme halkası: 0,4 sn'de yarıçapa kadar genişleyip söner.
 class YuklemeHalkasi extends Node2D:
-	var renk:= Color.WHITE
-	var yaricap:= 100.0
-	var t:= 0.0
+	var renk := Color.WHITE
+	var yaricap := 100.0
+	var t := 0.0
 
 	func _physics_process(delta: float) -> void:
 		t += delta
@@ -800,22 +835,22 @@ class YuklemeHalkasi extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		var k:= t / 0.4
-		var r:= yaricap * (0.15 + 0.85 * sqrt(k))
+		var k := t / 0.4
+		var r := yaricap * (0.15 + 0.85 * sqrt(k))
 		draw_circle(Vector2.ZERO, r, Color(renk.lightened(0.6), 0.22 * (1.0 - k)))
 		draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(renk.lightened(0.7), 1.0 - k), 4.0)
 		draw_arc(Vector2.ZERO, r * 0.72, 0.0, TAU, 40, Color(renk, (1.0 - k) * 0.7), 2.0)
 		for i in 12:
-			var yon:= Vector2.from_angle(i * TAU / 12.0 + 0.2)
+			var yon := Vector2.from_angle(i * TAU / 12.0 + 0.2)
 			draw_line(yon * r * 0.5, yon * r, Color(1, 1, 1, (1.0 - k) * 0.6), 1.0)
 
 
-
+# v5.22: eldeki silahla yedek yuva yer değiştirir (SELECT kısa basış).
 func silah_degistir() -> void:
 	if yedek_silah < 0:
 		return
-	var s:= silah_no
-	var sv:= silah_seviye
+	var s := silah_no
+	var sv := silah_seviye
 	silah_no = yedek_silah
 	silah_seviye = yedek_seviye
 	yedek_silah = s
@@ -824,12 +859,13 @@ func silah_degistir() -> void:
 	dunya.ses("weapon")
 
 
+# Ölünce silahın akıbeti. SİLAH MİRASI (mağaza) silahı korur; yedek silah
+# varsa kaybedilen yerine o ele gelir (v5.22).
 func _silah_kaybet() -> void:
 	if Magaza.var_mi("miras"):
 		return
 	if not Ayar.d("silah_kalir"):
 		if yedek_silah >= 0:
-
 			silah_no = yedek_silah
 			silah_seviye = yedek_seviye
 			yedek_silah = -1
@@ -845,10 +881,10 @@ func _silah_kaybet() -> void:
 		silah_seviye = maxi(1, silah_seviye - 1)
 
 
-## D kapsülü: yardımcı dron (can kaybedince gider).
+## D kapsülü: yardımcı dron (can kaybedince gider). Dron varken yeni kapsül
+## cinsini değiştirir: SALDIRI -> KALKAN -> AVCI (v5.27).
 func dron_al() -> void:
 	if dron and is_instance_valid(dron):
-
 		dron.cins_degis((dron.cins + 1) % YardimciDron.ADLAR.size())
 		dunya.ses("power_up")
 		return
@@ -888,27 +924,30 @@ func _yerde_olu_fizik(_delta: float) -> void:
 		dunya.oyuncu_bitti(self)
 		return
 	_silah_kaybet()
-
+	# v5.20: ceset yok olurken küçük bir toz / kıvılcım kalır.
 	Parcacik.kivilcim(global_position + Vector2(0, -4), Vector2.UP, 6, Color(0.8, 0.85, 1.0))
 	dm.gec("dogus")
 
 
-
-
-
+# v5.19: yeni silah alınınca adı yazılır; silahın renginde ışık, halka ve
+# karakter parlaması çıkar.
 func _yeni_silah_goster() -> void:
 	var v: SilahVerisi = Silahlar.al(silah_no)
 	var renk: Color = v.renk
 	dunya.yazi(Silahlar.ADLAR.get(v.kimlik, ""), global_position + Vector2(0, -48), renk.lightened(0.35))
 	HDIsik.parla(global_position + Vector2(0, -18), renk, 1.2, 26, 0.45)
-	var pt:= SilahAurasi.SeviyePatlamasi.new()
+	var pt := SilahAurasi.SeviyePatlamasi.new()
 	pt.renk = renk
 	pt.seviye = 1
 	pt.position = global_position + Vector2(0, -16)
 	dunya.efektler.add_child(pt)
 	gorunum.silah_parla(renk)
 
+
 ## Silah kutusundan: yeni silah (R hızlı ateşi açar).
+## v5.22: yedekteki silahın aynısı alınırsa önce ona geçilir, sonra güçlenir;
+## başka bir silahta eldeki yedeğe geçer (yuva boşsa). HAZIR SİLAH mağaza
+## yeteneği yeni silahı 2. seviyeden başlatır.
 func silah_al(no_: int) -> void:
 	if no_ < 0:
 		hizli = true
@@ -934,7 +973,6 @@ func silah_al(no_: int) -> void:
 			dunya.puan_ekle(2000)
 			dunya.yazi("+2000", global_position + Vector2(0, -44), Color("ffe060"))
 	elif no_ == yedek_silah:
-
 		silah_degistir()
 		silah_al(no_)
 		return

@@ -9,6 +9,10 @@
 ## "bolge" names its part; the layers fade over as the camera moves on.
 ## v2.0: a layer's "kayma" (px per frame) slides it on by itself (the
 ## landscape rushing past the armoured train, drifting clouds).
+## v5.19: fizik ara değerlemesiyle uyumlu: kamera konumu kareler arasında
+## ara değerlenir (Kamera.cam_onceki) ve HD ölçekte (Ekran.ic > 1) katman
+## konumu tam piksele yuvarlanmaz, alt piksel kayar; böylece 120/144 Hz
+## ekranda paralaks pürüzsüz akar.
 @tool
 class_name ArkaPlan
 extends CanvasLayer
@@ -19,8 +23,8 @@ const GECIS := 96.0      # pixels over which one part's layers fade into the nex
 
 func _ready() -> void:
 	layer = -10
-
-
+	# Katmanlar kendi ara değerlemesini _process'te yapar (aşağıda); motorunki
+	# ikinci kez uygulanıp titremesin.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for c in get_children():
 		if c is Sprite2D and c.texture:
@@ -37,14 +41,16 @@ func _process(_delta: float) -> void:
 	if Engine.is_editor_hint() or level == null or not ("cam" in level):
 		return
 	var cam: Vector2 = level.cam
-	var oran:= Engine.get_physics_interpolation_fraction()
+	# Ara değerleme açıksa kamera, önceki fizik karesi ile bugünkü arasında
+	# çizim anının oranına göre yerleştirilir; kapalıysa oran 0 sayılır.
+	var oran := Engine.get_physics_interpolation_fraction()
 	var km = level.get("kamera")
 	if km != null and is_instance_valid(km) and ProjectSettings.get_setting("physics/common/physics_interpolation", false):
 		cam = km.cam_onceki.lerp(level.cam, oran)
 	else:
 		oran = 0.0
-
-
+	# ince: iç ölçek 1'den büyükse (HD) bir oyun pikseli birkaç ekran pikseli
+	# eder; kesirli kaydırma güvenli, 1'de ise tam piksele yuvarlanır.
 	var ince: bool = Ekran.ic > 1
 	var bottom: float = max(level.level_size.y - Level.VIEW.y, 0.0)
 	var zones: Array = get_meta("bolgeler", [])
@@ -60,7 +66,7 @@ func _process(_delta: float) -> void:
 			if a <= 0.0:
 				continue
 		if c.get_meta("dikey", false):
-			var dk:= Vector2(cam.x * hiz.x, cam.y * hiz.y)
+			var dk := Vector2(cam.x * hiz.x, cam.y * hiz.y)
 			c.region_rect = Rect2(dk if ince else dk.floor(), Level.VIEW)
 			c.position = Vector2.ZERO
 			continue

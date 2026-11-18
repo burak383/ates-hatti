@@ -1,11 +1,14 @@
 ## Asker kapısı: görünmez bir kapı; ekrana girince oyuncuya doğru ikişer
 ## asker gönderir, sonra bir süre bekler.
+## v5.19: ekrandaki kalabalık sınırına uyar (Dunya.kalabalik_izni, ikişer
+## asker birden çıkmaz). v5.20: kapı ekranın içindeyse asker yoktan var
+## olmaz; önce kızıl bir ışınlanma sütunu iner, asker onun içinden çıkar.
 extends Dusman
 
 var _acik := false
 var _bekle := 1
 var _tur_kalan := 1
-var _isinlandi:= false
+var _isinlandi := false    # ışınlanma sütunu çıktı, asker sıradaki karede doğacak
 
 
 func kur() -> void:
@@ -24,22 +27,24 @@ func davran(_delta: float) -> void:
 	var o = en_yakin_oyuncu()
 	var saga: bool = o != null and o.global_position.x > global_position.x
 	if o == null or absf(o.global_position.x - global_position.x) >= 24.0:
+		# Ekran kalabalıksa sırayı beklet (her karede yeniden dene).
 		if not dunya.kalabalik_izni():
 			_bekle = 1
 			return
+		# Kapı görünür alandaysa (kenardan 20 px içeride) önce ışın indir,
+		# 16 kare sonra asker çıksın.
 		if not _isinlandi and dunya.ekranda(global_position, -20.0):
-
-
 			_isinlandi = true
 			_bekle = 16
-			var e:= OyuncuGorunum.DogusIsini.new()
+			var e := OyuncuGorunum.DogusIsini.new()
 			e.position = global_position + Vector2(0, 15)
-			e.ust = dunya.cam.y - global_position.y - 24.0
+			e.ust = dunya.cam.y - global_position.y - 24.0    # ışının tepesi ekranın üstünde
 			e.renk = Color(1.0, 0.35, 0.3)
 			dunya.efektler.add_child(e)
 			dunya.ses("dogus")
 			return
 		_isinlandi = false
+		# 129 = 0x81: kapıdan çıktı (bit 7) + sağa koşar (bit 0).
 		if dunya.dogur("soldier", global_position, 129 if saga else 0):
 			dunya.kalabalik_dogdu()
 	_bekle = 0x20

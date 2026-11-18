@@ -1,13 +1,16 @@
-
-
-
-
-
+## v5.22: MAĞAZA — bölüm sonlarında kazanılan KREDİ ile alınan kalıcı
+## yetenekler (ÖZEL MODLAR > MAĞAZA). Alınan yetenekler Ayar'da saklanır
+## (yetenek_alinan); aynı anda en çok TAKILI_SINIR tanesi takılı olur
+## (yetenek_takili). Yetenekler MEYDAN OKUMA'da ve test botunda sayılmaz
+## (Main her koşuda `etkin`i ayarlar). Yeteneğin etkisini ilgili kod
+## `Magaza.var_mi("id")` ile sorar (Oyuncu, Main vb.). v5.23'te TEK VURUŞ
+## modu bölüm kredisini 1,5 katına çıkarır.
 class_name Magaza
 extends RefCounted
 
-const TAKILI_SINIR:= 2
-const LISTE:= [
+const TAKILI_SINIR := 2
+# Yetenek listesi: id (kodda sorulan ad), ad (menüde), fiyat (kredi), aciklama.
+const LISTE := [
 	{ "id": "kalp", "ad": "ZIRH PLAKASI", "fiyat": 250, "aciklama": "Bir kalp fazlasıyla doğarsın." },
 	{ "id": "yedek", "ad": "YEDEK ASKER", "fiyat": 200, "aciklama": "Oyuna bir can fazlasıyla başlarsın." },
 	{ "id": "hazir", "ad": "HAZIR SİLAH", "fiyat": 300, "aciklama": "Sandıktan aldığın yeni silah 2. seviyeden başlar." },
@@ -17,9 +20,11 @@ const LISTE:= [
 	{ "id": "dron", "ad": "REFAKATÇİ DRON", "fiyat": 450, "aciklama": "Her bölüme yardımcı dronla başlarsın." },
 ]
 
-static var etkin:= true
+# false iken hiçbir yetenek etki etmez (meydan okuma ve bot koşuları için).
+static var etkin := true
 
 
+# Yetenek hem takılı hem de mağaza o koşuda etkin mi?
 static func var_mi(id: String) -> bool:
 	return etkin and id in Ayar.yetenek_takili
 
@@ -31,10 +36,12 @@ static func bul(id: String) -> Dictionary:
 	return { }
 
 
-
-
+# Menüde bir yeteneğe basılınca: alınmamışsa satın alır (yer varsa takar),
+# alınmışsa takılı / çıkarılı arasında geçirir. Dönüş değeri menüdeki
+# bildirimi belirler: "alindi", "yetmez" (kredi az), "cikti", "takildi",
+# "dolu" (takılı sınırı aşılırdı).
 static func sec(id: String) -> String:
-	var y:= bul(id)
+	var y := bul(id)
 	if y.is_empty():
 		return ""
 	if not id in Ayar.yetenek_alinan:
@@ -57,12 +64,13 @@ static func sec(id: String) -> String:
 	return "takildi"
 
 
-
-
+# Bölüm sonunda verilen kredi: o bölümdeki puanın yüzde biri (en az 10);
+# zorluğa göre x1 / x1,5 / x2, TEK VURUŞ açıksa ayrıca x1,5.
 static func bolum_kredisi(puan: int) -> int:
 	return maxi(10, roundi(puan / 100.0 * [1.0, 1.5, 2.0][clampi(Ayar.zorluk, 0, 2)]
 		* (1.5 if Ayar.tek_vurus else 1.0)))
 
 
+# Meydan okumada yeni rekor madalyası kredi verir (B bronz, G gümüş, A altın).
 static func madalya_kredisi(harf: String) -> int:
 	return int({ "B": 40, "G": 80, "A": 150 }.get(harf, 0))

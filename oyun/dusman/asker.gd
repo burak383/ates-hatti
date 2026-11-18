@@ -89,8 +89,9 @@ func davran(delta: float) -> void:
 				vy = ZIPLA
 		_zipla(vy)
 		return
+	# v5.20: suya inen asker suda dikilip kalmaz; kıvılcımla yok olur.
+	# (col_at kodu 4 = su)
 	if dunya.col_at(global_position.x, global_position.y + 12.0) == 4:
-
 		Parcacik.kivilcim(global_position + Vector2(0, 10), Vector2.UP, 8, Color(0.6, 0.85, 1.0))
 		olu = true
 		_kutulari_kapat()

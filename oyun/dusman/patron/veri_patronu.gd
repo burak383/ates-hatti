@@ -1,13 +1,3 @@
-
-
-
-
-
-
-
-
-
-
 ## v5 motoru: veriyle tanımlanan patron / ara patron (eski GenelPatron).
 ## Alt sınıf _kur() içinde resmi (kare kare bir Serit), silahlarını
 ## (PatronParcasi; resimdeki kutusu ve namlusu) ve saldırılarını kurar;
@@ -28,6 +18,13 @@
 ##   dalis    (uçan) arenayı alçaktan süpürür
 ## Uçan patron (ucan) yerin üstünde süzülür. Son silah gidince ölür; son
 ## patron (son) bölümü bitirir.
+##
+## v5.19: SALDIRI BİÇİMLERİ. Her saldırının iki ek biçimi vardır; PatronTemel
+## her saldırıda `varyant` seçer (0 asıl, 1 ve 2 yeni). Saldırı yöntemleri
+## `match varyant` / `if varyant == ...` ile süpürme, kaydırmalı yelpaze,
+## roket duvarı, aldatmalı hücum, çift sıçrayış, iki dalga yağmur, gidip
+## dönen dalış gibi farklı davranır. `_tekrar` biçimlerin tur / alt sayacıdır
+## (her yeni saldırıda 0'lanır, bkz. _next_act).
 class_name VeriPatronu
 extends PatronTemel
 
@@ -58,7 +55,7 @@ var _isin_y := 0.0
 var _kalan := 0
 var _hedefler: Array = []
 var _giris_x := 0.0
-var _tekrar:= 0
+var _tekrar := 0    # saldırı biçimlerinin ek sayacı (tekrar / ikinci tur bayrağı)
 
 
 ## Bir silah: ad, can (zorluğun patron_can'ı ile çarpılır), resimdeki kutu
@@ -168,6 +165,7 @@ func _play(name: String, speed := 6, loop := true) -> void:
 	super._play(name, speed, loop)
 
 
+# Her yeni saldırıda biçim sayacı sıfırlanır.
 func _next_act() -> void:
 	super._next_act()
 	_tekrar = 0
@@ -260,18 +258,20 @@ func _ates() -> void:
 				if not pp.canli():
 					_end_act()
 					return
-				var from:= _namlu(pp)
+				var from := _namlu(pp)
 				match varyant:
 					1:
-
-						var k:= 1.0 - float(_kalan - 1) / maxf(_tekrar - 1, 1)
-						var a:= lerpf(-0.55, 0.35, k)
-						var yon:= Vector2(-1.0 if facing_left else 1.0, 0).rotated(a if not facing_left else -a)
+						# SÜPÜRME: seri boyunca namlu açısı -0,55 rad'dan 0,35'e kayar,
+						# nişansız bir ateş perdesi çeker; aralar daha kısadır.
+						var k := 1.0 - float(_kalan - 1) / maxf(_tekrar - 1, 1)
+						var a := lerpf(-0.55, 0.35, k)
+						var yon := Vector2(-1.0 if facing_left else 1.0, 0).rotated(a if not facing_left else -a)
 						dunya.dusman_mermisi(from, yon * 1.7 * Ayar.mermi_ayari() * 60.0, tur)
 						dunya.ses("enemy_fire")
 					2:
-
-						var m:= nisanla_ates(from, int(_a("ates", "hiz", 1)))
+						# ÇİFT ATIŞ: nişanlı mermi ve yanında 0,14 rad sapmış bir
+						# eşi gider; aralar iki kat uzundur (aşağıda).
+						var m := nisanla_ates(from, int(_a("ates", "hiz", 1)))
 						if m:
 							dunya.dusman_mermisi(from, m.hiz.rotated(0.14) / maxf(Ayar.mermi_carpani(), 0.01), tur)
 					_:
@@ -305,7 +305,10 @@ func _yelpaze() -> void:
 				var n := int(_a("yelpaze", "adet", 5))
 				var aci := float(_a("yelpaze", "aci", 0.22))
 				var v := float(_a("yelpaze", "v", 1.6)) * Ayar.mermi_ayari() * 60.0
-				var kay:= 0.0
+				# Biçim 1: tek sıradaki yelpaze yarım aralık kayar (kaydırmalı
+				# yelpaze: boşluklar yer değiştirir); biçim 2: mermi %20 hızlı,
+				# bir tekrar fazla, aralar kısa.
+				var kay := 0.0
 				if varyant == 1 and _kalan % 2 == 0:
 					kay = aci * 0.5
 				elif varyant == 2:
@@ -346,14 +349,19 @@ func _fuze() -> void:
 			var o = en_yakin_oyuncu()
 			var px: float = o.global_position.x if o else pos.x
 			var xler := []
-			var yon:= -1.0 if pos.x > px else 1.0
+			# yon: oyuncudan patronun ters yönü. Hedef dizilimi: asıl biçimde
+			# oyuncunun çevresine 46 px aralıkla; biçim 1 (roket duvarı) 36 px
+			# aralıkla oyuncudan patronun ters yönüne doğru sıralanır, geri
+			# çekilme yolunu kapatır; biçim 2 hepsini oyuncunun üstüne yığar ve
+			# her roketin hedefi fırlatılırken oyuncuya yeniden çevrilir (aşağıda).
+			var yon := -1.0 if pos.x > px else 1.0
 			for i in _kalan:
 				var dx: float = (i - (_kalan - 1) / 2.0) * 46.0
 				if varyant == 1:
 					dx = (i - 0.5) * 36.0 * yon
 				elif varyant == 2:
 					dx = 0.0
-				var x:= clampf(px + dx, dunya.cam.x + 20, dunya.cam.x + Dunya.VIEW.x - 20)
+				var x := clampf(px + dx, dunya.cam.x + 20, dunya.cam.x + Dunya.VIEW.x - 20)
 				_hedefler.append(Vector2(x, floor_y))
 				xler.append(x)
 			_isaret_goster(xler)
@@ -377,8 +385,9 @@ func _fuze() -> void:
 					r.velocity = Vector2(1.6 * (-1.0 if facing_left else 1.0), -2.4) * 60.0
 					r.hedef = _hedefler[_hedefler.size() - _kalan]
 					if varyant == 2:
-
-						var o2 = en_yakin_oyuncu()
+						# Güdümlü: her roket çıkarken oyuncunun o anki yerine kilitlenir
+						# (aralar uzar, 28 kare).
+						var o2 =en_yakin_oyuncu()
 						if o2:
 							r.hedef = Vector2(o2.global_position.x, floor_y)
 							_isaret_goster([o2.global_position.x])
@@ -406,6 +415,9 @@ func _bomba() -> void:
 					return
 				var o = en_yakin_oyuncu()
 				var from := _namlu(pp)
+				# k: bombanın oyuncuya göre kayma sırası ((k - 1) * 30 px). Biçim 1
+				# tersten, biçim 2 üçlü döngüde ve rastgele sapmayla düşürür
+				# (biçim 2'de iki bomba fazla, aralar 13 kare).
 				var k: int = int(_a("bomba", "sayi", 3)) - _kalan
 				if varyant == 1:
 					k = _kalan - 2
@@ -429,6 +441,8 @@ func _lazer() -> void:
 			t = _warn(30)
 			_play("Attack", 6)
 			var alcak: bool = _a("lazer", "alcak", false) if not phase2() else (act_no % 2 == 0)
+			# Yeni biçimlerde ışının hizası (göğüs / ayak) rastgele seçilir; yat /
+			# zıpla kararı önceden bilinemez.
 			if varyant != 0:
 				alcak = randf() < 0.5
 			_isin_y = floor_y - (8.0 if alcak else 26.0)
@@ -483,7 +497,10 @@ func _hucum() -> void:
 				_tekrar = 0
 		2:
 			_play("Walk", 3)
-			var hedef:= target_x
+			# Biçim 1 (ALDATMALI HÜCUM): önce arenanın ortasına koşar, 14 kare
+			# durup (adim 4) asıl yöne atılır. Biçim 2: bir uca varınca dönüp
+			# geri koşar (adim 3). _tekrar ilk / ikinci yarıyı ayırır.
+			var hedef := target_x
 			if varyant == 1 and _tekrar == 0:
 				hedef = (x_min + x_max) / 2.0
 			pos.x = move_toward(pos.x, hedef, hiz * (2.6 if phase2() else 2.2))
@@ -501,7 +518,6 @@ func _hucum() -> void:
 			t -= 1
 			if t <= 0:
 				if varyant == 2 and _tekrar == 0:
-
 					_tekrar = 1
 					facing_left = not facing_left
 					target_x = x_min if facing_left else x_max
@@ -510,6 +526,7 @@ func _hucum() -> void:
 					return
 				_end_act()
 		4:
+			# Aldatma molası bitti: yeniden atıl (biçim 1).
 			t -= 1
 			if t <= 0:
 				dunya.ses("punch")
@@ -525,6 +542,8 @@ func _sicra() -> void:
 			t = _warn(30)
 			_play("Idle", 4)
 			_isaret_goster([target_x])
+			# Biçim 1 (ÇİFT SIÇRAYIŞ): _tekrar = 2 ikinci bir sıçrayış hakkı demektir;
+			# biçim 2 daha uzun (62 kare) havada kalır, şok dalgaları %25 hızlıdır.
 			if varyant == 1:
 				_tekrar = 2
 			adim = 1
@@ -532,7 +551,7 @@ func _sicra() -> void:
 			t -= 1
 			if t <= 0:
 				air = true
-				var fl:= 44.0 if varyant != 2 else 62.0
+				var fl := 44.0 if varyant != 2 else 62.0
 				air_vel = Vector2((target_x - pos.x) / fl, -G * fl / 2.0)
 				adim = 2
 		2:
@@ -551,7 +570,7 @@ func _sicra() -> void:
 			t -= 1
 			if t <= 0:
 				if _tekrar > 1:
-
+					# İkinci sıçrayış: oyuncunun yeni yerine hedef alıp yeniden hazırlan.
 					_tekrar = 1
 					var o = en_yakin_oyuncu()
 					target_x = clampf(o.global_position.x if o else pos.x, x_min, x_max)
@@ -597,8 +616,9 @@ func _yagmur() -> void:
 			var px: float = o.global_position.x if o else pos.x
 			_hedefler = []
 			if varyant == 1:
-
-				var bosluk:= px + (40.0 if randf() < 0.5 else -40.0)
+				# YAĞMUR DUVARI: ekranı 48 px aralıkla baştan sona işaretler, yalnız
+				# oyuncunun bir yanındaki (40 px) boşluğu açık bırakır.
+				var bosluk :=px + (40.0 if randf() < 0.5 else -40.0)
 				var x: float = dunya.cam.x + 24.0
 				while x < dunya.cam.x + Dunya.VIEW.x - 16 and _hedefler.size() < _isaretler.size():
 					if absf(x - bosluk) > 30.0:
@@ -625,7 +645,8 @@ func _yagmur() -> void:
 				adim = 2
 				t = 40
 				if _tekrar > 0:
-
+					# Biçim 2, İKİ DALGA: ilk yağmur bitince oyuncunun yeni yerine
+					# ikinci, daha dar (40 px) bir dalga işaretlenir.
 					_tekrar = 0
 					var o = en_yakin_oyuncu()
 					var px: float = o.global_position.x if o else pos.x
@@ -657,7 +678,9 @@ func _dalis() -> void:
 				dunya.ses("dive")
 		2:
 			pos.x = move_toward(pos.x, target_x, hiz * 2.4)
-			var yuk:= float(_a("dalis", "yukseklik", 24))
+			# Biçim 1 daha yüksekten (44 px) süpürür; biçim 2 karşı uca varınca
+			# dönüp geri dalar (GİDİP DÖNEN DALIŞ).
+			var yuk := float(_a("dalis", "yukseklik", 24))
 			if varyant == 1:
 				yuk = 44.0
 			pos.y = move_toward(pos.y, floor_y - yuk, 3.0)

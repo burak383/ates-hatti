@@ -39,10 +39,15 @@ const PATH := "user://ayarlar.cfg"
 var zorluk := KOLAY
 var acik_bolum := 1      # highest level that can be picked on the title screen
 var dereceler := {}      # v5.4: level number -> best grade ("S", "A", "B", "C")
-var madalyalar:= { }
-var kredi:= 0
+# v5.21: meydan okuma görev kimliği -> { "m": madalya harfi, "sure": kare } (en iyisi)
+var madalyalar := { }
+# v5.22: mağaza parası; bölüm sonlarında kazanılır (Magaza.bolum_kredisi)
+var kredi := 0
+# v5.26: alınmış Zihin Parçalarının bölüm numaraları (beşi de varsa gizli son)
 var parcalar: Array = []
-var tek_vurus:= false
+# v5.23: ÖZEL MODLAR > TEK VURUŞ: her zorlukta tek kalp, kredi x1,5
+var tek_vurus := false
+# v5.22: mağazadan alınan ve şu an takılı yetenek kimlikleri (takılı en çok 2)
 var yetenek_alinan: Array = []
 var yetenek_takili: Array = []
 var ekstra_can_ayar := 0  # from kontroller.cfg; 0 = use the difficulty's value
@@ -98,6 +103,7 @@ func _ready() -> void:
 		if cfg.has_section("derece"):
 			for k in cfg.get_section_keys("derece"):
 				dereceler[int(k)] = str(cfg.get_value("derece", k))
+		# v5.21-v5.26 kayıtları (mağaza, madalya, parça); eski dosyada yoksa varsayılan
 		kredi = int(cfg.get_value("magaza", "kredi", 0))
 		tek_vurus = bool(cfg.get_value("ayar", "tek_vurus", false))
 		parcalar = Array(cfg.get_value("oyun", "parcalar", []))
@@ -247,12 +253,12 @@ func derece_kaydet(n: int, harf: String) -> void:
 		dereceler[n] = harf
 		kaydet()
 
-
-
+## v5.21: meydan okuma bitti; daha iyi madalya ya da aynı madalyada daha kısa
+## süre ise kaydeder ve true döner (yeni rekor: Main bunun için kredi verir).
 func madalya_kaydet(id: String, harf: String, kare: int) -> bool:
-	var sira:= "BGA"
+	var sira := "BGA"
 	var e: Dictionary = madalyalar.get(id, { })
-	var eski:= sira.find(str(e.get("m", "")))
+	var eski := sira.find(str(e.get("m", "")))
 	if eski > sira.find(harf) or (eski == sira.find(harf) and int(e.get("sure", 1 << 30)) <= kare):
 		return false
 	madalyalar[id] = { "m": harf, "sure": kare }

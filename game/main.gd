@@ -17,6 +17,13 @@
 ## these), --hiz N (N times faster), --gercek (lives count; default: the bot
 ## cannot run out of lives), --rapor DIR, --bot-sure MINUTES (per level),
 ## --acma (do not open the report at the end).
+## v5.21-v5.30 test seçenekleri: --arcade (ARCADE modu), --meydan ID (bir
+## MEYDAN OKUMA görevi), --gizli-son (gizli sonu göster), --yedek HARF (yedek
+## silah), --dron 0|1|2 (dron cinsi), --olcum DOSYA (kare süreleri),
+## --dusman-denet DOSYA (düşman denetim raporu).
+## v5.20: sahneler arası geçişler Perde ile kararıp açılır (_karart).
+## Oyun modları (oyun_modu): "hikaye" (bölüm bölüm, karne), "arcade" (21
+## bölüm arka arkaya, puan çarpanı, devam yok), "meydan" (tek görev).
 extends Node
 
 const ACTIONS := {
@@ -28,7 +35,7 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM:= "v5.30"
+const SURUM := "v5.30"
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
@@ -38,11 +45,10 @@ var level_i := 0
 var carry := {}
 var resume := {}               # last checkpoint: {"level": index, "x": flag x}
 var continues := 3
-
-
-var oyun_modu:= "hikaye"
-var meydan_g:= { }
-var _mod_yazi: Yazi
+# v5.21: "hikaye", "arcade" ya da "meydan" (başlık menüsünden seçilir)
+var oyun_modu := "hikaye"
+var meydan_g := { }          # meydan okumada seçili görev (Meydan.LISTE girdisi)
+var _mod_yazi: Yazi          # ekranın altındaki mod yazısı (arcade çarpanı / görev süresi)
 var devam_kullanildi := false   # v5.5: "TEK SOLUKTA" başarımı için
 var bildirim: BasarimBildirimi
 var screen: Node = null         # title / game over / ending screen
@@ -54,7 +60,7 @@ var prev_input := 0
 var frames_limit := -1
 var shot_dir := ""
 var shot_every := 0
-var _son_shot:= -99999
+var _son_shot := -99999      # son ekran görüntüsünün karesi (--shot-every için)
 var frame := 0
 var trace_file: FileAccess
 var pilot: PatronPilotu
@@ -67,6 +73,7 @@ var bot_gercek := false
 
 
 func _ready() -> void:
+	# v5.20: bütün geçişlerde kullanılan siyah perde (en üst katman).
 	perde = Perde.new()
 	add_child(perde)
 	args = _parse_args()
@@ -81,18 +88,17 @@ func _ready() -> void:
 		print(BuilderScript.build_all())
 		get_tree().quit()
 		return
-
+	# v5.19: düşman / patron betikleri ve sesler arka planda önceden yüklenir.
 	add_child(OnYukleyici.new())
-
-
-
+	# v5.19: fizik ara değerlemesi açıksa sonradan eklenen her düğümün ara
+	# değerlemesi sıfırlanır; yeni düğüm (0,0)'dan kayarak gelmesin.
 	if ProjectSettings.get_setting("physics/common/physics_interpolation", false):
 		get_tree().node_added.connect(_ara_deger_sifirla_sonra)
 	_find_levels()
 	continues = int(Ayar.d("devam"))
 	if args.has("arcade"):
 		oyun_modu = "arcade"
-		continues = 0
+		continues = 0    # arcade'de devam hakkı yok
 	if args.has("test-botu"):
 		_bot_kur()
 		return
@@ -111,11 +117,12 @@ func _ready() -> void:
 		else:
 			_game_over()
 	elif args.has("gizli-son"):
+		# Test: beş parça alınmış gibi gizli sonu doğrudan göster.
 		Ayar.parcalar = Dunya.PARCA_BOLUM.keys()
 		await _gizli_son()
 		_ending()
 	elif args.has("meydan"):
-
+		# Test: --meydan ID görevin bölümünü açıp görevi başlatır.
 		for g in Meydan.LISTE:
 			if g.id == str(args.meydan):
 				oyun_modu = "meydan"
@@ -158,6 +165,8 @@ func _parse_args() -> Dictionary:
 		hit_log = FileAccess.open(out["vurulma-log"], FileAccess.WRITE)
 	if out.has("olcum"):
 		_olcum_dosya = out.olcum
+	# --dusman-denet: DusmanDenet düğümü düşmanları koşu boyunca denetler
+	# (rapor _olcum_yaz içinde yazılır).
 	if out.has("dusman-denet"):
 		dusman_denet = DusmanDenet.new()
 		dusman_denet.ana = self
@@ -231,15 +240,18 @@ func _yeni_motor() -> void:
 	if sahne == null:
 		_message_screen("BÖLÜM %d OKUNAMADI" % d.n, "bolum dosyasini kontrol et")
 		return
+	# Mağaza yetenekleri ve zırhlı araç meydan okumada / test botunda kapalıdır.
 	Magaza.etkin = oyun_modu != "meydan" and bot == null
 	Dunya.arac_etkin = bot == null
 	dunya = Dunya.new()
 	dunya.bolum_no = d.n
 	dunya.tasinan = carry
 	if oyun_modu == "arcade":
+		# Çarpan bölümler arasında taşınır.
 		dunya.carpan_acik = true
 		dunya.carpan = float(carry.get("carpan", 1.0))
 	elif oyun_modu == "meydan":
+		# Görev hep sıfırdan başlar (taşınan can / silah yok).
 		dunya.tasinan = { }
 		dunya.meydan = meydan_g
 	if args.has("x"):
@@ -256,6 +268,7 @@ func _yeni_motor() -> void:
 			dunya.ipucu = "KAÇIŞ: C / LB-RB" + (" / AŞAĞI+ZIPLA" if Ayar.asagi_zipla_atil else "") + " = ATIL"
 		elif d.n == 3:
 			dunya.ipucu = "LAZER IŞINI: YERE YAT, ALTINDAN GEÇER"
+	# Arcade ve meydan okumada eğitim görevleri ve ipuçları gösterilmez.
 	if oyun_modu != "hikaye":
 		dunya.egitim = false
 		dunya.ipucu = ""
@@ -268,17 +281,20 @@ func _yeni_motor() -> void:
 		dunya.ipucu = ""
 	add_child(dunya)
 	_mod_yazi = null
+	# REFAKATÇİ DRON (mağaza): her bölüme dronla başla.
 	if Magaza.var_mi("dron"):
 		for o in dunya.oyuncular:
 			if o.dron == null:
 				o.dron_al.call_deferred()
+	# Ekranın altına mod yazısı (arcade çarpanı / meydan süresi) ve meydan
+	# okumada görevin sabit silahı verilir.
 	if oyun_modu != "hikaye" and not bot:
-		var kat:= CanvasLayer.new()
+		var kat := CanvasLayer.new()
 		kat.layer = 12
 		dunya.add_child(kat)
 		_mod_yazi = _text(kat, "", Vector2(ORTA, 227), Color("fff2a0"))
 		if oyun_modu == "meydan":
-			var hf:= str(meydan_g.get("silah", ""))
+			var hf := str(meydan_g.get("silah", ""))
 			for i in Silahlar.tum().size():
 				if hf != "" and Silahlar.al(i).harf == hf:
 					for o in dunya.oyuncular:
@@ -297,14 +313,14 @@ func _yeni_motor() -> void:
 					o.silah_no = i
 					# test: --seviye 2 / 3
 					o.silah_seviye = clampi(int(args.get("seviye", 1)), 1, 3)
+		# Test: --yedek HARF yedek silah yuvasını doldurur.
 		if args.has("yedek"):
-
 			for i in Silahlar.tum().size():
 				if Silahlar.al(i).harf == str(args.yedek).to_upper():
 					for o in dunya.oyuncular:
 						o.yedek_silah = i
+		# Test: --dron 0|1|2 dronun cinsi (saldırı / kalkan / avcı).
 		if args.has("dron"):
-
 			for o in dunya.oyuncular:
 				o.dron_al()
 				o.dron.cins = clampi(int(args.dron), 0, 2)
@@ -333,11 +349,13 @@ func _on_finished(result: String) -> void:
 	if result == "menu":
 		_show_title()
 		return
+	# Meydan okuma: karne yok, görev sonuç ekranı.
 	if oyun_modu == "meydan":
 		await _meydan_sonuc(result == "clear", "CANIN BİTTİ" if result == "game_over" else dunya.meydan_neden)
 		return
+	# Arcade: karne ve harita yok; kredi verilir, çarpan taşınır, bir sonraki
+	# bölüme geçilir; 21. bölümden sonra rekor, gizli son ve jenerik.
 	if oyun_modu == "arcade" and result == "clear":
-
 		var an: int = levels[level_i].n
 		var c: float = dunya.carpan
 		_kredi_ver(Magaza.bolum_kredisi(int(dunya.istatistik().puan)))
@@ -358,6 +376,7 @@ func _on_finished(result: String) -> void:
 		var ist: Dictionary = dunya.istatistik()
 		carry = dunya.sonraki_icin()
 		# v5.4: the grade's bonus goes into the score; the best grade is kept
+		# v5.22: bölümde toplanan puanın yüzde biri kadar kredi verilir.
 		_kredi_ver(Magaza.bolum_kredisi(int(ist.puan)))
 		var harf := ZaferEkrani.derece_hesap(ist)
 		carry["score"] = int(carry.get("score", 0)) + int(ZaferEkrani.BONUS[harf])
@@ -371,7 +390,7 @@ func _on_finished(result: String) -> void:
 			Ayar.bolum_acildi(levels[level_i + 1].n)
 		await _wait_frames(136 if not _sahnesiz() else 300)
 		if not _sahnesiz():
-			await _karart()
+			await _karart()    # v5.20: bölüm sonu perdeyle kararır
 			_bolumu_kapat()
 			# v2.0: the numbers, then (after the last level) the end of the story
 			await _zafer_goster(n, ist, int(carry.get("score", 0)))
@@ -386,7 +405,7 @@ func _on_finished(result: String) -> void:
 			if not bot:
 				Skor.olay("oyun_sonu", {"puan": son_puan, "final": true, "devamsiz": not devam_kullanildi})
 				await _rekor(son_puan, n)
-				await _gizli_son()
+				await _gizli_son()    # v5.26: beş zihin parçası varsa jenerikten önce
 			_ending()
 		else:
 			_bolume_git(level_i)
@@ -422,7 +441,7 @@ func _sahne_ekle(node: Node) -> void:
 	cl.add_child(node)
 	screen = cl
 	add_child(cl)
-	perde.ac()
+	perde.ac()    # yeni sahne siyahtan açılır
 
 
 func _hikaye_goster(sahne: Array) -> void:
@@ -478,7 +497,9 @@ func _sahne_testi(s: String) -> void:
 	get_tree().quit()
 
 
-
+# v5.20: ekranlar ve bölümler arası geçiş: perdeyi karartır ve tam kararınca
+# döner. Sahnesiz (bot) koşuda ya da karartılacak bir şey yokken (ekran da
+# bölüm de yok) hemen döner.
 func _karart() -> void:
 	if _sahnesiz() or perde == null:
 		return
@@ -588,6 +609,7 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 		Ayar.kaydet()
 		_bot_kur()
 		return
+	# Başlık menüsünden mod seçimi: hikaye (varsayılan), arcade, meydan.
 	oyun_modu = "hikaye"
 	if ne == "arcade":
 		oyun_modu = "arcade"
@@ -688,21 +710,23 @@ func _game_over() -> void:
 			return
 
 
-
+# v5.26: GİZLİ SON. Beş zihin parçasının hepsi alınmışsa oyun (hikaye ya da
+# arcade) bitince jenerikten önce gösterilen kısa metin ekranı: satırlar sırayla
+# belirir, START hepsini hızla açar, ikinci START çıkar. Yoksa hemen döner.
 func _gizli_son() -> void:
 	if bot or Ayar.parcalar.size() < Dunya.PARCA_BOLUM.size():
 		return
 	_bolumu_kapat()
-	var root:= Node2D.new()
-	var dim:= ColorRect.new()
+	var root := Node2D.new()
+	var dim := ColorRect.new()
 	dim.color = Color(0.02, 0.03, 0.08)
 	dim.size = Level.VIEW
 	root.add_child(dim)
-	var layer:= CanvasLayer.new()
+	var layer := CanvasLayer.new()
 	layer.layer = 90
 	layer.add_child(root)
 	_text(root, "GİZLİ SON", Vector2(ORTA, 30), Color("8ff0ff"), true)
-	var satirlar:= ["Beş parça yan yana gelince çekirdek yeniden ışıdı.",
+	var satirlar := ["Beş parça yan yana gelince çekirdek yeniden ışıdı.",
 		"Kovan'ın sinyali kesilmişti; Demir Zihin ilk kez kendi sesiyle konuştu:",
 		"\"Beni onlar uyandırdı. Siz susturdunuz. Borcumu ödeyeceğim.\"",
 		"O gece dünyanın bütün fabrikaları aynı anda çalıştı",
@@ -710,16 +734,16 @@ func _gizli_son() -> void:
 		"Savaş bitti. Bu kez makineler bizim yanımızdaydı."]
 	var yazilar: Array = []
 	for i in satirlar.size():
-		var y:= _text(root, satirlar[i], Vector2(ORTA, 70 + i * 17), Color("d6cdee") if i != 2 else Color("fff2a0"))
+		var y := _text(root, satirlar[i], Vector2(ORTA, 70 + i * 17), Color("d6cdee") if i != 2 else Color("fff2a0"))
 		y.modulate.a = 0.0
 		yazilar.append(y)
-	var hint:= _text(root, "START", Vector2(ORTA, 200))
+	var hint := _text(root, "START", Vector2(ORTA, 200))
 	hint.visible = false
 	screen = layer
 	add_child(layer)
 	perde.ac()
 	Ses.song("zafer", false)
-	var t:= 0
+	var t := 0
 	while true:
 		await get_tree().physics_frame
 		if screen != layer:
@@ -728,7 +752,7 @@ func _gizli_son() -> void:
 		for i in yazilar.size():
 			if t > 40 + i * 90:
 				yazilar[i].modulate.a = minf(1.0, yazilar[i].modulate.a + 0.03)
-		var bitti_mi:= t > 40 + yazilar.size() * 90
+		var bitti_mi := t > 40 + yazilar.size() * 90
 		hint.visible = bitti_mi and (frame >> 4) & 1 == 0
 		_read_input()
 		if _pressed_start() and (bitti_mi or t > 120):
@@ -741,7 +765,7 @@ func _gizli_son() -> void:
 			return
 
 
-
+# v5.22: bölüm sonu kredisi (bot ve puansız oyunda verilmez); kalıcı kaydedilir.
 func _kredi_ver(n: int) -> void:
 	if bot or not Skor.etkin or n <= 0:
 		return
@@ -751,32 +775,34 @@ func _kredi_ver(n: int) -> void:
 		dunya.yazi("+%d KREDİ" % n, dunya.oyuncular[0].global_position + Vector2(0, -58), Color("8fe0ff"))
 
 
+# Sıralama sayfası anahtarı: arcade ayrı sayfada ("A1P", "A2P") tutulur.
 func _mod() -> String:
 	return ("A" if oyun_modu == "arcade" else "") + ("2P" if Ayar.oyuncu_sayisi == 2 else "1P")
 
 
-
+# v5.21: meydan okuma bitti. Başarıda madalya, süre ve (yeni rekorsa) kredi
+# gösterilir; başarısızlıkta nedeni. START yeniden dener, SELECT menüye döner.
 func _meydan_sonuc(basari: bool, neden: String) -> void:
 	var kare: int = dunya.frame if dunya and is_instance_valid(dunya) else 0
 	await _wait_frames(110 if basari else 70)
-	var root:= Node2D.new()
-	var dim:= ColorRect.new()
+	var root := Node2D.new()
+	var dim := ColorRect.new()
 	dim.color = Color(0.03, 0.02, 0.08, 0.85)
 	dim.size = Level.VIEW
 	root.add_child(dim)
-	var layer:= CanvasLayer.new()
+	var layer := CanvasLayer.new()
 	layer.layer = 90
 	layer.add_child(root)
 	dim.color.a = 0.93
 	_text(root, str(meydan_g.ad), Vector2(ORTA, 62), Color("d6cdee"))
 	if basari:
-		var harf:= Meydan.madalya(meydan_g, kare)
-		var yeni:= Ayar.madalya_kaydet(str(meydan_g.id), harf, kare)
+		var harf := Meydan.madalya(meydan_g, kare)
+		var yeni := Ayar.madalya_kaydet(str(meydan_g.id), harf, kare)
 		_text(root, "GÖREV TAMAM", Vector2(ORTA, 78), Color("8cf0a0"), true)
 		_text(root, "%s MADALYA" % Meydan.MADALYA_AD[harf], Vector2(ORTA, 108), Meydan.MADALYA_RENK[harf])
 		_text(root, "SÜRE %s" % Meydan.sure_yazi(kare), Vector2(ORTA, 124), Color("fff2a0"))
 		if yeni:
-			var kr:= Magaza.madalya_kredisi(harf)
+			var kr := Magaza.madalya_kredisi(harf)
 			Ayar.kredi += kr
 			Ayar.kaydet()
 			_text(root, "YENİ REKOR!", Vector2(ORTA, 138), Color("ffb060"))
@@ -786,7 +812,7 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 	else:
 		_text(root, "GÖREV BAŞARISIZ", Vector2(ORTA, 78), Color("ff6a5a"), true)
 		_text(root, neden, Vector2(ORTA, 112), Color("fff2a0"))
-	var hint:= _text(root, "START: YENİDEN DENE    SELECT: MENÜ", Vector2(ORTA, 160))
+	var hint := _text(root, "START: YENİDEN DENE    SELECT: MENÜ", Vector2(ORTA, 160))
 	screen = layer
 	add_child(layer)
 	await _wait_frames(30)
@@ -795,7 +821,7 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 		if screen != layer:
 			return
 		hint.visible = (frame >> 4) & 1 == 0
-		var now:= _read_input()
+		var now := _read_input()
 		if _pressed_start():
 			await _karart()
 			_start_level()
@@ -1118,6 +1144,8 @@ func _load_script(path: String) -> void:
 		script_steps.append([0, 0])
 
 
+# v5.19: ağaca giren her CanvasItem'ın fizik ara değerlemesi, düğüm yerine
+# yerleştirildikten sonra (call_deferred) sıfırlanır; (0,0)'dan kaymasın.
 func _ara_deger_sifirla_sonra(n: Node) -> void:
 	if n is CanvasItem:
 		_ara_deger_sifirla.call_deferred(n)
@@ -1128,46 +1156,51 @@ func _ara_deger_sifirla(n) -> void:
 		n.reset_physics_interpolation()
 
 
-
+# --olcum DOSYA: her fizik karesi için [kare, ms, 0, düğüm sayısı, düşman
+# sayısı] satırı, DOSYA.olay'a Olcum'un eşik üstü olayları yazılır.
 var _olcum: Array = []
-var _olcum_dosya:= ""
-var _olcum_son:= 0
+var _olcum_dosya := ""
+var _olcum_son := 0
 var dusman_denet: DusmanDenet
 
 
+# Koşu bitince hem --dusman-denet raporunu hem --olcum dosyalarını yazar.
 func _olcum_yaz() -> void:
 	if dusman_denet:
 		dusman_denet.yaz()
 	if _olcum_dosya == "":
 		return
-	var f:= FileAccess.open(_olcum_dosya, FileAccess.WRITE)
+	var f := FileAccess.open(_olcum_dosya, FileAccess.WRITE)
 	for r in _olcum:
 		f.store_line("%d,%.3f,%.3f,%d,%d" % r)
 	f.close()
-	var g:= FileAccess.open(_olcum_dosya + ".olay", FileAccess.WRITE)
+	var g := FileAccess.open(_olcum_dosya + ".olay", FileAccess.WRITE)
 	for o in Olcum.olaylar:
 		g.store_line("%d,%.2f,%s" % o)
 	g.close()
 
 
 func _physics_process(_delta: float) -> void:
+	# --olcum: kare süresi kaydı (Olcum'u açar).
 	if _olcum_dosya != "":
 		Olcum.acik = true
 		Olcum.kare = frame
 		if OS.is_stdout_verbose():
 			print("@@KARE ", frame)
-		var simdi:= Time.get_ticks_usec()
+		var simdi := Time.get_ticks_usec()
 		_olcum.append([frame, (simdi - _olcum_son) / 1000.0, 0.0,
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 			get_tree().get_nodes_in_group("dusman").size()])
 		_olcum_son = simdi
+	# Ekranın altındaki mod yazısı: arcade'de puan çarpanı (sarıdan turuncuya),
+	# meydan okumada geçen süre ve o anki madalya (son 10 sn kırmızı yanıp söner).
 	if _mod_yazi and is_instance_valid(_mod_yazi) and dunya and is_instance_valid(dunya):
 		if oyun_modu == "arcade":
 			_mod_yazi.text = "x%.1f" % dunya.carpan
 			_mod_yazi.color = Color("fff2a0").lerp(Color("ff7040"), (dunya.carpan - 1.0) / 4.0)
 		elif not dunya.tamam:
 			var kalan: int = int(meydan_g.sure[2]) * 60 - dunya.frame
-			var m:= Meydan.madalya(meydan_g, dunya.frame)
+			var m := Meydan.madalya(meydan_g, dunya.frame)
 			_mod_yazi.text = "%s  %s" % [Meydan.sure_yazi(dunya.frame), Dil.cevir(Meydan.MADALYA_AD[m])]
 			_mod_yazi.color = Color("ff6a5a") if kalan < 600 and (frame >> 3) & 1 else Meydan.MADALYA_RENK[m]
 	prev_input = _read_input() if frame > 0 else 0
@@ -1204,9 +1237,9 @@ func _boss_ozet(b) -> String:
 
 func _process(_delta: float) -> void:
 	if shot_dir != "" and shot_every > 0 and frame - _son_shot >= shot_every and frame > 0:
-
+		# v5.20: görüntü adına bölüm numarası eklenir; pencerenin tamamı (gösterge dahil) çekilir.
 		_son_shot = frame
-		var ad:= "b%02d_f_%05d.png" % [level_i + 1, frame]
+		var ad := "b%02d_f_%05d.png" % [level_i + 1, frame]
 		await RenderingServer.frame_post_draw
 		get_tree().root.get_texture().get_image().save_png(shot_dir.path_join(ad))
 	if frames_limit >= 0 and frame >= frames_limit:

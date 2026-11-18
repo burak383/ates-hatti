@@ -10,12 +10,10 @@ const TAKIP_X := 176.0          # oyuncu ekranın bu kadar sağına gelince kaya
 const UST := 96.0               # oyuncu ekran tepesine bundan çok yaklaşırsa yükselir
 const ALT := 160.0              # ve bundan aşağı inerse alçalır
 const ARENA_HIZ := 120.0        # px/s: arenaya kayarken
-
-
-
-
-const YETISME_X:= 5.0
-const YETISME_Y:= 6.0
+# v5.20: kamera oyuncuya bir fizik karesinde en çok bu kadar yetişir (px);
+# ekran kilidi açılınca ya da durak bitince görüntü sıçramaz, kayar.
+const YETISME_X := 5.0
+const YETISME_Y := 6.0
 const TEKNE_SOL := 56.0         # v5.3: tekne yoldayken güvertenin sol ucu ekranın bu x'inde
 
 var dunya
@@ -27,9 +25,11 @@ var _sarsinti := 0.0
 var _oto_sira := 0
 var _oto_hedef := -1.0
 
-
-var onceki:= Vector2.ZERO
-var cam_onceki:= Vector2.ZERO
+# v5.19: fizik ara değerlemesi için bir önceki fizik karesinin konumları
+# (onceki: kamera düğümü, cam_onceki: dunya.cam). ArkaPlan cam_onceki ile
+# yüksek tazeleme hızında pürüzsüz kayar.
+var onceki := Vector2.ZERO
+var cam_onceki := Vector2.ZERO
 
 
 func kur(d) -> void:
@@ -45,6 +45,7 @@ func baslat(nokta: Vector2) -> void:
 	while _oto_sira < dunya.camera_autoscroll.size() and dunya.camera_autoscroll[_oto_sira].x <= dunya.cam.x:
 		_oto_sira += 1
 	position = dunya.cam
+	# Bölüm başında ara değerleme eski konumdan süzülmesin.
 	onceki = position
 	cam_onceki = dunya.cam
 	reset_physics_interpolation()
@@ -58,6 +59,7 @@ func guncelle(delta: float) -> void:
 	onceki = position
 	cam_onceki = dunya.cam
 	var cam: Vector2 = dunya.cam
+	# Doğuş öncesi dönüş: kamera guvenli_y'ye bir karede zıplamaz, DONUS_HIZ ile kayar.
 	if _donus_y >= 0.0:
 		cam.y = move_toward(cam.y, _donus_y, DONUS_HIZ)
 		dunya.cam = cam
@@ -113,13 +115,13 @@ func guncelle(delta: float) -> void:
 	position = dunya.cam.floor() + off
 
 
+const DONUS_HIZ := 9.0     # px/kare: aşağıda kalan kameranın yukarı dönüş hızı (v5.20)
+var _donus_y := -1.0       # >= 0 iken kamera bu yüksekliğe doğru kayıyor
+
+
 ## Yeni can: kamera aşağı kaymışsa oyuncunun en son durduğu yüksekliğe döner.
-
-
-const DONUS_HIZ:= 9.0
-var _donus_y:= -1.0
-
-
+## Fark 12 px'ten büyükse hemen atlamaz, kayarak döner (true döner: Oyuncu
+## doğuşunu kamera dönüşü bitene dek bekletir, bkz. donuyor()); küçükse tek karede.
 func dogus_oncesi() -> bool:
 	if dunya.allow_scroll_down and guvenli_y >= 0 and dunya.cam.y > guvenli_y:
 		if dunya.cam.y - guvenli_y > 12.0:
@@ -133,6 +135,7 @@ func dogus_oncesi() -> bool:
 	return false
 
 
+# Kamera hâlâ güvenli yüksekliğe dönüyor mu?
 func donuyor() -> bool:
 	return _donus_y >= 0.0
 

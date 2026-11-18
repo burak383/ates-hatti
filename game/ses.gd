@@ -18,6 +18,7 @@ const EFEKT := {
 	"creature_jump": "zipla_d", "task": "gorev",
 	# v4.0
 	"overheat": "asiri_isi", "vent": "isi_dalga",
+	# v5.20: ışık sütunuyla doğuş (Oyuncu / asker kapısı ışınlanması)
 	"dogus": "dogus",
 }
 const VOICES := 8
@@ -54,7 +55,7 @@ func _ready() -> void:
 	music = AudioStreamPlayer.new()
 	music.volume_db = music_volume_db
 	add_child(music)
-	_sonen = AudioStreamPlayer.new()
+	_sonen = AudioStreamPlayer.new()    # v5.20: şarkı geçişinde sönen oynatıcı
 	add_child(_sonen)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
@@ -64,7 +65,7 @@ func _stream(path: String) -> AudioStream:
 		return cache[path]
 	var s: AudioStream = null
 	if ResourceLoader.exists(path):
-		var t:= Olcum.basla()
+		var t := Olcum.basla()    # v5.19: yavaş yüklemeler --olcum ile yakalanır
 		s = load(path)
 		Olcum.bitir("ses yukle " + path.get_file(), t, 0.5)
 	cache[path] = s
@@ -119,23 +120,25 @@ func song(name: String, loop := true) -> void:
 		var info = loops.get(name, {})
 		if info is Dictionary and info.get("dongu_basi") != null:
 			s.loop_offset = float(info.dongu_basi)
-	_muzik_gecisi()
+	_muzik_gecisi()    # çalan şarkı sönmeye bırakılır, yenisi boşalan oynatıcıda başlar
 	music.stream = s
 	music.volume_db = music_volume_db
 	music.play()
 
 
+# v5.20: müzik bıçak gibi kesilmez. Çalan şarkı `_sonen` oynatıcısına devredilir
+# ve MUZIK_SONME saniyede (_process'te) -50 dB sönerken `music` yeni şarkıyı
+# çalar. Duraklatılmış / çalmayan müzikte devredilecek bir şey yoktur.
+const MUZIK_SONME := 0.45
+var _sonen: AudioStreamPlayer    # sönmekte olan eski şarkının oynatıcısı
 
 
-const MUZIK_SONME:= 0.45
-var _sonen: AudioStreamPlayer
-
-
+# İki oynatıcının rolünü değiştirir (music <-> _sonen).
 func _muzik_gecisi() -> void:
 	if not music.playing or music.stream_paused:
 		return
 	_sonen.stop()
-	var t:= music
+	var t := music
 	music = _sonen
 	_sonen = t
 

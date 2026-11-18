@@ -1,31 +1,32 @@
-
-
-
-
-
-
+## v5.24: KIRILIR SİPER — sabit nişancıların (taret, lazer tareti, siper
+## nişancısı, nişancı) önüne konan çelik siper. Düşman mermilerini yutar;
+## DAYANIM mermide dağılır, hasar arttıkça doku değişir (çatlar). Oyuncunun
+## mermisi ve gövdeler ona takılmaz: yalnız DUSMAN_VURUS katmanını dinler.
+## Yerlerini Dunya kendisi seçer (bölüm dosyaları değişmedi); çizimler
+## araclar/grafik/v524/siper_v524.py ile üretilir.
 class_name KirilirSiper
 extends Area2D
 
-const DAYANIM:= 6
-const DOKU:= [preload("res://assets/mekanik/siper_0.png"), preload("res://assets/mekanik/siper_1.png"),
+const DAYANIM := 6    # dağılmadan önce yutacağı düşman mermisi sayısı
+# Sağlam, çatlamış, ağır hasarlı (kalan can > 4, > 2, geri kalan).
+const DOKU := [preload("res://assets/mekanik/siper_0.png"), preload("res://assets/mekanik/siper_1.png"),
 	preload("res://assets/mekanik/siper_2.png")]
 
 var dunya
-var can:= DAYANIM
-var _sars:= 0
+var can := DAYANIM
+var _sars := 0    # isabet sonrası kalan sarsılma karesi
 var _sprite: Sprite2D
 
 
 func _ready() -> void:
 	collision_layer = 0
-	collision_mask = Katman.bit(Katman.DUSMAN_VURUS)
+	collision_mask = Katman.bit(Katman.DUSMAN_VURUS)    # yalnız düşman mermileri
 	monitorable = false
-	var cs:= CollisionShape2D.new()
-	var sh:= RectangleShape2D.new()
+	var cs := CollisionShape2D.new()
+	var sh := RectangleShape2D.new()
 	sh.size = Vector2(14, 31)
 	cs.shape = sh
-	cs.position = Vector2(0, -15.5)
+	cs.position = Vector2(0, -15.5)    # kök ayaklarda; kutu yukarı doğru
 	add_child(cs)
 	_sprite = Sprite2D.new()
 	_sprite.texture = DOKU[0]
@@ -37,9 +38,11 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	# İsabette birkaç kare yana titrer.
 	if _sars > 0:
 		_sars -= 1
 		_sprite.position.x = 1.0 if _sars & 2 else (-1.0 if _sars > 0 else 0.0)
+	# Ekran dışındayken çarpışma bakılmaz.
 	if not dunya.ekranda(global_position, 24.0):
 		return
 	for a in get_overlapping_areas():
@@ -56,7 +59,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _dagil() -> void:
-	var p:= global_position + Vector2(0, -16)
+	var p := global_position + Vector2(0, -16)
 	Parcacik.kivilcim(p, Vector2.UP, 14, Color(0.65, 0.75, 0.9))
 	Parcacik.duman(p, 4, Color(0.6, 0.65, 0.75, 0.7))
 	dunya.ses("explosion")
