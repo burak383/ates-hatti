@@ -156,6 +156,14 @@ func _ciz() -> void:
 	modulate = Color(2.2, 2.2, 2.2) if _parla > 0 else renk
 
 
+## Döngü kare sırası. Dizi 3 katına çıkarıldıysa (kare sayısı 3'e bölünür:
+## 24, 30, 33) hız 3 katı olur; döngü süresi (4 fizik karesinde bir gerçek kare)
+## ve `sira` kayması aynı kalır.
+func _dizi_sirasi(n: int, sira: int) -> int:
+	var c := 3 if n % 3 == 0 else 1
+	return (((dunya.frame * c) >> 2) + sira * c) % n
+
+
 ## Bir kare kodunun anahtarı; bölümün düşman seti varsa onunkiler.
 func kare_anahtari(k: int, a: int) -> String:
 	var anah := Sprites.enemy_key(k, a)
@@ -165,14 +173,12 @@ func kare_anahtari(k: int, a: int) -> String:
 			return ds + "_vurul"
 		var ucan: String = Sprites.ucan_seti(ds)
 		var sira := int(get_instance_id() % 8)
-		var anim: int = ((dunya.frame >> 2) + sira) & 7
 		if k >= 27 and k <= 31:
-			var n := Sprites.kos_sayisi(ds)
-			return "%s_kos_%d" % [ds, ((dunya.frame >> 2) + sira) % n]
+			return "%s_kos_%d" % [ds, _dizi_sirasi(Sprites.kos_sayisi(ds), sira)]
 		if k == 0x50 or k == 0x51:
-			return "%s_uc_%d" % [ucan, anim]
+			return "%s_uc_%d" % [ucan, _dizi_sirasi(Sprites.seri_sayisi(ucan + "_uc"), sira)]
 		if k == 0x52:
-			return "%s_pike_%d" % [ucan, anim]
+			return "%s_pike_%d" % [ucan, _dizi_sirasi(Sprites.seri_sayisi(ucan + "_pike"), sira)]
 	if ds != "":
 		var k2: String = ds + anah.substr(1)
 		if Sprites.has(k2):

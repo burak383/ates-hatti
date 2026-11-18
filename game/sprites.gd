@@ -80,6 +80,19 @@ func kos_sayisi(ds: String) -> int:
 	return _kos[ds]
 
 
+## Bir kare dizisinin ("<set>_uc", "<set>_kos", "<set>_pike") kare sayısı.
+var _seri := {}
+
+
+func seri_sayisi(on: String) -> int:
+	if not _seri.has(on):
+		var n := 0
+		while has("%s_%d" % [on, n]):
+			n += 1
+		_seri[on] = n
+	return _seri[on]
+
+
 ## The set whose flying frames ("<set>_uc_0..7", "<set>_pike_0..7") a set's
 ## drones use: its own, else level 3's Reaperbot.
 func ucan_seti(ds: String) -> String:
