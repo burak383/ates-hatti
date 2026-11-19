@@ -1,5 +1,5 @@
-## Level 2 mid-boss "Tırpan": a crystal spider robot with scythe arms (art:
-## CraftPix factory boss pack, assets/craftpix/orumcek, 2x). It drops into
+## Level 2 mid-boss "Tırpan": a crystal spider robot with scythe arms (v5.31:
+## SD drawing with a skeleton animation, assets/v57/patron/tirpan, 1x). It drops into
 ## the assembly hall; one attack at a time, each announced by a "!" and a pose:
 ##   sweep  - raises the big scythe over its back, then sweeps the floor in
 ##            front of it (about 100 px): keep away or dash through
@@ -11,7 +11,7 @@
 ## and the order is mixed.
 extends PatronTemel
 
-const SWEEP := Rect2(34, -66, 74, 64)
+const SWEEP := Rect2(20, -78, 64, 76)    # v5.31: yeni kolun erişimine göre
 const FLIGHT := 64.0
 
 var target_x := 0.0
@@ -21,11 +21,11 @@ var walk_dir := 1.0
 
 func _kur() -> void:
 	boss_adi = "TIRPAN"
-	serit = Serit.new("orumcek", 96, KAT, Vector2(37, 96))
+	serit = IskeletSerit.olustur("res://assets/v57/patron/tirpan", 144, 1.0, Vector2(72, 143))
 	add_child(serit)
 	hp_taban = 80
 	puan = 7000
-	govde = Rect2(-58, -122, 116, 122)
+	govde = Rect2(-46, -126, 92, 126)
 	lock_screen_x = Dunya.VIEW.x - 110.0
 	temas = {"walk": [2]}
 	mark = ColorRect.new()
@@ -46,15 +46,15 @@ func _sweep() -> void:
 	match adim:
 		0:
 			face_player()
-			_play("Attack", 9999, false)   # frame 0: scythe raised over the back
+			_play("Prepare", 9999, false)   # scythe arm raised
 			t = _warn(40)
 			adim = 1
 		1:
 			t -= 1
 			if t <= 0:
+				_play("Attack", 4, false)
 				anim_i = 1
 				anim_t = 0
-				anim_speed = 4
 				dunya.ses("scythe")
 				adim = 2
 		2:
@@ -75,7 +75,7 @@ func _leap() -> void:
 	match adim:
 		0:
 			face_player()
-			_play("Jump", 9999, false)    # crouch
+			_play("Prepare2", 9999, false)    # crouch
 			t = _warn(34)
 			var mid := (x_min + x_max) / 2.0
 			target_x = x_min + 10.0 if pos.x > mid else x_max - 10.0
@@ -120,16 +120,15 @@ func _shards() -> void:
 	match adim:
 		0:
 			face_player()
-			_play("Attack3", 9999, false)
-			anim_i = 2                       # both arms up
+			_play("Prepare3", 9999, false)   # both arms up
 			t = _warn(36)
 			adim = 1
 		1:
 			t -= 1
 			if t <= 0:
+				_play("Attack3", 4, false)
 				anim_i = 3
 				anim_t = 0
-				anim_speed = 4
 				adim = 2
 		2:
 			if anim_i >= 4:
@@ -153,7 +152,7 @@ func _walk() -> void:
 	match adim:
 		0:
 			face_player()
-			_play("Attack", 9999, false)
+			_play("Prepare", 9999, false)
 			t = _warn(30)
 			adim = 1
 		1:

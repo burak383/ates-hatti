@@ -1,5 +1,5 @@
-## Level 3 mid-boss "Ağır Muhafız" (heavy guard, "Q" in level files; art:
-## araclar/grafik/muhafiz.py, drawn 2x). A squat robot behind a tall
+## Level 3 mid-boss "Ağır Muhafız" (heavy guard, "Q" in level files; v5.31:
+## SD drawing with a skeleton animation, assets/v57/patron/muhafiz, 1x). A squat robot behind a tall
 ## ballistic shield: shots on the shield and the armour bounce off. Its two
 ## weapons are destroyed one by one (v1.6 rules): the GUN on top of the
 ## shield (shoot it from the front) and the reactor CORE on its back - get
@@ -13,14 +13,15 @@
 ## Both destroyed: it falls apart and the way is open.
 extends PatronTemel
 
-const KALKAN := Rect2(38, -138, 32, 134)
-const TOP_KUTU := Rect2(58, -138, 40, 22)
-const CEKIRDEK := Rect2(-58, -108, 26, 56)
-const TOP_SERIT := Rect2(78, 25, 19, 11)       # the same, in the 96x96 picture
-const CEK_SERIT := Rect2(20, 41, 12, 27)
+## v5.31: yeni çizimde ayağa göre kutular (KAT = 1; kare 200x200, çapa 100,199)
+const KALKAN := Rect2(-2, -113, 40, 76)        # ön zırh: mermi sektirir
+const TOP_KUTU := Rect2(34, -95, 61, 58)       # öndeki toplar
+const CEKIRDEK := Rect2(-62, -95, 36, 36)      # sırttaki turuncu çekirdek
+const TOP_SERIT := Rect2(134, 104, 61, 58)     # the same, in the 200x200 frame
+const CEK_SERIT := Rect2(38, 104, 36, 36)
 const TOP_HP := 18          # v3.7: was 10 (fell in 6 s)
 const CEKIRDEK_HP := 28     # v3.7: was 16
-const KLASOR := "res://assets/magma/muhafiz"
+const KLASOR := "res://assets/v57/patron/muhafiz"
 const FLIGHT := 50.0
 
 # (temelde) var parcalar: Array = []
@@ -36,10 +37,10 @@ var run_from := 0.0
 
 func _kur() -> void:
 	boss_adi = "AĞIR MUHAFIZ"
-	serit = Serit.new(KLASOR, 96, KAT, Vector2(48, 94))
+	serit = IskeletSerit.olustur(KLASOR, 200, 1.0, Vector2(100, 199))
 	add_child(serit)
 	puan = 6000
-	govde = Rect2(-56, -136, 124, 136)
+	govde = Rect2(-62, -121, 124, 121)
 	lock_screen_x = Dunya.VIEW.x - 120.0
 	geri_sicra = 0.0
 	temas = {"hucum": [2]}
@@ -113,7 +114,7 @@ func _ates() -> void:
 				if shots <= 0 or not p_top.canli():
 					_end_act()
 					return
-				var m := dunya_kutu(Rect2(96, -130, 2, 2)).position
+				var m := dunya_kutu(Rect2(94, -84, 2, 2)).position
 				nisanla_ates(m, 2)
 				dunya.ses("turret")
 				shots -= 1
@@ -256,7 +257,6 @@ func hedef_zipla() -> bool:
 func _start_death() -> void:
 	mark.visible = false
 	super._start_death()
-	_play("Idle", 99, false)
 
 
 func _ciz_patron() -> void:

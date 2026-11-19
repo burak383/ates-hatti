@@ -14,6 +14,15 @@
 ## yumuşak düşüş (kemik alanı: konum + bas_ofset boyunca aci yönünde uzunluk).
 ## Elle ağırlık boyamak yok.
 ##
+## v5.31 (ara patronlar): şerit adı -> durum eşlemesi genişledi (geriye
+## uyumlu; eski adlar aynı davranır): Run / WalkAttack* = Walk; Attack2,
+## Attack3 ... = saldırı, ama "saldiri2", "saldiri3" pozuyla (yoksa "saldiri");
+## Prepare, Prepare2 = hazırlık: "hazirla", "hazirla2" pozunu tutar; Aim ve
+## Ates = nişan: "nisan" pozunu tutar (yoksa "hazirla")
+## (poz yoksa saldırı pozunun tersi = geriye yaslanma). WalkAttack yürürken
+## ek olarak "yuru2" pozunu karıştırır. Poz adları serbesttir (json'daki
+## her "hareket" anahtarı derlenir).
+##
 ## Hareket verisi (iskelet.json > "hareket"): poz adı -> kemik adı -> terim
 ## listesi. Terim: {rot (derece), x, y (px), sx, sy (ölçek farkı), f, faz, k}.
 ## k: "s" sabit, "t" zamanla sinüs (f Hz), "a" yürüme adım fazıyla sinüs
@@ -57,6 +66,11 @@ var _son_konum := Vector2.ZERO
 var _w_yuru := 0.0
 var _w_hava := 0.0
 var _w_olum := 0.0
+var _w_hazir := 0.0
+var _w_yuru2 := 0.0
+var _yuru_sald := false
+var _sald_poz := "saldiri"
+var _haz_poz := "hazirla"
 var _sald_t := 99.0             # saldırı başlayalı beri süre
 var _sald_tut := 0.0
 var _isabet_h := 0.0
@@ -170,7 +184,11 @@ func _kemikleri_kur() -> void:
 
 func _pozlari_derle() -> void:
 	var hareket: Dictionary = _veri.get("hareket", {})
-	for ad in POZLAR:
+	var adlar: Array = POZLAR.duplicate()
+	for k in hareket:
+		if not adlar.has(k):
+			adlar.append(k)
+	for ad in adlar:
 		var liste: Array = []
 		var poz: Dictionary = hareket.get(ad, {})
 		for kemik_ad in poz:
@@ -336,14 +354,40 @@ func goster(ad: String, _i: int) -> void:
 		return
 	visible = true
 	anim = ad
-	var d := ad if ad in ["Walk", "Attack", "Death"] else "Idle"
-	if d != _durum:
+	var d := "Idle"
+	var sald_poz := _sald_poz
+	var yuru_sald := false
+	if ad == "Walk" or ad == "Run" or ad.begins_with("WalkAttack"):
+		d = "Walk"
+		yuru_sald = ad.begins_with("WalkAttack")
+	elif ad == "Death":
+		d = "Death"
+	elif ad == "Ates":
+		d = "Hazirla"      # ateş: namlu tutulur ("nisan" pozu, yoksa "hazirla")
+		_haz_poz = "nisan" if _poz.has("nisan") else "hazirla"
+	elif ad.begins_with("Attack"):
+		d = "Attack"
+		sald_poz = "saldiri" + ad.trim_prefix("Attack")
+		if not _poz.has(sald_poz):
+			sald_poz = "saldiri"
+	elif ad.begins_with("Prepare") or ad == "Aim":
+		d = "Hazirla"
+		_haz_poz = "hazirla" + ad.trim_prefix("Prepare")
+		if ad == "Aim":
+			_haz_poz = "nisan" if _poz.has("nisan") else "hazirla"
+	_yuru_sald = yuru_sald
+	if d != _durum or (d == "Attack" and sald_poz != _sald_poz):
 		if d == "Attack":
-			_sald_t = 0.0
+			# hazırlıktan geliyorsa geriye yaslanma tamam sayılır: doğrudan vuruş
+			_sald_t = float(_veri.get("saldiri_hazirlik", 0.2)) if _durum == "Hazirla" else 0.0
+			if _durum == "Hazirla" and not _poz.has(_haz_poz):
+				_w_hazir = 0.0   # tersi zaten saldırı eğrisinin başında (-1): çift sayma
 			_sald_tut = 0.0
 		if d == "Death":
 			_olum_t = 0.0
 		_durum = d
+	if d == "Attack":
+		_sald_poz = sald_poz
 	_kok.scale = Vector2(-kat if sola else kat, kat)
 
 
@@ -390,6 +434,8 @@ func _process(delta: float) -> void:
 	_w_yuru = _yaklas(_w_yuru, 1.0 if _durum == "Walk" else 0.0, delta, 0.12)
 	_w_hava = _yaklas(_w_hava, 1.0 if havada and _durum != "Death" else 0.0, delta, 0.09)
 	_w_olum = _yaklas(_w_olum, 1.0 if _durum == "Death" else 0.0, delta, 0.15)
+	_w_hazir = _yaklas(_w_hazir, 1.0 if _durum == "Hazirla" else 0.0, delta, 0.1 if _durum == "Hazirla" else 0.06)
+	_w_yuru2 = _yaklas(_w_yuru2, 1.0 if _durum == "Walk" and _yuru_sald else 0.0, delta, 0.12)
 	if _durum == "Death":
 		_olum_t += delta
 
@@ -420,7 +466,13 @@ func _process(delta: float) -> void:
 	_ekle(_poz["bekle"], kal * diri, c, u)
 	_ekle(_poz["yuru"], _w_yuru * diri, c, u)
 	_ekle(_poz["hava"], _w_hava * diri, c, u)
-	_ekle(_poz["saldiri"], a * diri, c, u)
+	_ekle(_poz[_sald_poz], a * diri, c, u)
+	if _w_hazir > 0.001:
+		if _poz.has(_haz_poz):
+			_ekle(_poz[_haz_poz], _w_hazir * diri, c, u)
+		else:
+			_ekle(_poz[_sald_poz], -_w_hazir * diri, c, u)
+	_ekle(_poz.get("yuru2", []), _w_yuru2 * diri, c, u)
 	_ekle(_poz["isabet"], clampf(_isabet_h, -1.5, 1.5) * diri, c, u)
 	_ekle(_poz["olum"], _w_olum, c, u)
 	for i in _kemikler.size():

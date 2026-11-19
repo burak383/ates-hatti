@@ -34,7 +34,19 @@ func _initialize() -> void:
 	]
 	if a.size() > 6:
 		var secili := a[6].split(",")
-		tanim = tanim.filter(func(q): return q[0] in secili)
+		var bilinen: Array = tanim.map(func(q): return q[0])
+		var yeni: Array = []
+		for ad in secili:
+			var ix := bilinen.find(ad)
+			if ix >= 0:
+				yeni.append(tanim[ix])
+			elif ad.begins_with("Attack"):
+				yeni.append([ad, ad, [0.1, 0.21, 0.3, 0.45, 0.8]])
+			elif ad.begins_with("Prepare") or ad == "Aim":
+				yeni.append([ad, ad, [0.05, 0.15, 0.3, 0.6, 1.0]])
+			elif ad.begins_with("WalkAttack") or ad == "Run":
+				yeni.append([ad, ad, [0.3, 0.6, 0.9, 1.2, 1.5]])
+		tanim = yeni
 	var satir_y := 720.0 / tanim.size()
 	for r in tanim.size():
 		for c in sutun:
@@ -50,7 +62,7 @@ func _initialize() -> void:
 			var n := int(hedef / dt)
 			if tanim[r][0] == "isabet":
 				s.set("_isabet_v", 30.0)
-			if tanim[r][0] == "yuru":
+			if tanim[r][0] == "yuru" or str(tanim[r][0]).begins_with("WalkAttack") or tanim[r][0] == "Run":
 				s.set("_hiz", 70.0)
 			for i in n:
 				s.call("_process", dt)

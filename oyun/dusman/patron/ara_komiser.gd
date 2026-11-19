@@ -14,12 +14,14 @@
 ## apart and the way is open.
 extends PatronTemel
 
-const KLASOR := "res://assets/neon/komiser"
-const CAPA := Vector2(31, 63)
-## the rifle in the 64x64 frame: lowered (Idle) or held forward
-const TUFEK_ASAGI := Rect2(5, 40, 14, 23)
-const TUFEK_ILERI := Rect2(38, 21, 22, 19)
-const NAMLU := Vector2(56, 29)
+## v5.31: yeni SD çizimi + iskeletli animasyon (128x128 kare, KAT 1)
+const KLASOR := "res://assets/v57/patron/komiser"
+const KARE := 128
+const BOY := 1.0
+const CAPA := Vector2(64, 127)
+## the rifle in the 128x128 frame (always held forward in the new drawing)
+const TUFEK := Rect2(68, 33, 48, 28)
+const NAMLU := Vector2(115, 46)
 const TUFEK_HP := 14
 const SIREN_HP := 10
 const FLIGHT := 52.0
@@ -29,7 +31,6 @@ var p_tufek: PatronParcasi
 var p_siren: PatronParcasi
 var siren: Sprite2D
 var siren_yer := Vector2.ZERO   # the siren drone (world position)
-var tepe := {}            # strip -> helmet tops (komiser.json)
 var mark: ColorRect
 var target_x := 0.0
 var shots := 0
@@ -39,15 +40,13 @@ var run_from := 0.0
 
 func _kur() -> void:
 	boss_adi = "DEMİR KOMİSER"
-	serit = Serit.new(KLASOR, 64, KAT, CAPA)
+	serit = IskeletSerit.olustur(KLASOR, KARE, BOY, CAPA)
 	add_child(serit)
 	puan = 6000
-	govde = Rect2(-30, -108, 56, 108)
+	govde = Rect2(-34, -112, 58, 112)
 	lock_screen_x = Dunya.VIEW.x - 120.0
 	geri_sicra = 60.0
 	temas = {"kos": [2]}
-	var d = JSON.parse_string(FileAccess.get_file_as_string(KLASOR + "/komiser.json"))
-	tepe = d if d is Dictionary else {}
 	var k := float(Ayar.d("patron_can"))
 	p_tufek = PatronParcasi.new("TÜFEK", maxi(4, roundi(TUFEK_HP * k)))
 	p_siren = PatronParcasi.new("SİREN", maxi(3, roundi(SIREN_HP * k)))
@@ -100,28 +99,19 @@ func _next_act() -> void:
 
 # ---------------------------------------------------------------- frames --
 
-## Point of the (right-facing) 64x64 frame -> relative to the feet, facing.
+## Point of the (right-facing) 128x128 frame -> relative to the feet, facing.
 func _yer(f: Vector2) -> Vector2:
-	var r := (f - CAPA) * KAT
+	var r := (f - CAPA) * BOY
 	return Vector2(-r.x if facing_left else r.x, r.y)
 
 
 ## Box of the frame -> box relative to the feet (for facing right).
 func _kutu(f: Rect2) -> Rect2:
-	return Rect2((f.position - CAPA) * KAT, f.size * KAT)
+	return Rect2((f.position - CAPA) * BOY, f.size * BOY)
 
 
 func _tufek_kare() -> Rect2:
-	return TUFEK_ASAGI if anim == "Idle" else TUFEK_ILERI
-
-
-func _tepe() -> Vector2:
-	var list: Array = tepe.get(anim, [])
-	if list.is_empty():
-		return Vector2(33, 9)
-	var i := anim_i if anim_loop else mini(anim_i, list.size() - 1)
-	var a: Array = list[posmod(i, list.size())]
-	return Vector2(a[0], a[1])
+	return TUFEK
 
 
 ## The siren drone, in the world.
@@ -168,7 +158,7 @@ func _kos() -> void:
 	match adim:
 		0:
 			face_player()
-			_play("Run", 9999, false)
+			_play("Prepare2", 9999, false)
 			t = _warn(36)
 			adim = 1
 		1:
@@ -203,7 +193,7 @@ func _sicra() -> void:
 	match adim:
 		0:
 			face_player()
-			_play("Jump", 9999, false)
+			_play("Prepare2", 9999, false)
 			var p = en_yakin_oyuncu()
 			var px: float = op(p).x if p else pos.x
 			var dir := signf(px - pos.x) if absf(px - pos.x) > 4 else (-1.0 if facing_left else 1.0)
@@ -316,7 +306,6 @@ func hedef_nokta() -> Vector2:
 func _start_death() -> void:
 	mark.visible = false
 	super._start_death()
-	_play("Idle", 99, false)
 
 
 func _ciz_patron() -> void:

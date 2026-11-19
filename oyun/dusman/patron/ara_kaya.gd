@@ -1,5 +1,5 @@
-## Level 1 mid-boss "Kaya": a hulking mutant soldier (art: CraftPix factory
-## boss pack, assets/craftpix/iri, 2x). He jumps down from the cliff and
+## Level 1 mid-boss "Kaya": a hulking mutant soldier (v5.31: SD drawing with a
+## skeleton animation, assets/v57/patron/kaya, 1x). He jumps down from the cliff and
 ## fights on the plateau; one attack at a time, each announced by a "!":
 ##   throw  - winds up (arm back), then throws 2 slime balls at you
 ##   leap   - crouches, a red mark shows where he will land, then he jumps
@@ -8,8 +8,9 @@
 ## Below half health: one more throw, shorter pauses, mixed order.
 extends PatronTemel
 
-const HAND := Vector2(68, -50)
-const PUNCH := Rect2(16, -64, 60, 32)
+## v5.31: yeni çizimde yumruk önde; elin ve yumruğun ayağa göre yeri (KAT = 1)
+const HAND := Vector2(36, -54)
+const PUNCH := Rect2(16, -70, 56, 40)
 const FLIGHT := 56.0
 
 var shots := 0
@@ -22,11 +23,11 @@ var mark: ColorRect
 
 func _kur() -> void:
 	boss_adi = "KAYA"
-	serit = Serit.new("iri", 96, KAT, Vector2(50, 96))
+	serit = IskeletSerit.olustur("res://assets/v57/patron/kaya", 104, 1.0, Vector2(52, 103))
 	add_child(serit)
 	hp_taban = 60
 	puan = 5000
-	govde = Rect2(-26, -74, 52, 74)
+	govde = Rect2(-32, -90, 64, 90)
 	lock_screen_x = Dunya.VIEW.x - 70.0
 	temas = {"charge": [2, 3]}
 	mark = ColorRect.new()

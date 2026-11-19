@@ -24,6 +24,7 @@ Genel durum: proje kökündeki **YENILEME.md**. Temizlik planı: **TEMIZLIK.md**
 | `arkaplan.py` | Paralaks katmanları: bant kesme, dikişsiz tekrar, saydam katmanda zemin ve kapalı boşluk silme |
 | `taret_ciz.py` | Kaf Kapısı taretleri |
 | `tur_v59.py`, `tur_v510.py`, `yuruyenler_v511.py` | Hangi kaynak görselden hangi patronun, hangi ölçek ve kutularla üretildiğinin tarifi |
+| `ara_v531.py` | Bölüm 1-4 ara patronları (Kaya, Tırpan, Demir Komiser, Ağır Muhafız): kaynak, boy, çerçeve, parça kutuları, hasarlı haller ve `iskelet.json` (kemik + hareket tabloları) üretir |
 
 ## Yeni bir patron eklemek
 
