@@ -1,6 +1,21 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.36 - CİLA 1: AYAK KAYMASI, PATRON KUTULARI, DENGE
+----------------------------------------------------
+* Koşuda ayak kayması giderildi: bacaklar 8 kareden 40 kareye çıktı,
+  koşu adıma bağlandı; yere basan ayak artık kaymıyor (4,5 px -> 1 px).
+* Zıplama 5 aşamalı (kalkış, dizler toplanır, tepe, açılır, iniş).
+* Nişan değiştirirken (koşu, ayakta, havada) yumuşak ara kareler; ateş
+  yönü gecikmez.
+* Patronların vuruş kutuları ve namluları iskeletle birlikte hareket
+  eder; mermi isabeti görünen gövdeyle örtüşür (eskiden büyük ve uçan
+  patronlarda ince bir şeritti).
+* Demir Komiser'in bacakları ayrıldı, gerçek adım atıyor.
+* Denge (bot ölçümüyle): Kristal Dev ve Dev Salyangoz'un zayıf noktaları
+  güçlendi (çok çabuk ölüyorlardı); mağaza kredisi puanın %0,2'si
+  (eskiden %1; mağaza ilk 3 bölümde bitiyordu).
+
 v5.35 - SAVAŞ HİSSİ 2: DONMA, SAVRULMA, NAMLU ALEVİ, KOVAN
 ---------------------------------------------------------
 * Kısa donma: öldürme ve vurulma anlarında oyun bir an durur (sıradan
