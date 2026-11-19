@@ -368,6 +368,7 @@ func vur(miktar: int, b = null) -> bool:
 
 ## A weapon was shot to pieces.
 func _parca_patladi(pp: PatronParcasi) -> void:
+	dunya.donma(4, "parca_yikim")    # v5.35: 4 karelik donma
 	dunya.puan_ekle(2500)
 	dunya.salla(10 / 60.0)
 	dunya.ses("big_explosion")
@@ -425,6 +426,7 @@ func _start_death() -> void:
 	delay = 1
 	dunya.puan_ekle(puan)
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
+	_olum_hissi()                      # v5.35: donma + flaş
 	for e in get_tree().get_nodes_in_group("dusman"):
 		if e is DusmanMermisi or e.tur == "shockwave" or e.tur == "grenade":
 			e.queue_free()
@@ -434,7 +436,7 @@ func _die() -> void:
 	delay -= 1
 	if delay > 0:
 		return
-	delay = 5
+	delay = _zincir_ara(explosions_left)    # v5.35: sıklaşan zincir
 	dunya.patlama(pos + Vector2(randi_range(-34, 30), randi_range(-96, -6)), randi() & 1 == 0)
 	dunya.salla(6 / 60.0)
 	if explosions_left % 4 == 0:
@@ -443,6 +445,7 @@ func _die() -> void:
 	if explosions_left == 10:
 		wrecked = true
 	if explosions_left <= 0:
+		_son_patlama(pos + Vector2(0, -50))    # v5.35: son büyük patlama
 		evre = 9
 		delay = 90
 

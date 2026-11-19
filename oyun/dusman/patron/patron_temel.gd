@@ -161,6 +161,7 @@ func _physics_process(delta: float) -> void:
 	if is_queued_for_deletion():
 		return
 	_kutulari_guncelle()
+	_telegraf_adim()
 	_ciz_patron()
 	_ciz()
 	if evre == 1 or eski_tip:
@@ -419,11 +420,77 @@ func _kutulari_guncelle() -> void:
 		Kutular.boyutla(govde_kutu, Rect2(g.position - global_position, g.size))
 
 
+# ------------------------------------------------------------ telegraf ----
+
+## v5.35: SALDIRI TELEGRAFI. Saldırıdan önceki son TELEGRAF_KARE karede (warn_t): gövde
+## ısınır (_ciz), görüntü yarım piksel titrer (yalnız görsel katman: Serit.gorsel_ofset,
+## çarpışma ve parça kutuları aynı kalır) ve bir kez kısa "tık" sesi çalar.
+## Titreme EKRAN SARSINTISI KAPALI ya da YUMUŞAK yanıp sönme açıkken yok.
+const TELEGRAF_KARE := 10
+const TELEGRAF_SES := 6
+
+
+## 0 (telegraf yok) .. 1 (saldırı anı): warn_t azaldıkça artar.
+func _telegraf_g() -> float:
+	if evre != 1 or warn_t <= 0 or warn_t > TELEGRAF_KARE:
+		return 0.0
+	return float(TELEGRAF_KARE + 1 - warn_t) / float(TELEGRAF_KARE)
+
+
+func _telegraf_adim() -> void:
+	var g := _telegraf_g()
+	if warn_t == TELEGRAF_SES and evre == 1:
+		dunya.ses("turret")
+	if serit:
+		var o := Vector2.ZERO
+		if g > 0.4 and GeriBildirim.sarsinti_carpani() > 0.0 and not Erisim.yumusak():
+			o.x = 1.0 if (dunya.frame & 1) == 0 else -1.0
+		serit.gorsel_ofset = o
+
+
+## v5.35: patronun ölümünün ilk karesi: 9 karelik donma + beyaz flaş (EKRAN FLAŞLARI
+## ayarına göre yumuşar ya da hiç çıkmaz). Sarsıntı / titreşim GeriBildirim.patron_oldu'da.
+func _olum_hissi() -> void:
+	dunya.donma(9, "patron_olum_" + tur)
+	GeriBildirim.flas(dunya, Color(1.0, 0.97, 0.88), 0.5, 0.3)
+	if serit:
+		serit.gorsel_ofset = Vector2.ZERO
+
+
+## Ölüm patlama zinciri aralığı (kare): zincir ZINCIR_KARE (~1,75 sn) sürer, patlamalar
+## sıklaşır (başta seyrek, sonda 2 karede bir). `kalan`: kalan patlama sayısı.
+const ZINCIR_KARE := 105
+var _zincir_toplam := 0
+
+
+func _zincir_ara(kalan: int) -> int:
+	if kalan > _zincir_toplam:
+		_zincir_toplam = kalan
+	var n := maxi(1, _zincir_toplam)
+	var ilk := maxf(3.0, 2.0 * ZINCIR_KARE / n - 2.0)
+	return maxi(2, roundi(lerpf(2.0, ilk, float(kalan) / n)))
+
+
+## Zincirin sonundaki büyük patlama: patlama topluluğu, ışık, beyaz flaş, en büyük
+## sarsıntı (trauma 1,0), alçak "büyük patlama" sesi ve metal parça yağmuru.
+func _son_patlama(merkez := Vector2.INF) -> void:
+	var m := dunya_kutu(govde).get_center() if merkez == Vector2.INF else merkez
+	for k in 7:
+		dunya.patlama(m + Vector2(randf_range(-56, 56), randf_range(-40, 18)), true)
+	GeriBildirim.sars(dunya, 1.0)
+	dunya.ses("big_explosion")
+	GeriBildirim.flas(dunya, Color(1.0, 0.93, 0.78), 0.55, 0.4)
+	HDIsik.parla(m, Color(1.0, 0.72, 0.38), 4.0, 44, 1.8)
+	Parcacik.parca(m, Vector2.ZERO, 18, Parcacik.PALET_SICAK, 1.7)
+	Parcacik.kivilcim(m, Vector2.ZERO, 22, Color(1.0, 0.88, 0.55))
+	Parcacik.duman(m, 5)
+
+
 # ----------------------------------------------------------------- ölüm --
 
 func _start_death() -> void:
 	evre = 2
-	explosions_left = 10
+	explosions_left = 16
 	delay = 20
 	warn_t = 0
 	renk = Color.WHITE
@@ -431,6 +498,7 @@ func _start_death() -> void:
 	pos.y = floor_y
 	dunya.puan_ekle(puan)
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
+	_olum_hissi()                      # v5.35: donma + flaş
 	dunya.oldurulen += 1
 	# v5.21 ARCADE puan çarpanı
 	dunya.carpan =minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
@@ -448,12 +516,13 @@ func _die() -> void:
 	if delay > 0:
 		return
 	if explosions_left > 0:
-		delay = 7
+		delay = _zincir_ara(explosions_left)    # v5.35: sıklaşan zincir (~1,75 sn)
 		var r := dunya_kutu(govde)
 		dunya.patlama(Vector2(randf_range(r.position.x, r.end.x), randf_range(r.position.y, r.end.y)),
 			randi() & 1 == 0)
 		explosions_left -= 1
 		if explosions_left == 0:
+			_son_patlama()                      # v5.35: son büyük patlama
 			fade = 60
 			dunya.ara_patron_bitti(self)
 		return
@@ -473,6 +542,12 @@ func _ciz() -> void:
 	if _parla_ara > 0:
 		_parla_ara -= 1
 	var r := renk
+	# v5.35: saldırı telegrafı: son TELEGRAF_KARE karede gövde giderek ısınır (tek yönlü artış,
+	# yanıp sönme yok); KAPALI / AZALTILMIŞ flaş ayarında parlama sönük ya da hiç.
+	var tg := _telegraf_g()
+	if tg > 0.0:
+		var k := 1.0 + 0.55 * tg * Erisim.flas_carpan()
+		r = Color(r.r * k, r.g * k * 0.96, r.b * k * 0.85, r.a)
 	# Öfke evresinde patron kızıla doğru nabız gibi atar (v5.19).
 	if evre == 1 and ofke_evresi():
 		# v5.32: EKRAN FLAŞLARI açıkken kızıl nabız yok: sabit, hafif kızıl ton

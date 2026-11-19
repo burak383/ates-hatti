@@ -456,7 +456,7 @@ func _sayfa_kur(ad: String) -> void:
 		"ayar2":
 			genislik = 236.0
 			satirlar = [["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"], ["grafik", "GRAFİK"],
-				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["titresim", "TİTREŞİM"], ["geri", "GERİ"]]
+				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["titresim", "TİTREŞİM"], ["donma", "KISA DONMA"], ["geri", "GERİ"]]
 			ust = 80.0
 			adim = 12.5
 		"isik":
@@ -774,6 +774,8 @@ func _deger(id: String) -> String:
 			return _isik_deger(id)
 		"titresim":
 			return "< AÇIK >" if Ayar.titresim else "< KAPALI >"
+		"donma":
+			return "< AÇIK >" if Ayar.donma else "< KAPALI >"
 		"egitim":
 			return ("< AÇIK >" if not Ayar.egitim_bitti else "< BİTTİ >") if Ayar.egitim else "< KAPALI >"
 		"karakter":
@@ -871,6 +873,8 @@ func _aciklama(id: String) -> String:
 			return "Işık hassasiyeti ayarlarını aç."
 		"titresim":
 			return "Oyun kolu titreşimi: ateş, vurulma, patlama.\nTitreşimi olmayan kolda etkisizdir."
+		"donma":
+			return "Düşman ölümünde, vurulunca ve patron yıkılınca\nekran 2-10 kare donar. KAPALI: hiç donmaz."
 		"egitim":
 			return "Yeni başlayanlar için görevler: zıpla, ateş et,\nyat, atıl... AÇIK seçince baştan gösterilir."
 		"karakter":
@@ -1050,6 +1054,9 @@ func _degistir(id: String, step: int) -> void:
 			Ayar.ayar_degisti()
 		"arka":
 			Ayar.arka_sakin = not Ayar.arka_sakin
+			Ayar.ayar_degisti()
+		"donma":
+			Ayar.donma = not Ayar.donma
 			Ayar.ayar_degisti()
 		"titresim":
 			Ayar.titresim = not Ayar.titresim

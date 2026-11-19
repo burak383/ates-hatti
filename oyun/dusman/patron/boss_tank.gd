@@ -446,6 +446,7 @@ func _hp_guncelle() -> void:
 
 ## A weapon was shot to pieces.
 func _parca_patladi(pp: PatronParcasi) -> void:
+	dunya.donma(4, "parca_yikim")    # v5.35: 4 karelik donma
 	dunya.puan_ekle(2500)
 	dunya.salla(10 / 60.0)
 	dunya.ses("big_explosion")
@@ -515,6 +516,7 @@ func _start_death() -> void:
 	no_player_hit = true
 	dunya.puan_ekle(puan)
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
+	_olum_hissi()                      # v5.35: donma + flaş
 	elev = 0
 	_play(IDLE[0], 12)
 	for e in get_tree().get_nodes_in_group("dusman"):
@@ -526,7 +528,7 @@ func _die() -> void:
 	delay -= 1
 	if delay > 0:
 		return
-	delay = 5
+	delay = _zincir_ara(explosions_left)    # v5.35: sıklaşan zincir
 	dunya.patlama(pos + Vector2(randi_range(-84, 84), randi_range(-120, -8)), randi() & 1 == 0)
 	dunya.salla(6 / 60.0)
 	if explosions_left % 4 == 0:
@@ -535,6 +537,7 @@ func _die() -> void:
 	var k := 1.0 - 0.6 * (1.0 - explosions_left / 28.0)
 	serit.modulate = Color(k, k * 0.9, k * 0.85)
 	if explosions_left <= 0:
+		_son_patlama(pos + Vector2(0, -50))    # v5.35: son büyük patlama
 		evre = 3
 		delay = 90
 

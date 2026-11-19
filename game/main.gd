@@ -69,6 +69,7 @@ var frame := 0
 var trace_file: FileAccess
 var pilot: PatronPilotu
 var hit_log: FileAccess
+var donma_log: FileAccess    # v5.35: --donma-log
 var bot                       # --test-botu (oyun/bot/bot.gd)
 var bot2                      # v3.6 co-op: the second player's bot (--iki-oyuncu)
 var denetci                   # Denetci5 (test botu raporu)
@@ -154,7 +155,7 @@ func _parse_args() -> Dictionary:
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
-		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "meydan", "yedek", "dron", "x", "otopilot", "silah", "seviye", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
+		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "meydan", "yedek", "dron", "x", "otopilot", "silah", "seviye", "vurulma-log", "donma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
 				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "grafik", "olcum", "dusman-denet", "gecis", "hemen-bitir"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
@@ -173,6 +174,8 @@ func _parse_args() -> Dictionary:
 		pilot.dash_use = not out.has("atilsiz")
 	if out.has("vurulma-log"):
 		hit_log = FileAccess.open(out["vurulma-log"], FileAccess.WRITE)
+	if out.has("donma-log"):
+		donma_log = FileAccess.open(out["donma-log"], FileAccess.WRITE)    # v5.35: her donma: fizik karesi,kare,neden
 	if out.has("olcum"):
 		_olcum_dosya = out.olcum
 	# --dusman-denet: DusmanDenet düğümü düşmanları koşu boyunca denetler
@@ -287,6 +290,9 @@ func _yeni_motor() -> void:
 	if hit_log:
 		hit_log.store_line("#bolum,%d" % d.n)
 		dunya.hit_log = hit_log
+	if donma_log:
+		donma_log.store_line("#bolum,%d" % d.n)
+		dunya.donma_log = donma_log
 	if bot:
 		dunya.god_mode = not bot_gercek
 		dunya.ipucu = ""

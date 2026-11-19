@@ -21,6 +21,9 @@ var adet := 1          # frames in the current strip
 ## the same pixel size as the rest of the game. `hd` is then = kat.
 var kat := 1.0
 var hd := 1
+## v5.35: yalnız görsel kaydırma (px, saldırı telegrafı titremesi): düğümün konumunu
+## değiştirmez, bu yüzden patronun parça / isabet kutuları (serit.position) aynı kalır.
+var gorsel_ofset := Vector2.ZERO
 
 
 func _init(folder := "", frame_size := 96, scale_by := 2.0, anchor := Vector2(48, 96)) -> void:
@@ -68,7 +71,7 @@ func goster(name: String, i: int) -> void:
 	visible = true
 	frame = posmod(i, adet)
 	flip_h = sola
-	offset = Vector2(-(kare - 1 - capa.x) * hd if sola else -capa.x * hd, -capa.y * hd)
+	offset = Vector2(-(kare - 1 - capa.x) * hd if sola else -capa.x * hd, -capa.y * hd) + gorsel_ofset / scale
 
 
 ## Frames in strip `name`.

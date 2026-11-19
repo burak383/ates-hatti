@@ -96,6 +96,8 @@ var parlak_kisik := false      # PARLAK IŞIKLAR: KISIK (HDIsik, bloom)
 var arka_sakin := false        # ARKA PLAN EFEKTLERİ: SAKİN (şimşek, alarm, elektrik)
 var isik_uyarisi_goruldu := false  # ilk açılış ışık hassasiyeti uyarısı gösterildi
 var titresim := true
+## v5.35: vuruş / ölüm anında 2-10 karelik kısa küresel donma (hit-stop; AYARLAR > GÖRÜNTÜ VE SES)
+var donma := true
 const SARSINTI_ADIM := 25
 const SARSINTI_VARSAYILAN := 50
 const FLAS_ADLARI := ["NORMAL", "AZALTILMIŞ", "KAPALI"]
@@ -178,6 +180,7 @@ func _ready() -> void:
 		arka_sakin = bool(cfg.get_value("ayar", "arka_sakin", arka_sakin))
 		isik_uyarisi_goruldu = bool(cfg.get_value("ayar", "isik_uyarisi_goruldu", isik_uyarisi_goruldu))
 		titresim = bool(cfg.get_value("ayar", "titresim", titresim))
+		donma = bool(cfg.get_value("ayar", "donma", donma))
 	# test options: --zorluk kolay|normal|zor, --karakter 0|1|2 (not saved)
 	var a := OS.get_cmdline_user_args()
 	var ki := a.find("--karakter")
@@ -280,6 +283,7 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "arka_sakin", arka_sakin)
 	cfg.set_value("ayar", "isik_uyarisi_goruldu", isik_uyarisi_goruldu)
 	cfg.set_value("ayar", "titresim", titresim)
+	cfg.set_value("ayar", "donma", donma)
 	cfg.save(PATH)
 
 

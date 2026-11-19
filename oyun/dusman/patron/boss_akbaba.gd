@@ -487,6 +487,7 @@ func vur(miktar: int, b = null) -> bool:
 
 
 func _parca_patladi(pp: PatronParcasi) -> void:
+	dunya.donma(4, "parca_yikim")    # v5.35: 4 karelik donma
 	dunya.puan_ekle(2500)
 	dunya.salla(10 / 60.0)
 	dunya.ses("big_explosion")
@@ -534,6 +535,7 @@ func _start_death() -> void:
 	no_player_hit = true
 	dunya.puan_ekle(puan)
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
+	_olum_hissi()                      # v5.35: donma + flaş
 	vel = Vector2(0.7 * -yon, -0.6)
 	for e in get_tree().get_nodes_in_group("dusman"):
 		if e is DusmanMermisi or e.tur in ["akbaba_fuze", "tank_mermisi"]:
@@ -547,7 +549,7 @@ func _dusus() -> void:
 	pos += vel
 	delay -= 1
 	if delay <= 0:
-		delay = 5
+		delay = _zincir_ara(explosions_left)    # v5.35: sıklaşan zincir
 		var r := _dunya(GOVDE)
 		dunya.patlama(Vector2(randf_range(r.position.x, r.end.x), randf_range(r.position.y, r.end.y)),
 			randi() & 1 == 0)
@@ -556,10 +558,7 @@ func _dusus() -> void:
 		explosions_left -= 1
 	if pos.y >= floor_y - 18:
 		pos.y = floor_y - 18
-		for k in 8:
-			dunya.patlama(pos + Vector2(randf_range(-70, 90), randf_range(-40, 10)), true)
-		dunya.salla(16 / 60.0)
-		dunya.ses("big_explosion")
+		_son_patlama(pos + Vector2(10, -20))    # v5.35: son büyük patlama (7 patlama, flaş, trauma 1,0)
 		visible = false
 		evre = 3
 		delay = 100

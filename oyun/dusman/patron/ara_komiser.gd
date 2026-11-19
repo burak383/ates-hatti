@@ -280,6 +280,7 @@ func vur(miktar: int, b = null) -> bool:
 
 
 func _parca_patladi(pp: PatronParcasi) -> void:
+	dunya.donma(4, "parca_yikim")    # v5.35: 4 karelik donma
 	dunya.puan_ekle(2500)
 	dunya.salla(10 / 60.0)
 	dunya.ses("big_explosion")

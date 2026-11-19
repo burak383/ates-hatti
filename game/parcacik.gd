@@ -63,6 +63,38 @@ static func vurus(p: Vector2, yon: Vector2, yuzey: int, n := 8, olcek := 1.0) ->
 				aktif._ekle(p, v, randi_range(7, 15), sari[i % 3], 0, randf_range(0.5, 0.9))
 
 
+## v5.35: ölüm parçaları (TEMİZ: yalnız metal; kan / et yok). `yon`: saçılma yönü
+## (mermi yönü), `n`: parça sayısı, `palet`: PALET_CELIK / PALET_ASKER / PALET_SICAK,
+## `olcek`: hız çarpanı (güçlü silah daha uzağa saçar). Üçte biri vida (dönen çubuk),
+## kalanı kare metal parça; normal karışımla çizilir (DumanKat). Kare bütçesi
+## (Isabet.butce) ve toplam tavan sayıyı kısar; en az 2 parça kalır.
+const PALET_CELIK := 0
+const PALET_ASKER := 1
+const PALET_SICAK := 2
+const PALETLER := [
+	[Color(0.72, 0.76, 0.82), Color(0.5, 0.55, 0.64), Color(0.9, 0.92, 0.96), Color(0.38, 0.4, 0.48)],
+	[Color(0.62, 0.68, 0.38), Color(0.5, 0.56, 0.3), Color(0.8, 0.84, 0.9), Color(0.4, 0.44, 0.26)],
+	[Color(0.72, 0.76, 0.82), Color(0.62, 0.44, 0.34), Color(1.0, 0.66, 0.28), Color(0.4, 0.4, 0.46)],
+]
+
+static func parca(p: Vector2, yon: Vector2, n := 6, palet := PALET_CELIK, olcek := 1.0) -> void:
+	if aktif == null or not is_instance_valid(aktif):
+		return
+	if aktif._p.size() > EN_FAZLA - 120:
+		n = n >> 1
+	n = Isabet.butce(n)
+	if n <= 0:
+		return
+	var renkler: Array = PALETLER[clampi(palet, 0, PALETLER.size() - 1)]
+	var a0 := yon.angle() if yon != Vector2.ZERO else -PI / 2.0
+	for i in n:
+		var a := a0 + randf_range(-0.95, 0.95)
+		var v := Vector2.from_angle(a) * randf_range(1.3, 3.6) * olcek + Vector2(0, -randf_range(0.2, 1.1))
+		var vida := i % 3 == 0
+		aktif._ekle(p + Vector2(randf_range(-3, 3), randf_range(-4, 3)), v, randi_range(22, 40),
+			renkler[i % renkler.size()], 5 if vida else 4, randf_range(2.6, 3.8) if vida else randf_range(1.4, 2.6))
+
+
 static func kor(p: Vector2, n := 8, renk := Color(1.0, 0.6, 0.2)) -> void:
 	if aktif == null or not is_instance_valid(aktif):
 		return
@@ -91,6 +123,18 @@ class DumanKat extends Node2D:
 				var t: float = float(q[2]) / float(q[3])
 				c.a *= t
 				draw_circle(q[0], q[6], c)
+			elif q[5] == 4:
+				# v5.35: kare metal parça
+				var c4: Color = q[4]
+				c4.a = minf(1.0, float(q[2]) / float(q[3]) * 2.2)
+				var b4: float = q[6]
+				draw_rect(Rect2(q[0] - Vector2(b4, b4) * 0.5, Vector2(b4, b4)), c4)
+			elif q[5] == 5:
+				# v5.35: vida: dönen ince çubuk
+				var c5: Color = q[4]
+				c5.a = minf(1.0, float(q[2]) / float(q[3]) * 2.2)
+				var d5 := Vector2.from_angle(float(q[3] - q[2]) * 0.55 + float(q[6]) * 3.0) * (float(q[6]) * 0.5)
+				draw_line(q[0] - d5, q[0] + d5, c5, 1.0)
 			elif q[5] == 3:
 				# v5.32: organik isabet tozu: küçük, kısa ömürlü, normal karışım
 				var c3: Color = q[4]
@@ -135,6 +179,8 @@ func _physics_process(_delta: float) -> void:
 				q[6] += 0.08
 			3:
 				q[1] = q[1] * 0.86 + Vector2(0, 0.1)
+			4, 5:
+				q[1] = q[1] * 0.97 + Vector2(0, 0.17)
 		i += 1
 	queue_redraw()
 
@@ -151,7 +197,7 @@ func _draw() -> void:
 			1:
 				c.a = t * 0.9
 				draw_circle(q[0], q[6] * (0.5 + 0.5 * t), c)
-			2, 3:
+			2, 3, 4, 5:
 				duman_var = true
 	if duman_var:
 		# smoke is not additive: draw it through a normal-blend child

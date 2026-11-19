@@ -675,6 +675,8 @@
 "SARSINTI": "SCREEN SHAKE",
 "FLAŞ AZALT": "REDUCE FLASHES",
 "TİTREŞİM": "RUMBLE",
+"KISA DONMA": "HIT PAUSE",
+"Düşman ölümünde, vurulunca ve patron yıkılınca\nekran 2-10 kare donar. KAPALI: hiç donmaz.": "The screen freezes for 2-10 frames when an enemy dies,\nyou are hit or a boss falls. OFF: never freezes.",
 "KAPALI": "OFF",
 "HAFİF": "LIGHT",
 "ORTA": "MEDIUM",

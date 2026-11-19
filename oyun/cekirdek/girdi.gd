@@ -25,11 +25,26 @@ var no := 1
 var kaynak: Callable
 var simdi := 0
 var onceki := 0
+## v5.35: küresel donma (hit-stop) sırasında basılan tuşlar için tampon: donma
+## bitince ilk karede "yeni basıldı" olarak görünür (kısa dokunuşlar kaybolmaz).
+var _yakalanan := 0
 
 
 func _init(oyuncu_no := 1, k: Callable = Callable()) -> void:
 	no = oyuncu_no
 	kaynak = k
+
+
+## v5.35: donma karesi. Oyuncular bu karede girdiyi okumaz (dünya donuk); `simdi` /
+## `onceki` dokunulmaz, yalnız o an basılı tuşlar tampona yazılır. Botun kaynağı
+## (Callable) çağrılmaz: bot donmada zaten devre dışıdır.
+func yakala() -> void:
+	if kaynak.is_valid():
+		return
+	var ek := "" if no == 1 else "2"
+	for e in EYLEMLER:
+		if InputMap.has_action(e + ek) and Input.is_action_pressed(e + ek):
+			_yakalanan |= EYLEMLER[e]
 
 
 func guncelle() -> void:
@@ -42,6 +57,10 @@ func guncelle() -> void:
 		for e in EYLEMLER:
 			if InputMap.has_action(e + ek) and Input.is_action_pressed(e + ek):
 				simdi |= EYLEMLER[e]
+	if _yakalanan != 0:
+		# donma sırasında basılıp bırakılmış olsa bile bu karede bir kez "basılı" görünsün
+		simdi |= _yakalanan
+		_yakalanan = 0
 	# karşıt yönler birbirini siler
 	if simdi & SAG and simdi & SOL:
 		simdi &= ~(SAG | SOL)
