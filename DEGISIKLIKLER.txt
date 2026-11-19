@@ -1,6 +1,23 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.33 - PATRON MÜZİKLERİ VE SİNEMATİK BÖLÜM GEÇİŞİ
+--------------------------------------------------
+* Her bölüm patronunun kendi teması var (21 parça, patron01..21):
+  patron belirince kısa giriş vuruşu, canı %30'un altına inince müzik
+  bir ölçü içinde kaldığı yerden daha sert "öfke" sürümüne geçer.
+* 15 ara patronun her birine kısa tema; ara patron ölünce bölüm müziği
+  kaldığı yerden devam eder.
+* Bölüm geçişi artık bir film sahnesi (hikaye modu): bölümün yerine göre
+  kamyon, tekne, ip sarkıtan helikopter ya da mekik gelir, komando biner;
+  araç harita üzerinden sonraki bölüme gider, varınca komando atlar ya da
+  ipten iner. Bu sırada karne sayarak dolar: puan, süre, öldürülen,
+  isabet %, hasar, ölüm, derece, kredi, toplam puan, rütbe, yeni rekor ve
+  başarım rozetleri (2 oyuncuda iki sütun). Her perdeye geçiş müziği.
+  ATEŞ/ZIPLA bir kez hızlandırır, ikinci basış atlar. Arcade ve meydan
+  okumada eski hızlı geçiş kalır.
+* Bölüm rekorları kaydedilir (yeni rekor rozeti için).
+
 v5.32 - SAVAŞ HİSSİ, IŞIK HASSASİYETİ, YENİ ARA PATRONLAR
 --------------------------------------------------------
 * 1-4. bölümlerin ara patronları (Kaya, Tırpan, Demir Komiser, Ağır
