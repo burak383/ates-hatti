@@ -430,12 +430,11 @@ func _sayfa_kur(ad: String) -> void:
 			if pickable > 0:
 				satirlar.append(["bolum", "BÖLÜM"])
 			satirlar += [["zorluk", "ZORLUK"], ["enler", "EN İYİLER"], ["ayarlar", "AYARLAR"],
-				["isik", "IŞIK HASSASİYETİ"], ["kontrol", "KONTROLLER"],
+				["kontrol", "KONTROLLER"],
 				["jenerik", "JENERİK"], ["modlar", "ÖZEL MODLAR"], ["cikis", "ÇIKIŞ"]]
-			if satirlar.size() >= 10:
-				adim = 10.5          # v5.32: IŞIK HASSASİYETİ satırıyla 10 satır
-				ust = 90.0
-			elif satirlar.size() >= 9:
+			# v5.32: IŞIK HASSASİYETİ ana menüde değil (10 satır üst üste biniyordu);
+			# AYARLAR'da ve ilk açılış uyarısında duruyor.
+			if satirlar.size() >= 9:
 				adim = 11.5
 				ust = 92.0
 			if satirlar.size() >= 9:

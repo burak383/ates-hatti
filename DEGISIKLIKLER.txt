@@ -1,6 +1,33 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.32 - SAVAŞ HİSSİ, IŞIK HASSASİYETİ, YENİ ARA PATRONLAR
+--------------------------------------------------------
+* 1-4. bölümlerin ara patronları (Kaya, Tırpan, Demir Komiser, Ağır
+  Muhafız) yeni SD çizimleriyle ve iskeletli animasyonla geldi.
+* Ekran sarsıntısı yeniden yazıldı (trauma): sıradan isabet sarsmaz,
+  roket ve büyük patlama belirgin, patron ölümü en güçlü; 1,5 sn'de
+  durulur. AYARLAR'dan KAPALI / HAFİF / ORTA / GÜÇLÜ / ÇOK GÜÇLÜ.
+* Pad titreşimi (PlayStation ve diğer padler): ateş (silaha göre kısa),
+  vurulma, yakın büyük patlama, patron ölümü, araç topu. İki oyuncuda
+  herkesin padi ayrı. AYARLAR > GÖRÜNTÜ VE SES > TİTREŞİM.
+* Vurulunca kalpler sarsılır, kaybolan kalp kızarıp söner; tek kalp
+  kalınca nabız gibi atar.
+* İsabet kıvılcımları yüzeye göre: metalde sarı-beyaz kıvılcım, asker ve
+  yaratıkta koyu toz (kan yok), zırh ve kalkanda mavi-beyaz sekme.
+  Roket isabetinde büyük kıvılcım patlaması.
+* Vurulma parlaması yumuşadı: makineli/lazerle patron artık bembeyaz
+  kalmaz (en çok 1 kare tam beyaz).
+* Temel silahların mermilerinde silah renginde kısa iz.
+* Gerçekçi yeni sesler: metal isabet, organik darbe, kalkan sekmesi, robot
+  ve organik ölüm. Aynı ses art arda çalınınca perdesi hafifçe değişir.
+* Yeni, gaza getiren ana menü müziği (156 BPM, distorsiyonlu gitar).
+* IŞIK HASSASİYETİ sayfası (AYARLAR'da): EPİLEPSİ GÜVENLİ MOD tek tuşla
+  hepsini güvenli değere çeker; EKRAN FLAŞLARI (NORMAL / AZALTILMIŞ /
+  KAPALI), YANIP SÖNME (yumuşakta saniyede 2'den az), EKRAN SARSINTISI,
+  PARLAK IŞIKLAR, ARKA PLAN EFEKTLERİ (şimşek, neon, elektrikli zemin).
+  Oyun ilk açılışta ışığa duyarlılık uyarısı gösterir.
+
 v5.31 - AKICI ANİMASYONLAR (ve kurtarma)
 ---------------------------------------
 * Kurtarma: bulut çalışma alanı silindiği için v5.30'un kaynağı Windows
