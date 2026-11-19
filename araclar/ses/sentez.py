@@ -380,3 +380,37 @@ def song(tracks, bpm, loop_beat=None):
     mix = lowpass_fast(mix, 14000)
     mix = np.tanh(mix * 0.9)
     return normalize(mix, 0.8), loop_s, n_total / SR
+
+
+# ------------------------------------------------- v5.32: distorsiyonlu gitar --
+class DistInst(Inst):
+    """v5.32: "güç akoru" elektro gitar hissi. Testere dalgaları (akor aralıkları
+    x hafif detune) toplanır, tanh ile kırpılır (overdrive), tiz uçtan yumuşatılır.
+    chord = yarım ses cinsinden akor aralıkları (güç akoru: kök, beşli, oktav)."""
+
+    def __init__(self, chord=(0, 7, 12), drive=4.0, cutoff=4200, spread=9.0, **kw):
+        super().__init__(wave='saw', **kw)
+        self.chord = chord
+        self.drive = drive
+        self.cutoff = cutoff
+        self.spread = spread
+
+    def render(self, midi, beats_len, spb, vol, arp=None):
+        n_note = int(beats_len * spb * SR)
+        held = max(int(n_note * self.gate), 1)
+        n = held + int(self.r * SR)
+        t = np.arange(n) / SR
+        semis = np.full(n, float(midi))
+        if self.vib[0]:
+            depth, rate, delay = self.vib
+            semis += depth * np.clip((t - delay) / 0.15, 0, 1) * np.sin(2 * np.pi * rate * t)
+        raw = np.zeros(n)
+        for iv in self.chord:
+            for dt in (-self.spread, self.spread):
+                f = note_freq(semis + iv + dt / 100.0)
+                raw += saw(f) * (1.0 if iv == 0 else 0.8)
+        raw /= max(len(self.chord), 1) * 1.2
+        raw = np.tanh(raw * self.drive)
+        raw = lowpass_fast(raw, self.cutoff)
+        e = env_adsr(n, self.a, self.d, self.s, self.r, hold=held)
+        return raw * e * self.vol * (vol / 15.0)
