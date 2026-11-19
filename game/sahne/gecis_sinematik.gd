@@ -848,7 +848,8 @@ func _kare_anahtar(kos: bool, i: int) -> String:
 	var on: String = Ayar.karakter_onek()
 	if kos:
 		if on == "pg":
-			var k := "pg_kos_n_%d_0" % ((_t * 3 / 5 + i * 7) % 24)
+			# v5.36: 40 kareli koşu döngüsü, faz tablosundan (ayak kaymaz)
+			var k := "pg_kos_n_%d_0" % KosFaz.kare(_t + i * 11)
 			if Sprites.has(k):
 				return k
 		return "%s_%02x_0" % [on, [2, 3, 4, 5][((_t + i * 3) / 5) % 4]]
