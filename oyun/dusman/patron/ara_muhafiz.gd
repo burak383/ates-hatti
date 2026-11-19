@@ -41,7 +41,7 @@ func _kur() -> void:
 	add_child(serit)
 	puan = 6000
 	govde = Rect2(-62, -121, 124, 121)
-	gorunur_kutu = Rect2(-59, -119, 149, 116)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
+	gorunur_kutu = Rect2(-58, -119, 116, 116)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (Opus: denetimin 149 px eni öndeki saydam pikselleri de sayıyordu, oyunda ~30 px taşıyordu)
 	lock_screen_x = Dunya.VIEW.x - 120.0
 	geri_sicra = 0.0
 	temas = {"hucum": [2]}
