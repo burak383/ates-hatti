@@ -55,22 +55,20 @@ Her sürüm iki paralel Sonnet ajanıyla; Opus birleştirir, regresyon, paket.
 - Ajan 2: 2B namlu alevi + kovan (9 silah, havuz <= 24), 2E silah kimliği
   (her silahın mermi/iz/isabet karakteri).
 
-### v5.36 — Güvenlik ve Steam altyapısı
-- Ajan 3: kayıt dosyası bütünlük imzası (HMAC), atomik yazma, bozuk
-  kayıtta güvenli sıfırlama; dış bölüm klasörü doğrulaması; yayın
-  derlemesinde test/bot seçeneklerinin ve hata ayıklama çıktılarının
-  kapatılması; GodotSteam (GDExtension) entegrasyonu: başarımlar, bulut
-  kayıt, skor tablosu — Steam yoksa sessizce devre dışı (AppID 480 ile test).
-- Ajan 4: şifreli PCK — şifre anahtarlı Windows dışa aktarma şablonu
-  derleme (scons, mingw), paketle.sh'ye bağlama, şifreli paketin açılmadığını
-  kurtarma araçlarıyla doğrulama.
+### Kullanıcı kararı (2026-11-19): Steam mağaza paketi ve Steam işleri bekler;
+önce oyun "mükemmel" hale getirilecek, sonra yüklenecek.
 
-### v5.37 — Denge ve mağaza hazırlığı
-- Ajan 5: bot tabanlı denge ölçümü (Aşama 2) + rapor + ölçülü ayarlar.
-- Ajan 6: mağaza paketi: TR/EN açıklama, özellik listesi, sistem
-  gereksinimleri, yapay zekâ içerik beyanı, içerik anketi cevapları,
-  lisans/marka denetimi (Konami adı/görseli yok, font ve araç lisansları),
-  oyun içi ekran görüntüleri ve fragman videosu. Kapak görselleri (capsule)
-  ev bilgisayarında SD ile (Opus).
-- Sonra: 21 bölüm tam regresyon, v5.37.
-- Kullanıcıda: Steamworks hesabı, 100 $ ücret, vergi/banka, mağaza onayı.
+### v5.36 — Cila 1: animasyon ve çarpışma kusurları
+- Ajan A: oyuncu ayak kayması (bacak iskeleti ya da yeni bacak kareleri),
+  zıplama/nişan pozları arası ara kareler.
+- Ajan B: patron vuruş kutuları ve namluları kemiklere bağlı; Komiser
+  yürüyüşü; ara patronların ölçek/kutu uyumu (Kaya 88 px).
+
+### v5.37 — Cila 2: görsel denetim ve denge
+- Ajan C: 21 bölümü kare kare tarayan görsel denetim (çizim hatası, havada
+  duran düşman, üst üste binme, z sırası, metin taşması) + düzeltmeler.
+- Ajan D: bot tabanlı denge ölçümü (Aşama 2) + ölçülü ayarlar.
+- Kalan eski katmanlar ve 2/4/21. bölüm arka planları (ev bilgisayarı SD).
+
+### Sonra (kullanıcı hazır deyince): güvenlik + Steam
+- Kayıt bütünlüğü (HMAC), şifreli PCK, GodotSteam, mağaza paketi.
