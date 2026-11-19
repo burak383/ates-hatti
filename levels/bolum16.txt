@@ -4,7 +4,7 @@ ad: BÖLÜM 16
 alt_baslik: KOVAN MAĞARASI
 tema: magara
 muzik: magara
-boss_muzik: boss_yaratik
+boss_muzik: patron16
 asagi_kaydir: evet
 dusman: C = yaratik 0
 dusman: F = yaratik 1

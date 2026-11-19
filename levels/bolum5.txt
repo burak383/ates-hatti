@@ -5,7 +5,7 @@ ad: BÖLÜM 5
 alt_baslik: BUZUL ÜSSÜ
 tema: buzul
 muzik: bolum5
-boss_muzik: boss5
+boss_muzik: patron05
 asagi_kaydir: evet
 bolgeler: kar 0, us 99, pist 142
 hava: kar 0:100 140:262; tipi 18:44 64:96 162:190 204:238

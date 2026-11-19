@@ -5,7 +5,7 @@ ad: BÖLÜM 9
 alt_baslik: ZIRHLI TREN
 tema: tren
 muzik: bolum8
-boss_muzik: boss4
+boss_muzik: patron09
 asagi_kaydir: evet
 hava: kivilcim
 dusman: K = kiris 0

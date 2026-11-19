@@ -66,7 +66,7 @@ ad: BÖLÜM 10
 alt_baslik: YÖRÜNGE İSTASYONU
 tema: uzay
 muzik: bolum9
-boss_muzik: boss5
+boss_muzik: patron10
 asagi_kaydir: evet
 bolgeler: ic 0, dis 80, cekirdek 175
 yercekimi: 0.55 80:175

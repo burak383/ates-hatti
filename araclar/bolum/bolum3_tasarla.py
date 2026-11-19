@@ -193,7 +193,7 @@ ad: BÖLÜM 3
 alt_baslik: PROJE MAGMA
 tema: magma
 muzik: bolum3
-boss_muzik: boss3
+boss_muzik: patron03
 asagi_kaydir: evet
 bolgeler: kanyon 0, saft 96, reaktor 158
 kamera_dur: 98:126

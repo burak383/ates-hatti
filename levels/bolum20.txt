@@ -4,7 +4,7 @@ ad: BÖLÜM 20
 alt_baslik: ANA GEMİ
 tema: anagemi
 muzik: ana_gemi
-boss_muzik: boss4
+boss_muzik: patron20
 asagi_kaydir: evet
 dusman: C = yaratik 0
 dusman: P = yaratik 8

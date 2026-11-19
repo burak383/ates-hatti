@@ -36,6 +36,8 @@ var queue: Array = []
 var varyant := 0
 # v5.19: canın %30'u kalınca öfke evresi bir kez duyurulur (sarsıntı + ses)
 var _ofke_duyuruldu := false
+# v5.33: öfke evresine girince patron müziği yoğun sürüme geçer (bir kez)
+var _ofke_muzik := false
 var facing_left := true
 var floor_y := 0.0
 var x_min := 0.0
@@ -150,6 +152,11 @@ func davran(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if is_queued_for_deletion():
 		return
+	# v5.33: öfke evresine girince patron müziği yoğun sürüme geçer (davranışı kendi
+	# yazan eski patronlar - tank, mech, akbaba, drake - için de burada)
+	if evre == 1 and not _ofke_muzik and ofke_evresi():
+		_ofke_muzik = true
+		Ses.ofke_gecisi()
 	davran(delta)
 	if is_queued_for_deletion():
 		return
