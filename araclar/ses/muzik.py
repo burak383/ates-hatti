@@ -7,9 +7,12 @@ chord list so the melodies are easy to rewrite.
 """
 import json
 import os
+import re
 import sys
 
-from sentez import Inst, song, write_ogg, write_wav
+import numpy as np
+
+from sentez import Inst, DistInst, normalize, song, write_ogg, write_wav
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'music')
 
@@ -305,8 +308,8 @@ def boss4():
     return song(tracks, 180, loop_beat=0)
 
 
-def baslik():
-    """Title: slow, wide E minor theme, 112 bpm."""
+def baslik_eski():
+    """v5.32: eski sakin başlık teması (SONGS'ta yok, yedek). Slow, wide E minor, 112 bpm."""
     P = ['Em', 'C', 'G', 'D', 'Em', 'C', 'Am', 'B']
     P2 = ['C', 'D', 'Bm', 'Em', 'C', 'D', 'B', 'B']
     lead = """
@@ -323,6 +326,89 @@ def baslik():
     drums = 'v10 ' + 'u2 t4 t4 ' + 'u4 t4 t8 t8 x4 ' + (HALF * 7 + FILL) * 2
     tracks = [(lead, LEAD, 0.6), (harm, HARM, 0.45), (bass, BASS, 0.45), (drums, 'drums', 0.45)]
     return song(tracks, 112, loop_beat=8)
+
+
+# ---------------------------------------------------------- v5.32: yeni başlık
+GTR = [DistInst(chord=(0, 7, 12), drive=4.5, a=0.003, d=0.22, s=0.55, r=0.03, gate=0.55, vol=0.5),
+       DistInst(chord=(0, 7, 12), drive=4.0, a=0.01, d=0.6, s=0.8, r=0.08, gate=0.97, vol=0.5),
+       DistInst(chord=(0, 12), drive=2.5, a=0.02, d=0.5, s=0.85, r=0.1, gate=0.98, vol=0.38,
+                vib=(0.12, 5.0, 0.3))]
+
+
+def gtr_bar(name, kind, base=45):
+    """v5.32: bir ölçü güç akoru gitar. kind: 0/1 sekizlik riff, 3 dörtlük dörtnala, 2 uzun akor."""
+    r, iv = chord(name)
+    root = base + ((r - base) % 12)
+    if root > base + 5:
+        root -= 12
+    if kind == 2:
+        return '@1 ' + n(root, '4.') + n(root, '8') + n(root, '2')
+    if kind == 3:
+        return '@0 ' + (n(root, '8') + n(root, '16') * 2) * 4
+    seq = [[0, 0, 0, 0, 0, 0, 5, 7], [0, 0, 0, 12, 0, 0, 7, 5]][kind]
+    return '@0 ' + ''.join(n(root + o, '8') for o in seq)
+
+
+def drum_x(p):
+    """Bölüm başı: ilk vuruş yerine crash + hemen ardından kick."""
+    return 'x16 k16 ' + p.split(' ', 2)[2]
+
+
+DRV = 'k16 h16 h16 h16 s16 h16 h16 h16 k16 h16 k16 h16 s16 h16 h16 h16 '
+DRV2 = 'k16 h16 o16 h16 s16 h16 h16 h16 k16 h16 k16 o16 s16 h16 s16 h16 '
+FLL = 's16 s16 s16 s16 t16 t16 t16 t16 u16 u16 u16 u16 k16 k16 s16 s16 '
+FLL2 = 'k16 h16 s16 s16 t16 t16 s16 s16 t16 t16 u16 u16 u16 u16 s8 '
+
+
+def baslik():
+    """v5.32: gaza getiren başlık teması. A minör, 156 bpm. Giriş 4 ölçü (davul + riff),
+    sonra A (riff) / B (ana melodi) / C (nakarat: oktav yukarı + karşı melodi) /
+    A' (kanca bir oktav yukarı) / C'. 44 ölçü, döngü girişten sonra (ölçü 5)."""
+    INTRO = ['Am'] * 4
+    A = ['Am', 'Am', 'F', 'G', 'Am', 'Am', 'F', 'E']
+    B = ['Am', 'F', 'C', 'G', 'Am', 'F', 'Dm', 'E']
+    C = ['F', 'G', 'Am', 'C', 'F', 'G', 'Am', 'E']
+    lead_a = """
+    o5 a4 o6 c4 e4 d8 c8 | o5 b4 a4 e2 | o5 a4 o6 c4 f4 e8 d8 | o5 b4 o6 d4 g2 |
+    o6 e4 c4 o5 a4 o6 c8 d8 | o6 e2 a2 | o6 f4 e4 c4 o5 a4 | o5 g+4 b4 o6 e2 |
+    """
+    lead_a2 = re.sub(r'o(\d)', lambda m: 'o%d' % (int(m.group(1)) + 1), lead_a)
+    lead_b = """
+    o5 a4. e a4 o6 c4 | o6 c4. o5 a o6 c4 f4 | o6 e4. c o5 g4 o6 c4 | o5 b4. g b4 o6 d4 |
+    o6 c4 e4 a4 g4 | o6 f4. e d4 c o5 a | o5 a4 o6 d4 f4 a4 | o5 g+4 b4 o6 e2 |
+    """
+    lead_c = """
+    o6 a4. f a4 o7 c4 | o7 d4. o6 b g4 b4 | o7 c4. o6 a o7 c4 e4 | o7 e4. d c4 o6 g4 |
+    o6 a4. f a4 o7 c4 | o7 d4 g4 f4 d4 | o7 e4. c o6 a4 o7 c4 | o7 e4 d4 o6 b4 g+4 |
+    """
+    counter = """
+    o5 f2 a2 | o5 g2 b2 | o5 a2 o6 c2 | o5 e2 g2 | o5 a2 o6 c2 | o5 b2 o6 d2 | o5 a2 o6 e2 | o5 g+2 b2 |
+    """
+    lead = 'v13 @0 l8 ' + 'r1 r1 r1 o5 a8 o6 c8 e4 a2 ' + lead_a + lead_b + lead_c + \
+        ' @0 v13 ' + lead_a2 + lead_c
+    ctr = 'v10 @2 l8 ' + 'r1 ' * 20 + counter + 'r1 ' * 8 + counter
+    gtr = 'v13 ' + ''.join(gtr_bar(c, k) for c, k in zip(INTRO, [0, 0, 1, 3])) + \
+        ''.join(gtr_bar(c, k) for c, k in zip(A, [0, 1, 0, 1, 0, 1, 0, 3])) + \
+        ''.join(gtr_bar(c, 2) for c in B) + \
+        ''.join(gtr_bar(c, k) for c, k in zip(C, [0, 1, 0, 1, 0, 1, 0, 3])) + \
+        ''.join(gtr_bar(c, k) for c, k in zip(A, [1, 0, 1, 0, 1, 0, 1, 3])) + \
+        ''.join(gtr_bar(c, k) for c, k in zip(C, [0, 1, 0, 1, 0, 1, 0, 3]))
+    bass = 'v15 @0 ' + ''.join(bass_bar(c, 'drive', 33) for c in INTRO + A + B + C + A + C)
+    harm = 'v9 @0 ' + 'r1 ' * 12 + ''.join(arp_bar(c, 64, (0, 1, 2, 3, 2, 1)) for c in B + C) + \
+        'r1 ' * 8 + ''.join(arp_bar(c, 64, (0, 1, 2, 3, 2, 1)) for c in C)
+    d4 = 'k8 h8 k8 h8 k8 h8 k8 h8 '
+    drums = 'v12 ' + d4 * 2 + DRV + FLL + \
+        drum_x(DRV) + DRV * 6 + FLL + \
+        drum_x(DRV) + DRV * 6 + FLL2 + \
+        drum_x(DRV2) + DRV2 * 6 + FLL + \
+        drum_x(DRV) + DRV * 6 + FLL2 + \
+        drum_x(DRV2) + DRV2 * 6 + FLL
+    tracks = [(lead, LEAD, 0.5), (ctr, GTR, 0.7), (gtr, GTR, 0.85), (harm, HARM, 0.34),
+              (bass, BASS, 0.55), (drums, 'drums', 0.6)]
+    x, loop_s, length = song(tracks, 156, loop_beat=16)
+    # v5.32: ogg kodlayıcı aşımına karşı yumuşak tepe sınırlama + pay bırak
+    x = 0.5 * np.tanh(x / 0.5)
+    return normalize(x, 0.6), loop_s, length
 
 
 def bolum_sonu():
