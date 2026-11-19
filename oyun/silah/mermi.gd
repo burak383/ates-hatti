@@ -17,6 +17,8 @@ const ZINCIR_MENZIL := 96.0
 const SEKME_YERCEKIMI := 560.0
 const SEKME_ALAN := 34.0
 const SEKME_SAYI := 3
+## v5.35: seviye 1'de kendi izi olan silah türleri -> iz boyu (düz ve güdümlü zaten izli)
+const IZ_BOY_1 := { "roket": 7, "sekme": 5, "simsek": 3 }
 
 var dunya
 var sahip                            # ateş eden oyuncu
@@ -105,16 +107,19 @@ func _physics_process(delta: float) -> void:
 		Parcacik.kivilcim(global_position, -hiz.normalized(), 1, Color(1.0, 0.85, 0.45))
 	# v5.5: seviye 2'de kısa, 3'te uzun ve altın renkli iz (lazerin ışını zaten uzun)
 	# v5.32: seviye 1'de de hızlı mermilere (düz, güdümlü) silah renginde kısa, ince iz
-	if (veri.seviye >= 2 and veri.tur != "lazer") or veri.tur == "duz" or veri.tur == "gudumlu":
+	# v5.35: roket / bomba / şimşek de seviye 1'de kendi izini taşır (silah kimliği)
+	var kimlik_izi: bool = veri.seviye == 1 and IZ_BOY_1.has(veri.tur)
+	if (veri.seviye >= 2 and veri.tur != "lazer") or veri.tur == "duz" or veri.tur == "gudumlu" or kimlik_izi:
 		if _iz == null:
 			_iz = MermiIzi.new()
 			_iz.renk = veri.renk
 			_iz.altin = veri.seviye >= 3
-			_iz.boy = 3 if veri.seviye == 1 else (4 if veri.seviye == 2 else 8)
+			_iz.boy = IZ_BOY_1.get(veri.tur, 3) if veri.seviye == 1 else (4 if veri.seviye == 2 else 8)
 			_iz.kalin = veri.olcek * (1.0 if veri.seviye == 1 else 2.0)
 			_iz.guc = 0.7 if veri.seviye == 1 else 1.0
 			dunya.efektler.add_child(_iz)
 		_iz.ekle(global_position)
+	_kimlik_dumani()
 	if veri.tur == "alev":
 		_parlak.scale = Vector2.ONE * veri.olcek * (1.0 + 0.15 * sin(omur * 48.0))
 	elif veri.tur == "simsek":
@@ -180,6 +185,28 @@ func patla() -> void:
 	else:
 		_vurus_efekti()
 	queue_free()
+
+
+## v5.35: silah kimliği: mermiden saçılan duman / kor (HD parçacıkları; klasikte
+## yalnızca MermiIzi görünür). Roket kalın gri duman + kor, bomba ince koyu duman,
+## güdümlü açık, kısa itki dumanı. Parçacık tavanı Parcacik.EN_FAZLA'dır.
+func _kimlik_dumani() -> void:
+	var f := Engine.get_physics_frames()
+	if hiz == Vector2.ZERO:
+		return
+	var geri := -hiz.normalized()
+	match veri.tur:
+		"roket":
+			if f % 2 == 0:
+				Parcacik.kivilcim(global_position + geri * 5.0, geri, 1, veri.renk)
+			if f % 3 == 0:
+				Parcacik.duman(global_position + geri * 6.0, 1)
+		"sekme":
+			if f % 4 == 0:
+				Parcacik.duman(global_position + geri * 3.0, 1, Color(0.3, 0.28, 0.3, 0.45))
+		"gudumlu":
+			if f % 4 == 0:
+				Parcacik.duman(global_position + geri * 4.0, 1, Color(0.8, 0.9, 0.75, 0.3))
 
 
 ## v5.32: isabet / zemin kıvılcımı: silaha ve seviyeye göre parça sayısı,

@@ -5,8 +5,11 @@ extends Node
 
 ## game event -> effect file
 const EFEKT := {
-	"fire_0": "ates_normal", "fire_1": "ates_makineli", "fire_2": "ates_yayilim",
-	"fire_3": "ates_lazer", "fire_4": "ates_alev", "fire_5": "ates_makineli", "fire_6": "top_atis", "fire_7": "ates_simsek", "fire_8": "ates_sekme", "zincir": "zincir",
+	# v5.35: her silahın kendi gerçekçi atış sesi (araclar/ses/efektler.py). Eski
+	# ates_* dosyaları yerinde duruyor (eski adlarla çağıran olursa diye).
+	"fire_0": "tufek_atis", "fire_1": "makineli_atis", "fire_2": "pompali_atis",
+	"fire_3": "lazer_vinla", "fire_4": "alev_puskurtme", "fire_5": "gudumlu_atis", "fire_6": "roket_firlat",
+	"fire_7": "simsek_cat", "fire_8": "sekme_atis", "kovan": "kovan_tingirti", "zincir": "zincir",
 	"hit": "kalkan_sekme", "enemy_down": "vurus", "explosion": "patlama",
 	"big_explosion": "buyuk_patlama", "player_death": "olum", "power_up": "silah_al",
 	"pause": "duraklat", "turret": "taret", "warning": "uyari", "land": "",
@@ -31,6 +34,9 @@ const EFEKT := {
 const SABIT := ["menu", "basla", "duraklat", "kontrol", "ekstra_can", "silah_al", "uyari", "gorev",
 	"yazi", "dogus", "asiri_isi", "isi_dalga", "sarj"]
 const PERDE_SAPMA := 0.05
+## v5.35: bazı efektlerde perde sapması daha geniş (kovan tıngırtısı her seferinde
+## başka bir kovan gibi ses versin).
+const PERDE_OZEL := {"kovan_tingirti": 0.22, "makineli_atis": 0.04}
 const DUZEY_SAPMA := 1.0
 const VOICES := 8
 
@@ -131,8 +137,9 @@ func play(event: String) -> void:
 func _perde_sec(dosya: String) -> float:
 	var son: float = _son_perde.get(dosya, 1.0)
 	var p := 1.0
+	var sapma: float = PERDE_OZEL.get(dosya, PERDE_SAPMA)
 	for i in 4:
-		p = 1.0 + _rng.randf_range(-PERDE_SAPMA, PERDE_SAPMA)
+		p = 1.0 + _rng.randf_range(-sapma, sapma)
 		if absf(p - son) >= 0.02:
 			break
 	_son_perde[dosya] = p
