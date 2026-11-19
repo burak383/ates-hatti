@@ -41,6 +41,16 @@ const YAYILIM := [0.0, -10.0, 10.0, -20.0, 20.0]
 const YAYILIM_GENIS := [0.0, -10.0, 10.0, -20.0, 20.0, -5.0, 5.0, -15.0, 15.0]   # v5.4 seviye 2-3
 const HIZLI_CARPAN := 1.33         # hızlı ateş (R kapsülü): mermiler daha hızlı
 
+## v5.35: fişek kullanan silahlar atışta kovan fırlatır (Kovan). Roket, alev, lazer,
+## şimşek, güdümlü ve bomba atmaz.
+const KOVANLI := ["normal", "hizli", "yayilim"]
+## v5.35: silah kimliğine göre ateş itişi: [piksel, kare]. Oyuncunun görünümü bakılan
+## yönün tersine bu kadar kayar (OyuncuGorunum). Lazer, alev ve şimşekte yok.
+const TEPME := {
+	"normal": [1, 2], "hizli": [1, 1], "yayilim": [2, 3], "lazer": [0, 0], "alev": [0, 0],
+	"gudumlu": [1, 2], "roket": [3, 4], "simsek": [0, 0], "sekme": [2, 3],
+}
+
 const ISI_KIZGIN := 65.0           # bunun üstünde atışlar daha sert vurur
 const ISI_SOGUMA := 33.0           # %/s, silah biraz dinlenince
 const ISI_ATISTA := 6.0            # %/s, ateş sürerken
@@ -51,6 +61,8 @@ const ISI_DALGA := 60.0            # boşaltma dalgasının menzili (px)
 
 var oyuncu
 var geri_tepme := 0.0              # s: ateş pozu bu kadar sürer
+var tepme_px := 1                  # v5.35: son atışın itişi (piksel) ve süresi (kare)
+var tepme_kare := 2
 var isi := 0.0
 var kilit := 0.0
 var kilit_bas := 1.0
@@ -159,7 +171,14 @@ func ates() -> void:
 		o.dunya.oyuncu_say(o.no, "atis")
 	o.dunya.ses(v.ses)
 	GeriBildirim.ates_titresim(o, v.kimlik)    # v5.32: gamepad (silaha göre çok hafif)
-	HDIsik.parla(namlu, v.renk, 0.5 + 0.2 * (v.seviye - 1), 4 + 2 * (v.seviye - 1), 0.9)
+	# v5.35: namlu alevi (piksel + HD ışığı), kovan ve silaha göre geri tepme
+	var yon_v := Vector2.from_angle(deg_to_rad(aci))
+	NamluAlevi.ver(o.dunya, namlu, yon_v.angle(), v)
+	if v.kimlik in KOVANLI:
+		Kovan.at(o.dunya, namlu - yon_v * 7.0 + Vector2(0, -1), -1.0 if o.sola else 1.0, v.kimlik)
+	var tp: Array = TEPME.get(v.kimlik, [1, 2])
+	tepme_px = int(tp[0]) + (1 if v.seviye >= 3 and v.kimlik in ["yayilim", "roket"] else 0)
+	tepme_kare = int(tp[1])
 	if o.dron and is_instance_valid(o.dron):
 		o.dron.ates(Vector2.from_angle(deg_to_rad(aci)))
 	_isi_ekle(v)
