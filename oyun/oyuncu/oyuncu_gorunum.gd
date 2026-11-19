@@ -71,6 +71,7 @@ var _inis_g := 1.0
 var _zipla_t := 0
 var _tepme_once := 0.0
 var _tepme_t := 0
+var _tepme_px := 1.0
 var _dm_once := ""
 var _atil_t := 0                # atılma başı: kısa yatay uzama
 var _atil_son_t := 0            # atılma sonu: kısa toparlanma
@@ -281,7 +282,8 @@ func _gecisleri_izle(o) -> void:
 	_yerde_once = yerde
 	var tepme: float = o.tabanca.geri_tepme
 	if tepme > _tepme_once + 0.0001:
-		_tepme_t = TEPME_KARE
+		_tepme_t = o.tabanca.tepme_kare       # v5.35: silaha göre itiş (lazer yok, roket belirgin)
+		_tepme_px = float(o.tabanca.tepme_px)
 	_tepme_once = tepme
 	if o.dm.ad == "atil" and _dm_once != "atil":
 		_atil_t = ATIL_K.size()
@@ -327,7 +329,7 @@ func _ezilme_uygula(o, suda_yuzuyor: bool) -> void:
 		sprite.position.y = -AYAK * sprite.scale.y
 		_atil_son_t -= 1
 	if _tepme_t > 0:
-		sprite.position.x += 1.0 if o.sola else -1.0
+		sprite.position.x += _tepme_px if o.sola else -_tepme_px
 		_tepme_t -= 1
 
 

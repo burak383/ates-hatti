@@ -554,6 +554,154 @@ def ates_sekme():
     return fade_tail(x, 0.04)
 
 
+# ------------------------------------ v5.35: realistic weapon identities ----
+# One sound per weapon (game/ses.gd maps fire_0..fire_8 to these). Built from
+# filtered noise + body thumps, not square waves: a crack (broadband, very short),
+# a body (low, short) and a tail (the room). Old ates_* files stay as they are.
+def _crack(n, rng, hp=1800, decay=0.004):
+    return highpass_fast(rng.standard_normal(n), hp) * env_exp(n, decay)
+
+
+def _tail(n, rng, lp=1500, decay=0.09, delay=0.004):
+    x = lowpass_fast(rng.standard_normal(n), lp) * env_exp(n, decay)
+    k = N(delay)
+    x[:k] *= np.linspace(0, 1, k)
+    return x
+
+
+def tufek_atis():
+    """v5.35 rifle, single shot: sharp crack, a short chest thump, a thin room tail."""
+    rng = np.random.default_rng(71)
+    n = N(0.32)
+    crack = _crack(n, rng, 1400, 0.0035)
+    body = sine(sweep(210, 70, n)) * env_exp(n, 0.03)
+    tail = _tail(n, rng, 1800, 0.08, 0.006)
+    x = crack * 1.0 + body * 0.75 + tail * 0.35
+    return lowpass_fast(np.tanh(x * 1.8), 11000)
+
+
+def makineli_atis():
+    """v5.35 machine gun, one round of a burst: drier and tighter than the rifle,
+    plus the bolt's little metal tick right after (it plays 9 times a second)."""
+    rng = np.random.default_rng(72)
+    n = N(0.15)
+    crack = _crack(n, rng, 2200, 0.0025)
+    body = sine(sweep(260, 95, n)) * env_exp(n, 0.017)
+    tail = _tail(n, rng, 2600, 0.035, 0.002)
+    tick = at(highpass_fast(rng.standard_normal(N(0.02)), 3500) * env_exp(N(0.02), 0.003), 0.045)
+    x = mix(crack * 0.9 + body * 0.55 + tail * 0.3, tick * 0.22)
+    return lowpass_fast(np.tanh(x * 1.7), 12000)
+
+
+def pompali_atis():
+    """v5.35 spread gun (shotgun): a wide boom, long low tail, a heavy kick."""
+    rng = np.random.default_rng(73)
+    n = N(0.5)
+    crack = _crack(n, rng, 900, 0.008)
+    body = sine(sweep(150, 42, n)) * env_exp(n, 0.07)
+    boom = lowpass_fast(rng.standard_normal(n), 1100) * env_exp(n, 0.06)
+    tail = _tail(n, rng, 900, 0.17, 0.01)
+    x = crack * 0.8 + body * 1.0 + boom * 0.7 + tail * 0.4
+    return lowpass_fast(np.tanh(x * 1.6), 7000)
+
+
+def lazer_vinla():
+    """v5.35 laser: a low electric hum with a fast falling zap (sine + FM, no
+    square wave), a thin burst of air at the start."""
+    rng = np.random.default_rng(74)
+    n = N(0.3)
+    t = np.arange(n) / SR
+    f = sweep(3400, 620, n)
+    zap = sine(f + 140 * np.sin(2 * np.pi * 95 * t)) * env_adsr(n, 0.001, 0.07, 0.35, 0.1)
+    hum = sine(np.full(n, 120.0) * (1 + 0.02 * np.sin(2 * np.pi * 30 * t))) * env_exp(n, 0.12)
+    air = highpass_fast(rng.standard_normal(n), 3000) * env_exp(n, 0.012)
+    return lowpass_fast(np.tanh((zap * 0.8 + hum * 0.5 + air * 0.35) * 1.5), 9000)
+
+
+def alev_puskurtme():
+    """v5.35 flamethrower: an ignition pop, then a rushing roar with a soft crackle."""
+    rng = np.random.default_rng(75)
+    n = N(0.4)
+    t = np.arange(n) / SR
+    roar = lowpass_fast(rng.standard_normal(n), 2400)
+    roar = highpass_fast(roar, 180) * env_adsr(n, 0.015, 0.18, 0.55, 0.14)
+    gust = 0.75 + 0.25 * np.sin(2 * np.pi * 17 * t + 1.3)
+    crack = np.zeros(n)
+    for _ in range(14):
+        a = N(rng.uniform(0.02, 0.34))
+        m = min(N(0.012), n - a)
+        crack[a:a + m] += rng.standard_normal(m) * np.exp(-np.arange(m) / SR / 0.003) * rng.uniform(0.2, 0.7)
+    pop = sine(sweep(120, 55, n)) * env_exp(n, 0.025)
+    return roar * gust * 0.9 + highpass_fast(crack, 1500) * 0.35 + pop * 0.6
+
+
+def roket_firlat():
+    """v5.35 rocket launch: tube thump, ignition, a rising rush that fades
+    behind (the rocket moves away) with hiss."""
+    rng = np.random.default_rng(76)
+    n = N(0.75)
+    t = np.arange(n) / SR
+    thump = sine(sweep(110, 32, n)) * env_exp(n, 0.07)
+    w = rng.standard_normal(n)
+    rush = lowpass_fast(w, 600) * np.minimum(t / 0.12, 1.0)
+    rush += lowpass_fast(highpass_fast(w, 900), 4200) * np.minimum(t / 0.2, 1.0) * 0.8
+    rush *= np.exp(-np.maximum(t - 0.1, 0) / 0.28)
+    ig = highpass_fast(rng.standard_normal(n), 1200) * env_exp(n, 0.006)
+    x = thump * 0.9 + rush * 1.0 + ig * 0.4
+    return lowpass_fast(np.tanh(x * 1.3), 8000)
+
+
+def gudumlu_atis():
+    """v5.35 guided missile: a soft air-pressure 'thoomp' and a small hiss."""
+    rng = np.random.default_rng(77)
+    n = N(0.32)
+    t = np.arange(n) / SR
+    thoomp = sine(sweep(190, 70, n)) * env_exp(n, 0.04)
+    w = rng.standard_normal(n)
+    hiss = lowpass_fast(highpass_fast(w, 1500), 5200) * np.minimum(t / 0.05, 1.0) * np.exp(-t / 0.1)
+    puff = lowpass_fast(w, 800) * env_exp(n, 0.03)
+    return lowpass_fast(thoomp * 0.85 + hiss * 0.5 + puff * 0.45, 7000)
+
+
+def simsek_cat():
+    """v5.35 chain lightning: a dry electric arc: crackle bursts over a 100 Hz buzz."""
+    rng = np.random.default_rng(78)
+    n = N(0.28)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for k in range(18):
+        a = N(rng.uniform(0, 0.17) + k * 0.004)
+        m = min(N(0.014), n - a)
+        if m > 0:
+            x[a:a + m] += rng.standard_normal(m) * np.exp(-np.arange(m) / SR / 0.0035) * rng.uniform(0.3, 1.0)
+    x = highpass_fast(x, 2200)
+    buzz = sine(np.full(n, 100.0)) * 0.6 + sine(np.full(n, 300.0)) * 0.25
+    zap = highpass_fast(rng.standard_normal(n), 3500) * env_exp(n, 0.02)
+    return np.tanh((x * 1.2 + buzz * np.exp(-t / 0.07) * 0.5 + zap * 0.4) * 1.5)
+
+
+def sekme_atis():
+    """v5.35 bouncing bomb launcher: a hollow tube 'bloop' with a faint metal ring."""
+    rng = np.random.default_rng(79)
+    n = N(0.34)
+    t = np.arange(n) / SR
+    bloop = sine(sweep(300, 78, n)) * env_exp(n, 0.06)
+    air = lowpass_fast(rng.standard_normal(n), 1300) * env_exp(n, 0.015)
+    ring = sum(sine(np.full(n, f)) * a for f, a in ((690.0, 0.14), (1130.0, 0.09), (1730.0, 0.05))) * env_exp(n, 0.05)
+    tick = highpass_fast(rng.standard_normal(n), 2500) * env_exp(n, 0.0025)
+    return lowpass_fast(np.tanh((bloop * 1.0 + air * 0.5 + ring + tick * 0.3) * 1.5), 8000)
+
+
+def kovan_tingirti():
+    """v5.35 a brass casing bouncing on the floor: a tiny, high, quickly dying ping."""
+    rng = np.random.default_rng(80)
+    n = N(0.14)
+    modes = ((4300.0, 1.0, 0.030), (6900.0, 0.55, 0.022), (9300.0, 0.3, 0.014))
+    x = sum(sine(np.full(n, f)) * a * env_exp(n, d) for f, a, d in modes)
+    x = x + highpass_fast(rng.standard_normal(n), 3000) * env_exp(n, 0.0015) * 0.5
+    return x
+
+
 # --------------------------------------------- v5.32: realistic impacts ----
 def _metal_ring(n, rng, taban=1.0):
     """Inharmonic metal modes (a struck plate), decaying fast."""
@@ -656,6 +804,10 @@ EFFECTS = {
     'yagmur': yagmur, 'gok_gurultusu': gok_gurultusu, 'tipi': tipi, 'motor': motor, 'ates_simsek': ates_simsek, 'zincir': zincir, 'ates_sekme': ates_sekme,
     'isabet_metal': isabet_metal, 'isabet_organik': isabet_organik, 'kalkan_sekme': kalkan_sekme,
     'olum_robot': olum_robot, 'olum_organik': olum_organik,
+    'tufek_atis': tufek_atis, 'makineli_atis': makineli_atis, 'pompali_atis': pompali_atis,
+    'lazer_vinla': lazer_vinla, 'alev_puskurtme': alev_puskurtme, 'roket_firlat': roket_firlat,
+    'gudumlu_atis': gudumlu_atis, 'simsek_cat': simsek_cat, 'sekme_atis': sekme_atis,
+    'kovan_tingirti': kovan_tingirti,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
@@ -666,7 +818,10 @@ LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_l
          'parca': 0.6, 'asit': 0.7, 'yazi': 0.42,
          'carpma': 0.9, 'bant': 0.35, 'asansor': 0.5, 'durak': 0.55, 'merdiven': 0.4, 'zipla_d': 0.5,
          'gorev': 0.6, 'asiri_isi': 0.6, 'isi_dalga': 0.9, 'yagmur': 0.4, 'gok_gurultusu': 0.85, 'tipi': 0.5, 'motor': 0.35, 'ates_simsek': 0.5, 'zincir': 0.55, 'ates_sekme': 0.6,
-         'isabet_metal': 0.6, 'isabet_organik': 0.55, 'kalkan_sekme': 0.62, 'olum_robot': 0.75, 'olum_organik': 0.65}
+         'isabet_metal': 0.6, 'isabet_organik': 0.55, 'kalkan_sekme': 0.62, 'olum_robot': 0.75, 'olum_organik': 0.65,
+         'tufek_atis': 0.8, 'makineli_atis': 0.7, 'pompali_atis': 0.8, 'lazer_vinla': 0.4,
+         'alev_puskurtme': 0.6, 'roket_firlat': 0.6, 'gudumlu_atis': 0.8, 'simsek_cat': 0.5,
+         'sekme_atis': 0.62, 'kovan_tingirti': 0.35}
 
 
 def main(only=None):
