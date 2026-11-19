@@ -11,6 +11,7 @@ func _kur() -> void:
 	serit = IskeletSerit.olustur("res://assets/v57/patron/ele_gecmis_avci", 212, 1.0, Vector2(106, 104))
 	add_child(serit)
 	govde = Rect2(-92, -40, 184, 80)
+	gorunur_kutu = Rect2(-98, -51, 194, 104)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	ucan = true
 	ucus_y = -112.0
 	hiz = 1.6

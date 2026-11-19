@@ -92,7 +92,7 @@ func _patron_denetle(ev: Node2D, ad: String) -> void:
 			if parca.get_pixel(x, y).a >= 0.4:
 				noktalar.append(Vector2(x + 0.5, y + 0.5))
 	# --- kutular (ayağa göre, sağa bakan)
-	var govde: Rect2 = p.govde
+	var govde: Rect2 = p.gorunur_kutu if p.gorunur_kutu.has_area() else p.govde
 	var ekler := {}      # ad -> Rect2 (ayağa göre)
 	var noktalar_ek := {} # ad -> Vector2 (ayağa göre)
 	if p.get("kutu") is Dictionary:
@@ -138,7 +138,8 @@ func _patron_denetle(ev: Node2D, ad: String) -> void:
 	if hareket.has("isabet"):
 		pozlar.append(["isabet", "Idle", 0.06, 0.0, true])
 	var kotu := 0
-	var en_kotu_oran := 0.0
+	var en_kotu_oran := 1.0
+	var oner := Rect2()
 	var en_kotu_dis := 0.0
 	for pz in pozlar:
 		_poz_sifirla(s)
@@ -162,6 +163,8 @@ func _patron_denetle(ev: Node2D, ad: String) -> void:
 			mx = mx.max(d)
 		var gor := Rect2((mn - capa) * kat, (mx - mn) * kat)
 		var gk := _kayik(s, govde, capa, kat)
+		if pz[0] == "bekle0":
+			oner = gor.grow(-2.0)
 		var oran := gk.get_area() / maxf(gor.get_area(), 1.0)
 		var dis := maxf(0.0, maxf(maxf(gor.position.x - gk.position.x, gor.position.y - gk.position.y),
 				maxf(gk.end.x - gor.end.x, gk.end.y - gor.end.y)))
@@ -196,7 +199,7 @@ func _patron_denetle(ev: Node2D, ad: String) -> void:
 					en = minf(en, ((d - capa) * kat).distance_to(np))
 				_satirlar.append("    %-22s %-10s nokta=(%.0f,%.0f) gorunur_uzaklik=%.1f px" % [k, pz[0], np.x, np.y, en])
 	var bd := _baskin_kemik_ozeti(s, govde, capa, kat, ekler)
-	_ozet.append("%-22s govde=%s kotu_poz=%d/%d en_kotu_oran=%.2f en_kotu_dis=%.1f kemik[%s]" % [ad, _r(govde), kotu, pozlar.size(), en_kotu_oran, en_kotu_dis, bd])
+	_ozet.append("%-22s govde=%s kotu_poz=%d/%d en_kotu_oran=%.2f en_kotu_dis=%.1f kemik[%s] ONER=%s" % [ad, _r(govde), kotu, pozlar.size(), en_kotu_oran, en_kotu_dis, bd, _r(oner)])
 	s.queue_free()
 	p.free()
 
@@ -217,10 +220,12 @@ func _kare_ayak(r: Rect2, capa: Vector2, kat: float) -> Rect2:
 
 ## Ayağa göre (sağa bakan) kutunun merkezi çizimle gidince: PatronTemel.dunya_kutu ile aynı kural.
 func _kayik(s: IskeletSerit, r: Rect2, capa: Vector2, kat: float) -> Rect2:
-	var m := r.get_center()
-	var yeni := (s.yuzey_nokta(capa + m / kat) - capa) * kat
-	r.position += yeni - m
-	return r
+	var a := (s.yuzey_nokta(capa + r.position / kat) - capa) * kat
+	var b := (s.yuzey_nokta(capa + r.end / kat) - capa) * kat
+	var c := (s.yuzey_nokta(capa + r.get_center() / kat) - capa) * kat
+	var boy := (b - a).abs()
+	boy = Vector2(clampf(boy.x, r.size.x * 0.6, r.size.x * 1.4), clampf(boy.y, r.size.y * 0.6, r.size.y * 1.4))
+	return Rect2(c - boy / 2.0, boy)
 
 
 func _nokta_kayik(s: IskeletSerit, v: Vector2, capa: Vector2, kat: float) -> Vector2:

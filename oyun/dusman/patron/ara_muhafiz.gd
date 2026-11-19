@@ -41,6 +41,7 @@ func _kur() -> void:
 	add_child(serit)
 	puan = 6000
 	govde = Rect2(-62, -121, 124, 121)
+	gorunur_kutu = Rect2(-59, -119, 149, 116)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	lock_screen_x = Dunya.VIEW.x - 120.0
 	geri_sicra = 0.0
 	temas = {"hucum": [2]}
@@ -208,7 +209,7 @@ func vur(miktar: int, b = null) -> bool:
 		h = p_top
 	elif p_cek.canli() and dunya_kutu(CEKIRDEK).has_point(b.global_position):
 		h = p_cek
-	elif not dunya_kutu(KALKAN).has_point(b.global_position) and not dunya_kutu(govde).has_point(b.global_position):
+	elif not dunya_kutu(KALKAN).has_point(b.global_position) and not _vurus_govde().has_point(b.global_position):
 		return false
 	if h == null or evre != 1:
 		Isabet.sekme(dunya)
@@ -238,6 +239,20 @@ func _parca_patladi(pp: PatronParcasi) -> void:
 
 
 ## Test pilot: the weapon worth shooting at now (world position).
+func kutu_cizimi() -> Array:
+	var l := super.kutu_cizimi()
+	l.append([dunya_kutu(KALKAN), Color(0.5, 0.6, 1.0)])
+	if p_top.canli():
+		l.append([dunya_kutu(TOP_KUTU), Color(1.0, 0.2, 0.2)])
+	if p_cek.canli():
+		l.append([dunya_kutu(CEKIRDEK), Color(1.0, 0.2, 0.2)])
+	return l
+
+
+func nokta_cizimi() -> Array:
+	return [dunya_kutu(Rect2(94, -84, 2, 2)).position]
+
+
 func hedef_nokta() -> Vector2:
 	var p = en_yakin_oyuncu()
 	var facing_p: bool = p != null and (op(p).x < pos.x) == facing_left

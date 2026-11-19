@@ -300,7 +300,7 @@ func _orgu_uret(img: Image, tex: ImageTexture) -> Dictionary:
 				v.append(idx[s])
 			polys.append(PackedInt32Array([v[0], v[1], v[2]]))
 			polys.append(PackedInt32Array([v[1], v[3], v[2]]))
-	var nb := _veri.get("kemikler", []).size()
+	var nb: int = _veri.get("kemikler", []).size()
 	var duz := PackedFloat32Array()
 	duz.resize(pts.size() * nb)
 	for vi in pts.size():

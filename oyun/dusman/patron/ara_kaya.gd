@@ -28,6 +28,7 @@ func _kur() -> void:
 	hp_taban = 60
 	puan = 5000
 	govde = Rect2(-32, -90, 64, 90)
+	gorunur_kutu = Rect2(-32, -84, 66, 82)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	lock_screen_x = Dunya.VIEW.x - 70.0
 	temas = {"charge": [2, 3]}
 	mark = ColorRect.new()
@@ -183,6 +184,17 @@ func _charge() -> void:
 			t -= 1
 			if t <= 0:
 				_end_act()
+
+
+func kutu_cizimi() -> Array:
+	var l := super.kutu_cizimi()
+	l.append([dunya_kutu(PUNCH), Color(1.0, 0.55, 0.1)])
+	return l
+
+
+func nokta_cizimi() -> Array:
+	var el := iskeletli(HAND)
+	return [pos + Vector2(-el.x if facing_left else el.x, el.y)]
 
 
 func _end_act() -> void:

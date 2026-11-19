@@ -26,6 +26,7 @@ func _kur() -> void:
 	hp_taban = 80
 	puan = 7000
 	govde = Rect2(-46, -126, 92, 126)
+	gorunur_kutu = Rect2(-42, -123, 84, 120)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	lock_screen_x = Dunya.VIEW.x - 110.0
 	temas = {"walk": [2]}
 	mark = ColorRect.new()
@@ -179,6 +180,12 @@ func _walk() -> void:
 			t -= 1
 			if t <= 0:
 				_end_act()
+
+
+func kutu_cizimi() -> Array:
+	var l := super.kutu_cizimi()
+	l.append([dunya_kutu(SWEEP), Color(1.0, 0.55, 0.1)])
+	return l
 
 
 func _end_act() -> void:

@@ -12,6 +12,7 @@ func _kur() -> void:
 	serit = IskeletSerit.olustur("res://assets/v57/patron/kurbaga_kral", 110, 1.0, Vector2(55, 109))
 	add_child(serit)
 	govde = Rect2(-48, -78, 96, 78)
+	gorunur_kutu = Rect2(-31, -91, 62, 88)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	hiz = 1.5
 	var tac: PatronParcasi = parca("TAÇ", 40, Rect2(39, 16, 22, 12), Vector2(49, 20))
 	var zip: PatronParcasi = parca("ZIPKIN", 46, Rect2(76, 18, 14, 18), Vector2(83, 22))

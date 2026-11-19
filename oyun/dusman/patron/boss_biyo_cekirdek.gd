@@ -16,6 +16,7 @@ func _kur() -> void:
 		192, 1.0, Vector2(96, 190))
 	add_child(serit)
 	govde = Rect2(-88, -20, 176, 20)
+	gorunur_kutu = Rect2(-85, -184, 170, 182)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	giris_tur = "yerinde"
 	sabit_yon = true
 	geri_sicra = 0.0
