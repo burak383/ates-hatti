@@ -475,7 +475,7 @@ func vur(miktar: int, b = null) -> bool:
 	elif not _dunya(GOVDE).has_point(b.global_position):
 		return false
 	if h == null or not _savasta():
-		dunya.ses("hit")        # the armoured hull
+		Isabet.sekme(dunya)        # the armoured hull
 		return true
 	dunya.ses("part_hit")
 	if h.vur(1):
@@ -578,8 +578,7 @@ func _ciz_patron() -> void:
 	Sprites.show(s_fuze, "akbaba_fuze" + ("" if p_fuze.canli() else "_x"), fl)
 	Sprites.show(s_isik, "akbaba_isik" + ("" if p_isik.canli() else "_x"), fl)
 	for pair in [[p_top, s_top], [p_fuze, s_fuze], [p_isik, s_isik]]:
-		pair[1].modulate = Color(2.6, 2.6, 2.6) if pair[0].flash > 2 else (
-			Color(1.8, 1.8, 1.8) if pair[0].flash > 0 else Color.WHITE)
+		pair[1].modulate = Isabet.parlama_rengi(pair[0].flash)    # v5.32: kısmi, sönümlü parlama
 	# the lamp glows while the beam is on
 	if p_isik.canli() and isik.on:
 		s_isik.modulate = Color(1.6, 1.6, 1.3)

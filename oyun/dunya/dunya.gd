@@ -888,6 +888,18 @@ func kivilcim(p: Vector2, renk := Color(1.0, 0.55, 0.3)) -> void:
 	efektler.add_child(e)
 
 
+## v5.32: yüzeye göre yönlü isabet kıvılcımı (mermi.gd). `yon`: mermi yönünün
+## tersi; `yuzey`: Isabet.METAL / ORGANIK / KALKAN. Küçük çarpma karesi
+## (Patlama.kucuk) organikte yalnız klasik grafikte (parçacık yok) çizilir.
+func isabet_efekti(p: Vector2, yon: Vector2, yuzey: int, n := 8, olcek := 1.0) -> void:
+	Parcacik.vurus(p, yon, yuzey, n, olcek)
+	if (yuzey != Isabet.ORGANIK or Parcacik.aktif == null) and olcek <= 1.6:
+		var e := Patlama.new()
+		e.position = p
+		e.kucuk = true
+		efektler.add_child(e)
+
+
 func yazi(metin: String, p: Vector2, renk := Color.WHITE) -> void:
 	var y := UcanYazi.new()
 	y.position = p

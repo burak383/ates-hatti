@@ -429,7 +429,7 @@ func vur(miktar: int, b = null) -> bool:
 	if h == null:
 		return false
 	if not (h is PatronParcasi) or evre != 1:
-		dunya.ses("hit")          # bounces off the hull
+		Isabet.sekme(dunya)          # bounces off the hull
 		return true
 	dunya.ses("part_hit")
 	if h.vur(1):

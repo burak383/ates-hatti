@@ -32,6 +32,7 @@ var _bitti := false
 var _sekis := 0
 var _iz: MermiIzi
 var _delinen := []
+var _yuzey := Isabet.METAL           # v5.32: patla() kıvılcımının yüzeyi (isabette belirlenir)
 
 
 func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
@@ -103,13 +104,15 @@ func _physics_process(delta: float) -> void:
 	if veri.seviye == 3 and Engine.get_physics_frames() % 3 == 0 and veri.tur != "lazer":
 		Parcacik.kivilcim(global_position, -hiz.normalized(), 1, Color(1.0, 0.85, 0.45))
 	# v5.5: seviye 2'de kısa, 3'te uzun ve altın renkli iz (lazerin ışını zaten uzun)
-	if veri.seviye >= 2 and veri.tur != "lazer":
+	# v5.32: seviye 1'de de hızlı mermilere (düz, güdümlü) silah renginde kısa, ince iz
+	if (veri.seviye >= 2 and veri.tur != "lazer") or veri.tur == "duz" or veri.tur == "gudumlu":
 		if _iz == null:
 			_iz = MermiIzi.new()
 			_iz.renk = veri.renk
 			_iz.altin = veri.seviye >= 3
-			_iz.boy = 4 if veri.seviye == 2 else 8
-			_iz.kalin = veri.olcek * 2.0
+			_iz.boy = 3 if veri.seviye == 1 else (4 if veri.seviye == 2 else 8)
+			_iz.kalin = veri.olcek * (1.0 if veri.seviye == 1 else 2.0)
+			_iz.guc = 0.7 if veri.seviye == 1 else 1.0
 			dunya.efektler.add_child(_iz)
 		_iz.ekle(global_position)
 	if veri.tur == "alev":
@@ -130,12 +133,16 @@ func _alana_degdi(a: Area2D) -> void:
 		return
 	if veri.delici and hk in _delinen:
 		return
+	Isabet.sekme_bayragi = false
 	if hk.vur(hasar, self):
 		dunya.isabet += 1
+		# v5.32: yüzeye göre renkli, mermi yönünün tersine saçılan kıvılcım
+		_yuzey = Isabet.KALKAN if Isabet.sekme_bayragi else Isabet.yuzey(hk)
+		Isabet.sekme_bayragi = false
 		if veri.delici and hk.get("patron") != true:
 			# lazer 3: delip geçer
 			_delinen.append(hk)
-			dunya.kivilcim(global_position)
+			_vurus_efekti()
 			return
 		if dunya.denetci and hk is Dusman:
 			dunya.denetci.dusman_vuruldu(dunya, hk)
@@ -150,11 +157,14 @@ func patla() -> void:
 	_bitti = true
 	if veri.tur == "roket":
 		dunya.patlama(global_position, true)
+		_vurus_efekti()
 		for a in dunya.alan_icindeki_hedefler(global_position, veri.alan if veri.alan > 0.0 else ROKET_ALAN):
 			a.vur(1, self)
 	elif veri.tur == "sekme":
 		dunya.patlama(global_position, veri.seviye >= 2)
 		dunya.ses("explosion")
+		hiz = Vector2.DOWN
+		_vurus_efekti()
 		var alan_: float = veri.alan if veri.alan > 0.0 else SEKME_ALAN
 		for a in dunya.alan_icindeki_hedefler(global_position, alan_):
 			a.vur(2, self)
@@ -166,8 +176,16 @@ func patla() -> void:
 				for a in dunya.alan_icindeki_hedefler(p, 22.0):
 					a.vur(1, self)
 	else:
-		dunya.kivilcim(global_position)
+		_vurus_efekti()
 	queue_free()
+
+
+## v5.32: isabet / zemin kıvılcımı: silaha ve seviyeye göre parça sayısı,
+## mermi yönünün tersine saçılma (Isabet, Parcacik.vurus).
+func _vurus_efekti() -> void:
+	var yon := -hiz.normalized() if hiz != Vector2.ZERO else Vector2.UP
+	dunya.isabet_efekti(global_position, yon, _yuzey, Isabet.parca_sayisi(veri.kimlik, veri.seviye),
+		Isabet.SILAH_OLCEK.get(veri.kimlik, 1.0))
 
 
 func _gudum(delta: float) -> void:
@@ -283,6 +301,7 @@ class MermiIzi extends Node2D:
 	var altin := false
 	var boy := 4
 	var kalin := 2.0
+	var guc := 1.0                   # v5.32: seviye 1 izi daha sönük
 	var _p := PackedVector2Array()
 	var _sonuyor := -1.0
 
@@ -310,7 +329,7 @@ class MermiIzi extends Node2D:
 			return
 		for i in range(1, n):
 			var k := float(i) / n
-			var dis := Color(renk, 0.55 * k)
+			var dis := Color(renk, 0.55 * k * guc)
 			draw_line(_p[i - 1], _p[i], dis, kalin * (0.4 + 0.6 * k) + 1.0)
 			if altin:
 				draw_line(_p[i - 1], _p[i], Color(1.0, 0.9, 0.5, 0.8 * k), maxf(1.0, kalin * 0.5 * k))

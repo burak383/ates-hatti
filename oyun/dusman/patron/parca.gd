@@ -13,6 +13,7 @@ var ad := ""
 var hp := 1
 var max_hp := 1
 var flash := 0
+var flash_ara := 0           # v5.32: parlamanın yeniden tetiklenmesine kalan kare (Isabet)
 var t := 0
 var patlama_kalan := 0       # explosions still to come after destruction
 var duman: Array = []        # [Sprite2D, world pos, velocity, life, max life]
@@ -51,7 +52,9 @@ func vur(n := 1) -> bool:
 	if hp <= 0:
 		return false
 	hp = maxi(0, hp - n)
-	flash = 4
+	if flash_ara <= 0:       # v5.32: arka arkaya vuruşlar tek parlamaya birleşir
+		flash = 4
+		flash_ara = Isabet.PARLA_ARA
 	if hp == 0:
 		patlama_kalan = 6
 		t = 0
@@ -65,6 +68,8 @@ func tick(dunya, origin: Vector2) -> void:
 	t += 1
 	if flash > 0:
 		flash -= 1
+	if flash_ara > 0:
+		flash_ara -= 1
 	var here := origin + position
 	if not canli():
 		if patlama_kalan > 0 and t % 5 == 1:
@@ -123,7 +128,8 @@ func parlat_atlas(key: String, r: Rect2, at := Vector2.ZERO) -> void:
 	parlama.flip_h = false
 	parlama.scale = Vector2.ONE
 	parlama.position = at
-	parlama.modulate = Color(2.6, 2.6, 2.6) if flash > 2 else Color(1.8, 1.8, 1.8)
+	var kg := Isabet.kaplama_gucu(flash)
+	parlama.modulate = Color(kg, kg, kg)
 	parlama.visible = true
 
 
@@ -133,7 +139,7 @@ func parlat_serit(serit: Serit, r: Rect2) -> void:
 	# v5.31: iskeletli görünümde parlama bükülmüş örgünün üstünde çizilir
 	if serit is IskeletSerit:
 		parlama.visible = false
-		(serit as IskeletSerit).parlat_bolge(self, r, (2.6 if flash > 2 else 1.8) if flash > 0 and canli() else 0.0)
+		(serit as IskeletSerit).parlat_bolge(self, r, Isabet.kaplama_gucu(flash) if flash > 0 and canli() else 0.0)
 		return
 	if flash <= 0 or not canli() or serit.texture == null or not serit.visible:
 		parlama.visible = false
@@ -147,5 +153,6 @@ func parlat_serit(serit: Serit, r: Rect2) -> void:
 	var ox := serit.capa.x + 1 - r.position.x - r.size.x if serit.sola else -serit.capa.x + r.position.x
 	parlama.offset = Vector2(ox, -serit.capa.y + r.position.y) * k
 	parlama.position = serit.position
-	parlama.modulate = Color(2.6, 2.6, 2.6) if flash > 2 else Color(1.8, 1.8, 1.8)
+	var kg := Isabet.kaplama_gucu(flash)
+	parlama.modulate = Color(kg, kg, kg)
 	parlama.visible = true

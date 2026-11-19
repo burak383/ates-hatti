@@ -94,8 +94,9 @@ func vur(miktar: int, kaynak = null) -> bool:
 	if not olu and _torba != null and _evre == GIZLI:
 		if hedef_kutu == null or not hedef_kutu.monitorable:
 			return false
-		dunya.ses("hit")
-		Parcacik.kivilcim(global_position + Vector2(0, -4), Vector2.UP, 4, Color(1.0, 0.9, 0.6))
+		Isabet.sekme(dunya)
+		if not (kaynak is Mermi):    # v5.32: mermi kendi yönlü kıvılcımını çıkarır
+			Parcacik.kivilcim(global_position + Vector2(0, -4), Vector2.UP, 4, Color(1.0, 0.9, 0.6))
 		return true
 	return super(miktar, kaynak)
 

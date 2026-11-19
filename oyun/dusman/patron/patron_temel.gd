@@ -362,10 +362,12 @@ func vur(miktar: int, _kaynak = null) -> bool:
 		return false
 	if not dunya_kutu(govde).has_point(_kaynak.global_position if _kaynak else pos):
 		return false
-	dunya.ses("hit")
+	dunya.ses(Isabet.ses_hasar(self))
 	if evre == 1:
 		hp -= miktar
-		_parla = 3
+		if _parla_ara <= 0:    # v5.32: parlama kısmi ve sınırlı (Isabet)
+			_parla = Isabet.PARLA_KARE
+			_parla_ara = Isabet.PARLA_ARA
 		if hp <= 0:
 			_start_death()
 	return true
@@ -458,13 +460,16 @@ func _die() -> void:
 # --------------------------------------------------------------- çizim --
 
 func _ciz() -> void:
+	var kalan := _parla
 	if _parla > 0:
 		_parla -= 1
+	if _parla_ara > 0:
+		_parla_ara -= 1
 	var r := renk
 	# Öfke evresinde patron kızıla doğru nabız gibi atar (v5.19).
 	if evre == 1 and ofke_evresi():
 		r = renk.lerp(Color(1.5, 0.55, 0.45), 0.25 + 0.2 * sin(dunya.frame * 0.15))
-	modulate = Color(2.2, 2.2, 2.2, alpha) if _parla > 0 else Color(r, alpha)
+	modulate = Isabet.parlama_rengi(kalan, Color(r, alpha))
 
 
 func _ciz_patron() -> void:

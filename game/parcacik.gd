@@ -24,6 +24,45 @@ static func kivilcim(p: Vector2, yon: Vector2, n := 6, renk := Color(1.0, 0.9, 0
 		aktif._ekle(p, v, randi_range(8, 18), renk, 0, randf_range(0.35, 0.7))
 
 
+## v5.32: bir mermi isabeti. `yon`: mermi yönünün TERSİ (saçılma yönü), `yuzey`:
+## Isabet.METAL / ORGANIK / KALKAN, `n`: parça sayısı (Isabet.parca_sayisi),
+## `olcek`: hız/boy çarpanı (makineli 1, roket 2.5). Kare bütçesi (Isabet.butce)
+## ve toplam tavan aşırı yüklenmede parça sayısını kısar.
+##   metal    sarı-beyaz kıvılcım (parlak, toplamalı)
+##   organik  koyu yeşil-gri toz/sıçrama (kan değil; normal karışım), birkaç sönük kıvılcım
+##   kalkan   mavi-beyaz kıvılcım, dar koni (sekme)
+static func vurus(p: Vector2, yon: Vector2, yuzey: int, n := 8, olcek := 1.0) -> void:
+	if aktif == null or not is_instance_valid(aktif):
+		return
+	if aktif._p.size() > EN_FAZLA - 120:
+		n = n >> 1    # tavana yaklaşıldı: yarısı
+	n = Isabet.butce(n)
+	if n <= 0:
+		return
+	var a0 := yon.angle() if yon != Vector2.ZERO else -PI / 2.0
+	var hv := sqrt(olcek)    # hız ölçeği: roket 2.5x parça ama 1.6x hız
+	match yuzey:
+		Isabet.ORGANIK:
+			var koyu: Array = [Color(0.2, 0.3, 0.17), Color(0.3, 0.38, 0.22), Color(0.36, 0.36, 0.32)]
+			for i in n:
+				var v := Vector2.from_angle(a0 + randf_range(-1.0, 1.0)) * randf_range(0.7, 2.3) * hv
+				aktif._ekle(p, v, randi_range(10, 20), koyu[i % 3], 3, randf_range(1.1, 2.0) * hv)
+			# birkaç sönük, kısa kıvılcım: darbe hissi (kan/et yok)
+			for i in maxi(2, n >> 2):
+				var v2 := Vector2.from_angle(a0 + randf_range(-0.7, 0.7)) * randf_range(1.5, 3.0) * hv
+				aktif._ekle(p, v2, randi_range(5, 9), Color(0.7, 0.75, 0.5), 0, randf_range(0.5, 0.8))
+		Isabet.KALKAN:
+			var mavi: Array = [Color(0.75, 0.92, 1.0), Color(1.0, 1.0, 1.0), Color(0.5, 0.78, 1.0)]
+			for i in n:
+				var v := Vector2.from_angle(a0 + randf_range(-0.65, 0.65)) * randf_range(1.8, 4.2) * hv
+				aktif._ekle(p, v, randi_range(6, 13), mavi[i % 3], 0, randf_range(0.6, 1.0))
+		_:
+			var sari: Array = [Color(1.0, 0.95, 0.75), Color(1.0, 0.8, 0.35), Color(1.0, 0.9, 0.6)]
+			for i in n:
+				var v := Vector2.from_angle(a0 + randf_range(-1.0, 1.0)) * randf_range(1.2, 3.4) * hv
+				aktif._ekle(p, v, randi_range(7, 15), sari[i % 3], 0, randf_range(0.5, 0.9))
+
+
 static func kor(p: Vector2, n := 8, renk := Color(1.0, 0.6, 0.2)) -> void:
 	if aktif == null or not is_instance_valid(aktif):
 		return
@@ -52,6 +91,12 @@ class DumanKat extends Node2D:
 				var t: float = float(q[2]) / float(q[3])
 				c.a *= t
 				draw_circle(q[0], q[6], c)
+			elif q[5] == 3:
+				# v5.32: organik isabet tozu: küçük, kısa ömürlü, normal karışım
+				var c3: Color = q[4]
+				var t3: float = float(q[2]) / float(q[3])
+				c3.a = minf(1.0, t3 * 1.6)
+				draw_circle(q[0], q[6] * (0.6 + 0.4 * t3), c3)
 
 
 func _ready() -> void:
@@ -88,6 +133,8 @@ func _physics_process(_delta: float) -> void:
 			2:
 				q[1] *= 0.97
 				q[6] += 0.08
+			3:
+				q[1] = q[1] * 0.86 + Vector2(0, 0.1)
 		i += 1
 	queue_redraw()
 
@@ -104,7 +151,7 @@ func _draw() -> void:
 			1:
 				c.a = t * 0.9
 				draw_circle(q[0], q[6] * (0.5 + 0.5 * t), c)
-			2:
+			2, 3:
 				duman_var = true
 	if duman_var:
 		# smoke is not additive: draw it through a normal-blend child
