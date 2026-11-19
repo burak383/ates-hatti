@@ -424,6 +424,7 @@ func _start_death() -> void:
 	explosions_left = 26
 	delay = 1
 	dunya.puan_ekle(puan)
+	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	for e in get_tree().get_nodes_in_group("dusman"):
 		if e is DusmanMermisi or e.tur == "shockwave" or e.tur == "grenade":
 			e.queue_free()

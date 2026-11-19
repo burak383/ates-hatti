@@ -533,6 +533,7 @@ func _start_death() -> void:
 	cizgi.visible = false
 	no_player_hit = true
 	dunya.puan_ekle(puan)
+	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	vel = Vector2(0.7 * -yon, -0.6)
 	for e in get_tree().get_nodes_in_group("dusman"):
 		if e is DusmanMermisi or e.tur in ["akbaba_fuze", "tank_mermisi"]:

@@ -21,7 +21,16 @@ var sinir_x := INF              # arena kilidi: kamera bu x'ten öteye gitmez
 var kilit_y := -1.0             # patron kamerayı bu yükseklikte tutabilir
 var guvenli_y := -1.0           # oyuncunun en son bir şeye bastığı yerdeki kamera
 var guvenli_x := -1.0
-var _sarsinti := 0.0
+# v5.32: trauma tabanlı sarsıntı (GeriBildirim). Genlik = trauma² x MAKS_PX x ayar
+# çarpanı; yön gürültüyle değişir, trauma düzgün söner, konum tam piksel.
+const SONUM := 0.4             # trauma/sn: 0,6 -> 1,5 sn, 0,9 -> 2,25 sn
+const MAKS_PX := 10.0          # trauma 1, ORTA ayarda en büyük kayma
+const GURULTU_HIZ := 24.0      # gürültüde saniyedeki adım (yön değişim sıklığı)
+var _trauma := 0.0
+var _tekme := Vector2.ZERO     # patlama / tepme yönünde kısa itme (px)
+var _zaman := 0.0
+var _gurultu: FastNoiseLite
+var sarsinti_ofset := Vector2.ZERO   # son karede uygulanan kayma (ölçüm için)
 var _oto_sira := 0
 var _oto_hedef := -1.0
 
@@ -34,6 +43,10 @@ var cam_onceki := Vector2.ZERO
 
 func kur(d) -> void:
 	dunya = d
+	_gurultu = FastNoiseLite.new()
+	_gurultu.noise_type = FastNoiseLite.TYPE_PERLIN
+	_gurultu.frequency = 1.0
+	_gurultu.seed = 5032
 	anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	position_smoothing_enabled = false
 	process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -51,8 +64,42 @@ func baslat(nokta: Vector2) -> void:
 	reset_physics_interpolation()
 
 
+## Eski imza: `sure` (sn) trauma düzeyine çevrilir (0,03 sn -> 0,14 ... 0,4 sn -> 0,75).
+## Art arda çağrılar birikmez, en büyüğü kalır.
 func salla(sure := 0.3) -> void:
-	_sarsinti = maxf(_sarsinti, sure)
+	trauma_ekle(clampf(0.08 + sure * 1.7, 0.1, 0.75), Vector2.ZERO, 1.0, true)
+
+
+## trauma 0-1. `yon` boş değilse o yönde kısa bir tekme de verir.
+## `en_az`: true ise eklemez, trauma'yı en az bu düzeye çıkarır (eski salla gibi).
+## `tavan`: bu çağrı trauma'yı bunun üstüne çıkarmaz.
+func trauma_ekle(t: float, yon := Vector2.ZERO, tavan := 1.0, en_az := false) -> void:
+	if GeriBildirim.sarsinti_carpani() <= 0.0:
+		return
+	var hedef := minf(t if en_az else _trauma + t, tavan)
+	_trauma = maxf(_trauma, hedef)
+	if yon != Vector2.ZERO:
+		_tekme = (_tekme + yon.normalized() * minf(t * 9.0, 6.0)).limit_length(7.0)
+
+
+func _sarsinti_ofset(delta: float) -> Vector2:
+	var carpan := GeriBildirim.sarsinti_carpani()
+	if carpan <= 0.0:
+		_trauma = 0.0
+		_tekme = Vector2.ZERO
+		return Vector2.ZERO
+	if _trauma <= 0.0 and _tekme == Vector2.ZERO:
+		return Vector2.ZERO
+	_trauma = maxf(0.0, _trauma - SONUM * delta)
+	_zaman += delta
+	var g := Vector2(_gurultu.get_noise_2d(_zaman * GURULTU_HIZ, 0.0),
+		_gurultu.get_noise_2d(_zaman * GURULTU_HIZ, 77.0)) * 2.6
+	var o := g.limit_length(1.0) * (_trauma * _trauma * MAKS_PX * carpan)
+	o += _tekme * carpan
+	_tekme *= 0.7
+	if _tekme.length() < 0.4:
+		_tekme = Vector2.ZERO
+	return o.round()
 
 
 func guncelle(delta: float) -> void:
@@ -108,10 +155,8 @@ func guncelle(delta: float) -> void:
 			elif s.y - 18.0 > ALT and dunya.allow_scroll_down:
 				cam.y = minf(minf(o.global_position.y - 18.0 - ALT, ust_y - 18.0 - 32.0), cam.y + YETISME_Y)
 	dunya.cam = _sinirla(cam)
-	var off := Vector2.ZERO
-	if _sarsinti > 0.0:
-		_sarsinti -= delta
-		off = Vector2(0, 2 if int(_sarsinti * 30.0) & 1 else -2)
+	var off := _sarsinti_ofset(delta)
+	sarsinti_ofset = off
 	position = dunya.cam.floor() + off
 
 

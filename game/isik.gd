@@ -130,6 +130,10 @@ static func hale_sprite(renk: Color, cap: float) -> Sprite2D:
 
 ## A short flash of light at p (explosions, muzzle flashes, impacts).
 static func parla(p: Vector2, renk: Color, boy := 1.0, sure := 12, guc := 1.2) -> void:
+	# v5.32: FLAŞ AZALT açıkken büyük ışık patlamaları (roket, patron) yumuşar
+	if boy >= 1.0 and GeriBildirim.flas_azalt():
+		guc *= GeriBildirim.flas_olcek()
+		boy *= 0.8
 	if aktif != null and is_instance_valid(aktif):
 		aktif._parla(p, renk, boy, sure, guc)
 

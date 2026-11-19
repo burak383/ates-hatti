@@ -620,6 +620,7 @@ func _basla_olum() -> void:
 	acik = 1.0
 	no_player_hit = true
 	dunya.puan_ekle(puan)
+	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	for m in isaretler:
 		m.visible = false
 	for e in get_tree().get_nodes_in_group("dusman"):

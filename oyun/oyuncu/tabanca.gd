@@ -157,6 +157,7 @@ func ates() -> void:
 		o.dunya.aktorler.add_child(m)
 		o.dunya.atis += 1
 	o.dunya.ses(v.ses)
+	GeriBildirim.ates_titresim(o, v.kimlik)    # v5.32: gamepad (silaha göre çok hafif)
 	HDIsik.parla(namlu, v.renk, 0.5 + 0.2 * (v.seviye - 1), 4 + 2 * (v.seviye - 1), 0.9)
 	if o.dron and is_instance_valid(o.dron):
 		o.dron.ates(Vector2.from_angle(deg_to_rad(aci)))

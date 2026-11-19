@@ -558,6 +558,7 @@ func meydan_bitir(basari: bool, neden := "") -> void:
 func oyuncu_vuruldu(o, sebep: String, olumcul: bool) -> void:
 	vurulma += 1
 	carpan = 1.0    # ARCADE: vurulunca çarpan x1'e döner
+	GeriBildirim.oyuncu_vuruldu(self, o, olumcul)    # v5.32: sarsıntı + titreşim
 	if sebep == "nehir":
 		nehre_dusme += 1
 	if hit_log:
@@ -583,6 +584,8 @@ func isinla(nokta: Vector2, o = null) -> void:
 
 func duraklat(acik: bool) -> void:
 	duraklatildi = acik
+	if acik:
+		GeriBildirim.durdur()
 	aktorler.process_mode = Node.PROCESS_MODE_DISABLED if acik else Node.PROCESS_MODE_INHERIT
 	efektler.process_mode = aktorler.process_mode
 	Ses.play("pause")
@@ -596,6 +599,7 @@ func bolum_bitti() -> void:
 		return
 	print("V5 BOLUM BITTI %d kare=%d" % [bolum_no, frame])
 	tamam = true
+	GeriBildirim.durdur()
 	# v5.20: bölüm sonunda eskiden her şey donuyordu. Şimdi düşmanlar durur,
 	# düşman mermileri kıvılcımla söner; oyuncu ve oyuncunun mermileri
 	# çalışmaya devam eder (oyuncu yere iner, silahını kaldırır).
@@ -872,6 +876,8 @@ func patlama(p: Vector2, buyuk := false) -> void:
 	e.position = p
 	e.buyuk = buyuk
 	efektler.add_child(e)
+	# v5.32: büyük patlama ekranı sarsar, yakındaki oyuncunun padı titrer
+	GeriBildirim.patlama(self, p, buyuk)
 
 
 func kivilcim(p: Vector2, renk := Color(1.0, 0.55, 0.3)) -> void:

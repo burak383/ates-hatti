@@ -514,6 +514,7 @@ func _start_death() -> void:
 	serit.position = Vector2.ZERO
 	no_player_hit = true
 	dunya.puan_ekle(puan)
+	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	elev = 0
 	_play(IDLE[0], 12)
 	for e in get_tree().get_nodes_in_group("dusman"):

@@ -83,6 +83,14 @@ const KARAKTER_ONEK := ["p", "pg"]
 var mermi_hizi := 1
 const MERMI_HIZI_ADLARI := ["YAVAŞ", "NORMAL", "HIZLI"]
 const MERMI_CARPAN := [0.6, 0.75, 1.0]
+## v5.32: oyun hissi (AYARLAR > GÖRÜNTÜ VE SES). Kamera sarsıntısı 0-100
+## (0 kapalı, 50 orta = varsayılan, 100 çok güçlü; bkz. GeriBildirim),
+## flaş azaltma (büyük ışık parlamaları yumuşar) ve gamepad titreşimi.
+var sarsinti := 50
+var flas_azalt := false
+var titresim := true
+const SARSINTI_ADIM := 25
+const SARSINTI_ADLARI := ["KAPALI", "HAFİF", "ORTA", "GÜÇLÜ", "ÇOK GÜÇLÜ"]
 signal degisti
 
 
@@ -149,6 +157,9 @@ func _ready() -> void:
 		mermi_hizi = clampi(int(cfg.get_value("ayar", "mermi_hizi", mermi_hizi)), 0, 2)
 		otomatik_ates = bool(cfg.get_value("ayar", "otomatik_ates", otomatik_ates))
 		grafik_hd = bool(cfg.get_value("ayar", "grafik_hd", grafik_hd))
+		sarsinti = clampi(int(cfg.get_value("ayar", "sarsinti", sarsinti)), 0, 100)
+		flas_azalt = bool(cfg.get_value("ayar", "flas_azalt", flas_azalt))
+		titresim = bool(cfg.get_value("ayar", "titresim", titresim))
 	# test options: --zorluk kolay|normal|zor, --karakter 0|1|2 (not saved)
 	var a := OS.get_cmdline_user_args()
 	var ki := a.find("--karakter")
@@ -236,6 +247,9 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
 	cfg.set_value("ayar", "otomatik_ates", otomatik_ates)
 	cfg.set_value("ayar", "grafik_hd", grafik_hd)
+	cfg.set_value("ayar", "sarsinti", sarsinti)
+	cfg.set_value("ayar", "flas_azalt", flas_azalt)
+	cfg.set_value("ayar", "titresim", titresim)
 	cfg.save(PATH)
 
 

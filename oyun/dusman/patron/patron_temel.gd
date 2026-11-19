@@ -421,6 +421,7 @@ func _start_death() -> void:
 	air = false
 	pos.y = floor_y
 	dunya.puan_ekle(puan)
+	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	dunya.oldurulen += 1
 	# v5.21 ARCADE puan çarpanı
 	dunya.carpan =minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)

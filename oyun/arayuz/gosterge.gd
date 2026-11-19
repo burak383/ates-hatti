@@ -99,6 +99,13 @@ class Ust extends Node2D:
 	var harfler: Array = []
 	var seviye := 1
 	var degisim := 0         # v5.19: silah değişince rozet halkası için kalan kare (40'tan iner)
+	# v5.32: vurulma tepkisi. vurma: kalan kare (VURMA_SURE'den iner); eski_hp:
+	# vurulmadan önceki can (kaybolan kalpler [hp, eski_hp) yanıp söner)
+	const VURMA_SURE := 30
+	var vurma := 0
+	var can_onceki := 0
+	var eski_hp := 0
+	var hazir := false
 
 	func _ready() -> void:
 		for p in Ayar.KARAKTER_ONEK:
@@ -132,14 +139,17 @@ class Ust extends Node2D:
 			else:
 				var ust_satir := etiket + " x" + str(can)
 				var ux: float = X.call(30.0, Mini.genislik(ust_satir))
-				Mini.yaz(self, etiket, Vector2(ux, 5), Color("ff6a50") if no == 1 else Color("8ae060"))
+				# v5.32: vurulunca kalpler ve can yazısı kısa sarsılır (SARSINTI ayarına uyar)
+				var sk := _vurma_sars()
+				Mini.yaz(self, etiket, Vector2(ux, 5) + sk, Color("ff6a50") if no == 1 else Color("8ae060"))
 				if not can_yanip:
-					Mini.yaz(self, "x", Vector2(ux + 12, 5), Color("c8bce0"))
-					Mini.yaz(self, str(can), Vector2(ux + 18, 5), Color("ffffff"))
+					Mini.yaz(self, "x", Vector2(ux + 12, 5) + sk, Color("c8bce0"))
+					Mini.yaz(self, str(can), Vector2(ux + 18, 5) + sk, Color("ffffff"))
 				if hp_max > 1:
 					for i in hp_max:
 						var pip_x: float = X.call(30.0 + i * 7, 5.0)
-						_pip(Vector2(pip_x, 14), (i < hp) if not sag else (hp_max - 1 - i < hp))
+						var j := i if not sag else hp_max - 1 - i      # soldan sağa kalp sırası
+						_pip(Vector2(pip_x, 14) + sk, j < hp, j)
 				var ex := 30.0 + maxf(30.0, hp_max * 7.0 if hp_max > 1 else 0.0) + 6.0
 				_amblem(Vector2(X.call(ex, 20.0), 4), renkler[silah], harfler[silah], SilahIkon.SILAH[silah] if silah < SilahIkon.SILAH.size() else "normal")
 				# v5.19: yeni silahta rozet beyaz parlar ve silah renginde bir halka
@@ -254,12 +264,44 @@ class Ust extends Node2D:
 			draw_rect(Rect2(p.x, p.y, fw, 1), c.lightened(0.45))
 		draw_rect(Rect2(p.x + roundf(w * kizgin), p.y - 1, 1, 5), Color(1.0, 0.85, 0.6, 0.8))
 
-	func _pip(p: Vector2, dolu: bool) -> void:
+	## v5.32: vurulma sarsıntısı (px); iki karede bir yön değiştirir, söner.
+	func _vurma_sars() -> Vector2:
+		var carpan := minf(GeriBildirim.sarsinti_carpani(), 1.5)
+		if vurma <= 0 or carpan <= 0.0:
+			return Vector2.ZERO
+		var g := 2.2 * carpan * float(vurma) / VURMA_SURE
+		var yon := 1.0 if (vurma >> 1) & 1 == 0 else -1.0
+		return Vector2(roundf(g * yon), roundf(g * 0.5 * (1.0 if (vurma >> 2) & 1 == 0 else -1.0)))
+
+	## Son kalbin nabzı: iki atımlı (dup-dup), 0..1.
+	func _nabiz() -> float:
+		var f := kare % 64
+		return clampf(maxf(1.0 - absf(f - 5.0) / 5.0, 0.65 * (1.0 - absf(f - 17.0) / 5.0)), 0.0, 1.0)
+
+	func _pip(p: Vector2, dolu: bool, j := -1) -> void:
 		draw_rect(Rect2(p.x - 1, p.y - 1, 7, 6), KOYU)
+		# yeni kaybolan kalp: kızıl-beyaz yanıp söner, sonra söner (FLAŞ AZALT: yumuşak kızıl)
+		if not dolu and vurma > 0 and j >= hp and j < eski_hp:
+			var k := float(vurma) / VURMA_SURE
+			var yan := 1.0 if (GeriBildirim.flas_azalt() or (vurma >> 1) & 1 == 0) else 0.0
+			var c := Color(1.0, 0.25, 0.2).lerp(Color(1.0, 0.85, 0.8), 0.0 if GeriBildirim.flas_azalt() else yan)
+			draw_rect(Rect2(p, Vector2(5, 4)), Color(c, clampf(k * 1.4, 0.0, 1.0) * (0.55 + 0.45 * yan)))
+			return
 		if dolu:
-			draw_rect(Rect2(p, Vector2(5, 4)), Color("4ac850"))
-			draw_rect(Rect2(p, Vector2(5, 1)), Color("b8ff90"))
-			draw_rect(Rect2(p.x, p.y + 3, 5, 1), Color("2a8a3a"))
+			var son_kalp := hp == 1 and hp_max > 1 and j == 0
+			if son_kalp:
+				# can azaldı: son kalp nabız gibi atar, kızıla döner ve büyür
+				var n := _nabiz()
+				var guc := n * (0.5 if GeriBildirim.flas_azalt() else 1.0)
+				if n > 0.55:
+					draw_rect(Rect2(p.x - 1, p.y - 1, 7, 6), Color(1.0, 0.3, 0.25, 0.45 * guc))
+				draw_rect(Rect2(p, Vector2(5, 4)), Color("c4302a").lerp(Color("ff5a4a"), guc))
+				draw_rect(Rect2(p, Vector2(5, 1)), Color("ff9a8a").lerp(Color("ffe0d0"), guc))
+				draw_rect(Rect2(p.x, p.y + 3, 5, 1), Color("7a1a1a"))
+			else:
+				draw_rect(Rect2(p, Vector2(5, 4)), Color("4ac850"))
+				draw_rect(Rect2(p, Vector2(5, 1)), Color("b8ff90"))
+				draw_rect(Rect2(p.x, p.y + 3, 5, 1), Color("2a8a3a"))
 		else:
 			draw_rect(Rect2(p, Vector2(5, 4)), Color(0.2, 0.12, 0.26))
 
@@ -436,6 +478,14 @@ func _ust_doldur(u: Ust, p) -> void:
 	u.kare = dunya.frame
 	u.can = maxi(0, p.canlar)
 	u.can_yanip = lives_flash > 0 and (lives_flash >> 3) & 1 == 1
+	# v5.32: can ya da kalp azaldıysa vurulma tepkisi başlar
+	if u.hazir and (p.can.kalan < u.hp or p.canlar < u.can_onceki):
+		u.vurma = Ust.VURMA_SURE
+		u.eski_hp = u.hp
+	elif u.vurma > 0:
+		u.vurma -= 1
+	u.hazir = true
+	u.can_onceki = p.canlar
 	u.hp = p.can.kalan
 	u.hp_max = p.can.en_cok
 	# Silah değişti mi (bölüm başındaki ilk kare sayılmaz)? Değiştiyse rozet

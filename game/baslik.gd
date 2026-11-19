@@ -448,8 +448,9 @@ func _sayfa_kur(ad: String) -> void:
 		"ayar2":
 			genislik = 236.0
 			satirlar = [["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"], ["grafik", "GRAFİK"],
-				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["geri", "GERİ"]]
-			ust = 86.0
+				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["sarsinti", "SARSINTI"],
+				["flasazalt", "FLAŞ AZALT"], ["titresim", "TİTREŞİM"], ["geri", "GERİ"]]
+			ust = 70.0
 			adim = 12.5
 		"modlar":
 			# ÖZEL MODLAR: ana menüdeki TEST BOTU da buraya taşındı.
@@ -699,6 +700,13 @@ func _deger(id: String) -> String:
 			return "< HD-2D >" if Ayar.grafik_hd else "< KLASİK >"
 		"tamekran":
 			return "< AÇIK >" if Ayar.tam_ekran else "< KAPALI >"
+		# v5.32: oyun hissi
+		"sarsinti":
+			return "< %s >" % Ayar.SARSINTI_ADLARI[_sarsinti_sira()]
+		"flasazalt":
+			return "< AÇIK >" if Ayar.flas_azalt else "< KAPALI >"
+		"titresim":
+			return "< AÇIK >" if Ayar.titresim else "< KAPALI >"
 		"egitim":
 			return ("< AÇIK >" if not Ayar.egitim_bitti else "< BİTTİ >") if Ayar.egitim else "< KAPALI >"
 		"karakter":
@@ -741,7 +749,7 @@ func _aciklama(id: String) -> String:
 		"dil":
 			return "Menülerin, hikâyenin ve ipuçlarının dili."
 		"ayar2":
-			return "Müzik, efekt, mermiler, grafik ve ekran."
+			return "Müzik, efekt, mermiler, grafik, ekran ve titreşim."
 		"isi":
 			return "Silah ateş ettikçe ısınır, kızınca sert vurur.\nKilitlenince yeşilde ateşle: soğutma dalgası!"
 		"jenerik":
@@ -776,6 +784,12 @@ func _aciklama(id: String) -> String:
 			return "KESKİN: ekranı doldurur, pikseller net\nTAM KAT: sadece tam katlarla büyütür"
 		"tamekran":
 			return "F11 ya da Alt+Enter ile de değişir."
+		"sarsinti":
+			return "Patlamalarda ve vurulunca ekranın sarsılması.\nKAPALI: ekran hiç oynamaz"
+		"flasazalt":
+			return "AÇIK: patlamaların parlak ışık flaşları yumuşar\n(ışığa duyarlı oyuncular için)"
+		"titresim":
+			return "Oyun kolu titreşimi: ateş, vurulma, patlama.\nTitreşimi olmayan kolda etkisizdir."
 		"egitim":
 			return "Yeni başlayanlar için görevler: zıpla, ateş et,\nyat, atıl... AÇIK seçince baştan gösterilir."
 		"karakter":
@@ -870,7 +884,7 @@ func _physics_process(_delta: float) -> void:
 	if sayfa == "giris":
 		if hit & (Girdi.START | Girdi.ZIPLA) and t > 20:
 			Ses.play("menu")
-			flas.color.a = 0.45
+			flas.color.a = 0.45 * GeriBildirim.flas_olcek()
 			_sayfa_kur("ana")
 		return
 	if hit & Girdi.YUKARI:
@@ -897,6 +911,11 @@ func _physics_process(_delta: float) -> void:
 		_sec(ids[satir])
 	elif hit & (Girdi.SELECT | Girdi.ATES) and sayfa != "ana":
 		_geri()
+
+
+# v5.32: SARSINTI ayarının kademe sırası (0-4)
+func _sarsinti_sira() -> int:
+	return clampi(roundi(float(Ayar.sarsinti) / Ayar.SARSINTI_ADIM), 0, Ayar.SARSINTI_ADLARI.size() - 1)
 
 
 func _degistir(id: String, step: int) -> void:
@@ -933,6 +952,21 @@ func _degistir(id: String, step: int) -> void:
 		"tamekran":
 			Ayar.tam_ekran = not Ayar.tam_ekran
 			Ayar.ayar_degisti()
+		"sarsinti":
+			Ayar.sarsinti = clampi(_sarsinti_sira() + step, 0, Ayar.SARSINTI_ADLARI.size() - 1) * Ayar.SARSINTI_ADIM
+			Ayar.ayar_degisti()
+		"flasazalt":
+			Ayar.flas_azalt = not Ayar.flas_azalt
+			Ayar.ayar_degisti()
+		"titresim":
+			Ayar.titresim = not Ayar.titresim
+			Ayar.ayar_degisti()
+			if Ayar.titresim:
+				# denemek için kısa bir titreşim
+				for dev in Input.get_connected_joypads():
+					Input.start_joy_vibration(dev, 0.3, 0.6, 0.25)
+			else:
+				GeriBildirim.durdur()
 		"egitim":
 			if Ayar.egitim and Ayar.egitim_bitti:
 				Ayar.egitim_bitti = false      # start the tasks over
@@ -971,7 +1005,7 @@ func _sec(id: String) -> void:
 		var ne := Magaza.sec(id.substr(2))
 		Ses.play("weapon" if ne == "alindi" else ("menu" if ne in ["takildi", "cikti"] else "hit"))
 		if ne == "alindi":
-			flas.color.a = 0.3
+			flas.color.a = 0.3 * GeriBildirim.flas_olcek()
 		_guncelle()
 		return
 	match id:
@@ -981,7 +1015,7 @@ func _sec(id: String) -> void:
 		"basla":
 			Ses.play("start")
 			Ses.stop_song()
-			flas.color.a = 0.85
+			flas.color.a = 0.85 * GeriBildirim.flas_olcek()
 			cikis = 50
 		"cikis":
 			secim.emit("cikis")
@@ -1003,7 +1037,7 @@ func _sec(id: String) -> void:
 			_ozel = id
 			Ses.play("start")
 			Ses.stop_song()
-			flas.color.a = 0.85
+			flas.color.a = 0.85 * GeriBildirim.flas_olcek()
 			cikis = 50
 		"ayar2":
 			Ses.play("menu")

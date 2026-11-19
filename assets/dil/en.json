@@ -671,5 +671,17 @@
 "ARACA BİN: AŞAĞI": "BOARD VEHICLE: DOWN",
 "ÇELİK KAPLAN": "STEEL TIGER",
 "ARAÇ PATLIYOR!": "VEHICLE CRITICAL!",
-"ARKA PLAN HEDEFİ!": "BACKGROUND TARGET!"
+"ARKA PLAN HEDEFİ!": "BACKGROUND TARGET!",
+"SARSINTI": "SCREEN SHAKE",
+"FLAŞ AZALT": "REDUCE FLASHES",
+"TİTREŞİM": "RUMBLE",
+"KAPALI": "OFF",
+"HAFİF": "LIGHT",
+"ORTA": "MEDIUM",
+"GÜÇLÜ": "STRONG",
+"ÇOK GÜÇLÜ": "VERY STRONG",
+"Patlamalarda ve vurulunca ekranın sarsılması.\nKAPALI: ekran hiç oynamaz": "Screen shake on explosions and hits.\nOFF: the screen never moves",
+"AÇIK: patlamaların parlak ışık flaşları yumuşar\n(ışığa duyarlı oyuncular için)": "ON: bright explosion flashes are softened\n(for players sensitive to light)",
+"Oyun kolu titreşimi: ateş, vurulma, patlama.\nTitreşimi olmayan kolda etkisizdir.": "Gamepad rumble: shots, hits, explosions.\nHas no effect on pads without rumble.",
+"Müzik, efekt, mermiler, grafik, ekran ve titreşim.": "Music, sound, bullets, graphics, screen and rumble."
 }

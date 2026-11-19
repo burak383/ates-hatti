@@ -159,7 +159,7 @@ func _sur(delta: float) -> void:
 		dunya.ses("cannon")
 		_tepme = 3.0
 		velocity.x -= 30.0 * (1.0 if not sola else -1.0) * cos(_namlu)
-		dunya.salla(0.08)
+		GeriBildirim.arac_topu(dunya, surucu, Vector2.from_angle(_namlu))    # v5.32
 		Parcacik.duman(_namlu_ucu(), 3, Color(0.7, 0.7, 0.7, 0.6))
 
 
