@@ -228,13 +228,18 @@ func simsek_isigi() -> float:
 	if _simsek_t <= 0.0:
 		return 0.0
 	var t := 0.45 - _simsek_t
+	# v5.32: ARKA PLAN EFEKTLERİ: SAKİN: çift çakma yok, tek yumuşak ve sönük parıltı;
+	# EKRAN FLAŞLARI da tam ekran şimşeği kısar (KAPALI: yalnız gök gürültüsü)
+	if Erisim.sakin():
+		return 0.14 * sin(t / 0.45 * PI) * Erisim.flas_carpan()
+	var k := Erisim.flas_carpan()
 	if t < 0.06:
-		return 0.55
+		return 0.55 * k
 	if t < 0.12:
-		return 0.1
+		return 0.1 * k
 	if t < 0.18:
-		return 0.42
-	return 0.42 * (1.0 - (t - 0.18) / 0.27)
+		return 0.42 * k
+	return 0.42 * (1.0 - (t - 0.18) / 0.27) * k
 
 
 class Cizim extends Node2D:

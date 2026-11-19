@@ -591,6 +591,8 @@ func _show_title() -> void:
 	b.level_i = level_i
 	b.surum = SURUM
 	b.giris_atla = args.has("menu") or not ilk_baslik
+	# v5.32: ilk açılışta ışığa duyarlılık uyarısı (bir kez; test / bot koşularında yok)
+	b.uyari_goster = ilk_baslik and not Ayar.isik_uyarisi_goruldu and not _test_kosusu()
 	ilk_baslik = false
 	for i in pickable + 1:
 		b.level_adlari.append(_level_adi(i))
@@ -599,6 +601,15 @@ func _show_title() -> void:
 	add_child(b)
 	perde.ac()
 	Ses.song("baslik")
+
+
+## v5.32: bot / test seçenekleriyle başlatıldıysa true (ilk açılış uyarısı gösterilmez).
+func _test_kosusu() -> bool:
+	for k in ["test-botu", "bolum", "shots", "input", "frames", "ekran", "sahne", "kontrol-ekrani", "meydan",
+			"gizli-son", "baslik-sayfa", "otopilot", "olcum", "dusman-denet", "arcade", "menu", "trace", "konum"]:
+		if args.has(k):
+			return true
+	return false
 
 
 func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
@@ -1202,7 +1213,7 @@ func _physics_process(_delta: float) -> void:
 			var kalan: int = int(meydan_g.sure[2]) * 60 - dunya.frame
 			var m := Meydan.madalya(meydan_g, dunya.frame)
 			_mod_yazi.text = "%s  %s" % [Meydan.sure_yazi(dunya.frame), Dil.cevir(Meydan.MADALYA_AD[m])]
-			_mod_yazi.color = Color("ff6a5a") if kalan < 600 and (frame >> 3) & 1 else Meydan.MADALYA_RENK[m]
+			_mod_yazi.color = Color("ff6a5a") if kalan < 600 and Erisim.bit(frame, 3) else Meydan.MADALYA_RENK[m]
 	prev_input = _read_input() if frame > 0 else 0
 	while script_next < script_steps.size() and script_steps[script_next][0] <= frame:
 		script_held = script_steps[script_next][1]

@@ -77,15 +77,15 @@ func davran(_delta: float) -> void:
 				_t = ates_arasi(BEKLE)
 	var f := 0
 	match _evre:
-		1: f = 1 if (_t >> 2) & 1 else 0
-		2: f = 2 if (_t >> 1) & 1 else 3
+		1: f = 1 if Erisim.bit(_t, 2) else 0
+		2: f = 2 if Erisim.bit(_t, 1) else 3
 		3: f = 4
 	anahtar = "lazer_%d" % f
 	kod_attr = 0x40 if _sola else 0
 	var acik := _evre == 2
 	var boy := _isin_boyu() if acik else 0.0
 	_isin.uzunluk = boy
-	_isin.kalin = 1 if acik and (_t >> 1) & 1 else 0
+	_isin.kalin = 1 if acik and Erisim.bit(_t, 1) else 0
 	_isin.queue_redraw()
 	_isin_alan.monitorable = acik and ATES - _t >= 4
 	if acik:

@@ -164,7 +164,7 @@ func _dalis() -> void:
 		1:
 			t -= 1
 			_bas_git(pos.move_toward(_p0, 3.0))
-			_isaretler[0].modulate.a = 0.4 + 0.6 * float((dunya.frame >> 2) & 1)
+			_isaretler[0].modulate.a = 0.4 + 0.6 * float(Erisim.bit(dunya.frame, 2))
 			if _isaretler.size() > 1:
 				_isaretler[1].modulate.a = _isaretler[0].modulate.a
 			if dunya.frame % 4 == 0:
@@ -362,7 +362,7 @@ func _die() -> void:
 
 func _ciz_patron() -> void:
 	sprite.visible = false
-	warn.visible = warn_t > 0 and (warn_t >> 2) & 1 == 0
+	warn.visible = warn_t > 0 and Erisim.bit(warn_t, 2) == 0
 	warn.position = Vector2(-8, -90)
 	if pos.y > floor_y:
 		warn.position.y = floor_y - 60 - pos.y

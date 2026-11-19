@@ -47,7 +47,7 @@ func davran(delta: float) -> void:
 				dunya.ses("warning")
 		1:
 			_t -= 1
-			_isaret.visible = (_t >> 3) & 1 == 0
+			_isaret.visible = Erisim.bit(_t, 3) == 0
 			_isaret.position = Vector2(dunya.cam.x + Dunya.VIEW.x - 22, _zemin - 44)
 			if _t <= 0:
 				_isaret.visible = false
@@ -64,6 +64,6 @@ func davran(delta: float) -> void:
 		_dikme.size = Vector2(8, global_position.y - 8 - dunya.cam.y + 4)
 		var ust: float = dunya.cam.y - 10 - global_position.y
 		Kutular.boyutla(_alan, Rect2(-22, ust, 44, _zemin - 15.0 - dunya.cam.y + 10))
-		anahtar = "kiris_%d" % ((dunya.frame >> 3) & 1)
+		anahtar = "kiris_%d" % (Erisim.bit(dunya.frame, 3))
 	else:
 		anahtar = "-"

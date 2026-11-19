@@ -369,7 +369,7 @@ func _fuze() -> void:
 		1:
 			t -= 1
 			for m in _isaretler:
-				m.modulate.a = 0.4 + 0.6 * float((dunya.frame >> 2) & 1)
+				m.modulate.a = 0.4 + 0.6 * float(Erisim.bit(dunya.frame, 2))
 			if t <= 0:
 				adim = 2
 				t = 0
@@ -454,7 +454,7 @@ func _lazer() -> void:
 			t = 50
 		1:
 			t -= 1
-			_isin.visible = (t >> 2) & 1 == 0 or t < 12
+			_isin.visible = Erisim.bit(t, 2) == 0 or t < 12
 			if t <= 0:
 				if not pp.canli():
 					_isin.visible = false
@@ -467,7 +467,7 @@ func _lazer() -> void:
 		2:
 			t -= 1
 			var kal := 6.0 + sin(t * 0.9) * 1.5
-			_isin.color = Color(1, 0.85, 0.85) if (t >> 1) & 1 else Color(1, 0.35, 0.3)
+			_isin.color = Color(1, 0.85, 0.85) if Erisim.bit(t, 1) else Color(1, 0.35, 0.3)
 			_isin.size = Vector2(Dunya.VIEW.x, kal)
 			_isin.position = Vector2(dunya.cam.x, _isin_y - kal / 2.0)
 			_isin_alan.monitorable = true
@@ -634,7 +634,7 @@ func _yagmur() -> void:
 		1:
 			t -= 1
 			for m in _isaretler:
-				m.modulate.a = 0.4 + 0.6 * float((dunya.frame >> 2) & 1)
+				m.modulate.a = 0.4 + 0.6 * float(Erisim.bit(dunya.frame, 2))
 			if t <= 0:
 				for x in _hedefler:
 					var r = dunya.dogur(yagmur_tur, Vector2(x, dunya.cam.y - 10), yagmur_attrs)

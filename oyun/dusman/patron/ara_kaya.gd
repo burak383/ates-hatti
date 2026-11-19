@@ -111,7 +111,7 @@ func _leap() -> void:
 			adim = 1
 		1:
 			mark.global_position = Vector2(target_x - 12, floor_y + 6)
-			mark.visible = (t >> 2) & 1 == 0
+			mark.visible = Erisim.bit(t, 2) == 0
 			t -= 1
 			if t <= 0:
 				air = true

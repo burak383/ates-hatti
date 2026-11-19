@@ -274,7 +274,7 @@ func _olum_isle(delta: float) -> void:
 	velocity.x = 0.0
 	move_and_slide()
 	_patla_t -= 1
-	_flash = 2 if (_patla_t >> 2) & 1 else 0
+	_flash = 2 if Erisim.bit(_patla_t, 2) else 0
 	if _patla_t % 6 == 0:
 		Parcacik.kivilcim(global_position + Vector2(randf_range(-16, 16), randf_range(-26, -8)), Vector2.UP, 3, Color(1.0, 0.7, 0.3))
 		Parcacik.duman(global_position + Vector2(0, -20), 1, Color(0.2, 0.2, 0.22, 0.8))
@@ -323,7 +323,7 @@ func _yerlestir_cizim() -> void:
 	_kule.position = Vector2(-14 if not sola else -10, -34 + sars)
 	var renk := Color.WHITE
 	if _flash > 0:
-		renk = Color(2.0, 1.4, 1.2) if not _olu else Color(1.8, 0.6, 0.4)
+		renk = Erisim.parlak_renk(Color(2.0, 1.4, 1.2) if not _olu else Color(1.8, 0.6, 0.4))
 	elif can <= CAN / 3:
 		renk = Color(0.85, 0.8, 0.75)
 	_govde.modulate = renk
@@ -355,7 +355,7 @@ func _draw() -> void:
 		var c := Color(0.45, 0.9, 0.35) if oran > 0.5 else (Color(1.0, 0.8, 0.25) if oran > 0.25 else Color(1.0, 0.3, 0.25))
 		draw_rect(Rect2(x0, -43, roundf(w * oran), 2), c)
 	# binme oku
-	elif _yakin and (_t >> 3) & 1:
+	elif _yakin and Erisim.bit(_t, 3):
 		var y := -50.0 + float((_t >> 4) & 1)
 		draw_colored_polygon(PackedVector2Array([Vector2(-5, y), Vector2(5, y), Vector2(0, y + 6)]), Color(0.06, 0.06, 0.1))
 		draw_colored_polygon(PackedVector2Array([Vector2(-3, y + 1), Vector2(3, y + 1), Vector2(0, y + 4)]), Color(1.0, 0.9, 0.4))

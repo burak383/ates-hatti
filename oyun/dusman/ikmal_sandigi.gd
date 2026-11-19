@@ -117,7 +117,7 @@ func _draw() -> void:
 		draw_rect(Rect2(p, Vector2(1, 1)), Color(0.75, 0.78, 0.6))
 	# kilit ışığı
 	var isik := Color(1.0, 0.25, 0.2) if _kilitli else Color(0.35, 1.0, 0.45)
-	if not _kilitli or (_t >> 3) & 1 == 0:
+	if not _kilitli or Erisim.bit(_t, 3) == 0:
 		draw_rect(Rect2(-2, -14, 4, 2), isik)
 	# içindeki modülün hologramı (titreyerek)
 	if (_t >> 2) % 7 != 0:

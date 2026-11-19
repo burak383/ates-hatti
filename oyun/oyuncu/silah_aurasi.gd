@@ -122,8 +122,9 @@ func _kit(kimlik: String, b: Vector2, yon: Vector2, renk: Color) -> void:
 			# şimşek: iki metal çatal arasında çakan kıvılcım
 			_cizgi(b + u * 2.0, b + u * 2.0 + yon * 3.0, METAL_ACIK)
 			_cizgi(b - u * 2.0, b - u * 2.0 + yon * 3.0, METAL_ACIK)
-			if (kare / 2) % 3 != 0:
-				var k := float((kare / 2) % 2) * 2.0 - 1.0
+			var adim := 8 if Erisim.yumusak() else 2      # v5.32: YUMUŞAK: yavaş çakma
+			if (kare / adim) % 3 != 0:
+				var k := float((kare / adim) % 2) * 2.0 - 1.0
 				_p(b + yon * 3.0 + u * 1.0, Color.WHITE)
 				_p(b + yon * (3.0 + k), parlak)
 				_p(b + yon * 3.0 - u * 1.0, Color.WHITE)

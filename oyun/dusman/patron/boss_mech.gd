@@ -450,7 +450,7 @@ func _die() -> void:
 func _ciz_patron() -> void:
 	if warn_t > 0:
 		warn_t -= 1
-	warn.visible = warn_t > 0 and (warn_t >> 2) & 1 == 0 and _savasta()
+	warn.visible = warn_t > 0 and Erisim.bit(warn_t, 2) == 0 and _savasta()
 	var suf := ""
 	if not p_top.canli():
 		suf += "t"
@@ -467,7 +467,7 @@ func _ciz_patron() -> void:
 	var stage := 0
 	if not p_reaktor.canli():
 		stage = 2
-	elif p_reaktor.flash > 0 or (evre == 11 and (delay >> 1) & 1 == 1):
+	elif p_reaktor.flash > 0 or (evre == 11 and Erisim.bit(delay, 1) == 1):
 		stage = 1
 	Sprites.show(core_sprite, "mech_core_%d" % stage)
 	core_sprite.position = _core_pos()

@@ -42,7 +42,7 @@ func davran(delta: float) -> void:
 		kod = Patlama.YUVARLAK[i]
 		kod_attr = 2
 		return
-	_isaret.visible = hedef != Vector2.ZERO and (_t >> 2) & 1 == 0
+	_isaret.visible = hedef != Vector2.ZERO and Erisim.bit(_t, 2) == 0
 	_isaret.global_position = hedef + Vector2(-9, 4)
 	var v := velocity * delta
 	if _t < 16:

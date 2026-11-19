@@ -47,8 +47,8 @@ static var _butce := 0
 ## Ayar.flas_azalt bağlanınca parlama yoğunluğunun çarpanı (1.0: olduğu gibi,
 ## 0.0: hiç parlama yok). Şimdilik Ayar'a bağlı değil.
 static func parlama_carpani() -> float:
-	# v5.32: FLAŞ AZALT açıkken isabet parlaması yarı güçte
-	return 0.5 if Ayar.flas_azalt else 1.0
+	# v5.32: EKRAN FLAŞLARI kademesine göre (NORMAL 1, AZALTILMIŞ 0,5, KAPALI 0,15)
+	return Erisim.isabet_carpan()
 
 
 ## `kalan` karelik parlamanın o karedeki beyaza karışım oranı (0..PARLA_TEPE).

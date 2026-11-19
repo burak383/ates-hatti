@@ -91,6 +91,32 @@ func _ready() -> void:
 	var i := a.find("--pencere-resmi")
 	if i >= 0 and i + 2 < a.size():
 		_pencere_resmi(a[i + 1], int(a[i + 2]))
+	# test option (v5.32): --parlaklik FILE N writes the screen's mean relative
+	# luminance for N frames ("kare,L"), for the photosensitivity measurement
+	var pi := a.find("--parlaklik")
+	if pi >= 0 and pi + 2 < a.size():
+		_parlaklik_olc(a[pi + 1], int(a[pi + 2]))
+
+
+func _parlaklik_olc(path: String, n: int) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_line("kare,L")
+	for k in n:
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		img.resize(48, 27, Image.INTERPOLATE_BILINEAR)
+		var top := 0.0
+		for y in 27:
+			for x in 48:
+				var c := img.get_pixel(x, y)
+				var lin: Array = [c.r, c.g, c.b]
+				for j in 3:
+					var v: float = lin[j]
+					lin[j] = v / 12.92 if v <= 0.04045 else pow((v + 0.055) / 1.055, 2.4)
+				top += 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+		f.store_line("%d,%.5f" % [k, top / (48.0 * 27.0)])
+	f.close()
+	get_tree().quit()
 
 
 func _pencere_resmi(path: String, at_frame: int) -> void:
@@ -139,6 +165,8 @@ func _yerlestir() -> void:
 	mat.set_shader_parameter("kaynak", Vector2(OYUN * ic))
 	mat.set_shader_parameter("olcek", maxf(kalan, 1.0))
 	mat.set_shader_parameter("efekt", 1.0 if Ayar.grafik_hd else 0.0)
+	# v5.32: PARLAK IŞIKLAR: KISIK bloom'u da kısar (0,38 -> 0,14)
+	mat.set_shader_parameter("bloom_guc", 0.14 if Erisim.isik_kisik() else 0.38)
 	arayuz.size = resim.size
 	arayuz.position = resim.position
 	mat_ui.set_shader_parameter("kaynak", Vector2(OYUN * ic))

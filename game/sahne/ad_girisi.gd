@@ -100,9 +100,9 @@ func _goster() -> void:
 			ch = ""
 		var y: Yazi = _yazi_ad[i]
 		if i == _imlec:
-			y.text = ch if ch != "" or (_t >> 3) & 1 == 0 else "_"
+			y.text = ch if ch != "" or Erisim.bit(_t, 3) == 0 else "_"
 			if ch == "":
-				y.text = "_" if (_t >> 3) & 1 == 0 else ""
+				y.text = "_" if Erisim.bit(_t, 3) == 0 else ""
 			y.color = Color("ffe060")
 		else:
 			y.text = ch if ch != "" else "."
@@ -111,7 +111,7 @@ func _goster() -> void:
 		if l[1]:
 			var a: SkorSatiri = l[0]
 			a.ad_yaz(ad.strip_edges())
-			a.visible = (_t >> 4) & 1 == 0 or _bitti
+			a.visible = Erisim.bit(_t, 4) == 0 or _bitti
 
 
 func _unhandled_input(e: InputEvent) -> void:

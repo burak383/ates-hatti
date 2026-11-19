@@ -188,8 +188,11 @@ func guncelle(_delta: float) -> void:
 	if _belir_t > 0:
 		_belir_t -= 1
 	# Ölü karakter, yok olmadan önceki son anlarda (1,15 sn sonrası) yanıp söner.
-	var soner: bool = o.dm.ad == "yerde_olu" and o.dm.sure > 1.15 and (o.dunya.frame >> 1) & 1
-	if kod == 0 or soner or (o.koruma > 0.0 and o.canli() and _belir_t <= 0 and o.dunya.frame & 1):
+	var soner: bool = o.dm.ad == "yerde_olu" and o.dm.sure > 1.15 and Erisim.bit(o.dunya.frame, 1)
+	# v5.32: dokunulmazlık eskiden her 2 karede gizlenirdi (30 Hz). YANIP SÖNME: YUMUŞAK
+	# iken gizlenmez: yarı saydam ve yavaş nabızla soluklaşır (aşağıda).
+	var korunuyor: bool = o.koruma > 0.0 and o.canli() and _belir_t <= 0
+	if kod == 0 or soner or (korunuyor and not Erisim.yumusak() and o.dunya.frame & 1):
 		sprite.visible = false
 		return
 	Sprites.show(sprite, _anahtar(), o.sola)
@@ -223,12 +226,14 @@ func guncelle(_delta: float) -> void:
 	_ezilme_uygula(o, suda_yuzuyor)
 	_silah_boya(o)
 	# kalkan: eski oyundaki gibi renk yanıp söner
-	sprite.modulate = Color(1.6, 1.3, 0.6) if o.kalkan > 0.0 and (o.dunya.frame >> 2) & 1 else Color.WHITE
+	sprite.modulate = Color(1.6, 1.3, 0.6) if o.kalkan > 0.0 and Erisim.bit(o.dunya.frame, 2) else Color.WHITE
 	# Yeni silah parlaması: 28 kare boyunca dört karede bir silah renginde göz kırpar.
 	if _parla_t > 0:
 		_parla_t -= 1
-		if (_parla_t >> 2) & 1:
+		if Erisim.bit(_parla_t, 2):
 			sprite.modulate = Color(1, 1, 1).lerp(_parla_renk * 2.2, 0.55)
+	if korunuyor and Erisim.yumusak():
+		sprite.modulate.a = Erisim.dokunulmaz_alfa(o.dunya.frame)
 
 
 # Suda yüzen oyuncunun hafif aşağı yukarı sallanması: 24 karede bir 0 / 1 px.

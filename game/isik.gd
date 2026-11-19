@@ -130,10 +130,14 @@ static func hale_sprite(renk: Color, cap: float) -> Sprite2D:
 
 ## A short flash of light at p (explosions, muzzle flashes, impacts).
 static func parla(p: Vector2, renk: Color, boy := 1.0, sure := 12, guc := 1.2) -> void:
-	# v5.32: FLAŞ AZALT açıkken büyük ışık patlamaları (roket, patron) yumuşar
+	# v5.32: EKRAN FLAŞLARI açıkken büyük ışık patlamaları (roket, patron) yumuşar
 	if boy >= 1.0 and GeriBildirim.flas_azalt():
 		guc *= GeriBildirim.flas_olcek()
 		boy *= 0.8
+	# v5.32: PARLAK IŞIKLAR: KISIK; namlu / isabet / patlama ışıkları yarı güçte, daha küçük
+	if Erisim.isik_kisik():
+		guc *= 0.5
+		boy *= 0.85
 	if aktif != null and is_instance_valid(aktif):
 		aktif._parla(p, renk, boy, sure, guc)
 
@@ -152,7 +156,7 @@ static func _yeni_isik(renk: Color, boy: float, guc: float) -> PointLight2D:
 	var l := PointLight2D.new()
 	l.texture = doku()
 	l.color = renk
-	l.energy = guc
+	l.energy = guc * (0.6 if Erisim.isik_kisik() else 1.0)    # v5.32: PARLAK IŞIKLAR: KISIK
 	l.texture_scale = boy
 	l.blend_mode = Light2D.BLEND_MODE_ADD
 	return l
@@ -279,7 +283,8 @@ func _physics_process(_delta: float) -> void:
 		var acik := ekran.has_point(l.position)
 		l.enabled = acik
 		if acik:
-			l.energy = float(l.get_meta("guc")) * (0.92 + 0.08 * sin(f * 0.13 + l.position.x * 0.07))
+			l.energy = float(l.get_meta("guc")) * (0.92 + 0.08 * sin(f * 0.13 + l.position.x * 0.07)) \
+				* (0.6 if Erisim.isik_kisik() else 1.0)
 	_ortam_isle()
 
 
