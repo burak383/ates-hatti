@@ -14,8 +14,9 @@ func _kur() -> void:
 	hiz = 0.5
 	var goz: PatronParcasi
 	var agiz: PatronParcasi
-	goz = parca("GÖZLER", 30, Rect2(108, 51, 24, 27), Vector2(122, 60))
-	agiz = parca("AĞIZ", 36, Rect2(102, 80, 27, 24), Vector2(124, 90))
+	# v5.37: denge ölçümü: NORMAL 7 sn (KOLAY 2 sn); can ~1,4 kat (GÖZLER 30 -> 42, AĞIZ 36 -> 50)
+	goz = parca("GÖZLER", 42, Rect2(108, 51, 24, 27), Vector2(122, 60))
+	agiz = parca("AĞIZ", 50, Rect2(102, 80, 27, 24), Vector2(124, 90))
 	gerek = {"yelpaze": agiz, "bomba": goz}
 	ayar = {"yelpaze": {"adet": 5, "aci": 0.22, "v": 1.4, "tekrar": 3}, "bomba": {"sayi": 3}}
 	saldiri_1 = ["yelpaze", "bomba", "hucum", "yelpaze"]

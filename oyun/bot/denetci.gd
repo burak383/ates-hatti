@@ -54,6 +54,8 @@ var _dogus_kare := -100000
 var _onceki_durum := 0
 ## v3.7: per player (co-op): instance id -> [spawn frame, last state]
 var _dogus := {}
+## v5.37: denge ölçümü: silah no -> elde tutulan kare sayısı (bölüm başına sıfırlanır)
+var _silah_kare := {}
 
 
 func _init(rapor_klasoru: String, surum_: String) -> void:
@@ -84,6 +86,39 @@ func bolum_basladi(level, n: int, ad: String) -> void:
 	_patron_olu_kare = -1
 	_dogus_kare = -100000
 	_dogus.clear()
+	_silah_kare = {}
+
+
+## v5.37: denge ölçümü: bölüm bitince tek satırlık sözlük (main.gd --denge-rapor
+## bunu JSON satırı olarak dosyaya ekler). `level` biten Dunya, `sonuc` "clear" ya da
+## "game_over" / "sure" / "durduruldu".
+func denge_satiri(level, sonuc: String) -> Dictionary:
+	var ist: Dictionary = level.istatistik()
+	var o = level.oyuncular[0]
+	var silahlar := {}
+	for k in _silah_kare:
+		silahlar[Silahlar.al(int(k)).kimlik] = int(_silah_kare[k])
+	var patronlar := []
+	for pt in b.patronlar:
+		patronlar.append({"ad": pt.ad, "ara": bool(pt.get("ara", false)), "sure": int(pt.sure), "bas": int(pt.bas), "olum": int(pt.olum), "hp": pt.hp})
+	var olum_x := []
+	for ol in b.olumler:
+		olum_x.append({"x": int(ol.x), "y": int(ol.y), "kare": int(ol.kare), "sebep": str(ol.sebep)})
+	var vurulma_x := []
+	for vv in b.vurulmalar:
+		vurulma_x.append(int(vv.x))
+	var puan := int(ist.puan)
+	return {
+		"bolum": int(b.n), "ad": str(b.ad), "zorluk": Ayar.ADLAR[Ayar.zorluk], "sonuc": sonuc,
+		"kare": int(level.frame), "sure": float(level.frame) / 60.0,
+		"genislik": int(level.level_size.x),
+		"olum": int(ist.olum), "vurulma": int(ist.vurulma), "atis": int(ist.atis), "isabet": int(ist.isabet),
+		"oldurulen": int(ist.oldurulen), "dogan": int(ist.get("dogan", 0)), "puan": puan,
+		"kredi": Magaza.bolum_kredisi(puan),
+		"kalp_son": int(o.can.kalan), "kalp_azami": int(o._kalp_sayisi()),
+		"silahlar": silahlar, "patronlar": patronlar, "olumler": olum_x, "vurulma_x": vurulma_x,
+		"isinlama": b.isinlar.size(), "bulgu": b.bulgular.size(), "hedef_sure": float(ist.hedef) / 60.0,
+	}
 
 
 func bolum_bitti(level, sonuc: String) -> void:
@@ -130,6 +165,10 @@ func kare(level) -> void:
 		_dogus[k] = d
 	if p.canli() and f % IZ_ARALIK == 0:
 		b.iz.append(p.global_position)
+	# v5.37: denge ölçümü: hangi silah kaç kare elde (yalnız 1. oyuncu)
+	if p.canli():
+		var sk: int = p.silah_no
+		_silah_kare[sk] = int(_silah_kare.get(sk, 0)) + 1
 	_oyuncu(level, p)
 	if f % 4 == 0:
 		_dusmanlar(level)
@@ -220,7 +259,10 @@ func _patron_bak(level, f: int) -> void:
 			_patron_hp = pb.hp
 			_patron_hp_kare = f
 			_patron_bas = f
-			b.patronlar.append({"ad": _patron_adi(pb), "bas": f, "sure": -1, "olum": 0})
+			b.patronlar.append({"ad": _patron_adi(pb), "bas": f, "sure": -1, "olum": 0, "ara": _patron_ara, "hp": []})
+		# v5.37: denge ölçümü: patron canı (yüzde) her saniye
+		if (f - _patron_bas) % 60 == 0 and not b.patronlar.is_empty():
+			b.patronlar[-1].hp.append(roundi(100.0 * pb.hp / maxf(1.0, float(pb.max_hp))))
 		if pb.hp != _patron_hp:
 			_patron_hp = pb.hp
 			_patron_hp_kare = f

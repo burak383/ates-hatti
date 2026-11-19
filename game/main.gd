@@ -156,7 +156,7 @@ func _parse_args() -> Dictionary:
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
 		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "meydan", "yedek", "dron", "x", "otopilot", "silah", "seviye", "vurulma-log", "donma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
-				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "grafik", "olcum", "dusman-denet", "gecis", "hemen-bitir"] and i + 1 < a.size():
+				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "grafik", "olcum", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -393,7 +393,7 @@ func _on_finished(result: String) -> void:
 		var ist: Dictionary = dunya.istatistik()
 		carry = dunya.sonraki_icin()
 		# v5.4: the grade's bonus goes into the score; the best grade is kept
-		# v5.22: bölümde toplanan puanın yüzde biri kadar kredi verilir.
+		# v5.22: bölümde toplanan puanın binde ikisi kadar kredi verilir (v5.37: eskiden yüzde biri).
 		var kredi := Magaza.bolum_kredisi(int(ist.puan))
 		_kredi_ver(kredi)
 		var harf := ZaferEkrani.derece_hesap(ist)
@@ -675,7 +675,7 @@ func _show_title() -> void:
 ## v5.32: bot / test seçenekleriyle başlatıldıysa true (ilk açılış uyarısı gösterilmez).
 func _test_kosusu() -> bool:
 	for k in ["test-botu", "bolum", "shots", "input", "frames", "ekran", "sahne", "kontrol-ekrani", "meydan",
-			"gizli-son", "baslik-sayfa", "otopilot", "olcum", "dusman-denet", "arcade", "menu", "trace", "konum"]:
+			"gizli-son", "baslik-sayfa", "otopilot", "olcum", "dusman-denet", "denge-rapor", "arcade", "menu", "trace", "konum"]:
 		if args.has(k):
 			return true
 	return false
@@ -1157,6 +1157,13 @@ func _bot_bolume_gec(sira: int) -> bool:
 
 func _bot_bolum_bitti(result: String) -> void:
 	var lv = _aktif_bolum()
+	# v5.37: --denge-rapor DOSYA: bölüm başına bir JSON satırı (araclar/denge/olc.sh)
+	if args.has("denge-rapor") and lv != null and not denetci.b.is_empty():
+		var f := FileAccess.open(str(args["denge-rapor"]), FileAccess.READ_WRITE if FileAccess.file_exists(str(args["denge-rapor"])) else FileAccess.WRITE)
+		if f:
+			f.seek_end()
+			f.store_line(JSON.stringify(denetci.denge_satiri(lv, result)))
+			f.close()
 	denetci.bolum_bitti(lv, result)
 	carry = lv.sonraki_icin() if result == "clear" and lv else {}
 	resume = {}

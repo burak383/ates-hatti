@@ -1,0 +1,30 @@
+<h2>Özet bulgular</h2>
+<ul>
+<li><b>Zorluk basamakları.</b> Botun toplam ölümü: KOLAY 29, NORMAL 173, ZOR 597 (21 bölüm). KOLAY'dan NORMAL'e bölüm başına ortalama 6,7 kat, NORMAL'den ZOR'a 4,5 kat ölüm. Süre farkı küçük: toplam 32 / 38 / 54 dk. KOLAY ile NORMAL arasında fark var (kolay, bota neredeyse ölüm yaşatmıyor); aykırılık değil.</li>
+<li><b>2. perde.</b> NORMAL'de 12-21. bölümlerin ortalama ölümü 1-11'in 2,0 katı (11,1 ve 5,6), vurulma 1,6 kat; KOLAY 2,4 kat (2,0 ve 0,8), ZOR 1,9 kat. Süre aynı kalıyor. Artışın büyük kısmı <b>yengeç</b>: 13, 16, 18, 20. bölümlerde NORMAL ölümlerinin %68-%88 (50/74, 70/80, 60/87, 60/84), 12-21 arası toplamda yarıdan fazlası. Bot yengeçlerden art arda, 3-4 sn arayla (ör. 13. bölüm x=418'den x=1221'e 8 ölüm) ölüyor.<br>
+Ele geçirilmiş makine yengeç çıkarmasını tamamen kapatınca 13. bölüm 14 -> 8, 18. bölüm 18 -> 11 ölüme düştü; 16 ve 20. bölümler değişmedi (oradaki yengeçler yumurta tareti / bölümün kendi yengeçleri). Yengeç çıkarma ihtimalini yarıya indirmek (0,35 / 0,5 / 0,5) ölümü azaltmadı (16 ve 16): <b>bu yüzden ayar yapılmadı</b>, öneri olarak bırakıldı. Bot yengeci vuramıyor olabilir (kısa boylu, bot yatay ateş ediyor); insan oyuncuyla doğrulanmalı.</li>
+<li><b>Bölüm 2 tepesi (1. perde).</b> NORMAL'de 13 ölüm (komşular 4), ZOR'da 40 (komşular 13-16), KOLAY'da 2. Ölümler x=800-1050 (taret mermisi) ve x=1400-1600 (asker, nişancı). Eski sürümde (v5.35) de aynı (11 ölüm); yani yeni değil. Düzen değişikliği gerektirdiği için öneri.</li>
+<li><b>Patron süreleri.</b> NORMAL'de ara patron ortancası 11 sn (en kısa 5,6, en uzun 65), son patron 16,5 sn (6,5 - 44). v5.36 kutu büyümesi (v5.35 ile 3'er tohumluk karşılaştırma) botun patron sürelerini sistemli biçimde değiştirmedi; fark gürültü düzeyinde. En kısa ara patronlar Kristal Dev (13. ve 16. bölüm: NORMAL 5 sn, KOLAY 2-6 sn) ve Dev Salyangoz (17. bölüm: NORMAL 6 sn, KOLAY 2 sn) idi: benzer toplam canlı kardeşlerinin 10-22 sn'sine göre çok kısa. <b>Ayarlandı.</b></li>
+<li><b>Bataklık Yaratığı (7. bölüm ara patron)</b> NORMAL'de 65 sn (öteki ara patronların en uzunu), ZOR'da 93 sn; aynı betik 14. bölümde (Albastı) 12 sn. Aynı can, farklı alan: botun sığdığı yer sorunu olabilir. Zayıf nokta kutuları küçük (28x20, 22x16), görünür gövde kutusu yok. Öneri.</li>
+<li><b>KOLAY ve ZOR patron süreleri</b> canla orantılı değil: KOLAY'da bot silahı koruduğu için (silah_kalir) bazı patronlar çok kısa (16-17-20. bölüm ara patron 2-3 sn), 3. bölüm son patronu KOLAY'da 54 sn / NORMAL'de 17 sn (bot lazerle ağır oynuyor, lazer isabeti %2). ZOR'da bot sürekli ölüp patron süresini uzatıyor (11, 15, 20. bölüm son patron 45-102 sn).</li>
+<li><b>Kredi ekonomisi.</b> Bölüm başına toplanan puan ~38.000-91.000 (ortanca 55.000); kredi puanın %1'i (NORMAL x1,5, ZOR x2) idi: NORMAL'de bölüm başına ~850 kredi, oyun boyu ~17.900 (KOLAY 11.800, ZOR 24.800). Mağazanın tamamı 2450 kredi: NORMAL'de ilk 3 bölümde bitiyordu. Meydan okuma madalya kredisi (40/80/150) bunun yanında önemsizdi. <b>Ayarlandı</b> (500 puana 1 kredi).</li>
+<li><b>Meydan okuma madalya süreleri.</b> Patron görevlerinde altın sınırı 30-60 sn; botun aynı patronları bitirme süresi (NORMAL ortancası) 6-26 sn: 1. bölüm son patron 6 sn (altın 45), 2. bölüm 12 sn (altın 40), 4. bölüm 9 sn (altın 50), 21. bölüm 18 sn (altın 60). Bot ortalama bir insandan hızlı olmayabilir ama altın sınırları bota göre 3-7 kat gevşek görünüyor. Görevin sabit silahıyla ölçülmedi, bu yüzden <b>değiştirilmedi</b>; insan denemesi gerek. Koşu görevlerinde (kosu1, tipi, sessiz) süre ölçülemedi (bot görevi oynamıyor).</li>
+<li><b>8. bölüm (tekne)</b> tüm zorluklarda 28-48 vuruş (öteki bölümler 3-15): bot nehre tekrar tekrar düşüyor (nehir düşüşü ölümcül değil, kalp alır). Botun tekne mantığının sınırı; denge için kullanılmadı.</li>
+<li>Işınlanma (botun takılıp 25 sn sonra ileri taşınması) yalnız 2. bölüm (KOLAY/ZOR) ve 21. bölüm (ZOR) için 1-2 kez oldu; bölüm süreleri bundan en çok 25-50 sn etkilenir. Tüm 63 hücrede bölüm bitti.</li>
+</ul>
+<h2>Yapılan ayarlar (önce / sonra)</h2>
+<table>
+<thead><tr><th>Ayar</th><th>Önce</th><th>Sonra (ölçüm)</th></tr></thead>
+<tbody>
+<tr><td>Kristal Dev (13. ve 16. bölüm ara patron) canı: BAŞ 26 -> 42, GÖĞÜS 34 -> 54</td><td>NORMAL 5 / 5 sn, KOLAY 6 / 2 sn, ZOR 10 / 11 sn</td><td>NORMAL 10 / 10 sn, KOLAY 11 / 2 sn, ZOR 15 / 21 sn (5 / 3 tohum ortancası)</td></tr>
+<tr><td>Dev Salyangoz (17. bölüm ara patron) canı: GÖZLER 30 -> 42, AĞIZ 36 -> 50</td><td>NORMAL 6 sn, KOLAY 2 sn, ZOR 10 sn</td><td>NORMAL 8 sn, KOLAY 5 sn, ZOR 15 sn</td></tr>
+<tr><td>Bölüm kredisi: puanın %1'i -> %0,2'si (500 puana 1 kredi; çarpanlar aynı)</td><td>NORMAL bölüm başına ~850, oyun boyu ~17.900 (mağaza 2450)</td><td>NORMAL bölüm başına ~170, oyun boyu ~3.600; KOLAY ~2.400, ZOR ~4.900 (hesap: ölçülen puanlar / 5)</td></tr>
+</tbody></table>
+<h2>Önerilen ama yapılmayanlar</h2>
+<ul>
+<li>2. perde yengeç ölüm zincirleri (üstte): insan oyunculuğunda doğrulanınca yengeç hızı (48/87 px/sn) ya da çıkış ihtimali, ya da doğuş korumasının uzaması.</li>
+<li>2. bölüm 800-1050 ve 1400-1600 x bölgeleri (taret ve nişancı yerleşimi).</li>
+<li>Bataklık Yaratığı zayıf nokta kutuları / 7. bölüm alanı.</li>
+<li>Meydan okuma altın sınırlarının insan denemesiyle sıkılaştırılması.</li>
+<li>Bot iyileştirmeleri: yengeçleri vurmak için eğilip ateş, tekne bölümünde nehir düşüşü, atılma / sektirme kullanımı; ZOR ölçümleri ancak bundan sonra insana yaklaşır.</li>
+</ul>

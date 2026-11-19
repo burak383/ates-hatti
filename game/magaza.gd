@@ -64,10 +64,15 @@ static func sec(id: String) -> String:
 	return "takildi"
 
 
-# Bölüm sonunda verilen kredi: o bölümdeki puanın yüzde biri (en az 10);
-# zorluğa göre x1 / x1,5 / x2, TEK VURUŞ açıksa ayrıca x1,5.
+# Bölüm sonunda verilen kredi: o bölümdeki puanın binde ikisi,
+# yani 500 puana 1 kredi (en az 10); zorluğa göre x1 / x1,5 / x2, TEK VURUŞ
+# açıksa ayrıca x1,5.
+# v5.37: denge ölçümü: bir bölümde ~50.000 puan toplanıyor (bot ölçümü); eski
+# 100 puana 1 kredi oranıyla NORMAL'de bölüm başına ~850 kredi geliyordu, yani
+# 2450 kredilik mağazanın tamamı ilk 3 bölümde alınıyordu. 500'e 1 ile NORMAL'de
+# bölüm başına ~170, oyun boyu ~3600 kredi (KOLAY ~2400, ZOR ~4900).
 static func bolum_kredisi(puan: int) -> int:
-	return maxi(10, roundi(puan / 100.0 * [1.0, 1.5, 2.0][clampi(Ayar.zorluk, 0, 2)]
+	return maxi(10, roundi(puan / 500.0 * [1.0, 1.5, 2.0][clampi(Ayar.zorluk, 0, 2)]
 		* (1.5 if Ayar.tek_vurus else 1.0)))
 
 
