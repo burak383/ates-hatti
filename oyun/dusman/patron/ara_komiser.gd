@@ -101,7 +101,7 @@ func _next_act() -> void:
 
 ## Point of the (right-facing) 128x128 frame -> relative to the feet, facing.
 func _yer(f: Vector2) -> Vector2:
-	var r := (f - CAPA) * BOY
+	var r := iskeletli((f - CAPA) * BOY)    # v5.36: nokta iskeletle birlikte gider
 	return Vector2(-r.x if facing_left else r.x, r.y)
 
 

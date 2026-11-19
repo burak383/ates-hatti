@@ -212,6 +212,9 @@ func _fight() -> void:
 # ------------------------------------------------------------ geometri --
 
 func nokta(v: Vector2) -> Vector2:
+	# v5.36: iskeletli patronda nokta çizimin yüzeyine bağlıdır (kemiklerle gider)
+	if serit is IskeletSerit:
+		v = (serit as IskeletSerit).yuzey_nokta(v)
 	var d := (v - serit.capa) * serit.kat
 	if facing_left:
 		d.x = -d.x
@@ -219,6 +222,10 @@ func nokta(v: Vector2) -> Vector2:
 
 
 func kutu_dunya(r: Rect2) -> Rect2:
+	if serit is IskeletSerit:
+		# v5.36: kutu boyunu korur, merkezi çizimle birlikte gider
+		var bs := r.size * serit.kat
+		return Rect2(nokta(r.get_center()) - bs / 2.0, bs)
 	var a := nokta(r.position)
 	var b := nokta(r.end)
 	return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())

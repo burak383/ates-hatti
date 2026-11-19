@@ -90,7 +90,8 @@ func _throw() -> void:
 
 
 func _throw_ball() -> void:
-	var from := pos + Vector2(-HAND.x if facing_left else HAND.x, HAND.y)
+	var el := iskeletli(HAND)    # v5.36: atış noktası elle birlikte gider
+	var from := pos + Vector2(-el.x if facing_left else el.x, el.y)
 	var p = en_yakin_oyuncu()
 	var target: Vector2 = (op(p) + Vector2(0, 4)) if p else from + Vector2(-100 if facing_left else 100, 40)
 	var b = dunya.dogur("kaya_tasi", from, 0)

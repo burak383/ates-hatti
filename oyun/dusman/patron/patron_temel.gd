@@ -323,8 +323,23 @@ func _end_act() -> void:
 		t = mini(t, 16)
 
 
+## v5.36: sağa bakan, AYAĞA göre bir nokta -> iskeletin şimdiki bükülmüş hali (aynı
+## uzayda). Nokta çizimin yüzeyine bağlanır (örgüyle aynı kemik ağırlıkları): patron
+## eğilince, öne atılınca nokta da çizimle birlikte gider. İskeletsiz patronda (ya da
+## --iskeletsiz / --kutu-sabit ile) aynı nokta döner.
+func iskeletli(p: Vector2) -> Vector2:
+	var s := serit as IskeletSerit
+	if s == null:
+		return p
+	return (s.yuzey_nokta(s.capa + p / s.kat) - s.capa) * s.kat
+
+
 ## Sağa bakan patron için verilmiş bir kutu, dünyada ve şimdiki yönde.
+## v5.36: iskeletli patronda kutu (boyu aynı) merkezinden çizimin bükülmesini izler.
 func dunya_kutu(r: Rect2) -> Rect2:
+	if serit is IskeletSerit:
+		var m := r.get_center()
+		r.position += iskeletli(m) - m
 	if facing_left:
 		r = Rect2(-r.position.x - r.size.x, r.position.y, r.size.x, r.size.y)
 	r.position += pos

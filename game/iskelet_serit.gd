@@ -53,6 +53,8 @@ var _poli: Polygon2D
 var _kemikler: Array[Bone2D] = []
 var _kemik_ad: Array[String] = []
 var _kemik_dinlenme: Array[Vector2] = []
+var _kemik_mutlak: Array[Vector2] = []   # v5.36: dinlenme konumu (kare resminde, iskelet uzayı)
+var _ebeveyn_i: Array[int] = []          # v5.36: ebeveyn kemiğin sırası (-1: kök)
 var _isik := {}           # parça nesnesi -> parlama örgüsü
 var _poz := {}            # poz adı -> terim listesi (derlenmiş)
 var _hazir := false
@@ -173,6 +175,8 @@ func _kemikleri_kur() -> void:
 		_kemikler.append(b)
 		_kemik_ad.append(k["ad"])
 		_kemik_dinlenme.append(yerel)
+		_kemik_mutlak.append(h)
+		_ebeveyn_i.append(_kemik_ad.find(ebeveyn) if ebeveyn != "" and bul.has(ebeveyn) else -1)
 		mutlak.append(h)
 	var n := _kemikler.size()
 	_r.resize(n)
@@ -296,28 +300,13 @@ func _orgu_uret(img: Image, tex: ImageTexture) -> Dictionary:
 				v.append(idx[s])
 			polys.append(PackedInt32Array([v[0], v[1], v[2]]))
 			polys.append(PackedInt32Array([v[1], v[3], v[2]]))
-	var liste: Array = _veri.get("kemikler", [])
-	var nb := liste.size()
+	var nb := _veri.get("kemikler", []).size()
 	var duz := PackedFloat32Array()
 	duz.resize(pts.size() * nb)
 	for vi in pts.size():
-		var toplam := 0.0
+		var wv := _agirlik_hesapla(pts[vi])
 		for bi in nb:
-			var k: Dictionary = liste[bi]
-			var kafa := Vector2(k["konum"][0], k["konum"][1])
-			var a := deg_to_rad(float(k.get("aci", 90.0)))
-			var yon := Vector2(cos(a), sin(a))
-			var l := float(k.get("uzunluk", 10.0))
-			var bas := kafa + yon * float(k.get("bas_ofset", 0.0))
-			var bitis := bas + yon * l
-			var d := pts[vi].distance_to(Geometry2D.get_closest_point_to_segment(pts[vi], bas, bitis))
-			var e := maxf(1.0, float(k.get("etki", 16.0)))
-			var q := 1.0 / (1.0 + (d / e) * (d / e))
-			var ws := q * q * float(k.get("agirlik", 1.0))
-			duz[vi * nb + bi] = ws
-			toplam += ws
-		for bi in nb:
-			duz[vi * nb + bi] /= maxf(toplam, 0.000001)
+			duz[vi * nb + bi] = wv[bi]
 	var agirlik: Array = []
 	for bi in nb:
 		var w_k := PackedFloat32Array()
@@ -481,6 +470,7 @@ func _process(delta: float) -> void:
 		b.position = _kemik_dinlenme[i] + Vector2(_px[i], _py[i])
 		b.rotation = _r[i]
 		b.scale = Vector2(1.0 + _sx[i], 1.0 + _sy[i])
+	_skin_kirli = true
 
 
 func _ekle(poz: Array, k: float, c: float, u: float) -> void:
@@ -560,3 +550,141 @@ func parlat_bolge(sahip: Object, r: Rect2, guc: float) -> void:
 		var m2 := p.material as ShaderMaterial
 		m2.set_shader_parameter("bolge", Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
 		m2.set_shader_parameter("guc", guc)
+
+
+# ------------------------------------------------- v5.36: kemik sorguları --
+## Vuruş kutuları, namlular ve saldırı kutuları çizimle birlikte gitsin diye:
+## patron betikleri kare resmindeki (dinlenme pozundaki) bir noktanın / kutunun
+## şimdiki (bükülmüş) yerini sorar. İki yol:
+##  * yuzey_nokta(v): noktayı çizimin yüzeyine bağlar (örgüyle AYNI ağırlıklar:
+##    görünen resim neresine gittiyse nokta da oraya gider). Varsayılan yol.
+##  * kemik_nokta(ad, v): noktayı tek bir kemiğe katı bağlar.
+## `v` hep SAĞA bakan kare resminin pikselidir; dönüş kare resmi uzayındadır
+## (dunya_*: dünya uzayı, ölçek / aynalama / patron konumu dahil).
+## --kutu-sabit: eski davranış (kutular sabit), karşılaştırma için.
+static var kutu_takip := not ("--kutu-sabit" in OS.get_cmdline_user_args())
+
+var _skin: Array[Transform2D] = []   # kemik başına: şimdiki poz x dinlenme^-1 (iskelet uzayı)
+var _skin_kirli := true
+var _agirlik_onb := {}               # Vector2i(yarım piksel) -> PackedFloat32Array
+var _kb_bas: Array[Vector2] = []
+var _kb_bit: Array[Vector2] = []
+var _kb_etki := PackedFloat32Array()
+var _kb_ag := PackedFloat32Array()
+
+
+func _kemik_sabitleri() -> void:
+	if not _kb_etki.is_empty() or _veri.is_empty():
+		return
+	for k in _veri.get("kemikler", []):
+		var kafa := Vector2(k["konum"][0], k["konum"][1])
+		var a := deg_to_rad(float(k.get("aci", 90.0)))
+		var yon := Vector2(cos(a), sin(a))
+		var bas := kafa + yon * float(k.get("bas_ofset", 0.0))
+		_kb_bas.append(bas)
+		_kb_bit.append(bas + yon * float(k.get("uzunluk", 10.0)))
+		_kb_etki.append(maxf(1.0, float(k.get("etki", 16.0))))
+		_kb_ag.append(float(k.get("agirlik", 1.0)))
+
+
+## Bir kare resmi noktasının kemik ağırlıkları (toplamı 1): örgü köşeleriyle aynı formül.
+func _agirlik_hesapla(v: Vector2) -> PackedFloat32Array:
+	_kemik_sabitleri()
+	var nb := _kb_etki.size()
+	var w := PackedFloat32Array()
+	w.resize(nb)
+	var toplam := 0.0
+	for bi in nb:
+		var d := v.distance_to(Geometry2D.get_closest_point_to_segment(v, _kb_bas[bi], _kb_bit[bi]))
+		var q := 1.0 / (1.0 + (d / _kb_etki[bi]) * (d / _kb_etki[bi]))
+		var ws := q * q * _kb_ag[bi]
+		w[bi] = ws
+		toplam += ws
+	for bi in nb:
+		w[bi] /= maxf(toplam, 0.000001)
+	return w
+
+
+func _skin_hesapla() -> void:
+	var n := _kemikler.size()
+	var cur: Array[Transform2D] = []
+	cur.resize(n)
+	_skin.resize(n)
+	for i in n:
+		var yerel := _kemikler[i].transform
+		var e := _ebeveyn_i[i]
+		cur[i] = (cur[e] * yerel) if e >= 0 else yerel
+		_skin[i] = cur[i] * Transform2D(0.0, _kemik_mutlak[i]).affine_inverse()
+	_skin_kirli = false
+
+
+## Kemiğin sırası (-1: yok).
+func kemik_sira(ad: String) -> int:
+	return _kemik_ad.find(ad)
+
+
+## Kemiğin DÜNYA dönüşümü (ekleminin yeri, dönüşü, ölçeği; aynalama dahil).
+func kemik_donusum(ad: String) -> Transform2D:
+	var i := _kemik_ad.find(ad)
+	if i < 0 or not _hazir:
+		return get_global_transform()
+	return _kemikler[i].get_global_transform()
+
+
+## Kemiğin ekleminin DÜNYA konumu.
+func kemik_konum(ad: String) -> Vector2:
+	return kemik_donusum(ad).origin
+
+
+## Sağa bakan kare resmindeki `v` noktası, tek bir kemiğe katı bağlanınca: kare resmi uzayında.
+func kemik_nokta(ad: String, v: Vector2) -> Vector2:
+	var i := _kemik_ad.find(ad)
+	if i < 0 or not _hazir or not kutu_takip:
+		return v
+	if _skin_kirli:
+		_skin_hesapla()
+	return _skin[i] * v
+
+
+## Sağa bakan kare resmindeki `v` noktası, çizimin yüzeyine bağlanınca: kare resmi uzayında.
+func yuzey_nokta(v: Vector2) -> Vector2:
+	return yuzey_ham(v) if kutu_takip else v
+
+
+## `yuzey_nokta` ama --kutu-sabit anahtarına bakmaz (denetim: görünen çizimin gerçek yeri).
+func yuzey_ham(v: Vector2) -> Vector2:
+	if not _hazir or _kemikler.is_empty():
+		return v
+	if _skin_kirli:
+		_skin_hesapla()
+	var anahtar := Vector2i(roundi(v.x * 2.0), roundi(v.y * 2.0))
+	var w: PackedFloat32Array
+	if _agirlik_onb.has(anahtar):
+		w = _agirlik_onb[anahtar]
+	else:
+		w = _agirlik_hesapla(v)
+		_agirlik_onb[anahtar] = w
+	var r := Vector2.ZERO
+	for i in w.size():
+		if w[i] > 0.0005:
+			r += (_skin[i] * v) * w[i]
+	return r
+
+
+## `yuzey_nokta` sonucu DÜNYA uzayında (bu düğümün ölçeği / aynalaması dahil).
+func yuzey_nokta_dunya(v: Vector2) -> Vector2:
+	if not _hazir:
+		return to_global(Vector2.ZERO)
+	return _iskelet.get_global_transform() * yuzey_nokta(v)
+
+
+## Bu noktaya en çok etki eden kemiğin adı (denetim / hata ayıklama).
+func baskin_kemik(v: Vector2) -> String:
+	if not _hazir:
+		return ""
+	var w := _agirlik_hesapla(v)
+	var en := 0
+	for i in w.size():
+		if w[i] > w[en]:
+			en = i
+	return _kemik_ad[en]
