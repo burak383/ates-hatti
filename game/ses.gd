@@ -7,7 +7,7 @@ extends Node
 const EFEKT := {
 	"fire_0": "ates_normal", "fire_1": "ates_makineli", "fire_2": "ates_yayilim",
 	"fire_3": "ates_lazer", "fire_4": "ates_alev", "fire_5": "ates_makineli", "fire_6": "top_atis", "fire_7": "ates_simsek", "fire_8": "ates_sekme", "zincir": "zincir",
-	"hit": "zirh", "enemy_down": "vurus", "explosion": "patlama",
+	"hit": "kalkan_sekme", "enemy_down": "vurus", "explosion": "patlama",
 	"big_explosion": "buyuk_patlama", "player_death": "olum", "power_up": "silah_al",
 	"pause": "duraklat", "turret": "taret", "warning": "uyari", "land": "",
 	"menu": "menu", "start": "basla", "door": "kapi", "enemy_fire": "dusman_ates", "player_hurt": "hasar", "checkpoint": "kontrol",
@@ -20,7 +20,18 @@ const EFEKT := {
 	"overheat": "asiri_isi", "vent": "isi_dalga",
 	# v5.20: ışık sütunuyla doğuş (Oyuncu / asker kapısı ışınlanması)
 	"dogus": "dogus",
+	# v5.32: gerçekçi isabet / ölüm sesleri (araclar/ses/efektler.py). "hit" artık
+	# zırhtan / kalkandan sekme; hasar sesi yüzeye göre (Isabet.ses_hasar / ses_olum).
+	"hit_metal": "isabet_metal", "hit_organic": "isabet_organik",
+	"enemy_down_metal": "olum_robot", "enemy_down_organic": "olum_organik",
 }
+## v5.32: her çalışta küçük rastgele perde (+-%5) ve ses düzeyi (+-1 dB) sapması
+## uygulanır, böylece art arda aynı ses makine gibi tekrarlanmaz. Bu efektler
+## (arayüz, müzikal, uyarı sesleri) hep aynı çalar.
+const SABIT := ["menu", "basla", "duraklat", "kontrol", "ekstra_can", "silah_al", "uyari", "gorev",
+	"yazi", "dogus", "asiri_isi", "isi_dalga", "sarj"]
+const PERDE_SAPMA := 0.05
+const DUZEY_SAPMA := 1.0
 const VOICES := 8
 
 var players: Array[AudioStreamPlayer] = []
@@ -34,10 +45,14 @@ var music_volume_db := -8.0
 
 
 var loops := {}
+# v5.32: ses sapması için ayrı üreteç: oyunun tohumlu rastgeleliğini (test botu) etkilemesin
+var _rng := RandomNumberGenerator.new()
+var _son_perde := {}    # efekt dosyası -> son çalışın perdesi
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_rng.randomize()
 	muted = OS.get_cmdline_user_args().has("--sessiz")
 	# volumes: kontroller.cfg [ses] or the AYARLAR menu (see Ayar)
 	sfx_volume_db = Ayar.db(Ayar.ses_efekt)
@@ -102,8 +117,26 @@ func play(event: String) -> void:
 		if pick < 0:
 			pick = oldest
 	players[pick].stream = s
+	if file in SABIT:
+		players[pick].pitch_scale = 1.0
+		players[pick].volume_db = sfx_volume_db
+	else:
+		players[pick].pitch_scale = _perde_sec(file)
+		players[pick].volume_db = sfx_volume_db + _rng.randf_range(-DUZEY_SAPMA, DUZEY_SAPMA)
 	players[pick].play()
 	started[pick] = now
+
+
+## v5.32: aynı efektin ardışık iki çalışı en az 0.02 perde farkıyla ayrılır.
+func _perde_sec(dosya: String) -> float:
+	var son: float = _son_perde.get(dosya, 1.0)
+	var p := 1.0
+	for i in 4:
+		p = 1.0 + _rng.randf_range(-PERDE_SAPMA, PERDE_SAPMA)
+		if absf(p - son) >= 0.02:
+			break
+	_son_perde[dosya] = p
+	return p
 
 
 ## Starts a song (loops unless `loop` is false). Same song keeps playing.

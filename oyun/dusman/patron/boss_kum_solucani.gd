@@ -283,7 +283,7 @@ func vur(miktar: int, b = null) -> bool:
 	for pp in parcalar:
 		if pp.canli() and kutu_dunya(kutu[pp]).has_point(b.global_position) and pos.y < floor_y + 10:
 			if not _acik(pp):
-				dunya.ses("hit")
+				Isabet.sekme(dunya)
 				return true
 			dunya.ses("part_hit")
 			if pp.vur(miktar):
@@ -293,7 +293,7 @@ func vur(miktar: int, b = null) -> bool:
 	for i in HALKA:
 		var c := _izde(ARA * (i + 1))
 		if c.y < floor_y + 4 and c.distance_to(b.global_position) < 30.0:
-			dunya.ses("hit")
+			Isabet.sekme(dunya)
 			return true
 	return false
 
@@ -394,10 +394,8 @@ func _ciz_patron() -> void:
 		pp.position = kutu_dunya(kutu[pp]).get_center() - global_position
 		pp.tick(dunya, global_position)
 		pp.gizle_parlama()
-	if _parla > 0 or (cene.flash > 0 or kafa.flash > 0):
-		bas.modulate = Color(2.2, 2.2, 2.2)
-	else:
-		bas.modulate = Color.WHITE
+	# v5.32: kısmi, sönümlü parlama (Isabet)
+	bas.modulate = Isabet.parlama_rengi(maxi(_parla + 1 if _parla > 0 else 0, maxi(cene.flash, kafa.flash)))
 
 
 func _koy(s: Sprite2D, key: String, p: Vector2, arka: Vector2) -> void:

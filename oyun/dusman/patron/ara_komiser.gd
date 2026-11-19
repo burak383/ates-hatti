@@ -270,7 +270,7 @@ func vur(miktar: int, b = null) -> bool:
 	elif not dunya_kutu(govde).has_point(b.global_position):
 		return false
 	if h == null or evre != 1:
-		dunya.ses("hit")        # armour plates
+		Isabet.sekme(dunya)        # armour plates
 		return true
 	dunya.ses("part_hit")
 	if h.vur(1):

@@ -41,6 +41,8 @@ var renk := Color.WHITE
 var olu := false
 var ekrandan_cikinca_git := true
 var _parla := 0
+var _parla_ara := 0                  # v5.32: parlamanın yeniden tetiklenmesine kalan kare
+var _yuzey_t := -1                   # v5.32: yüzey türü önbelleği (Isabet.METAL / ORGANIK)
 var _dusus_t := -1.0
 
 
@@ -151,9 +153,13 @@ func _ciz() -> void:
 		sprite.visible = false
 	else:
 		Sprites.show(sprite, kare_anahtari(kod, kod_attr), kod_attr & 0x40 != 0, kod_attr & 0x80 != 0)
+	# v5.32: tam beyaz yerine kısmi, sönen parlama (Isabet); parlamadan sonra en az
+	# birkaç kare normal renk (_parla_ara), böylece hızlı ateşte lekeye dönmez.
+	modulate = Isabet.parlama_rengi(_parla, renk)
 	if _parla > 0:
 		_parla -= 1
-	modulate = Color(2.2, 2.2, 2.2) if _parla > 0 else renk
+	if _parla_ara > 0:
+		_parla_ara -= 1
 
 
 ## Döngü kare sırası. Dizi 3 katına çıkarıldıysa (kare sayısı 3'e bölünür:
@@ -193,8 +199,9 @@ func vur(miktar: int, _kaynak = null) -> bool:
 	if olu or hedef_kutu == null or not hedef_kutu.monitorable:
 		return false
 	if can.zirhli:
-		dunya.ses("hit")
-		Parcacik.kivilcim(global_position, Vector2.UP, 5, Color(1.0, 0.95, 0.7))
+		Isabet.sekme(dunya)
+		if not (_kaynak is Mermi):    # mermi kendi yönlü kıvılcımını çıkarır
+			Parcacik.kivilcim(global_position, Vector2.UP, 5, Color(1.0, 0.95, 0.7))
 		return true
 	can.vur(miktar)
 	return true
@@ -206,8 +213,10 @@ func vurulabilir() -> bool:
 
 func _hasar(m: int) -> void:
 	if m > 0 and not can.olu:
-		_parla = 3
-		dunya.ses("hit")
+		if _parla_ara <= 0:
+			_parla = Isabet.PARLA_KARE
+			_parla_ara = Isabet.PARLA_ARA
+		dunya.ses(Isabet.ses_hasar(self))
 
 
 func _can_bitti() -> void:
@@ -275,7 +284,15 @@ func dusus_baslat(k: int) -> void:
 		velocity.x = 0.0
 	collision_mask = 0
 	_dusus_t = 0.0
-	dunya.ses("enemy_down")
+	dunya.ses(Isabet.ses_olum(self))
+
+
+## v5.32: vurulan yüzeyin türü (Isabet.METAL / ORGANIK): kıvılcım rengi ve ses
+## buna göre. Betik adına göre, önbellekli; alt sınıflar ezebilir.
+func yuzey_turu() -> int:
+	if _yuzey_t < 0:
+		_yuzey_t = Isabet.betik_yuzeyi(self)
+	return _yuzey_t
 
 
 func patla(buyuk := false) -> void:

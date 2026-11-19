@@ -545,19 +545,19 @@ func vur(miktar: int, b = null) -> bool:
 	if _kafa_gorunur() and KAFA_KUTU.has_point(rel - _yol_nokta(bas_s)):
 		h = p_ejder
 	elif _govde_vurdu(rel, 11.0):
-		dunya.ses("hit")
+		Isabet.sekme(dunya)
 		return true
 	elif p_roket.canli() and BAT_KUTU.has_point(rel - BAT):
 		h = p_roket
 	elif p_cek.canli() and acik > 0.5 and CORE_KUTU.has_point(rel):
 		h = p_cek
 	elif rel.x >= 4 and rel.y > -240 and rel.y < 6:
-		dunya.ses("hit")          # the wall, the shutters
+		Isabet.sekme(dunya)          # the wall, the shutters
 		return true
 	else:
 		return false
 	if evre != 1:
-		dunya.ses("hit")
+		Isabet.sekme(dunya)
 		return true
 	dunya.ses("part_hit")
 	if h.vur(1):

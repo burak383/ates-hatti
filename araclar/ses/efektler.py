@@ -1,6 +1,16 @@
 """Sound effects for Ateş Hattı, synthesized from scratch.
 
     python3 efektler.py        -> ../../assets/sfx/*.wav
+    python3 efektler.py isabet_metal isabet_organik olum_robot olum_organik kalkan_sekme
+                               -> only the v5.32 realistic impact sounds (the others stay as they are)
+
+v5.32 impact / death sounds (realistic, not arcade), called by game/ses.gd event name:
+    isabet_metal    "hit_metal"          a bullet hits a machine: sharp tick + inharmonic metal ring
+    isabet_organik  "hit_organic"        a bullet hits a creature / soldier: dull thud, no splat
+    kalkan_sekme    "hit" (armour)       a bullet glances off armour / a shield: ricochet whine
+    olum_robot      "enemy_down_metal"   a machine dies: metal collapse + short electric crackle
+    olum_organik    "enemy_down_organic" a creature / soldier falls: heavy thud + scuff
+Pitch and volume of every effect are varied a little on each play by game/ses.gd.
 """
 import os
 
@@ -544,6 +554,95 @@ def ates_sekme():
     return fade_tail(x, 0.04)
 
 
+# --------------------------------------------- v5.32: realistic impacts ----
+def _metal_ring(n, rng, taban=1.0):
+    """Inharmonic metal modes (a struck plate), decaying fast."""
+    x = np.zeros(n)
+    for f, a, d in [(1180, 0.50, 0.055), (2630, 0.40, 0.038), (4210, 0.30, 0.022), (6100, 0.18, 0.013)]:
+        f = f * taban * rng.uniform(0.96, 1.04)
+        x += sine(np.full(n, f)) * env_exp(n, d) * a
+    return x
+
+
+def isabet_metal():
+    """v5.32: a bullet hits a machine: sharp tick, a short metallic ring and a
+    little body thump (realistic metal, not the chiptune zing)."""
+    rng = np.random.default_rng(61)
+    n = N(0.16)
+    click = highpass_fast(rng.standard_normal(n), 1600) * env_exp(n, 0.0025)
+    ring = _metal_ring(n, rng)
+    body = sine(sweep(280, 120, n)) * env_exp(n, 0.012)
+    x = click * 0.9 + ring * 0.55 + body * 0.45
+    x = np.tanh(x * 2.4)    # soft clip: the tick is short, this lifts the body so it is not lost
+    return lowpass_fast(x, 9000)
+
+
+def isabet_organik():
+    """v5.32: a bullet hits a creature / soldier: a dull, short thump (no splat,
+    no blood sound) with a little muffled body noise."""
+    rng = np.random.default_rng(62)
+    n = N(0.15)
+    thump = sine(sweep(150, 55, n)) * env_exp(n, 0.035)
+    body = lowpass_fast(lowpass_fast(rng.standard_normal(n), 900), 900) * env_exp(n, 0.02) * 2.2
+    tick = highpass_fast(lowpass_fast(rng.standard_normal(n), 3500), 1200) * env_exp(n, 0.002) * 0.5
+    return thump * 0.9 + body * 0.6 + tick
+
+
+def kalkan_sekme():
+    """v5.32: a bullet glances off armour / a shield: a ricochet whine falling in
+    pitch over a sharp tick, with a faint electric shimmer."""
+    rng = np.random.default_rng(63)
+    n = N(0.28)
+    t = np.arange(n) / SR
+    whine = sine(sweep(5200, 1500, n)) * env_exp(n, 0.07)
+    ping = sine(np.full(n, 3300.0)) * env_exp(n, 0.05) * 0.3
+    click = highpass_fast(rng.standard_normal(n), 2500) * env_exp(n, 0.003)
+    shimmer = sine(np.full(n, 6200.0)) * (0.6 + 0.4 * np.sin(2 * np.pi * 38 * t)) * env_exp(n, 0.04) * 0.15
+    x = np.tanh((click * 0.8 + whine * 0.6 + ping + shimmer) * 2.0)
+    return lowpass_fast(x, 9000)
+
+
+def olum_robot():
+    """v5.32: a machine dies: three or four metal clanks falling apart with a low
+    thud and a rumble, over a short electric crackle."""
+    rng = np.random.default_rng(64)
+    n = N(0.62)
+    x = np.zeros(n)
+    for sec, a, base in [(0.0, 1.0, 1.0), (0.09, 0.7, 0.8), (0.19, 0.5, 0.65), (0.31, 0.3, 0.9)]:
+        k = N(0.18)
+        part = _metal_ring(k, rng, base) * 0.6
+        part += highpass_fast(rng.standard_normal(k), 1500) * env_exp(k, 0.003) * 0.7
+        i = N(sec)
+        x[i:i + k] += part * a
+    for sec, a in [(0.0, 1.0), (0.2, 0.6)]:
+        k = N(0.12)
+        i = N(sec)
+        x[i:i + k] += sine(sweep(110, 45, k)) * env_exp(k, 0.04) * a * 0.8
+    x += lowpass_fast(lowpass_fast(rng.standard_normal(n), 700), 700) * env_exp(n, 0.14) * 3.0
+    # electric crackle: random short bright pops over the first 0.28 s
+    for _ in range(16):
+        i = N(rng.uniform(0.0, 0.28))
+        k = min(N(rng.uniform(0.002, 0.009)), n - i)
+        pop = highpass_fast(rng.standard_normal(k), 2200) * env_exp(k, 0.003)
+        x[i:i + k] += pop * rng.uniform(0.3, 0.8)
+    return lowpass_fast(x, 10000)
+
+
+def olum_organik():
+    """v5.32: a creature / soldier falls: a heavy thud, a second softer thump and
+    a scuff of dust (no gore)."""
+    rng = np.random.default_rng(65)
+    n = N(0.34)
+    x = sine(sweep(130, 45, n)) * env_exp(n, 0.07)
+    k = N(0.2)
+    i = N(0.13)
+    x[i:i + k] += sine(sweep(95, 40, k)) * env_exp(k, 0.05) * 0.5
+    scuff = lowpass_fast(rng.standard_normal(n), 2200) * env_exp(n, 0.07)
+    scuff = highpass_fast(scuff, 300)
+    x += scuff * 0.7
+    return lowpass_fast(x, 5000)
+
+
 EFFECTS = {
     'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
     'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
@@ -555,6 +654,8 @@ EFFECTS = {
     'carpma': carpma, 'bant': bant, 'asansor': asansor, 'durak': durak, 'merdiven': merdiven,
     'zipla_d': zipla_d, 'gorev': gorev, 'asiri_isi': asiri_isi, 'isi_dalga': isi_dalga,
     'yagmur': yagmur, 'gok_gurultusu': gok_gurultusu, 'tipi': tipi, 'motor': motor, 'ates_simsek': ates_simsek, 'zincir': zincir, 'ates_sekme': ates_sekme,
+    'isabet_metal': isabet_metal, 'isabet_organik': isabet_organik, 'kalkan_sekme': kalkan_sekme,
+    'olum_robot': olum_robot, 'olum_organik': olum_organik,
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,
@@ -564,7 +665,8 @@ LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_l
          'atil': 0.55, 'sarj': 0.6, 'top_atis': 0.9, 'gaz': 0.55, 'yumruk': 0.8, 'tirpan': 0.6,
          'parca': 0.6, 'asit': 0.7, 'yazi': 0.42,
          'carpma': 0.9, 'bant': 0.35, 'asansor': 0.5, 'durak': 0.55, 'merdiven': 0.4, 'zipla_d': 0.5,
-         'gorev': 0.6, 'asiri_isi': 0.6, 'isi_dalga': 0.9, 'yagmur': 0.4, 'gok_gurultusu': 0.85, 'tipi': 0.5, 'motor': 0.35, 'ates_simsek': 0.5, 'zincir': 0.55, 'ates_sekme': 0.6}
+         'gorev': 0.6, 'asiri_isi': 0.6, 'isi_dalga': 0.9, 'yagmur': 0.4, 'gok_gurultusu': 0.85, 'tipi': 0.5, 'motor': 0.35, 'ates_simsek': 0.5, 'zincir': 0.55, 'ates_sekme': 0.6,
+         'isabet_metal': 0.6, 'isabet_organik': 0.55, 'kalkan_sekme': 0.62, 'olum_robot': 0.75, 'olum_organik': 0.65}
 
 
 def main(only=None):

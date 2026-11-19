@@ -51,6 +51,11 @@ func kur() -> void:
 				_t = 40 + randi() % 60
 
 
+# v5.32: yüzen mayın metaldir, öteki yaratıklar organik
+func yuzey_turu() -> int:
+	return Isabet.METAL if cins == MAYIN else Isabet.ORGANIK
+
+
 func _gizli(evet: bool) -> void:
 	hedef_kutu.monitorable = not evet
 	govde_kutu.monitorable = not evet

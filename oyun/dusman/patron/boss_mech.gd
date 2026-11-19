@@ -355,7 +355,7 @@ func vur(miktar: int, b = null) -> bool:
 	elif not BODY_BOX.has_point(rel) and not _roket_kutu().has_point(rel) and not _top_kutu().has_point(rel):
 		return false
 	if h == null:
-		dunya.ses("hit")       # bounces off the armour
+		Isabet.sekme(dunya)       # bounces off the armour
 		return true
 	dunya.ses("part_hit")
 	if h.vur(1):

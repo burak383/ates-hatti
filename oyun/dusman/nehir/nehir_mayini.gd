@@ -54,4 +54,4 @@ func _patlat() -> void:
 
 func _ciz() -> void:
 	super._ciz()
-	_resim.modulate = Color(2, 2, 2) if _parla > 0 else Color.WHITE
+	_resim.modulate = Isabet.parlama_rengi(_parla + 1) if _parla > 0 else Color.WHITE    # v5.32
