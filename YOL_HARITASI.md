@@ -44,3 +44,33 @@ yazar, sürümü paketler. Aynı anda en fazla iki ajan (makinede 2 CPU var).
 ## Aşama 6 — Çevrimiçi (uzun vade)
 - Ortak skor tablosu sunucusu (protokol hazır: oyun/skor/PROTOKOL.md).
 - Çevrimiçi ortak oyun.
+
+## 2026-11-19 planı: v5.35 → v5.37 (Steam'e hazırlık)
+Her sürüm iki paralel Sonnet ajanıyla; Opus birleştirir, regresyon, paket.
+
+### v5.35 — Savaş hissi dalga 2 (SAVAS_HISSI_PLANI.md)
+- Ajan 1: 2A hit-stop (orta, yalnız ölüm/vurulma/patron), 2C düşman ölümü
+  (mermi yönünde savrulma, metal parçalar), 2D patron finali (donma + flaş
+  + zincirleme patlama, saldırı telegrafı).
+- Ajan 2: 2B namlu alevi + kovan (9 silah, havuz <= 24), 2E silah kimliği
+  (her silahın mermi/iz/isabet karakteri).
+
+### v5.36 — Güvenlik ve Steam altyapısı
+- Ajan 3: kayıt dosyası bütünlük imzası (HMAC), atomik yazma, bozuk
+  kayıtta güvenli sıfırlama; dış bölüm klasörü doğrulaması; yayın
+  derlemesinde test/bot seçeneklerinin ve hata ayıklama çıktılarının
+  kapatılması; GodotSteam (GDExtension) entegrasyonu: başarımlar, bulut
+  kayıt, skor tablosu — Steam yoksa sessizce devre dışı (AppID 480 ile test).
+- Ajan 4: şifreli PCK — şifre anahtarlı Windows dışa aktarma şablonu
+  derleme (scons, mingw), paketle.sh'ye bağlama, şifreli paketin açılmadığını
+  kurtarma araçlarıyla doğrulama.
+
+### v5.37 — Denge ve mağaza hazırlığı
+- Ajan 5: bot tabanlı denge ölçümü (Aşama 2) + rapor + ölçülü ayarlar.
+- Ajan 6: mağaza paketi: TR/EN açıklama, özellik listesi, sistem
+  gereksinimleri, yapay zekâ içerik beyanı, içerik anketi cevapları,
+  lisans/marka denetimi (Konami adı/görseli yok, font ve araç lisansları),
+  oyun içi ekran görüntüleri ve fragman videosu. Kapak görselleri (capsule)
+  ev bilgisayarında SD ile (Opus).
+- Sonra: 21 bölüm tam regresyon, v5.37.
+- Kullanıcıda: Steamworks hesabı, 100 $ ücret, vergi/banka, mağaza onayı.
