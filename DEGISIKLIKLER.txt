@@ -1,6 +1,15 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.34 - KAMYONA GERÇEKTEN BİNİŞ
+-------------------------------
+* Geçiş sinematiğinde kamyonun arkasında yan kapaklı gerçek bir kasa
+  var: kamyon durur, arka kapak iner, komando kapağa basıp kasaya
+  tırmanır ve yan kapağın arkasında oturur (yalnız omuzları ve silahı
+  görünür), kapak kalkar, kamyon gider. Haritada da kasada oturur. İnişte
+  kapak iner, komando kasadan yere atlar.
+* Teknede komando güvertede dikilmek yerine küpeştenin arkasında çömelir.
+
 v5.33 - PATRON MÜZİKLERİ VE SİNEMATİK BÖLÜM GEÇİŞİ
 --------------------------------------------------
 * Her bölüm patronunun kendi teması var (21 parça, patron01..21):
