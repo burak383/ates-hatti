@@ -17,6 +17,9 @@ var serit: Serit
 var max_hp := 1
 var hp_taban := 30
 var govde := Rect2(-24, -70, 48, 70)
+## v5.36: mermi isabetinin gövde kutusu (ayağa göre, sağa bakan). Boşsa `govde` kullanılır.
+## `govde` temas tehlikesi ve arena payı için aynı kalır (denge); bu kutu görünür gövdeyle örtüşür.
+var gorunur_kutu := Rect2()
 var anim := "Idle"
 var anim_i := 0
 var anim_t := 0
@@ -89,6 +92,8 @@ func kur() -> void:
 	yere_otur(-3.0)
 	floor_y = global_position.y
 	dunya.patron_geldi(self)
+	if "--kutu-goster" in OS.get_cmdline_user_args():
+		add_child(PatronKutuCizici.new(self))
 	_arena(dunya.arena_kilitle(global_position.x - lock_screen_x))
 	warn = Yazi.new()
 	warn.text = "!"
@@ -323,8 +328,36 @@ func _end_act() -> void:
 		t = mini(t, 16)
 
 
+## v5.36: sağa bakan, AYAĞA göre bir nokta -> iskeletin şimdiki bükülmüş hali (aynı
+## uzayda). Nokta çizimin yüzeyine bağlanır (örgüyle aynı kemik ağırlıkları): patron
+## eğilince, öne atılınca nokta da çizimle birlikte gider. İskeletsiz patronda (ya da
+## --iskeletsiz / --kutu-sabit ile) aynı nokta döner.
+func iskeletli(p: Vector2) -> Vector2:
+	var s := serit as IskeletSerit
+	if s == null:
+		return p
+	return (s.yuzey_nokta(s.capa + p / s.kat) - s.capa) * s.kat
+
+
+## v5.36: sağa bakan, ayağa göre kutu -> iskeletin bükülmüş hali: iki karşıt köşe çizimle
+## gider (kutu çömelince küçülür, uzanınca büyür; dönmeyle şişmez).
+func iskeletli_kutu(r: Rect2) -> Rect2:
+	if not (serit is IskeletSerit):
+		return r
+	var a := iskeletli(r.position)
+	var b := iskeletli(r.end)
+	var c := iskeletli(r.get_center())
+	var boy := (b - a).abs()
+	# aşırı bükülmede (kutu çökmesin / şişmesin) boyut oranı sınırlı
+	boy = Vector2(clampf(boy.x, r.size.x * 0.6, r.size.x * 1.4), clampf(boy.y, r.size.y * 0.6, r.size.y * 1.4))
+	return Rect2(c - boy / 2.0, boy)
+
+
 ## Sağa bakan patron için verilmiş bir kutu, dünyada ve şimdiki yönde.
+## v5.36: iskeletli patronda kutu (boyu aynı) merkezinden çizimin bükülmesini izler.
 func dunya_kutu(r: Rect2) -> Rect2:
+	if serit is IskeletSerit:
+		r = iskeletli_kutu(r)
 	if facing_left:
 		r = Rect2(-r.position.x - r.size.x, r.position.y, r.size.x, r.size.y)
 	r.position += pos
@@ -362,13 +395,18 @@ func hedef_dunya() -> Rect2:
 	if eski_tip:
 		# eski patronlar isabeti vur() içinde kendileri sınar: kaba kutu bütün ekran
 		return Rect2(dunya.cam - Vector2(16, 16), Dunya.VIEW + Vector2(32, 32))
-	return dunya_kutu(govde)
+	return _vurus_govde()
+
+
+## v5.36: mermiyle vurulan gövde kutusu (dünyada): görünür gövde kutusu varsa o.
+func _vurus_govde() -> Rect2:
+	return dunya_kutu(gorunur_kutu if gorunur_kutu.has_area() else govde)
 
 
 func vur(miktar: int, _kaynak = null) -> bool:
 	if evre >= 2:
 		return false
-	if not dunya_kutu(govde).has_point(_kaynak.global_position if _kaynak else pos):
+	if not _vurus_govde().has_point(_kaynak.global_position if _kaynak else pos):
 		return false
 	dunya.ses(Isabet.ses_hasar(self))
 	if evre == 1:
@@ -406,6 +444,16 @@ func tehlikeli() -> bool:
 
 func _govde_tehlike() -> Rect2:
 	return dunya_kutu(govde.grow(-4))
+
+
+## v5.36 hata ayıklama (--kutu-goster, PatronKutuCizici): [[dünya Rect2, renk], ...]
+func kutu_cizimi() -> Array:
+	var l: Array = [[_vurus_govde(), Color(0.2, 1.0, 0.2)], [_govde_tehlike(), Color(1.0, 0.9, 0.2)]]
+	return l
+
+
+func nokta_cizimi() -> Array:
+	return []
 
 
 func _kutulari_guncelle() -> void:
@@ -477,7 +525,7 @@ func _zincir_ara(kalan: int) -> int:
 ## Zincirin sonundaki büyük patlama: patlama topluluğu, ışık, beyaz flaş, en büyük
 ## sarsıntı (trauma 1,0), alçak "büyük patlama" sesi ve metal parça yağmuru.
 func _son_patlama(merkez := Vector2.INF) -> void:
-	var m := dunya_kutu(govde).get_center() if merkez == Vector2.INF else merkez
+	var m := _vurus_govde().get_center() if merkez == Vector2.INF else merkez
 	for k in 7:
 		dunya.patlama(m + Vector2(randf_range(-56, 56), randf_range(-40, 18)), true)
 	GeriBildirim.sars(dunya, 1.0)
@@ -520,7 +568,7 @@ func _die() -> void:
 		return
 	if explosions_left > 0:
 		delay = _zincir_ara(explosions_left)    # v5.35: sıklaşan zincir (~1,75 sn)
-		var r := dunya_kutu(govde)
+		var r := _vurus_govde()
 		dunya.patlama(Vector2(randf_range(r.position.x, r.end.x), randf_range(r.position.y, r.end.y)),
 			randi() & 1 == 0)
 		explosions_left -= 1

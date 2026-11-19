@@ -82,23 +82,23 @@
    "ad": "bacak_s",
    "ebeveyn": "kalca",
    "konum": [
-    54,
-    68
+    60,
+    76
    ],
-   "aci": 92,
-   "uzunluk": 52,
-   "etki": 8
+   "aci": 104,
+   "uzunluk": 50,
+   "etki": 9
   },
   {
    "ad": "bacak_r",
    "ebeveyn": "kalca",
    "konum": [
-    67,
-    68
+    60,
+    76
    ],
-   "aci": 88,
-   "uzunluk": 40,
-   "etki": 7
+   "aci": 80,
+   "uzunluk": 50,
+   "etki": 9
   }
  ],
  "hareket": {
@@ -217,13 +217,13 @@
     {
      "f": 1,
      "k": "a",
-     "rot": 8.0
+     "rot": 9.0
     },
     {
      "f": 1,
      "k": "a",
      "faz": 0.25,
-     "y": 1.8
+     "y": -2.0
     }
    ],
    "bacak_r": [
@@ -231,13 +231,13 @@
      "f": 1,
      "k": "a",
      "faz": 0.5,
-     "rot": 8.0
+     "rot": 9.0
     },
     {
      "f": 1,
      "k": "a",
      "faz": 0.75,
-     "y": 1.8
+     "y": -2.0
     }
    ],
    "kol_s": {

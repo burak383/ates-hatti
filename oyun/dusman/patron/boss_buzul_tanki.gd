@@ -16,6 +16,7 @@ func _kur() -> void:
 	add_child(serit)
 	# only the hull stops bullets; above it shots fly on to the weapons
 	govde = Rect2(-104, -44, 208, 44)
+	gorunur_kutu = Rect2(-106, -134, 209, 131)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	giris_tur = "sur"
 	sabit_yon = true
 	geri_sicra = 0.0

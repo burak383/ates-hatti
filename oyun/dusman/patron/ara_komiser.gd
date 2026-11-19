@@ -44,6 +44,7 @@ func _kur() -> void:
 	add_child(serit)
 	puan = 6000
 	govde = Rect2(-34, -112, 58, 112)
+	gorunur_kutu = Rect2(-32, -109, 80, 106)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	lock_screen_x = Dunya.VIEW.x - 120.0
 	geri_sicra = 60.0
 	temas = {"kos": [2]}
@@ -101,7 +102,7 @@ func _next_act() -> void:
 
 ## Point of the (right-facing) 128x128 frame -> relative to the feet, facing.
 func _yer(f: Vector2) -> Vector2:
-	var r := (f - CAPA) * BOY
+	var r := iskeletli((f - CAPA) * BOY)    # v5.36: nokta iskeletle birlikte gider
 	return Vector2(-r.x if facing_left else r.x, r.y)
 
 
@@ -267,7 +268,7 @@ func vur(miktar: int, b = null) -> bool:
 		h = p_tufek
 	elif p_siren.canli() and _siren_kutu().has_point(b.global_position):
 		h = p_siren
-	elif not dunya_kutu(govde).has_point(b.global_position):
+	elif not _vurus_govde().has_point(b.global_position):
 		return false
 	if h == null or evre != 1:
 		Isabet.sekme(dunya)        # armour plates
@@ -295,6 +296,19 @@ func _parca_patladi(pp: PatronParcasi) -> void:
 	if pp == p_tufek and act == "ates":
 		serit.position.x = 0
 		_end_act()
+
+
+func kutu_cizimi() -> Array:
+	var l := super.kutu_cizimi()
+	if p_tufek.canli():
+		l.append([dunya_kutu(_kutu(_tufek_kare())), Color(1.0, 0.2, 0.2)])
+	if p_siren.canli():
+		l.append([_siren_kutu(), Color(1.0, 0.2, 0.2)])
+	return l
+
+
+func nokta_cizimi() -> Array:
+	return [pos + _yer(NAMLU)]
 
 
 ## Test pilot: the weapon worth shooting at now (world position).

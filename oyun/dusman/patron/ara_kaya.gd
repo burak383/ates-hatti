@@ -28,6 +28,7 @@ func _kur() -> void:
 	hp_taban = 60
 	puan = 5000
 	govde = Rect2(-32, -90, 64, 90)
+	gorunur_kutu = Rect2(-32, -84, 66, 82)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	lock_screen_x = Dunya.VIEW.x - 70.0
 	temas = {"charge": [2, 3]}
 	mark = ColorRect.new()
@@ -90,7 +91,8 @@ func _throw() -> void:
 
 
 func _throw_ball() -> void:
-	var from := pos + Vector2(-HAND.x if facing_left else HAND.x, HAND.y)
+	var el := iskeletli(HAND)    # v5.36: atış noktası elle birlikte gider
+	var from := pos + Vector2(-el.x if facing_left else el.x, el.y)
 	var p = en_yakin_oyuncu()
 	var target: Vector2 = (op(p) + Vector2(0, 4)) if p else from + Vector2(-100 if facing_left else 100, 40)
 	var b = dunya.dogur("kaya_tasi", from, 0)
@@ -182,6 +184,17 @@ func _charge() -> void:
 			t -= 1
 			if t <= 0:
 				_end_act()
+
+
+func kutu_cizimi() -> Array:
+	var l := super.kutu_cizimi()
+	l.append([dunya_kutu(PUNCH), Color(1.0, 0.55, 0.1)])
+	return l
+
+
+func nokta_cizimi() -> Array:
+	var el := iskeletli(HAND)
+	return [pos + Vector2(-el.x if facing_left else el.x, el.y)]
 
 
 func _end_act() -> void:

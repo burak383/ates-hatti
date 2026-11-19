@@ -212,6 +212,9 @@ func _fight() -> void:
 # ------------------------------------------------------------ geometri --
 
 func nokta(v: Vector2) -> Vector2:
+	# v5.36: iskeletli patronda nokta çizimin yüzeyine bağlıdır (kemiklerle gider)
+	if serit is IskeletSerit:
+		v = (serit as IskeletSerit).yuzey_nokta(v)
 	var d := (v - serit.capa) * serit.kat
 	if facing_left:
 		d.x = -d.x
@@ -219,6 +222,10 @@ func nokta(v: Vector2) -> Vector2:
 
 
 func kutu_dunya(r: Rect2) -> Rect2:
+	if serit is IskeletSerit:
+		# v5.36: kutu boyunu korur, merkezi çizimle birlikte gider
+		var bs := r.size * serit.kat
+		return Rect2(nokta(r.get_center()) - bs / 2.0, bs)
 	var a := nokta(r.position)
 	var b := nokta(r.end)
 	return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())
@@ -701,7 +708,7 @@ func _dalis() -> void:
 # ------------------------------------------------------------- isabetler --
 
 func hedef_dunya() -> Rect2:
-	var r := dunya_kutu(govde)
+	var r := _vurus_govde()
 	for pp in parcalar:
 		if pp.canli():
 			r = r.merge(kutu_dunya(kutu[pp]))
@@ -721,7 +728,7 @@ func vur(miktar: int, kaynak = null) -> bool:
 				continue
 			h = pp
 			break
-	if h == null and not zirh and not dunya_kutu(govde).has_point(p):
+	if h == null and not zirh and not _vurus_govde().has_point(p):
 		return false
 	if h == null and not zirh and kaynak and "hiz" in kaynak and kaynak.hiz is Vector2:
 		# mermi zırhta: yolu hemen arkadaki bir silaha çıkıyor mu?
@@ -782,6 +789,22 @@ func _parca_patladi(pp: PatronParcasi) -> void:
 
 
 ## Test botu için: vurulmaya değer silah (en alçaktaki açık silah).
+func kutu_cizimi() -> Array:
+	var l := super.kutu_cizimi()
+	for pp in parcalar:
+		if pp.canli():
+			l.append([kutu_dunya(kutu[pp]), Color(1.0, 0.2, 0.2)])
+	return l
+
+
+func nokta_cizimi() -> Array:
+	var l: Array = []
+	for pp in parcalar:
+		if pp.canli():
+			l.append(_namlu(pp))
+	return l
+
+
 func hedef_nokta() -> Vector2:
 	var best := Vector2.ZERO
 	var var_ := false
@@ -791,7 +814,7 @@ func hedef_nokta() -> Vector2:
 			if not var_ or c.y > best.y:
 				best = c
 				var_ = true
-	return best if var_ else dunya_kutu(govde).get_center()
+	return best if var_ else _vurus_govde().get_center()
 
 
 func tehlikeli() -> bool:
@@ -835,7 +858,7 @@ func _die() -> void:
 		return
 	if explosions_left > 0:
 		delay = _zincir_ara(explosions_left)    # v5.35: sıklaşan zincir
-		var r := dunya_kutu(govde)
+		var r := _vurus_govde()
 		dunya.patlama(Vector2(randf_range(r.position.x, r.end.x), randf_range(r.position.y, r.end.y)),
 			randi() % 3 == 0)
 		if explosions_left % 4 == 0:
