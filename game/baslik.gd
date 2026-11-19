@@ -273,7 +273,8 @@ func _ready() -> void:
 	sm.shader.code = LOGO_SHADER
 	logo.material = sm
 	add_child(logo)
-	slogan = _yazi("MAKİNE ORDUSUNA KARŞI TEK BAŞINA", Vector2(ORTA, 84), Color("ffd0a8"))
+	# v5.37: 84 -> 80; slogan menü kutusunun üst kenarına biniyordu
+	slogan = _yazi("MAKİNE ORDUSUNA KARŞI TEK BAŞINA", Vector2(ORTA, 80), Color("ffd0a8"))
 	slogan.hiza = Yazi.Hiza.ORTA
 	slogan.aralik = 1
 	var ver := _yazi(surum, Vector2(W - 5, 4), Color(0.75, 0.68, 0.9, 0.7))
@@ -435,8 +436,8 @@ func _sayfa_kur(ad: String) -> void:
 			# v5.32: IŞIK HASSASİYETİ ana menüde değil (10 satır üst üste biniyordu);
 			# AYARLAR'da ve ilk açılış uyarısında duruyor.
 			if satirlar.size() >= 9:
-				adim = 11.5
-				ust = 92.0
+				adim = 12.0
+				ust = 93.0    # v5.37: 92 -> 96 (slogana binmesin, ÇIKIŞ kutudan taşmasın)
 			if satirlar.size() >= 9:
 				pass
 			elif satirlar.size() >= 8:
@@ -496,8 +497,8 @@ func _sayfa_kur(ad: String) -> void:
 		yuk = 118
 		ust = 90.0
 	elif ad == "enler":
-		yuk = 150
-		ust = 72.0
+		yuk = 146    # v5.37: 150 -> 146 ve ust 72 -> 65; kutu alttaki ipucu satırını örtüyordu
+		ust = 65.0
 	kutu = Kutu.new()
 	kutu.boyut = Vector2(genislik, yuk)
 	kutu.position = Vector2(floorf(ORTA - genislik / 2), ust)
@@ -595,7 +596,7 @@ func _enler_goster() -> void:
 		baslik = sekme_adlari[enler_sekme]
 	else:
 		baslik = "BAŞARIMLAR %d / %d" % [Skor.acik_sayisi(), Basarimlar.TANIM.size()]
-	var b := _yazi("< %s >" % baslik, Vector2(ORTA, ust + 6), SARI, enler_kok)
+	var b := _yazi("< %s >" % baslik, Vector2(ORTA, ust + 8), SARI, enler_kok)    # v5.37: +6 -> +8 (sekme başlığına değmesin)
 	b.hiza = Yazi.Hiza.ORTA
 	var sayfa_no := _yazi("%d / %d" % [enler_sekme + 1, _enler_sekme_sayisi()], Vector2(x0 + kutu.boyut.x - 10, ust + 6), SOLUK, enler_kok)
 	sayfa_no.hiza = Yazi.Hiza.SAG

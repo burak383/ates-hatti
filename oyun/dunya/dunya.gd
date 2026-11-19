@@ -595,6 +595,9 @@ func _siperleri_yerlestir() -> void:
 		sp.dunya = self
 		sp.position = Vector2(x, y)
 		aktorler.add_child(sp)
+		# v5.37: siper oyuncunun ARKASINDA çizilsin (z 0, aktörlerin en altı);
+		# önceden z 1'deydi ve yanından geçen oyuncuyu gövdesinden örtüyordu.
+		aktorler.move_child(sp, 0)
 		son_x = x
 
 
@@ -998,8 +1001,23 @@ func isabet_efekti(p: Vector2, yon: Vector2, yuzey: int, n := 8, olcek := 1.0) -
 
 func yazi(metin: String, p: Vector2, renk := Color.WHITE) -> void:
 	var y := UcanYazi.new()
+	# v5.37: yazı ekran kenarında yarım kalmasın ("VENT BLA" gibi): x görüş alanına sıkıştırılır.
+	var yarim := float(Yazi.width_of(metin)) / 2.0 + 3.0
+	p.x = clampf(p.x, cam.x + yarim, cam.x + VIEW.x - yarim)
+	# v5.37: aynı yerde süzülen başka yazı varsa (ör. "VENT BLAST!" ile
+	# "ROCKET LAUNCHER") yeni yazıyı 10 px yukarı kaydır; üst üste binmesin.
+	for _deneme in 4:
+		var cakisti := false
+		for o in get_tree().get_nodes_in_group("ucan_yazi"):
+			if absf(o.position.y - p.y) < 9.0 and absf(o.position.x - p.x) < 64.0:
+				cakisti = true
+				break
+		if not cakisti:
+			break
+		p.y -= 10.0
 	y.position = p
 	y.kur(metin, renk)
+	y.add_to_group("ucan_yazi")
 	efektler.add_child(y)
 
 

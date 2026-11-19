@@ -34,7 +34,7 @@ func _ready() -> void:
 	_sprite.offset = Vector2(-11, -34)
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
-	z_index = 1
+	z_index = 0    # v5.37: 1 idi; oyuncuyu örtüyordu (sırası Dunya'da en alta alınır)
 
 
 func _physics_process(_delta: float) -> void:

@@ -612,7 +612,8 @@ func _boss_bar() -> void:
 		liste.append([x, 17.0, w, f, chip_seg[i], seg_flash[i] > 0, pp.hp <= 0])
 		# v3.7: names wider than their bar take turns on two rows
 		var iki_sira := en_uzun > w + SEG_GAP - 2
-		seg_name[i].position = Vector2(x + floorf(w / 2), 24 + (8 if iki_sira and i % 2 == 1 else 0))
+		# v5.37: ikinci sıra 8 -> 10 px aşağıda (ÜST/ALT BATARYA harfleri birbirine giriyordu).
+		seg_name[i].position = Vector2(x + floorf(w / 2), 24 + (10 if iki_sira and i % 2 == 1 else 0))
 		seg_name[i].text = pp.ad
 		# v3.7: a broken part's name stays readable (it was too dark)
 		seg_name[i].color = Color("ffd8c8") if pp.hp > 0 else Color(0.6, 0.52, 0.64)
@@ -666,12 +667,13 @@ func set_paused(on: bool) -> void:
 
 
 func warning() -> void:
+	# v5.37: istihbarat kartı (y 46-94) ile üst üste binmesin diye uyarı 14 px aşağıda.
 	center.boyut = Yazi.BUYUK
-	center.position = Vector2(ORTA, 90)
+	center.position = Vector2(ORTA, 104)
 	center.color = Color("ff4a4a")
 	center.text = "DİKKAT!"
 	sub.text = ""
-	_kurdele(kurdele, "DİKKAT!", Yazi.BUYUK, 90, Color("ff5a4a"))
+	_kurdele(kurdele, "DİKKAT!", Yazi.BUYUK, 104, Color("ff5a4a"))
 	kurdele2.visible = false
 	warn_timer = 120
 
