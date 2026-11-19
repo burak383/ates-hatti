@@ -17,6 +17,11 @@
 ## ZIPLA / ATEŞ / START: ilk saniyeden sonra bir basış 3 kat hızlandırır, ikinci
 ## basış atlar. Işık hassasiyeti (Erisim): bulut örtüsü kısık, nabızlar yavaş.
 ## `hedef` 0 ise (son bölüm) mekik Dünya'ya döner. Sinyal: `bitti`.
+##
+## v5.34: kamyon ve tekne gerçek kasalı. Kamyon: arka kapak iner, komando koşup atlar, kapağa basıp
+## kasaya çıkar ve yan kapağın ARKASINDA çömelir (z sırası: kasa içi < arka kapak < komando < yan
+## kapak); hedefte kalkıp kapaktan iner. Tekne: aynı, küpeşte ön katmandır. Harita uçuşunda komando
+## aracın ölçeğinde, oturmuş, araçla sallanır. Zamanlar _zamanlari_hesapla()'da.
 class_name GecisSinematik
 extends Node2D
 
@@ -110,6 +115,14 @@ var _ip_alt := 0.0              # ipin alt ucunun y'si
 var _ip_sall := 0.0             # ipin sallanma genliği
 var _ip_acik := false
 var _arac_x_onceki := 0.0
+var _kapak_s: Sprite2D          # v5.34: kamyonun arka kapağı
+var _on_s: Sprite2D             # v5.34: yan kapak / küpeşte (komandoların önünde)
+var _bz: Array = []             # biniş zamanları (komando başına): [atlama, iniş, ezilme sonu, koltuğa vardı, oturdu]
+var _iz: Array = []             # iniş zamanları: [kalkma, ayakta, kıça vardı, atlama sonu, ezilme sonu, yürüyüş sonu]
+var _t_gidis := 150             # yerde araç hızlanıp gider
+var _t_kapak_yer := 150         # yerde arka kapak kalkmaya başlar
+var _t_kapak_harita := 850      # hedefte arka kapak kalkmaya başlar
+var _t_ayril := 860             # hedefte araç ayrılır
 
 
 ## Bölüm -> o bölümden ayrılırken kullanılan araç ("kamyon": kara, "tekne": su,
@@ -122,18 +135,34 @@ const ARAC_TABLO := {1: "kamyon", 2: "kamyon", 3: "heli", 4: "kamyon", 5: "kamyo
 const KAMYON_YOL := "res://assets/gecis/kamyon.png"
 const TEKNE_YOL := "res://assets/v53/tekne.png"
 const KAMYON_N := 4
-## Araç başına sayılar: y0 yerdeki merkez y'si, yucus uçuştaki merkez y'si, olcek_u uçuş ölçeği,
-## ayak komandonun araçtaki ayak çizgisi (merkeze göre), yuk binen komandoların x'i (merkeze göre),
-## arka aracın arka kenarı, zy yerdeki zemin çizgisi.
+const KAMYON_ON_YOL := "res://assets/gecis/kamyon_on.png"       # v5.34: yan kapak (ön katman)
+const KAMYON_KAPAK_YOL := "res://assets/gecis/kamyon_kapak.png" # v5.34: arka kapak (5 kare)
+const TEKNE_ON_YOL := "res://assets/gecis/tekne_on.png"         # v5.34: küpeşte (ön katman)
+## Araç başına sayılar (v5.34: kamyon / tekne gerçek kasalı, komandolar İÇİNE biner):
+##   zy yerdeki zemin çizgisi, y0 yerdeki merkez y'si, yucus uçuştaki merkez y'si, olcek_u uçuş ölçeği,
+##   ayak ayakta komandonun kasa zeminindeki ayak çizgisi (merkeze göre), coke oturunca ayağın batma payı,
+##   yuk koltukların x'i (merkeze göre; [0] ön koltuk, [1] arka koltuk), arka aracın arka kenarı,
+##   kapak arka kapak var mı (kamyon) + hinge menteşe, kapak_boy / kapak_aci iniş eğimi (derece, y aşağı),
+##   inis (kapaksızsa) komandonun atlayıp indiği güverte noktası, kuyruk (kapaksızsa) inerken çıktığı kıç noktası,
+##   on_rel ön katmanın (yan kapak / küpeşte) merkezinin araç merkezine göre yeri, gelis durma karesi,
+##   tj her komandonun atlayış karesi, ivme gidişte hızlanma, ivme_h haritadan ayrılırken hızlanma,
+##   toz toz / köpük çıkış noktası (merkeze göre), kapak_ofs kapak hücresinin merkezinin menteşeye göre yeri.
 const AYARLAR := {
-	"kamyon": {"zy": 198.0, "y0": 198.0 - 26.0, "yucus": 136.0 - 14.0, "olcek_u": 0.55, "ayak": 4.0,
-		"yuk": [-34.0, -14.0], "arka": -54.0},
-	"tekne": {"zy": 180.0, "y0": 180.0 + 14.0, "yucus": 136.0 - 4.0, "olcek_u": 0.5, "ayak": -10.0,
-		"yuk": [-42.0, -20.0], "arka": -76.0},
+	"kamyon": {"zy": 198.0, "y0": 198.0 - 32.0, "yucus": 136.0 - 32.0 * 0.55, "olcek_u": 0.55, "ayak": 10.0, "coke": 2.0,
+		"yuk": [-4.0, -36.0], "arka": -56.0, "kapak": true, "hinge": Vector2(-54.0, 10.0), "kapak_boy": 20.0,
+		"kapak_aci": -30.0, "kapak_ofs": Vector2(-14.0, -5.0), "on_rel": Vector2(-18.0, 2.0), "gelis": 70,
+		"tj": [84, 102], "ivme": 0.1, "ivme_h": 0.09, "toz": Vector2(-48.0, 30.0)},
+	"tekne": {"zy": 180.0, "y0": 180.0 + 14.0, "yucus": 136.0 - 4.0, "olcek_u": 0.5, "ayak": -10.0, "coke": 2.0,
+		"yuk": [-20.0, -42.0], "arka": -76.0, "kapak": false, "inis": Vector2(-62.0, -10.0), "kuyruk": Vector2(-68.0, -10.0),
+		"on_rel": Vector2(-35.0, -15.0), "gelis": 90, "tj": [92, 106], "ivme": 0.06, "ivme_h": 0.045,
+		"toz": Vector2(-72.0, 14.0)},
 }
-const T_GELIS := 90         # kamyon / tekne yavaşlayarak durur
-const T_GIDIS := 145        # hızlanıp gider
 const XD := 250.0           # yerde durma yeri
+const GEZ_HIZ := 2.6        # kasada yürüme hızı (araç birimi / kare)
+const HOP := 16             # kasaya / kapağa atlayış süresi (kare)
+const HOP2 := 14            # inişte yere atlayış süresi
+const KAPAK_SURE := 16      # arka kapak inip kalkma süresi
+const KAPAK_N := 5          # kapak kare sayısı
 
 
 static func arac_sec(biten: int, gidilen: int) -> String:
@@ -183,7 +212,19 @@ func _ready() -> void:
 	_arac_s.texture = load(yollar[_arac])
 	_arac_s.hframes = kareler[_arac]
 	add_child(_arac_s)
+	if _yerli():
+		# v5.34: z sırası kasa içi (_arac_s) < arka kapak < komandolar < yan kapak / küpeşte
+		var ay: Dictionary = AYARLAR[_arac]
+		if ay.kapak:
+			_kapak_s = Sprite2D.new()
+			_kapak_s.texture = load(KAMYON_KAPAK_YOL)
+			_kapak_s.hframes = KAPAK_N
+			add_child(_kapak_s)
 	_askerleri_kur()
+	if _yerli():
+		_on_s = Sprite2D.new()
+		_on_s.texture = load(KAMYON_ON_YOL if _arac == "kamyon" else TEKNE_ON_YOL)
+		add_child(_on_s)
 	_bulut_on = _katman(3)
 	_cerceve = _katman(4)
 	_bulutlari_dagit()
@@ -213,6 +254,118 @@ func _askerleri_kur() -> void:
 			s.material = boya
 		add_child(s)
 		_askerler.append([s, i * (10 if _yerli() else 16), 0])
+	if _yerli():
+		_zamanlari_hesapla()
+
+
+# -------------------------------------------------- v5.34: kasaya biniş / iniş ----
+
+## Kapağın (ya da güvertenin) ucu: kamyonda iniş eğimindeki kapağın ucu, teknede kıç noktası (araç birimi).
+func _uc_nokta() -> Vector2:
+	var ay: Dictionary = AYARLAR[_arac]
+	if ay.kapak:
+		var h: Vector2 = ay.hinge
+		var a := deg_to_rad(float(ay.kapak_aci))
+		return h + Vector2(-cos(a), -sin(a)) * float(ay.kapak_boy)
+	return ay.kuyruk
+
+
+## Atlayıp indiği nokta: kamyonda kapağın ortasına doğru, teknede güverte.
+func _inis_noktasi() -> Vector2:
+	var ay: Dictionary = AYARLAR[_arac]
+	if ay.kapak:
+		var h: Vector2 = ay.hinge
+		return h.lerp(_uc_nokta(), 0.45)
+	return ay.inis
+
+
+## Komandonun koltuğu (ayakta ayak çizgisi, araç birimi). 0: ön, 1: arka.
+func _koltuk(i: int) -> Vector2:
+	var ay: Dictionary = AYARLAR[_arac]
+	return Vector2(float(ay.yuk[i]), float(ay.ayak))
+
+
+## Biniş yolu: iniş noktasından (kamyonda menteşeden geçerek) koltuğa.
+func _binis_yolu(i: int) -> Array:
+	var ay: Dictionary = AYARLAR[_arac]
+	if ay.kapak:
+		return [_inis_noktasi(), ay.hinge, _koltuk(i)]
+	return [_inis_noktasi(), _koltuk(i)]
+
+
+## İniş yolu: koltuktan (kamyonda menteşeden geçerek) kapağın / kıçın ucuna.
+func _inis_yolu(i: int) -> Array:
+	var ay: Dictionary = AYARLAR[_arac]
+	if ay.kapak:
+		return [_koltuk(i), ay.hinge, _uc_nokta()]
+	return [_koltuk(i), _uc_nokta()]
+
+
+static func _yol_boy(pts: Array) -> float:
+	var d := 0.0
+	for k in range(1, pts.size()):
+		d += (pts[k] as Vector2).distance_to(pts[k - 1])
+	return d
+
+
+## Yol üzerinde d uzaklığındaki nokta.
+static func _yol_nokta_d(pts: Array, d: float) -> Vector2:
+	for k in range(1, pts.size()):
+		var a: Vector2 = pts[k - 1]
+		var b: Vector2 = pts[k]
+		var l := a.distance_to(b)
+		if d <= l or k == pts.size() - 1:
+			return a.lerp(b, clampf(d / maxf(l, 0.001), 0.0, 1.0))
+		d -= l
+	return pts[0]
+
+
+func _zamanlari_hesapla() -> void:
+	var ay: Dictionary = AYARLAR[_arac]
+	var n := _askerler.size()
+	_bz.clear()
+	_iz.clear()
+	var son_oturma := 0
+	for i in n:
+		var tj: int = int(ay.tj[i])
+		var tl := tj + HOP
+		var ts := tl + 4
+		var tg := ts + ceili(_yol_boy(_binis_yolu(i)) / GEZ_HIZ)
+		var to := tg + 10
+		_bz.append([tj, tl, ts, tg, to])
+		son_oturma = maxi(son_oturma, to)
+	# hedefte: arka koltuktaki önce iner
+	var son_atlama := 0
+	for i in n:
+		var sira := n - 1 - i
+		var td := T_IP + 14 + sira * 18
+		var ta := td + 8
+		var tk := ta + ceili(_yol_boy(_inis_yolu(i)) / GEZ_HIZ)
+		var tc := tk + HOP2
+		var tz := tc + 3
+		var te := tz + 12
+		_iz.append([td, ta, tk, tc, tz, te])
+		son_atlama = maxi(son_atlama, tc)
+	_t_kapak_yer = son_oturma + 3
+	_t_gidis = _t_kapak_yer + (KAPAK_SURE - 2 if ay.kapak else 8)
+	_t_kapak_harita = son_atlama + 2
+	_t_ayril = _t_kapak_harita + (KAPAK_SURE - 4 if ay.kapak else 4)
+
+
+## Arka kapağın açıklığı: 0 kapalı, 1 sonuna kadar inik.
+func _kapak_oran() -> float:
+	var ay: Dictionary = AYARLAR[_arac]
+	if not ay.kapak:
+		return 0.0
+	var ac := 0.0
+	var kapa := 0.0
+	if _t < 232:
+		ac = yumusak(clampf(float(_t - (int(ay.gelis) + 2)) / KAPAK_SURE, 0.0, 1.0))
+		kapa = yumusak(clampf(float(_t - _t_kapak_yer) / KAPAK_SURE, 0.0, 1.0))
+	else:
+		ac = yumusak(clampf(float(_t - T_IP) / KAPAK_SURE, 0.0, 1.0))
+		kapa = yumusak(clampf(float(_t - _t_kapak_harita) / KAPAK_SURE, 0.0, 1.0))
+	return ac * (1.0 - kapa)
 
 
 func _bulutlari_dagit() -> void:
@@ -472,6 +625,8 @@ func _arac_guncelle() -> void:
 	var ucuyor := _t >= (232 if (_yerli() or _arac == "mekik") else T_UCUS)
 	_arac_s.rotation = _arac_aci * (_yon if ucuyor else 1.0)
 	_arac_s.flip_h = _yon < 0.0 and ucuyor
+	if _yerli():
+		_yerli_katmanlari()
 	_ip_guncelle()
 
 
@@ -550,21 +705,22 @@ func _yerli_guncelle() -> void:
 	var gorunur := true
 	if _t < 232:
 		var x := XD
-		if _t < T_GELIS:
-			var a := float(_t) / T_GELIS
+		var gelis: int = int(ay.gelis)
+		if _t < gelis:
+			var a := float(_t) / gelis
 			x = lerpf(-100.0, XD, 1.0 - pow(1.0 - a, 2.0))
-		elif _t >= T_GIDIS:
-			var q := float(_t - T_GIDIS)
-			x = XD + q * q * 0.05
+		elif _t >= _t_gidis:
+			var q := float(_t - _t_gidis)
+			x = XD + q * q * float(ay.ivme)
 		gorunur = x < Level.VIEW.x + 100
 		pos = Vector2(x, ay.y0)
 	else:
 		olcek = ay.olcek_u
 		var g := 1.0 - pow(1.0 - clampf(float(_t - 232) / 66.0, 0.0, 1.0), 2.0)
 		var x2 := lerpf(-110.0, HX, g)
-		if _t >= T_AYRIL:
-			var q2 := float(_t - T_AYRIL)
-			x2 = HX + q2 * q2 * 0.045 * _yon
+		if _t >= _t_ayril:
+			var q2 := float(_t - _t_ayril)
+			x2 = HX + q2 * q2 * float(ay.ivme_h) * _yon
 			gorunur = absf(x2 - HX) < 330
 		pos = Vector2(x2, ay.yucus)
 	# hız (ekrandaki araç hızı + haritanın kayması): tekerlek / titreşim
@@ -585,10 +741,36 @@ func _yerli_guncelle() -> void:
 	# toz / köpük: araç hareket halindeyken arkasında
 	if gorunur and _vel > 0.35 and _t % 2 == 0:
 		var yon := 1.0 if _t < 232 else _yon
+		var tz: Vector2 = ay.toz
 		if tekne:
-			_kopuk_ekle(pos + Vector2(-72.0 * yon * olcek, 14.0 * olcek), yon, olcek)
+			_kopuk_ekle(pos + Vector2(tz.x * yon * olcek, tz.y * olcek), yon, olcek)
 		else:
-			_toz_yerli_ekle(pos + Vector2(-48.0 * yon * olcek, 24.0 * olcek), yon, olcek)
+			_toz_yerli_ekle(pos + Vector2(tz.x * yon * olcek, tz.y * olcek), yon, olcek)
+
+
+## Araç birimindeki noktanın ekran karşılığı (aracın konumu, ölçeği ve yönüyle).
+func _kt(rel: Vector2) -> Vector2:
+	var yon := 1.0 if _t < 232 else _yon
+	return _arac_konum + Vector2(rel.x * yon, rel.y) * _arac_olcek
+
+
+## Kapak ve ön katman (yan kapak / küpeşte) sprite'larını aracın yerine oturtur.
+func _yerli_katmanlari() -> void:
+	var ay: Dictionary = AYARLAR[_arac]
+	var yon := 1.0 if _t < 232 else _yon
+	var ucuyor := _t >= 232
+	var olcek := Vector2(_arac_olcek, _arac_olcek)
+	if _on_s != null:
+		_on_s.visible = _arac_gorunur
+		_on_s.position = _kt(ay.on_rel)
+		_on_s.scale = olcek
+		_on_s.flip_h = yon < 0.0 and ucuyor
+	if _kapak_s != null:
+		_kapak_s.visible = _arac_gorunur
+		_kapak_s.position = _kt((ay.hinge as Vector2) + (ay.kapak_ofs as Vector2))
+		_kapak_s.scale = olcek
+		_kapak_s.flip_h = yon < 0.0 and ucuyor
+		_kapak_s.frame = clampi(roundi(_kapak_oran() * (KAPAK_N - 1)), 0, KAPAK_N - 1)
 
 
 func _toz_yerli_ekle(p: Vector2, yon: float, olcek: float) -> void:
@@ -763,56 +945,137 @@ func _asker_ip_kay(s: Sprite2D, i: int, gec: int) -> void:
 	s.position = Vector2(p.x + (i * 9.0 - (4.0 if iki else 0.0)) * q, p.y - 18.0 * 0.62)
 
 
-## Kamyon / tekne: yerde bekler; araç durunca kasaya / güverteye atlar, yolculukta ayakta
-## yolculuk eder, hedefte arkadan atlayıp yere iner.
-func _asker_yerli(s: Sprite2D, i: int, gec: int) -> void:
+## Komandoyu verilen ayak noktasına, anahtar ve ezilme / uzama çarpanıyla yerleştirir
+## (ayak yerinde kalır: ölçek ayağın 18 px üstündeki dönme noktasından uygulanır).
+func _poz(s: Sprite2D, ayak: Vector2, anahtar: String, ters: bool, ol: float, sx := 1.0, sy := 1.0) -> void:
+	Sprites.show(s, anahtar, ters)
+	s.scale = Vector2(ol * sx, ol * sy)
+	s.position = ayak - Vector2(0.0, 18.0 * ol * sy)
+
+
+## Çömelme karesi (oyuncu sprite'ının eğimde diz çöken karesi, 0x23; P2 rengi malzemeden gelir).
+func _coke_anahtar() -> String:
+	var k: String = Ayar.karakter_onek() + "_23_0"
+	if Sprites.has(k):
+		return k
+	return _kare_anahtar(false, 0)
+
+
+## Ayakta durma karesi (0x08; 0x02 koşu adımıdır).
+func _dur_anahtar() -> String:
+	var k: String = Ayar.karakter_onek() + "_08_0"
+	if Sprites.has(k):
+		return k
+	return _kare_anahtar(false, 0)
+
+
+func _hava_anahtar(yukari: bool) -> String:
+	var on: String = Ayar.karakter_onek()
+	var k := on + "_zipla_f_0"
+	if yukari and Sprites.has(k):
+		return k
+	k = on + "_01_0"
+	if Sprites.has(k):
+		return k
+	return _kare_anahtar(true, 0)
+
+
+## Kamyon / tekne: yerde kasanın kapağına / güverteye doğru koşar, atlar, basıp çıkar, kasanın
+## İÇİNDE çömelir (yalnız beli ve omuzları yan kapağın üstünden görünür). Hedefte kalkar, kapağa
+## / kıça yürür, yere atlar.
+func _asker_yerli(s: Sprite2D, i: int, _gec: int) -> void:
 	var ay: Dictionary = AYARLAR[_arac]
 	var yon := 1.0 if _t < 232 else _yon
+	var ters := yon < 0.0
 	var ol := _arac_olcek
-	var xrel: float = ay.yuk[i]
-	var ayak_arac := _arac_konum + Vector2(xrel * yon * ol, float(ay.ayak) * ol)
-	var x0 := -60.0 - i * 20.0               # araçla birlikte soldan gelir, aracın arkasında kalır
-	var t_kos := gec
-	var xj: float = XD + float(ay.arka) - 12.0 + i * 0.0
-	var hiz := 2.6
-	var t_atla := t_kos + int((xj - x0) / hiz)
-	var hop := 18
-	var t_bin := t_atla + hop
-	var yer_y: float = _zy
-	if _t < t_kos:
-		Sprites.show(s, _kare_anahtar(false, i))
-		s.position = Vector2(x0, yer_y - 18.0)
-		s.scale = Vector2.ONE
+	var coke: float = ay.coke
+	var koltuk := _koltuk(i)
+	var oturan := _kt(koltuk + Vector2(0.0, coke))
+	# yolculukta aracın sarsıntısına yarım adım geriden eşlik eder
+	var yay := clampf(_vel / 1.2, 0.0, 1.0)
+	oturan.y += sin(_t * 0.45 + i * 1.7) * 0.55 * yay * ol
+	var bz: Array = _bz[i]
+	var iz: Array = _iz[i]
+	if _t < bz[1]:
+		# yerde: kapağa / kıç iskeleye koşar, sonra atlar
+		var x_al := _atlama_x()
+		var yer := Vector2(x_al, _zy)
+		if _t < bz[0]:
+			var x := x_al - GEZ_HIZ * float(bz[0] - _t)
+			_poz(s, Vector2(x, yer.y), _kare_anahtar(true, i), ters, 1.0)
+			return
+		var q := float(_t - bz[0]) / HOP
+		var hedef := _kt(_inis_noktasi())
+		var ee := yumusak(q)
+		var ayak := yer.lerp(hedef, ee) + Vector2(0.0, -14.0 * sin(PI * q))
+		# havada uzar; ilk yarıda yukarı bakan atlayış karesi, sonra düşüş
+		_poz(s, ayak, _hava_anahtar(q < 0.55), ters, ol, 1.0 - 0.05 * sin(PI * q), 1.0 + 0.1 * sin(PI * q))
 		return
-	if _t < t_atla:
-		Sprites.show(s, _kare_anahtar(true, i))
-		s.position = Vector2(x0 + (_t - t_kos) * hiz, yer_y - 18.0)
-		s.scale = Vector2.ONE
+	if _t < bz[2]:
+		# iniş: ezilme
+		var q2 := float(_t - bz[1]) / 4.0
+		_poz(s, _kt(_inis_noktasi()), _kare_anahtar(true, i), ters, ol, 1.0 + 0.08 * sin(PI * q2), 1.0 - 0.14 * sin(PI * q2))
 		return
-	if _t < t_bin:
-		# kasaya / güverteye atlama yayı
-		var q := float(_t - t_atla) / hop
-		var hedef_x := XD + xrel
-		var ay_y := _arac_konum.y + float(ay.ayak)
-		Sprites.show(s, _kare_anahtar(true, i))
-		s.position = Vector2(lerpf(xj, hedef_x, q), lerpf(yer_y, ay_y, q) - 22.0 * sin(PI * q) - 18.0)
-		s.scale = Vector2.ONE
+	if _t < bz[3]:
+		# kapakta / kasada koltuğa yürür
+		var d := float(_t - bz[2]) * GEZ_HIZ
+		_poz(s, _kt(_yol_nokta_d(_binis_yolu(i), d)), _kare_anahtar(true, i), ters, ol)
 		return
-	var t_in := T_IP + gec
-	if _t < t_in:
-		# yolculuk: araçla birlikte, ayakta (aracın yaylanmasını paylaşır)
-		Sprites.show(s, _kare_anahtar(false, i), yon < 0.0)
-		s.scale = Vector2(ol, ol)
-		s.position = ayak_arac - Vector2(0, 18.0 * ol)
+	if _t < bz[4]:
+		# koltukta çömelir: önce hafif ezilir, sonra çömelme karesine geçip oturur
+		var q3 := float(_t - bz[3]) / 10.0
+		if q3 < 0.4:
+			_poz(s, _kt(koltuk), _dur_anahtar(), ters, ol, 1.0, 1.0 - 0.14 * yumusak(q3 / 0.4))
+		else:
+			var e3 := yumusak((q3 - 0.4) / 0.6)
+			_poz(s, _kt(koltuk + Vector2(0.0, coke * e3)), _coke_anahtar(), ters, ol, 1.0, lerpf(0.93, 1.0, e3))
 		return
-	# hedefte arkadan atlar, yere iner
-	var q2 := clampf(float(_t - t_in) / 26.0, 0.0, 1.0)
-	var bitis := Vector2(HX - yon * (52.0 + i * 20.0), GY)
-	var yy := lerpf(ayak_arac.y, bitis.y, q2) - 24.0 * sin(PI * q2)
-	var sol := lerpf(ol, 0.62, q2)
-	Sprites.show(s, _kare_anahtar(false, i), yon < 0.0)
-	s.scale = Vector2(sol, sol)
-	s.position = Vector2(lerpf(ayak_arac.x, bitis.x, q2), yy - 18.0 * sol)
+	if _t < iz[0]:
+		# yolculuk: kasada oturur
+		_poz(s, oturan, _coke_anahtar(), ters, ol)
+		return
+	# --- hedefte iniş: ayağa kalkar, kapağa / kıça yürür, yere atlar
+	var gy := GY
+	var bitis := Vector2(HX - yon * (54.0 + i * 18.0), gy)
+	var uc := _kt(_uc_nokta())
+	var yere := Vector2(uc.x - yon * 8.0, gy)
+	var kucuk := 0.62
+	if _t < iz[1]:
+		var q4 := float(_t - iz[0]) / 8.0
+		if q4 < 0.5:
+			var e4 := yumusak(q4 / 0.5)
+			_poz(s, _kt(koltuk + Vector2(0.0, coke * (1.0 - e4))), _coke_anahtar(), ters, ol, 1.0, lerpf(1.0, 0.9, e4))
+		else:
+			_poz(s, _kt(koltuk), _dur_anahtar(), ters, ol, 1.0, lerpf(0.9, 1.0, yumusak((q4 - 0.5) / 0.5)))
+		return
+	if _t < iz[2]:
+		var d2 := float(_t - iz[1]) * GEZ_HIZ
+		_poz(s, _kt(_yol_nokta_d(_inis_yolu(i), d2)), _kare_anahtar(true, i), not ters, ol)
+		return
+	var q5 := clampf(float(_t - iz[2]) / HOP2, 0.0, 1.0)
+	if _t < iz[3]:
+		var ol5 := lerpf(ol, kucuk, q5)
+		var e5 := yumusak(q5)
+		var ay5 := uc.lerp(yere, e5) + Vector2(0.0, -12.0 * sin(PI * q5))
+		_poz(s, ay5, _hava_anahtar(q5 < 0.5), not ters, ol5, 1.0 - 0.05 * sin(PI * q5), 1.0 + 0.1 * sin(PI * q5))
+		return
+	if _t < iz[4]:
+		var q6 := float(_t - iz[3]) / 3.0
+		_poz(s, yere, _kare_anahtar(true, i), not ters, kucuk, 1.0 + 0.08 * sin(PI * q6), 1.0 - 0.14 * sin(PI * q6))
+		return
+	if _t < iz[5]:
+		var q7 := yumusak(float(_t - iz[4]) / 12.0)
+		_poz(s, yere.lerp(bitis, q7), _kare_anahtar(true, i), not ters, kucuk)
+		return
+	# vardı: ileri (yolculuk yönüne) döner
+	_poz(s, bitis, _dur_anahtar(), ters, kucuk)
+
+
+## Yerde komandonun atlayış noktasının x'i (aracın durma yerine göre).
+func _atlama_x() -> float:
+	var ay: Dictionary = AYARLAR[_arac]
+	var rel := _inis_noktasi()
+	return XD + rel.x - 24.0 if ay.kapak else XD + rel.x - 26.0
 
 
 # ------------------------------------------------------------ yazılar ----

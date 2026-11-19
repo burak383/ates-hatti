@@ -1,7 +1,8 @@
 """v5.33: bölüm geçişi sinematiğinin araçları (yan görünüş, sağa bakar):
   assets/gecis/helikopter.png  taşıma helikopteri, 6 kare (dönen pervane), her kare 72x34
-  assets/gecis/kamyon.png      askerî nakliye kamyonu, 4 kare (dönen tekerler), her kare 120x52, oyunun
-                               komando ölçeğinde (yük sahanlığı yerden 20 px, kasa zemini y=30)
+  assets/gecis/kamyon.png      askerî nakliye kamyonu ARKA katmanı, 4 kare (dönen tekerler), her kare 120x64;
+                               v5.34: + kamyon_on.png (yan kapak, ön katman), kamyon_kapak.png (arka kapak, 5 kare),
+                               tekne_on.png (teknenin küpeştesi, ön katman)
   assets/gecis/mekik.png       yörünge mekiği, 3 kare (0 alevsiz, 1-2 motor alevi), her kare 88x34
 Kareler yan yana dizilidir; hücre boyutları game/sahne/gecis_sinematik.gd'deki
 HELI_KARE / MEKIK_KARE ile aynı olmalı. Çalıştır: python3 gecis_arac.py
@@ -134,42 +135,138 @@ def mekik_kare(k):
     return cerceve(im)
 
 
+# v5.34: kamyon artık gerçek bir kasalı araç. Üç katman (hepsi sağa bakar, aynı merkez noktası):
+#   kamyon.png        arka katman (4 kare, dönen tekerler): şasi, kabin, kasa içi (karşı yan duvarın iç yüzü,
+#                     ön duvar, yarım branda); komandolar bunun ÖNÜNDE çizilir
+#   kamyon_on.png     ön katman (1 kare): yakın yan kapak; komandoların ÖNÜNDE çizilir, oturan komandonun
+#                     belden aşağısını örter
+#   kamyon_kapak.png  arka kapak (5 kare, her biri 40x46): menteşe hücrede (34, 28); kare 0 kapalı (dikey),
+#                     kare 4 sonuna kadar inik (yatayın 30 derece altı)
+# Kamyon hücresi 120x64: zemin çizgisi y=64, kasa zemini y=42 (yerden 22 px), yan kapak tepesi y=24.
+KW, KH = 120, 64
+KASA_ZEMIN = 42
+KAPAK_BOY = 20
+KAPAK_ACILAR = (90, 58, 26, -4, -30)
+
+
 def kamyon_kare(k):
-    """k. tekerlek evresi (0..3, her biri 22.5 derece). Sağa bakar: kabin sağda, açık kasa solda."""
-    W, H = 120, 52
-    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    """k. tekerlek evresi (0..3, her biri 22.5 derece). Kabin sağda, açık kasa solda (arka katman)."""
+    im = Image.new('RGBA', (KW, KH), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     zeytin, golge, isik = renk('5d6e3a'), renk('3b4727'), renk('88a05a')
     cam, cam2, gri = renk('9be0f0'), renk('4c9cc4'), renk('8a8fa0')
-    # şasi
-    d.rectangle([4, 32, 112, 38], fill=golge)
-    # kasa: taban (y=30) + yan duvarlar (y 22-30) + bank
-    d.rectangle([4, 30, 78, 34], fill=zeytin)
-    d.rectangle([4, 22, 78, 29], fill=zeytin)
-    d.rectangle([6, 24, 76, 27], fill=golge)
-    d.rectangle([4, 22, 78, 23], fill=isik)
-    d.rectangle([4, 22, 6, 33], fill=golge)
+    # şasi + kasa tabanı (tahta)
+    d.rectangle([4, 47, 112, 51], fill=golge)
+    d.rectangle([4, KASA_ZEMIN, 79, 46], fill=renk('7a5a38'))
+    d.rectangle([4, KASA_ZEMIN, 79, KASA_ZEMIN], fill=renk('a8814f'))
+    # karşı yan duvarın iç yüzü (yakın duvardan 4 px yüksek görünür) + ön duvar
+    d.rectangle([6, 19, 76, 41], fill=renk('34401f'))
+    d.rectangle([6, 19, 76, 20], fill=renk('6f8445'))
+    for x in range(10, 76, 12):
+        d.rectangle([x, 21, x, 41], fill=renk('2a3418'))
+    d.rectangle([72, 16, 79, 41], fill=zeytin)
+    d.rectangle([72, 16, 79, 17], fill=isik)
+    d.rectangle([72, 18, 73, 41], fill=golge)
+    # yarım branda: ön üçte bir kasa üstü kapalı, arkası açık
+    d.polygon([(54, 25), (58, 15), (79, 10), (79, 25)], fill=renk('6a7442'))
+    d.polygon([(54, 25), (58, 15), (62, 15), (59, 25)], fill=renk('4e5830'))
+    d.line([(58, 15), (79, 10)], fill=renk('98a868'))
+    for x in (66, 73):
+        d.line([(x, 14 - (x - 58) // 5), (x - 2, 25)], fill=renk('4e5830'))
+    d.rectangle([54, 24, 79, 25], fill=renk('3b4727'))
     # kabin
-    d.polygon([(80, 14), (98, 14), (104, 26), (104, 36), (80, 36)], fill=zeytin)
-    d.polygon([(84, 17), (97, 17), (102, 26), (84, 26)], fill=cam)
-    d.polygon([(84, 22), (101, 24), (102, 26), (84, 26)], fill=cam2)
-    d.rectangle([80, 14, 98, 15], fill=isik)
+    d.polygon([(80, 20), (98, 20), (104, 34), (104, 48), (80, 48)], fill=zeytin)
+    d.polygon([(84, 24), (97, 24), (102, 34), (84, 34)], fill=cam)
+    d.polygon([(84, 30), (101, 32), (102, 34), (84, 34)], fill=cam2)
+    d.rectangle([80, 20, 98, 21], fill=isik)
+    d.rectangle([80, 36, 104, 37], fill=golge)
     # kaput + tampon + far
-    d.rectangle([100, 26, 114, 38], fill=zeytin)
-    d.rectangle([100, 26, 114, 27], fill=isik)
-    d.rectangle([112, 33, 117, 37], fill=gri)
-    d.rectangle([113, 28, 115, 30], fill=renk('ffe27a'))
-    # turuncu şerit + çamurluk
-    d.rectangle([8, 35, 108, 36], fill=renk('e8892c'))
-    # tekerlekler: arka ikili + ön
+    d.rectangle([100, 38, 114, 50], fill=zeytin)
+    d.rectangle([100, 38, 114, 39], fill=isik)
+    d.rectangle([112, 45, 117, 49], fill=gri)
+    d.rectangle([113, 40, 115, 42], fill=renk('ffe27a'))
+    # turuncu şerit
+    d.rectangle([8, 48, 108, 49], fill=renk('e8892c'))
+    # tekerlekler: arka ikili + ön (yer çizgisi y=64)
     for cx in (20, 40, 92):
-        d.ellipse([cx - 9, 34, cx + 9, 51], fill=renk('1b1a26'))
-        d.ellipse([cx - 6, 37, cx + 6, 49], fill=renk('3a3c48'))
+        d.ellipse([cx - 9, 46, cx + 9, 63], fill=renk('1b1a26'))
+        d.ellipse([cx - 6, 49, cx + 6, 61], fill=renk('3a3c48'))
         a0 = math.radians(22.5 * k)
         for q in range(4):
             a = a0 + q * math.pi / 2
-            d.line([(cx, 43), (cx + 6 * math.cos(a), 43 + 6 * math.sin(a))], fill=renk('a0a4b4'))
-        d.ellipse([cx - 2, 41, cx + 2, 45], fill=gri)
+            d.line([(cx, 55), (cx + 6 * math.cos(a), 55 + 6 * math.sin(a))], fill=renk('a0a4b4'))
+        d.ellipse([cx - 2, 53, cx + 2, 57], fill=gri)
+    return cerceve(im)
+
+
+def kamyon_on():
+    """Yakın yan kapak (ön katman): x 3..80, y 22..46, hücrede x=3, y=22'den başlar. Boyut 78x24."""
+    W, H = 78, 24
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    zeytin, golge, isik = renk('5d6e3a'), renk('3b4727'), renk('88a05a')
+    d.rectangle([0, 2, W - 1, H - 1], fill=zeytin)
+    d.rectangle([0, 2, W - 1, 3], fill=isik)           # üst kenar (korkuluk)
+    d.rectangle([0, 4, W - 1, 4], fill=renk('73894a'))
+    d.rectangle([0, 9, W - 1, 9], fill=golge)          # tahta aralığı
+    d.rectangle([0, 16, W - 1, 16], fill=golge)
+    for x in range(8, W - 4, 14):                      # dikey takviye kaburgaları
+        d.rectangle([x, 5, x + 1, H - 1], fill=golge)
+        d.rectangle([x - 1, 5, x - 1, H - 1], fill=renk('4f6130'))
+    d.rectangle([0, H - 3, W - 1, H - 1], fill=renk('2a3418'))
+    # arka direk + ön direk
+    d.rectangle([0, 0, 2, H - 1], fill=golge)
+    d.rectangle([0, 0, 2, 1], fill=isik)
+    d.rectangle([W - 3, 0, W - 1, H - 1], fill=golge)
+    # beyaz yıldız işareti
+    yx, yy = 36, 11
+    for dx, dy in ((0, -3), (0, -2), (0, -1), (0, 0), (0, 1), (-3, -1), (-2, -1), (-1, -1), (1, -1), (2, -1), (3, -1),
+                   (-2, 2), (2, 2), (-1, 1), (1, 1)):
+        d.point((yx + dx, yy + dy), fill=renk('e8e8d8'))
+    return cerceve(im)
+
+
+def kamyon_kapak(k):
+    """Arka kapak karesi: 40x46 hücre, menteşe (34, 28); kapak sola doğru uzanır (üst yüzü yürüyüş yüzeyi)."""
+    im = Image.new('RGBA', (40, 46), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    a = math.radians(KAPAK_ACILAR[k])
+    hx, hy = 34.0, 28.0
+    dx, dy = -math.cos(a), -math.sin(a)
+    nx, ny = dy, -dx
+    T = 3.0
+    p0 = (hx, hy)
+    p1 = (hx + KAPAK_BOY * dx, hy + KAPAK_BOY * dy)
+    p2 = (p1[0] + T * nx, p1[1] + T * ny)
+    p3 = (hx + T * nx, hy + T * ny)
+    d.polygon([p0, p1, p2, p3], fill=renk('4f6130'))
+    d.line([p0, p1], fill=renk('88a05a'), width=1)
+    # alt yüz koyu + ortada bir dikme (tahta aralığı)
+    mid = (hx + 0.5 * KAPAK_BOY * dx + 1.5 * nx, hy + 0.5 * KAPAK_BOY * dy + 1.5 * ny)
+    d.point((round(mid[0]), round(mid[1])), fill=renk('2a3418'))
+    d.line([p3, p2], fill=renk('3b4727'))
+    d.rectangle([round(hx) - 1, round(hy) - 1, round(hx) + 1, round(hy) + 1], fill=renk('8a8fa0'))
+    return cerceve(im)
+
+
+def tekne_on():
+    """v5.34: teknenin yakın küpeştesi (ön katman): v53 tekne resminin x 10..78, y -4..13 bölgesi, 68x18.
+    Çömelen komandoların belden aşağısını örter."""
+    W, H = 68, 18
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    hull, hull_d, hull_l = renk('34507a'), renk('22344e'), renk('5478a6')
+    steel, steel_d = renk('b8c0cc'), renk('6a7488')
+    d.rectangle([0, 2, W - 1, H - 1], fill=hull)
+    d.rectangle([0, 0, W - 1, 1], fill=steel)
+    d.rectangle([0, 2, W - 1, 2], fill=steel_d)
+    d.rectangle([0, 3, W - 1, 4], fill=hull_l)
+    d.rectangle([0, H - 3, W - 1, H - 1], fill=hull_d)
+    for x in range(6, W - 2, 12):
+        d.rectangle([x, 5, x, H - 4], fill=hull_d)
+        d.rectangle([x + 1, 5, x + 1, H - 4], fill=renk('46689a'))
+    d.rectangle([W - 3, 0, W - 1, H - 1], fill=steel_d)
+    d.rectangle([0, 0, 2, H - 1], fill=steel_d)
     return cerceve(im)
 
 
@@ -187,3 +284,6 @@ if __name__ == '__main__':
     seri([heli_kare(k) for k in range(6)], 'helikopter.png')
     seri([mekik_kare(k) for k in range(3)], 'mekik.png')
     seri([kamyon_kare(k) for k in range(4)], 'kamyon.png')
+    seri([kamyon_on()], 'kamyon_on.png')
+    seri([kamyon_kapak(k) for k in range(5)], 'kamyon_kapak.png')
+    seri([tekne_on()], 'tekne_on.png')
