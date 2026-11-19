@@ -697,6 +697,9 @@ func vur(sebep: String, oldurur := false) -> bool:
 		return false
 	var olumcul: bool = can.kalan <= 1 or (cukur and not Ayar.d("cukur_guvenli"))
 	dunya.olum += 1 if olumcul else 0
+	dunya.oyuncu_say(no, "vurulma")
+	if olumcul:
+		dunya.oyuncu_say(no, "olum")
 	dunya.oyuncu_vuruldu(self, sebep, olumcul)
 	if not olumcul:
 		can.vur(1)

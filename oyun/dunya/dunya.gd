@@ -110,6 +110,9 @@ var _bilinmeyen := {}
 var denetci = null                  # test botunun denetçisi (Denetci5), çalışıyorsa
 var son_kare_usec := 0              # son fizik karesinin süresi (test botu için)
 var vurulma := 0                    # oyuncu kaç kez vuruldu
+# v5.33: oyuncu başına sayaçlar (geçiş sinematiğinin 2 oyunculu sütunları):
+# oyuncu no -> {atis, isabet, oldurulen, vurulma, olum}
+var oyuncu_ist := {}
 var _son_kalabalik_dogum := -999    # kalabalık türünden son doğumun karesi
 var _kalabalik_kare := -1           # ekrandaki sayımın yapıldığı kare (kare başına bir kez sayılır)
 var _kalabalik := 0                 # o karedeki ekranda bulunan kalabalık türü sayısı
@@ -644,9 +647,16 @@ func patron_hasarsiz() -> bool:
 	return _patron_vurulma >= 0 and vurulma == _patron_vurulma
 
 
+## v5.33: oyuncu `no`'nun sayacını artırır (atis, isabet, oldurulen, vurulma, olum).
+func oyuncu_say(no: int, anahtar: String) -> void:
+	if not oyuncu_ist.has(no):
+		oyuncu_ist[no] = {"atis": 0, "isabet": 0, "oldurulen": 0, "vurulma": 0, "olum": 0}
+	oyuncu_ist[no][anahtar] = int(oyuncu_ist[no][anahtar]) + 1
+
+
 ## Bölüm sonu ekranının sayıları.
 func istatistik() -> Dictionary:
-	return {"puan": puan - bas_puan, "sure": frame, "olum": olum, "oldurulen": oldurulen,
+	return {"oyuncular": oyuncu_ist.duplicate(true), "puan": puan - bas_puan, "sure": frame, "olum": olum, "oldurulen": oldurulen,
 		"atis": atis, "isabet": isabet, "vurulma": vurulma, "dogan": dogan,
 		# hedef süre: bölümün genişliğine göre (kare)
 		"hedef": int((level_size.x / 16.0 * 0.5 + 60.0) * 60.0)}

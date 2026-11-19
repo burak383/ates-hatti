@@ -39,6 +39,7 @@ const PATH := "user://ayarlar.cfg"
 var zorluk := KOLAY
 var acik_bolum := 1      # highest level that can be picked on the title screen
 var dereceler := {}      # v5.4: level number -> best grade ("S", "A", "B", "C")
+var bolum_rekorlari := {} # v5.33: level number -> highest score collected in that level
 # v5.21: meydan okuma görev kimliği -> { "m": madalya harfi, "sure": kare } (en iyisi)
 var madalyalar := { }
 # v5.22: mağaza parası; bölüm sonlarında kazanılır (Magaza.bolum_kredisi)
@@ -116,6 +117,9 @@ func _ready() -> void:
 	if cfg.load(PATH) == OK:
 		zorluk = clampi(int(cfg.get_value("oyun", "zorluk", KOLAY)), KOLAY, ZOR)
 		acik_bolum = maxi(1, int(cfg.get_value("oyun", "acik_bolum", 1)))
+		if cfg.has_section("bolum_rekor"):
+			for k in cfg.get_section_keys("bolum_rekor"):
+				bolum_rekorlari[int(k)] = int(cfg.get_value("bolum_rekor", k))
 		if cfg.has_section("derece"):
 			for k in cfg.get_section_keys("derece"):
 				dereceler[int(k)] = str(cfg.get_value("derece", k))
@@ -246,6 +250,8 @@ func kaydet() -> void:
 		cfg.set_value("derece", str(n), dereceler[n])
 	for k in madalyalar:
 		cfg.set_value("meydan", k, madalyalar[k])
+	for n in bolum_rekorlari:
+		cfg.set_value("bolum_rekor", str(n), bolum_rekorlari[n])
 	cfg.set_value("magaza", "kredi", kredi)
 	cfg.set_value("ayar", "tek_vurus", tek_vurus)
 	cfg.set_value("oyun", "parcalar", parcalar)
@@ -290,6 +296,15 @@ func derece_kaydet(n: int, harf: String) -> void:
 	if not dereceler.has(n) or sira.find(harf) > sira.find(str(dereceler[n])):
 		dereceler[n] = harf
 		kaydet()
+
+## v5.33: bölümde toplanan puan o bölümün eski rekorundan yüksekse kaydeder, true döner.
+func bolum_rekoru_kaydet(n: int, puan: int) -> bool:
+	if puan <= int(bolum_rekorlari.get(n, 0)):
+		return false
+	bolum_rekorlari[n] = puan
+	kaydet()
+	return true
+
 
 ## v5.21: meydan okuma bitti; daha iyi madalya ya da aynı madalyada daha kısa
 ## süre ise kaydeder ve true döner (yeni rekor: Main bunun için kredi verir).

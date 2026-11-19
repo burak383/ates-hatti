@@ -742,11 +742,81 @@ def boss_derin():
     return song(tracks, 172, loop_beat=0)
 
 
+# ------------------------------------------------ v5.33: bölüm geçiş temaları
+def gecis1():
+    """v5.33: 1. perde geçişi (helikopter yolculuğu): zafer + yolculuk, D majör,
+    128 bpm. Giriş 2 ölçü (davul + riff), sonra A (fanfar) / B (yükselen nakarat),
+    18 ölçü ~34 sn, döngü girişten sonra."""
+    INTRO = ['D', 'D']
+    A = ['D', 'A', 'Bm', 'G', 'D', 'A', 'G', 'A']
+    B = ['Bm', 'G', 'D', 'A', 'Bm', 'G', 'A', 'A']
+    lead_a = """
+    o5 d4 f+4 a4 o6 d4 | o6 e4. d8 c+4 o5 a4 | o5 b4 o6 d4 f+2 | o6 e4 d4 o5 b4 g4 |
+    o5 a4 o6 d4 f+4 a4 | o6 e4 c+4 o5 a4 e4 | o5 b4 o6 d4 g4 f+4 | o6 c+4 e4 a2 |
+    """
+    lead_b = """
+    o6 f+4. e8 d4 o5 b4 | o6 d4. e8 g4 f+4 | o6 f+4. e8 d4 o5 a4 | o5 a4 o6 c+4 e2 |
+    o6 f+4. e8 d4 o5 b4 | o6 g4. f+8 e4 d4 | o6 c+4 e4 a4 e4 | o6 a1 |
+    """
+    lead = 'v13 @0 l8 ' + 'r1 r1 ' + lead_a + lead_b
+    ctr = 'v10 @2 l8 ' + 'r1 ' * 10 + ''.join(
+        'o5 %s2 %s2 | ' % t for t in [('f+', 'a'), ('d', 'f+'), ('b', 'o6 d'), ('g', 'b'),
+                                       ('f+', 'a'), ('e', 'g'), ('d', 'f+'), ('e', 'a')])
+    gtr = 'v13 ' + ''.join(gtr_bar(c, k) for c, k in zip(INTRO, [0, 3])) + \
+        ''.join(gtr_bar(c, k) for c, k in zip(A, [0, 1, 0, 1, 0, 1, 0, 3])) + \
+        ''.join(gtr_bar(c, 2) for c in B)
+    bass = 'v15 @0 ' + ''.join(bass_bar(c, 'drive', 33) for c in INTRO + A + B)
+    harm = 'v9 @0 ' + 'r1 ' * 2 + ''.join(arp_bar(c, 66, (0, 1, 2, 3, 2, 1)) for c in A + B)
+    d4 = 'k8 h8 k8 h8 k8 h8 k8 h8 '
+    drums = 'v12 ' + d4 + FLL + drum_x(DRV) + DRV * 6 + FLL + drum_x(DRV2) + DRV2 * 6 + FLL2
+    tracks = [(lead, LEAD, 0.5), (ctr, GTR, 0.5), (gtr, GTR, 0.8), (harm, HARM, 0.34),
+              (bass, BASS, 0.55), (drums, 'drums', 0.55)]
+    x, loop_s, length = song(tracks, 128, loop_beat=8)
+    x = 0.5 * np.tanh(x / 0.5)
+    return normalize(x, 0.6), loop_s, length
+
+
+def gecis2():
+    """v5.33: 2. perde geçişi (istila, yörünge yolculuğu): koyu ama umutlu, F minör,
+    120 bpm. Giriş 2 ölçü, A (yükselen) / B (uzay nakaratı), 18 ölçü ~36 sn."""
+    INTRO = ['Fm', 'Fm']
+    A = ['Fm', 'Db', 'Ab', 'Eb', 'Fm', 'Db', 'Cm', 'C']
+    B = ['Db', 'Ab', 'Eb', 'Fm', 'Db', 'Ab', 'C', 'C']
+    lead_a = """
+    o5 f2. g+4 | o6 c+2. o5 a+4 | o6 c4 d+4 c4 o5 g+4 | o5 a+2 g4 d+4 |
+    o5 f4 g+4 o6 c4 f4 | o6 d+4. c+8 o5 a+4 g+4 | o5 g4 a+4 o6 d+4 g4 | o6 e2 d4 c4 |
+    """
+    lead_b = """
+    o6 f2. c+4 | o6 g+2 f4 c4 | o6 d+2 g4 f4 | o6 c+4 c4 o5 g+4 f4 |
+    o6 f2. c+4 | o6 g+4 a+4 o7 c4 d+4 | o7 e4 d4 c2 | o6 g1 |
+    """
+    lead = 'v13 @1 l8 ' + 'r1 r1 ' + lead_a + lead_b
+    ctr = 'v10 @2 l8 ' + 'r1 ' * 10 + ''.join(
+        'o5 %s2 %s2 | ' % t for t in [('c+', 'f'), ('g+', 'c'), ('d+', 'g'), ('f', 'g+'),
+                                       ('c+', 'f'), ('c', 'd+'), ('d+', 'g'), ('e', 'g')])
+    gtr = 'v13 ' + ''.join(gtr_bar(c, k) for c, k in zip(INTRO, [2, 3])) + \
+        ''.join(gtr_bar(c, k) for c, k in zip(A, [0, 1, 0, 1, 0, 1, 0, 3])) + \
+        ''.join(gtr_bar(c, 2) for c in B)
+    bass = 'v15 @0 ' + ''.join(bass_bar(c, 'drive', 29) for c in INTRO + A) + \
+        ''.join(bass_bar(c, 'gallop', 29) for c in B)
+    harm = 'v10 @1 ' + ''.join(pad_bar(c, 61, '1') for c in INTRO) + \
+        ''.join(arp_bar(c, 64, (0, 1, 2, 3, 2, 1)) for c in A + B)
+    d4 = 'k8 h8 k8 h8 k8 h8 k8 h8 '
+    drums = 'v12 ' + d4 + FLL + drum_x(DRV) + DRV * 6 + FLL2 + drum_x(DRV2) + DRV2 * 6 + FLL
+    tracks = [(lead, LEAD, 0.5), (ctr, GTR, 0.45), (gtr, GTR, 0.75), (harm, HARM, 0.36),
+              (bass, BASS, 0.55), (drums, 'drums', 0.55)]
+    x, loop_s, length = song(tracks, 120, loop_beat=8)
+    x = 0.5 * np.tanh(x / 0.5)
+    return normalize(x, 0.6), loop_s, length
+
+
 SONGS = {'istila': istila, 'boss_kovan': boss_kovan, 'hikaye': hikaye, 'harita': harita, 'bolum1': bolum1, 'bolum2': bolum2, 'boss': boss, 'boss2': boss2, 'baslik': baslik, 'bolum_sonu': bolum_sonu,
          'oyun_bitti': oyun_bitti, 'bolum3': bolum3, 'boss3': boss3, 'boss4': boss4,
          'bolum10': bolum10, 'boss_son': boss_son,
          'kanal': kanal, 'magara': magara, 'kalinti': kalinti, 'ana_gemi': ana_gemi,
          'boss_yaratik': boss_yaratik, 'boss_derin': boss_derin}
+SONGS['gecis1'] = gecis1    # v5.33: geçiş sinematiği, 1. perde
+SONGS['gecis2'] = gecis2    # v5.33: geçiş sinematiği, 2. perde
 
 
 def main(names):

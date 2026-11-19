@@ -156,6 +156,7 @@ func ates() -> void:
 		m.add_to_group("oyuncu_mermisi_%d" % o.no)
 		o.dunya.aktorler.add_child(m)
 		o.dunya.atis += 1
+		o.dunya.oyuncu_say(o.no, "atis")
 	o.dunya.ses(v.ses)
 	GeriBildirim.ates_titresim(o, v.kimlik)    # v5.32: gamepad (silaha göre çok hafif)
 	HDIsik.parla(namlu, v.renk, 0.5 + 0.2 * (v.seviye - 1), 4 + 2 * (v.seviye - 1), 0.9)

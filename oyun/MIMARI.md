@@ -65,3 +65,12 @@ düşmanların kökü eski `pos` ile aynı (ayakta duranların ayağı +15).
 oyuncunun aynı hız kuralları. Oyuncunun hareketi değişirse `Hayalet`
 de değişmeli (bot "FİZİK FARKI" sayar). v5 süreyle çalıştığı için
 hızlandırma `Engine.time_scale` iledir (bir fizik karesi hep 1/60 s).
+
+## Bölüm geçişi sinematiği (v5.33)
+`game/sahne/gecis_sinematik.gd` (GecisSinematik) eski ZaferEkrani + HaritaEkrani yerine
+çalışır (`Main.ESKI_GECIS = true` ya da `--eski-gecis` eski yolu açar). Araç, biten
+bölüme göre `ARAC_TABLO`dan seçilir: kamyon (kara), tekne (su), havada asılı helikopter +
+ip, mekik (yörünge: hedef 10/20/21 ve son bölüm). Karne paneli uçuş sırasında sayarak
+dolar; 2 oyuncuda sütunlar `Dunya.oyuncu_ist` sayaçlarından gelir. Müzik: `gecis1` /
+`gecis2` (araclar/ses/muzik.py). Araç çizimleri: araclar/grafik/gecis_arac.py
+(assets/gecis/), tekne assets/v53/tekne.png. Test: `--gecis N` (N=0: son bölüm), `--iki-oyuncu`.

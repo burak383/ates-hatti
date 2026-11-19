@@ -21,6 +21,8 @@
 ## MEYDAN OKUMA görevi), --gizli-son (gizli sonu göster), --yedek HARF (yedek
 ## silah), --dron 0|1|2 (dron cinsi), --olcum DOSYA (kare süreleri),
 ## --dusman-denet DOSYA (düşman denetim raporu).
+## v5.33: --gecis N (N. bölümden N+1'e geçiş sinematiğini sahte karne ile oynatır;
+## --iki-oyuncu ile 2 oyunculu, N=0: son bölüm), --eski-gecis (karne + harita ekranları).
 ## v5.20: sahneler arası geçişler Perde ile kararıp açılır (_karart).
 ## Oyun modları (oyun_modu): "hikaye" (bölüm bölüm, karne), "arcade" (21
 ## bölüm arka arkaya, puan çarpanı, devam yok), "meydan" (tek görev).
@@ -36,6 +38,8 @@ const ACTIONS := {
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
 const SURUM := "v5.32"
+# v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
+const ESKI_GECIS := false
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
@@ -70,6 +74,8 @@ var bot2                      # v3.6 co-op: the second player's bot (--iki-oyunc
 var denetci                   # Denetci5 (test botu raporu)
 var bot_bolumler: Array = []   # level numbers the bot plays, in order
 var bot_gercek := false
+var _gecis_oynandi := false    # v5.33: sinematik oynandı; sonraki bölümün harita ekranı atlanır
+var _bolum_basarim: Array = []  # v5.33: bu bölümde açılan başarımlar (sinematiğin rozetleri)
 
 
 func _ready() -> void:
@@ -81,6 +87,7 @@ func _ready() -> void:
 	bildirim = BasarimBildirimi.new()
 	add_child(bildirim)
 	Skor.basarim_acildi.connect(bildirim.ekle)
+	Skor.basarim_acildi.connect(func(t: Dictionary) -> void: _bolum_basarim.append(t))
 	_setup_input()
 	if not OS.has_feature("editor") and not args.has("windowed") and not args.has("input") and Ayar.tam_ekran:
 		get_window().mode = Window.MODE_FULLSCREEN
@@ -109,6 +116,9 @@ func _ready() -> void:
 		return
 	if args.has("sahne"):
 		_sahne_testi(str(args.sahne))
+		return
+	if args.has("gecis"):
+		_gecis_testi(int(args.gecis))
 		return
 	if args.has("ekran"):
 		# test option: --ekran bitti|son shows the game-over or ending screen
@@ -145,7 +155,7 @@ func _parse_args() -> Dictionary:
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
 		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "meydan", "yedek", "dron", "x", "otopilot", "silah", "seviye", "vurulma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
-				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "grafik", "olcum", "dusman-denet"] and i + 1 < a.size():
+				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "grafik", "olcum", "dusman-denet", "gecis", "hemen-bitir"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -218,6 +228,7 @@ func _make_level() -> Node:
 
 
 func _start_level() -> void:
+	_bolum_basarim.clear()
 	_yeni_motor()
 
 
@@ -377,14 +388,23 @@ func _on_finished(result: String) -> void:
 		carry = dunya.sonraki_icin()
 		# v5.4: the grade's bonus goes into the score; the best grade is kept
 		# v5.22: bölümde toplanan puanın yüzde biri kadar kredi verilir.
-		_kredi_ver(Magaza.bolum_kredisi(int(ist.puan)))
+		var kredi := Magaza.bolum_kredisi(int(ist.puan))
+		_kredi_ver(kredi)
 		var harf := ZaferEkrani.derece_hesap(ist)
 		carry["score"] = int(carry.get("score", 0)) + int(ZaferEkrani.BONUS[harf])
+		var rozetler: Array = []
 		if not bot:
+			# v5.33: sinematiğin rozetleri (kayıttan önce karşılaştırılır)
+			if Ayar.bolum_rekoru_kaydet(n, int(ist.puan)):
+				rozetler.append({"tur": "rekor"})
+			if not Ayar.dereceler.has(n) or "CBAS".find(harf) > "CBAS".find(str(Ayar.dereceler[n])):
+				rozetler.append({"tur": "derece"})
 			Ayar.derece_kaydet(n, harf)
 			Skor.olay("bolum", {"n": n, "ist": ist, "derece": harf, "iki": dunya.oyuncular.size() > 1,
 				"zorluk": Ayar.zorluk, "nehir": dunya.nehre_dusme, "patron_hasarsiz": dunya.patron_hasarsiz(),
 				"puan": int(carry.get("score", 0))})
+			for t in _bolum_basarim:
+				rozetler.append({"tur": "basarim", "ad": str(t.get("ad", ""))})
 		resume = {}
 		if level_i + 1 < levels.size():
 			Ayar.bolum_acildi(levels[level_i + 1].n)
@@ -393,7 +413,13 @@ func _on_finished(result: String) -> void:
 			await _karart()    # v5.20: bölüm sonu perdeyle kararır
 			_bolumu_kapat()
 			# v2.0: the numbers, then (after the last level) the end of the story
-			await _zafer_goster(n, ist, int(carry.get("score", 0)))
+			# v5.33: karne + harita tek sinematikte (helikopter / mekik uçuşu)
+			if ESKI_GECIS or args.has("eski-gecis"):
+				await _zafer_goster(n, ist, int(carry.get("score", 0)))
+			else:
+				var sonraki: int = levels[level_i + 1].n if level_i + 1 < levels.size() else 0
+				await _gecis_goster(n, sonraki, ist, int(carry.get("score", 0)), kredi, rozetler)
+				_gecis_oynandi = sonraki > 0
 			if n == 11:
 				await _hikaye_goster(Hikaye.SAHNE.get("son", []))
 			elif n == 21:
@@ -427,8 +453,11 @@ func _bolume_git(i: int) -> void:
 	var n: int = levels[i].n
 	if not _sahnesiz():
 		await _hikaye_goster(Hikaye.brifing(n))
-		await _harita_goster(n)
+		# v5.33: sinematik hedefi zaten gösterdi; harita yalnız menüden / devamdan gelince
+		if not _gecis_oynandi:
+			await _harita_goster(n)
 		await _karart()
+	_gecis_oynandi = false
 	_start_level()
 
 
@@ -476,6 +505,40 @@ func _zafer_goster(n: int, ist: Dictionary, toplam: int) -> void:
 	z.input_source = _read_input
 	_sahne_ekle(z)
 	await z.bitti
+
+
+## v5.33: bölüm geçişi sinematiği (karne + uçuş). `hedef` 0: son bölüm.
+func _gecis_goster(n: int, hedef: int, ist: Dictionary, toplam: int, kredi: int, rozetler: Array) -> void:
+	await _karart()
+	var g := GecisSinematik.new()
+	g.bolum = n
+	g.hedef = hedef
+	g.ist = ist
+	g.toplam = toplam
+	g.kredi = kredi
+	g.rozetler = rozetler
+	g.karakter = Ayar.karakter
+	g.iki = _iki_oyuncu()
+	g.input_source = _read_input
+	_sahne_ekle(g)
+	await g.bitti
+
+
+## Test seçeneği --gecis N: sahte karne ve rozetlerle N -> N+1 geçişi (N=0: son bölüm, 21).
+func _gecis_testi(n: int) -> void:
+	var son := n <= 0
+	if son:
+		n = 21
+	var oy := {1: {"atis": 220, "isabet": 150, "oldurulen": 31, "vurulma": 1, "olum": 0},
+		2: {"atis": 200, "isabet": 90, "oldurulen": 26, "vurulma": 3, "olum": 1}}
+	var ist := {"puan": 24300, "sure": 9000, "olum": 1, "oldurulen": 57, "atis": 420, "isabet": 240, "vurulma": 4,
+		"dogan": 62, "hedef": 10800, "oyuncular": oy}
+	if not _iki_oyuncu():
+		ist = {"puan": 24300, "sure": 9000, "olum": 0, "oldurulen": 57, "atis": 420, "isabet": 260, "vurulma": 0,
+			"dogan": 62, "hedef": 10800}
+	var rozetler := [{"tur": "rekor"}, {"tur": "derece"}, {"tur": "basarim", "ad": "TEK KİŞİLİK ORDU"}]
+	await _gecis_goster(n, 0 if son else n + 1, ist, 128400, 243, rozetler)
+	get_tree().quit()
 
 
 ## Test option --sahne hikaye:brifing_5 | harita:5 | zafer:3 | son
@@ -1192,6 +1255,9 @@ func _olcum_yaz() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	# v5.33 test: --hemen-bitir F: F. karede açık bölümü bitirir (geçiş akışını denemek için)
+	if args.has("hemen-bitir") and frame == int(args["hemen-bitir"]) and dunya != null and is_instance_valid(dunya):
+		dunya.bolum_bitti()
 	# --olcum: kare süresi kaydı (Olcum'u açar).
 	if _olcum_dosya != "":
 		Olcum.acik = true

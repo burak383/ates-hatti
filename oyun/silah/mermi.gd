@@ -136,6 +136,8 @@ func _alana_degdi(a: Area2D) -> void:
 	Isabet.sekme_bayragi = false
 	if hk.vur(hasar, self):
 		dunya.isabet += 1
+		if sahip != null:
+			dunya.oyuncu_say(sahip.no, "isabet")
 		# v5.32: yüzeye göre renkli, mermi yönünün tersine saçılan kıvılcım
 		_yuzey = Isabet.KALKAN if Isabet.sekme_bayragi else Isabet.yuzey(hk)
 		Isabet.sekme_bayragi = false
@@ -241,6 +243,8 @@ func _zincir(ilk) -> void:
 			break
 		best.vur(1, self)
 		dunya.isabet += 1
+		if sahip != null:
+			dunya.oyuncu_say(sahip.no, "isabet")
 		vurulan.append(best)
 		noktalar.append(best.global_position)
 		son = best

@@ -194,10 +194,14 @@ func kare_anahtari(k: int, a: int) -> String:
 
 # ------------------------------------------------------------ vurulma ----
 
+var _son_vuran := 1             # v5.33: son vuran oyuncunun no'su
+
 ## Bir oyuncu mermisi (ya da patlama) değdi. Mermiyi tükettiyse true.
 func vur(miktar: int, _kaynak = null) -> bool:
 	if olu or hedef_kutu == null or not hedef_kutu.monitorable:
 		return false
+	if _kaynak is Mermi and _kaynak.sahip != null:
+		_son_vuran = _kaynak.sahip.no    # v5.33: öldürmeyi kim aldı (2 oyunculu karne)
 	if can.zirhli:
 		Isabet.sekme(dunya)
 		if not (_kaynak is Mermi):    # mermi kendi yönlü kıvılcımını çıkarır
@@ -226,6 +230,7 @@ func _can_bitti() -> void:
 	dunya.puan_ekle(puan)
 	if tur != "flying_capsule":
 		dunya.oldurulen += 1
+		dunya.oyuncu_say(_son_vuran, "oldurulen")
 		# v5.21 ARCADE: her öldürme puan çarpanını yükseltir (vurulunca x1'e döner).
 		dunya.carpan =minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
 		Skor.olay("dusman")

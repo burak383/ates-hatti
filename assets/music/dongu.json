@@ -114,5 +114,13 @@
  "boss_derin": {
   "dongu_basi": 0.0,
   "sure": 33.488
+ },
+ "gecis1": {
+  "dongu_basi": 3.75,
+  "sure": 33.75
+ },
+ "gecis2": {
+  "dongu_basi": 4.0,
+  "sure": 36.0
  }
 }

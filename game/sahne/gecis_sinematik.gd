@@ -1,0 +1,1195 @@
+## v5.33: bölüm geçişi sinematiği (eski ZaferEkrani + HaritaEkrani yerine).
+##
+## Komando(lar) helikoptere biner ve kalkar (2. perdeden yörünge bölümlerine
+## mekikle), araç taktik haritanın üstünden önceki bölümün yerinden sonrakine
+## uçar: harita kayar / yakınlaşır, altında paralaks bulutlar, arkasında uçuş
+## yolu çizgisi uzar. Uçuşun sağındaki karne paneli sayarak dolar (puan, süre,
+## öldürülen, isabet, hasar, ölüm, derece, kredi, rozetler; 2 oyuncuda iki
+## sütun). Hedefe yaklaşınca bölümün adı ve görevi yazılır, ipten inilir.
+##
+## Zaman çizelgesi (60 kare/sn, normal hız ~16 sn):
+##   0-150    yerde: komandolar koşup biner, pervane hızlanır, toz
+##   150-262  kalkış: zemin aşağı kayar, bulut örtüsü, harita belirir
+##   262-742  uçuş (karne paneli 280'den itibaren sayar)
+##   700-770  bölüm adı + görev yazılır
+##   770-850  ip sarkar, komandolar kayarak iner; 850+ araç ayrılır
+##   960      kendiliğinden biter
+## ZIPLA / ATEŞ / START: ilk saniyeden sonra bir basış 3 kat hızlandırır, ikinci
+## basış atlar. Işık hassasiyeti (Erisim): bulut örtüsü kısık, nabızlar yavaş.
+## `hedef` 0 ise (son bölüm) mekik Dünya'ya döner. Sinyal: `bitti`.
+class_name GecisSinematik
+extends Node2D
+
+signal bitti
+
+const HELI_YOL := "res://assets/gecis/helikopter.png"
+const MEKIK_YOL := "res://assets/gecis/mekik.png"
+const HELI_N := 6
+const MEKIK_N := 3
+const ATLA_SON := 60            # ilk bu kadar karede atlanamaz
+const T_BINIS := 20
+const T_KALK := 150
+const T_UCUS := 262
+const T_PANEL := 280
+const T_YAZI := 700
+const T_VAR := 742
+const T_IP := 770
+const T_AYRIL := 850
+const T_BIT := 960
+const ZEMIN := 198.0            # yerdeki ayak çizgisi
+const HX := 118.0               # uçuşta aracın ekran x'i
+const HY := 94.0                # aracın ekran y'si (merkez)
+const GY := 136.0               # aracın altındaki yer noktası (harita)
+const PX := 238.0               # panelin sol kenarı
+const PW := 182.0
+const OKYANUS := Color("0b1d38")
+const YORUNGE := [10, 20, 21]   # bu bölümlere mekikle gidilir (2. perdeden: 20, 21)
+
+var input_source: Callable
+var bolum := 1                 # biten bölüm
+var hedef := 2                 # gidilecek bölüm (0: son bölüm, Dünya'ya dönüş)
+var ist := {}                  # Dunya.istatistik()
+var toplam := 0                # şimdiye kadarki toplam puan
+var karakter := 1
+var iki := false               # 2 oyuncu
+var kredi := 0                 # bu bölümden kazanılan kredi
+var rozetler: Array = []       # [{"tur": "rekor"|"derece"|"madalya"|"basarim", "ad": String}]
+var ses_calsin := true
+
+var _t := 0
+var _hiz := 1
+var _onceki := 0
+var _bitti := false
+var _arac := "heli"
+var _perde2 := false
+var _a := Vector2.ZERO          # çıkış yeri (harita pikseli)
+var _b := Vector2.ZERO          # varış yeri
+var _bend := 10.0
+var _zmid := 2.6
+var _z := 3.6
+var _p := Vector2.ZERO          # aracın altındaki harita noktası
+var _yon := 1.0                 # aracın baktığı yön (1 sağ, -1 sol)
+var _rotor := 0.0
+var _satirlar: Array = []       # panel satırları
+var _derece_t := -1
+var _harf := "C"
+var _bonus := 0
+var _rozet_t0 := 0
+var _tik := 0
+var _parcalar: Array = []       # toz / duman: [pos, vel, ömür, azami, yarıçap, renk]
+var _bulutlar: Array = []       # [x, y, w, h, derinlik]
+var _zemin: Arka
+var _rota: Arka
+var _bulut_arka: Arka
+var _ip: Arka
+var _bulut_on: Arka
+var _cerceve: Arka
+var _harita: Node2D
+var _arac_s: Sprite2D
+var _askerler: Array = []       # [Sprite2D, kapi_gecikmesi]
+var _ust: Yazi
+var _ad: Yazi
+var _bolum_no: Yazi
+var _gorev: Yazi
+var _ipucu: Yazi
+var _derece_y: Yazi
+var _hasarsiz_y: Yazi
+var _rutbe_y: Yazi
+var _toplam_y: Yazi
+var _basliklar: Array = []
+var _arac_konum := Vector2.ZERO
+var _arac_olcek := 1.0
+var _arac_aci := 0.0
+var _arac_gorunur := true
+var _zy := ZEMIN                # bu aracın yer çizgisi
+var _teker := 0.0               # tekerlek evresi
+var _vel := 0.0                 # aracın ekrandaki hızı (px/kare)
+var _dp_ekran := Vector2.ZERO   # bu karede haritanın ekran kayması (parçacıklar yere yapışık kalsın)
+var _ip_ust := Vector2.ZERO     # ipin üst ucu (ekran)
+var _ip_alt := 0.0              # ipin alt ucunun y'si
+var _ip_sall := 0.0             # ipin sallanma genliği
+var _ip_acik := false
+var _arac_x_onceki := 0.0
+
+
+## Bölüm -> o bölümden ayrılırken kullanılan araç ("kamyon": kara, "tekne": su,
+## "heli": havada asılı helikopter + ip, "mekik": uzay). Yörünge bölümlerine
+## (10, 20, 21) ve son bölümden sonra (hedef 0) mekik, tablodan bağımsız kullanılır.
+const ARAC_TABLO := {1: "kamyon", 2: "kamyon", 3: "heli", 4: "kamyon", 5: "kamyon", 6: "kamyon",
+	7: "tekne", 8: "tekne", 9: "heli", 10: "mekik", 11: "heli",
+	12: "kamyon", 13: "kamyon", 14: "tekne", 15: "tekne", 16: "heli", 17: "kamyon",
+	18: "heli", 19: "mekik", 20: "mekik", 21: "mekik"}
+const KAMYON_YOL := "res://assets/gecis/kamyon.png"
+const TEKNE_YOL := "res://assets/v53/tekne.png"
+const KAMYON_N := 4
+## Araç başına sayılar: y0 yerdeki merkez y'si, yucus uçuştaki merkez y'si, olcek_u uçuş ölçeği,
+## ayak komandonun araçtaki ayak çizgisi (merkeze göre), yuk binen komandoların x'i (merkeze göre),
+## arka aracın arka kenarı, zy yerdeki zemin çizgisi.
+const AYARLAR := {
+	"kamyon": {"zy": 198.0, "y0": 198.0 - 26.0, "yucus": 136.0 - 14.0, "olcek_u": 0.55, "ayak": 4.0,
+		"yuk": [-34.0, -14.0], "arka": -54.0},
+	"tekne": {"zy": 180.0, "y0": 180.0 + 14.0, "yucus": 136.0 - 4.0, "olcek_u": 0.5, "ayak": -10.0,
+		"yuk": [-42.0, -20.0], "arka": -76.0},
+}
+const T_GELIS := 90         # kamyon / tekne yavaşlayarak durur
+const T_GIDIS := 145        # hızlanıp gider
+const XD := 250.0           # yerde durma yeri
+
+
+static func arac_sec(biten: int, gidilen: int) -> String:
+	if gidilen == 0 or gidilen in YORUNGE:
+		return "mekik"
+	return str(ARAC_TABLO.get(biten, "heli"))
+
+
+## Araç kara / su aracı mı (yerde gelir, tekerle / suda gider).
+func _yerli() -> bool:
+	return _arac == "kamyon" or _arac == "tekne"
+
+
+func _ready() -> void:
+	_perde2 = bolum >= 12
+	_arac = arac_sec(bolum, hedef)
+	var yer: Dictionary = HaritaEkrani.YER
+	_a = yer.get(bolum, Vector2(196, 96))
+	_b = yer.get(hedef, yer.get(12, Vector2(228, 112))) if hedef > 0 else yer.get(12, Vector2(228, 112))
+	var mesafe := maxf(_a.distance_to(_b), 40.0)
+	_bend = clampf(mesafe * 0.12, 6.0, 22.0) * (1.0 if bolum % 2 == 0 else -1.0)
+	_zmid = clampf(420.0 / mesafe, 1.9, 2.8)
+	_p = _a
+	_yon = signf(_b.x - _a.x) if absf(_b.x - _a.x) > 0.5 else 1.0
+	if _yerli():
+		_zy = AYARLAR[_arac].zy
+	_harf = ZaferEkrani.derece_hesap(ist)
+	_bonus = int(ZaferEkrani.BONUS[_harf])
+	# katmanlar (alttan üste)
+	_zemin = Arka.new()
+	_zemin.e = self
+	_zemin.kat = 0
+	add_child(_zemin)
+	_harita = Node2D.new()
+	_harita.visible = false
+	var m := Sprite2D.new()
+	m.centered = false
+	m.texture = load("res://assets/hikaye/harita.png")
+	_harita.add_child(m)
+	add_child(_harita)
+	_rota = _katman(1)
+	_bulut_arka = _katman(2)
+	_ip = _katman(5)
+	_arac_s = Sprite2D.new()
+	var yollar := {"heli": HELI_YOL, "mekik": MEKIK_YOL, "kamyon": KAMYON_YOL, "tekne": TEKNE_YOL}
+	var kareler := {"heli": HELI_N, "mekik": MEKIK_N, "kamyon": KAMYON_N, "tekne": 1}
+	_arac_s.texture = load(yollar[_arac])
+	_arac_s.hframes = kareler[_arac]
+	add_child(_arac_s)
+	_askerleri_kur()
+	_bulut_on = _katman(3)
+	_cerceve = _katman(4)
+	_bulutlari_dagit()
+	_yazilari_kur()
+	_panel_kur()
+	Ses.song("gecis2" if _perde2 else "gecis1")
+
+
+func _katman(k: int) -> Arka:
+	var a := Arka.new()
+	a.e = self
+	a.kat = k
+	add_child(a)
+	return a
+
+
+func _askerleri_kur() -> void:
+	var n := 2 if iki else 1
+	var boya: ShaderMaterial = null
+	for i in n:
+		var s := Sprites.make_sprite()
+		if i == 1:
+			if boya == null:
+				boya = ShaderMaterial.new()
+				boya.shader = preload("res://oyun/oyuncu/silah_boya.gdshader")
+				boya.set_shader_parameter("ikinci", true)
+			s.material = boya
+		add_child(s)
+		_askerler.append([s, i * (10 if _yerli() else 16), 0])
+
+
+func _bulutlari_dagit() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 5330 + bolum
+	# [x, y, w, h, derinlik]: derinlik 0 uzak (aracın arkasında), 1 yakın (önünde).
+	# Gökte: bulut; karada: toz / ağaç; suda: dalga / köpük çizgisi.
+	var uzak := [26.0, 52.0, 7.0, 12.0]
+	var yakin := [40.0, 78.0, 9.0, 15.0]
+	var nu := 9
+	var ny := 6
+	if _arac == "kamyon":
+		uzak = [30.0, 60.0, 5.0, 9.0]
+		yakin = [5.0, 13.0, 4.0, 8.0]
+		ny = 14
+	elif _arac == "tekne":
+		uzak = [30.0, 70.0, 2.0, 4.0]
+		yakin = [14.0, 36.0, 2.0, 3.0]
+		nu = 12
+		ny = 14
+	for i in nu:
+		_bulutlar.append([r.randf_range(0, 640), r.randf_range(0, 300), r.randf_range(uzak[0], uzak[1]), r.randf_range(uzak[2], uzak[3]), 0])
+	for i in ny:
+		_bulutlar.append([r.randf_range(0, 640), r.randf_range(0, 300), r.randf_range(yakin[0], yakin[1]), r.randf_range(yakin[2], yakin[3]), 1])
+
+
+func _yazi(p: Vector2, t: String, c: Color, b := Yazi.KUCUK, h := Yazi.Hiza.SOL) -> Yazi:
+	var y := Yazi.new()
+	y.position = p
+	y.text = t
+	y.color = c
+	y.boyut = b
+	y.hiza = h
+	add_child(y)
+	return y
+
+
+func _yazilari_kur() -> void:
+	_ust = _yazi(Vector2(8, 2), "BÖLÜM %d TAMAMLANDI" % bolum, Color("ffc868"))
+	_bolum_no = _yazi(Vector2(8, 173), "", Color("9fd27a"))
+	_ad = _yazi(Vector2(8, 185), "", Color("ffc868"), Yazi.BUYUK)
+	_gorev = _yazi(Vector2(8, 207), "", Color("e8e0f4"))
+	_ipucu = _yazi(Vector2(Level.VIEW.x - 6, 228), "", Color("8a80a0"), Yazi.KUCUK, Yazi.Hiza.SAG)
+
+
+# ------------------------------------------------------------ panel ----
+
+func _satir_ekle(etiket: String, tur: int, degerler: Array, bicim: String, renk := Color.WHITE) -> void:
+	var s := {"etiket": _yazi(Vector2(PX + 8, 0), etiket, Color("c8c0e0")), "tur": tur, "hedef": degerler,
+		"bicim": bicim, "y": [], "t0": 0, "bitti": false}
+	for i in degerler.size():
+		var v := _yazi(Vector2(Level.VIEW.x - 14 - (degerler.size() - 1 - i) * 52, 0), "", renk, Yazi.KUCUK, Yazi.Hiza.SAG)
+		v.visible = false
+		s.y.append(v)
+	s.etiket.visible = false
+	_satirlar.append(s)
+
+
+func _panel_kur() -> void:
+	var oy: Dictionary = ist.get("oyuncular", {})
+	var o1: Dictionary = oy.get(1, {})
+	var o2: Dictionary = oy.get(2, {})
+	_satir_ekle("PUAN", 0, [int(ist.get("puan", 0))], "%d", Color("ffffff"))
+	_satir_ekle("SÜRE", 0, [int(ist.get("sure", 0)) / 60], "sure")
+	if iki and not o1.is_empty():
+		_basliklar = [_yazi(Vector2(Level.VIEW.x - 66, 0), "1P", Color("6ab4ff"), Yazi.KUCUK, Yazi.Hiza.SAG),
+			_yazi(Vector2(Level.VIEW.x - 14, 0), "2P", Color("9be86a"), Yazi.KUCUK, Yazi.Hiza.SAG)]
+		for b in _basliklar:
+			b.visible = false
+		_satir_ekle("ÖLDÜRÜLEN", 1, [int(o1.get("oldurulen", 0)), int(o2.get("oldurulen", 0))], "%d")
+		_satir_ekle("İSABET", 1, [roundi(_isabet(o1)), roundi(_isabet(o2))], "%d%%")
+		_satir_ekle("HASAR", 1, [int(o1.get("vurulma", 0)), int(o2.get("vurulma", 0))], "%d")
+		_satir_ekle("ÖLÜM", 1, [int(o1.get("olum", 0)), int(o2.get("olum", 0))], "%d")
+	else:
+		_satir_ekle("ÖLDÜRÜLEN", 0, [int(ist.get("oldurulen", 0))], "%d")
+		_satir_ekle("İSABET", 0, [roundi(ZaferEkrani.isabet_yuzde(ist))], "%d%%")
+		_satir_ekle("HASAR", 0, [int(ist.get("vurulma", ist.get("olum", 0)))], "%d")
+		_satir_ekle("ÖLÜM", 0, [int(ist.get("olum", 0))], "%d")
+	_satir_ekle("DERECE BONUSU", 0, [_bonus], "+%d", Color("ffd66e"))
+	_satirlar[-1]["ozel"] = "derece"
+	_satir_ekle("KREDİ", 0, [kredi], "+%d", Color("8fe0ff"))
+	_derece_y = _yazi(Vector2(PX + 128, 0), _harf, Color({"S": "ffd66e", "A": "9fd27a", "B": "8ab4ff", "C": "c8c0e0"}[_harf]),
+		Yazi.BUYUK, Yazi.Hiza.ORTA)
+	_derece_y.visible = false
+	_hasarsiz_y = _yazi(Vector2(PX + 8, 0), "HASARSIZ!", Color("ff8a5a"))
+	_hasarsiz_y.visible = false
+	_toplam_y = _yazi(Vector2(PX + 8, 0), "", Color("ffffff"))
+	_toplam_y.visible = false
+	_rutbe_y = _yazi(Vector2(PX + 8, 0), "", Color("9fd27a"))
+	_rutbe_y.visible = false
+	var y := 20.0
+	if not _basliklar.is_empty():
+		y = 32.0
+		_basliklar_y(20.0)
+	var k := 0
+	var gap := 0.0
+	for s in _satirlar:
+		var yy := y + k * 12.0 + gap
+		s.etiket.position.y = yy
+		for v in s.y:
+			v.position.y = yy
+		s.t0 = T_PANEL + k * 30
+		k += 1
+		if s.get("ozel", "") == "derece":
+			# derece harfi (büyük) bu satırın ortasında belirir; altına sığması için boşluk
+			_derece_y.position.y = yy - 2.0
+			_hasarsiz_y.position.y = yy + 12.0
+			gap = 14.0
+	var ky := y + k * 12.0 + gap + 4.0
+	_toplam_y.position.y = ky
+	_rutbe_y.position.y = ky + 12.0
+	_rozet_t0 = T_PANEL + k * 30 + 60
+	_rozet_y0 = ky + 28.0
+
+
+var _rozet_y0 := 150.0
+
+
+func _basliklar_y(y: float) -> void:
+	for b in _basliklar:
+		b.position.y = y
+
+
+static func _isabet(o: Dictionary) -> float:
+	if int(o.get("atis", 0)) <= 0:
+		return 0.0
+	return 100.0 * int(o.get("isabet", 0)) / int(o.atis)
+
+
+func _deger_yaz(s: Dictionary, p: float) -> void:
+	for i in s.y.size():
+		var hdf := float(s.hedef[i]) * (1.0 - pow(1.0 - p, 2.0))
+		var v: Yazi = s.y[i]
+		v.visible = true
+		if s.bicim == "sure":
+			var d := int(hdf)
+			v.text = "%d:%02d" % [d / 60, d % 60]
+		else:
+			v.text = s.bicim % int(hdf)
+
+
+# ------------------------------------------------------------ akış ----
+
+func _physics_process(_delta: float) -> void:
+	if _bitti:
+		return
+	var inp: int = input_source.call() if input_source.is_valid() else 0
+	var basildi := inp & ~_onceki
+	_onceki = inp
+	if basildi & (Girdi.ZIPLA | Girdi.ATES | Girdi.START) and _t > ATLA_SON:
+		if _hiz == 1:
+			_hiz = 3
+		else:
+			_bitir()
+			return
+	for s in _hiz:
+		_adim(s == 0)
+		if _bitti:
+			return
+	for k in [_zemin, _rota, _bulut_arka, _ip, _bulut_on, _cerceve]:
+		k.queue_redraw()
+
+
+func _adim(ilk: bool) -> void:
+	_t += 1
+	_arac_guncelle()
+	_askerleri_guncelle()
+	_parcalari_isle()
+	_harita_guncelle()
+	_yazilari_guncelle(ilk)
+	if _t >= T_BIT:
+		_bitir()
+
+
+func _bitir() -> void:
+	if _bitti:
+		return
+	_bitti = true
+	bitti.emit()
+
+
+static func yumusak(a: float) -> float:
+	return a * a * (3.0 - 2.0 * a)
+
+
+func _nabiz() -> float:
+	# 1,25 Hz'lik yumuşak nabız; ışık hassasiyeti açıkken genliği düşer
+	var g := 0.5 + 0.5 * sin(_t * TAU / 48.0)
+	return g * (1.0 if Erisim.flas_kademe() == 0 else 0.4)
+
+
+## Geçiş örtüsünün rengi: gökte bulut, karada toz, suda sis (ışık hassasiyetinde daha koyu).
+func orty_rengi() -> Color:
+	var kisik := Erisim.flas_kademe() > 0
+	match _arac:
+		"kamyon":
+			return Color("a49870") if not kisik else Color("847a5a")
+		"tekne":
+			return Color("90b0c8") if not kisik else Color("708aa0")
+	return Color("a4b2cc") if not kisik else Color("8a96b0")
+
+
+## 0..1: ground sahnesinden uçuşa geçen bulut örtüsünün kapsama oranı.
+func bulut_orani() -> float:
+	var m := 1.0 if Erisim.flas_kademe() == 0 else 0.7
+	if _t < 196 or _t > 292:
+		return 0.0
+	if _t < 240:
+		return yumusak(float(_t - 196) / 44.0) * m
+	return (1.0 - yumusak(clampf(float(_t - 244) / 48.0, 0.0, 1.0))) * m
+
+
+func _ucus_orani() -> float:
+	return clampf(float(_t - T_UCUS) / float(T_VAR - T_UCUS), 0.0, 1.0)
+
+
+func _yol_nokta(s: float) -> Vector2:
+	var c := (_a + _b) * 0.5 + (_b - _a).orthogonal().normalized() * _bend
+	return _a.lerp(c, s).lerp(c.lerp(_b, s), s)
+
+
+func _harita_guncelle() -> void:
+	if _t < 196:
+		return
+	_harita.visible = _t >= 240
+	var u := yumusak(_ucus_orani())
+	var onceki := _p
+	_p = _yol_nokta(u)
+	_dp_ekran = (_p - onceki) * _z
+	if absf(_p.x - onceki.x) > 0.02:
+		_yon = signf(_p.x - onceki.x)
+	var k := clampf(float(_t - T_UCUS) / 110.0, 0.0, 1.0)
+	var z := lerpf(3.6, _zmid, yumusak(k))
+	var v := clampf(float(_t - (T_VAR - 150)) / 150.0, 0.0, 1.0)
+	_z = lerpf(z, 3.4, yumusak(v))
+	_harita.scale = Vector2(_z, _z)
+	_harita.position = Vector2(HX, GY) - _p * _z
+
+
+## Harita noktasının ekran karşılığı.
+func ekran(p: Vector2) -> Vector2:
+	return Vector2(HX, GY) + (p - _p) * _z
+
+
+func _arac_guncelle() -> void:
+	_arac_x_onceki = _arac_konum.x
+	match _arac:
+		"heli":
+			_heli_guncelle()
+		"mekik":
+			_mekik_guncelle()
+		_:
+			_yerli_guncelle()
+	_arac_s.visible = _arac_gorunur
+	_arac_s.position = _arac_konum
+	_arac_s.scale = Vector2(_arac_olcek, _arac_olcek)
+	var ucuyor := _t >= (232 if (_yerli() or _arac == "mekik") else T_UCUS)
+	_arac_s.rotation = _arac_aci * (_yon if ucuyor else 1.0)
+	_arac_s.flip_h = _yon < 0.0 and ucuyor
+	_ip_guncelle()
+
+
+func _rotor_ilerlet(kuvvet: float) -> void:
+	var yavas := 0.5 if (Erisim.flas_kademe() > 0 or Erisim.yumusak()) else 1.0
+	_rotor += (0.12 + 0.5 * kuvvet) * yavas
+
+
+## Havada asılı helikopter: ip sarkar, komandolar ipe tutunup tırmanır; sonra yükselip uçar.
+func _heli_guncelle() -> void:
+	var s := yumusak(clampf(float(_t - T_KALK) / float(T_UCUS - T_KALK), 0.0, 1.0))
+	_rotor_ilerlet(1.0 if _t > 20 else 0.5)
+	var olcek := lerpf(2.0, 1.0, s)
+	var bob := sin(_t * 0.05) * 2.0 * (1.0 - s) + sin(_t * 0.06) * 1.6 * s
+	var pos := Vector2(lerpf(250.0, HX, s), lerpf(_zy - 84.0, HY, s) + bob)
+	if _t >= T_UCUS:
+		pos = Vector2(HX, HY + bob)
+		if _t >= T_AYRIL:
+			var q := float(_t - T_AYRIL)
+			pos.y -= q * q * 0.02
+			pos.x += q * 0.5 * _yon
+	_arac_konum = pos
+	_arac_olcek = olcek
+	_arac_aci = 0.0
+	_arac_gorunur = _t < T_UCUS or pos.y > -40
+	_arac_s.frame = int(_rotor) % HELI_N
+	# yere inen rüzgâr: kalkarken toz
+	if _t > 70 and _t < T_KALK + 50 and _t % 3 == 0:
+		_toz_ekle(pos.x)
+
+
+## Mekik: pistte hızlanıp havalanır, uçuş konumuna soldan girer.
+func _mekik_guncelle() -> void:
+	var olcek := 1.5
+	var pos := Vector2.ZERO
+	var aci := 0.0
+	var gorunur := true
+	if _t < 120:
+		pos = Vector2(250, _zy - 21.0)
+	elif _t < 232:
+		var q := float(_t - 120)
+		pos = Vector2(250 + q * q * 0.045, _zy - 21.0 - maxf(0.0, q - 40.0) * (q - 40.0) * 0.03)
+		aci = -clampf(q - 50.0, 0.0, 60.0) / 60.0 * 0.45
+		gorunur = pos.x < Level.VIEW.x + 90 and pos.y > -50
+	elif _t < T_UCUS + 30:
+		var g := yumusak(clampf(float(_t - 232) / 60.0, 0.0, 1.0))
+		pos = Vector2(lerpf(-70.0, HX, g), lerpf(HY + 24.0, HY, g))
+		aci = -0.2
+		olcek = 1.0
+	else:
+		pos = Vector2(HX, HY + sin(_t * 0.05) * 1.5)
+		aci = -0.2
+		olcek = 1.0
+		if _t >= T_AYRIL:
+			var q2 := float(_t - T_AYRIL)
+			pos.x += q2 * q2 * 0.03 * _yon
+			pos.y -= q2 * 0.4
+			gorunur = pos.y > -40 and absf(pos.x - HX) < 300
+	var kare := 0 if _t < 120 else 1 + (_t / 4) % 2
+	_arac_s.frame = clampi(kare, 0, MEKIK_N - 1)
+	if _t >= 120 and _t < 232 and _t % 2 == 0 and gorunur:
+		_duman_ekle(pos + Vector2(-60, 12) * olcek, Color(1, 0.85, 0.6) if _t % 4 == 0 else Color(0.9, 0.9, 0.95))
+	_arac_konum = pos
+	_arac_olcek = olcek
+	_arac_aci = aci
+	_arac_gorunur = gorunur
+
+
+## Kamyon / tekne: yavaşlayarak gelip durur, komandolar atlar, hızlanıp gider; haritada
+## yolda / suyolunda gider (toz / köpük izi), hedefte yavaşlayıp durur.
+func _yerli_guncelle() -> void:
+	var ay: Dictionary = AYARLAR[_arac]
+	var tekne := _arac == "tekne"
+	var pos := Vector2.ZERO
+	var olcek := 1.0
+	var gorunur := true
+	if _t < 232:
+		var x := XD
+		if _t < T_GELIS:
+			var a := float(_t) / T_GELIS
+			x = lerpf(-100.0, XD, 1.0 - pow(1.0 - a, 2.0))
+		elif _t >= T_GIDIS:
+			var q := float(_t - T_GIDIS)
+			x = XD + q * q * 0.05
+		gorunur = x < Level.VIEW.x + 100
+		pos = Vector2(x, ay.y0)
+	else:
+		olcek = ay.olcek_u
+		var g := 1.0 - pow(1.0 - clampf(float(_t - 232) / 66.0, 0.0, 1.0), 2.0)
+		var x2 := lerpf(-110.0, HX, g)
+		if _t >= T_AYRIL:
+			var q2 := float(_t - T_AYRIL)
+			x2 = HX + q2 * q2 * 0.045 * _yon
+			gorunur = absf(x2 - HX) < 330
+		pos = Vector2(x2, ay.yucus)
+	# hız (ekrandaki araç hızı + haritanın kayması): tekerlek / titreşim
+	var dx := absf(pos.x - _arac_x_onceki) if _arac_x_onceki != 0.0 and _t > 1 else 0.0
+	_vel = dx + _dp_ekran.length()
+	# yaylanma: hızla artan çukur / tümsek; durunca hafif motor titremesi
+	var yay := clampf(_vel / 1.2, 0.0, 1.0)
+	if tekne:
+		pos.y += sin(_t * 0.07) * 1.5 + sin(_t * 0.19) * 0.6 * (0.4 + yay)
+	else:
+		pos.y += sin(_t * 0.9) * 0.9 * yay + sin(_t * 1.9) * 0.25
+		_teker += _vel * 0.22 / maxf(olcek, 0.4)
+		_arac_s.frame = int(_teker) % KAMYON_N
+	_arac_konum = pos
+	_arac_olcek = olcek
+	_arac_aci = 0.0
+	_arac_gorunur = gorunur
+	# toz / köpük: araç hareket halindeyken arkasında
+	if gorunur and _vel > 0.35 and _t % 2 == 0:
+		var yon := 1.0 if _t < 232 else _yon
+		if tekne:
+			_kopuk_ekle(pos + Vector2(-72.0 * yon * olcek, 14.0 * olcek), yon, olcek)
+		else:
+			_toz_yerli_ekle(pos + Vector2(-48.0 * yon * olcek, 24.0 * olcek), yon, olcek)
+
+
+func _toz_yerli_ekle(p: Vector2, yon: float, olcek: float) -> void:
+	_parcalar.append([p + Vector2(randf_range(-3, 3), 0), Vector2(-yon * randf_range(0.5, 1.1), randf_range(-0.35, -0.08)),
+		0, 42, randf_range(2.0, 4.5) * maxf(olcek, 0.6), Color(0.78, 0.68, 0.5, 0.55)])
+
+
+func _kopuk_ekle(p: Vector2, yon: float, olcek: float) -> void:
+	_parcalar.append([p + Vector2(randf_range(-3, 3), randf_range(-2, 2)), Vector2(-yon * randf_range(0.3, 0.9), randf_range(-0.05, 0.05)),
+		0, 56, randf_range(2.0, 4.0) * maxf(olcek, 0.6), Color(0.92, 0.97, 1.0, 0.7)])
+	if randf() < 0.5:    # baştan sıçrayan serpinti
+		_parcalar.append([p + Vector2(144.0 * yon * olcek, -8.0 * olcek), Vector2(yon * randf_range(0.1, 0.5), randf_range(-0.7, -0.3)),
+			0, 22, randf_range(1.5, 2.5), Color(1, 1, 1, 0.75)])
+
+
+func _toz_ekle(x: float) -> void:
+	for d in [-1.0, 1.0]:
+		var yon: float = d
+		_parcalar.append([Vector2(x + yon * randf_range(10, 40), _zy - 3.0), Vector2(yon * randf_range(0.8, 1.8), randf_range(-0.25, -0.05)),
+			0, 40, randf_range(3, 6), Color(0.75, 0.68, 0.55, 0.5)])
+
+
+func _duman_ekle(p: Vector2, renk: Color) -> void:
+	renk.a = 0.55
+	_parcalar.append([p, Vector2(randf_range(-1.6, -0.8), randf_range(0.2, 0.9)), 0, 50, randf_range(3, 6), renk])
+
+
+func _parcalari_isle() -> void:
+	var i := _parcalar.size() - 1
+	while i >= 0:
+		var q: Array = _parcalar[i]
+		q[0] += q[1]
+		if _t >= 240:
+			q[0] -= _dp_ekran    # uçuşta parçacıklar yere yapışık kalır (harita kayar)
+		q[2] += 1
+		if q[2] >= q[3]:
+			_parcalar.remove_at(i)
+		i -= 1
+
+
+## Ip: heliyle yerdeyken (komandolar tırmanır) ve hedefte (inerler). Üstte aracın kapısı.
+func _ip_guncelle() -> void:
+	_ip_acik = false
+	if _arac != "heli" and _arac != "mekik":
+		return
+	var ust := _arac_konum + Vector2(0.0, 12.0 * _arac_olcek * (1.0 if _arac == "heli" else 0.0) + (12.0 if _arac == "mekik" else 0.0))
+	if _arac == "heli" and _t < T_UCUS:
+		# yerdeki helikopter: ip yere kadar sarkar (heli yükselince kısalır)
+		_ip_acik = true
+		_ip_ust = ust
+		_ip_alt = ust.y + 72.0 * _arac_olcek / 2.0
+		var tirmanan := 0
+		for a in _askerler:
+			if a[2] > 0:
+				tirmanan += 1
+		_ip_sall = 3.0 + 2.5 * sin(_t * 0.031) + tirmanan * 2.5
+	elif _t >= T_IP and _t < T_AYRIL + 30:
+		_ip_acik = true
+		_ip_ust = ust
+		var u := clampf(float(_t - T_IP) / 24.0, 0.0, 1.0)
+		_ip_alt = lerpf(ust.y, GY + 4.0, yumusak(u))
+		_ip_sall = 2.5 + 2.0 * sin(_t * 0.04) * u
+
+
+## İpin f (0 üst, 1 alt) noktası: yukarıdan aşağı sarkan sallanan çizgi.
+func ip_nokta(f: float) -> Vector2:
+	var y := lerpf(_ip_ust.y, _ip_alt, f)
+	var x := _ip_ust.x + sin(_t * 0.08 + f * 2.0) * _ip_sall * f * f
+	return Vector2(x, y)
+
+
+# ---------------------------------------------------------- askerler ----
+
+func _kare_anahtar(kos: bool, i: int) -> String:
+	var on: String = Ayar.karakter_onek()
+	if kos:
+		if on == "pg":
+			var k := "pg_kos_n_%d_0" % ((_t * 3 / 5 + i * 7) % 24)
+			if Sprites.has(k):
+				return k
+		return "%s_%02x_0" % [on, [2, 3, 4, 5][((_t + i * 3) / 5) % 4]]
+	return "%s_02_0" % on
+
+
+func _askerleri_guncelle() -> void:
+	for i in _askerler.size():
+		var s: Sprite2D = _askerler[i][0]
+		var gec: int = _askerler[i][1]
+		_askerler[i][2] = 0
+		match _arac:
+			"heli":
+				_asker_heli(s, i, gec)
+			"mekik":
+				_asker_mekik(s, i, gec)
+			_:
+				_asker_yerli(s, i, gec)
+
+
+## Mekik: kapıya koşup sıçrar, içeri girer; hedefte ipten iner.
+func _asker_mekik(s: Sprite2D, i: int, gec: int) -> void:
+	var t0 := T_BINIS + gec
+	if _t < t0:
+		s.visible = false
+		return
+	var kapi_x := 253.0 + i * 3.0
+	var x := 30.0 - gec * 0.4 + (_t - t0) * 2.6
+	var son := kapi_x - 4.0
+	if x < son - 16.0:
+		Sprites.show(s, _kare_anahtar(true, i))
+		s.position = Vector2(x, _zy - 18.0)
+		s.scale = Vector2.ONE
+	elif x < son:
+		var q := (x - (son - 16.0)) / 16.0
+		Sprites.show(s, _kare_anahtar(true, i))
+		s.position = Vector2(x, _zy - 18.0 - 18.0 * q - 6.0 * sin(PI * q))
+		s.scale = Vector2.ONE
+	elif _t < T_IP + 18 + gec:
+		s.visible = false
+	else:
+		_asker_ip_kay(s, i, gec)
+
+
+## Helikopter: ipe koşar, tutunup tırmanır (ip sallanır), kapıdan girer; hedefte ipten kayar.
+func _asker_heli(s: Sprite2D, i: int, gec: int) -> void:
+	var t0 := T_BINIS + gec
+	if _t < t0:
+		s.visible = false
+		return
+	var hiz := 2.6
+	var xr := 30.0 - gec * 0.4 + (_t - t0) * hiz
+	var tut := 250.0 - 2.0                 # ipin yerdeki x'i
+	var t_tut := t0 + int((tut - (30.0 - gec * 0.4)) / hiz)
+	if _t < t_tut:
+		Sprites.show(s, _kare_anahtar(true, i))
+		s.position = Vector2(xr, _zy - 18.0)
+		s.scale = Vector2.ONE
+		return
+	if _t < T_UCUS + 20 and _ip_acik and _t < T_IP:
+		# tırmanış: ipin altından (f=1) kapıya (f=0) yarım px/kare
+		var uz := maxf(_ip_alt - _ip_ust.y, 1.0)
+		var f := 1.0 - float(_t - t_tut) * 1.25 / uz
+		if f <= 0.02:
+			s.visible = false
+			return
+		_askerler[i][2] = 1
+		var p := ip_nokta(f)
+		var k := "pg_merdiven_%d_0" % ((_t / 6) % 4)
+		if Ayar.karakter_onek() != "pg" or not Sprites.has(k):
+			k = _kare_anahtar(false, i)
+		Sprites.show(s, k)
+		var ol := clampf(_arac_olcek / 2.0, 0.62, 1.0)
+		s.scale = Vector2(ol, ol)
+		s.position = Vector2(p.x, p.y - 12.0 * ol)
+		return
+	if _t < T_IP + 18 + gec:
+		s.visible = false
+	else:
+		_asker_ip_kay(s, i, gec)
+
+
+## Hedefte ipten kayarak iniş (heli / mekik): asker küçük çizilir.
+func _asker_ip_kay(s: Sprite2D, i: int, gec: int) -> void:
+	var t0 := T_IP + 18 + gec
+	var q := clampf(float(_t - t0) / 36.0, 0.0, 1.0)
+	var p := ip_nokta(clampf(q, 0.0, 1.0)) if _ip_acik else Vector2(HX, GY + 4.0)
+	p.x = lerpf(p.x, HX, q * q)    # inince ipin sallanmasından bağımsız yerinde durur
+	var k := "pg_merdiven_%d_0" % ((_t / 6) % 4)
+	if q >= 1.0 or Ayar.karakter_onek() != "pg" or not Sprites.has(k):
+		k = _kare_anahtar(false, i)
+	Sprites.show(s, k)
+	s.scale = Vector2(0.62, 0.62)
+	s.position = Vector2(p.x + (i * 9.0 - (4.0 if iki else 0.0)) * q, p.y - 18.0 * 0.62)
+
+
+## Kamyon / tekne: yerde bekler; araç durunca kasaya / güverteye atlar, yolculukta ayakta
+## yolculuk eder, hedefte arkadan atlayıp yere iner.
+func _asker_yerli(s: Sprite2D, i: int, gec: int) -> void:
+	var ay: Dictionary = AYARLAR[_arac]
+	var yon := 1.0 if _t < 232 else _yon
+	var ol := _arac_olcek
+	var xrel: float = ay.yuk[i]
+	var ayak_arac := _arac_konum + Vector2(xrel * yon * ol, float(ay.ayak) * ol)
+	var x0 := -60.0 - i * 20.0               # araçla birlikte soldan gelir, aracın arkasında kalır
+	var t_kos := gec
+	var xj: float = XD + float(ay.arka) - 12.0 + i * 0.0
+	var hiz := 2.6
+	var t_atla := t_kos + int((xj - x0) / hiz)
+	var hop := 18
+	var t_bin := t_atla + hop
+	var yer_y: float = _zy
+	if _t < t_kos:
+		Sprites.show(s, _kare_anahtar(false, i))
+		s.position = Vector2(x0, yer_y - 18.0)
+		s.scale = Vector2.ONE
+		return
+	if _t < t_atla:
+		Sprites.show(s, _kare_anahtar(true, i))
+		s.position = Vector2(x0 + (_t - t_kos) * hiz, yer_y - 18.0)
+		s.scale = Vector2.ONE
+		return
+	if _t < t_bin:
+		# kasaya / güverteye atlama yayı
+		var q := float(_t - t_atla) / hop
+		var hedef_x := XD + xrel
+		var ay_y := _arac_konum.y + float(ay.ayak)
+		Sprites.show(s, _kare_anahtar(true, i))
+		s.position = Vector2(lerpf(xj, hedef_x, q), lerpf(yer_y, ay_y, q) - 22.0 * sin(PI * q) - 18.0)
+		s.scale = Vector2.ONE
+		return
+	var t_in := T_IP + gec
+	if _t < t_in:
+		# yolculuk: araçla birlikte, ayakta (aracın yaylanmasını paylaşır)
+		Sprites.show(s, _kare_anahtar(false, i), yon < 0.0)
+		s.scale = Vector2(ol, ol)
+		s.position = ayak_arac - Vector2(0, 18.0 * ol)
+		return
+	# hedefte arkadan atlar, yere iner
+	var q2 := clampf(float(_t - t_in) / 26.0, 0.0, 1.0)
+	var bitis := Vector2(HX - yon * (52.0 + i * 20.0), GY)
+	var yy := lerpf(ayak_arac.y, bitis.y, q2) - 24.0 * sin(PI * q2)
+	var sol := lerpf(ol, 0.62, q2)
+	Sprites.show(s, _kare_anahtar(false, i), yon < 0.0)
+	s.scale = Vector2(sol, sol)
+	s.position = Vector2(lerpf(ayak_arac.x, bitis.x, q2), yy - 18.0 * sol)
+
+
+# ------------------------------------------------------------ yazılar ----
+
+func _yazilari_guncelle(ilk: bool) -> void:
+	# uçuşun sonunda ad + görev (daktilo)
+	if _t >= T_YAZI:
+		var u := float(_t - T_YAZI)
+		if hedef > 0:
+			_bolum_no.text = "BÖLÜM %d" % hedef
+			_ad.text = Hikaye.bolum_adi(hedef)
+			var g := Dil.cevir("GÖREV: " + Hikaye.gorev(hedef))     # çeviri önce, daktilo sonra
+			_gorev.text = g.substr(0, mini(g.length(), int(u * 0.9)))
+		else:
+			_ad.text = "İSTİLA DURDURULDU"
+			var g2 := Dil.cevir("DÜNYA GÜVENDE.")
+			_gorev.text = g2.substr(0, mini(g2.length(), int(u * 0.9)))
+	_ipucu.text = ""
+	if _t > ATLA_SON and _t < T_BIT - 40:
+		_ipucu.text = "ZIPLA / ATEŞ: HIZLANDIR" if _hiz == 1 else "ZIPLA / ATEŞ: GEÇ"
+	# panel
+	var sayiyor := false
+	for s in _satirlar:
+		if _t < s.t0:
+			continue
+		s.etiket.visible = true
+		var p := clampf(float(_t - s.t0) / 24.0, 0.0, 1.0)
+		_deger_yaz(s, p)
+		if p < 1.0:
+			sayiyor = true
+		elif not s.bitti:
+			s.bitti = true
+			if ilk and ses_calsin:
+				Ses.play("enemy_down")
+		if s.get("ozel", "") == "derece" and not _derece_y.visible and _t >= s.t0 + 4:
+			_derece_goster(ilk)
+	for b in _basliklar:
+		b.visible = _t >= T_PANEL
+	if sayiyor and ilk and ses_calsin and _t % 3 == 0:
+		Ses.play("menu")
+	# derece harfi: büyük başlar, 2'ye oturur
+	if _derece_t >= 0:
+		var k := _t - _derece_t
+		_derece_y.olcek = 4 if k < 6 else (3 if k < 10 else 2)
+		_derece_y.position.y = _derece_y.get_meta("y0") - (_derece_y.olcek - 2) * 8.0
+	# toplam + rütbe + rozetler
+	if _t >= _rozet_t0 - 40:
+		_toplam_y.visible = true
+		_toplam_y.text = "TOPLAM PUAN %d" % toplam
+		_rutbe_y.visible = _t >= _rozet_t0 - 20
+		_rutbe_y.text = "RÜTBE: %s" % ZaferEkrani.rutbe_adi(toplam)
+	if ilk and ses_calsin:
+		for r in mini(rozetler.size(), 3):
+			if _t == _rozet_t0 + r * 34:
+				Ses.play("extra_life")
+
+
+func _derece_goster(ilk: bool) -> void:
+	_derece_t = _t
+	_derece_y.visible = true
+	_derece_y.set_meta("y0", _derece_y.position.y)
+	_hasarsiz_y.visible = int(ist.get("vurulma", 1)) == 0
+	if ilk and ses_calsin:
+		Ses.play("big_explosion")
+
+
+## Paneldeki rozet satırı için metin ve renk.
+func rozet_metni(r: Dictionary) -> Array:
+	var tur := str(r.get("tur", ""))
+	match tur:
+		"rekor":
+			return [Dil.cevir("YENİ REKOR!"), Color("ffd66e")]
+		"derece":
+			return [Dil.cevir("YENİ DERECE!"), Color("9fd27a")]
+		"madalya":
+			return [Dil.cevir("YENİ MADALYA!"), Color("d8e0f0")]
+	return [Dil.cevir(str(r.get("ad", ""))), Color("8fe0ff")]
+
+
+# ------------------------------------------------------------ çizim ----
+
+## Tek sınıf, çok katman: `kat` hangi katmanı çizdiğini söyler.
+class Arka extends Node2D:
+	var e: GecisSinematik
+	var kat := 0
+
+	func _draw() -> void:
+		match kat:
+			0: _zemin()
+			1: _rota()
+			2: _bulutlar(0)
+			3: _bulutlar(1)
+			4: _cerceve()
+			5: _ip()
+
+	# ---- yerdeki sahne
+	func _zemin() -> void:
+		if e._t >= 262:
+			return
+		var W := Level.VIEW.x
+		var zy: float = e._zy
+		var dy := 0.0
+		if (e._arac == "heli" or e._arac == "mekik") and e._t > T_KALK:
+			dy = pow(float(e._t - T_KALK), 1.5) * 0.9
+		var pal: Array = [Color("120a22"), Color("5a1a3a"), Color("d8483a")] if e._perde2 \
+			else [Color("2a1e4a"), Color("c8587a"), Color("ffb36a")]
+		draw_rect(Rect2(0, 0, W, Level.VIEW.y), pal[0])
+		for i in 18:
+			var t := i / 17.0
+			var c: Color = (pal[0] as Color).lerp(pal[1], t * 2.0) if t < 0.5 else (pal[1] as Color).lerp(pal[2], (t - 0.5) * 2.0)
+			draw_rect(Rect2(0, 14.0 + i * 11.0 + dy * 0.2, W, 12), c)
+		# güneş / gezegen
+		if e._perde2:
+			e._puf(self, Vector2(330, 96 + dy * 0.2), 34, 34, Color("7a1e34"))
+			e._puf(self, Vector2(322, 90 + dy * 0.2), 10, 10, Color("5a1228"))
+		else:
+			e._puf(self, Vector2(330, 126 + dy * 0.2), 30, 30, Color("ffd890"))
+			e._puf(self, Vector2(330, 126 + dy * 0.2), 22, 22, Color("fff0c0"))
+		# uzak dağlar
+		var dag := PackedVector2Array([Vector2(0, zy + dy * 0.5)])
+		for x in range(0, int(W) + 24, 24):
+			dag.append(Vector2(x, zy - 34.0 - 22.0 * absf(sin(x * 0.019 + 1.0)) + dy * 0.5))
+		dag.append(Vector2(W, zy + dy * 0.5))
+		draw_colored_polygon(dag, Color("2a1a3a") if not e._perde2 else Color("2a0f22"))
+		# yakın siluetler: çam / kovan kuleleri
+		for i in 16:
+			var x := 10.0 + i * 28.0 + (i % 3) * 5
+			var h := 18.0 + (i * 7) % 13
+			var y0 := zy + dy * 0.8
+			if e._perde2:
+				draw_rect(Rect2(x, y0 - h - 8, 4, h + 8), Color("1c0a1a"))
+				draw_rect(Rect2(x - 2, y0 - h - 10, 8, 4), Color("3a0f26"))
+			else:
+				draw_colored_polygon(PackedVector2Array([Vector2(x - 7, y0), Vector2(x, y0 - h - 6), Vector2(x + 7, y0)]), Color("17102a"))
+		var y1 := zy + dy
+		match e._arac:
+			"tekne":
+				_su_iskele(zy)
+			"kamyon":
+				# toprak yol: asfalt şerit, kenar taşı, kesik orta çizgi (araç geldikçe kayar)
+				draw_rect(Rect2(0, y1, W, 40), Color("26222c"))
+				draw_rect(Rect2(0, y1, W, 2), Color("4a4454"))
+				draw_rect(Rect2(0, y1 + 3, W, 14), Color("34303c"))
+				for k in 12:
+					draw_rect(Rect2(fposmod(k * 44.0 - e._t * 0.0, W + 44.0) - 10, y1 + 9, 22, 2), Color("d8b848"))
+			_:
+				draw_rect(Rect2(0, y1, W, 40), Color("26222c"))
+				draw_rect(Rect2(0, y1, W, 2), Color("4a4454"))
+				if e._arac == "mekik":
+					draw_rect(Rect2(160, y1, 190, 6), Color("5c5868"))
+					draw_rect(Rect2(160, y1, 190, 1), Color("8a8498"))
+					for k in 8:
+						draw_rect(Rect2(170 + k * 24, y1 + 3, 12, 1), Color("e8c050"))
+		# birkaç sandık / çuval, anten
+		if e._arac != "tekne":
+			draw_rect(Rect2(20, y1 - 12, 18, 12), Color("4a3c28"))
+			draw_rect(Rect2(20, y1 - 12, 18, 2), Color("6a5a3a"))
+			draw_rect(Rect2(40, y1 - 8, 14, 8), Color("3a4a2a"))
+		draw_rect(Rect2(386, y1 - 20, 3, 20), Color("3a3646"))
+		draw_rect(Rect2(385, y1 - 22, 5, 3), Color("c83a2a") if (e._t / 40) % 2 == 0 or Erisim.yumusak() else Color("5a2a2a"))
+		# duman / toz / köpük (uçuş başlayınca haritanın üstünde çizilir)
+		if e._t < 240:
+			_parcaciklar()
+
+	## İskele + su (tekne): sol yarıda tahta iskele, altı ve sağı su; dalga çizgileri kayar.
+	func _su_iskele(zy: float) -> void:
+		var W := Level.VIEW.x
+		var su_y := zy + 20.0
+		draw_rect(Rect2(0, zy + 8.0, W, Level.VIEW.y), Color("123a5a"))
+		for k in 14:
+			var y := su_y + 2.0 + k * 3.5
+			var a := 0.10 + 0.04 * (k % 3)
+			for m in 10:
+				var x := fposmod(m * 52.0 + k * 17.0 + e._t * (0.25 + 0.05 * (k % 4)), W + 60.0) - 30.0
+				draw_rect(Rect2(x, y, 14 + (k % 3) * 6, 1), Color(0.7, 0.85, 1.0, a))
+		draw_rect(Rect2(0, zy + 8.0, W, 2), Color("2a6a8a"))
+		# iskele
+		draw_rect(Rect2(0, zy, 180, 5), Color("7a5430"))
+		draw_rect(Rect2(0, zy, 180, 1), Color("a8783f"))
+		for k in 8:
+			draw_rect(Rect2(8 + k * 24, zy + 5, 5, 24), Color("4a3220"))
+		for k in 15:
+			draw_rect(Rect2(k * 12, zy + 1, 1, 4), Color("5a3c20"))
+
+	func _parcaciklar() -> void:
+		for q in e._parcalar:
+			var a: float = 1.0 - float(q[2]) / float(q[3])
+			var c2: Color = q[5]
+			c2.a *= a
+			var r: float = q[4] * (1.0 + (1.0 - a))
+			draw_rect(Rect2((q[0] as Vector2).x - r, (q[0] as Vector2).y - r, r * 2, r * 2), c2)
+
+	# ---- uçuş yolu + hedef işareti (ekran uzayında)
+	func _rota() -> void:
+		if e._t < 240:
+			return
+		var h := e.hedef
+		var bas := 12 if e.bolum >= 12 else 1
+		var Y: Dictionary = HaritaEkrani.YER
+		# şimdiye kadarki yol (soluk)
+		for n in range(bas, e.bolum):
+			if Y.has(n) and Y.has(n + 1):
+				_nokta_cizgi(e.ekran(Y[n]), e.ekran(Y[n + 1]), Color(0.95, 0.92, 0.85, 0.55), 6)
+		# tamamlanan yerler
+		for n in range(bas, e.bolum + 1):
+			if Y.has(n) and not (n == 1 and e.bolum == 10):
+				_isaret(e.ekran(Y[n]), Color("8ad06a"), 3)
+		var son: bool = h == 11 or h == 21 or h == 0
+		var renk := Color("ff5a4a") if son else Color("ffd66e")
+		# öndeki yol (soluk) ve arkada kalan yol (parlak): bezier örnekleri
+		var u := yumusak(e._ucus_orani())
+		var onceki: Vector2 = e.ekran(e._yol_nokta(0.0))
+		for i in range(1, 41):
+			var s := i / 40.0
+			var cur: Vector2 = e.ekran(e._yol_nokta(s))
+			if s <= u + 0.001:
+				_nokta_cizgi(onceki, cur, renk, 4)
+			else:
+				_nokta_cizgi(onceki, cur, Color(1, 1, 1, 0.28), 8)
+			onceki = cur
+		# hedef
+		if h > 0:
+			var hp: Vector2 = e.ekran(e._b)
+			var yanip := Erisim.bit(e._t, 3) == 0
+			var c: Color = Color("ff3a2a") if son else Color("ffd66e")
+			_isaret(hp, c if yanip else Color.WHITE, 4)
+			var r := float((e._t * 2) % 48) / 2.0 + 6.0
+			var cc := c
+			cc.a = clampf(1.0 - (r - 6.0) / 24.0, 0.0, 1.0)
+			draw_arc(hp, r, 0, TAU, 28, cc, 1.0)
+		else:
+			_isaret(e.ekran(e._b), Color("8ad06a"), 4)
+		if e._t >= 240:
+			_parcaciklar()
+		# aracın yer gölgesi (gökte uçanlar)
+		if (e._arac == "heli" or e._arac == "mekik") and e._arac_gorunur and e._t >= GecisSinematik.T_UCUS - 10:
+			var g := Color(0, 0, 0, 0.32)
+			e._puf(self, Vector2(HX + 4, GY + 2), 28.0 * e._arac_olcek, 4.0, g)
+
+	func _isaret(p: Vector2, c: Color, r: int) -> void:
+		draw_rect(Rect2(p - Vector2(r + 1, r + 1), Vector2(r * 2 + 3, r * 2 + 3)), Color("05030a"))
+		draw_rect(Rect2(p - Vector2(r, r), Vector2(r * 2 + 1, r * 2 + 1)), c)
+
+	func _nokta_cizgi(a: Vector2, b: Vector2, c: Color, adim: int) -> void:
+		var d := a.distance_to(b)
+		var n := int(d / 2.0)
+		for i in n:
+			if (i / 2) % 2 == 1 and adim > 4:
+				continue
+			var p := a.lerp(b, i * 2.0 / maxf(d, 1.0)).floor()
+			draw_rect(Rect2(p - Vector2(1, 1), Vector2(4, 4)), Color(0.02, 0.01, 0.04, c.a))
+			draw_rect(Rect2(p, Vector2(2, 2)), c)
+
+	# ---- bulutlar (uzak: aracın arkasında; yakın: önünde) + geçiş örtüsü
+	func _bulutlar(on: int) -> void:
+		if e._t < 150:
+			return
+		var iz := clampf(float(e._t - 230) / 40.0, 0.0, 1.0)
+		var uc := e._ucus_orani()
+		var kay: Vector2 = e._p * e._z
+		if on == 0:
+			if iz > 0.0:
+				_bulut_katmani(0, 0.35, 0.3, 0.30 * iz, kay)
+		else:
+			if iz > 0.0:
+				_bulut_katmani(1, 0.9, 0.9, 0.22 * iz, kay)
+			# kalkıştaki bulut örtüsü
+			var o: float = e.bulut_orani()
+			if o > 0.0:
+				var c := e.orty_rengi()
+				c.a = o * 0.92
+				draw_rect(Rect2(Vector2.ZERO, Level.VIEW), c)
+				for i in 14:
+					var x := fposmod(i * 61.0 + e._t * (0.6 + (i % 3) * 0.4), 520.0) - 60.0
+					var y := 30.0 + (i * 37) % 180
+					var c2 := c
+					c2.a = o * 0.8
+					e._puf(self, Vector2(x, y), 54 + (i % 4) * 8, 18 + (i % 3) * 4, c2)
+
+	func _bulut_katmani(derinlik: int, par: float, drift: float, alfa: float, kay: Vector2) -> void:
+		var renk := Color(1, 1, 1)
+		var golge := e._arac == "heli" or e._arac == "mekik"
+		if e._arac == "kamyon":
+			renk = Color("c8b48c") if derinlik == 0 else Color("18401c")
+			alfa = 0.2 if derinlik == 0 else 0.7
+			par = 0.5 if derinlik == 0 else 1.7
+			drift = 0.4 if derinlik == 0 else 1.7
+		elif e._arac == "tekne":
+			renk = Color("cfe8ff")
+			alfa = 0.13 if derinlik == 0 else 0.5
+			par = 0.6 if derinlik == 0 else 1.5
+			drift = 0.7 if derinlik == 0 else 1.9
+		for c in e._bulutlar:
+			if int(c[4]) != derinlik:
+				continue
+			var x := fposmod(float(c[0]) - kay.x * par * 0.5 - e._t * drift, 640.0) - 110.0
+			var y := fposmod(float(c[1]) - kay.y * par * 0.4, 330.0) - 40.0
+			var col := renk
+			col.a = alfa
+			e._puf(self, Vector2(x, y), float(c[2]), float(c[3]), col)
+			if derinlik == 0 and golge:
+				e._puf(self, Vector2(x + 14, y + 20), float(c[2]) * 0.9, float(c[3]) * 0.8, Color(0, 0, 0, alfa * 0.35))
+
+	static func yumusak(a: float) -> float:
+		return a * a * (3.0 - 2.0 * a)
+
+	# ---- sinema şeritleri + panel zemini
+	func _cerceve() -> void:
+		var W := Level.VIEW.x
+		draw_rect(Rect2(0, 0, W, 14), Color("05030a"))
+		draw_rect(Rect2(0, 226, W, 14), Color("05030a"))
+		draw_rect(Rect2(0, 14, W, 1), Color(1.0, 0.68, 0.36, 0.5))
+		draw_rect(Rect2(0, 225, W, 1), Color(1.0, 0.68, 0.36, 0.5))
+		# yazıların altı okunur olsun
+		if e._t >= GecisSinematik.T_YAZI:
+			draw_rect(Rect2(0, 168, 236, 58), Color(0.02, 0.01, 0.05, 0.72))
+		if e._t >= GecisSinematik.T_PANEL - 10:
+			var a := clampf(float(e._t - GecisSinematik.T_PANEL + 10) / 14.0, 0.0, 1.0)
+			var r := Rect2(PX, 18, PW - 4, 204)
+			draw_rect(r.grow(1), Color(0.02, 0.01, 0.05, 0.9 * a))
+			draw_rect(r, Color(0.07, 0.05, 0.13, 0.84 * a))
+			draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color(1.0, 0.82, 0.45, a))
+			# rozetler
+			var n := mini(e.rozetler.size(), 3)
+			for i in n:
+				var t0: int = e._rozet_t0 + i * 34
+				if e._t < t0:
+					continue
+				var y: float = e._rozet_y0 + i * 15.0
+				var info: Array = e.rozet_metni(e.rozetler[i])
+				var c: Color = info[1]
+				var gelis := clampf(float(e._t - t0) / 10.0, 0.0, 1.0)
+				var parla := 0.35 + 0.65 * e._nabiz()
+				draw_rect(Rect2(PX + 6, y, PW - 16, 13), Color(0.12, 0.09, 0.2, 0.95 * gelis))
+				var cc := c
+				cc.a = (0.4 + 0.6 * parla) * gelis
+				draw_rect(Rect2(PX + 6, y, PW - 16, 13), cc, false, 1.0)
+				e._rozet_yazi(i, str(info[0]), Vector2(PX + 10, y + 1), c, gelis)
+
+	# ---- ip (sallanan): ip_nokta(f) üzerinden parçalı çizgi
+	func _ip() -> void:
+		if not e._ip_acik:
+			return
+		var onceki: Vector2 = e.ip_nokta(0.0)
+		for k in range(1, 11):
+			var p: Vector2 = e.ip_nokta(k / 10.0)
+			draw_line(onceki + Vector2(0, 0), p, Color("14101c"), 3.0)
+			draw_line(onceki + Vector2(1, 0), p + Vector2(1, 0), Color("c8b080"), 1.0)
+			onceki = p
+		draw_rect(Rect2(onceki - Vector2(1, 1), Vector2(4, 4)), Color("14101c"))
+
+
+## Yumuşak kenarlı, satır satır çizilen elips (bulut, güneş, gölge, toz).
+func _puf(c: CanvasItem, p: Vector2, w: float, h: float, col: Color) -> void:
+	var r := int(h)
+	var i := -r
+	while i <= r:
+		var f := sqrt(maxf(0.0, 1.0 - pow(float(i) / maxf(h, 1.0), 2.0)))
+		var yarim := w * f
+		c.draw_rect(Rect2(floorf(p.x - yarim), floorf(p.y) + i, floorf(yarim * 2.0), 3), col)
+		i += 3
+
+
+var _rozet_yazilari: Array = []
+
+
+## Rozet yazısı: Yazi düğümleri bir kez kurulur, sonra konumlanır.
+func _rozet_yazi(i: int, metin: String, p: Vector2, c: Color, a: float) -> void:
+	while _rozet_yazilari.size() <= i:
+		var y := Yazi.new()
+		y.color = c
+		y.z_index = 5
+		add_child(y)
+		_rozet_yazilari.append(y)
+	var yz: Yazi = _rozet_yazilari[i]
+	if yz.text != metin:
+		yz.text = metin
+	yz.position = p
+	yz.color = Color(c.r, c.g, c.b, a)
+	yz.visible = a > 0.0

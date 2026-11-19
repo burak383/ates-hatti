@@ -715,5 +715,13 @@
 "KISIK: namlu, patlama ve ışık parlaması ile\nparıltı (bloom) daha sönük.": "DIM: muzzle, explosion and light flashes and\nthe glow (bloom) are weaker.",
 "SAKİN: şimşek, elektrikli zemin, neon ve alarm\nışıkları sabit ya da çok yavaş.": "CALM: lightning, electric floors, neon and alarm\nlights stay steady or very slow.",
 "Oyuna geç.": "Go on to the game.",
-"Işık hassasiyeti ayarlarını aç.": "Open the photosensitivity settings."
+"Işık hassasiyeti ayarlarını aç.": "Open the photosensitivity settings.",
+"ÖLDÜRÜLEN": "KILLED",
+"KREDİ": "CREDITS",
+"YENİ DERECE!": "NEW BEST GRADE!",
+"YENİ MADALYA!": "NEW MEDAL!",
+"BAŞARIM: %s": "ACHIEVEMENT: %s",
+"İSTİLA DURDURULDU": "INVASION STOPPED",
+"ZIPLA / ATEŞ: HIZLANDIR": "JUMP / FIRE: SPEED UP",
+"ZIPLA / ATEŞ: GEÇ": "JUMP / FIRE: SKIP"
 }
