@@ -175,7 +175,7 @@ ad: BÖLÜM 2
 alt_baslik: DEMİR FABRİKA
 tema: fabrika
 muzik: bolum2
-boss_muzik: boss2
+boss_muzik: patron02
 asagi_kaydir: evet
 # v1.9.2: fabrikanın yeşil sıvısı asit: düşen yanar (lav gibi)
 su: asit

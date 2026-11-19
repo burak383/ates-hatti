@@ -86,7 +86,7 @@ ad: BÖLÜM 11
 alt_baslik: MAKİNE ÇEKİRDEĞİ
 tema: cekirdek
 muzik: bolum10
-boss_muzik: boss_son
+boss_muzik: patron11
 asagi_kaydir: hayir
 bolgeler: inis 0, koridor 83, cekirdek 163
 hava: kivilcim 160:252

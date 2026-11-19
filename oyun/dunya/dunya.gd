@@ -851,7 +851,12 @@ func patron_geldi(b) -> void:
 		if e != b and not e.patron and not e.olu and not e.can.zirhli and not e.has_method("al"):
 			e.patla()
 	kamera.sinir_x = cam.x
-	Ses.song(boss_muzik)
+	# v5.33: patronun kendi teması (giriş vuruşu + tema; öfkede yoğun sürüm), ara
+	# patronun kendi kısa teması (bitince bölüm şarkısı kaldığı yerden döner)
+	if b.tur.begins_with("ara_"):
+		Ses.ara_baslat(b.tur)
+	else:
+		Ses.song(boss_muzik)
 	ses("warning")
 	if hud:
 		hud.uyari(b)
@@ -874,7 +879,10 @@ func ara_patron_bitti(b) -> void:
 		meydan_bitir(true)
 		return
 	kamera.sinir_x = INF
-	Ses.song(muzik)
+	if b.tur.begins_with("ara_"):
+		Ses.ara_bitir(muzik)
+	else:
+		Ses.song(muzik)
 	if hud:
 		hud.not_goster("YOL AÇIK!")
 

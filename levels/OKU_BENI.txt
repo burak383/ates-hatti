@@ -302,6 +302,11 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
   Patron olan bölüm, patron ölünce biter. Patron yoksa sağ kenarda biter.
   Patron müziği için boss_muzik: boss, boss2, boss3, boss4, boss5 ya da
   boss_son (son patronun müziği) yaz.
+  v5.33: her bölümün patronunun kendi teması var: boss_muzik: patron01 ...
+  patron21 (bölüm numarasıyla aynı). patronNN = giriş vuruşu + tema; patronun
+  canı %30'un altına inince patronNN_ofke sürümüne geçilir (yoksa hiçbir şey
+  olmaz). Ara patronlar kendi temalarını (ara_kaya, ara_tirpan...) çalar, ara
+  patron ölünce bölüm müziği kaldığı yerden döner.
   Bölüm müziği: bolum1 ... bolum10, istila (2. aşama). boss_kovan: 2.
   aşamanın patron müziği.
   1-9 ve 0 İKMAL SANDIĞI (v5.4; eskiden uçan kapsüldü): yere koy (havaya

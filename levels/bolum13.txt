@@ -4,7 +4,7 @@ ad: BÖLÜM 13
 alt_baslik: KARANTİNA ŞEHRİ
 tema: karantina
 muzik: bolum4
-boss_muzik: boss3
+boss_muzik: patron13
 asagi_kaydir: evet
 hava: yaprak; yagmur
 dusman: Z = yaratik 3

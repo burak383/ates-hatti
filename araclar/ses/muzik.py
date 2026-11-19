@@ -818,6 +818,10 @@ SONGS = {'istila': istila, 'boss_kovan': boss_kovan, 'hikaye': hikaye, 'harita':
 SONGS['gecis1'] = gecis1    # v5.33: geçiş sinematiği, 1. perde
 SONGS['gecis2'] = gecis2    # v5.33: geçiş sinematiği, 2. perde
 
+# v5.33: patron ve ara patron temaları (muzik_patron*.py): patron01..21(+_ofke), ara_*
+from muzik_patron_kayit import PATRON_SONGS, QUALITY as PATRON_KALITE, EXTRA as PATRON_EK
+SONGS.update(PATRON_SONGS)
+
 
 def main(names):
     os.makedirs(OUT, exist_ok=True)
@@ -827,11 +831,12 @@ def main(names):
         meta = json.load(open(meta_path))
     for name in names:
         x, loop_s, length = SONGS[name]()
-        write_ogg(os.path.join(OUT, name + '.ogg'), x)
+        write_ogg(os.path.join(OUT, name + '.ogg'), x, PATRON_KALITE.get(name, 5))
         if '--wav' in sys.argv:
             write_wav(os.path.join(OUT, name + '.wav'), x)
         meta[name] = {'dongu_basi': round(loop_s, 4) if loop_s is not None else None,
                       'sure': round(length, 3)}
+        meta[name].update(PATRON_EK.get(name, {}))     # v5.33: olcu (ölçü süresi, sn)
         print('%-12s %.1f s  döngü %s' % (name, length, meta[name]['dongu_basi']))
     json.dump(meta, open(meta_path, 'w'), indent=1)
 

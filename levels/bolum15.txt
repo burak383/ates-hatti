@@ -4,7 +4,7 @@ ad: BÖLÜM 15
 alt_baslik: BATIK ÜS
 tema: batik
 muzik: bolum6
-boss_muzik: boss_derin
+boss_muzik: patron15
 asagi_kaydir: evet
 dusman: K = yaratik 5
 dusman: O = yaratik 2

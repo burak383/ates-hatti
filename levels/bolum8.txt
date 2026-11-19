@@ -6,7 +6,7 @@ ad: BÖLÜM 8
 alt_baslik: NEHİR GEÇİDİ
 tema: orman
 muzik: bolum1
-boss_muzik: boss3
+boss_muzik: patron08
 asagi_kaydir: hayir
 bolgeler: orman 0, bataklik 400, lab 420
 hava: yaprak

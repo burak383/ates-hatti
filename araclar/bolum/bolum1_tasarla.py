@@ -187,7 +187,7 @@ header = """# ATEŞ HATTI - bölüm dosyası
 ad: BÖLÜM 1
 alt_baslik: SINIR KARAKOLU
 muzik: bolum1
-boss_muzik: boss
+boss_muzik: patron01
 can: 3
 asagi_kaydir: hayir
 arkaplan: gunbatimi

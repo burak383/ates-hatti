@@ -140,23 +140,32 @@ func _perde_sec(dosya: String) -> float:
 
 
 ## Starts a song (loops unless `loop` is false). Same song keeps playing.
-func song(name: String, loop := true) -> void:
+## v5.33: `from_pos` (sn) şarkıyı o konumdan başlatır (ara patrondan dönüş).
+func song(name: String, loop := true, from_pos := 0.0) -> void:
 	if muted or name == current and music.playing:
 		return
 	current = name
+	_ofke_bekle = false
+	_gir_sure = 0.0
+	print("V5 SES sarki %s konum=%.2f" % [name, from_pos])     # v5.33: test izi
 	var s := _stream("res://assets/music/%s.ogg" % name)
 	if s == null:
 		music.stop()
 		return
+	_dongu_ayarla(s, name, loop)
+	_muzik_gecisi()    # çalan şarkı sönmeye bırakılır, yenisi boşalan oynatıcıda başlar
+	music.stream = s
+	music.volume_db = music_volume_db
+	music.play(from_pos)
+
+
+# v5.33: şarkının döngü noktasını dongu.json'dan uygular (song / ofke geçişi ortak).
+func _dongu_ayarla(s: AudioStream, name: String, loop: bool) -> void:
 	if s is AudioStreamOggVorbis:
 		s.loop = loop
 		var info = loops.get(name, {})
 		if info is Dictionary and info.get("dongu_basi") != null:
 			s.loop_offset = float(info.dongu_basi)
-	_muzik_gecisi()    # çalan şarkı sönmeye bırakılır, yenisi boşalan oynatıcıda başlar
-	music.stream = s
-	music.volume_db = music_volume_db
-	music.play()
 
 
 # v5.20: müzik bıçak gibi kesilmez. Çalan şarkı `_sonen` oynatıcısına devredilir
@@ -181,6 +190,102 @@ func _process(delta: float) -> void:
 		_sonen.volume_db -= 50.0 * delta / MUZIK_SONME
 		if _sonen.volume_db < music_volume_db - 50.0:
 			_sonen.stop()
+	if _gir_sure > 0.0 and not music.stream_paused:    # v5.33: öfke sürümü yumuşak girer
+		_gir_t += delta
+		var k := clampf(_gir_t / _gir_sure, 0.0, 1.0)
+		music.volume_db = music_volume_db - 14.0 * (1.0 - k)
+		if k >= 1.0:
+			_gir_sure = 0.0
+	if _ofke_bekle:
+		_ofke_yokla()
+
+
+# ------------------------------------------- v5.33: patron ve ara patron müziği ----
+# Patron şarkısı patronNN = [1 ölçülük giriş vuruşu (sting)] + 24 ölçülük döngü;
+# dongu.json'daki dongu_basi sting'in süresidir, bu yüzden song() sting'i bir kez
+# çalar, ardından temayı döngüler. `patronNN_ofke` aynı uzunlukta ve tempoda,
+# yoğunlaştırılmış sürümdür: PatronTemel canı %30'un altına inince ofke_gecisi()
+# çağırır, çalan şarkıdan AYNI KONUMDA, bir sonraki ölçü başında geçilir
+# (MUZIK_SONME ile çapraz geçiş; yeni sürüm 0.3 sn'de yükselir).
+const OFKE_EK := "_ofke"
+var _ofke_bekle := false      # geçiş bir sonraki ölçü başını bekliyor
+var _ofke_onceki := 0.0       # önceki karedeki ölçü içi oran (0-1)
+var _gir_sure := 0.0          # yeni şarkının yumuşak giriş süresi (sn); 0 = kapalı
+var _gir_t := 0.0
+var _ara_donus := ""          # ara patron bitince dönülecek şarkı
+var _ara_konum := 0.0         # ... ve onun kaldığı konum (sn)
+
+
+## Şu an çalan patron şarkısının öfke sürümüne geç (yoksa hiçbir şey yapma).
+func ofke_gecisi() -> void:
+	if muted or _ofke_bekle or current == "" or current.ends_with(OFKE_EK) or not music.playing:
+		return
+	if not ResourceLoader.exists("res://assets/music/%s%s.ogg" % [current, OFKE_EK]):
+		return
+	print("V5 SES ofke istendi: %s" % current)     # v5.33: test izi
+	var info = loops.get(current, {})
+	if info is Dictionary and info.get("olcu") != null:
+		_ofke_bekle = true                 # ölçü başını bekle (_process -> _ofke_yokla)
+		_ofke_onceki = _olcu_orani()
+	else:
+		_ofke_gec(music.get_playback_position())
+
+
+# Çalan şarkıda ölçü içindeki konum oranı (0-1). Sting de bir ölçüdür.
+func _olcu_orani() -> float:
+	var info = loops.get(current, {})
+	var olcu := float(info.get("olcu", 1.0))
+	var bas := float(info.get("dongu_basi", 0.0))
+	return fposmod(music.get_playback_position() - bas, olcu) / olcu
+
+
+func _ofke_yokla() -> void:
+	if not music.playing:
+		_ofke_bekle = false
+		return
+	if music.stream_paused:
+		return
+	var f := _olcu_orani()
+	if f < _ofke_onceki - 0.5:             # oran 1'den 0'a sardı: ölçü başı
+		_ofke_bekle = false
+		_ofke_gec(music.get_playback_position())
+	_ofke_onceki = f
+
+
+func _ofke_gec(konum: float) -> void:
+	var yeni := current + OFKE_EK
+	var s := _stream("res://assets/music/%s.ogg" % yeni)
+	if s == null:
+		return
+	print("V5 SES %s -> %s konum=%.2f" % [current, yeni, konum])
+	current = yeni
+	_dongu_ayarla(s, yeni, true)
+	_muzik_gecisi()
+	music.stream = s
+	_gir_sure = 0.3
+	_gir_t = 0.0
+	music.volume_db = music_volume_db - 14.0
+	music.play(konum)
+
+
+## Ara patron savaşı başladı: bölüm şarkısının konumu saklanır, ara patronun teması
+## (`ara_<tur>`, ör. ara_kaya) çalar. Teması yoksa çalan şarkı sürer.
+func ara_baslat(tur: String) -> void:
+	if muted or not ResourceLoader.exists("res://assets/music/%s.ogg" % tur):
+		return
+	if not current.begins_with("ara_"):
+		_ara_donus = current
+		_ara_konum = music.get_playback_position() if music.playing else 0.0
+	song(tur)
+
+
+## Ara patron yenildi: `sarki` (bölüm şarkısı) kaldığı yerden geri gelir.
+func ara_bitir(sarki: String) -> void:
+	var konum := 0.0
+	if _ara_donus == sarki:
+		konum = _ara_konum
+	_ara_donus = ""
+	song(sarki, true, konum)
 
 
 func pause_song(on: bool) -> void:

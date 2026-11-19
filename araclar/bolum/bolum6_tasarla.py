@@ -98,7 +98,7 @@ ad: BÖLÜM 6
 alt_baslik: ÇÖL RAFİNERİSİ
 tema: col
 muzik: bolum6
-boss_muzik: boss3
+boss_muzik: patron06
 asagi_kaydir: hayir
 su: petrol
 bolgeler: col 0, rafineri 92, depo 170, avlu 214

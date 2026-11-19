@@ -4,7 +4,7 @@ ad: BÖLÜM 18
 alt_baslik: KADİM KALINTI
 tema: kalinti
 muzik: kalinti
-boss_muzik: boss_kovan
+boss_muzik: patron18
 asagi_kaydir: evet
 hava: kum
 dusman: C = yaratik 0

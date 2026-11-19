@@ -6,7 +6,7 @@ ad: BÖLÜM 7
 alt_baslik: BATAKLIK ORMANI
 tema: orman
 muzik: bolum7
-boss_muzik: boss2
+boss_muzik: patron07
 asagi_kaydir: hayir
 bolgeler: orman 0, bataklik 92, lab 168
 hava: yaprak 0:92; yagmur 92:168

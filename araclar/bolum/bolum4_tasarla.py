@@ -142,7 +142,7 @@ ad: BÖLÜM 4
 alt_baslik: NEON ŞEHİR
 tema: neon
 muzik: bolum4
-boss_muzik: boss4
+boss_muzik: patron04
 asagi_kaydir: evet
 bolgeler: cati 0, kule 101, zirve 127
 hava: yagmur simsek

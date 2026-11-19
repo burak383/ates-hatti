@@ -122,5 +122,290 @@
  "gecis2": {
   "dongu_basi": 4.0,
   "sure": 36.0
+ },
+ "patron01": {
+  "dongu_basi": 1.6216,
+  "sure": 40.541,
+  "olcu": 1.6216
+ },
+ "patron01_ofke": {
+  "dongu_basi": 1.6216,
+  "sure": 40.541,
+  "olcu": 1.6216
+ },
+ "patron02": {
+  "dongu_basi": 1.5584,
+  "sure": 38.961,
+  "olcu": 1.5584
+ },
+ "patron02_ofke": {
+  "dongu_basi": 1.5584,
+  "sure": 38.961,
+  "olcu": 1.5584
+ },
+ "patron03": {
+  "dongu_basi": 1.3636,
+  "sure": 34.091,
+  "olcu": 1.3636
+ },
+ "patron03_ofke": {
+  "dongu_basi": 1.3636,
+  "sure": 34.091,
+  "olcu": 1.3636
+ },
+ "patron04": {
+  "dongu_basi": 1.4286,
+  "sure": 35.714,
+  "olcu": 1.4286
+ },
+ "patron04_ofke": {
+  "dongu_basi": 1.4286,
+  "sure": 35.714,
+  "olcu": 1.4286
+ },
+ "patron05": {
+  "dongu_basi": 1.9048,
+  "sure": 47.619,
+  "olcu": 1.9048
+ },
+ "patron05_ofke": {
+  "dongu_basi": 1.9048,
+  "sure": 47.619,
+  "olcu": 1.9048
+ },
+ "patron06": {
+  "dongu_basi": 1.7391,
+  "sure": 43.478,
+  "olcu": 1.7391
+ },
+ "patron06_ofke": {
+  "dongu_basi": 1.7391,
+  "sure": 43.478,
+  "olcu": 1.7391
+ },
+ "patron07": {
+  "dongu_basi": 1.8182,
+  "sure": 45.455,
+  "olcu": 1.8182
+ },
+ "patron07_ofke": {
+  "dongu_basi": 1.8182,
+  "sure": 45.455,
+  "olcu": 1.8182
+ },
+ "patron08": {
+  "dongu_basi": 1.5,
+  "sure": 37.5,
+  "olcu": 1.5
+ },
+ "patron08_ofke": {
+  "dongu_basi": 1.5,
+  "sure": 37.5,
+  "olcu": 1.5
+ },
+ "patron09": {
+  "dongu_basi": 1.3954,
+  "sure": 34.884,
+  "olcu": 1.3953
+ },
+ "patron09_ofke": {
+  "dongu_basi": 1.3954,
+  "sure": 34.884,
+  "olcu": 1.3953
+ },
+ "patron10": {
+  "dongu_basi": 1.4634,
+  "sure": 36.585,
+  "olcu": 1.4634
+ },
+ "patron10_ofke": {
+  "dongu_basi": 1.4634,
+  "sure": 36.585,
+  "olcu": 1.4634
+ },
+ "patron11": {
+  "dongu_basi": 1.2766,
+  "sure": 31.915,
+  "olcu": 1.2766
+ },
+ "patron11_ofke": {
+  "dongu_basi": 1.2766,
+  "sure": 31.915,
+  "olcu": 1.2766
+ },
+ "patron12": {
+  "dongu_basi": 1.4118,
+  "sure": 35.294,
+  "olcu": 1.4118
+ },
+ "patron12_ofke": {
+  "dongu_basi": 1.4118,
+  "sure": 35.294,
+  "olcu": 1.4118
+ },
+ "patron13": {
+  "dongu_basi": 1.9355,
+  "sure": 48.387,
+  "olcu": 1.9355
+ },
+ "patron13_ofke": {
+  "dongu_basi": 1.9355,
+  "sure": 48.387,
+  "olcu": 1.9355
+ },
+ "patron14": {
+  "dongu_basi": 1.6438,
+  "sure": 41.096,
+  "olcu": 1.6438
+ },
+ "patron14_ofke": {
+  "dongu_basi": 1.6438,
+  "sure": 41.096,
+  "olcu": 1.6438
+ },
+ "patron15": {
+  "dongu_basi": 2.0,
+  "sure": 50.0,
+  "olcu": 2.0
+ },
+ "patron15_ofke": {
+  "dongu_basi": 2.0,
+  "sure": 50.0,
+  "olcu": 2.0
+ },
+ "patron16": {
+  "dongu_basi": 1.519,
+  "sure": 37.975,
+  "olcu": 1.519
+ },
+ "patron16_ofke": {
+  "dongu_basi": 1.519,
+  "sure": 37.975,
+  "olcu": 1.519
+ },
+ "patron17": {
+  "dongu_basi": 1.6,
+  "sure": 40.0,
+  "olcu": 1.6
+ },
+ "patron17_ofke": {
+  "dongu_basi": 1.6,
+  "sure": 40.0,
+  "olcu": 1.6
+ },
+ "patron18": {
+  "dongu_basi": 2.0,
+  "sure": 50.0,
+  "olcu": 2.0
+ },
+ "patron18_ofke": {
+  "dongu_basi": 2.0,
+  "sure": 50.0,
+  "olcu": 2.0
+ },
+ "patron19": {
+  "dongu_basi": 1.4286,
+  "sure": 35.714,
+  "olcu": 1.4286
+ },
+ "patron19_ofke": {
+  "dongu_basi": 1.4286,
+  "sure": 35.714,
+  "olcu": 1.4286
+ },
+ "patron20": {
+  "dongu_basi": 1.3636,
+  "sure": 34.091,
+  "olcu": 1.3636
+ },
+ "patron20_ofke": {
+  "dongu_basi": 1.3636,
+  "sure": 34.091,
+  "olcu": 1.3636
+ },
+ "patron21": {
+  "dongu_basi": 1.2766,
+  "sure": 31.915,
+  "olcu": 1.2766
+ },
+ "patron21_ofke": {
+  "dongu_basi": 1.2766,
+  "sure": 31.915,
+  "olcu": 1.2766
+ },
+ "ara_kaya": {
+  "dongu_basi": 0.0,
+  "sure": 41.739,
+  "olcu": 1.7391
+ },
+ "ara_tirpan": {
+  "dongu_basi": 0.0,
+  "sure": 36.0,
+  "olcu": 1.5
+ },
+ "ara_muhafiz": {
+  "dongu_basi": 0.0,
+  "sure": 43.636,
+  "olcu": 1.8182
+ },
+ "ara_komiser": {
+  "dongu_basi": 0.0,
+  "sure": 38.4,
+  "olcu": 1.6
+ },
+ "ara_kar_mekanigi": {
+  "dongu_basi": 0.0,
+  "sure": 45.0,
+  "olcu": 1.875
+ },
+ "ara_iki_ayakli": {
+  "dongu_basi": 0.0,
+  "sure": 40.0,
+  "olcu": 1.6667
+ },
+ "ara_bataklik_yaratigi": {
+  "dongu_basi": 0.0,
+  "sure": 45.0,
+  "olcu": 1.875
+ },
+ "ara_avci_gemisi": {
+  "dongu_basi": 0.0,
+  "sure": 34.699,
+  "olcu": 1.4458
+ },
+ "ara_savas_gemisi": {
+  "dongu_basi": 0.0,
+  "sure": 37.895,
+  "olcu": 1.5789
+ },
+ "ara_son_muhafiz": {
+  "dongu_basi": 0.0,
+  "sure": 33.882,
+  "olcu": 1.4118
+ },
+ "ara_kristal_dev": {
+  "dongu_basi": 0.0,
+  "sure": 45.0,
+  "olcu": 1.875
+ },
+ "ara_kurbaga_kral": {
+  "dongu_basi": 0.0,
+  "sure": 36.923,
+  "olcu": 1.5385
+ },
+ "ara_dev_salyangoz": {
+  "dongu_basi": 0.0,
+  "sure": 45.0,
+  "olcu": 1.875
+ },
+ "ara_ele_gecmis_avci": {
+  "dongu_basi": 0.0,
+  "sure": 36.0,
+  "olcu": 1.5
+ },
+ "ara_kovan_muhafizi": {
+  "dongu_basi": 0.0,
+  "sure": 34.286,
+  "olcu": 1.4286
  }
 }

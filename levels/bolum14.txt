@@ -4,7 +4,7 @@ ad: BÖLÜM 14
 alt_baslik: KANALLAR
 tema: kanal
 muzik: kanal
-boss_muzik: boss_yaratik
+boss_muzik: patron14
 asagi_kaydir: evet
 dusman: C = yaratik 0
 dusman: O = yaratik 2
