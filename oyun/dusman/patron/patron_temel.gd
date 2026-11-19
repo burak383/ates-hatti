@@ -452,7 +452,10 @@ func _telegraf_adim() -> void:
 ## ayarına göre yumuşar ya da hiç çıkmaz). Sarsıntı / titreşim GeriBildirim.patron_oldu'da.
 func _olum_hissi() -> void:
 	dunya.donma(9, "patron_olum_" + tur)
-	GeriBildirim.flas(dunya, Color(1.0, 0.97, 0.88), 0.5, 0.3)
+	# Opus: flaş daha kısa ve hafif (0.5 alfa ekranı ~6 kare bembeyaz bırakıyordu);
+	# ara patronlarda ilk flaş yok, yalnız donma.
+	if not tur.begins_with("ara"):
+		GeriBildirim.flas(dunya, Color(1.0, 0.97, 0.88), 0.28, 0.18)
 	if serit:
 		serit.gorsel_ofset = Vector2.ZERO
 
@@ -479,7 +482,7 @@ func _son_patlama(merkez := Vector2.INF) -> void:
 		dunya.patlama(m + Vector2(randf_range(-56, 56), randf_range(-40, 18)), true)
 	GeriBildirim.sars(dunya, 1.0)
 	dunya.ses("big_explosion")
-	GeriBildirim.flas(dunya, Color(1.0, 0.93, 0.78), 0.55, 0.4)
+	GeriBildirim.flas(dunya, Color(1.0, 0.93, 0.78), 0.18 if tur.begins_with("ara") else 0.32, 0.25)
 	HDIsik.parla(m, Color(1.0, 0.72, 0.38), 4.0, 44, 1.8)
 	Parcacik.parca(m, Vector2.ZERO, 18, Parcacik.PALET_SICAK, 1.7)
 	Parcacik.kivilcim(m, Vector2.ZERO, 22, Color(1.0, 0.88, 0.55))
