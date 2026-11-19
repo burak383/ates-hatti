@@ -24,6 +24,20 @@ const SINIF := {
 const DUSUS_HIZ := Vector2(22.5, -210.0)
 const DUSUS_YERCEKIMI := 684.0
 const DUSUS_SURE := 0.27
+# v5.35: ÖLÜM SAVRULMASI. Düşman mermi yönünde (silah gücüne göre) yay çizerek savrulur,
+# dönerek yere çarpar, bir kez seker, sonra patlar. Yalnızca görsel + kendi hareketi:
+# çarpışma kutuları ve maskeleri aynı (ölü gövde çarpışmasız). `DUSUS_SURE` (0,27 sn)
+# yerde duranlar için DUSUS_SON'a (0,55 sn) uzar: yay + sekme sığsın.
+const DUSUS_SON := 0.55
+const DUSUS_AYAK := 15.0
+const SAVRUL_YATAY := 70.0            # px/s, silah gücü 1'de
+const SAVRUL_DIKEY := -125.0          # px/s, ilk sıçrama
+const SEKME_KALAN := 0.4             # yere çarpınca dikey hızın kalan oranı
+## Ölümde 3 kare donan büyük düşman / taretler (diğerleri 2) ve duman çıkaranlar.
+const BUYUK_TUR := ["turret", "lazer_taret", "yumurta_taret", "orumcek_bot", "arka_topcu", "sandbag_sniper"]
+const DUMANLI_TUR := ["turret", "lazer_taret", "yumurta_taret", "orumcek_bot", "drone", "arka_topcu"]
+## Metal parçanın askerî (haki) paletiyle çıktığı insansı düşmanlar (TEMİZ: kan / et yok).
+const ASKER_TUR := ["soldier", "sniper", "sandbag_sniper", "grenade_thrower"]
 
 var dunya
 var tur := ""
@@ -44,6 +58,10 @@ var _parla := 0
 var _parla_ara := 0                  # v5.32: parlamanın yeniden tetiklenmesine kalan kare
 var _yuzey_t := -1                   # v5.32: yüzey türü önbelleği (Isabet.METAL / ORGANIK)
 var _dusus_t := -1.0
+var _vurus_yonu := Vector2.ZERO      # v5.35: son isabetin yönü (mermi hızı ya da patlama merkezinden dışarı)
+var _vurus_guc := 1.0                # v5.35: silahın ölçeği (Isabet.SILAH_OLCEK)
+var _donme := 0.0                    # v5.35: ölüm savrulmasında dönme (rad/s)
+var _sekme_say := 0
 
 
 # v5.25: ELE GEÇİRİLMİŞ MAKİNELER. 2. perdede (12. bölüm ve sonrası)
@@ -123,12 +141,8 @@ func kutular(sinif := 0, hedef := Rect2(), govde := Rect2()) -> void:
 
 func _physics_process(delta: float) -> void:
 	if _dusus_t >= 0.0:
-		_dusus_t += delta
-		velocity.y += DUSUS_YERCEKIMI * delta
-		if global_position.y - dunya.cam.y >= 8.0:
-			position += velocity * delta
-		if _dusus_t >= DUSUS_SURE:
-			patla()
+		_dusus_adim(delta)
+		if is_queued_for_deletion():
 			return
 	elif not olu:
 		davran(delta)
@@ -202,6 +216,8 @@ func vur(miktar: int, _kaynak = null) -> bool:
 		return false
 	if _kaynak is Mermi and _kaynak.sahip != null:
 		_son_vuran = _kaynak.sahip.no    # v5.33: öldürmeyi kim aldı (2 oyunculu karne)
+	if _kaynak is Mermi:
+		_vurus_kaydet(_kaynak)
 	if can.zirhli:
 		Isabet.sekme(dunya)
 		if not (_kaynak is Mermi):    # mermi kendi yönlü kıvılcımını çıkarır
@@ -209,6 +225,24 @@ func vur(miktar: int, _kaynak = null) -> bool:
 		return true
 	can.vur(miktar)
 	return true
+
+
+## v5.35: ölüm savrulması için isabetin yönü. Roket / bomba patlamasında yön patlama
+## merkezinden dışarı, mermilerde mermi hızı yönündedir.
+func _vurus_kaydet(m) -> void:
+	var yon := Vector2.ZERO
+	var kimlik := ""
+	if m.veri != null:
+		kimlik = m.veri.kimlik
+	if kimlik in ["roket", "sekme"]:
+		var d: Vector2 = global_position - m.global_position
+		if d.length() > 3.0:
+			yon = d.normalized()
+	if yon == Vector2.ZERO and m.hiz.length() > 1.0:
+		yon = m.hiz.normalized()
+	if yon != Vector2.ZERO:
+		_vurus_yonu = yon
+		_vurus_guc = float(Isabet.SILAH_OLCEK.get(kimlik, 1.0))
 
 
 func vurulabilir() -> bool:
@@ -237,7 +271,36 @@ func _can_bitti() -> void:
 	_kutulari_kapat()
 	if bulasik and randf() < float(BULASIK[tur][1]):
 		_parazit_cikar(int(BULASIK[tur][0]))
+	if not patron:
+		_olum_hissi()
 	oldu()
+
+
+## v5.35: ölüm anı: kısa küresel donma (sıradan 2 kare, büyük düşman / taret 3),
+## metal parça + kıvılcım saçılımı (HD'de Parcacik, klasikte küçük patlama kareleri),
+## taret / dron / robotta duman. Kan ve et yok.
+func _olum_hissi() -> void:
+	if tur in Dunya.SAYILMAZ or puan < 200:
+		return
+	var buyuk: bool = tur in BUYUK_TUR
+	dunya.donma(3 if buyuk else 2, "dusman_%s@%d:%d" % [tur, int(global_position.x - dunya.cam.x), int(global_position.y - dunya.cam.y)], true)
+	var p := global_position + Vector2(0, -2)
+	var yon := _vurus_yonu
+	var guc := clampf(sqrt(_vurus_guc), 0.8, 1.6)
+	var palet := Parcacik.PALET_ASKER if tur in ASKER_TUR else (Parcacik.PALET_SICAK if buyuk else Parcacik.PALET_CELIK)
+	if Parcacik.aktif != null:
+		if yuzey_turu() == Isabet.ORGANIK and tur not in ASKER_TUR:
+			# canlı yaratık: kan / et yok; koyu toz sıçraması (Isabet'in organik yüzeyi)
+			Parcacik.vurus(p, yon, Isabet.ORGANIK, 10, 1.6)
+		else:
+			Parcacik.parca(p, yon, 12 if buyuk else 8, palet, guc)
+			Parcacik.kivilcim(p, yon, 7 if buyuk else 5, Color(1.0, 0.85, 0.5))
+		if tur in DUMANLI_TUR:
+			Parcacik.duman(p + Vector2(0, -4), 3 if buyuk else 2)
+	else:
+		# klasik grafik: parçacık yok; birkaç küçük çarpma karesi saçılır
+		for i in (3 if buyuk else 2):
+			dunya.kivilcim(p + Vector2(randf_range(-9, 9), randf_range(-12, 6)))
 
 
 # Ele geçirilmiş makinenin içinden Kovan yaratığı çıkar (dunya.dogur ile).
@@ -277,19 +340,63 @@ func _kutulari_kapat() -> void:
 	remove_from_group("hedef")
 
 
-## Geri sıçrayıp düşer, sonra patlar.
+## Mermi yönünde savrulup düşer, yere çarpıp bir kez seker, sonra patlar (v5.35).
+## Yön bilinmiyorsa (patlama, temas) eski gibi arkaya sıçrar.
 func dusus_baslat(k: int) -> void:
 	olu = true
 	_kutulari_kapat()
 	kod = k
 	anahtar = ""
-	velocity = Vector2(DUSUS_HIZ.x if kod_attr & 64 else -DUSUS_HIZ.x, DUSUS_HIZ.y)
+	var yon_x: float = signf(_vurus_yonu.x)
+	if yon_x == 0.0:
+		yon_x = 1.0 if kod_attr & 64 else -1.0      # eski: bakışın tersi
+	var g := clampf(_vurus_guc, 0.8, 2.5)
+	var yatay := SAVRUL_YATAY * (0.7 + 0.3 * g)
+	if _vurus_yonu != Vector2.ZERO:
+		yatay *= clampf(absf(_vurus_yonu.x) + 0.35, 0.35, 1.0)
+	velocity = Vector2(yon_x * yatay, SAVRUL_DIKEY * (0.85 + 0.15 * g))
+	if _vurus_yonu.y < -0.5:
+		velocity.y *= 1.2                            # yukarıdan gelen isabet daha çok kaldırır
 	var sx: float = global_position.x - dunya.cam.x
 	if sx < 16.0 or sx >= Dunya.VIEW.x - 16.0:
 		velocity.x = 0.0
+	_donme = yon_x * randf_range(9.0, 13.0)
 	collision_mask = 0
 	_dusus_t = 0.0
 	dunya.ses(Isabet.ses_olum(self))
+
+
+## Savrulma adımı (_physics_process): yay, dönme, yere çarpıp seker.
+func _dusus_adim(delta: float) -> void:
+	_dusus_t += delta
+	velocity.y += DUSUS_YERCEKIMI * delta
+	var onceki_y := global_position.y
+	if global_position.y - dunya.cam.y >= 8.0:
+		position += velocity * delta
+	sprite.rotation += _donme * delta
+	if velocity.y > 0.0 and _sekme_say < 2:
+		var ayak := global_position.y + DUSUS_AYAK
+		var zy: float = dunya.fizik.zemin_y(global_position.x, onceki_y + DUSUS_AYAK - 4.0)
+		if zy < INF and ayak >= zy and ayak - zy < 24.0:
+			global_position.y = zy - DUSUS_AYAK
+			_sekme_say += 1
+			if dunya.donma_log:
+				dunya.donma_log.store_line("#sekme,%d,%s" % [Engine.get_physics_frames(), tur])
+			if _sekme_say == 1:
+				velocity.y = -velocity.y * SEKME_KALAN
+				velocity.x *= 0.6
+				_donme *= 0.5
+				if Parcacik.aktif != null:
+					Parcacik.kivilcim(Vector2(global_position.x, zy), Vector2.UP, 3, Color(1.0, 0.85, 0.5))
+					Parcacik.duman(Vector2(global_position.x, zy), 1, Color(0.55, 0.5, 0.42, 0.4))
+				else:
+					dunya.kivilcim(Vector2(global_position.x, zy - 2.0))
+			else:
+				patla()
+				return
+	if _dusus_t >= DUSUS_SON or (_sekme_say == 0 and _dusus_t >= DUSUS_SURE and velocity.y > 0.0 and \
+			dunya.fizik.zemin_y(global_position.x, global_position.y) == INF):
+		patla()
 
 
 ## v5.32: vurulan yüzeyin türü (Isabet.METAL / ORGANIK): kıvılcım rengi ve ses

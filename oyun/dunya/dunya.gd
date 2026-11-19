@@ -341,6 +341,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if donma_log:
+		donma_log.store_line("#toplam,%d,%d" % [donma_sayisi, donma_toplam])
+		donma_log.flush()
 	if aktif == self:
 		aktif = null
 
@@ -351,6 +354,69 @@ var _t0 := 0
 var _pf := -1
 var _bot_us := 0
 
+# ---------------------------------------------------------- donma ------
+# v5.35: KISA DONMA (hit-stop). Dünya birkaç fizik karesi boyunca durur: aktörler
+# ve efektler (process_mode), parçacıklar ve ışıklar; kare sayacı (frame) ve kamera
+# da ilerlemez. `Engine.time_scale` KULLANILMAZ (bot hızlandırması ve sektirmenin
+# yavaş çekimi onu kullanıyor). Donma süresi birikmez: en büyüğü kalır. Test
+# botunda (denetci), time_scale 1 değilken, duraklatmada ve AYARLAR'da KISA DONMA
+# kapalıyken hiç uygulanmaz. Donma sırasında basılan tuşlar Girdi'de tamponlanır.
+const SIRADAN_ARA := 10        # sıradan ölümler arası en az fizik karesi (art arda ölümler hep dondurmasın)
+var donma_kare := 0            # kalan donuk kare
+var donuk := false             # şu an donuk mu
+var donma_toplam := 0          # bölümde uygulanan donuk kare sayısı (ölçüm / test)
+var donma_sayisi := 0          # bölümde başlayan donma sayısı
+var donma_log: FileAccess = null   # --donma-log: "fizik_karesi,kare,neden"
+var _siradan_son := -1000
+
+
+## Dünyayı `kare` fizik karesi dondurur. `neden`: günlük için kısa ad. `siradan`: sıradan
+## düşman ölümü (art arda gelenler SIRADAN_ARA ile seyreltilir).
+func donma(kare: int, neden := "", siradan := false) -> void:
+	if kare <= 0 or not Ayar.donma or denetci != null or duraklatildi or tamam:
+		return
+	if not is_equal_approx(Engine.time_scale, 1.0):
+		return
+	var pf := Engine.get_physics_frames()
+	if siradan:
+		if pf - _siradan_son < SIRADAN_ARA or donma_kare > 0:
+			return
+		_siradan_son = pf
+	if kare > donma_kare:
+		donma_kare = kare
+	donma_sayisi += 1
+	if donma_log:
+		donma_log.store_line("%d,%d,%s" % [pf, kare, neden])
+		donma_log.flush()
+
+
+## v5.35: tam ekran flaş. Saniyede en çok 2 (WCAG 3 sınırının altı): 0,5 sn içinde
+## ikincisi yok sayılır.
+var _flas: EkranFlas = null
+var _flas_son := -10000
+
+
+func flas(renk: Color, alfa: float, sure: float) -> void:
+	var simdi := Time.get_ticks_msec()
+	if simdi - _flas_son < 500:
+		return
+	_flas_son = simdi
+	if _flas == null or not is_instance_valid(_flas):
+		_flas = EkranFlas.new()
+		add_child(_flas)
+	_flas.vur(renk, alfa, sure)
+
+
+func _donuk_ayarla(acik: bool) -> void:
+	donuk = acik
+	var mod := Node.PROCESS_MODE_DISABLED if acik else Node.PROCESS_MODE_INHERIT
+	aktorler.process_mode = mod
+	efektler.process_mode = mod
+	if Parcacik.aktif != null and is_instance_valid(Parcacik.aktif):
+		Parcacik.aktif.set_physics_process(not acik)
+	if HDIsik.aktif != null and is_instance_valid(HDIsik.aktif):
+		HDIsik.aktif.set_physics_process(not acik)
+
 
 func _physics_process(delta: float) -> void:
 	# v5.19: fizik ara değerlemesi için bu karenin başındaki kamera konumu
@@ -360,6 +426,17 @@ func _physics_process(delta: float) -> void:
 		kamera.onceki = kamera.position
 	if tamam:
 		return
+	# v5.35: kısa donma (hit-stop): dünya bu karede ilerlemez, tuşlar tamponlanır
+	if donma_kare > 0 and not duraklatildi:
+		if not donuk:
+			_donuk_ayarla(true)
+		donma_kare -= 1
+		donma_toplam += 1
+		for g in girdiler:
+			g.yakala()
+		return
+	if donuk:
+		_donuk_ayarla(duraklatildi)
 	# bir oyun karesinin süresi: bu kareden öncekine kadar geçen zaman, botun
 	# düşünme süresi hariç (araya çizim karesi girdiyse ölçülmez)
 	var simdi := Time.get_ticks_usec()
@@ -562,6 +639,7 @@ func oyuncu_vuruldu(o, sebep: String, olumcul: bool) -> void:
 	vurulma += 1
 	carpan = 1.0    # ARCADE: vurulunca çarpan x1'e döner
 	GeriBildirim.oyuncu_vuruldu(self, o, olumcul)    # v5.32: sarsıntı + titreşim
+	donma(4, "oyuncu_vuruldu")                       # v5.35: 4 karelik donma
 	if sebep == "nehir":
 		nehre_dusme += 1
 	if hit_log:

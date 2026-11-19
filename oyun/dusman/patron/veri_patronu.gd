@@ -759,6 +759,7 @@ func _hp_topla() -> void:
 
 
 func _parca_patladi(pp: PatronParcasi) -> void:
+	dunya.donma(4, "parca_yikim")    # v5.35: 4 karelik donma
 	dunya.puan_ekle(2500)
 	dunya.salla(10 / 60.0)
 	dunya.ses("big_explosion")
@@ -833,7 +834,7 @@ func _die() -> void:
 	if delay > 0:
 		return
 	if explosions_left > 0:
-		delay = 5
+		delay = _zincir_ara(explosions_left)    # v5.35: sıklaşan zincir
 		var r := dunya_kutu(govde)
 		dunya.patlama(Vector2(randf_range(r.position.x, r.end.x), randf_range(r.position.y, r.end.y)),
 			randi() % 3 == 0)
@@ -842,11 +843,7 @@ func _die() -> void:
 		explosions_left -= 1
 		dunya.salla(4 / 60.0)
 		if explosions_left == 0:
-			var m := dunya_kutu(govde).get_center()
-			for k in 8:
-				dunya.patlama(m + Vector2(randf_range(-60, 60), randf_range(-40, 20)), true)
-			dunya.salla(16 / 60.0)
-			dunya.ses("big_explosion")
+			_son_patlama()    # v5.35: son büyük patlama
 			fade = 30
 		return
 	fade -= 1

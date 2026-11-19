@@ -389,6 +389,7 @@ func goster(ad: String, _i: int) -> void:
 	if d == "Attack":
 		_sald_poz = sald_poz
 	_kok.scale = Vector2(-kat if sola else kat, kat)
+	_kok.position = gorsel_ofset    # v5.35: saldırı telegrafı titremesi (yalnız görsel katman)
 
 
 func _physics_process(_delta: float) -> void:

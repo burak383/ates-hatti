@@ -74,3 +74,17 @@ ip, mekik (yörünge: hedef 10/20/21 ve son bölüm). Karne paneli uçuş sıras
 dolar; 2 oyuncuda sütunlar `Dunya.oyuncu_ist` sayaçlarından gelir. Müzik: `gecis1` /
 `gecis2` (araclar/ses/muzik.py). Araç çizimleri: araclar/grafik/gecis_arac.py
 (assets/gecis/), tekne assets/v53/tekne.png. Test: `--gecis N` (N=0: son bölüm), `--iki-oyuncu`.
+
+## Kısa donma (hit-stop, v5.35)
+`Dunya.donma(kare, neden, siradan)`: dünya birkaç fizik karesi durur. `Engine.time_scale`
+KULLANILMAZ (bot hızlandırması ve sektirmenin yavaş çekimi onu kullanıyor); `aktorler` /
+`efektler` `process_mode` ile kapatılır, kare sayacı (`frame`) ve kamera ilerlemez, Parcacik /
+HDIsik durur. Donma süresi birikmez (en büyüğü kalır). Uygulanmaz: test botunda (`denetci`),
+`time_scale != 1` iken, duraklatmada, AYARLAR > GÖRÜNTÜ VE SES > KISA DONMA kapalıyken.
+Donma sırasında basılan tuşlar `Girdi.yakala()` ile tamponlanır, donma bitince ilk karede
+"yeni basıldı" görünür. Süreler: sıradan düşman ölümü 2 (art arda ölümler `SIRADAN_ARA` = 10
+kare ile seyreltilir), büyük düşman / taret 3, oyuncu vurulması 4, patron parça yıkımı 4,
+patron ölümü 9. `--donma-log DOSYA`: her donma için `fizik_karesi,kare,neden`.
+Patron ölümü: `PatronTemel._olum_hissi()` (donma + flaş) ve `_zincir_ara()` ile ~1,75 sn
+sıklaşan patlama zinciri, sonunda `_son_patlama()` (trauma 1,0 + flaş). Saldırı telegrafı:
+`PatronTemel._telegraf_adim()` (son 10 karede ısınma + yalnız görsel titreme + "tık" sesi).

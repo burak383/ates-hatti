@@ -589,6 +589,7 @@ func _dokunur(p) -> bool:
 
 
 func _parca_patladi(pp: PatronParcasi) -> void:
+	dunya.donma(4, "parca_yikim")    # v5.35: 4 karelik donma
 	dunya.puan_ekle(3000)
 	dunya.salla(12 / 60.0)
 	dunya.ses("big_explosion")
@@ -621,6 +622,7 @@ func _basla_olum() -> void:
 	no_player_hit = true
 	dunya.puan_ekle(puan)
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
+	_olum_hissi()                      # v5.35: donma + flaş
 	for m in isaretler:
 		m.visible = false
 	for e in get_tree().get_nodes_in_group("dusman"):
@@ -634,7 +636,7 @@ func _ol() -> void:
 	delay -= 1
 	if delay > 0:
 		return
-	delay = 5
+	delay = _zincir_ara(explosions_left)    # v5.35: sıklaşan zincir
 	dunya.patlama(pos + Vector2(randf_range(0, 116), randf_range(-226, -10)), randi() & 1 == 0)
 	dunya.salla(6 / 60.0)
 	if explosions_left % 4 == 0:
@@ -645,6 +647,7 @@ func _ol() -> void:
 	if explosions_left == 18:
 		Sprites.show(duvar, "drake_duvar_hasar")
 	if explosions_left <= 0:
+		_son_patlama(pos + Vector2(58, -110))    # v5.35: son büyük patlama
 		evre = 3
 		delay = 120
 		dunya.kamera.kilit_y = -1.0

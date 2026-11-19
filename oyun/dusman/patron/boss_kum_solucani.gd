@@ -334,7 +334,7 @@ func _die() -> void:
 	if delay > 0:
 		return
 	if explosions_left > 0:
-		delay = 5
+		delay = _zincir_ara(explosions_left)    # v5.35: sıklaşan zincir
 		var c := _izde(ARA * randi_range(0, HALKA))
 		if c.y > floor_y:
 			c = pos
@@ -344,9 +344,7 @@ func _die() -> void:
 		explosions_left -= 1
 		dunya.salla(4 / 60.0)
 		if explosions_left == 0:
-			for k in 8:
-				dunya.patlama(pos + Vector2(randf_range(-60, 60), randf_range(-40, 20)), true)
-			dunya.salla(16 / 60.0)
+			_son_patlama(pos)    # v5.35: son büyük patlama
 			fade = 30
 		return
 	fade -= 1

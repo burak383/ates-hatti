@@ -84,7 +84,7 @@ static func patlama(d, p: Vector2, buyuk: bool) -> void:
 static func patron_oldu(d) -> void:
 	if d == null:
 		return
-	sars(d, 0.9)
+	sars(d, 0.8)
 	for o in d.oyuncular:
 		if is_instance_valid(o):
 			titret(o, 0.5, 1.0, 0.8)
@@ -94,6 +94,15 @@ static func patron_oldu(d) -> void:
 static func oyuncu_vuruldu(d, o, olumcul: bool) -> void:
 	sars(d, 0.65 if olumcul else 0.5)
 	titret(o, 0.7 if olumcul else 0.6, 1.0 if olumcul else 0.8, 0.5 if olumcul else 0.25)
+
+
+## v5.35: tam ekran flaş (patron ölümü). Gücü EKRAN FLAŞLARI ayarıyla çarpılır:
+## AZALTILMIŞ 0,4x, KAPALI hiç çıkmaz. `sure`: sönme süresi (sn).
+static func flas(d, renk: Color, guc: float, sure: float) -> void:
+	var f := flas_olcek()
+	if d == null or not is_instance_valid(d) or f <= 0.0:
+		return
+	d.flas(renk, guc * f, sure)
 
 
 ## Zırhlı aracın topu: namlu yönünün tersine tekme.
