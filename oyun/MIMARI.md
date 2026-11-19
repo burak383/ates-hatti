@@ -88,3 +88,21 @@ patron ölümü 9. `--donma-log DOSYA`: her donma için `fizik_karesi,kare,neden
 Patron ölümü: `PatronTemel._olum_hissi()` (donma + flaş) ve `_zincir_ara()` ile ~1,75 sn
 sıklaşan patlama zinciri, sonunda `_son_patlama()` (trauma 1,0 + flaş). Saldırı telegrafı:
 `PatronTemel._telegraf_adim()` (son 10 karede ısınma + yalnız görsel titreme + "tık" sesi).
+
+## Koşu / zıplama / nişan animasyonu (v5.36)
+Hepsi yalnız çizimdir (`OyuncuGorunum`); fizik, hız, vuruş kutuları değişmez.
+* **Ayak kilidi:** koşu 40 kare (bacaklar da RIFE ile gerçek ara karelerle). Oyuncu 60 px/s
+  (kare başına 1 px) ilerlediğinden `KosFaz` (oyun/oyuncu/kos_faz.gd, `araclar/grafik/v536/
+  kos_faz_uret.py` üretir) her fizik karesi için döngüdeki kareyi seçer: yere basan ayağın kare
+  içindeki x'i her fizik karesinde 1 px geri gider, yani dünyaya göre sabit (ölçülen sapma <= 1 px).
+  İki temas arası kısa uçuş (4 kare). Döngü 52 fizik karesi. `KosFaz.dx` temas karelerinde
+  1 px'lik yatay çizim düzeltmesi verir. Buzda / rüzgârda / teknede hız değişirse kilit bozulur.
+* **Zıplama:** 5 bacak aşaması (`_zip_asama`, dikey hıza göre): kalkış, dizler toplanıyor, toplu,
+  açılıyor, iniş hazırlığı. Anahtar `pg_zipla[a]_<y|u|f|d|a>_<aşama>_0`.
+* **Nişan geçişi:** `_gecis_adim`: koşuda d-n/f-u, ayakta düz-yukarı, havada y-u-f-d-a zincirinde
+  değişim 2 fizik karelik ara kareyle yumuşar (yarım kare ya da zincirin ortası); nişan / ateş yönü
+  beklemez. Ara kareler: `pg_kos_nu|nd_<i>_0`, `pg_kosa_fu|fd_<i>_0`, `pg_dur_nu[a]_0`,
+  `pg_zipla[a]_uf|fd_<aşama>_0`.
+* **Üretim** (`araclar/grafik/v536/`): `bacak_uret.py` -> `kosu_uret.py` -> `gecis_uret.py` ->
+  `kos_faz_uret.py`; denetim `kare_denetim.py`, ölçüm `ayak_olc.py` / `ayak_iz.py`
+  (`ATES_OYUNCU_IZ=DOSYA` ortam değişkeni oyun içi kayıt yazar), görsel `kontak_sayfasi.py`.

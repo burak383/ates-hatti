@@ -13,6 +13,10 @@
 ## adım en yakın "ayaklar yerde" karesinde (0 ya da 12) 3-6 fizik karesinde biter;
 ## inişte kısa ezilme + toz, zıplama başında kısa uzama, ateşte 1 px itiş.
 ## Hepsi yalnız çizimdedir; fizik, hız ve vuruş kutuları değişmez.
+## v5.36: koşuda ayak kayması giderildi: 40 karelik döngü (bacaklar da gerçek ara
+## karelerle) ve KosFaz tablosu (kos_faz.gd): yere basan ayak temas boyunca dünyaya
+## göre sabit (<= 1 px). Zıplama 5 bacak aşamalı (kalkış, dizler toplanır, toplu, açılır,
+## iniş hazırlığı); nişan değişiminde (koşu, ayakta, havada) tek ara kare (2 fizik karesi).
 class_name OyuncuGorunum
 extends Node2D
 
@@ -26,7 +30,7 @@ const KOS_SATIR := {0x01: "n", 0x02: "n", 0x03: "n", 0x04: "n", 0x05: "n",
 	0x06: "f", 0x07: "f", 0x08: "f", 0x09: "f", 0x0a: "f",
 	0x0c: "u", 0x0d: "u", 0x0e: "u", 0x0f: "u", 0x10: "u",
 	0x11: "d", 0x12: "d", 0x13: "d", 0x14: "d", 0x15: "d"}
-const KOS_KARE := 24                # v5.31: KOMANDO koşu döngüsündeki kare sayısı
+const KOS_KARE := KosFaz.KARE       # v5.36: KOMANDO koşu döngüsündeki kare sayısı (40)
 const HAVA_NISAN := ["y", "u", "f", "d", "f", "f", "a", "f", "f", "d", "f", "u", "y"]
 const AYAK := 18.0                  # karelerin kökü ayağın bu kadar üstünde
 
@@ -41,6 +45,11 @@ const SU_YUZEY := -FizikKurucu.YUZEY
 var oyuncu
 var sprite: Sprite2D
 var kod := 0
+var son_anahtar := ""               # v5.36: son çizilen karenin anahtarı
+# v5.36: ATES_OYUNCU_IZ=DOSYA ortam değişkeni: her fizik karesinde "kare,oyuncu x,anahtar,sola,
+# sprite x,yerde" satırı yazar (araclar/grafik/v536/ayak_iz.py ayak kaymasını ölçer).
+static var _iz: FileAccess = null
+static var _iz_acildi := false
 var _kare := 0
 var _kare_t := 0
 var _kos := 0
@@ -59,6 +68,7 @@ const TEPME_KARE := 2           # ateşte ek 1 px itişin süresi
 var _su_y := -AYAK              # çizilen su içi yüksekliği (yumuşatılmış)
 var _kos_durum := KOS_DURGUN
 var _kos_kare := 0              # çizilecek koşu karesi (0..KOS_KARE-1)
+var _kos_dx := 0                # v5.36: koşuda ayağı kilitleyen yatay çizim düzeltmesi (px)
 var _kos_goster := false        # bu karede koşu karesi (ya da duruş geçişi) çiziliyor
 var _dur_f := 0.0
 var _dur_hiz := 0.0
@@ -75,6 +85,13 @@ var _tepme_px := 1.0
 var _dm_once := ""
 var _atil_t := 0                # atılma başı: kısa yatay uzama
 var _atil_son_t := 0            # atılma sonu: kısa toparlanma
+# v5.36: nişan geçişi (koşu "kos", ayakta "dur", havada "hava"): gösterilen konum zincirde
+# bir adımsa yarım kare, daha uzaksa zincirin ortasındaki poz 2 fizik karesi gösterilir.
+var _gc_grup := ""
+var _gc_poz := 0
+var _gc_t := 0
+var _gc_goster := Vector2i.ZERO
+var _gc_son := -10
 var _parla_t := 0              # yeni silah parlamasının kalan karesi
 var _parla_renk := Color.WHITE
 
@@ -158,6 +175,7 @@ func guncelle(_delta: float) -> void:
 	_hayaletleri_isle()
 	var o = oyuncu
 	var h: float = 32.0 + (Oyuncu.BAS_PAYI_PG if Ayar.karakter_onek() == "pg" else 0.0)
+	_kos_dx = 0
 	match o.dm.ad:
 		"oyun", "atil", "merdiven":
 			_kod_hesapla()
@@ -184,7 +202,7 @@ func guncelle(_delta: float) -> void:
 	if not suda_yuzuyor:
 		Kutular.boyutla(o.hasar_kutusu, Rect2(-5, 3.0 - h, 10, h))
 	_su_halka.visible = suda_yuzuyor
-	sprite.position = Vector2(0, -AYAK)
+	sprite.position = Vector2(float(_kos_dx) * (-1.0 if o.sola else 1.0), -AYAK)
 	sprite.scale = Vector2.ONE
 	if _belir_t > 0:
 		_belir_t -= 1
@@ -196,7 +214,9 @@ func guncelle(_delta: float) -> void:
 	if kod == 0 or soner or (korunuyor and not Erisim.yumusak() and o.dunya.frame & 1):
 		sprite.visible = false
 		return
-	Sprites.show(sprite, _anahtar(), o.sola)
+	son_anahtar = _anahtar()
+	Sprites.show(sprite, son_anahtar, o.sola)
+	_iz_yaz(o)
 	# Doğuş belirmesi: önce ince ve uzun, sonra normal boya iner.
 	if _belir_t > 0:
 		var k := float(_belir_t) / BELIRME
@@ -248,11 +268,11 @@ static func su_sallanma(kare: int) -> float:
 ## (bacaklar geri yürümesin), en çok 6 karede ve en çok kare başına 2 kare hızla.
 ## 1 kare ya da daha yakınsa geçiş gerekmez. Dönüş: geçiş başladı mı.
 func _durus_planla() -> bool:
-	var f: int = (_kos * 3 / 5) % KOS_KARE
-	var n: int = (12 - f % 12) % 12
-	if n < 2:
+	var f: int = KosFaz.kare(_kos)
+	var n: int = (20 - f % 20) % 20
+	if n < 3:
 		return false
-	_dur_t = clampi(ceili(n * 0.6), 3, 6)
+	_dur_t = clampi(ceili(n * 0.36), 3, 6)
 	_dur_f = float(f)
 	_dur_hiz = float(n) / _dur_t
 	return true
@@ -335,6 +355,7 @@ func _ezilme_uygula(o, suda_yuzuyor: bool) -> void:
 
 
 func _kod_hesapla() -> void:
+	_kos_dx = 0
 	var o = oyuncu
 	var g: Girdi = o.girdi
 	var ates: bool = o.tabanca.geri_tepme > 0.0
@@ -374,12 +395,13 @@ func _kod_hesapla() -> void:
 		# v5.31: durgundan başlarken döngü 0. kareden (ayakta duruşa en yakın) başlar;
 		# duruş geçişi yarıda kalmışsa bacaklar bulundukları fazdan sürer.
 		if _kos_durum == KOS_DURGUN:
-			_kos = 0
+			_kos = -1
 		elif _kos_durum == KOS_DURUYOR:
-			_kos = ceili(_dur_f * 5.0 / 3.0) - 1
+			_kos = KosFaz.faz_bul(posmod(roundi(_dur_f), KOS_KARE)) - 1
 		_kos_durum = KOS_KOSUYOR
 		_kos += 1
-		_kos_kare = (_kos * 3 / 5) % KOS_KARE
+		_kos_kare = KosFaz.kare(_kos)
+		_kos_dx = KosFaz.dx(_kos)
 		_kos_goster = true
 		_kare_t += 1
 		if _kare_t >= 6:
@@ -431,15 +453,101 @@ func _anahtar() -> String:
 		return "%s_%02x_%d" % [pre, kod, pal]
 	var ates: bool = o.tabanca.geri_tepme > 0.0
 	if not o.is_on_floor() and o.zipliyor and not o.suda and o.dm.ad == "oyun":
-		return "%s_%s_%s_%d" % [pre, "ziplaa" if ates else "zipla", HAVA_NISAN[clampi(o.nisan, 0, 12)], pal]
+		# v5.36: 5 bacak aşaması + yön ara kareleri; kare yoksa eski tek poz
+		var ad: String = "ziplaa" if ates else "zipla"
+		var yon: String = HAVA_NISAN[clampi(o.nisan, 0, 12)]
+		var yon_i: int = "yufda".find(yon)
+		var asama := _zip_asama(o)
+		var g := _gecis_adim("hava", yon_i, o)
+		var an := "%s_%s_%s_%d_%d" % [pre, ad, yon, asama, pal]
+		if g.y == 1:
+			# ara kareler yalnız u-f ve f-d arasında var (y-u ve d-a: gövde ara kareleri çizim
+			# hatası verdi); yoksa doğrudan hedef poz
+			var ara_an := "%s_%s_%s_%d_%d" % [pre, ad, ["yu", "uf", "fd", "da"][g.x], asama, pal]
+			if Sprites.has(ara_an):
+				an = ara_an
+		elif g.x != yon_i:
+			an = "%s_%s_%s_%d_%d" % [pre, ad, "yufda"[g.x], asama, pal]
+		return an if Sprites.has(an) else "%s_%s_%s_%d" % [pre, ad, yon, pal]
 	if o.dm.ad == "oyun" and _kos_goster and o.is_on_floor() and not o.suda and KOS_SATIR.has(kod):
 		var satir: String = KOS_SATIR[kod]
 		if satir == "f":
 			ates = true
+		# v5.36: nişan geçişi: zincir d (aşağı çapraz) - n/f (düz) - u (yukarı çapraz)
+		var zincir := {"d": 0, "n": 1, "f": 1, "u": 2}
+		var g := _gecis_adim("kos", zincir[satir], o)
+		var duz := "f" if ates else "n"
+		if g.y == 1:
+			satir = duz + ("u" if g.x == 1 else "d")
+		elif g.x != zincir[satir]:
+			satir = ["d", duz, "u"][g.x]
 		# v5.31: koşu 24 kare (RIFE ara kareleri, araclar/grafik/v531); döngü
 		# süresi eskisiyle aynı (40 fizik karesi), kare başına 5/3 fizik karesi
 		return "%s_%s_%s_%d_%d" % [pre, "kosa" if ates else "kos", satir, _kos_kare, pal]
+	# v5.36: ayakta düz <-> yukarı nişan: ara poz (yukarı çapraz gövde, ayakta bacaklar)
+	if pre == "pg" and o.dm.ad == "oyun" and o.is_on_floor() and not o.suda and kod in [8, 11, 0x18, 0x19]:
+		var gd := _gecis_adim("dur", 1 if kod in [0x18, 0x19] else 0, o)
+		if gd.y == 1:
+			return "pg_dur_nu%s_0" % ("a" if kod in [11, 0x19] else "")
 	return "%s_%02x_%d" % [pre, kod, pal]
+
+
+func _iz_yaz(o) -> void:
+	if not _iz_acildi:
+		_iz_acildi = true
+		var yol := OS.get_environment("ATES_OYUNCU_IZ")
+		if yol != "":
+			_iz = FileAccess.open(yol, FileAccess.WRITE)
+			if _iz:
+				_iz.store_line("frame,px,kare,sola,sprite_x,yerde,durum,py,camx,camy")
+	if _iz and o.no == 1:
+		_iz.store_line("%d,%.3f,%s,%d,%.1f,%d,%s" % [o.dunya.frame, o.global_position.x, son_anahtar,
+				int(o.sola), sprite.position.x, int(o.is_on_floor()), o.dm.ad]
+				+ ",%.1f,%.1f,%.1f" % [o.global_position.y, o.dunya.cam.x, o.dunya.cam.y])
+		_iz.flush()
+
+
+## v5.36: zıplama bacak aşaması (0 kalkış, 1 dizler toplanıyor, 2 toplu, 3 açılıyor,
+## 4 iniş hazırlığı), dikey hıza göre: yükselirken -246 px/s'den, düşerken 300'e.
+func _zip_asama(o) -> int:
+	var vy: float = o.velocity.y
+	if vy < -200.0:
+		return 0
+	if vy < -120.0:
+		return 1
+	if vy < 40.0:
+		return 2
+	if vy < 160.0:
+		return 3
+	return 4
+
+
+## v5.36: nişan değişince gösterilen poz zincirde ani atlamasın. grup: "kos", "dur", "hava";
+## hedef: zincirdeki konum. Dönüş: (konum, yarım): yarım 1 ise konum ile konum+1 arasındaki ara
+## kare. Bir adımlık değişimde ara kare, daha uzaksa zincirin ortasındaki poz 2 fizik karesi gösterilir
+## (görsel gecikme <= 2 kare; mantık / ateş yönü beklemez).
+func _gecis_adim(grup: String, hedef: int, o) -> Vector2i:
+	var kare: int = o.dunya.frame
+	if grup != _gc_grup or kare - _gc_son > 2:
+		_gc_grup = grup
+		_gc_poz = hedef
+		_gc_t = 0
+	_gc_son = kare
+	if _gc_t > 0:
+		_gc_t -= 1
+		if _gc_t == 0:
+			return Vector2i(hedef, 0)
+		return _gc_goster
+	if hedef == _gc_poz:
+		return Vector2i(hedef, 0)
+	var fark: int = hedef - _gc_poz
+	if absi(fark) == 1:
+		_gc_goster = Vector2i(mini(_gc_poz, hedef), 1)
+	else:
+		_gc_goster = Vector2i(_gc_poz + signi(fark) * (absi(fark) / 2), 0)
+	_gc_t = 2
+	_gc_poz = hedef
+	return _gc_goster
 
 
 func hayalet() -> void:
