@@ -1,6 +1,22 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.35 - SAVAŞ HİSSİ 2: DONMA, SAVRULMA, NAMLU ALEVİ, KOVAN
+---------------------------------------------------------
+* Kısa donma: öldürme ve vurulma anlarında oyun bir an durur (sıradan
+  düşman 2 kare, taret 3, vurulma 4, patron ölümü 9). Basılan tuşlar
+  kaybolmaz. AYARLAR > GÖRÜNTÜ VE SES > KISA DONMA ile kapatılabilir.
+* Düşmanlar merminin geldiği yöne savrulur, dönerek yere düşüp seker,
+  metal parça ve vida saçılır (kan yok).
+* Patronlar saldırıdan hemen önce ısınır, titrer ve uyarı sesi verir.
+  Ölümde zincirleme patlamalar ve büyük son patlama (flaş ışık
+  hassasiyeti ayarına uyar; ara patronlarda daha hafif).
+* 9 silahın hepsinde silaha özgü namlu alevi; roketin arkasında geri
+  tepme alevi ve duman.
+* Tüfek, makineli ve yayılımdan pirinç kovanlar fırlar, yerde seker ve
+  hafifçe tıngırdar.
+* Silaha göre geri tepme ve her silaha yeni, gerçekçi atış sesi.
+
 v5.34 - KAMYONA GERÇEKTEN BİNİŞ
 -------------------------------
 * Geçiş sinematiğinde kamyonun arkasında yan kapaklı gerçek bir kasa

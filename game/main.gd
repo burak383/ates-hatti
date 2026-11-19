@@ -37,7 +37,7 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v5.34"
+const SURUM := "v5.35"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
