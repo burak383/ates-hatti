@@ -429,7 +429,7 @@ func _dalis() -> void:
 		2:
 			# the red line shows how low it will sweep: lie down under it
 			cizgi.global_position = Vector2(dunya.cam.x, floor_y + SWOOP + 18)
-			cizgi.visible = (t >> 2) & 1 == 0
+			cizgi.visible = Erisim.bit(t, 2) == 0
 			t -= 1
 			if t <= 0:
 				cizgi.visible = false
@@ -570,7 +570,7 @@ func _dusus() -> void:
 func _ciz_patron() -> void:
 	sprite.visible = false
 	var fl := yon > 0
-	warn.visible = warn_t > 0 and (warn_t >> 2) & 1 == 0
+	warn.visible = warn_t > 0 and Erisim.bit(warn_t, 2) == 0
 	Sprites.show(govde_s, "akbaba_govde_%d" % ((tt >> 4) & 1), fl)
 	Sprites.show(pervane, "akbaba_pervane_%d" % (tt % 4), fl)
 	Sprites.show(kuyruk, "akbaba_kuyruk_%d" % (tt % 3), fl)

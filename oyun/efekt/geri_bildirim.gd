@@ -34,13 +34,15 @@ static func sarsinti_carpani() -> float:
 	return clampf(float(Ayar.sarsinti) / SARSINTI_ORTA, 0.0, 2.0)
 
 
+## EKRAN FLAŞLARI NORMAL dışında mı (AZALTILMIŞ ya da KAPALI).
 static func flas_azalt() -> bool:
-	return Ayar.flas_azalt
+	return Ayar.flas_azalt > 0
 
 
-## Tam ekran / büyük ışık parlamalarının gücü için çarpan (flaş azaltma açıkken yumuşar).
+## Tam ekran / büyük ışık parlamalarının gücü için çarpan (Erisim.flas_carpan:
+## NORMAL 1, AZALTILMIŞ 0,4, KAPALI 0).
 static func flas_olcek() -> float:
-	return 0.4 if Ayar.flas_azalt else 1.0
+	return Erisim.flas_carpan()
 
 
 # ------------------------------------------------------------- kamera ----

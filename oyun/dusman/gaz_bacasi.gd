@@ -34,4 +34,4 @@ func davran(_delta: float) -> void:
 				dunya.dogur("zehir_gazi", global_position + Vector2(70, -20), int(global_position.y))
 				_evre = 0
 				_t = ates_arasi(ARA)
-	anahtar = "baca_%d" % (1 if _evre == 1 and (_t >> 2) & 1 == 0 else 0)
+	anahtar = "baca_%d" % (1 if _evre == 1 and Erisim.bit(_t, 2) == 0 else 0)

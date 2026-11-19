@@ -468,7 +468,11 @@ func _ciz() -> void:
 	var r := renk
 	# Öfke evresinde patron kızıla doğru nabız gibi atar (v5.19).
 	if evre == 1 and ofke_evresi():
-		r = renk.lerp(Color(1.5, 0.55, 0.45), 0.25 + 0.2 * sin(dunya.frame * 0.15))
+		# v5.32: EKRAN FLAŞLARI açıkken kızıl nabız yok: sabit, hafif kızıl ton
+		if Erisim.flas_kademe() > 0 or Erisim.yumusak():
+			r = renk.lerp(Color(1.5, 0.55, 0.45), 0.15)
+		else:
+			r = renk.lerp(Color(1.5, 0.55, 0.45), 0.25 + 0.2 * sin(dunya.frame * 0.15))
 	modulate = Isabet.parlama_rengi(kalan, Color(r, alpha))
 
 
@@ -480,5 +484,5 @@ func _ciz_patron() -> void:
 			i = mini(i, serit.uzunluk(anim) - 1)
 		serit.sola = facing_left
 		serit.goster(anim, i)
-	warn.visible = warn_t > 0 and (warn_t >> 2) & 1 == 0
+	warn.visible = warn_t > 0 and Erisim.bit(warn_t, 2) == 0
 	warn.position = Vector2(-8, govde.position.y - 26)

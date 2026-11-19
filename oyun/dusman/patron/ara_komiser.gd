@@ -205,7 +205,7 @@ func _sicra() -> void:
 			adim = 1
 		1:
 			mark.global_position = Vector2(target_x - 20, floor_y + 6)
-			mark.visible = (t >> 2) & 1 == 0
+			mark.visible = Erisim.bit(t, 2) == 0
 			t -= 1
 			if t <= 0:
 				air = true
@@ -314,7 +314,7 @@ func _ciz_patron() -> void:
 		siren_yer = _siren_hedef()
 	if p_siren.canli():
 		siren_yer = siren_yer.lerp(_siren_hedef(), 0.1)
-		var on: int = ((dunya.frame >> 3) & 1) if not (act == "siren" and adim == 1) else ((dunya.frame >> 1) & 1)
+		var on: int = (Erisim.bit(dunya.frame, 3)) if not (act == "siren" and adim == 1) else (Erisim.bit(dunya.frame, 1))
 		Sprites.show(siren, "siren_%d" % on, facing_left)
 	else:
 		# shot down: it falls onto the roof and lies there smoking
@@ -328,6 +328,6 @@ func _ciz_patron() -> void:
 		pp.tick(dunya, pos)
 	p_tufek.parlat_serit(serit, _tufek_kare())
 	if p_siren.canli() and p_siren.flash > 0:
-		siren.modulate = Color(2.4, 2.4, 2.4)
+		siren.modulate = Erisim.parlak_renk(Color(2.4, 2.4, 2.4))
 	else:
 		siren.modulate = Color.WHITE

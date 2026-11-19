@@ -87,9 +87,17 @@ const MERMI_CARPAN := [0.6, 0.75, 1.0]
 ## (0 kapalı, 50 orta = varsayılan, 100 çok güçlü; bkz. GeriBildirim),
 ## flaş azaltma (büyük ışık parlamaları yumuşar) ve gamepad titreşimi.
 var sarsinti := 50
-var flas_azalt := false
+## v5.32: IŞIK HASSASİYETİ sayfası (Erisim). flas_azalt artık 3 kademe: 0 NORMAL,
+## 1 AZALTILMIŞ, 2 KAPALI (eski kayıtta bool: true = AZALTILMIŞ).
+var flas_azalt := 0
+var yanip_yumusak := false     # YANIP SÖNME: YUMUŞAK (3 Hz altı, solma)
+var parlak_kisik := false      # PARLAK IŞIKLAR: KISIK (HDIsik, bloom)
+var arka_sakin := false        # ARKA PLAN EFEKTLERİ: SAKİN (şimşek, alarm, elektrik)
+var isik_uyarisi_goruldu := false  # ilk açılış ışık hassasiyeti uyarısı gösterildi
 var titresim := true
 const SARSINTI_ADIM := 25
+const SARSINTI_VARSAYILAN := 50
+const FLAS_ADLARI := ["NORMAL", "AZALTILMIŞ", "KAPALI"]
 const SARSINTI_ADLARI := ["KAPALI", "HAFİF", "ORTA", "GÜÇLÜ", "ÇOK GÜÇLÜ"]
 signal degisti
 
@@ -158,7 +166,13 @@ func _ready() -> void:
 		otomatik_ates = bool(cfg.get_value("ayar", "otomatik_ates", otomatik_ates))
 		grafik_hd = bool(cfg.get_value("ayar", "grafik_hd", grafik_hd))
 		sarsinti = clampi(int(cfg.get_value("ayar", "sarsinti", sarsinti)), 0, 100)
-		flas_azalt = bool(cfg.get_value("ayar", "flas_azalt", flas_azalt))
+		# v5.32: eski kayıtta bool (true = AZALTILMIŞ), yenisinde 0-2
+		var fa = cfg.get_value("ayar", "flas_azalt", flas_azalt)
+		flas_azalt = (1 if fa else 0) if fa is bool else clampi(int(fa), 0, 2)
+		yanip_yumusak = bool(cfg.get_value("ayar", "yanip_yumusak", yanip_yumusak))
+		parlak_kisik = bool(cfg.get_value("ayar", "parlak_kisik", parlak_kisik))
+		arka_sakin = bool(cfg.get_value("ayar", "arka_sakin", arka_sakin))
+		isik_uyarisi_goruldu = bool(cfg.get_value("ayar", "isik_uyarisi_goruldu", isik_uyarisi_goruldu))
 		titresim = bool(cfg.get_value("ayar", "titresim", titresim))
 	# test options: --zorluk kolay|normal|zor, --karakter 0|1|2 (not saved)
 	var a := OS.get_cmdline_user_args()
@@ -169,6 +183,12 @@ func _ready() -> void:
 	var di := a.find("--dil")
 	if di >= 0 and di + 1 < a.size():
 		dil = "en" if a[di + 1] == "en" else "tr"
+	# --epilepsi-guvenli: güvenli mod açık (test, kaydedilmez)
+	if a.has("--epilepsi-guvenli"):
+		Erisim.mod_ayarla(true)
+	# --epilepsi-normal: ışık hassasiyeti ayarları varsayılan (test, kaydedilmez)
+	if a.has("--epilepsi-normal"):
+		Erisim.mod_ayarla(false)
 	# --isi-kapali: no heat (test, not saved)
 	if a.has("--isi-kapali"):
 		isi_sistemi = false
@@ -249,6 +269,10 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "grafik_hd", grafik_hd)
 	cfg.set_value("ayar", "sarsinti", sarsinti)
 	cfg.set_value("ayar", "flas_azalt", flas_azalt)
+	cfg.set_value("ayar", "yanip_yumusak", yanip_yumusak)
+	cfg.set_value("ayar", "parlak_kisik", parlak_kisik)
+	cfg.set_value("ayar", "arka_sakin", arka_sakin)
+	cfg.set_value("ayar", "isik_uyarisi_goruldu", isik_uyarisi_goruldu)
 	cfg.set_value("ayar", "titresim", titresim)
 	cfg.save(PATH)
 

@@ -66,6 +66,10 @@ var basbar: Yazi                # "START'A BAS" on the first page
 var ipucu: Ipucu                # button hints in the bottom band
 var serit: SecimSeridi                # the selection bar
 var giris_atla := false         # main.gd: --menu skips the START page
+## v5.32: ilk açılışta ışığa duyarlılık uyarısı (main.gd; test koşularında kapalı) ve
+## IŞIK HASSASİYETİ sayfasından geri dönülecek sayfa ("ana", "ayar" ya da "giris")
+var uyari_goster := false
+var isik_donus := "ayar"
 var acilis := 0                 # frames since the panel was opened (slide in)
 var flas: ColorRect
 var secim2: Yazi                # v3.6: "2 OYUNCU", beside "1 OYUNCU" on the start row
@@ -306,8 +310,8 @@ func _ready() -> void:
 	karanlik.size = Vector2(W, H)
 	add_child(karanlik)
 	held = input_source.call() if input_source.is_valid() else 0
-	_sayfa_kur("ana" if giris_atla else "giris")
-	# test: --baslik-sayfa ayar|kontrol|jenerik opens that page
+	_sayfa_kur("uyari" if uyari_goster else ("ana" if giris_atla else "giris"))
+	# test: --baslik-sayfa ayar|kontrol|jenerik|isik|uyari opens that page
 	var a := OS.get_cmdline_user_args()
 	var bi := a.find("--baslik-sayfa")
 	if bi >= 0 and bi + 1 < a.size():
@@ -387,7 +391,8 @@ func _sayfa_kur(ad: String) -> void:
 	sayfa = ad
 	satir = 0
 	# the wide controls panel covers the hero; hide him rather than ghost him
-	kahraman.visible = ad != "kontrol" and ad != "jenerik"
+	kahraman.visible = ad != "kontrol" and ad != "jenerik" and ad != "uyari"
+	logo.visible = ad != "uyari"
 	# the settings panel is tall: it takes the tagline's place
 	if slogan:
 		slogan.visible = ad == "ana" or ad == "giris"
@@ -424,9 +429,13 @@ func _sayfa_kur(ad: String) -> void:
 			satirlar = [["basla", "1 OYUNCU"]]
 			if pickable > 0:
 				satirlar.append(["bolum", "BÖLÜM"])
-			satirlar += [["zorluk", "ZORLUK"], ["enler", "EN İYİLER"], ["ayarlar", "AYARLAR"], ["kontrol", "KONTROLLER"],
+			satirlar += [["zorluk", "ZORLUK"], ["enler", "EN İYİLER"], ["ayarlar", "AYARLAR"],
+				["isik", "IŞIK HASSASİYETİ"], ["kontrol", "KONTROLLER"],
 				["jenerik", "JENERİK"], ["modlar", "ÖZEL MODLAR"], ["cikis", "ÇIKIŞ"]]
-			if satirlar.size() >= 9:
+			if satirlar.size() >= 10:
+				adim = 10.5          # v5.32: IŞIK HASSASİYETİ satırıyla 10 satır
+				ust = 90.0
+			elif satirlar.size() >= 9:
 				adim = 11.5
 				ust = 92.0
 			if satirlar.size() >= 9:
@@ -442,16 +451,29 @@ func _sayfa_kur(ad: String) -> void:
 			# v4.0: two pages - the game, then picture and sound
 			satirlar = [["dil", "DİL / LANGUAGE"], ["karakter", "KARAKTER"], ["isi", "ISI SİSTEMİ"],
 				["otoates", "OTOMATİK ATEŞ"], ["dmermi", "DÜŞMAN MERMİSİ"], ["egitim", "EĞİTİM"],
-				["ayar2", "GÖRÜNTÜ VE SES >"], ["geri", "GERİ"]]
-			ust = 82.0
+				["ayar2", "GÖRÜNTÜ VE SES >"], ["isik", "IŞIK HASSASİYETİ >"], ["geri", "GERİ"]]
+			ust = 76.0
 			adim = 12.5
 		"ayar2":
 			genislik = 236.0
 			satirlar = [["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"], ["grafik", "GRAFİK"],
-				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["sarsinti", "SARSINTI"],
-				["flasazalt", "FLAŞ AZALT"], ["titresim", "TİTREŞİM"], ["geri", "GERİ"]]
-			ust = 70.0
+				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["titresim", "TİTREŞİM"], ["geri", "GERİ"]]
+			ust = 80.0
 			adim = 12.5
+		"isik":
+			# v5.32: ışığa duyarlı epilepsi için ayrı sayfa (Erisim)
+			genislik = 262.0
+			satirlar = [["epimod", "EPİLEPSİ GÜVENLİ MOD"], ["flas", "EKRAN FLAŞLARI"], ["yanip", "YANIP SÖNME"],
+				["sarsinti", "EKRAN SARSINTISI"], ["parlak", "PARLAK IŞIKLAR"], ["arka", "ARKA PLAN EFEKTLERİ"],
+				["geri", "GERİ"]]
+			ust = 88.0
+			adim = 12.5
+		"uyari":
+			# v5.32: ilk açılış uyarısı; satırlar altta, metin üstte
+			genislik = 394.0
+			satirlar = [["uyari_devam", "DEVAM"], ["uyari_ayar", "IŞIK HASSASİYETİ AYARLARI"]]
+			ust = 28.0
+			adim = 13.0
 		"modlar":
 			# ÖZEL MODLAR: ana menüdeki TEST BOTU da buraya taşındı.
 			genislik = 250.0
@@ -469,7 +491,9 @@ func _sayfa_kur(ad: String) -> void:
 			satirlar = [["geri", "GERİ"]]
 	satir_adim = adim
 	var yuk := roundi(satirlar.size() * adim + 10)
-	if ad == "kontrol" or ad == "jenerik":
+	if ad == "uyari":
+		yuk = 168
+	elif ad == "kontrol" or ad == "jenerik":
 		yuk = 118
 		ust = 90.0
 	elif ad == "enler":
@@ -478,7 +502,8 @@ func _sayfa_kur(ad: String) -> void:
 	kutu = Kutu.new()
 	kutu.boyut = Vector2(genislik, yuk)
 	kutu.position = Vector2(floorf(ORTA - genislik / 2), ust)
-	kutu.baslik = {"ayar": "AYARLAR", "ayar2": "GÖRÜNTÜ VE SES", "kontrol": "KONTROLLER", "jenerik": "JENERİK",
+	kutu.baslik = {"ayar": "AYARLAR", "ayar2": "GÖRÜNTÜ VE SES", "isik": "IŞIK HASSASİYETİ", "uyari": "IŞIK UYARISI",
+		"kontrol": "KONTROLLER", "jenerik": "JENERİK",
 		"enler": "EN İYİLER", "modlar": "ÖZEL MODLAR", "magaza": "MAĞAZA" }.get(ad, "")
 	sayfa_kok.add_child(kutu)
 	if kutu.baslik != "":
@@ -493,6 +518,12 @@ func _sayfa_kur(ad: String) -> void:
 	var x0 := kutu.position.x
 	if ad == "kontrol":
 		_kontrol_yazilari(x0, ust)
+	if ad == "uyari":
+		_uyari_yazilari(x0, ust)
+		# bir kez gösterilince bayrak yazılır (bir daha açılışta çıkmaz)
+		if not Ayar.isik_uyarisi_goruldu:
+			Ayar.isik_uyarisi_goruldu = true
+			Ayar.kaydet()
 	jenerik_yazilar.clear()
 	if ad == "jenerik":
 		jenerik_sayfa = 0
@@ -510,6 +541,8 @@ func _sayfa_kur(ad: String) -> void:
 		var y := ust + 6 + i * adim
 		if ad == "kontrol" or ad == "jenerik" or ad == "enler":
 			y = ust + yuk - 17
+		elif ad == "uyari":
+			y = ust + yuk - 6 - (satirlar.size() - i) * adim - 2
 		ids.append(satirlar[i][0])
 		etiketler.append(_yazi(satirlar[i][1], Vector2(x0 + 24, y + 2), SOLUK, sayfa_kok))
 		var d := _yazi("", Vector2(x0 + genislik - 12, y + 2), DEGER, sayfa_kok)
@@ -668,6 +701,41 @@ func _kontrol_yazilari(x0: float, ust: float) -> void:
 	h.hiza = Yazi.Hiza.ORTA
 
 
+## v5.32: ilk açılış ışık hassasiyeti uyarısının metni (her satır ayrı çevrilir).
+const UYARI_SATIRLARI := [
+	"Bazı kişiler, ışık flaşlarına ya da belirli görüntü desenlerine",
+	"maruz kalınca nöbet geçirebilir; daha önce hiç nöbet",
+	"geçirmemiş olanlar için de bu geçerlidir.",
+	"Bu oyunda patlamalar, yanıp sönen ışıklar ve şimşek vardır.",
+	"Baş dönmesi, görme bozukluğu, kas seğirmesi ya da bilinç",
+	"kaybı hissedersen oyunu hemen bırak ve doktoruna danış.",
+	"Işığa duyarlıysan EPİLEPSİ GÜVENLİ MOD'u şimdi açabilirsin;",
+	"ayarlar sonra da AYARLAR > IŞIK HASSASİYETİ'nde durur.",
+]
+
+
+func _uyari_yazilari(x0: float, ust: float) -> void:
+	for i in UYARI_SATIRLARI.size():
+		var y := _yazi(UYARI_SATIRLARI[i], Vector2(ORTA, ust + 12 + i * 12.0), SOLUK if i < 6 else Color("bfe8c8"), sayfa_kok)
+		y.hiza = Yazi.Hiza.ORTA
+
+
+## v5.32: IŞIK HASSASİYETİ değer yazıları.
+func _isik_deger(id: String) -> String:
+	match id:
+		"epimod":
+			return ["< KAPALI >", "< AÇIK >", "< ÖZEL >"][Erisim.mod()]
+		"flas":
+			return "< %s >" % Ayar.FLAS_ADLARI[clampi(Ayar.flas_azalt, 0, 2)]
+		"yanip":
+			return "< YUMUŞAK >" if Ayar.yanip_yumusak else "< NORMAL >"
+		"parlak":
+			return "< KISIK >" if Ayar.parlak_kisik else "< NORMAL >"
+		"arka":
+			return "< SAKİN >" if Ayar.arka_sakin else "< NORMAL >"
+	return ""
+
+
 func _deger(id: String) -> String:
 	# Mağaza satırı: takılıysa TAKILI, alınmışsa ALINDI, değilse fiyat.
 	if id.begins_with("y_"):
@@ -703,8 +771,8 @@ func _deger(id: String) -> String:
 		# v5.32: oyun hissi
 		"sarsinti":
 			return "< %s >" % Ayar.SARSINTI_ADLARI[_sarsinti_sira()]
-		"flasazalt":
-			return "< AÇIK >" if Ayar.flas_azalt else "< KAPALI >"
+		"epimod", "flas", "yanip", "parlak", "arka":
+			return _isik_deger(id)
 		"titresim":
 			return "< AÇIK >" if Ayar.titresim else "< KAPALI >"
 		"egitim":
@@ -786,8 +854,22 @@ func _aciklama(id: String) -> String:
 			return "F11 ya da Alt+Enter ile de değişir."
 		"sarsinti":
 			return "Patlamalarda ve vurulunca ekranın sarsılması.\nKAPALI: ekran hiç oynamaz"
-		"flasazalt":
-			return "AÇIK: patlamaların parlak ışık flaşları yumuşar\n(ışığa duyarlı oyuncular için)"
+		"isik":
+			return "Işığa duyarlı epilepsi için: flaşlar, yanıp sönme,\nparlak ışıklar ve arka plan efektleri."
+		"epimod":
+			return "AÇIK: aşağıdaki her şeyi güvenli değere çeker.\nTek tek değiştirirsen ÖZEL görünür."
+		"flas":
+			return "Patlama, isabet ve ekran flaşları.\nNORMAL / AZALTILMIŞ (yumuşak) / KAPALI"
+		"yanip":
+			return "YUMUŞAK: yanıp sönenler solar ya da yavaşlar\n(saniyede 3'ten az); dokunulmazlık yarı saydam."
+		"parlak":
+			return "KISIK: namlu, patlama ve ışık parlaması ile\nparıltı (bloom) daha sönük."
+		"arka":
+			return "SAKİN: şimşek, elektrikli zemin, neon ve alarm\nışıkları sabit ya da çok yavaş."
+		"uyari_devam":
+			return "Oyuna geç."
+		"uyari_ayar":
+			return "Işık hassasiyeti ayarlarını aç."
 		"titresim":
 			return "Oyun kolu titreşimi: ateş, vurulma, patlama.\nTitreşimi olmayan kolda etkisizdir."
 		"egitim":
@@ -863,7 +945,7 @@ func _physics_process(_delta: float) -> void:
 	logo.modulate = Color(parla, parla, parla)
 	kahraman.position.y = ZEMIN - 30 - 18 + (1 if (t / 40) % 2 == 1 else 0)
 	Sprites.show(kahraman, Ayar.karakter_onek() + "_08_0", true)
-	kahraman.visible = sayfa != "kontrol" and sayfa != "jenerik" and sayfa != "enler"
+	kahraman.visible = sayfa != "kontrol" and sayfa != "jenerik" and sayfa != "enler" and sayfa != "uyari"
 	if sayfa == "jenerik" and not jenerik_yazilar.is_empty():
 		jenerik_t += 1
 		if jenerik_t >= 300:
@@ -955,8 +1037,20 @@ func _degistir(id: String, step: int) -> void:
 		"sarsinti":
 			Ayar.sarsinti = clampi(_sarsinti_sira() + step, 0, Ayar.SARSINTI_ADLARI.size() - 1) * Ayar.SARSINTI_ADIM
 			Ayar.ayar_degisti()
-		"flasazalt":
-			Ayar.flas_azalt = not Ayar.flas_azalt
+		"epimod":
+			Erisim.mod_ayarla(Erisim.mod() != Erisim.MOD_ACIK)      # KAPALI / ÖZEL -> AÇIK, AÇIK -> KAPALI
+			Ayar.ayar_degisti()
+		"flas":
+			Ayar.flas_azalt = wrapi(Ayar.flas_azalt + step, 0, 3)
+			Ayar.ayar_degisti()
+		"yanip":
+			Ayar.yanip_yumusak = not Ayar.yanip_yumusak
+			Ayar.ayar_degisti()
+		"parlak":
+			Ayar.parlak_kisik = not Ayar.parlak_kisik
+			Ayar.ayar_degisti()
+		"arka":
+			Ayar.arka_sakin = not Ayar.arka_sakin
 			Ayar.ayar_degisti()
 		"titresim":
 			Ayar.titresim = not Ayar.titresim
@@ -1042,6 +1136,17 @@ func _sec(id: String) -> void:
 		"ayar2":
 			Ses.play("menu")
 			_sayfa_kur("ayar2")
+		"isik":
+			Ses.play("menu")
+			isik_donus = sayfa
+			_sayfa_kur("isik")
+		"uyari_devam":
+			Ses.play("menu")
+			_sayfa_kur("giris")
+		"uyari_ayar":
+			Ses.play("menu")
+			isik_donus = "giris"
+			_sayfa_kur("isik")
 		"kontrol":
 			Ses.play("menu")
 			_sayfa_kur("kontrol")
@@ -1071,6 +1176,16 @@ func _geri() -> void:
 		satir = maxi(0, ids.find("ayar2"))
 		_guncelle()
 		return
+	if sayfa == "uyari":
+		_sayfa_kur("giris")
+		return
+	if sayfa == "isik":
+		var onceki := isik_donus
+		_sayfa_kur(onceki)
+		if onceki != "giris":
+			satir = maxi(0, ids.find("isik"))
+			_guncelle()
+		return
 	var donus := "modlar" if sayfa == "modlar" else "ayarlar" if sayfa == "ayar" else ("jenerik" if sayfa == "jenerik" else ("enler" if sayfa == "enler" else "kontrol"))
 	_sayfa_kur("ana")
 	satir = maxi(0, ids.find(donus))
@@ -1092,7 +1207,7 @@ func esc() -> bool:
 func _cikis_adim() -> void:
 	cikis -= 1
 	var yanan: Yazi = secim2 if ids[satir] == "basla" and secim2 and Ayar.oyuncu_sayisi == 2 else etiketler[satir]
-	yanan.visible = (cikis >> 2) & 1 == 0
+	yanan.visible = Erisim.bit(cikis, 2) == 0
 	karanlik.color.a = clampf((30 - cikis) / 30.0, 0.0, 1.0)
 	if cikis == 0:
 		secim.emit(_ozel if _ozel != "" else "basla")

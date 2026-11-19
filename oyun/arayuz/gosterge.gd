@@ -246,7 +246,7 @@ class Ust extends Node2D:
 		draw_rect(Rect2(p.x, p.y, w, 3), Color(0.14, 0.09, 0.2))
 		var kizgin := Tabanca.ISI_KIZGIN / 100.0
 		if isi_kilit:
-			var yan := (kare >> 2) & 1 == 0
+			var yan := Erisim.bit(kare, 2) == 0
 			draw_rect(Rect2(p.x, p.y, w, 3), Color(0.75, 0.12, 0.08) if yan else Color(0.45, 0.06, 0.06))
 			var px0 := roundf(w * isi_pencere.x)
 			var pw := maxf(2.0, roundf(w * (isi_pencere.y - isi_pencere.x)))
@@ -283,8 +283,8 @@ class Ust extends Node2D:
 		# yeni kaybolan kalp: kızıl-beyaz yanıp söner, sonra söner (FLAŞ AZALT: yumuşak kızıl)
 		if not dolu and vurma > 0 and j >= hp and j < eski_hp:
 			var k := float(vurma) / VURMA_SURE
-			var yan := 1.0 if (GeriBildirim.flas_azalt() or (vurma >> 1) & 1 == 0) else 0.0
-			var c := Color(1.0, 0.25, 0.2).lerp(Color(1.0, 0.85, 0.8), 0.0 if GeriBildirim.flas_azalt() else yan)
+			var yan := 1.0 if (GeriBildirim.flas_azalt() or Erisim.yumusak() or Erisim.bit(vurma, 1) == 0) else 0.0
+			var c := Color(1.0, 0.25, 0.2).lerp(Color(1.0, 0.85, 0.8), 0.0 if (GeriBildirim.flas_azalt() or Erisim.yumusak()) else yan)
 			draw_rect(Rect2(p, Vector2(5, 4)), Color(c, clampf(k * 1.4, 0.0, 1.0) * (0.55 + 0.45 * yan)))
 			return
 		if dolu:
@@ -292,7 +292,7 @@ class Ust extends Node2D:
 			if son_kalp:
 				# can azaldı: son kalp nabız gibi atar, kızıla döner ve büyür
 				var n := _nabiz()
-				var guc := n * (0.5 if GeriBildirim.flas_azalt() else 1.0)
+				var guc := n * (0.5 if GeriBildirim.flas_azalt() else 1.0) * (0.6 if Erisim.yumusak() else 1.0)
 				if n > 0.55:
 					draw_rect(Rect2(p.x - 1, p.y - 1, 7, 6), Color(1.0, 0.3, 0.25, 0.45 * guc))
 				draw_rect(Rect2(p, Vector2(5, 4)), Color("c4302a").lerp(Color("ff5a4a"), guc))
@@ -477,7 +477,7 @@ func _ust_doldur(u: Ust, p) -> void:
 	u.disarida = not p.oyunda() and p.canlar <= 0 and dunya.oyuncular.size() > 1
 	u.kare = dunya.frame
 	u.can = maxi(0, p.canlar)
-	u.can_yanip = lives_flash > 0 and (lives_flash >> 3) & 1 == 1
+	u.can_yanip = lives_flash > 0 and Erisim.bit(lives_flash, 3) == 1
 	# v5.32: can ya da kalp azaldıysa vurulma tepkisi başlar
 	if u.hazir and (p.can.kalan < u.hp or p.canlar < u.can_onceki):
 		u.vurma = Ust.VURMA_SURE
@@ -532,7 +532,7 @@ func refresh() -> void:
 			_mesaj_bitti()
 	if warn_timer > 0:
 		warn_timer -= 1
-		center.visible = (warn_timer >> 3) & 1 == 0
+		center.visible = Erisim.bit(warn_timer, 3) == 0
 		kurdele.visible = center.visible
 		if warn_timer == 0:
 			center.visible = true

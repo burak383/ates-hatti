@@ -48,7 +48,7 @@ func gercege_don() -> void:
 func _physics_process(_delta: float) -> void:
 	var k: int = (dunya.frame + evre) % DONGU
 	var kati := k < DONGU - YOK
-	var gorunur := kati and not (k >= DONGU - YOK - UYARI and (k >> 2) & 1 == 1)
+	var gorunur := kati and not (k >= DONGU - YOK - UYARI and Erisim.bit(k, 2) == 1)
 	if kati != _kati:
 		_kati = kati
 		_sekil.set_deferred("disabled", not kati)

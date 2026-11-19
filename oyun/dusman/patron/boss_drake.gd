@@ -259,7 +259,7 @@ func _roket() -> void:
 			adim = 1
 		1:
 			for m in isaretler:
-				m.modulate.a = 1.0 if (t >> 2) & 1 else 0.35
+				m.modulate.a = 1.0 if Erisim.bit(t, 2) else 0.35
 			t -= 1
 			if t <= 0:
 				tukur_say = 0
@@ -342,7 +342,7 @@ func _isir() -> void:
 			t = _uyar(40)
 			adim = 1
 		1:
-			isaretler[0].modulate.a = 1.0 if (t >> 2) & 1 else 0.35
+			isaretler[0].modulate.a = 1.0 if Erisim.bit(t, 2) else 0.35
 			if t % 6 == 0:
 				dunya.patlama(pos + Vector2(HAVUZ_X + randf_range(-14, 14), 8))
 			t -= 1
@@ -661,14 +661,14 @@ func _parca_isle() -> void:
 
 
 func _ciz_patron() -> void:
-	warn.visible = warn_t > 0 and (warn_t >> 2) & 1 == 0
+	warn.visible = warn_t > 0 and Erisim.bit(warn_t, 2) == 0
 	warn.position = Vector2(-60, -150)
 	# the core and its shutters
 	if p_cek.canli():
 		var st := 1 if p_cek.flash > 0 else (Engine.get_physics_frames() >> 3) % 3
 		Sprites.show(cekirdek, "drake_cekirdek_%d" % st)
 		if p_cek.flash > 0:
-			cekirdek.modulate = Color(2.2, 2.2, 2.2)
+			cekirdek.modulate = Erisim.parlak_renk(Color(2.2, 2.2, 2.2))
 		else:
 			cekirdek.modulate = Color.WHITE
 	var gap := roundf(acik * 20.0)

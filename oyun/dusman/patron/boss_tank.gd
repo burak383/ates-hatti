@@ -282,7 +282,7 @@ func _gas() -> void:
 			adim = 1
 		1:
 			_play(IDLE[0])
-			renk = Color(0.75, 1.5, 0.75) if (t >> 3) & 1 else Color.WHITE
+			renk = Color(0.75, 1.5, 0.75) if Erisim.bit(t, 3) else Color.WHITE
 			t -= 1
 			if t <= 0:
 				renk = Color.WHITE
@@ -545,8 +545,8 @@ func _ciz_patron() -> void:
 	if not anim_loop:
 		i = mini(i, serit.uzunluk(anim) - 1)
 	serit.goster(anim, i)
-	warn.visible = warn_t > 0 and (warn_t >> 2) & 1 == 0
-	if act == "shells" and adim == 2 and evre == 1 and (t >> 1) & 1:
+	warn.visible = warn_t > 0 and Erisim.bit(warn_t, 2) == 0
+	if act == "shells" and adim == 2 and evre == 1 and Erisim.bit(t, 1):
 		Sprites.show(flash, "e_02_2")
 		flash.position = MUZZLE[elev]
 	else:

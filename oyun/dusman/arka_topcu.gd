@@ -154,7 +154,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-yari, -54 + y - 1, yari * 2, 1), acik if y < -5 else orta)
 	draw_rect(Rect2(-3, -61, 3, 1), kenar)
 	# tepe uyarı ışığı
-	if (_t >> 3) & 1:
+	if Erisim.bit(_t, 3):
 		draw_rect(Rect2(-1, -64, 2, 2), Color(1.0, 0.25, 0.2))
 
 
@@ -201,7 +201,7 @@ class TopcuIsareti extends Node2D:
 			return
 		var k := float(_t) / SURE
 		var r:= lerpf(32.0, 14.0, k)
-		var yanip: bool = (_t >> (2 if k > 0.6 else 3)) & 1 == 1
+		var yanip: bool = Erisim.bit(_t, 2 if k > 0.6 else 3) == 1
 		var c:= Color(1.0, 0.85, 0.4) if yanip else Color(1.0, 0.28, 0.22, 0.75)
 		var koyu:= Color(0.1, 0.02, 0.02, 0.6)
 		# yere yatık halka (elips) ve köşe çizgileri

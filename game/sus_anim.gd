@@ -8,4 +8,6 @@ extends Sprite2D
 
 func _physics_process(_delta: float) -> void:
 	if hframes > 1:
-		frame = (Engine.get_physics_frames() / hiz + int(position.x) / 16) % hframes
+		# v5.32: ARKA PLAN EFEKTLERİ: SAKİN: neon tabelalar en çok 2 kez/sn değişir
+		var h := maxi(hiz, 30) if Erisim.sakin() else hiz
+		frame = (Engine.get_physics_frames() / h + int(position.x) / 16) % hframes

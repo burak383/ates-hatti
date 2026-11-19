@@ -121,7 +121,7 @@ class Cizim extends Node2D:
 		# the target
 		var hp: Vector2 = YER[h]
 		if ekran.ilerleme() >= 1.0 or h == bas:
-			var yanip := (t >> 3) & 1 == 0
+			var yanip := Erisim.bit(t, 3) == 0
 			var c := Color("ff3a2a") if son else Color("ffd66e")
 			_isaret(hp, c if yanip else Color("ffffff"), 3)
 			var r := float((t * 2) % 40) / 2.0 + 4.0
