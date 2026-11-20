@@ -216,8 +216,10 @@ func davran(_delta: float) -> void:
 	# kafa karesi (tasarımdaki çekirdek renkleri aynen)
 	var f := 0
 	match _evre:
-		1: f = 2 if _kilit else (1 if Erisim.bit(_t, 2) else 0)
-		2: f = 2 if Erisim.bit(_t, 1) else 3
+		# v5.39: çekirdek ateşte/kilitte kırmızı kalır (soluk bej kareler 2/3 kullanılmaz);
+		# parlaklık Fx'te kırmızı-turuncu-beyaz halka olarak çizilir
+		1: f = 0 if _kilit else (1 if Erisim.bit(_t, 2) else 0)
+		2: f = 0
 		3: f = 4
 	_kafa_spr.texture = KAFA[f]
 	var geri := clampf(_tepme_degeri() / TEPME, 0.0, 1.0) * 1.5
@@ -360,6 +362,12 @@ func _fx_ciz(c: Node2D) -> void:
 		3:
 			var r3 := 3.0 - float(SOGU - _t) * 0.4
 			_kure(c, nm + Vector2(yx * 2.0, 0), r3)
+	# kilit ve ateş sırasında çekirdek: kırmızı-turuncu parıltı, merkezde sıcak nokta
+	if (_evre == 1 and _kilit) or _evre == 2:
+		var sicak := Color(1.0, 0.5, 0.18).lerp(Color(1.0, 0.9, 0.65), Erisim.flas_carpan())
+		_disk(c, cekirdek, 3.5, Color(1.0, 0.2, 0.1, 0.55))
+		_disk(c, cekirdek, 2.5, Color(1.0, 0.35, 0.12))
+		_disk(c, cekirdek, 1.2, sicak)
 	# canı <= %40: çekirdek nabzı (ateş etmiyorken)
 	if can.oran() <= 0.4 and (_evre == 0 or _evre == 3):
 		var a := _nabiz_alfa()
