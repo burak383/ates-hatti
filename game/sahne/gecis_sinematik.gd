@@ -407,7 +407,7 @@ func _yazilari_kur() -> void:
 	_ust = _yazi(Vector2(8, 2), "BÖLÜM %d TAMAMLANDI" % bolum, Color("ffc868"))
 	_bolum_no = _yazi(Vector2(8, 173), "", Color("9fd27a"))
 	_ad = _yazi(Vector2(8, 185), "", Color("ffc868"), Yazi.BUYUK)
-	_gorev = _yazi(Vector2(8, 207), "", Color("e8e0f4"))
+	_gorev = _yazi(Vector2(8, 205), "", Color("e8e0f4"))
 	_ipucu = _yazi(Vector2(Level.VIEW.x - 6, 228), "", Color("8a80a0"), Yazi.KUCUK, Yazi.Hiza.SAG)
 
 
@@ -447,7 +447,7 @@ func _panel_kur() -> void:
 	_satir_ekle("DERECE BONUSU", 0, [_bonus], "+%d", Color("ffd66e"))
 	_satirlar[-1]["ozel"] = "derece"
 	_satir_ekle("KREDİ", 0, [kredi], "+%d", Color("8fe0ff"))
-	_derece_y = _yazi(Vector2(PX + 128, 0), _harf, Color({"S": "ffd66e", "A": "9fd27a", "B": "8ab4ff", "C": "c8c0e0"}[_harf]),
+	_derece_y = _yazi(Vector2(PX + 122, 0), _harf, Color({"S": "ffd66e", "A": "9fd27a", "B": "8ab4ff", "C": "c8c0e0"}[_harf]),
 		Yazi.BUYUK, Yazi.Hiza.ORTA)
 	_derece_y.visible = false
 	_hasarsiz_y = _yazi(Vector2(PX + 8, 0), "HASARSIZ!", Color("ff8a5a"))
@@ -1081,6 +1081,20 @@ func _atlama_x() -> float:
 
 # ------------------------------------------------------------ yazılar ----
 
+## v5.37: görev satırı sağdaki karne panelinin (x = PX) altına girmesin diye kelime sarar.
+func _sar(s: String, genis: int) -> String:
+	var out := ""
+	var satir := ""
+	for kelime in s.split(" "):
+		var dene: String = kelime if satir == "" else satir + " " + kelime
+		if satir != "" and Yazi.width_of(dene) > genis:
+			out += satir + "\n"
+			satir = kelime
+		else:
+			satir = dene
+	return out + satir
+
+
 func _yazilari_guncelle(ilk: bool) -> void:
 	# uçuşun sonunda ad + görev (daktilo)
 	if _t >= T_YAZI:
@@ -1088,7 +1102,7 @@ func _yazilari_guncelle(ilk: bool) -> void:
 		if hedef > 0:
 			_bolum_no.text = "BÖLÜM %d" % hedef
 			_ad.text = Hikaye.bolum_adi(hedef)
-			var g := Dil.cevir("GÖREV: " + Hikaye.gorev(hedef))     # çeviri önce, daktilo sonra
+			var g := _sar(Dil.cevir("GÖREV: " + Hikaye.gorev(hedef)), int(PX) - 16)     # çeviri önce, sonra sar, en son daktilo
 			_gorev.text = g.substr(0, mini(g.length(), int(u * 0.9)))
 		else:
 			_ad.text = "İSTİLA DURDURULDU"

@@ -95,6 +95,9 @@ func _sonraki_kare() -> void:
 	eski.position = yeni.position
 	eski.visible = yeni.texture != null
 	var yol := "res://assets/hikaye/k_%s.png" % k.resim
+	# v5.37: resmin içine gömülü yazısı olan panellerin İngilizce sürümü (k_<ad>_en.png) varsa onu kullan
+	if Dil.ingilizce() and ResourceLoader.exists("res://assets/hikaye/k_%s_en.png" % k.resim):
+		yol = "res://assets/hikaye/k_%s_en.png" % k.resim
 	yeni.texture = load(yol) if ResourceLoader.exists(yol) else null
 	_gecis = 16 if kare_i > 0 else 0
 	_kare_t = 0

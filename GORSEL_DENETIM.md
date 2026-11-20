@@ -19,3 +19,22 @@ Ekran görüntüleri: `/tmp/claude-0/-home-claude/c5bf1095-5bb8-53fa-acbe-7ba80b
 | 12 | L10 x=1971 | Bilinen bot takılması | - | bilinen | - |
 
 Kapsam ve sınırlar: 21 bölümün hepsi her ~1,7 sn'de bir kareyle tarandı ve bakıldı, ancak kontak sayfalarının hepsi tek tek incelenmedi (başlangıçlar, patron arenaları ve ilk yarılar öncelikliydi). Hikaye sahneleri (yalnız ilk kare, tuş bekliyor), harita, zafer/sonuç ekranı, geçiş sinematiği ve oyun bitti ekranları İNCELENMEDİ. Bölüm .txt/.tscn dosyalarına dokunulmadı.
+
+## 2. tur (v5.37)
+
+Yöntem: hikaye sahneleri (23 sahne, TR+EN) her satır tam yazılmış halde (`--sahne hikaye:ad --input` ile A tuşu + `--shots`), geçiş sinematiği (`--gecis 1,3,7,10,0` = kamyon/helikopter/tekne/mekik/son; TR+EN, 1P+2P), taktik harita (2,5,11,20; TR+EN), zafer, oyun bitti (1P/2P/arcade), ad girişi, jenerik (menü + son), gizli son (TR+EN), bölüm 1-8 botla `--shot-every 40` (~1200 kare) tarandı. Görüntüler: `/tmp/claude-0/-home-claude/c5bf1095-5bb8-53fa-acbe-7ba80bd1342c/scratchpad/gorsel_denetim2/` (hik_tr, hik_en, gecis, ekran, tara, sonra; kontak: k_*.png, kt_L*.png).
+
+| # | Ekran | Kusur | Önem | Durum | Görüntü |
+|---|---|---|---|---|---|
+| 13 | Hikaye resimleri (EN): cip, terminal_magma, sehir_harita, parazit, gizli_dosya, cekirdek_harita, asama2, sinyal_uzay, karantina_sehir, yedek, karargah | Resmin içine pişmiş Türkçe yazılar EN'de de Türkçe kalıyordu ("ÜRETİM EMRİ", "SİNYAL ZAYIF", "İKİNCİ AŞAMA İSTİLA", "YEDEK ÇEKİRDEK" ...) | orta | düzeltildi: aynı oyun fontuyla İngilizce `k_<ad>_en.png` üretildi, EN'de otomatik seçilir | yaz0-2.png (önce), yaz_en0-2.png, sonra_b.png (sonra) |
+| 14 | Geçiş sinematiği 1P/2P | Derece harfi (S/B) "DERECE BONUSU" değerine (+10000) biniyordu | orta | düzeltildi (harf 6 px sola) | g_tr1_1.png (önce), sonra_a.png (sonra) |
+| 15 | Geçiş sinematiği EN | Uzun görev satırı ("MISSION: Chase the general's boat to the waterfall.") karne panelinin altına giriyordu (TR "GÖREV: Generalin botunu şelaleye kad..." kesiliyordu) | orta | düzeltildi (kelime sarma, panelin soluna sığar; TR'de de aynı) | g_son.png (önce), sonra_a.png (sonra) |
+| 16 | Gizli son (EN/TR) | 2. satır ekran genişliğini dolduruyordu (kenarlara değiyordu) | orta | düzeltildi (iki satıra bölündü, en.json'a eklendi) | gizli_tr.png (önce), sonra_a.png (sonra) |
+| 17 | JENERİK menüsü (EN) | "Bosses, city backgrounds: CraftPix.net free packs" ve "Industrial zone tiles..." satırı kutu kenarına değiyordu | düşük | düzeltildi (TR kaynak metin kısaltıldı) | diger.png (önce), sonra_a.png (sonra) |
+| 18 | Hikaye sahneleri 1-21, son, son2 (TR+EN) | Metin taşması / üst üste binme / panel kesilmesi yok; portre ve ad doğru | - | sorun yok | k_tr_b*.png, k_en_*.png |
+| 19 | Taktik harita, zafer, oyun bitti, ad girişi, jenerik kayışı | Taşma yok; metinler TR/EN tutarlı | - | sorun yok | k_harita_tr.png, zf_tr.png, bitti_sheet.png, son_tr.png |
+| 20 | Bölüm 1-8 (~1200 kare/bölüm) | Havada/gömülü nesne, z sırası hatası, dikiş, taşma bulunmadı (L5 ve L8 kare kontak sayfalarında dahil) | - | sorun yok | kt_L1..L8_*.png |
+| 21 | Hikaye sahnesi EN: konuşmacı adları "MAVİ", "KIZIL" Türkçe kalıyor | karakter adı olarak bilinçli kabul edildi | düşük | öneri | sonra_b.png |
+| 22 | Taktik harita (bölüm 11/20) | Çok sayıda uçuş yolu çizgisi üst üste, okunması zor (hedefe giden çizgi seçilmiyor) | düşük | öneri | k_harita_tr.png |
+
+Kapsam sınırı: geçiş sinematiğinde araç türleri 1 (kamyon), 3 (helikopter), 7 (tekne), 10 ve 0 (mekik) örneklendi (21 bölümün hepsi değil); oyun bitti ekranı `--ekran bitti` ile (devam sayacı 0). Bölüm .txt/.tscn değişmedi.
