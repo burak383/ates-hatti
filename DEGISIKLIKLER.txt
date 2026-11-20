@@ -1,6 +1,24 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.39 - TARET VE ASKER ANİMASYONLARI
+------------------------------------
+* Lazer tareti (11. bölüm), kullanıcının referans animasyonlarına göre:
+  namlu oyuncuyu ±35° takip eder; çekirdekte içe büzülen halkalar ve
+  namluda büyüyen enerji küresiyle şarj olur, son anda nişan kilitlenir
+  (artı nişangâh + uyarı sesi); atışta namlu ucunda patlama, kafa sapın
+  üstünde geriye devrilip yaylı döner, ışın namlunun baktığı yöne gider.
+  Canı %40'ın altında çekirdek nabız gibi atar. Ölünce namlu, gövde ve
+  çekirdek parçalanıp saçılır; kararmış taban ve tüten duman kalır.
+* Yer tareti ve yumurta taret: namlu alevi, geri tepme, düşük can nabzı,
+  parçalanarak ölüm.
+* Askerler (kullanıcının çizdiği sayfadan): keskin nişancı ve siper
+  arkasındaki askerler yeni 8 karelik ateş animasyonuyla ateş eder; bütün
+  askerler yeni 9 karelik ölüm animasyonuyla savrulup düşer ve dağılır
+  (kan yok). 8 renk setinin hepsine uygulandı.
+* Yeni 16 karelik büyük patlama (roket, patron ve taret ölümleri); ışık
+  hassasiyeti ayarında beyaz çekirdek kareleri kısılır/atlanır.
+
 v5.38 - 2. VE 11. BÖLÜM GÖRSELLERİ
 ----------------------------------
 * 2. bölüm: gökyüzünü örten düz mor katman kaldırıldı; yerinde gün
