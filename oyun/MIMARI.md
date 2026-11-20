@@ -103,6 +103,9 @@ Hepsi yalnız çizimdir (`OyuncuGorunum`); fizik, hız, vuruş kutuları değiş
   değişim 2 fizik karelik ara kareyle yumuşar (yarım kare ya da zincirin ortası); nişan / ateş yönü
   beklemez. Ara kareler: `pg_kos_nu|nd_<i>_0`, `pg_kosa_fu|fd_<i>_0`, `pg_dur_nu[a]_0`,
   `pg_zipla[a]_uf|fd_<aşama>_0`.
+* **v5.37:** havada y-u ve d-a ara kareleri de eklendi (`pg_zipla|ziplaa_yu|da_<aşama>_0`): silah
+  katmanı döndürülerek (`araclar/grafik/v537/nisan_ara.py`, RIFE yok), `_anahtar` artık dört ara kareyi de kullanır.
+  İç mekân arka duvarı (bölüm 11/13/15/18) kenarları `game/arka_kenar.gd` ile kırık kenara çevrilir (yalnız görsel).
 * **Üretim** (`araclar/grafik/v536/`): `bacak_uret.py` -> `kosu_uret.py` -> `gecis_uret.py` ->
   `kos_faz_uret.py`; denetim `kare_denetim.py`, ölçüm `ayak_olc.py` / `ayak_iz.py`
   (`ATES_OYUNCU_IZ=DOSYA` ortam değişkeni oyun içi kayıt yazar), görsel `kontak_sayfasi.py`.

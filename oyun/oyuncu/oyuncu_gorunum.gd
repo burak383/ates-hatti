@@ -461,8 +461,8 @@ func _anahtar() -> String:
 		var g := _gecis_adim("hava", yon_i, o)
 		var an := "%s_%s_%s_%d_%d" % [pre, ad, yon, asama, pal]
 		if g.y == 1:
-			# ara kareler yalnız u-f ve f-d arasında var (y-u ve d-a: gövde ara kareleri çizim
-			# hatası verdi); yoksa doğrudan hedef poz
+			# v5.37: yu / da da var (silah döndürülerek üretildi, araclar/grafik/v537);
+			# kare yoksa doğrudan hedef poz
 			var ara_an := "%s_%s_%s_%d_%d" % [pre, ad, ["yu", "uf", "fd", "da"][g.x], asama, pal]
 			if Sprites.has(ara_an):
 				an = ara_an

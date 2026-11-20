@@ -188,6 +188,9 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 	var arka := get_node_or_null("Arka") as CanvasItem
 	if arka:
 		arka.modulate = Color(0.72, 0.7, 0.78)
+		# v5.37: iç mekân tuğla duvarının sert dikey kenarı kırık kenara çevrilir (yalnız görsel)
+		if tema in ["cekirdek", "karantina", "batik", "kalinti"]:
+			ArkaKenar.uygula(arka as TileMapLayer)
 	fizik.oku(tiles, get_node_or_null("Lav") as TileMapLayer, tir)
 	gw = fizik.gw
 	gh = fizik.gh
