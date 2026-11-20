@@ -10,6 +10,12 @@ var buyuk := false
 var kucuk := false
 var _sprite: Sprite2D
 var _t := 0
+var _b := false       # v5.39: kullanıcının 16 karelik büyük patlaması (patlama_b_0..15)
+
+## v5.39: büyük patlama süreleri (fizik karesi): ateş topu (0-7) 2'şer, duman (8-15) 3'er kare
+## = 40 kare; son 4 karede duman yarı saydam söner.
+const B_KARE := 16
+const B_SURE := [2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3]
 
 
 func _ready() -> void:
@@ -17,6 +23,9 @@ func _ready() -> void:
 	add_child(_sprite)
 	if kucuk:
 		return
+	_b = buyuk and Sprites.has("patlama_b_0")
+	if _b:
+		_t = _baslangic_t()
 	HDIsik.parla(global_position, Color(1.0, 0.62, 0.28), 2.4 if buyuk else 1.4, 24 if buyuk else 14,
 		1.7 if buyuk else 1.2)
 	Parcacik.kor(global_position, 12 if buyuk else 5)
@@ -33,9 +42,36 @@ func _physics_process(_delta: float) -> void:
 		else:
 			Sprites.show(_sprite, "e_04_2")
 		return
+	if _b:
+		_b_adim()
+		return
 	var dizi: Array = YUVARLAK if buyuk else DIKENLI
 	var i := _t / 5
 	if i >= dizi.size():
 		queue_free()
 		return
 	Sprites.show(_sprite, Sprites.enemy_key(dizi[i], 2))
+
+
+## v5.39: ışığa duyarlılık: EKRAN FLAŞLARI KAPALI'da beyaz çekirdek kareleri atlanır.
+func _baslangic_t() -> int:
+	var t := 0
+	for i in Erisim.patlama_ilk_kare():
+		t += B_SURE[i]
+	return t
+
+
+func _b_adim() -> void:
+	var t := _t - 1
+	var i := 0
+	while i < B_KARE and t >= B_SURE[i]:
+		t -= B_SURE[i]
+		i += 1
+	if i >= B_KARE:
+		queue_free()
+		return
+	Sprites.show(_sprite, "patlama_b_%d" % i)
+	var renk := Erisim.patlama_kare_rengi(i)
+	if i >= B_KARE - 4:
+		renk.a = 0.9 - 0.18 * float(i - (B_KARE - 4))   # duman sönerken yarı saydam
+	_sprite.modulate = renk

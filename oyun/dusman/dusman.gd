@@ -38,6 +38,12 @@ const BUYUK_TUR := ["turret", "lazer_taret", "yumurta_taret", "orumcek_bot", "ar
 const DUMANLI_TUR := ["turret", "lazer_taret", "yumurta_taret", "orumcek_bot", "drone", "arka_topcu"]
 ## Metal parçanın askerî (haki) paletiyle çıktığı insansı düşmanlar (TEMİZ: kan / et yok).
 const ASKER_TUR := ["soldier", "sniper", "sandbag_sniper", "grenade_thrower"]
+# v5.39: ASKER ÖLÜM ANİMASYONU (kullanıcının sprite sayfası, <set>_olum_0..8). Havada kareler
+# 0-3 (0-2 sabit süreli, 3 yere inene kadar), yere inince 4-8 (aşağıdaki sürelerle). Kare
+# animasyonu devrilmeyi / dönmeyi zaten içerdiğinden sprite ayrıca döndürülmez.
+const OLUM_HAVA_SURE := [4, 6, 6]
+const OLUM_YER_SURE := [5, 5, 6, 7, 12]
+const OLUM_PARCA_KARE := 19           # yere indikten sonraki bu karede parça / kıvılcım saçılır
 
 var dunya
 var tur := ""
@@ -62,6 +68,9 @@ var _vurus_yonu := Vector2.ZERO      # v5.35: son isabetin yönü (mermi hızı 
 var _vurus_guc := 1.0                # v5.35: silahın ölçeği (Isabet.SILAH_OLCEK)
 var _donme := 0.0                    # v5.35: ölüm savrulmasında dönme (rad/s)
 var _sekme_say := 0
+var _olum_on := ""                   # v5.39: ölüm karesi dizisinin öneki ("c_olum_"); boşsa eski savrulma
+var _olum_n := 0                     # v5.39: havada geçen kare
+var _yer_n := -1                     # v5.39: yere indikten beri kare (-1: havada)
 
 
 # v5.25: ELE GEÇİRİLMİŞ MAKİNELER. 2. perdede (12. bölüm ve sonrası)
@@ -161,7 +170,9 @@ func _ekran_disi() -> bool:
 
 
 func _ciz() -> void:
-	if anahtar != "":
+	if _olum_on != "":
+		Sprites.show(sprite, _olum_kare(), kod_attr & 0x40 != 0, kod_attr & 0x80 != 0)
+	elif anahtar != "":
 		Sprites.show(sprite, anahtar, kod_attr & 0x40 != 0, kod_attr & 0x80 != 0)
 	elif kod <= 1:
 		sprite.visible = false
@@ -361,6 +372,15 @@ func dusus_baslat(k: int) -> void:
 	if sx < 16.0 or sx >= Dunya.VIEW.x - 16.0:
 		velocity.x = 0.0
 	_donme = yon_x * randf_range(9.0, 13.0)
+	# v5.39: asker setinin ölüm kareleri varsa sprite döndürülmez, kareler oynar; kareler
+	# sağa bakan askerin GERİYE (sola) devrilişini çizer: savrulma sağa ise ayna alınır.
+	var ds: String = dunya.dusman_seti
+	if tur in ASKER_TUR and ds != "" and Sprites.has(ds + "_olum_0"):
+		_olum_on = ds + "_olum_"
+		_olum_n = 0
+		_yer_n = -1
+		_donme = 0.0
+		kod_attr = (kod_attr & ~0x40) | (0x40 if yon_x > 0.0 else 0)
 	collision_mask = 0
 	_dusus_t = 0.0
 	dunya.ses(Isabet.ses_olum(self))
@@ -368,6 +388,9 @@ func dusus_baslat(k: int) -> void:
 
 ## Savrulma adımı (_physics_process): yay, dönme, yere çarpıp seker.
 func _dusus_adim(delta: float) -> void:
+	if _olum_on != "":
+		_olum_adim(delta)
+		return
 	_dusus_t += delta
 	velocity.y += DUSUS_YERCEKIMI * delta
 	var onceki_y := global_position.y
@@ -397,6 +420,75 @@ func _dusus_adim(delta: float) -> void:
 	if _dusus_t >= DUSUS_SON or (_sekme_say == 0 and _dusus_t >= DUSUS_SURE and velocity.y > 0.0 and \
 			dunya.fizik.zemin_y(global_position.x, global_position.y) == INF):
 		patla()
+
+
+## v5.39: asker ölüm animasyonunun adımı. Havada: aynı savrulma yayı (kare 0-3); yere
+## inince seker değil kayarak durur, kareler 4-8 oynar (yere devrilir, parçalanıp dağılır),
+## en sonda duman + parça saçılır ve düşman silinir (patlama yok). Zemin yoksa (çukur) eski
+## gibi patlar.
+func _olum_adim(delta: float) -> void:
+	_dusus_t += delta
+	if _yer_n < 0:
+		_olum_n += 1
+		velocity.y += DUSUS_YERCEKIMI * delta
+		var onceki_y := global_position.y
+		if global_position.y - dunya.cam.y >= 8.0:
+			position += velocity * delta
+		if velocity.y > 0.0:
+			var ayak := global_position.y + DUSUS_AYAK
+			var zy: float = dunya.fizik.zemin_y(global_position.x, onceki_y + DUSUS_AYAK - 4.0)
+			if zy < INF and ayak >= zy and ayak - zy < 24.0:
+				global_position.y = zy - DUSUS_AYAK
+				_yer_n = 0
+				velocity = Vector2(velocity.x * 0.6, 0.0)
+				if dunya.donma_log:
+					dunya.donma_log.store_line("#sekme,%d,%s" % [Engine.get_physics_frames(), tur])
+				if Parcacik.aktif != null:
+					Parcacik.kivilcim(Vector2(global_position.x, zy), Vector2.UP, 3, Color(1.0, 0.85, 0.5))
+					Parcacik.duman(Vector2(global_position.x, zy), 1, Color(0.55, 0.5, 0.42, 0.4))
+				else:
+					dunya.kivilcim(Vector2(global_position.x, zy - 2.0))
+				return
+		if _dusus_t >= DUSUS_SON or (_dusus_t >= DUSUS_SURE and velocity.y > 0.0 and \
+				dunya.fizik.zemin_y(global_position.x, global_position.y) == INF):
+			patla()
+		return
+	_yer_n += 1
+	velocity.x *= 0.86
+	position.x += velocity.x * delta
+	var toplam := 0
+	for d in OLUM_YER_SURE:
+		toplam += d
+	if _yer_n == OLUM_PARCA_KARE:
+		# parçalanma anı: mor / koyu parçalar + kıvılcım (7. karenin ortası)
+		var p := global_position + Vector2(0, 8)
+		if Parcacik.aktif != null:
+			Parcacik.parca(p, Vector2.UP, 6, Parcacik.PALET_ASKER, 0.8)
+			Parcacik.kivilcim(p, Vector2.UP, 4, Color(1.0, 0.85, 0.5))
+		else:
+			dunya.kivilcim(p)
+	if _yer_n >= toplam:
+		if Parcacik.aktif != null:
+			Parcacik.duman(global_position + Vector2(0, 6), 1, Color(0.35, 0.3, 0.38, 0.5))
+		queue_free()
+
+
+## v5.39: ölüm karesinin anahtarı: havada kare 0-3 (süreli), yerde 4-8.
+func _olum_kare() -> String:
+	var i := 0
+	if _yer_n < 0:
+		var t := _olum_n
+		while i < 3 and t >= OLUM_HAVA_SURE[i]:
+			t -= OLUM_HAVA_SURE[i]
+			i += 1
+	else:
+		var t := _yer_n
+		var j := 0
+		while j < 4 and t >= OLUM_YER_SURE[j]:
+			t -= OLUM_YER_SURE[j]
+			j += 1
+		i = 4 + j
+	return _olum_on + str(i)
 
 
 ## v5.32: vurulan yüzeyin türü (Isabet.METAL / ORGANIK): kıvılcım rengi ve ses

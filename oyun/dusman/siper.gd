@@ -13,6 +13,10 @@ const HD_SET := ["c", "k", "m", "o", "t", "u", "x", "z"]
 const HD_YER := Vector2(9, -1)
 const HD_KESIM := -2.0    # çizimin bu y'nin altı torbanın içinde kalır (kesilir)
 const HD_NAMLU := Vector2(24, -11)
+# v5.39: ateş kareleri (<set>_ates_0..7) olan setlerde namlu ucu ve ağız alevi kare sırası
+# (_alev 5..1 -> kıvılcım, büyük alev, büyük alev, tepme, dönüş).
+const ATES_NAMLU := Vector2(31, -7)
+const ATES_SIRA := [0, 7, 6, 5, 5, 4]
 
 # Tek (küçük) setlerde kesim çizgisi tema harfine göre değişir.
 const TEK_KESIM := { "": 1.0, "e": 1.0, "f": 1.0, "n": -2.0 }
@@ -25,6 +29,7 @@ var _t := 0               # evrenin kalan karesi
 var _atis := 0
 var _alev := 0            # ağız alevi karesi
 var _hd := false
+var _ates_seti := false   # v5.39
 var _kesim := 1.0
 var _torba: Sprite2D      # nişancının önünde duran torba çizimi
 var _torba_anahtar := ""
@@ -38,6 +43,7 @@ func kur() -> void:
 	govde_kutu.monitorable = false
 	var ds: String = dunya.dusman_seti
 	_hd = ds in HD_SET
+	_ates_seti = _hd and Sprites.has(ds + "_ates_0")
 	_kesim = HD_KESIM if _hd else float(TEK_KESIM.get(ds, 1.0))
 	_torba_anahtar = (ds if ds != "" else "e") + "_26t_1"
 	kod = 39 if _hd else 38
@@ -81,7 +87,7 @@ func davran(_delta: float) -> void:
 
 func _ates() -> void:
 	var sol := kod_attr & 64 != 0
-	var n: Vector2 = HD_NAMLU if _hd else TEK_NAMLU
+	var n: Vector2 = (ATES_NAMLU if _ates_seti else HD_NAMLU) if _hd else TEK_NAMLU
 	nisanla_ates(global_position + Vector2(-n.x if sol else n.x, n.y), 2)
 	_alev = 5
 	_atis += 1
@@ -104,6 +110,8 @@ func vur(miktar: int, kaynak = null) -> bool:
 func _ciz() -> void:
 	if _hd and not olu:
 		kod = 36 if _alev > 0 else 39
+		if _ates_seti:
+			anahtar = "%s_ates_%d" % [dunya.dusman_seti, ATES_SIRA[clampi(_alev, 0, 5)]]
 	super._ciz()
 	if _torba == null:
 		return
