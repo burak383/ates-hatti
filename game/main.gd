@@ -807,14 +807,15 @@ func _gizli_son() -> void:
 	layer.add_child(root)
 	_text(root, "GİZLİ SON", Vector2(ORTA, 30), Color("8ff0ff"), true)
 	var satirlar := ["Beş parça yan yana gelince çekirdek yeniden ışıdı.",
-		"Kovan'ın sinyali kesilmişti; Demir Zihin ilk kez kendi sesiyle konuştu:",
+		"Kovan'ın sinyali kesilmişti;",
+		"Demir Zihin ilk kez kendi sesiyle konuştu:",   # v5.37: tek satırda ekran genişliğini dolduruyordu, ikiye bölündü
 		"\"Beni onlar uyandırdı. Siz susturdunuz. Borcumu ödeyeceğim.\"",
 		"O gece dünyanın bütün fabrikaları aynı anda çalıştı",
 		"ve Kovan'ın kalan yuvalarına doğru yürüdü.",
 		"Savaş bitti. Bu kez makineler bizim yanımızdaydı."]
 	var yazilar: Array = []
 	for i in satirlar.size():
-		var y := _text(root, satirlar[i], Vector2(ORTA, 70 + i * 17), Color("d6cdee") if i != 2 else Color("fff2a0"))
+		var y := _text(root, satirlar[i], Vector2(ORTA, 70 + i * 17), Color("d6cdee") if i != 3 else Color("fff2a0"))
 		y.modulate.a = 0.0
 		yazilar.append(y)
 	var hint := _text(root, "START", Vector2(ORTA, 200))
