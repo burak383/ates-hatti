@@ -11,6 +11,7 @@ var _t := 0
 var _evre := 0
 var _atis := 0
 var _kare := 0
+var _tepme := -1                  # v5.39: atıştan beri kare (geri tepme)
 
 
 func kur() -> void:
@@ -25,6 +26,14 @@ func kur() -> void:
 
 
 func davran(_delta: float) -> void:
+	# v5.39: yaylı geri tepme (yumurta atış yönünün tersine 1-2 px, ayakları sabit sayılır)
+	if _tepme >= 0:
+		_tepme += 1
+		sprite.position = Vector2((1.0 if _sola else -1.0) * TaretEfekt.tepme(_tepme, 1.5), 0)
+		if _tepme > 30:
+			_tepme = -1
+			sprite.position = Vector2.ZERO
+	renk = TaretEfekt.nabiz(dunya, can)
 	_t -= 1
 	var sx: float = global_position.x - dunya.cam.x
 	match _evre:
@@ -50,7 +59,10 @@ func davran(_delta: float) -> void:
 					_t = 12
 					can.zirhli = true
 					return
-				nisanla_ates(global_position + Vector2(NAMLU.x if _sola else -NAMLU.x, NAMLU.y), 1)
+				var agiz := global_position + Vector2(NAMLU.x if _sola else -NAMLU.x, NAMLU.y)
+				nisanla_ates(agiz, 1)
+				TaretEfekt.alev(dunya, agiz, Vector2.LEFT if _sola else Vector2.RIGHT, Color(1.0, 0.8, 0.4))
+				_tepme = 0
 				_atis -= 1
 				_t = 16
 		3:
@@ -63,5 +75,7 @@ func davran(_delta: float) -> void:
 
 
 func oldu() -> void:
+	# v5.39: kabuk parçaları yay çizip düşer
+	TaretEfekt.parcala(dunya, global_position + Vector2(0, -26), _vurus_yonu if _vurus_yonu != Vector2.ZERO else Vector2.UP, 10)
 	dunya.patlama(global_position + Vector2(0, -30), true)
 	patla(true)

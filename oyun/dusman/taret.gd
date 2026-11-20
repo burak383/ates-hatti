@@ -13,6 +13,8 @@ var _kare := 0
 var _nisan := 0
 var _donus := 0
 var _patlama := 0
+var _tepme := -1                  # v5.39: atıştan beri kare (geri tepme)
+var _tepme_yon := Vector2.ZERO
 
 
 func kur() -> void:
@@ -37,6 +39,15 @@ func _istenen() -> int:
 
 
 func davran(_delta: float) -> void:
+	# v5.39: yaylı geri tepme (1-2 px, atışın tersine) ve düşük canda kızıl nabız
+	if _tepme >= 0:
+		_tepme += 1
+		sprite.position = -_tepme_yon * TaretEfekt.tepme(_tepme)
+		if _tepme > 30:
+			_tepme = -1
+			sprite.position = Vector2.ZERO
+	if _evre == 3:
+		renk = TaretEfekt.nabiz(dunya, can)
 	match _evre:
 		1:
 			if global_position.x - dunya.cam.x < Dunya.VIEW.x - 32.0:
@@ -73,6 +84,9 @@ func davran(_delta: float) -> void:
 			var m = dunya.dusman_mermisi(global_position + PIVOT + d * 14.0, d * 120.0, tur, true)
 			if m:
 				dunya.ses("turret")
+				TaretEfekt.alev(dunya, global_position + PIVOT + d * 15.0, d)
+				_tepme = 0
+				_tepme_yon = d
 			_bekle = ates_arasi(0x58)
 
 
@@ -85,3 +99,7 @@ func oldu() -> void:
 				dunya.patlama(global_position + Vector2(randi_range(-8, 8), randi_range(-4, 10))))
 	kod = 0x40
 	renk = Color(0.45, 0.45, 0.5)
+	# v5.39: metal parçalar yay çizip düşer, kararmış gövde tüter
+	sprite.position = Vector2.ZERO
+	TaretEfekt.parcala(dunya, global_position + Vector2(0, 2), _vurus_yonu if _vurus_yonu != Vector2.ZERO else Vector2.UP, 12)
+	TaretEfekt.duman_tuttur(self, Vector2(0, 2), 200)

@@ -46,6 +46,30 @@ static func ver(d, namlu: Vector2, aci: float, v: SilahVerisi) -> void:
 		Parcacik.duman(namlu + Vector2.from_angle(aci) * 3.0, 1)
 
 
+## v5.39: DÜŞMAN namlu alevi (taretler). Oyuncununkiyle aynı çizim düğümü; sarı-turuncu
+## yıldız patlaması (ileri uzun, yanlara kısa, arkaya kıvılcım). `guc`: 1 normal, büyük taret 1.3.
+## HD ışığı EKRAN FLAŞLARI / PARLAK IŞIKLAR ayarlarına uyar.
+static func dusman(d, namlu: Vector2, aci: float, renk := Color(1.0, 0.55, 0.15), guc := 1.0) -> void:
+	if d == null or not is_instance_valid(d) or d.efektler == null:
+		return
+	var n: NamluAlevi = d.efektler.get_node_or_null("NamluAlevi")
+	if n == null:
+		n = NamluAlevi.new()
+		n.name = "NamluAlevi"
+		d.efektler.add_child(n)
+	var sure := 3
+	if Erisim.flas_kademe() == Erisim.FLAS_KAPALI:
+		sure = 2
+	n._aktif.append([namlu, aci, "dusman", renk, 1, sure, sure])
+	if n._aktif.size() > 8:
+		n._aktif.remove_at(0)
+	n.queue_redraw()
+	var g: float = 0.9 * guc * (0.15 + 0.85 * Erisim.flas_carpan())
+	if Erisim.yumusak():
+		g *= 0.7
+	HDIsik.parla(namlu, renk, 0.55 * guc, 5, g)
+
+
 ## HD ışığı: silaha göre; EKRAN FLAŞLARI ve PARLAK IŞIKLAR ayarlarına uyar
 ## (KAPALI kademede çok hafif, YUMUŞAK açıkken ayrıca kısık).
 static func _isik(namlu: Vector2, v: SilahVerisi) -> void:
@@ -116,6 +140,14 @@ func _cizim(m: Vector2, ea: float, kimlik: String, renk: Color, sev: int, kare: 
 	var son := kare >= toplam - 1                 # son kare: küçülmüş
 	var k := 0.6 if son else 1.0                  # son karede boyutlar kısalır
 	match kimlik:
+		"dusman":
+			# v5.39: taret / düşman topu: sarı-turuncu yıldız; ileri uzun, yanlara ve arkaya kısa
+			_isin(m, ea, 0.0, 5.5 * k, renk, 2.2, true)
+			_isin(m, ea, 40.0, 3.0 * k, renk, 2.0)
+			_isin(m, ea, -40.0, 3.0 * k, renk, 2.0)
+			_isin(m, ea, 85.0, 1.8 * k, renk, 2.0)
+			_isin(m, ea, -85.0, 1.8 * k, renk, 2.0)
+			_isin(m, ea, 180.0, 1.2, renk, 2.0)
 		"normal":
 			# tüfek: iğne yıldız (ileri uzun, yanlara iki kısa)
 			_isin(m, ea, 0.0, 5.0 * k, renk, s, true)
