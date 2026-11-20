@@ -189,7 +189,11 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 	if arka:
 		arka.modulate = Color(0.72, 0.7, 0.78)
 		# v5.37: iç mekân tuğla duvarının sert dikey kenarı kırık kenara çevrilir (yalnız görsel)
-		if tema in ["cekirdek", "karantina", "batik", "kalinti"]:
+		# v5.38: demir ve cekirdek temalarında duvar karoları SD dokusuyla örtülür (kırık kenar
+		# cekirdek'te doku renkleriyle ArkaDoku içinden çizilir); doku yoksa eski yol
+		if tema in ["demir", "cekirdek"] and ArkaDoku.uygula(arka as TileMapLayer, tema):
+			pass
+		elif tema in ["cekirdek", "karantina", "batik", "kalinti"]:
 			ArkaKenar.uygula(arka as TileMapLayer)
 	fizik.oku(tiles, get_node_or_null("Lav") as TileMapLayer, tir)
 	gw = fizik.gw

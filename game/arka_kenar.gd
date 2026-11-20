@@ -14,7 +14,9 @@ const GOLGE := [0.75, 0.55, 0.4, 0.28, 0.16, 0.08]   # sütun başına dolu piks
 
 
 ## arka: Arka TileMapLayer (modulate'ı bu düğümden miras alınır). Dönüş: kaldırılan sütun sayısı.
-static func uygula(arka: TileMapLayer) -> int:
+## v5.38: kap (isteğe bağlı) = ArkaDoku'nun dünya hizalı doku kaplaması (org: sol üst dünya px);
+## doluysa kenar pikselleri atlas yerine bu dokudan alınır (kenar ile duvar aynı görünür).
+static func uygula(arka: TileMapLayer, kap: Image = null, org: Vector2i = Vector2i.ZERO) -> int:
 	if arka == null or arka.tile_set == null:
 		return 0
 	var kaynak := arka.tile_set.get_source(0) as TileSetAtlasSource
@@ -47,7 +49,7 @@ static func uygula(arka: TileMapLayer) -> int:
 			var sx: int = g[0] if sol else g[1]
 			var ys: Array = sutlar[sx]
 			ys.sort()
-			var s := _serit(arka, atlas, ts, sx, ys, sol, rng)
+			var s := _serit(arka, atlas, ts, sx, ys, sol, rng, kap, org)
 			if s == null:
 				continue
 			for y in ys:
@@ -67,17 +69,29 @@ static func uygula(arka: TileMapLayer) -> int:
 	return n
 
 
-static func _serit(arka: TileMapLayer, atlas: Image, ts: Vector2i, sx: int, ys: Array, sol: bool, rng: RandomNumberGenerator) -> Image:
+## v5.38: bir kenar pikseli; kaplama dolu (alfa>0.5) ise ondan, değilse atlas karesinden.
+static func _px(arka: TileMapLayer, atlas: Image, ts: Vector2i, kap: Image, org: Vector2i, sx: int, cy: int, tx: int, ty: int) -> Color:
+	if kap != null:
+		var wx := sx * ts.x + tx - org.x
+		var wy := cy * ts.y + ty - org.y
+		if wx >= 0 and wy >= 0 and wx < kap.get_width() and wy < kap.get_height():
+			var p := kap.get_pixel(wx, wy)
+			if p.a > 0.5:
+				return p
+	var ac: Vector2i = arka.get_cell_atlas_coords(Vector2i(sx, cy))
+	return atlas.get_pixel(ac.x * ts.x + tx, ac.y * ts.y + ty)
+
+
+static func _serit(arka: TileMapLayer, atlas: Image, ts: Vector2i, sx: int, ys: Array, sol: bool, rng: RandomNumberGenerator, kap: Image = null, org: Vector2i = Vector2i.ZERO) -> Image:
 	var h := ys.size() * ts.y
 	var w := DIS + ts.x + IC
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	# renk sınırları: koyu kenar çizgisi için atlas karesinin en koyu rengi
 	var koyu := Color(1, 1, 1)
 	for i in ys.size():
-		var ac: Vector2i = arka.get_cell_atlas_coords(Vector2i(sx, ys[i]))
 		for ty in ts.y:
 			for tx in ts.x:
-				var p := atlas.get_pixel(ac.x * ts.x + tx, ac.y * ts.y + ty)
+				var p := _px(arka, atlas, ts, kap, org, sx, ys[i], tx, ty)
 				if p.a > 0.5 and p.get_luminance() < koyu.get_luminance():
 					koyu = p
 	# kopma derinliği profili (kurs başına), dıştan içe px; eksi: dışa taşan tuğla
@@ -95,14 +109,13 @@ static func _serit(arka: TileMapLayer, atlas: Image, ts: Vector2i, sx: int, ys: 
 	for y in h:
 		var c: int = derin[y / KURS]
 		var tile_i: int = y / ts.y
-		var ac2: Vector2i = arka.get_cell_atlas_coords(Vector2i(sx, ys[tile_i]))
 		for o in range(-DIS, ts.x):
 			if o < c:
 				continue
 			var tx := o if o >= 0 else o + ts.x      # dışa taşan: aynı kurstan komşu piksel
 			if not sol:
 				tx = ts.x - 1 - tx
-			var p := atlas.get_pixel(ac2.x * ts.x + tx, ac2.y * ts.y + (y % ts.y))
+			var p := _px(arka, atlas, ts, kap, org, sx, ys[tile_i], tx, y % ts.y)
 			if p.a < 0.5:
 				continue
 			img.set_pixel(o + DIS, y, p)
