@@ -1,6 +1,16 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.38 - 2. VE 11. BÖLÜM GÖRSELLERİ
+----------------------------------
+* 2. bölüm: gökyüzünü örten düz mor katman kaldırıldı; yerinde gün
+  batımında yüksek fırınlı, bacalı bir çelikhane sahnesi (SD). Önündeki
+  koyu fabrika silüetleri derinlik verir.
+* 2. bölüm arka duvarı artık düz lacivert ızgara değil: tuğla, boru ve
+  havalandırmalı çelik duvar dokusu (koyu, oyun okunurluğu korunarak).
+* 11. bölüm (ve aynı temayı kullanan iç mekânlar) arka duvarına kömür
+  grisi reaktör paneli dokusu; kırık kenarlar korunur.
+
 v5.37 - CİLA 2: GÖRSEL DENETİM
 ------------------------------
 * 21 bölüm ve bütün ekranlar (menüler, hikaye, harita, geçiş, sonuç,
