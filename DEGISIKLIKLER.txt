@@ -1,6 +1,26 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.41 - KARAKTER SEÇİMİ VE YENİ ÇİZİMLER
+----------------------------------------
+* KARAKTER SEÇ (ana menü): her oyuncu kendi karakterini seçer.
+  - Mavi Komando (açık), Kamuflaj (mağaza 600 kr), Mor Muhafız (oyunu
+    bir kez bitir), Öncü-07 (mağaza 900 kr), Kızıl Muhafız (oyunu ZOR'da
+    bitir). Kilitliler gri silüetle ve açılma koşuluyla görünür.
+  - Öncü-07 ve Kızıl Muhafız'ın bütün animasyonları kullanıcının
+    çizimlerinden: duruş, 8 karelik koşu, dört nişan yönü, yatma,
+    zıplama, ateş, vurulma ve ölüm. Kızıl Muhafız'ın pelerini dalgalanır.
+* Örümcek robot yeni tasarımla (yeşil-turuncu mekanik örümcek): yürüme,
+  uyarılı pençe saldırısı, yeşil-mor patlamalı ölüm.
+* Ara patronlar Kaya ve Tırpan artık çizilmiş karelerle hareket eder
+  (bekleme, yürüme, saldırı, ölüm); vuruş kutuları karelere göre.
+* Yeni efektler: küçük patlama, isabet kıvılcımı, içinde silah ikonu olan
+  kapsül, oyuncu koruma kalkanı baloncuğu, duman.
+* Yardımcı dronlar (saldırı/kalkan/avcı), paraşütlü ikmal sandığı,
+  zırhlı araç "Çelik Kaplan" (dönen kule, namlu alevi, hasar dumanı,
+  patlama ve enkaz), 4 aşamalı kırılabilir siper ve geçiş araçları
+  (helikopter, kamyon, hücumbot, mekik) yeniden çizildi.
+
 v5.40 - YENGEÇ VE KOMANDO ANİMASYONLARI (KULLANICI ÇİZİMLERİ)
 ------------------------------------------------------------
 * Yengeç robot (2. perde): yeni 8 karelik yürüme (kare hızı adıma bağlı),
