@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "canvas": [
+    96,
+    96
+  ],
+  "pixel_art": true,
+  "frames": {
+    "Kizil_Muhafiz": {
+      "bekleme": 8,
+      "kosu": 8,
+      "ates": 8,
+      "dik_yukari": 2,
+      "capraz_yukari": 2,
+      "capraz_asagi": 2,
+      "kosu_dik_yukari": 8,
+      "kosu_capraz_yukari": 8,
+      "kosu_capraz_asagi": 8,
+      "yatarak_nisan": 2,
+      "ziplama": 8,
+      "vurulma": 6,
+      "olum": 12
+    },
+    "Oncu_07": {
+      "bekleme": 8,
+      "kosu": 8,
+      "ates": 8,
+      "dik_yukari": 2,
+      "capraz_yukari": 2,
+      "capraz_asagi": 2,
+      "kosu_dik_yukari": 8,
+      "kosu_capraz_yukari": 8,
+      "kosu_capraz_asagi": 8,
+      "yatarak_nisan": 2,
+      "ziplama": 8,
+      "vurulma": 6,
+      "olum": 12
+    }
+  },
+  "notes": "Articulated procedural pixel drawing with independent legs, aim angles, helmet, gun, and cape; not individually hand-painted. Check against your game hitboxes and foot locking."
+}

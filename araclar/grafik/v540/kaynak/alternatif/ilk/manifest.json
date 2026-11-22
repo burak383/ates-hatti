@@ -1,0 +1,66 @@
+{
+  "Kizil_Muhafiz": {
+    "bekleme": {
+      "kare": 8,
+      "tuval": "192x192",
+      "sprite_sheet": "bekleme_spritesheet.png"
+    },
+    "yurume": {
+      "kare": 8,
+      "tuval": "192x192",
+      "sprite_sheet": "yurume_spritesheet.png"
+    },
+    "ates": {
+      "kare": 8,
+      "tuval": "192x192",
+      "sprite_sheet": "ates_spritesheet.png"
+    },
+    "vurulma": {
+      "kare": 6,
+      "tuval": "192x192",
+      "sprite_sheet": "vurulma_spritesheet.png"
+    },
+    "olum": {
+      "kare": 12,
+      "tuval": "192x192",
+      "sprite_sheet": "olum_spritesheet.png"
+    },
+    "ziplama": {
+      "kare": 8,
+      "tuval": "192x192",
+      "sprite_sheet": "ziplama_spritesheet.png"
+    }
+  },
+  "Oncu_07": {
+    "bekleme": {
+      "kare": 8,
+      "tuval": "192x192",
+      "sprite_sheet": "bekleme_spritesheet.png"
+    },
+    "yurume": {
+      "kare": 8,
+      "tuval": "192x192",
+      "sprite_sheet": "yurume_spritesheet.png"
+    },
+    "ates": {
+      "kare": 8,
+      "tuval": "192x192",
+      "sprite_sheet": "ates_spritesheet.png"
+    },
+    "vurulma": {
+      "kare": 6,
+      "tuval": "192x192",
+      "sprite_sheet": "vurulma_spritesheet.png"
+    },
+    "olum": {
+      "kare": 12,
+      "tuval": "192x192",
+      "sprite_sheet": "olum_spritesheet.png"
+    },
+    "ziplama": {
+      "kare": 8,
+      "tuval": "192x192",
+      "sprite_sheet": "ziplama_spritesheet.png"
+    }
+  }
+}
