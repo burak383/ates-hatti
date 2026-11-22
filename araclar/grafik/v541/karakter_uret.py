@@ -42,8 +42,7 @@ YUKSEKLIK = 46               # mavi komandonun boyu (ziplamada ortalama icin)
 RENK_SAYISI = 32
 
 # hucre (satir, sutun) -> ad
-HUCRE = {"dur": (0, 0), "k0": (0, 1), "k1": (0, 2), "k2": (0, 3), "k3": (1, 0), "k4": (1, 1), "k5": (1, 2),
-         "gecis": (1, 3), "ates": (2, 0), "cu": (2, 1), "yu": (2, 2), "cd": (2, 3), "yat": (3, 0),
+HUCRE = {"dur": (0, 0), "gecis": (1, 3), "ates": (2, 0), "cu": (2, 1), "yu": (2, 2), "cd": (2, 3), "yat": (3, 0),
          "z1": (3, 1), "z2": (3, 2), "inis": (3, 3)}
 
 
@@ -383,6 +382,34 @@ def km_vurulma_olum():
         cikti[ad] = kare_hazirla(rgb, m, olcek, alt=alt, cx=cx)
     return cikti, olcek
 
+
+# 8 karelik kosu dongusu (kullanicinin ek sayfalari): kaynak/o7_kosu8.png, kaynak/km_kosu8.png (siyah zemin,
+# tek satir, yazisiz). v2 sayfasindaki 6 karelik kosunun yerine gecer; capraz / dik nisan birlesimleri de bu
+# kareler arasindan yeniden uretilir. Kareler soldan saga 8 bilesen.
+KOSU8 = {"o7": "o7_kosu8.png", "km": "km_kosu8.png"}
+KOSU_KARE = 8
+
+
+def kosu8(on):
+    a = np.array(Image.open(os.path.join(KOK, "araclar/grafik/v541/kaynak", KOSU8[on])).convert("RGB")).astype(np.float64)
+    m = a.max(2) > 28
+    lab, n = ndimage.label(ndimage.binary_dilation(m, iterations=4), structure=np.ones((3, 3)))
+    parcalar = []
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        h = sl[0].stop - sl[0].start
+        w = sl[1].stop - sl[1].start
+        if h * w > 600:
+            parcalar.append((sl[1].start, i, sl))
+    parcalar.sort()
+    assert len(parcalar) == KOSU_KARE, len(parcalar)
+    kareler = []
+    for _, i, sl in parcalar:
+        y0, y1, x0, x1 = max(0, sl[0].start - 4), sl[0].stop + 4, max(0, sl[1].start - 4), sl[1].stop + 4
+        mm = m[y0:y1, x0:x1] & ndimage.binary_dilation(lab[y0:y1, x0:x1] == i, iterations=4)
+        mm = ndimage.binary_fill_holes(mm)
+        kareler.append((a[y0:y1, x0:x1], mm))
+    return kareler
+
 # ------------------------------------------------------------- ana akis --------
 def uret(on):
     ayar = KARAKTERLER[on]
@@ -400,6 +427,13 @@ def uret(on):
     kv = {}
     for ad, (rgb, m) in ham.items():
         kv[ad] = kare_hazirla(rgb, m, olcek, yat=(ad == "yat"))
+    y0d, y1d, _, _ = sinirlar(kv["dur"])
+    kk8 = kosu8(on)
+    h8 = float(np.median([np.ptp(np.where(m.any(1))[0]) + 1 for _, m in kk8]))
+    olcek8 = (y1d - y0d) / h8
+    print(on, "kosu8 olcegi: %.4f" % olcek8)
+    for i, (rgb, m) in enumerate(kk8):
+        kv["r%d" % i] = kare_hazirla(rgb, m, olcek8)
     # ziplama / inis: yuksekligi YUKSEKLIK'e gore ortala (alt bosluk)
     for ad in ("z1", "z2"):
         y0, y1, _, _ = sinirlar(kv[ad])
@@ -425,8 +459,8 @@ def uret(on):
     kirp_yaz(govde_alcalt(kv["dur"], bel, 1), on + "_bekle_1", cikti)
     kirp_yaz(kv["yat"], on + "_yat", cikti)
     kirp_yaz(kv["inis"], on + "_inis", cikti)
-    for i in range(6):
-        k = kv["k%d" % i]
+    for i in range(KOSU_KARE):
+        k = kv["r%d" % i]
         kirp_yaz(k, "%s_kos_n_%d" % (on, i), cikti)
         kirp_yaz(birlestir(kv["cu"], k, bel), "%s_kos_u_%d" % (on, i), cikti)
         kirp_yaz(birlestir(kv["cd"], k, bel), "%s_kos_d_%d" % (on, i), cikti)
@@ -497,11 +531,11 @@ def namlu_tablosu(on, kv, cikti):
     ekle(5, YER, uc_nokta(kanvas("yat"), "sag"))
     ekle(4, YER, uc_nokta(kanvas("yat"), "sag"))
     for d_, ad in ((KOS, "kos_%s_%d"), ):
-        un = [uc_nokta(kanvas(ad % ("n", i)), "sag") for i in range(6)]
+        un = [uc_nokta(kanvas(ad % ("n", i)), "sag") for i in range(KOSU_KARE)]
         ekle(2, KOS, (np.mean([u[0] for u in un]), np.mean([u[1] for u in un])))
-        uu = [uc_nokta(kanvas(ad % ("u", i)), "cu") for i in range(6)]
+        uu = [uc_nokta(kanvas(ad % ("u", i)), "cu") for i in range(KOSU_KARE)]
         ekle(1, KOS, (np.mean([u[0] for u in uu]), np.mean([u[1] for u in uu])))
-        ud = [uc_nokta(kanvas(ad % ("d", i)), "cd") for i in range(6)]
+        ud = [uc_nokta(kanvas(ad % ("d", i)), "cd") for i in range(KOSU_KARE)]
         ekle(3, KOS, (np.mean([u[0] for u in ud]), np.mean([u[1] for u in ud])))
     ekle(2, HAVA, uc_nokta(kanvas("zipla_f_0"), "sag"))
     ekle(1, HAVA, uc_nokta(kanvas("zipla_u_0"), "cu"))
