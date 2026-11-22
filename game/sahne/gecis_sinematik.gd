@@ -243,15 +243,9 @@ func _katman(k: int) -> Arka:
 
 func _askerleri_kur() -> void:
 	var n := 2 if iki else 1
-	var boya: ShaderMaterial = null
 	for i in n:
 		var s := Sprites.make_sprite()
-		if i == 1:
-			if boya == null:
-				boya = ShaderMaterial.new()
-				boya.shader = preload("res://oyun/oyuncu/silah_boya.gdshader")
-				boya.set_shader_parameter("ikinci", true)
-			s.material = boya
+		s.material = Gorunum.malzeme(i + 1)       # v5.41: oyuncunun seçtiği görünüm (palet / ton)
 		add_child(s)
 		_askerler.append([s, i * (10 if _yerli() else 16), 0])
 	if _yerli():
@@ -845,7 +839,10 @@ func ip_nokta(f: float) -> Vector2:
 # ---------------------------------------------------------- askerler ----
 
 func _kare_anahtar(kos: bool, i: int) -> String:
-	var on: String = Ayar.karakter_onek()
+	var on: String = Gorunum.onek(i + 1)
+	if on in ["o7", "km"]:
+		# v5.41: kendi karelerine sahip görünümler (6 kareli koşu, KosFaz fazından)
+		return "%s_kos_n_%d" % [on, posmod(_t + i * 11, 52) * 8 / 52] if kos else "%s_dur" % on
 	if kos:
 		if on == "pg":
 			# v5.36: 40 kareli koşu döngüsü, faz tablosundan (ayak kaymaz)
@@ -919,7 +916,7 @@ func _asker_heli(s: Sprite2D, i: int, gec: int) -> void:
 		_askerler[i][2] = 1
 		var p := ip_nokta(f)
 		var k := "pg_merdiven_%d_0" % ((_t / 6) % 4)
-		if Ayar.karakter_onek() != "pg" or not Sprites.has(k):
+		if Gorunum.onek(i + 1) != "pg" or not Sprites.has(k):
 			k = _kare_anahtar(false, i)
 		Sprites.show(s, k)
 		var ol := clampf(_arac_olcek / 2.0, 0.62, 1.0)
@@ -939,7 +936,7 @@ func _asker_ip_kay(s: Sprite2D, i: int, gec: int) -> void:
 	var p := ip_nokta(clampf(q, 0.0, 1.0)) if _ip_acik else Vector2(HX, GY + 4.0)
 	p.x = lerpf(p.x, HX, q * q)    # inince ipin sallanmasından bağımsız yerinde durur
 	var k := "pg_merdiven_%d_0" % ((_t / 6) % 4)
-	if q >= 1.0 or Ayar.karakter_onek() != "pg" or not Sprites.has(k):
+	if q >= 1.0 or Gorunum.onek(i + 1) != "pg" or not Sprites.has(k):
 		k = _kare_anahtar(false, i)
 	Sprites.show(s, k)
 	s.scale = Vector2(0.62, 0.62)
@@ -955,23 +952,27 @@ func _poz(s: Sprite2D, ayak: Vector2, anahtar: String, ters: bool, ol: float, sx
 
 
 ## Çömelme karesi (oyuncu sprite'ının eğimde diz çöken karesi, 0x23; P2 rengi malzemeden gelir).
-func _coke_anahtar() -> String:
-	var k: String = Ayar.karakter_onek() + "_23_0"
+func _coke_anahtar(i := 0) -> String:
+	var k: String = Gorunum.onek(i + 1) + "_23_0"
+	if Gorunum.onek(i + 1) in ["o7", "km"]:
+		k = Gorunum.onek(i + 1) + "_inis"
 	if Sprites.has(k):
 		return k
-	return _kare_anahtar(false, 0)
+	return _kare_anahtar(false, i)
 
 
 ## Ayakta durma karesi (0x08; 0x02 koşu adımıdır).
-func _dur_anahtar() -> String:
-	var k: String = Ayar.karakter_onek() + "_08_0"
+func _dur_anahtar(i := 0) -> String:
+	var k: String = Gorunum.onek(i + 1) + "_08_0"
+	if Gorunum.onek(i + 1) in ["o7", "km"]:
+		k = Gorunum.onek(i + 1) + "_dur"
 	if Sprites.has(k):
 		return k
-	return _kare_anahtar(false, 0)
+	return _kare_anahtar(false, i)
 
 
-func _hava_anahtar(yukari: bool) -> String:
-	var on: String = Ayar.karakter_onek()
+func _hava_anahtar(yukari: bool, i := 0) -> String:
+	var on: String = Gorunum.onek(i + 1)
 	var k := on + "_zipla_f_0"
 	if yukari and Sprites.has(k):
 		return k
@@ -1010,7 +1011,7 @@ func _asker_yerli(s: Sprite2D, i: int, _gec: int) -> void:
 		var ee := yumusak(q)
 		var ayak := yer.lerp(hedef, ee) + Vector2(0.0, -14.0 * sin(PI * q))
 		# havada uzar; ilk yarıda yukarı bakan atlayış karesi, sonra düşüş
-		_poz(s, ayak, _hava_anahtar(q < 0.55), ters, ol, 1.0 - 0.05 * sin(PI * q), 1.0 + 0.1 * sin(PI * q))
+		_poz(s, ayak, _hava_anahtar(q < 0.55, i), ters, ol, 1.0 - 0.05 * sin(PI * q), 1.0 + 0.1 * sin(PI * q))
 		return
 	if _t < bz[2]:
 		# iniş: ezilme
@@ -1026,14 +1027,14 @@ func _asker_yerli(s: Sprite2D, i: int, _gec: int) -> void:
 		# koltukta çömelir: önce hafif ezilir, sonra çömelme karesine geçip oturur
 		var q3 := float(_t - bz[3]) / 10.0
 		if q3 < 0.4:
-			_poz(s, _kt(koltuk), _dur_anahtar(), ters, ol, 1.0, 1.0 - 0.14 * yumusak(q3 / 0.4))
+			_poz(s, _kt(koltuk), _dur_anahtar(i), ters, ol, 1.0, 1.0 - 0.14 * yumusak(q3 / 0.4))
 		else:
 			var e3 := yumusak((q3 - 0.4) / 0.6)
-			_poz(s, _kt(koltuk + Vector2(0.0, coke * e3)), _coke_anahtar(), ters, ol, 1.0, lerpf(0.93, 1.0, e3))
+			_poz(s, _kt(koltuk + Vector2(0.0, coke * e3)), _coke_anahtar(i), ters, ol, 1.0, lerpf(0.93, 1.0, e3))
 		return
 	if _t < iz[0]:
 		# yolculuk: kasada oturur
-		_poz(s, oturan, _coke_anahtar(), ters, ol)
+		_poz(s, oturan, _coke_anahtar(i), ters, ol)
 		return
 	# --- hedefte iniş: ayağa kalkar, kapağa / kıça yürür, yere atlar
 	var gy := GY
@@ -1045,9 +1046,9 @@ func _asker_yerli(s: Sprite2D, i: int, _gec: int) -> void:
 		var q4 := float(_t - iz[0]) / 8.0
 		if q4 < 0.5:
 			var e4 := yumusak(q4 / 0.5)
-			_poz(s, _kt(koltuk + Vector2(0.0, coke * (1.0 - e4))), _coke_anahtar(), ters, ol, 1.0, lerpf(1.0, 0.9, e4))
+			_poz(s, _kt(koltuk + Vector2(0.0, coke * (1.0 - e4))), _coke_anahtar(i), ters, ol, 1.0, lerpf(1.0, 0.9, e4))
 		else:
-			_poz(s, _kt(koltuk), _dur_anahtar(), ters, ol, 1.0, lerpf(0.9, 1.0, yumusak((q4 - 0.5) / 0.5)))
+			_poz(s, _kt(koltuk), _dur_anahtar(i), ters, ol, 1.0, lerpf(0.9, 1.0, yumusak((q4 - 0.5) / 0.5)))
 		return
 	if _t < iz[2]:
 		var d2 := float(_t - iz[1]) * GEZ_HIZ
@@ -1058,7 +1059,7 @@ func _asker_yerli(s: Sprite2D, i: int, _gec: int) -> void:
 		var ol5 := lerpf(ol, kucuk, q5)
 		var e5 := yumusak(q5)
 		var ay5 := uc.lerp(yere, e5) + Vector2(0.0, -12.0 * sin(PI * q5))
-		_poz(s, ay5, _hava_anahtar(q5 < 0.5), not ters, ol5, 1.0 - 0.05 * sin(PI * q5), 1.0 + 0.1 * sin(PI * q5))
+		_poz(s, ay5, _hava_anahtar(q5 < 0.5, i), not ters, ol5, 1.0 - 0.05 * sin(PI * q5), 1.0 + 0.1 * sin(PI * q5))
 		return
 	if _t < iz[4]:
 		var q6 := float(_t - iz[3]) / 3.0
@@ -1069,7 +1070,7 @@ func _asker_yerli(s: Sprite2D, i: int, _gec: int) -> void:
 		_poz(s, yere.lerp(bitis, q7), _kare_anahtar(true, i), not ters, kucuk)
 		return
 	# vardı: ileri (yolculuk yönüne) döner
-	_poz(s, bitis, _dur_anahtar(), ters, kucuk)
+	_poz(s, bitis, _dur_anahtar(i), ters, kucuk)
 
 
 ## Yerde komandonun atlayış noktasının x'i (aracın durma yerine göre).

@@ -95,7 +95,11 @@ func _ready() -> void:
 	asker.scale = Vector2(3, 3)
 	add_child(asker)
 	var on: String = Ayar.KARAKTER_ONEK[clampi(karakter, 0, Ayar.KARAKTER_ONEK.size() - 1)]
-	Sprites.show(asker, "%s_02_0" % on)
+	if on == "pg":
+		# v5.41: seçili görünüm (1. oyuncu)
+		on = Gorunum.onek(1)
+		asker.material = Gorunum.malzeme(1)
+	Sprites.show(asker, "%s_dur" % on if on in ["o7", "km"] else "%s_02_0" % on)
 	var sure: int = int(ist.get("sure", 0)) / 60
 	var isabet := 0
 	if int(ist.get("atis", 0)) > 0:

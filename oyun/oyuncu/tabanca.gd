@@ -144,7 +144,7 @@ func ates() -> void:
 	geri_tepme = 0.28 if o.suda or o.girdi.yatay() != 0.0 else 0.08
 	var egimde: bool = v.yayilim == 0.0 and o.egimde()
 	var aci := aci_derece(o.nisan, egimde)
-	var namlu: Vector2 = o.global_position + namlu_konum(o.nisan, egimde, durum())
+	var namlu: Vector2 = o.global_position + namlu_konum(o.nisan, egimde, durum(), o.no)
 	var kiz := kizgin()
 
 
@@ -204,7 +204,7 @@ func durum() -> int:
 	return KOS if o.girdi.yatay() != 0.0 else YER
 
 
-static func namlu_konum(nisan: int, egimde: bool, durum_ := YER) -> Vector2:
+static func namlu_konum(nisan: int, egimde: bool, durum_ := YER, no := 0) -> Vector2:
 	var sag := nisan <= 6
 	var i := nisan if sag else 12 - nisan
 	var m: Vector2 = NISANLAR[i][1]
@@ -212,8 +212,15 @@ static func namlu_konum(nisan: int, egimde: bool, durum_ := YER) -> Vector2:
 		m.y = EGIM_YUKARI_NAMLU
 	if Ayar.karakter_onek() == "pg":
 		# KOMANDO'nun silahı daha uzun: o pozun karesindeki namlu ucu
+		var on := Gorunum.onek(no) if no > 0 else "pg"
 		for d in [durum_, KOS, YER, HAVA]:
-			if KOMANDO_NAMLU.has(Vector2i(i, d)):
+			# v5.41: ÖNCÜ-07 / KIZIL MUHAFIZ: karelerinden ölçülen tablo (karakter_namlu.json)
+			if on != "pg":
+				var v = Gorunum.namlu(on, i, d)
+				if v != null:
+					m = v
+					break
+			elif KOMANDO_NAMLU.has(Vector2i(i, d)):
 				m = KOMANDO_NAMLU[Vector2i(i, d)]
 				break
 	if durum_ == SU:

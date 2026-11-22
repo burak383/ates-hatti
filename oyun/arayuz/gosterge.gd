@@ -226,6 +226,8 @@ class Ust extends Node2D:
 			draw_rect(Rect2(r.position.x, r.position.y + y, r.size.x, 1),
 				Color(0.22, 0.15, 0.36).lerp(Color(0.07, 0.04, 0.13), k))
 		var tex: Texture2D = portre.get(pre + ("_2" if no == 2 else ""), portre["pg"])
+		if pre == "pg":
+			tex = Gorunum.portre(no)       # v5.41: seçili görünümün portresi (palet / Öncü-07 / Kızıl Muhafız)
 		if tex:
 			draw_texture_rect_region(tex, Rect2(p.x + 2, p.y + 3, 18, 16), Rect2(0, 0, 18, 16),
 				Color(1, 1, 1, 0.35) if disarida else Color.WHITE)

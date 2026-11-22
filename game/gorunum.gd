@@ -1,0 +1,228 @@
+## v5.41: oyuncu GÖRÜNÜMLERİ (KARAKTER seçimi). Beş görünüm: MAVİ KOMANDO (varsayılan), KAMUFLAJ ve MOR
+## MUHAFIZ (aynı komando çizimi, ÇALIŞMA ZAMANI PALETİ: silah_boya.gdshader'daki palet_a / palet_b
+## tablosu; ek dosya yok), ÖNCÜ-07 ve KIZIL MUHAFIZ (kendi el çizimi kareleri: "o7_*", "km_*";
+## araclar/grafik/v541/karakter_uret.py üretir). Oyuncu başına seçim Ayar.gorunum'da.
+## Kilitler: Mavi açık; Kamuflaj mağazadan (600 kredi); Mor Muhafız oyunu bir kez bitirince;
+## Öncü-07 mağazadan (900); Kızıl Muhafız oyunu ZOR'da bitirince. Açılanlar Ayar.gorunum_acik'ta.
+## Test: --karakter ID, --karakter2 ID (kilide bakmaz, kaydedilmez), --tum-kilitler-acik.
+class_name Gorunum
+extends RefCounted
+
+const LISTE := [
+	{"id": "mavi", "ad": "MAVİ KOMANDO", "onek": "pg", "palet": "", "kilit": "acik"},
+	{"id": "kamuflaj", "ad": "KAMUFLAJ", "onek": "pg", "palet": "kamuflaj", "kilit": "magaza", "fiyat": 600},
+	{"id": "mor", "ad": "MOR MUHAFIZ", "onek": "pg", "palet": "mor", "kilit": "bitir"},
+	{"id": "oncu07", "ad": "ÖNCÜ-07", "onek": "o7", "palet": "", "kilit": "magaza", "fiyat": 900},
+	{"id": "kizil", "ad": "KIZIL MUHAFIZ", "onek": "km", "palet": "", "kilit": "zor"},
+]
+
+## Doğuş ışık sütunu ve atılma hayaletlerinin rengi: [ışık, hayalet] ("ikinci": iki oyuncu aynı MAVİ'deyse P2).
+const ISIK := {
+	"mavi": [Color(0.55, 0.85, 1.0), Color(0.45, 0.95, 1.6)],
+	"ikinci": [Color(0.6, 1.0, 0.6), Color(0.6, 1.5, 0.6)],
+	"kamuflaj": [Color(0.65, 1.0, 0.55), Color(0.7, 1.4, 0.6)],
+	"mor": [Color(0.75, 0.6, 1.0), Color(1.1, 0.7, 1.6)],
+	"oncu07": [Color(1.0, 0.7, 0.4), Color(1.6, 1.0, 0.55)],
+	"kizil": [Color(1.0, 0.5, 0.45), Color(1.6, 0.6, 0.55)],
+}
+
+## Mavi komandonun 21 renginden palet eşlemesi (kaynak RGB -> hedef RGB). Gri / siyah ve namlu alevi
+## renkleri aynen kalır. Hedefler kullanıcının renk örneği GIF'lerinden (renk_kamuflaj.gif,
+## renk_mor.gif) seçildi: yeşil + bej + turuncu; mor + sarı + camgöbeği.
+const PALETLER := {
+	"kamuflaj": [
+		[[121, 155, 244], [59, 97, 54]], [[28, 89, 140], [34, 55, 32]], [[149, 175, 247], [221, 175, 98]],
+		[[211, 245, 255], [238, 205, 140]], [[118, 179, 200], [86, 140, 80]],
+		[[225, 36, 15], [223, 59, 9]], [[140, 32, 33], [150, 40, 8]], [[239, 90, 90], [240, 110, 50]],
+		[[230, 122, 93], [238, 140, 70]], [[255, 180, 150], [255, 205, 150]],
+	],
+	"mor": [
+		[[121, 155, 244], [91, 46, 141]], [[28, 89, 140], [56, 26, 91]], [[149, 175, 247], [132, 81, 192]],
+		[[211, 245, 255], [211, 177, 247]], [[118, 179, 200], [70, 200, 215]],
+		[[225, 36, 15], [246, 197, 68]], [[140, 32, 33], [200, 146, 34]], [[239, 90, 90], [251, 214, 94]],
+		[[230, 122, 93], [251, 222, 120]], [[255, 180, 150], [255, 232, 170]],
+	],
+}
+
+## Test bayrağıyla zorla açılanlar (--karakter ID) ve hepsini açan bayrak (--tum-kilitler-acik).
+static var zorla: Array = []
+static var tum_acik := false
+static var _portre_onbellek := {}
+static var _namlu_tablo := {}
+static var _namlu_yuklu := false
+
+
+static func bul(id: String) -> Dictionary:
+	for g in LISTE:
+		if g.id == id:
+			return g
+	return LISTE[0]
+
+
+static func sira(id: String) -> int:
+	for i in LISTE.size():
+		if LISTE[i].id == id:
+			return i
+	return 0
+
+
+static func acik_mi(id: String) -> bool:
+	if tum_acik or id in zorla or id in Ayar.gorunum_acik:
+		return true
+	return str(bul(id).kilit) == "acik"
+
+
+## Kilitliyken gösterilen açılma koşulu.
+static func kilit_yazisi(id: String) -> String:
+	var g := bul(id)
+	match str(g.kilit):
+		"magaza":
+			return "MAĞAZADAN AL: %d KREDİ" % int(g.fiyat)
+		"bitir":
+			return "OYUNU BİR KEZ BİTİR"
+		"zor":
+			return "OYUNU ZOR'DA BİTİR"
+	return ""
+
+
+## Oyuncu `no` (1 / 2) için etkin görünüm: seçili kimlik (kilitliyse MAVİ).
+static func secili(no: int) -> String:
+	var id := str(Ayar.gorunum[clampi(no - 1, 0, 1)])
+	return id if acik_mi(id) else "mavi"
+
+
+## {id, onek, palet, ikinci, ton}: iki oyuncu aynı görünümdeyse ikincisinin tonu otomatik farklıdır
+## (MAVİ'de eski yeşil / sarı çevirme, ötekilerde renk halkası yarım tur).
+static func cozum(no: int) -> Dictionary:
+	var id := secili(no)
+	var g := bul(id)
+	var ikinci := false
+	var ton := 0.0
+	if no == 2 and id == secili(1):
+		if id == "mavi":
+			ikinci = true
+		else:
+			ton = 0.5
+	return {"id": id, "onek": str(g.onek), "palet": str(g.palet), "ikinci": ikinci, "ton": ton}
+
+
+## Kare anahtarı ön eki: KLASİK seçiliyse "p", yoksa görünümün öneki ("pg" / "o7" / "km").
+static func onek(no: int) -> String:
+	if Ayar.karakter_onek() != "pg":
+		return Ayar.karakter_onek()
+	return str(cozum(no).onek)
+
+
+## Kendi kareleri olan görünüm (palet değil): "o7" / "km".
+static func ozel(no: int) -> bool:
+	return onek(no) in ["o7", "km"]
+
+
+static func isik_rengi(no: int, hayalet := false) -> Color:
+	var c := cozum(no)
+	var k: String = "ikinci" if c.ikinci else str(c.id)
+	return ISIK[k][1 if hayalet else 0]
+
+
+## Gölgelendirici malzemesine paleti / tonu yazar (oyuncu `no`'nun etkin görünümü).
+static func boya_uygula(m: ShaderMaterial, no: int) -> void:
+	var c := cozum(no)
+	boya_id(m, str(c.id), float(c.ton), bool(c.ikinci), onek(no) == "pg")
+
+
+## Verilen görünüm kimliğinin paletini yazar (KARAKTER SEÇ önizlemesi için de).
+static func boya_id(m: ShaderMaterial, id: String, ton := 0.0, ikinci := false, palet_acik := true) -> void:
+	m.set_shader_parameter("ikinci", ikinci)
+	m.set_shader_parameter("ton_kaydir", ton)
+	var tablo: Array = PALETLER.get(str(bul(id).palet), [])
+	var a := PackedVector3Array()
+	var b := PackedVector3Array()
+	for i in 24:
+		if i < tablo.size():
+			a.append(Vector3(tablo[i][0][0], tablo[i][0][1], tablo[i][0][2]) / 255.0)
+			b.append(Vector3(tablo[i][1][0], tablo[i][1][1], tablo[i][1][2]) / 255.0)
+		else:
+			a.append(Vector3.ZERO)
+			b.append(Vector3.ZERO)
+	m.set_shader_parameter("palet_a", a)
+	m.set_shader_parameter("palet_b", b)
+	m.set_shader_parameter("palet_n", tablo.size() if palet_acik else 0)
+
+
+static func malzeme(no: int) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://oyun/oyuncu/silah_boya.gdshader")
+	boya_uygula(m, no)
+	return m
+
+
+## Namlu ucu tablosu ("nisan,durum" -> [x, y]); yalnız o7 / km (assets/v57/sprite/karakter_namlu.json).
+static func namlu(on: String, nisan: int, durum: int) -> Variant:
+	if not _namlu_yuklu:
+		_namlu_yuklu = true
+		var yol := "res://assets/v57/sprite/karakter_namlu.json"
+		if FileAccess.file_exists(yol):
+			var d = JSON.parse_string(FileAccess.get_file_as_string(yol))
+			if d is Dictionary:
+				_namlu_tablo = d
+	var t: Dictionary = _namlu_tablo.get(on, {})
+	var v = t.get("%d,%d" % [nisan, durum])
+	if v == null:
+		return null
+	return Vector2(v[0], v[1])
+
+
+## HUD portresi (18x16): oyuncu `no` için.
+static func portre(no: int) -> Texture2D:
+	var on := onek(no)
+	var c := cozum(no)
+	var anahtar := "%s_%s_%s" % [on, str(c.palet), "2" if c.ikinci else "1"]
+	if _portre_onbellek.has(anahtar):
+		return _portre_onbellek[anahtar]
+	var yol := "res://assets/v36/hud/portre_%s%s.png" % [on, "_2" if c.ikinci else ""]
+	var tex: Texture2D = load(yol)
+	var tablo: Array = PALETLER.get(str(c.palet), [])
+	if tex and on == "pg" and not tablo.is_empty():
+		var img: Image = tex.get_image()
+		for y in img.get_height():
+			for x in img.get_width():
+				var px := img.get_pixel(x, y)
+				if px.a < 0.5:
+					continue
+				for e in tablo:
+					if absi(roundi(px.r * 255.0) - int(e[0][0])) <= 2 and absi(roundi(px.g * 255.0) - int(e[0][1])) <= 2 \
+							and absi(roundi(px.b * 255.0) - int(e[0][2])) <= 2:
+						img.set_pixel(x, y, Color8(int(e[1][0]), int(e[1][1]), int(e[1][2]), 255))
+						break
+		tex = ImageTexture.create_from_image(img)
+	_portre_onbellek[anahtar] = tex
+	return tex
+
+
+## Mağazadan görünüm satın alma. Dönüş: "alindi", "yetmez", "zaten", "" (mağazadan alınmaz).
+static func satin_al(id: String) -> String:
+	var g := bul(id)
+	if str(g.kilit) != "magaza":
+		return ""
+	if id in Ayar.gorunum_acik:
+		return "zaten"
+	if Ayar.kredi < int(g.fiyat):
+		return "yetmez"
+	Ayar.kredi -= int(g.fiyat)
+	Ayar.gorunum_acik.append(id)
+	Ayar.kaydet()
+	return "alindi"
+
+
+## Oyun bitince (son bölüm geçildi): MOR MUHAFIZ; ZOR'da ayrıca KIZIL MUHAFIZ. Yeni açılanların adlarını döndürür.
+static func bitirme_acilisi(zorluk: int) -> Array:
+	var yeni: Array = []
+	if not "mor" in Ayar.gorunum_acik:
+		Ayar.gorunum_acik.append("mor")
+		yeni.append("mor")
+	if zorluk >= Ayar.ZOR and not "kizil" in Ayar.gorunum_acik:
+		Ayar.gorunum_acik.append("kizil")
+		yeni.append("kizil")
+	if not yeni.is_empty():
+		Ayar.kaydet()
+	return yeni

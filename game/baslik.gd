@@ -34,6 +34,15 @@ const ZORLUK_ACIKLAMA := [
 
 var input_source: Callable
 var level_adlari: Array = []    # names of the levels that can be picked
+const KARAKTER_ACIKLAMA := {
+	"mavi": "Mavi komando: standart asker.",
+	"kamuflaj": "Kamuflaj: yeşil-bej boya, aynı komando.",
+	"mor": "Mor Muhafız: mor-sarı boya, aynı komando.",
+	"oncu07": "Öncü-07: siyah zırh, turuncu omuzluk.",
+	"kizil": "Kızıl Muhafız: pelerinli keşif askeri.",
+}
+var _kar_ptr := [0, 0]              # KARAKTER SEÇ: oyuncu başına gösterilen görünümün sırası
+var _kar_spr: Array = []            # [Sprite2D, Sprite2D] önizleme
 var pickable := 0               # last level index that can be picked
 var level_i := 0
 var meydan_i := 0               # v5.21: MEYDAN OKUMA satırında seçili görev (Meydan.LISTE)
@@ -360,7 +369,19 @@ func _sahne() -> void:
 	kahraman = Sprites.make_sprite()
 	kahraman.position = Vector2(359, ZEMIN - 30 - 18)
 	add_child(kahraman)
-	Sprites.show(kahraman, Ayar.karakter_onek() + "_08_0", true)
+	_kahraman_kare()
+
+
+## v5.41: menüdeki kahraman, 1. oyuncunun seçtiği görünümde (palet malzemesi dahil).
+func _kahraman_kare() -> void:
+	var on: String = Gorunum.onek(1)
+	if kahraman.material == null or _kahraman_imza != Ayar.gorunum[0]:
+		_kahraman_imza = str(Ayar.gorunum[0])
+		kahraman.material = Gorunum.malzeme(1)
+	Sprites.show(kahraman, (on + "_dur") if on in ["o7", "km"] else (on + "_08_0"), true)
+
+
+var _kahraman_imza := ""
 
 
 func _katman(path: String, y: float) -> Sprite2D:
@@ -392,7 +413,7 @@ func _sayfa_kur(ad: String) -> void:
 	sayfa = ad
 	satir = 0
 	# the wide controls panel covers the hero; hide him rather than ghost him
-	kahraman.visible = ad != "kontrol" and ad != "jenerik" and ad != "uyari"
+	kahraman.visible = ad != "kontrol" and ad != "jenerik" and ad != "uyari" and ad != "karsec"
 	logo.visible = ad != "uyari"
 	# the settings panel is tall: it takes the tagline's place
 	if slogan:
@@ -430,7 +451,7 @@ func _sayfa_kur(ad: String) -> void:
 			satirlar = [["basla", "1 OYUNCU"]]
 			if pickable > 0:
 				satirlar.append(["bolum", "BÖLÜM"])
-			satirlar += [["zorluk", "ZORLUK"], ["enler", "EN İYİLER"], ["ayarlar", "AYARLAR"],
+			satirlar += [["zorluk", "ZORLUK"], ["gorunum", "KARAKTER"], ["enler", "EN İYİLER"], ["ayarlar", "AYARLAR"],
 				["kontrol", "KONTROLLER"],
 				["jenerik", "JENERİK"], ["modlar", "ÖZEL MODLAR"], ["cikis", "ÇIKIŞ"]]
 			# v5.32: IŞIK HASSASİYETİ ana menüde değil (10 satır üst üste biniyordu);
@@ -438,7 +459,10 @@ func _sayfa_kur(ad: String) -> void:
 			if satirlar.size() >= 9:
 				adim = 12.0
 				ust = 93.0    # v5.37: 92 -> 96 (slogana binmesin, ÇIKIŞ kutudan taşmasın)
-			if satirlar.size() >= 9:
+			if satirlar.size() >= 10:
+				adim = 10.5     # v5.41: KARAKTER satırı eklendi; 10 satır sığsın
+				ust = 90.0
+			elif satirlar.size() >= 9:
 				pass
 			elif satirlar.size() >= 8:
 				adim = 12.5
@@ -483,14 +507,26 @@ func _sayfa_kur(ad: String) -> void:
 			genislik = 260.0
 			for y in Magaza.LISTE:
 				satirlar.append(["y_" + str(y.id), str(y.ad)])
+			# v5.41: görünümler de buradan alınır (KARAKTER SEÇ'te kullanılır)
+			for g in Gorunum.LISTE:
+				if str(g.kilit) == "magaza":
+					satirlar.append(["g_" + str(g.id), "KARAKTER: " + str(g.ad)])
 			satirlar.append(["geri", "GERİ"])
-			ust = 80.0
+			ust = 72.0
+			adim = 11.5
+		"karsec":
+			# v5.41: KARAKTER SEÇ: oyuncu başına görünüm, altta seçilenin bekleme önizlemesi
+			genislik = 300.0
+			satirlar = [["k1", "1. OYUNCU"], ["k2", "2. OYUNCU"], ["geri", "GERİ"]]
+			ust = 68.0
 			adim = 12.5
 		"kontrol", "jenerik", "enler":
 			genislik = 380.0
 			satirlar = [["geri", "GERİ"]]
 	satir_adim = adim
 	var yuk := roundi(satirlar.size() * adim + 10)
+	if ad == "karsec":
+		yuk = roundi(satirlar.size() * adim + 10) + 84
 	if ad == "uyari":
 		yuk = 168
 	elif ad == "kontrol" or ad == "jenerik":
@@ -504,7 +540,7 @@ func _sayfa_kur(ad: String) -> void:
 	kutu.position = Vector2(floorf(ORTA - genislik / 2), ust)
 	kutu.baslik = {"ayar": "AYARLAR", "ayar2": "GÖRÜNTÜ VE SES", "isik": "IŞIK HASSASİYETİ", "uyari": "IŞIK UYARISI",
 		"kontrol": "KONTROLLER", "jenerik": "JENERİK",
-		"enler": "EN İYİLER", "modlar": "ÖZEL MODLAR", "magaza": "MAĞAZA" }.get(ad, "")
+		"enler": "EN İYİLER", "modlar": "ÖZEL MODLAR", "magaza": "MAĞAZA", "karsec": "KARAKTER SEÇ" }.get(ad, "")
 	sayfa_kok.add_child(kutu)
 	if kutu.baslik != "":
 		var bt := _yazi(kutu.baslik, Vector2(ORTA, ust - 5), Color("ffe6b0"), sayfa_kok)
@@ -533,6 +569,7 @@ func _sayfa_kur(ad: String) -> void:
 			jy.hiza = Yazi.Hiza.ORTA
 			jenerik_yazilar.append(jy)
 		_jenerik_goster()
+	_onizleme_kur(ad, ust, yuk, genislik)
 	if ad == "enler":
 		enler_kok = Node2D.new()
 		sayfa_kok.add_child(enler_kok)
@@ -567,6 +604,46 @@ func _sayfa_kur(ad: String) -> void:
 		secim2 = null
 		alti = null
 	_guncelle()
+
+
+# --------------------------------------------- v5.41: KARAKTER SEÇ ----
+
+func _onizleme_kur(ad: String, ust: float, yuk: float, genislik: float) -> void:
+	_kar_spr.clear()
+	if ad != "karsec":
+		return
+	_kar_ptr = [Gorunum.sira(str(Ayar.gorunum[0])), Gorunum.sira(str(Ayar.gorunum[1]))]
+	for i in 2:
+		var sp := Sprites.make_sprite()
+		sp.scale = Vector2(1.5, 1.5)
+		sp.position = Vector2(kutu.position.x + genislik * (0.27 if i == 0 else 0.73), ust + yuk - 8.0 - 18.0 * 1.5)
+		sayfa_kok.add_child(sp)
+		_kar_spr.append(sp)
+		var et := _yazi("%dP" % (i + 1), Vector2(sp.position.x, ust + yuk - 82.0), Color("ffe6b0"), sayfa_kok)
+		et.hiza = Yazi.Hiza.ORTA
+	_onizleme_guncelle()
+
+
+## Önizleme: seçili görünümün bekleme animasyonu (kilitliyse gri siluet).
+func _onizleme_guncelle() -> void:
+	if _kar_spr.size() < 2:
+		return
+	for i in 2:
+		var g: Dictionary = Gorunum.LISTE[_kar_ptr[i]]
+		var sp: Sprite2D = _kar_spr[i]
+		var on := str(g.onek)
+		var anahtar := ""
+		if on in ["o7", "km"]:
+			anahtar = "%s_%s" % [on, "bekle_1" if (t / 30) % 2 == 1 else "dur"]
+		else:
+			anahtar = "pg_bekle_%d" % ((t / 10) % 8)
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://oyun/oyuncu/silah_boya.gdshader")
+		Gorunum.boya_id(m, str(g.id))
+		sp.material = m
+		Sprites.show(sp, anahtar)
+		m.set_shader_parameter("siluet", not Gorunum.acik_mi(str(g.id)))
+		sp.modulate = Color.WHITE
 
 
 # --------------------------------------------- v5.5: EN İYİLER ----
@@ -738,6 +815,13 @@ func _isik_deger(id: String) -> String:
 
 func _deger(id: String) -> String:
 	# Mağaza satırı: takılıysa TAKILI, alınmışsa ALINDI, değilse fiyat.
+	if id.begins_with("g_"):
+		if id.substr(2) in Ayar.gorunum_acik:
+			return "ALINDI"
+		return "%d KR" % int(Gorunum.bul(id.substr(2)).fiyat)
+	if id == "k1" or id == "k2":
+		var gk: Dictionary = Gorunum.LISTE[_kar_ptr[0 if id == "k1" else 1]]
+		return "< %s >" % (str(gk.ad) if Gorunum.acik_mi(str(gk.id)) else "KİLİTLİ")
 	if id.begins_with("y_"):
 		var yid := id.substr(2)
 		if yid in Ayar.yetenek_takili:
@@ -792,6 +876,14 @@ func _deger(id: String) -> String:
 
 func _aciklama(id: String) -> String:
 	# Mağaza satırında yeteneğin açıklaması, kredi ve kaç yuva dolu.
+	if id.begins_with("g_"):
+		var gg := Gorunum.bul(id.substr(2))
+		return "%s\nKREDİ %d" % [KARAKTER_ACIKLAMA.get(str(gg.id), ""), Ayar.kredi]
+	if id == "k1" or id == "k2":
+		var gk: Dictionary = Gorunum.LISTE[_kar_ptr[0 if id == "k1" else 1]]
+		if not Gorunum.acik_mi(str(gk.id)):
+			return "%s\nAÇILMA KOŞULU: %s" % [str(gk.ad), Gorunum.kilit_yazisi(str(gk.id))]
+		return str(KARAKTER_ACIKLAMA.get(str(gk.id), "")) + "\n<> ile değiştir."
 	if id.begins_with("y_"):
 		return "%s\nKREDİ %d, TAKILI %d / %d" % [str(Magaza.bul(id.substr(2)).aciklama), Ayar.kredi,
 			Ayar.yetenek_takili.size(), Magaza.TAKILI_SINIR]
@@ -799,7 +891,9 @@ func _aciklama(id: String) -> String:
 		"tekvurus":
 			return "Klasik Contra: her zorlukta tek vuruşta ölürsün.\nKarşılığında bölüm kredisi 1,5 kat."
 		"magaza":
-			return "Kazandığın krediyle kalıcı yetenek al.\nKREDİ %d" % Ayar.kredi
+			return "Kazandığın krediyle kalıcı yetenek ve karakter al.\nKREDİ %d" % Ayar.kredi
+		"gorunum":
+			return "Oyuncu başına karakter seç.\nBazıları kilitli; mağazadan ya da oyunu bitirince açılır."
 		"basla":
 			if Ayar.oyuncu_sayisi == 2:
 				return "1P: ok tuşları + Z X C, ya da 1. kol\n2P: I J K L + U O P, ya da 2. kol"
@@ -948,8 +1042,10 @@ func _physics_process(_delta: float) -> void:
 	var parla := 0.95 + 0.05 * sin(t * 0.05)
 	logo.modulate = Color(parla, parla, parla)
 	kahraman.position.y = ZEMIN - 30 - 18 + (1 if (t / 40) % 2 == 1 else 0)
-	Sprites.show(kahraman, Ayar.karakter_onek() + "_08_0", true)
-	kahraman.visible = sayfa != "kontrol" and sayfa != "jenerik" and sayfa != "enler" and sayfa != "uyari"
+	_kahraman_kare()
+	if sayfa == "karsec":
+		_onizleme_guncelle()
+	kahraman.visible = sayfa != "kontrol" and sayfa != "jenerik" and sayfa != "enler" and sayfa != "uyari" and sayfa != "karsec"
 	if sayfa == "jenerik" and not jenerik_yazilar.is_empty():
 		jenerik_t += 1
 		if jenerik_t >= 300:
@@ -1005,6 +1101,18 @@ func _sarsinti_sira() -> int:
 
 
 func _degistir(id: String, step: int) -> void:
+	if id == "k1" or id == "k2":
+		var kn := 0 if id == "k1" else 1
+		_kar_ptr[kn] = wrapi(int(_kar_ptr[kn]) + step, 0, Gorunum.LISTE.size())
+		var gid := str(Gorunum.LISTE[_kar_ptr[kn]].id)
+		if Gorunum.acik_mi(gid):
+			Ayar.gorunum[kn] = gid
+			Ayar.gorunum_kayit[kn] = gid
+			Ayar.ayar_degisti()
+		else:
+			Ses.play("hit")
+		_guncelle()
+		return
 	match id:
 		"bolum":
 			level_i = wrapi(level_i + step, 0, pickable + 1)
@@ -1102,6 +1210,13 @@ func _degistir(id: String, step: int) -> void:
 
 func _sec(id: String) -> void:
 	# Mağaza: satın al / tak / çıkar; sonuca göre ses ve alımda ekran parlaması.
+	if id.begins_with("g_"):
+		var gn := Gorunum.satin_al(id.substr(2))
+		Ses.play("weapon" if gn == "alindi" else "hit")
+		if gn == "alindi":
+			flas.color.a = 0.3 * GeriBildirim.flas_olcek()
+		_guncelle()
+		return
 	if id.begins_with("y_"):
 		var ne := Magaza.sec(id.substr(2))
 		Ses.play("weapon" if ne == "alindi" else ("menu" if ne in ["takildi", "cikti"] else "hit"))
@@ -1113,6 +1228,9 @@ func _sec(id: String) -> void:
 		"magaza":
 			Ses.play("menu")
 			_sayfa_kur("magaza")
+		"gorunum":
+			Ses.play("menu")
+			_sayfa_kur("karsec")
 		"basla":
 			Ses.play("start")
 			Ses.stop_song()
@@ -1176,6 +1294,11 @@ func _geri() -> void:
 	if sayfa == "magaza":
 		_sayfa_kur("modlar")
 		satir = maxi(0, ids.find("magaza"))
+		_guncelle()
+		return
+	if sayfa == "karsec":
+		_sayfa_kur("ana")
+		satir = maxi(0, ids.find("gorunum"))
 		_guncelle()
 		return
 	if sayfa == "ayar2":

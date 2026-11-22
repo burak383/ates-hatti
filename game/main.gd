@@ -156,7 +156,7 @@ func _parse_args() -> Dictionary:
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
 		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "meydan", "yedek", "dron", "x", "otopilot", "silah", "seviye", "vurulma-log", "donma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
-				"bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "grafik", "olcum", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor"] and i + 1 < a.size():
+				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "grafik", "olcum", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -435,6 +435,10 @@ func _on_finished(result: String) -> void:
 			# v5.5: oyun bitti: başarımlar, sonra (rekorsa) ad girişi
 			var son_puan := int(carry.get("score", 0))
 			if not bot:
+				# v5.41: oyun bitince MOR MUHAFIZ, ZOR'da ayrıca KIZIL MUHAFIZ açılır
+				if n == 21:
+					for yid in Gorunum.bitirme_acilisi(Ayar.zorluk):
+						bildirim.ekle({"ust": "YENİ KARAKTER", "ad": str(Gorunum.bul(str(yid)).ad)})
 				Skor.olay("oyun_sonu", {"puan": son_puan, "final": true, "devamsiz": not devam_kullanildi})
 				await _rekor(son_puan, n)
 				await _gizli_son()    # v5.26: beş zihin parçası varsa jenerikten önce
@@ -1298,6 +1302,15 @@ func _physics_process(_delta: float) -> void:
 	while script_next < script_steps.size() and script_steps[script_next][0] <= frame:
 		script_held = script_steps[script_next][1]
 		script_next += 1
+	# v5.41 test: --vur-kare N (N. karede ölümcül olmayan vuruş), --ol-kare N (N. karede ölümcül vuruş)
+	if dunya and is_instance_valid(dunya) and not dunya.oyuncular.is_empty():
+		if args.has("vur-kare") and frame == int(args["vur-kare"]):
+			dunya.oyuncular[0].koruma = 0.0
+			dunya.oyuncular[0].vur("test")
+		if args.has("ol-kare") and frame == int(args["ol-kare"]):
+			dunya.oyuncular[0].koruma = 0.0
+			dunya.oyuncular[0].can.kalan = 1
+			dunya.oyuncular[0].vur("test")
 	if bot and Input.is_action_just_pressed("select"):
 		_bot_durdur()
 	if bot and dunya and is_instance_valid(dunya) and not dunya.tamam:

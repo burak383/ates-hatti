@@ -78,6 +78,12 @@ var egitim_bitti := false  # all of them done once
 ## was unknown); a saved 1 / 2 / 3 becomes KOMANDO
 const KARAKTER_ADLARI := ["KLASİK", "KOMANDO"]
 const KARAKTER_ONEK := ["p", "pg"]
+## v5.41: KOMANDO ailesinin görünümleri (bkz. Gorunum): oyuncu başına seçili kimlik. `gorunum`
+## etkin değerdir (test bayrağı --karakter ID dosyaya yazılmaz); `gorunum_kayit` dosyadaki değerdir.
+## `gorunum_acik`: mağazadan alınan ya da koşuluyla açılan görünümler.
+var gorunum: Array = ["mavi", "mavi"]
+var gorunum_kayit: Array = ["mavi", "mavi"]
+var gorunum_acik: Array = []
 ## v1.9.1: enemy bullet speed (AYARLAR > DÜŞMAN MERMİSİ), on top of the
 ## difficulty's mermi_hiz: YAVAŞ, NORMAL (the default, slower than before
 ## v1.9.1) or HIZLI (as fast as up to v1.9)
@@ -134,6 +140,10 @@ func _ready() -> void:
 		if cfg.has_section("meydan"):
 			for k in cfg.get_section_keys("meydan"):
 				madalyalar[k] = cfg.get_value("meydan", k)
+		# v5.41: görünüm seçimi ve açılan görünümler
+		gorunum_kayit = [str(cfg.get_value("gorunum", "secim1", "mavi")), str(cfg.get_value("gorunum", "secim2", "mavi"))]
+		gorunum = gorunum_kayit.duplicate()
+		gorunum_acik = Array(cfg.get_value("gorunum", "acik", []))
 		# v5.3: 8. sıraya tekne bölümü girdi; eski kayıtta 8 ve sonrası bir kayar
 		if int(cfg.get_value("oyun", "bolum_duzeni", 1)) < 2 and acik_bolum >= 8:
 			acik_bolum += 1
@@ -185,7 +195,20 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var ki := a.find("--karakter")
 	if ki >= 0 and ki + 1 < a.size():
-		karakter = clampi(int(a[ki + 1]), 0, KARAKTER_ADLARI.size() - 1)
+		if a[ki + 1].is_valid_int():
+			karakter = clampi(int(a[ki + 1]), 0, KARAKTER_ADLARI.size() - 1)
+		else:
+			# v5.41: --karakter mavi|kamuflaj|mor|oncu07|kizil (1. oyuncunun görünümü; kaydedilmez)
+			karakter = 1
+			gorunum[0] = a[ki + 1]
+			Gorunum.zorla.append(a[ki + 1])      # kilitli olsa da test için gösterilir
+	var k2 := a.find("--karakter2")
+	if k2 >= 0 and k2 + 1 < a.size():
+		gorunum[1] = a[k2 + 1]
+		Gorunum.zorla.append(a[k2 + 1])
+	# v5.41: --tum-kilitler-acik: bütün görünümler seçilebilir (kaydedilmez)
+	if a.has("--tum-kilitler-acik"):
+		Gorunum.tum_acik = true
 	# --dil tr|en (test, not saved)
 	var di := a.find("--dil")
 	if di >= 0 and di + 1 < a.size():
@@ -284,6 +307,9 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "isik_uyarisi_goruldu", isik_uyarisi_goruldu)
 	cfg.set_value("ayar", "titresim", titresim)
 	cfg.set_value("ayar", "donma", donma)
+	cfg.set_value("gorunum", "secim1", gorunum_kayit[0])
+	cfg.set_value("gorunum", "secim2", gorunum_kayit[1])
+	cfg.set_value("gorunum", "acik", gorunum_acik)
 	cfg.save(PATH)
 
 

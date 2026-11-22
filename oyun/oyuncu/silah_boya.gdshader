@@ -13,6 +13,15 @@ uniform float kalinlik = 3.5;
 uniform vec4 renk : source_color = vec4(1.0);
 uniform float guc = 0.0;             // 0 = boyama yok
 uniform bool ikinci = false;
+// v5.41: görünüm paleti (Kamuflaj, Mor Muhafız): kaynak renk -> hedef renk (tam eşleşme).
+// Gri silah pikselleri paletten etkilenmez; silah boyası paletten ÖNCE, özgün renge bakar.
+uniform int palet_n = 0;
+uniform vec3 palet_a[24];
+uniform vec3 palet_b[24];
+// v5.41: iki oyuncu aynı görünümü seçtiyse ikincisinin tonu bu kadar (0..1) döner
+uniform float ton_kaydir = 0.0;
+// v5.41: KARAKTER SEÇ'te kilitli görünümün gri silüeti
+uniform bool siluet = false;
 
 varying vec2 yerel;
 varying vec4 tonu;
@@ -59,6 +68,23 @@ void fragment() {
 			boyandi = true;
 		}
 	}
+	if (palet_n > 0 && !boyandi && c.a > 0.5) {
+		for (int i = 0; i < 24; i++) {
+			if (i >= palet_n) break;
+			vec3 d = abs(c.rgb - palet_a[i]);
+			if (d.r < 0.012 && d.g < 0.012 && d.b < 0.012) {
+				col = palet_b[i];
+				break;
+			}
+		}
+	}
+	if (ton_kaydir > 0.0 && !boyandi) {
+		vec3 h2 = hsv(col);
+		if (h2.y > 0.22) {
+			h2.x = fract(h2.x + ton_kaydir);
+		}
+		col = rgb(h2);
+	}
 	if (ikinci && !boyandi) {
 		vec3 h = hsv(col);
 		if (h.y > 0.22) {
@@ -66,6 +92,10 @@ void fragment() {
 			else if (h.x < 0.06 || h.x > 0.93) h.x = 0.12;     // kırmızı -> sarı
 		}
 		col = rgb(h);
+	}
+	if (siluet) {
+		float ll = (col.r + col.g + col.b) / 3.0;
+		col = vec3(0.10 + 0.32 * ll) * vec3(0.92, 0.92, 1.08);
 	}
 	COLOR = vec4(col, c.a) * tonu;
 }
