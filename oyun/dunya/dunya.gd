@@ -988,6 +988,17 @@ func patlama(p: Vector2, buyuk := false) -> void:
 
 func kivilcim(p: Vector2, renk := Color(1.0, 0.55, 0.3)) -> void:
 	Parcacik.kivilcim(p, Vector2.ZERO, 3, renk)
+	_kivilcim_kare(p)
+
+
+## v5.42: kullanıcının isabet kıvılcımı sprite'ı (isabet_k_0..5, kare başı 1 fizik karesi):
+## her isabette değil; en az 3 kare arayla ve en çok EfektKare.EN_COK tane (makineli ateşte
+## seyreltilir, Parçacık tavanı 600'e ek yük binmez); EKRAN FLAŞLARI kademesine uyar.
+## Sprite yoksa eski tek karelik çarpma efekti.
+func _kivilcim_kare(p: Vector2) -> void:
+	if Sprites.has("isabet_k_0"):
+		EfektKare.oynat(efektler, p, "isabet_k", 6, 1, 3, true)
+		return
 	var e := Patlama.new()
 	e.position = p
 	e.kucuk = true
@@ -1000,10 +1011,7 @@ func kivilcim(p: Vector2, renk := Color(1.0, 0.55, 0.3)) -> void:
 func isabet_efekti(p: Vector2, yon: Vector2, yuzey: int, n := 8, olcek := 1.0) -> void:
 	Parcacik.vurus(p, yon, yuzey, n, olcek)
 	if (yuzey != Isabet.ORGANIK or Parcacik.aktif == null) and olcek <= 1.6:
-		var e := Patlama.new()
-		e.position = p
-		e.kucuk = true
-		efektler.add_child(e)
+		_kivilcim_kare(p)
 
 
 func yazi(metin: String, p: Vector2, renk := Color.WHITE) -> void:

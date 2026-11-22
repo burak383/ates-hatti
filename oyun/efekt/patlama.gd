@@ -10,12 +10,16 @@ var buyuk := false
 var kucuk := false
 var _sprite: Sprite2D
 var _t := 0
+var _k := false       # v5.42: kullanıcının küçük patlaması (patlama_k_0..7), eski dikenli dizinin yerine
 var _b := false       # v5.39: kullanıcının 16 karelik büyük patlaması (patlama_b_0..15)
 
 ## v5.39: büyük patlama süreleri (fizik karesi): ateş topu (0-7) 2'şer, duman (8-15) 3'er kare
 ## = 40 kare; son 4 karede duman yarı saydam söner.
 const B_KARE := 16
 const B_SURE := [2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3]
+## v5.42: küçük patlama (8 kare), toplam 20 fizik karesi (eski 4 kare x 5)
+const K_KARE := 8
+const K_SURE := [2, 2, 2, 2, 3, 3, 3, 3]
 
 
 func _ready() -> void:
@@ -23,6 +27,9 @@ func _ready() -> void:
 	add_child(_sprite)
 	if kucuk:
 		return
+	_k = not buyuk and Sprites.has("patlama_k_0")
+	if _k:
+		_t = 0
 	_b = buyuk and Sprites.has("patlama_b_0")
 	if _b:
 		_t = _baslangic_t()
@@ -45,12 +52,29 @@ func _physics_process(_delta: float) -> void:
 	if _b:
 		_b_adim()
 		return
+	if _k:
+		_k_adim()
+		return
 	var dizi: Array = YUVARLAK if buyuk else DIKENLI
 	var i := _t / 5
 	if i >= dizi.size():
 		queue_free()
 		return
 	Sprites.show(_sprite, Sprites.enemy_key(dizi[i], 2))
+
+
+## v5.42: küçük patlama: kare süreleri K_SURE, parlak çekirdek karelerde Erisim kademesi.
+func _k_adim() -> void:
+	var t := _t - 1
+	var i := 0
+	while i < K_KARE and t >= K_SURE[i]:
+		t -= K_SURE[i]
+		i += 1
+	if i >= K_KARE:
+		queue_free()
+		return
+	Sprites.show(_sprite, "patlama_k_%d" % i)
+	_sprite.modulate = Erisim.kucuk_patlama_rengi(i)
 
 
 ## v5.39: ışığa duyarlılık: EKRAN FLAŞLARI KAPALI'da beyaz çekirdek kareleri atlanır.

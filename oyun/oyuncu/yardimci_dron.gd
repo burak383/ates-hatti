@@ -82,6 +82,8 @@ func _kalkan() -> void:
 	for m in get_tree().get_nodes_in_group("dusman_mermisi"):
 		if not m.is_queued_for_deletion() and m.global_position.distance_to(global_position) <= KALKAN_YARICAP:
 			Parcacik.kivilcim(m.global_position, Vector2.UP, 5, Color(0.6, 0.95, 1.0))
+			# v5.42: kalkan baloncuğu kısa süre mermi söndüğü yerde (küçük, sönük)
+			EfektKare.oynat(dunya.efektler, m.global_position, "balon", 6, 2, 0, false, Color(1, 1, 1, 0.8), 0.5)
 			m.queue_free()
 			dunya.ses("hit")
 			_dinlen = KALKAN_DINLENME

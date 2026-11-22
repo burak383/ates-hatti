@@ -299,6 +299,10 @@ func _air_step() -> void:
 
 
 func _landed() -> void:
+	# v5.42: iniş tozu: ayağın iki yanında duman puf'u (kullanıcının efekt sayfası)
+	for yon in [-1.0, 1.0]:
+		EfektKare.oynat(dunya.efektler, pos + Vector2(yon * 14.0, -6.0), "puf", 6, 4, 0, false,
+			Color(1, 1, 1, 0.85), 1.4)
 	dunya.salla(8 / 60.0)
 	dunya.ses("punch")
 

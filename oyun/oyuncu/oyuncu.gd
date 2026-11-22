@@ -124,6 +124,10 @@ func _ready() -> void:
 	var aura := SilahAurasi.new()
 	aura.oyuncu = self
 	add_child(aura)
+	# v5.42: kalkan / doğuş koruması baloncuğu (kullanıcının efekt sayfası)
+	var balon := KalkanBalonu.new()
+	balon.oyuncu = self
+	add_child(balon)
 	visible = false
 	dm.gec("dogus")
 

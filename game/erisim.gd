@@ -112,6 +112,18 @@ static func patlama_kare_rengi(i: int) -> Color:
 	return Color.WHITE
 
 
+## v5.42: küçük patlama sprite dizisinin (patlama_k_0..7) parlak çekirdek kareleri (2-3: sarı-beyaz).
+## AZALTILMIŞ'ta sönük turuncu ton, KAPALI'da daha da sönük.
+static func kucuk_patlama_rengi(i: int) -> Color:
+	if i == 2 or i == 3:
+		match flas_kademe():
+			FLAS_AZALTILMIS:
+				return Color(0.9, 0.68, 0.5)
+			FLAS_KAPALI:
+				return Color(0.75, 0.52, 0.4)
+	return Color.WHITE
+
+
 ## ARKA PLAN EFEKTLERİ: SAKİN iken `normal` yerine `sakin` değeri.
 static func arka(normal, sakin_deger):
 	return sakin_deger if Ayar.arka_sakin else normal

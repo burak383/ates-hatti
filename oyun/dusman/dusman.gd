@@ -314,6 +314,9 @@ func _olum_hissi() -> void:
 			Parcacik.kivilcim(p, yon, 7 if buyuk else 5, Color(1.0, 0.85, 0.5))
 		if tur in DUMANLI_TUR:
 			Parcacik.duman(p + Vector2(0, -4), 3 if buyuk else 2)
+			# v5.42: ölüm dumanı puf'u (sprite; sayı Efekt tavanıyla sınırlı)
+			EfektKare.oynat(dunya.efektler, p + Vector2(0, -6), "puf", 6, 4, 2, false,
+				Color(1, 1, 1, 0.8), 1.0 if not buyuk else 1.5)
 	else:
 		# klasik grafik: parçacık yok; birkaç küçük çarpma karesi saçılır
 		for i in (3 if buyuk else 2):

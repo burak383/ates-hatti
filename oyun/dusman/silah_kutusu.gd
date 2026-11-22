@@ -83,6 +83,10 @@ func _draw() -> void:
 	var o := Vector2(0, yuk)
 	# ışık halkası
 	draw_circle(o, 13.0 + sin(f * 0.15), Color(renk, 0.12))
+	# v5.42: kullanıcının silah kapsülü (kapsul_0..7, dönen halkalı); içindeki silah simgesi (SilahIkon)
+	# kapsülün camının ortasına çizilir. Kare yoksa eski altıgen çip.
+	if SilahKapsul.ciz(self, t, o, f):
+		return
 	# altıgen çerçeve
 	var pts := PackedVector2Array()
 	for k in 6:
