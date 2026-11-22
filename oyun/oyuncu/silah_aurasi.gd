@@ -36,7 +36,7 @@ func _draw() -> void:
 	var renk: Color = v.renk
 	var s: int = o.silah_seviye
 	var egimde: bool = v.yayilim == 0.0 and o.egimde()
-	var namlu: Vector2 = o.tabanca.namlu_konum(o.nisan, egimde, o.tabanca.durum())
+	var namlu: Vector2 = o.tabanca.namlu_konum(o.nisan, egimde, o.tabanca.durum(), o.no)
 	var aci := deg_to_rad(Tabanca.aci_derece(o.nisan, egimde))
 	var yon := Vector2.from_angle(aci)
 	# Merdivende silah çekilmiş durmaz; kit çizilmez.

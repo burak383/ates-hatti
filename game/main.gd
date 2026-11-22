@@ -435,6 +435,10 @@ func _on_finished(result: String) -> void:
 			# v5.5: oyun bitti: başarımlar, sonra (rekorsa) ad girişi
 			var son_puan := int(carry.get("score", 0))
 			if not bot:
+				# v5.41: oyun bitince MOR MUHAFIZ, ZOR'da ayrıca KIZIL MUHAFIZ açılır
+				if n == 21:
+					for yid in Gorunum.bitirme_acilisi(Ayar.zorluk):
+						bildirim.ekle({"ust": "YENİ KARAKTER", "ad": str(Gorunum.bul(str(yid)).ad)})
 				Skor.olay("oyun_sonu", {"puan": son_puan, "final": true, "devamsiz": not devam_kullanildi})
 				await _rekor(son_puan, n)
 				await _gizli_son()    # v5.26: beş zihin parçası varsa jenerikten önce

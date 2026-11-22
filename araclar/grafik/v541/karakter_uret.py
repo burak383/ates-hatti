@@ -200,11 +200,13 @@ def govde_x(m):
     return float(np.median(xs[s]))
 
 
-def kare_hazirla(rgb, m, olcek, yat=False):
+def kare_hazirla(rgb, m, olcek, yat=False, alt=None, cx=None):
     """Kaynak hucre -> kanvas (rgba, ayak cizgisi ayak tabaninda, govde x = AX)."""
     ys, xs = np.where(m)
-    alt = ys.max() + 1.0
-    cx = float(np.median(xs)) if yat else govde_x(m)
+    if alt is None:
+        alt = ys.max() + 1.0
+    if cx is None:
+        cx = float(np.median(xs)) if yat else govde_x(m)
     adim = 1.0 / olcek
     en, enskor = None, -1
     for dx in np.linspace(-0.5 * adim, 0.5 * adim, 5):
@@ -294,6 +296,93 @@ def kirp_yaz(k, ad, cap, havada=False):
     cap[ad] = (a, (int(ox), int(oy)))
 
 
+
+def olum_gif(kv_dur):
+    """Ones-07 olum GIF'i (kaynak/oncu07_olum.gif, 392x392, 10 kare): olcek duruş karesinin boyuna gore.
+    Havadaki kareler (0-5) ayak cizgisini duruş karesindeki agirlik merkezi - ayak farkindan, yere inenler
+    (6-9) maskenin alt kenarindan alir. Dondurur {ad: kanvas}."""
+    im = Image.open(os.path.join(KOK, "araclar/grafik/v541/kaynak/oncu07_olum.gif"))
+    kareler = []
+    for i in range(im.n_frames):
+        im.seek(i)
+        a = np.array(im.convert("RGB")).astype(np.float64)
+        m = a.max(2) > ESIK
+        m = ndimage.binary_fill_holes(m)
+        kareler.append((a, m))
+    y0, y1, _, _ = sinirlar(kv_dur)
+    olcek = (y1 - y0) / float(np.ptp(np.where(kareler[0][1].any(1))[0]) + 1)
+    ys0, xs0 = np.where(kareler[0][1])
+    alt0 = ys0.max() + 1.0
+    cy0 = ys0.mean()
+    cikti = {}
+    for i, (a, m) in enumerate(kareler):
+        ys, xs = np.where(m)
+        if i <= 5:
+            alt = ys.mean() + (alt0 - cy0)
+            cx = govde_x(m) if i <= 3 else float(np.median(xs))
+        else:
+            alt = ys.max() + 1.0
+            cx = float(np.median(xs))
+        cikti["olum%d" % i] = kare_hazirla(a, m, olcek, alt=alt, cx=cx)
+    return cikti, olcek
+
+
+# Kizil Muhafiz vurulma (3) + olum (10): kaynak/vurulma_olum_temiz.png (1800x870, yazisiz / numarasiz; ilk
+# surum vurulma_olum_sayfa.png etiketli idi). Satir 3: Kizil Muhafiz vurulma, satir 4: olum (Ones-07 satirlari
+# 1-2'dedir ama Ones-07 icin v2 karelerine daha yakin olan GIF kullanildi, bkz. olum_gif).
+KM_DOSYA = "vurulma_olum_temiz.png"
+KM_VUR = dict(y=(460, 662), kol=[(0, 180), (180, 365), (365, 560)], sil=(0, 0))
+KM_OLUM = dict(y=(680, 870), kol=[(0, 180), (180, 360), (360, 550), (550, 720), (720, 900), (900, 1080),
+                                  (1080, 1260), (1260, 1440), (1440, 1620), (1620, 1800)], sil=(0, 0))
+KM_ESIK = 28
+KM_BOY = 47.0           # ayakta kare yuksekligi (px): v2 govdesiyle ayni (anten yok)
+
+
+def km_sayfa():
+    a = np.array(Image.open(os.path.join(KOK, "araclar/grafik/v541/kaynak", KM_DOSYA)).convert("RGB")).astype(np.float64)
+    cikti = {}
+    for ad, c in (("vur", KM_VUR), ("olum", KM_OLUM)):
+        y0, y1 = c["y"]
+        for i, (xa, xb) in enumerate(c["kol"]):
+            rgb = a[y0:y1, xa:xb].copy()
+            m = rgb.max(2) > KM_ESIK
+            sx, sy = c["sil"]
+            # etiket metni: sol ustteki dikdortgen (x < sx, y < sy - y0)
+            if xa < sx and sy > 0:
+                m[:max(0, sy - y0), :max(0, sx - xa)] = False
+            m = ndimage.binary_opening(m, structure=np.ones((2, 2)))
+            m = parca_temizle(rgb, ndimage.binary_fill_holes(m), ad)
+            ys, xs = np.where(m)
+            ya, yb, xa2, xb2 = max(0, ys.min() - 3), ys.max() + 4, max(0, xs.min() - 3), xs.max() + 4
+            cikti["%s%d" % (ad, i)] = (rgb[ya:yb, xa2:xb2], m[ya:yb, xa2:xb2])
+    return cikti
+
+
+def km_vurulma_olum():
+    """Dondurur ({ad: kanvas}, olcek): olcek ayakta karenin (olum0) yuksekligini KM_BOY'a getirir."""
+    ham = km_sayfa()
+    rgb0, m0 = ham["olum0"]
+    h0 = float(np.ptp(np.where(m0.any(1))[0]) + 1)
+    olcek = KM_BOY / h0
+    ys0, xs0 = np.where(m0)
+    alt0 = ys0.max() + 1.0
+    cy0 = ys0.mean()
+    cikti = {}
+    for ad, (rgb, m) in ham.items():
+        ys, xs = np.where(m)
+        idx = int(ad[-1]) if ad.startswith("vur") else int(ad[4:])
+        if ad.startswith("vur") or idx == 0:
+            alt = ys.max() + 1.0
+            cx = govde_x(m)
+        elif idx <= 3:
+            alt = ys.mean() + (alt0 - cy0)
+            cx = float(np.median(xs)) if idx > 1 else govde_x(m)
+        else:
+            alt = ys.max() + 1.0
+            cx = float(np.median(xs))
+        cikti[ad] = kare_hazirla(rgb, m, olcek, alt=alt, cx=cx)
+    return cikti, olcek
+
 # ------------------------------------------------------------- ana akis --------
 def uret(on):
     ayar = KARAKTERLER[on]
@@ -316,7 +405,15 @@ def uret(on):
         y0, y1, _, _ = sinirlar(kv[ad])
         bosluk = max(0, (YUKSEKLIK - (y1 - y0)) // 2)
         kv[ad] = np.roll(kv[ad], -bosluk, axis=0)
-    pal = palet_cikar(kv)
+    if on == "o7":
+        gk, gol = olum_gif(kv["dur"])
+        print("o7 olum GIF olcegi: %.4f" % gol)
+        kv.update(gk)
+    if on == "km":
+        kk, kol = km_vurulma_olum()
+        print("km vurulma/olum olcegi: %.4f" % kol)
+        kv.update(kk)
+    pal = palet_cikar(kv, RENK_SAYISI + (6 if on == "o7" else (8 if on == "km" else 0)))
     kv = {a: palete_oturt(k, pal) for a, k in kv.items()}
     bel = ayar["bel"]
     cikti = {}
@@ -339,8 +436,16 @@ def uret(on):
         kirp_yaz(birlestir(kv["yu"], kv[z], bel), "%s_zipla_y_%d" % (on, j), cikti)
         kirp_yaz(birlestir(kv["cd"], kv[z], bel), "%s_zipla_d_%d" % (on, j), cikti)
         kirp_yaz(birlestir(kv["cd"], kv[z], bel), "%s_zipla_a_%d" % (on, j), cikti)
-    # portre (HUD 18x16): miğfer / kafa bolgesi
-    portre = kv["dur"]
+    if on == "km":
+        for i in range(10):
+            kirp_yaz(kv["olum%d" % i], "km_olum_%d" % i, cikti)
+        for i in range(3):
+            kirp_yaz(kv["vur%d" % i], "km_sendele_%d" % i, cikti)
+    if on == "o7":
+        for i in range(10):
+            kirp_yaz(kv["olum%d" % i], "o7_olum_%d" % i, cikti)
+        kirp_yaz(kv["olum1"], "o7_sendele_0", cikti)      # vurulma sendelemesi = GIF 2-3. kareler
+        kirp_yaz(kv["olum2"], "o7_sendele_1", cikti)
     return cikti, uc, kv, pal, olcek
 
 

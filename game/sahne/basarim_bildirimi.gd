@@ -42,6 +42,7 @@ func _process(delta: float) -> void:
 		_simdi = _sira.pop_front()
 		_t = 0.0
 		_ad.text = str(_simdi.get("ad", ""))
+		_ust.text = str(_simdi.get("ust", "BAŞARIM AÇILDI"))
 		_ciz.visible = true
 		Ses.play("extra_life")
 	_t += delta
