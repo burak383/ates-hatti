@@ -70,6 +70,7 @@ var _donme := 0.0                    # v5.35: ölüm savrulmasında dönme (rad/
 var _sekme_say := 0
 var _olum_on := ""                   # v5.39: ölüm karesi dizisinin öneki ("c_olum_"); boşsa eski savrulma
 var _olum_n := 0                     # v5.39: havada geçen kare
+var kareli_olum := false             # v5.41: ölüm kare animasyonu var (orumcek_bot): kendi duman / parçası sprite'ta
 var _yer_n := -1                     # v5.39: yere indikten beri kare (-1: havada)
 
 
@@ -299,6 +300,11 @@ func _olum_hissi() -> void:
 	var yon := _vurus_yonu
 	var guc := clampf(sqrt(_vurus_guc), 0.8, 1.6)
 	var palet := Parcacik.PALET_ASKER if tur in ASKER_TUR else (Parcacik.PALET_SICAK if buyuk else Parcacik.PALET_CELIK)
+	if kareli_olum:
+		# v5.41: ölüm kareleri patlama / duman / enkazı kendisi çizer; anda yalnızca birkaç yeşil kıvılcım
+		if Parcacik.aktif != null:
+			Parcacik.kivilcim(p, yon, 4, Color(0.55, 1.0, 0.35))
+		return
 	if Parcacik.aktif != null:
 		if yuzey_turu() == Isabet.ORGANIK and tur not in ASKER_TUR:
 			# canlı yaratık: kan / et yok; koyu toz sıçraması (Isabet'in organik yüzeyi)
