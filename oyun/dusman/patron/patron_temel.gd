@@ -20,6 +20,10 @@ var govde := Rect2(-24, -70, 48, 70)
 ## v5.36: mermi isabetinin gövde kutusu (ayağa göre, sağa bakan). Boşsa `govde` kullanılır.
 ## `govde` temas tehlikesi ve arena payı için aynı kalır (denge); bu kutu görünür gövdeyle örtüşür.
 var gorunur_kutu := Rect2()
+## v5.42: kare animasyonlu (iskeletsiz) patronda kare başına vuruş kutuları: kutular.json
+## ("kutu": {şerit adı: [{g: görünür gövde, s: saldırı kolu, e: el}, ...]}), ayağa göre, sağa bakan, px.
+## Boşsa patron iskeletli ya da eski şeritlidir ve kutular eskisi gibi sabittir.
+var kare_kutu := {}
 var anim := "Idle"
 var anim_i := 0
 var anim_t := 0
@@ -108,6 +112,57 @@ func kur() -> void:
 
 func _kur() -> void:
 	pass
+
+
+## v5.42: <klasör>/kutular.json'dan kare tabanlı Serit kurar (kare boyu ve çapa dosyadan).
+## Dosya yoksa null döner (çağıran eski yola düşer).
+func kare_serit_kur(klasor: String) -> Serit:
+	var yol := klasor + "/kutular.json"
+	if not FileAccess.file_exists(yol):
+		return null
+	var j = JSON.parse_string(FileAccess.get_file_as_string(yol))
+	if not (j is Dictionary):
+		return null
+	kare_kutu = j.get("kutu", {})
+	var c: Array = j.get("capa", [0, 0])
+	return Serit.new(klasor, int(j.get("kare", 96)), 1.0, Vector2(c[0], c[1]))
+
+
+## Şimdi gösterilen karenin sırası (Serit ile aynı kural).
+func kare_sirasi() -> int:
+	var l = kare_kutu.get(anim)
+	if l == null or l.is_empty():
+		return 0
+	return posmod(anim_i, l.size()) if anim_loop else mini(anim_i, l.size() - 1)
+
+
+## Şimdiki karenin kutu alanı ("g", "s", "e"); yoksa null.
+func kare_veri(alan: String):
+	var l = kare_kutu.get(anim)
+	if l == null or l.is_empty():
+		return null
+	return l[kare_sirasi()].get(alan)
+
+
+## Şimdiki karenin saldırı kutusu (sağa bakan, ayağa göre), `sinir` (değişmeyen tasarım
+## kutusunun payla büyütülmüşü) ile kesilir: hasar erişimi eskisinden büyümez. Kol uzanmamışsa boş.
+func kare_saldiri(sinir: Rect2, pay := 0.0, uzat := 0.0) -> Rect2:
+	var v = kare_veri("s")
+	if v == null or float(v[2]) < 14.0:
+		return Rect2()
+	var r := Rect2(v[0], v[1], float(v[2]) + uzat, v[3])
+	return r.intersection(sinir.grow(pay))
+
+
+## Alanı boş kutu hiçbir oyuncuya değmez.
+func kare_vurdu_mu(r: Rect2) -> bool:
+	return r.has_area() and vurdu_mu(r)
+
+
+## Şimdiki karenin el noktası (sağa bakan, ayağa göre); yoksa `yedek`.
+func kare_el(yedek: Vector2) -> Vector2:
+	var v = kare_veri("e")
+	return yedek if v == null else Vector2(v[0], v[1])
 
 
 func _sira(_phase2: bool) -> Array:
@@ -400,6 +455,9 @@ func hedef_dunya() -> Rect2:
 
 ## v5.36: mermiyle vurulan gövde kutusu (dünyada): görünür gövde kutusu varsa o.
 func _vurus_govde() -> Rect2:
+	var g = kare_veri("g")
+	if g != null:    # v5.42: kare animasyonunda kutu karenin alfa sınırından
+		return dunya_kutu(Rect2(g[0], g[1], g[2], g[3]))
 	return dunya_kutu(gorunur_kutu if gorunur_kutu.has_area() else govde)
 
 

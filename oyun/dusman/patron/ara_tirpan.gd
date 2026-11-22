@@ -13,6 +13,10 @@ extends PatronTemel
 
 const SWEEP := Rect2(20, -78, 64, 76)    # v5.31: yeni kolun erişimine göre
 const FLIGHT := 64.0
+## v5.42: true -> eski iskeletli çizim (assets/v57/patron/tirpan); false -> kullanıcının kare animasyonu
+## (assets/v542/patron/tirpan, kutular karelerin alfa sınırından: araclar/grafik/v542/ara_patron.py).
+const ESKI_ISKELET := false
+const KARE_KLASOR := "res://assets/v542/patron/tirpan"
 
 var target_x := 0.0
 var mark: ColorRect
@@ -21,7 +25,10 @@ var walk_dir := 1.0
 
 func _kur() -> void:
 	boss_adi = "TIRPAN"
-	serit = IskeletSerit.olustur("res://assets/v57/patron/tirpan", 144, 1.0, Vector2(72, 143))
+	serit = null if ESKI_ISKELET else kare_serit_kur(KARE_KLASOR)
+	if serit == null:
+		kare_kutu = {}
+		serit = IskeletSerit.olustur("res://assets/v57/patron/tirpan", 144, 1.0, Vector2(72, 143))
 	add_child(serit)
 	hp_taban = 80
 	puan = 7000
@@ -47,7 +54,7 @@ func _sweep() -> void:
 	match adim:
 		0:
 			face_player()
-			_play("Prepare", 9999, false)   # scythe arm raised
+			_play("Prepare", _haz_hiz(13), false)   # scythe arm raised
 			t = _warn(40)
 			adim = 1
 		1:
@@ -59,7 +66,7 @@ func _sweep() -> void:
 				dunya.ses("scythe")
 				adim = 2
 		2:
-			if anim_i >= 1 and anim_i <= 3 and vurdu_mu(SWEEP):
+			if _tirpan_degdi(1, 3):
 				var p = en_yakin_oyuncu()
 				if p:
 					p.vur("ara_tirpan:tirpan")
@@ -121,7 +128,7 @@ func _shards() -> void:
 	match adim:
 		0:
 			face_player()
-			_play("Prepare3", 9999, false)   # both arms up
+			_play("Prepare3", _haz_hiz(13), false)   # both arms up
 			t = _warn(36)
 			adim = 1
 		1:
@@ -153,7 +160,7 @@ func _walk() -> void:
 	match adim:
 		0:
 			face_player()
-			_play("Prepare", 9999, false)
+			_play("Prepare", _haz_hiz(10), false)
 			t = _warn(30)
 			adim = 1
 		1:
@@ -167,7 +174,7 @@ func _walk() -> void:
 			pos.x = clampf(pos.x + walk_dir * 1.1, x_min, x_max)
 			if anim_i % 6 == 1 and anim_t == 0:
 				dunya.ses("scythe")
-			if anim_i % 6 >= 1 and anim_i % 6 <= 3 and vurdu_mu(SWEEP):
+			if _tirpan_degdi_yuru():
 				var p = en_yakin_oyuncu()
 				if p:
 					p.vur("ara_tirpan:yuru")
@@ -182,9 +189,41 @@ func _walk() -> void:
 				_end_act()
 
 
+## v5.42: hazırlık animasyonu: iskeletli çizimde poz tutulur (9999), karede kareler oynar.
+func _haz_hiz(kare_hizi: int) -> int:
+	return 9999 if kare_kutu.is_empty() else kare_hizi
+
+
+## v5.42: savurma kutusu: kare animasyonunda pençe / iz karelerinde karenin kendi ölçüsü
+## (eski erişimle kesilir, 12 px pay), değilse eski sabit kutu.
+func _savurma_kutusu() -> Rect2:
+	if kare_kutu.is_empty():
+		return SWEEP
+	return kare_saldiri(SWEEP, 12.0, 18.0)
+
+
+## Zamanlama eskisiyle aynı (anim_i en az / en çok); kutu kare animasyonunda karenin pençesi.
+func _tirpan_degdi(en_az: int, en_cok: int) -> bool:
+	if anim_i < en_az or anim_i > en_cok:
+		return false
+	if kare_kutu.is_empty():
+		return vurdu_mu(SWEEP)
+	return kare_vurdu_mu(_savurma_kutusu())
+
+
+func _tirpan_degdi_yuru() -> bool:
+	var k := anim_i % 6
+	if k < 1 or k > 3:
+		return false
+	if kare_kutu.is_empty():
+		return vurdu_mu(SWEEP)
+	return kare_vurdu_mu(_savurma_kutusu())
+
+
 func kutu_cizimi() -> Array:
 	var l := super.kutu_cizimi()
-	l.append([dunya_kutu(SWEEP), Color(1.0, 0.55, 0.1)])
+	var r := _savurma_kutusu()
+	l.append([dunya_kutu(r if r.has_area() else SWEEP), Color(1.0, 0.55, 0.1)])
 	return l
 
 

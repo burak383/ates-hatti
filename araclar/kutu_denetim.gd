@@ -65,6 +65,10 @@ func _patron_denetle(ev: Node2D, ad: String) -> void:
 	var p = sc.new()
 	p._kur()
 	var s0: Serit = p.serit
+	if not p.kare_kutu.is_empty():
+		_kare_denetle(p, ad)
+		p.free()
+		return
 	if not (s0 is IskeletSerit):
 		_satirlar.append("%-22s IskeletSerit degil (atlandi)" % ad)
 		return
@@ -202,6 +206,72 @@ func _patron_denetle(ev: Node2D, ad: String) -> void:
 	_ozet.append("%-22s govde=%s kotu_poz=%d/%d en_kotu_oran=%.2f en_kotu_dis=%.1f kemik[%s] ONER=%s" % [ad, _r(govde), kotu, pozlar.size(), en_kotu_oran, en_kotu_dis, bd, _r(oner)])
 	s.queue_free()
 	p.free()
+
+
+## v5.42: kare animasyonlu patron: kutular.json'daki her karenin gövde kutusunu ŞERİT PNG'sinin
+## görünür (alfa) sınırıyla karşılaştırır (oran / dış pay / örtüşme), saldırı kutusunun doluluğunu ve
+## eski sabit gövde kutusunun (gorunur_kutu) karelerle örtüşmesini bildirir.
+func _kare_denetle(p, ad: String) -> void:
+	var s0: Serit = p.serit
+	var kare: int = s0.kare
+	var capa: Vector2 = s0.capa
+	var kotu := 0
+	var n := 0
+	var en_kotu := 1.0
+	var sabit: Rect2 = p.gorunur_kutu if p.gorunur_kutu.has_area() else p.govde
+	var sabit_ort := 0.0
+	var sabit_n := 0
+	for anim in p.kare_kutu:
+		var tex := Serit.doku(s0.klasor, anim)
+		if tex == null:
+			_satirlar.append("%-22s %-12s SERIT YOK" % [ad, anim])
+			kotu += 1
+			continue
+		var img: Image = tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		var liste: Array = p.kare_kutu[anim]
+		for i in liste.size():
+			var mn := Vector2(INF, INF)
+			var mx := Vector2(-INF, -INF)
+			var dolu: Array = []
+			for y in kare:
+				for x in kare:
+					if img.get_pixel(i * kare + x, y).a > 0.5:
+						var v := Vector2(x - capa.x, y - capa.y)
+						mn = mn.min(v)
+						mx = mx.max(v + Vector2.ONE)
+						dolu.append(v)
+			var gor := Rect2(mn, mx - mn)
+			var gv = liste[i]["g"]
+			var gk := Rect2(gv[0], gv[1], gv[2], gv[3])
+			var oran := gk.get_area() / maxf(gor.get_area(), 1.0)
+			var kes := gor.intersection(gk).get_area() / maxf(gor.get_area(), 1.0)
+			var dis := maxf(0.0, maxf(maxf(gor.position.x - gk.position.x, gor.position.y - gk.position.y),
+					maxf(gk.end.x - gor.end.x, gk.end.y - gor.end.y)))
+			var gecti := oran >= SINIR_ORAN_ALT and oran <= SINIR_ORAN_UST and dis <= SINIR_DIS
+			n += 1
+			if not gecti:
+				kotu += 1
+			if absf(oran - 1.0) > absf(en_kotu - 1.0):
+				en_kotu = oran
+			var ek := ""
+			var sv = liste[i]["s"]
+			if sv != null:
+				var sk := Rect2(sv[0], sv[1], sv[2], sv[3])
+				var c := 0
+				for d in dolu:
+					if sk.has_point(d):
+						c += 1
+				ek = " saldiri=%s dolu=%%%d" % [_r(sk), roundi(100.0 * c / maxf(sk.get_area(), 1.0))]
+			if anim in ["Idle", "Walk"]:
+				sabit_ort += gor.intersection(sabit).get_area() / maxf(gor.get_area(), 1.0)
+				sabit_n += 1
+			if _ayrinti or not gecti or sv != null:
+				_satirlar.append("%-22s %-10s %d gorunur=%s kutu=%s oran=%.2f dis=%.1f ort=%.2f %s%s" % [ad, anim, i, _r(gor), _r(gk), oran, dis, kes, "tamam" if gecti else "SORUN", ek])
+	_toplam += n
+	_gecen += n - kotu
+	_ozet.append("%-22s KARE TABANLI: %d kare, kotu=%d en_kotu_oran=%.2f; sabit gorunur_kutu %s bekle/yuru ortusme ort=%.2f" % [ad, n, kotu, en_kotu, _r(sabit), sabit_ort / maxf(sabit_n, 1)])
 
 
 func _poz_sifirla(s: IskeletSerit) -> void:

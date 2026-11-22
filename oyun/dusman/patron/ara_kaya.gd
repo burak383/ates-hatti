@@ -12,6 +12,10 @@ extends PatronTemel
 const HAND := Vector2(36, -54)
 const PUNCH := Rect2(16, -70, 56, 40)
 const FLIGHT := 56.0
+## v5.42: true -> eski iskeletli çizim (assets/v57/patron/kaya); false -> kullanıcının kare animasyonu
+## (assets/v542/patron/kaya, kutular karelerin alfa sınırından: araclar/grafik/v542/ara_patron.py).
+const ESKI_ISKELET := false
+const KARE_KLASOR := "res://assets/v542/patron/kaya"
 
 var shots := 0
 var thrown := false
@@ -23,7 +27,10 @@ var mark: ColorRect
 
 func _kur() -> void:
 	boss_adi = "KAYA"
-	serit = IskeletSerit.olustur("res://assets/v57/patron/kaya", 104, 1.0, Vector2(52, 103))
+	serit = null if ESKI_ISKELET else kare_serit_kur(KARE_KLASOR)
+	if serit == null:
+		kare_kutu = {}
+		serit = IskeletSerit.olustur("res://assets/v57/patron/kaya", 104, 1.0, Vector2(52, 103))
 	add_child(serit)
 	hp_taban = 60
 	puan = 5000
@@ -91,7 +98,7 @@ func _throw() -> void:
 
 
 func _throw_ball() -> void:
-	var el := iskeletli(HAND)    # v5.36: atış noktası elle birlikte gider
+	var el := _el()    # v5.36: atış noktası elle birlikte gider (v5.42: karedeki yumruk)
 	var from := pos + Vector2(-el.x if facing_left else el.x, el.y)
 	var p = en_yakin_oyuncu()
 	var target: Vector2 = (op(p) + Vector2(0, 4)) if p else from + Vector2(-100 if facing_left else 100, 40)
@@ -172,7 +179,7 @@ func _charge() -> void:
 			if anim_i == 3 and not hit_done:
 				dunya.ses("punch")
 				hit_done = true
-			if anim_i >= 3 and anim_i <= 4 and vurdu_mu(PUNCH):
+			if _yumruk_degdi():
 				var p = en_yakin_oyuncu()
 				if p:
 					p.vur("ara_kaya:yumruk")
@@ -186,14 +193,36 @@ func _charge() -> void:
 				_end_act()
 
 
+## v5.42: el noktası: kare animasyonunda karedeki yumruk, değilse iskeletli el.
+func _el() -> Vector2:
+	if not kare_kutu.is_empty():
+		return kare_el(HAND)
+	return iskeletli(HAND)
+
+
+## v5.42: yumruk kutusu: kare animasyonunda kolun uzandığı karelerde karenin kendi ölçüsü
+## (eski erişimle kesilir; 24 px uzatılır: görünür yumruk eski erişimden kısa), değilse eski sabit zamanlama ve kutu.
+func _yumruk_kutusu() -> Rect2:
+	if kare_kutu.is_empty():
+		return PUNCH if anim_i >= 3 and anim_i <= 4 else Rect2()
+	if anim_i < 3 or anim_i > 4:    # zamanlama eskisiyle aynı: kare 3-4
+		return Rect2()
+	return kare_saldiri(PUNCH, 12.0, 24.0)
+
+
+func _yumruk_degdi() -> bool:
+	var r := _yumruk_kutusu()
+	return r.has_area() and vurdu_mu(r)
+
+
 func kutu_cizimi() -> Array:
 	var l := super.kutu_cizimi()
-	l.append([dunya_kutu(PUNCH), Color(1.0, 0.55, 0.1)])
+	l.append([dunya_kutu(_yumruk_kutusu() if _yumruk_kutusu().has_area() else PUNCH), Color(1.0, 0.55, 0.1)])
 	return l
 
 
 func nokta_cizimi() -> Array:
-	var el := iskeletli(HAND)
+	var el := _el()
 	return [pos + Vector2(-el.x if facing_left else el.x, el.y)]
 
 
