@@ -1,6 +1,18 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.40 - YENGEÇ VE KOMANDO ANİMASYONLARI (KULLANICI ÇİZİMLERİ)
+------------------------------------------------------------
+* Yengeç robot (2. perde): yeni 8 karelik yürüme (kare hızı adıma bağlı),
+  8 karelik saldırı ve 10 karelik ölüm (kabukta ışıklı çatlaklar, mor
+  yıldız patlaması, saçılan parçalar; ışık hassasiyetinde kısık).
+* Yengeç artık atılmadan önce ~0,3 sn kıskaçlarını kaldırarak uyarır
+  (hız ve hasar aynı) — 2. perde ölümlerinin çoğu uyarısız atılmadandı.
+* Komando: hareketsiz durunca nefes alma döngüsü; ayakta ateşte gövde
+  tepmesi (ağır silahlarda geriye yaslanma); ölümcül olmayan vuruşta
+  kısa sendeleme; yeni ölüm animasyonu (omuz isabeti, geriye savrulma,
+  yere çarpma, sırtüstü yatış ve duman).
+
 v5.39 - TARET VE ASKER ANİMASYONLARI
 ------------------------------------
 * Lazer tareti (11. bölüm), kullanıcının referans animasyonlarına göre:
