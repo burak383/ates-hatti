@@ -24,6 +24,14 @@ const VULKAN_ARA := 5                # kare
 const TOP_BEKLEME := 0.75            # s
 const PIVOT := Vector2(-2, -29)      # namlunun döndüğü yer (sağa bakarken)
 const NAMLU_BOY := 15.0
+# v5.42: kullanıcının tank sayfası. Gövde (arac_h_0..5), kule (arac_kule_0..5 / hasarlıda dumanlı
+# arac_hasar_kule_0..3), dönen namlu (arac_namlu, açı kodla), top alevi (arac_alev_0..3) ve patlama +
+# enkaz (arac_yik_0..7) ayrı katman. `true` yapılırsa eski 48x26 gövde + 24x13 kule + kodla namlu döner.
+const ESKI_ARAC := false
+const PIVOT_YENI := Vector2(15, -24)   # yeni namlunun kökü (kule ön yüzü, sağa bakarken)
+const NAMLU_BOY_YENI := 18.0
+const ALEV_KARE := 12                  # top alevi kaç kare görünür
+const ENKAZ_SURE := 110                # patlamadan sonra enkaz kare sayısı (son 20 karede solar)
 const KENAR := 26.0
 const TEMAS_ARA := 30                # kare: düşman gövdesi ile temas hasarı arası
 const EZME_ARA := 8
@@ -52,6 +60,13 @@ var _t := 0
 var _alan: Area2D
 var _govde: Sprite2D
 var _kule: Sprite2D
+var _yeni := false                   # v5.42: yeni sprite katmanları
+var _pivot := PIVOT
+var _boy := NAMLU_BOY
+var _namlu_s: Sprite2D
+var _alev_s: Sprite2D
+var _alev_t := 0
+var _enkaz := -1                     # patlamadan sonraki enkaz karesi (-1: henüz patlamadı)
 
 
 func _ready() -> void:
@@ -75,6 +90,22 @@ func _ready() -> void:
 	_govde.centered = false
 	_govde.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_govde)
+	_yeni = not ESKI_ARAC and Sprites.has("arac_h_0") and Sprites.has("arac_kule_0") and Sprites.has("arac_namlu")
+	if _yeni:
+		_pivot = PIVOT_YENI
+		_boy = NAMLU_BOY_YENI
+		# z sırası: gövde < namlu < kule < alev (namlunun kökü kulenin arkasında kalır)
+		move_child(_govde, _kule.get_index())
+		_namlu_s = Sprite2D.new()
+		_namlu_s.centered = false
+		_namlu_s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_namlu_s)
+		move_child(_namlu_s, _kule.get_index())
+		_alev_s = Sprite2D.new()
+		_alev_s.centered = false
+		_alev_s.visible = false
+		_alev_s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_alev_s)
 	z_index = 1
 	if OS.has_environment("ARAC_CAN"):
 		can = int(OS.get_environment("ARAC_CAN"))
@@ -114,11 +145,11 @@ func _physics_process(delta: float) -> void:
 		if dunya.tamam:
 			_in(true)
 	# palet: ileri giderken öne, geri giderken arkaya döner
-	_palet += velocity.x * (-1.0 if sola else 1.0) * delta / 2.5
+	_palet += velocity.x * (-1.0 if sola else 1.0) * delta / (4.0 if _yeni else 2.5)
 	if global_position.y - dunya.cam.y > Dunya.VIEW.y + 6.0:
 		_dustu()
 		return
-	if can <= CAN / 3 and _t % 9 == 0 and dunya.ekranda(global_position, 20.0):
+	if not _yeni and can <= CAN / 3 and _t % 9 == 0 and dunya.ekranda(global_position, 20.0):
 		Parcacik.duman(global_position + Vector2(-8.0 if not sola else 8.0, -22), 1, Color(0.25, 0.25, 0.28, 0.7))
 	_yerlestir_cizim()
 	queue_redraw()
@@ -158,14 +189,15 @@ func _sur(delta: float) -> void:
 		_ates(Silahlar.al(Silahlar.ROKET), 0.0, false)
 		dunya.ses("cannon")
 		_tepme = 3.0
+		_alev_t = ALEV_KARE
 		velocity.x -= 30.0 * (1.0 if not sola else -1.0) * cos(_namlu)
 		GeriBildirim.arac_topu(dunya, surucu, Vector2.from_angle(_namlu))    # v5.32
 		Parcacik.duman(_namlu_ucu(), 3, Color(0.7, 0.7, 0.7, 0.6))
 
 
 func _namlu_ucu() -> Vector2:
-	var p := Vector2(-PIVOT.x if sola else PIVOT.x, PIVOT.y)
-	return global_position + p + Vector2.from_angle(_namlu) * (NAMLU_BOY - _tepme)
+	var p := Vector2(-_pivot.x if sola else _pivot.x, _pivot.y)
+	return global_position + p + Vector2.from_angle(_namlu) * (_boy - _tepme)
 
 
 func _ates(v: SilahVerisi, sapma: float, sesli: bool) -> void:
@@ -273,6 +305,13 @@ func _olum_isle(delta: float) -> void:
 	velocity.y = minf(velocity.y + YERCEKIMI * delta, EN_HIZLI_DUSUS)
 	velocity.x = 0.0
 	move_and_slide()
+	if _enkaz >= 0:
+		# v5.42: patlamadan sonra yanan enkaz kalır (arac_yik_2..7), sonra solar
+		_enkaz += 1
+		_yerlestir_cizim()
+		if _enkaz >= ENKAZ_SURE:
+			queue_free()
+		return
 	_patla_t -= 1
 	_flash = 2 if Erisim.bit(_patla_t, 2) else 0
 	if _patla_t % 6 == 0:
@@ -289,6 +328,9 @@ func _olum_isle(delta: float) -> void:
 	dunya.ses("big_explosion")
 	dunya.salla(0.3)
 	HDIsik.parla(p, Color(1.0, 0.6, 0.3), 2.4, 70, 0.6)
+	if _yeni:
+		_alan.set_deferred("monitoring", false)
+		_enkaz = 0
 	for e in get_tree().get_nodes_in_group("hedef"):
 		if not e.vurulabilir():
 			continue
@@ -299,6 +341,9 @@ func _olum_isle(delta: float) -> void:
 				e.dalga_vurur()
 		elif uzak <= PATLAMA_YARICAP:
 			e.can.vur(10)
+	if _yeni:
+		_yerlestir_cizim()
+		return
 	queue_free()
 
 
@@ -312,7 +357,63 @@ func _dustu() -> void:
 
 
 # ------------------------------------------------------------ çizim ----
+## v5.42: yeni katmanlar: gövde / kule / namlu / alev (ya da patlama + enkaz tek parça).
+func _yeni_cizim(renk: Color) -> void:
+	_govde.position = Vector2.ZERO
+	_kule.position = Vector2.ZERO
+	if _olu:
+		_kule.visible = false
+		_namlu_s.visible = false
+		_alev_s.visible = false
+		var k := 0
+		var sol_a := 1.0
+		if _enkaz < 0:
+			k = 0 if _patla_t > 16 else 1        # dumanlı -> kıvılcım (patlamadan önce)
+		else:
+			k = 2 + (0 if _enkaz < 6 else (1 if _enkaz < 14 else (2 if _enkaz < 26 else (3 if _enkaz < 40 else (4 if _enkaz < 62 else 5)))))
+			sol_a = clampf(float(ENKAZ_SURE - _enkaz) / 20.0, 0.0, 1.0)
+		Sprites.show(_govde, "arac_yik_%d" % k, sola)
+		_govde.modulate = Color(renk, sol_a)
+		return
+	_kule.visible = true
+	var i := posmod(int(floor(_palet)), 6)
+	Sprites.show(_govde, "arac_h_%d" % i, sola)
+	if can <= CAN / 3 and Sprites.has("arac_hasar_kule_0"):
+		Sprites.show(_kule, "arac_hasar_kule_%d" % ((_t >> 4) % 4), sola)
+	else:
+		Sprites.show(_kule, "arac_kule_%d" % i, sola)
+	# namlu: kökte döner (sola bakınca dikey çevrilir ki baş aşağı olmasın), top atışında geri teper
+	Sprites.show(_namlu_s, "arac_namlu", false, sola)
+	_namlu_s.visible = true
+	_namlu_s.rotation = _namlu
+	var p := Vector2(-_pivot.x if sola else _pivot.x, _pivot.y)
+	var yon := Vector2.from_angle(_namlu)
+	_namlu_s.position = p - yon * _tepme
+	# top alevi: namlu ucunda, namlu yönünde (3 kare adımıyla)
+	if _alev_t > 0:
+		_alev_t -= 1
+		var a := clampi((ALEV_KARE - _alev_t - 1) / 3, 0, 3)
+		Sprites.show(_alev_s, "arac_alev_%d" % a, false, sola)
+		_alev_s.rotation = _namlu
+		_alev_s.position = p + yon * (_boy - _tepme)
+		_alev_s.visible = true
+	else:
+		_alev_s.visible = false
+	_govde.modulate = renk
+	_kule.modulate = renk
+	_namlu_s.modulate = renk
+	_alev_s.modulate = Color.WHITE
+
+
 func _yerlestir_cizim() -> void:
+	if _yeni:
+		var r := Color.WHITE
+		if _flash > 0:
+			r = Erisim.parlak_renk(Color(2.0, 1.4, 1.2) if not _olu else Color(1.8, 0.6, 0.4))
+		elif can <= CAN / 3:
+			r = Color(0.85, 0.8, 0.75)
+		_yeni_cizim(r)
+		return
 	_govde.texture = DOKU[posmod(int(floor(_palet)), 3)]
 	_govde.flip_h = sola
 	_kule.flip_h = sola
@@ -332,18 +433,19 @@ func _yerlestir_cizim() -> void:
 
 func _draw() -> void:
 	# namlu: kalın piksel çizgi (anahat + gövde + parlak üst kenar)
-	var p := Vector2(-PIVOT.x if sola else PIVOT.x, PIVOT.y)
+	var p := Vector2(-_pivot.x if sola else _pivot.x, _pivot.y)
 	if surulu() and absf(velocity.x) > 5.0 and is_on_floor() and (_t >> 3) & 1:
 		p.y += 1.0
 	var yon := Vector2.from_angle(_namlu)
-	var uc := p + yon * (NAMLU_BOY - _tepme)
+	var uc := p + yon * (_boy - _tepme)
 	var bas := p + yon * 3.0
 	var mod := _govde.modulate
-	draw_line(bas, uc, Color(0.06, 0.06, 0.1) * mod, 5.0)
-	draw_line(bas, uc, Color(0.42, 0.45, 0.5) * mod, 3.0)
-	draw_line(bas + Vector2(0, -0.6), uc + Vector2(0, -0.6), Color(0.72, 0.76, 0.8) * mod, 1.0)
-	draw_rect(Rect2(uc - Vector2(2, 2), Vector2(4, 4)), Color(0.06, 0.06, 0.1) * mod)
-	draw_rect(Rect2(uc - Vector2(1, 1), Vector2(2, 2)), Color(0.55, 0.58, 0.62) * mod)
+	if not _yeni:
+		draw_line(bas, uc, Color(0.06, 0.06, 0.1) * mod, 5.0)
+		draw_line(bas, uc, Color(0.42, 0.45, 0.5) * mod, 3.0)
+		draw_line(bas + Vector2(0, -0.6), uc + Vector2(0, -0.6), Color(0.72, 0.76, 0.8) * mod, 1.0)
+		draw_rect(Rect2(uc - Vector2(2, 2), Vector2(4, 4)), Color(0.06, 0.06, 0.1) * mod)
+		draw_rect(Rect2(uc - Vector2(1, 1), Vector2(2, 2)), Color(0.55, 0.58, 0.62) * mod)
 	if _olu:
 		return
 	# can çubuğu (sürülürken)

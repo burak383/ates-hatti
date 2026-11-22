@@ -15,6 +15,10 @@ enum { SALDIRI, KALKAN, AVCI }
 const ADLAR := ["SALDIRI DRONU", "KALKAN DRONU", "AVCI DRONU"]
 # Cinse göre renk (1'in üstü: parlak / HDR'a kayar)
 const RENKLER := [Color(1, 1, 1), Color(0.55, 0.95, 1.5), Color(1.5, 0.85, 0.45)]
+# v5.42: kullanıcının çizdirdiği dron sayfası (dron_s_0..5 saldırı, dron_k_* kalkan, dron_a_* avcı;
+# 6 kare: pervane döner, ışık yanıp söner). `true` yapılırsa eski 8 px beyaz nokta geri gelir.
+const ESKI_DRON := false
+const DRON_ON := ["dron_s_", "dron_k_", "dron_a_"]
 const KALKAN_YARICAP := 9.0     # px, mermiyi söndürme mesafesi
 const KALKAN_DINLENME := 40     # kare
 const AVCI_ARA := 34            # kare, atışlar arası
@@ -61,7 +65,15 @@ func _physics_process(_delta: float) -> void:
 			global_position = global_position.lerp(hedef, 0.12)
 			if cins == AVCI and _t % AVCI_ARA == 0 and oyuncu.canli():
 				_avla()
-	Sprites.show(_sprite, "yardimci_%d" % ((_t >> 2) & 1), oyuncu != null and oyuncu.sola)
+	var sola: bool = oyuncu != null and oyuncu.sola
+	if not ESKI_DRON and Sprites.has(DRON_ON[cins] + "0"):
+		# v5.42: 6 karelik döngü (pervane + ışık). Işık hassasiyetinde (yumuşak / flaş azaltma) ışık
+		# yavaş yanıp söner: kare adımı 4 -> 32 fizik karesi (<= 1 Hz ışık).
+		var kayma := 5 if (Erisim.yumusak() or Erisim.flas_kademe() > 0) else 2
+		Sprites.show(_sprite, "%s%d" % [DRON_ON[cins], (_t >> kayma) % 6], sola)
+		_sprite.modulate = Color(0.6, 0.65, 0.7) if cins == KALKAN and _dinlen > 0 else Color.WHITE
+		return
+	Sprites.show(_sprite, "yardimci_%d" % ((_t >> 2) & 1), sola)
 	var r: Color = RENKLER[cins]
 	_sprite.modulate = r.darkened(0.45) if cins == KALKAN and _dinlen > 0 else r
 
