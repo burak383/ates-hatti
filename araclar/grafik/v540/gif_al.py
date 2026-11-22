@@ -348,7 +348,7 @@ class KomandoGif(KomandoKaynak):
     """Siyah zeminli GIF (439x439, ~7.4x buyutulmus, bulanik kenarli): olcek mavi alandan,
     maske esikle, siyah cerceve yeniden cizilir."""
 
-    def __init__(self, ad, alev=False):
+    def __init__(self, ad, alev=False, olcek=None):
         self.ad = ad
         im = Image.open(os.path.join(KAY, ad))
         self.kare = []
@@ -376,11 +376,32 @@ class KomandoGif(KomandoKaynak):
                             m[lab == j] = False
         n0 = int((mavi(self.kare[0]) & maske_gif(self.kare[0])).sum())
         olcek_mavi = 1.0 / np.sqrt(n0 / n_ref)
+        self.olcek_mavi = 1.0 / olcek_mavi
         # mavi alan olcegi kareden kareye +-5% oynadigi (7.46 / 7.11 / 6.82) icin ayni uretimden
         # gelen uc GIF'te sabit 7.43 (kaynak boyu 343 px = oyunda 46 px) kullanilir
-        self.olcek = 1.0 / 7.43
+        self.olcek = olcek if olcek else 1.0 / 7.43
         self.faz = [None] * len(self.kare)
-        print("%s: olcek 1/7.43 (mavi alan kontrolu 1/%.2f)" % (ad, 1.0 / olcek_mavi))
+        print("%s: olcek 1/%.2f (mavi alan kontrolu 1/%.2f)" % (ad, 1.0 / self.olcek, 1.0 / olcek_mavi))
+
+    def kan_kutu(self, i):
+        """C 7. karede (idx 6) govdede soluk pembe/kirmizi kan lekesi: kivilcim turuncusuna."""
+        if i != 6:
+            return
+        rgb = self.kare[i]
+        y0, y1, x0, x1 = 195, 235, 85, 120
+        sub = rgb[y0:y1, x0:x1]
+        r, g, b = sub[..., 0], sub[..., 1], sub[..., 2]
+        leke = (r > 170) & (g > 60) & (b < 210) & (r > b + 30) & self.mask[i][y0:y1, x0:x1]
+        n = int(leke.sum())
+        if n:
+            sub = sub.copy()
+            t = np.clip((g - 60) / 140.0, 0, 1)
+            sub[leke, 0] = 255
+            sub[leke, 1] = (150 + 70 * t)[leke]
+            sub[leke, 2] = (40 + 100 * t)[leke]
+            self.kare[i] = rgb.copy()
+            self.kare[i][y0:y1, x0:x1] = sub
+        print("  komando_olum_c kare %d: %d kan/leke pikseli kivilcim turuncusuna cevrildi" % (i, n))
 
     def isle(self, i, capa, pal, kan=False):
         k, cp = en_keskin(self.kare[i], self.mask[i], capa, self.olcek, pal, None)
@@ -399,12 +420,19 @@ def komando_kareleri():
     # oynatiyor (oyun boyunda 8 kare birebir ayni) -> gercek govde hareketi olan ilk GIF kullanilir.
     B = KomandoGif("komando_bekle.gif")
     cikti["bekle"] = [B.isle(i, B.capa_ayak(i), pal) for i in range(len(B.kare))]
-    O = KomandoKaynak("olum")
-    d = O.d_ofset(2)
+    # olum: el cizimi GIF'ler (RGBA olum kareleri programatik dondurulmus, yatis dikey cikiyordu):
+    # savrulma D 1-7 (439 px, 1/7.43), yere carpma + sirtustu yatis + duman C 8-12 (358 px)
+    D = KomandoGif("komando_tepme_d.gif")
+    C = KomandoGif("komando_olum_c.gif")
+    C.olcek = 1.0 / C.olcek_mavi       # 358 px tuval: olcek kendi mavi alanindan
     cikti["olum"] = []
-    for i in range(len(O.png)):
-        capa = O.capa_ayak(i) if i <= 2 else O.capa_govde(i, d)
-        cikti["olum"].append(O.isle(i, capa, pal, kan=False))
+    for kaynak, aralik in ((D, range(0, 7)), (C, range(7, 12))):
+        d = kaynak.d_ofset(2)
+        for i in aralik:
+            capa = kaynak.capa_ayak(i) if (i <= 2 and kaynak is D) else kaynak.capa_govde(i, d)
+            if kaynak is C:
+                kaynak.kan_kutu(i)
+            cikti["olum"].append(kaynak.isle(i, capa, pal))
     cikti["sendele"] = cikti["olum"][:3]
     # ates: RGBA kareler de oyun boyunda birebir ayni (alev silinince) -> E / F GIF'lerinden
     # kare kare daha temiz olan (palet hatasi + kenar puruzu)
@@ -499,6 +527,34 @@ def yengec_isle(klasor, pal, sabit_i=0):
     return out, olcek
 
 
+def yengec_gif(ad, pal, speed_sil=False):
+    """Siyah zeminli yengec GIF'i: olcek ilk karenin mavi (kabuk) alanindan, capa ilk karenin kabuk
+    merkezi (sabit tuval; oyundaki yengec_0..3 ile ayni capa ofseti)."""
+    im = Image.open(os.path.join(KAY, ad))
+    kare = []
+    for i in range(im.n_frames):
+        im.seek(i)
+        kare.append(np.array(im.convert("RGB")).astype(np.float64))
+    n_ref, ofs = yengec_olcu()
+    m0 = maske_gif(kare[0])
+    mv0 = mavi(kare[0]) & m0
+    olcek = 1.0 / np.sqrt(mv0.sum() / n_ref)
+    ys, xs = np.nonzero(mv0)
+    ax = xs.mean() + 0.5 - ofs[0] / olcek
+    ay = ys.mean() + 0.5 - ofs[1] / olcek
+    print("  yengec %s: olcek 1/%.2f" % (ad, 1.0 / olcek))
+    out = []
+    for rgb in kare:
+        m = maske_gif(rgb)
+        if speed_sil:
+            m = hiz_cizgisi_sil(m)
+        k, cp = en_keskin(rgb, m, (ax, ay), olcek, pal, None)
+        k, hata = oturt(k, pal)
+        k, cp = kirp(k, cp)
+        out.append((k, cp, hata))
+    return out
+
+
 def hiz_cizgisi_sil(m):
     """Saldiri karelerindeki ince, govdeden kopuk hiz cizgileri (ayri cizilecek) silinir."""
     lab, n = ndimage.label(m, structure=np.ones((3, 3)))
@@ -520,9 +576,11 @@ def yengec_kareleri():
     pal = palet(["yengec_%d" % i for i in range(4)])
     print("yengec paleti:", len(pal))
     cikti = {}
-    for ad, kl in (("yuru", "yurume"), ("saldiri", "saldiri"), ("olum", "olum")):
-        cikti[ad], ol = yengec_isle(kl, pal)
-        print("yengec %s olcek %.3f, %d kare" % (ad, ol, len(cikti[ad])))
+    cikti["yuru"], ol = yengec_isle("yurume", pal)
+    print("yengec yuru olcek %.3f, %d kare" % (ol, len(cikti["yuru"])))
+    # saldiri ve olum: el cizimi GIF'ler (RGBA kareler programatik kaydirma / yari saydam halka idi)
+    cikti["saldiri"] = yengec_gif("yengec_saldiri.gif", pal, speed_sil=True)
+    cikti["olum"] = yengec_gif("yengec_olum.gif", pal)
     return cikti, pal
 
 
@@ -583,8 +641,16 @@ def kontak(dizin):
     yc, ypal = yengec_kareleri()
     kc = komando_kareleri()
     gruplar = []
-    for ad, kl in (("yuru", "yurume"), ("saldiri", "saldiri"), ("olum", "olum")):
-        gruplar.append(("yengec_" + ad, yc[ad], [Image.fromarray(a) for a in png_kareleri(kl)]))
+    def gif_pil0(ad):
+        im = Image.open(os.path.join(KAY, ad))
+        out = []
+        for i in range(im.n_frames):
+            im.seek(i)
+            out.append(im.convert("RGBA").copy())
+        return out
+    gruplar.append(("yengec_yuru", yc["yuru"], [Image.fromarray(a) for a in png_kareleri("yurume")]))
+    gruplar.append(("yengec_saldiri", yc["saldiri"], gif_pil0("yengec_saldiri.gif")))
+    gruplar.append(("yengec_olum", yc["olum"], gif_pil0("yengec_olum.gif")))
     def gif_pil(ad):
         im = Image.open(os.path.join(KAY, ad))
         out = []
@@ -592,8 +658,7 @@ def kontak(dizin):
             im.seek(i)
             out.append(im.convert("RGBA").copy())
         return out
-    olum_src = [Image.open(os.path.join(KAY, "komando", "olum", f)).convert("RGBA")
-                for f in sorted(os.listdir(os.path.join(KAY, "komando", "olum"))) if f.endswith(".png")]
+    olum_src = gif_pil("komando_tepme_d.gif")[:7] + gif_pil("komando_olum_c.gif")[7:12]
     gruplar.append(("komando_bekle", kc["bekle"], gif_pil("komando_bekle.gif")))
     gruplar.append(("komando_olum", kc["olum"], olum_src))
     gruplar.append(("komando_sendele", kc["sendele"], olum_src[:3]))
@@ -608,11 +673,11 @@ def kontak(dizin):
         sh = Image.new("RGBA", (cw * sut, ch * sat * 2), bg)
         for i, ((k, cp, h), src) in enumerate(zip(kareler, kay)):
             r, c = divmod(i, sut)
-            if src.size[0] == 439:
+            if src.size[0] in (439, 392, 358):
                 bgm = np.array(src.convert("RGB")).max(2) > 14
                 ys_, xs_ = np.nonzero(bgm)
                 sc = src.crop((xs_.min(), ys_.min(), xs_.max() + 1, ys_.max() + 1))
-                f_ = 7.4
+                f_ = {439: 7.4, 358: 5.7, 392: 6.5}[src.size[0]]
             else:
                 sc = src.crop(src.getbbox())
                 f_ = 6.0
