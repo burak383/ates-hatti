@@ -553,7 +553,8 @@ func _anahtar() -> String:
 ## OLUM_* sabitlerinde, yeni kare gelince yalnız onlar değişir.
 const OZEL_VURUL := "dur_f"
 const OZEL_OLU := "yat"
-const OZEL_KOS_KARE := 6
+const OZEL_KOS_KARE := 8             # koşu kareleri (kullanıcının 8 karelik koşu sayfaları)
+const OZEL_KOS_DONGU := 52           # bir koşu döngüsü = 52 px (KosFaz.DONGU; 60 px/sn hızda 52 fizik karesi, kare başına 6,5)
 const OZEL_OLUM := {"o7": [5, 6, 8, 9], "km": [4, 5, 7, 9]}
 
 
@@ -606,7 +607,7 @@ func _anahtar_ozel(o, pre: String) -> String:
 	if o.dm.ad == "oyun" and _kos_goster and KOS_SATIR.has(kod):
 		var satir: String = KOS_SATIR[kod]
 		satir = "n" if satir == "f" else satir
-		return "%s_kos_%s_%d" % [pre, satir, clampi(_kos_kare * OZEL_KOS_KARE / KOS_KARE, 0, OZEL_KOS_KARE - 1)]
+		return "%s_kos_%s_%d" % [pre, satir, posmod(_kos, OZEL_KOS_DONGU) * OZEL_KOS_KARE / OZEL_KOS_DONGU]
 	if kod in [0x16, 0x17, 0x23, 0x24]:
 		return pre + "_yat"
 	if kod in [0x18, 0x19]:

@@ -842,7 +842,7 @@ func _kare_anahtar(kos: bool, i: int) -> String:
 	var on: String = Gorunum.onek(i + 1)
 	if on in ["o7", "km"]:
 		# v5.41: kendi karelerine sahip görünümler (6 kareli koşu, KosFaz fazından)
-		return "%s_kos_n_%d" % [on, KosFaz.kare(_t + i * 11) * 6 / 40] if kos else "%s_dur" % on
+		return "%s_kos_n_%d" % [on, posmod(_t + i * 11, 52) * 8 / 52] if kos else "%s_dur" % on
 	if kos:
 		if on == "pg":
 			# v5.36: 40 kareli koşu döngüsü, faz tablosundan (ayak kaymaz)

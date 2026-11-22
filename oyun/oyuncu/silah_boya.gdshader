@@ -20,6 +20,8 @@ uniform vec3 palet_a[24];
 uniform vec3 palet_b[24];
 // v5.41: iki oyuncu aynı görünümü seçtiyse ikincisinin tonu bu kadar (0..1) döner
 uniform float ton_kaydir = 0.0;
+// v5.41: KARAKTER SEÇ'te kilitli görünümün gri silüeti
+uniform bool siluet = false;
 
 varying vec2 yerel;
 varying vec4 tonu;
@@ -90,6 +92,10 @@ void fragment() {
 			else if (h.x < 0.06 || h.x > 0.93) h.x = 0.12;     // kırmızı -> sarı
 		}
 		col = rgb(h);
+	}
+	if (siluet) {
+		float ll = (col.r + col.g + col.b) / 3.0;
+		col = vec3(0.10 + 0.32 * ll) * vec3(0.92, 0.92, 1.08);
 	}
 	COLOR = vec4(col, c.a) * tonu;
 }

@@ -518,7 +518,7 @@ func _sayfa_kur(ad: String) -> void:
 			# v5.41: KARAKTER SEÇ: oyuncu başına görünüm, altta seçilenin bekleme önizlemesi
 			genislik = 300.0
 			satirlar = [["k1", "1. OYUNCU"], ["k2", "2. OYUNCU"], ["geri", "GERİ"]]
-			ust = 52.0
+			ust = 68.0
 			adim = 12.5
 		"kontrol", "jenerik", "enler":
 			genislik = 380.0
@@ -526,7 +526,7 @@ func _sayfa_kur(ad: String) -> void:
 	satir_adim = adim
 	var yuk := roundi(satirlar.size() * adim + 10)
 	if ad == "karsec":
-		yuk = roundi(satirlar.size() * adim + 10) + 92
+		yuk = roundi(satirlar.size() * adim + 10) + 84
 	if ad == "uyari":
 		yuk = 168
 	elif ad == "kontrol" or ad == "jenerik":
@@ -642,7 +642,8 @@ func _onizleme_guncelle() -> void:
 		Gorunum.boya_id(m, str(g.id))
 		sp.material = m
 		Sprites.show(sp, anahtar)
-		sp.modulate = Color.WHITE if Gorunum.acik_mi(str(g.id)) else Color(0.2, 0.2, 0.26)
+		m.set_shader_parameter("siluet", not Gorunum.acik_mi(str(g.id)))
+		sp.modulate = Color.WHITE
 
 
 # --------------------------------------------- v5.5: EN İYİLER ----
