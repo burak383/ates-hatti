@@ -28,6 +28,19 @@ var _havada := false
 var _evre := 0
 var _bas := Vector2()
 var _cocuklar: Array = []
+# v5.40: yengeç kare animasyonları (kullanıcının sprite'ları: yürüme 8, saldırı 8, ölüm 10 kare)
+const YENGEC_ADIM := 2.75           # px: yürüme karesi başına yol (8 kare = 22 px; ayak kaymasın)
+const YENGEC_TELGRAF := 16          # fizik karesi (~0,27 sn): atılmadan önce kıskaç kaldırma uyarısı
+const YENGEC_ATILMA := 16           # saldırı kareleri 4-7 (atılma + toparlanma)
+const YENGEC_TELGRAF_ARA := 150     # fizik karesi: iki uyarı arası en az süre
+const YENGEC_OLUM := [5, 5, 5, 5, 4, 4, 4, 4, 3, 3]   # ölüm karelerinin süresi (42 kare = 0,7 sn)
+var _yk_f := 0.0                    # yürüme fazı (px cinsinden birikmiş yol)
+var _yk_x := 0.0
+var _yk_tel := 0
+var _yk_sald := 0
+var _yk_ara := 0
+var _yk_yakin := false
+var _yk_olum := -1                  # >= 0: ölüm animasyonu oynuyor
 
 
 func kur() -> void:
@@ -75,7 +88,24 @@ func davran(delta: float) -> void:
 				if o:
 					sola = op.x < global_position.x
 				var yakin: bool = o != null and absf(op.x - global_position.x) < 48
-				yuru(-1.0 if sola else 1.0, 87.0 if yakin else 48.0, delta, 15.0, G)
+				var hiz := 87.0 if yakin else 48.0
+				# v5.40: yaklaşınca hızlanmadan önce kıskaçlar kalkar (telgraf, adalet): uyarı sürerken
+				# yengeç eski yavaş hızla yürür; hız, hasar ve çarpışma kutusu aynı.
+				if _yk_ara > 0:
+					_yk_ara -= 1
+				if yakin and not _yk_yakin and _yk_ara <= 0 and Sprites.has("yengec_saldiri_0"):
+					_yk_tel = YENGEC_TELGRAF
+					_yk_ara = YENGEC_TELGRAF_ARA
+					_yk_sald = 0
+				_yk_yakin = yakin
+				if _yk_tel > 0:
+					_yk_tel -= 1
+					hiz = 48.0
+					if _yk_tel == 0:
+						_yk_sald = YENGEC_ATILMA
+				elif _yk_sald > 0:
+					_yk_sald -= 1
+				yuru(-1.0 if sola else 1.0, hiz, delta, 15.0, G)
 		SICRAYAN:
 			if not _ucus(delta):
 				yuru(0.0, 0.0, delta, 15.0, G)
@@ -229,13 +259,53 @@ func oldu() -> void:
 	if cins == SPOR:
 		_spor_patla()
 		return
+	if cins == YENGEC and Sprites.has("yengec_olum_0"):
+		# v5.40: ölüm kare animasyonu (çatlar, mor parlama, parçalar saçılır); kodla savrulma ve
+		# patlama yok. Kutular _can_bitti'de kapandı; Bulaşık gölgelendiricisi sprite'ta kalır.
+		_yk_olum = 0
+		dunya.ses("explosion")
+		return
 	patla(cins == MAYIN or cins == YUMURTA)
+
+
+## v5.40: yengeç ölüm animasyonunu burada çizer (Dusman._ciz anahtar'ı kullanır).
+func _ciz() -> void:
+	if _yk_olum >= 0:
+		var t := _yk_olum
+		var i := 0
+		while i < YENGEC_OLUM.size() and t >= YENGEC_OLUM[i]:
+			t -= YENGEC_OLUM[i]
+			i += 1
+		if i >= YENGEC_OLUM.size():
+			queue_free()
+			return
+		# 6.-8. kareler: parlak mor / beyaz yıldız; ışık hassasiyeti AZALTILMIŞ / KAPALI'da kısık sürüm
+		var soluk: bool = Erisim.flas_kademe() != Erisim.FLAS_NORMAL and i >= 5 and i <= 7
+		anahtar = "yengec_olum_%d%s" % [i, "_s" if soluk else ""]
+		if _yk_olum == 28:
+			var p := global_position + Vector2(0, -2)
+			if Parcacik.aktif != null:
+				Parcacik.kivilcim(p, Vector2.UP, 5, Color(0.8, 0.4, 1.0))
+			else:
+				dunya.kivilcim(p)
+		_yk_olum += 1
+	super._ciz()
 
 
 func _goster() -> void:
 	var k := ""
 	match cins:
-		YENGEC: k = "yengec_%d" % ((_t >> 2) % 4)
+		YENGEC:
+			if _yk_tel > 0:
+				k = "yengec_saldiri_%d" % (2 + (YENGEC_TELGRAF - _yk_tel) * 2 / YENGEC_TELGRAF)
+			elif _yk_sald > 0:
+				k = "yengec_saldiri_%d" % (4 + (YENGEC_ATILMA - _yk_sald) * 4 / YENGEC_ATILMA)
+			elif Sprites.has("yengec_yuru_0"):
+				_yk_f += absf(global_position.x - _yk_x)
+				k = "yengec_yuru_%d" % (int(_yk_f / YENGEC_ADIM) % 8)
+			else:
+				k = "yengec_%d" % ((_t >> 2) % 4)
+			_yk_x = global_position.x
 		SICRAYAN: k = "sicrayan_zipla" if _havada else "sicrayan_dur_%d" % ((_t >> 3) % 4)
 		AHTAPOT: k = "ahtapot_%d" % ((_t >> 3) % 4)
 		SALYANGOZ: k = "salyangoz_tukur_%d" % clampi((40 - _evre) / 4, 0, 9) if _evre > 0 else "salyangoz_dur_%d" % ((_t >> 4) % 4)

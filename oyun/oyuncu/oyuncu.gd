@@ -711,6 +711,7 @@ func vur(sebep: String, oldurur := false) -> bool:
 		dunya.ses("player_hurt")
 		# v5.20: can gidince karakter kızıl parlar, ekran kısa sarsılır.
 		gorunum.silah_parla(Color(1.0, 0.25, 0.2))
+		gorunum.sendele()        # v5.40: kısa sendeleme (yalnız çizim; kontrol kilitlenmez)
 		# v5.32: sarsıntı ve titreşim artık Dunya.oyuncu_vuruldu -> GeriBildirim'de
 		if cukur:
 			_cukur_kurtar = true

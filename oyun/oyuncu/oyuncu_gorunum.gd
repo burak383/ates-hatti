@@ -92,6 +92,17 @@ var _gc_poz := 0
 var _gc_t := 0
 var _gc_goster := Vector2i.ZERO
 var _gc_son := -10
+# v5.40: kullanıcının komando kareleri (assets/v57/sprite/pg_bekle_*, pg_ates_*, pg_sendele_*, pg_olum_*)
+const BEKLE_GECIKME := 24       # kare: ayakta hareketsiz bu kadar durunca nefes döngüsü başlar
+const BEKLE_KARE_SURE := 10     # fizik karesi / nefes karesi (8 kare = 1,33 sn)
+const SENDELE_SURE := 12        # kare (0,2 sn): ölümcül olmayan vurulma sendelemesi
+# Ağır silahta (roket, yayılım sv3, seken bomba) ayakta ateşte geriye yaslanma: [ates karesi, süre]
+const AGIR_ATES := [[3, 1], [4, 2], [5, 3], [6, 2], [7, 2]]
+var _bekle_t := 0
+var _sendele_t := 0
+var _ates_say := -1             # ağır silah ateş animasyonunun başından beri kare (-1: yok)
+var _olum_say := 0              # vuruldu başından beri kare
+var _yer_say := -1              # yerde_olu başından beri kare
 var _parla_t := 0              # yeni silah parlamasının kalan karesi
 var _parla_renk := Color.WHITE
 
@@ -166,6 +177,12 @@ func dogus_efekti() -> void:
 
 
 # Yeni silah alınca karakter silahın renginde parlar (v5.19).
+## v5.40: ölümcül olmayan vuruluşta kısa sendeleme (yalnız ayakta, hareketsiz ve ateş etmiyorsa
+## çizilir; kontrolü kilitlemez, hareket / ateş hemen iptal eder).
+func sendele() -> void:
+	_sendele_t = SENDELE_SURE
+
+
 func silah_parla(renk: Color) -> void:
 	_parla_renk = renk
 	_parla_t = 28
@@ -184,6 +201,8 @@ func guncelle(_delta: float) -> void:
 			elif not o.is_on_floor() and o.zipliyor:
 				h = 22.0
 		"vuruldu", "yerde_olu":
+			_olum_say += 1
+			_yer_say = _yer_say + 1 if o.dm.ad == "yerde_olu" else -1
 			_olum_t -= 1
 			if _olum_t <= 0:
 				_olum_t = 6
@@ -196,6 +215,8 @@ func guncelle(_delta: float) -> void:
 	if o.dm.ad == "vuruldu" and o.dm.kare == 1:
 		_olum_kare = 0
 		_olum_t = 6
+		_olum_say = 0
+		_yer_say = -1
 	_gecisleri_izle(o)
 	# Suda yüzerken hasar kutusu aşağıda görünen kısma göre boyutlanır (aşağıda).
 	var suda_yuzuyor: bool = o.suda and o.canli() and o.dm.ad == "oyun"
@@ -304,6 +325,14 @@ func _gecisleri_izle(o) -> void:
 	if tepme > _tepme_once + 0.0001:
 		_tepme_t = o.tabanca.tepme_kare       # v5.35: silaha göre itiş (lazer yok, roket belirgin)
 		_tepme_px = float(o.tabanca.tepme_px)
+		_ates_say = 0 if _agir_silah(o) else -1     # v5.40: ağır silah yaslanma dizisi
+	elif _ates_say >= 0:
+		_ates_say += 1
+		var top := 0
+		for a in AGIR_ATES:
+			top += int(a[1])
+		if _ates_say >= top:
+			_ates_say = -1
 	_tepme_once = tepme
 	if o.dm.ad == "atil" and _dm_once != "atil":
 		_atil_t = ATIL_K.size()
@@ -449,6 +478,8 @@ func _anahtar() -> String:
 				return "pg_merdiven_ates_%d" % pal
 			return "pg_merdiven_%d_%d" % [(o.merdiven_adim / 8) % 4, pal]
 		return "%s_18_%d" % [pre, pal]
+	if pre == "pg" and not o.canli() and o.dm.ad in ["vuruldu", "yerde_olu"] and Sprites.has("pg_olum_0"):
+		return "pg_olum_%d" % _olum_kare_pg()
 	if pre == "p" or not o.canli():
 		return "%s_%02x_%d" % [pre, kod, pal]
 	var ates: bool = o.tabanca.geri_tepme > 0.0
@@ -489,7 +520,67 @@ func _anahtar() -> String:
 		var gd := _gecis_adim("dur", 1 if kod in [0x18, 0x19] else 0, o)
 		if gd.y == 1:
 			return "pg_dur_nu%s_0" % ("a" if kod in [11, 0x19] else "")
+		if gd.x == 0 and kod in [8, 11]:
+			var yeni := _dur_kare(o)
+			if yeni != "":
+				return yeni
+	else:
+		_bekle_t = 0
+		_sendele_t = 0
 	return "%s_%02x_%d" % [pre, kod, pal]
+
+
+## v5.40: vuruldu / yerde_olu karesi. Vuruldu: 2-7. kareler (isabet, sarsılma, savrulma) 6'şar
+## kare; fizik savrulmayı verir, kare ayrıca dönmez. Yerde: çarpma (2 x 7 kare), yatış ve duman.
+func _olum_kare_pg() -> int:
+	var o = oyuncu
+	if o.dm.ad == "vuruldu" or _yer_say < 0:
+		return clampi(1 + _olum_say / 6, 1, 6)
+	if _yer_say < 14:
+		return 7 + _yer_say / 7
+	var j: int = (_yer_say - 14) / 9
+	return 9 + j if j < 3 else 10 + (j - 3) % 2
+
+
+## v5.40: ayakta düz nişan: sendeleme (vurulma), ateş (hafif: kare 3; ağır: yaslanma dizisi),
+## uzun beklemede nefes döngüsü. "" = normal kare. Namlu ucu pg_08 ile aynı noktada (ölçüldü).
+func _dur_kare(o) -> String:
+	var kar: bool = o.tabanca.geri_tepme > 0.0
+	if _sendele_t > 0:
+		if kar or o.girdi.yatay() != 0.0:
+			_sendele_t = 0
+		else:
+			_bekle_t = 0
+			var r := _sendele_t
+			_sendele_t -= 1
+			return "pg_sendele_%d" % (2 if r > 3 and r <= 9 else 1)
+	# ağır silah ateş dizisi (atış anında başlar; gecikme yok)
+	if _ates_say >= 0:
+		var t := _ates_say
+		for a in AGIR_ATES:
+			if t < int(a[1]):
+				_bekle_t = 0
+				return "pg_ates_%d" % int(a[0])
+			t -= int(a[1])
+	if kar:
+		_bekle_t = 0
+		return "pg_ates_3" if _hafif_silah(o) else ""
+	if kod != 8 or not o.canli():
+		_bekle_t = 0
+		return ""
+	_bekle_t += 1
+	if _bekle_t <= BEKLE_GECIKME:
+		return ""
+	return "pg_bekle_%d" % (((_bekle_t - BEKLE_GECIKME - 1) / BEKLE_KARE_SURE) % 8)
+
+
+func _hafif_silah(o) -> bool:
+	return not _agir_silah(o)
+
+
+func _agir_silah(o) -> bool:
+	var v: SilahVerisi = o.tabanca.veri()
+	return v.kimlik in ["roket", "sekme"] or (v.kimlik == "yayilim" and v.seviye >= 3)
 
 
 func _iz_yaz(o) -> void:
