@@ -12,32 +12,63 @@ const DAYANIM := 6    # dağılmadan önce yutacağı düşman mermisi sayısı
 const DOKU := [preload("res://assets/mekanik/siper_0.png"), preload("res://assets/mekanik/siper_1.png"),
 	preload("res://assets/mekanik/siper_2.png")]
 
+# v5.42: kullanıcının siper sayfası (siper_a_0..3: sağlam, delikli, çatlak, yıkık; ~42x25 px).
+# `true` yapılırsa eski 22x34 üç dokulu siper geri gelir.
+const ESKI_SIPER := false
+const ENKAZ_KARE := 100    # yıkılınca enkaz kaç kare kalır (son 30 karede solar)
+
 var dunya
 var can := DAYANIM
 var _sars := 0    # isabet sonrası kalan sarsılma karesi
 var _sprite: Sprite2D
+var _yeni := false       # v5.42: yeni siper dokuları kullanılıyor
+var _enkaz := -1         # yıkıldıktan sonra kalan enkaz karesi (-1: yıkılmadı)
+var _cs: CollisionShape2D
 
 
 func _ready() -> void:
 	collision_layer = 0
 	collision_mask = Katman.bit(Katman.DUSMAN_VURUS)    # yalnız düşman mermileri
 	monitorable = false
+	_yeni = not ESKI_SIPER and Sprites.has("siper_a_0")
 	var cs := CollisionShape2D.new()
 	var sh := RectangleShape2D.new()
-	sh.size = Vector2(14, 31)
+	if _yeni:
+		sh.size = Vector2(30, 24)          # v5.42: yeni siper daha geniş / alçak (~42x25 px)
+		cs.position = Vector2(0, -12.0)
+	else:
+		sh.size = Vector2(14, 31)
+		cs.position = Vector2(0, -15.5)    # kök ayaklarda; kutu yukarı doğru
 	cs.shape = sh
-	cs.position = Vector2(0, -15.5)    # kök ayaklarda; kutu yukarı doğru
+	_cs = cs
 	add_child(cs)
 	_sprite = Sprite2D.new()
-	_sprite.texture = DOKU[0]
 	_sprite.centered = false
-	_sprite.offset = Vector2(-11, -34)
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _yeni:
+		_doku_sec()
+	else:
+		_sprite.texture = DOKU[0]
+		_sprite.offset = Vector2(-11, -34)
 	add_child(_sprite)
 	z_index = 0    # v5.37: 1 idi; oyuncuyu örtüyordu (sırası Dunya'da en alta alınır)
 
 
+## v5.42: kalan cana göre aşama: > 4 sağlam, 4-3 delikli, 2-1 çatlak (eski eşiklerle aynı); yıkık: enkaz.
+func _doku_sec() -> void:
+	var a := 3 if can <= 0 else (0 if can > 4 else (1 if can > 2 else 2))
+	Sprites.show(_sprite, "siper_a_%d" % a)
+
+
 func _physics_process(_delta: float) -> void:
+	if _enkaz >= 0:
+		# yıkık siper: çarpışması kapalı, kısa süre enkaz kalır, sonra solar
+		_enkaz -= 1
+		if _enkaz < 30:
+			modulate.a = float(_enkaz) / 30.0
+		if _enkaz <= 0:
+			queue_free()
+		return
 	# İsabette birkaç kare yana titrer.
 	if _sars > 0:
 		_sars -= 1
@@ -55,7 +86,10 @@ func _physics_process(_delta: float) -> void:
 			if can <= 0:
 				_dagil()
 				return
-			_sprite.texture = DOKU[0 if can > 4 else (1 if can > 2 else 2)]
+			if _yeni:
+				_doku_sec()
+			else:
+				_sprite.texture = DOKU[0 if can > 4 else (1 if can > 2 else 2)]
 
 
 func _dagil() -> void:
@@ -64,4 +98,12 @@ func _dagil() -> void:
 	Parcacik.duman(p, 4, Color(0.6, 0.65, 0.75, 0.7))
 	dunya.ses("explosion")
 	dunya.salla(0.1)
+	if _yeni:
+		# v5.42: yıkık aşama (siper_a_3) enkaz olarak kalır; artık mermi yutmaz
+		_enkaz = ENKAZ_KARE
+		_sprite.position.x = 0.0
+		_doku_sec()
+		_cs.set_deferred("disabled", true)
+		set_deferred("monitoring", false)
+		return
 	queue_free()

@@ -27,10 +27,14 @@ extends Node2D
 
 signal bitti
 
-const HELI_YOL := "res://assets/gecis/helikopter.png"
-const MEKIK_YOL := "res://assets/gecis/mekik.png"
+## v5.42: kullanıcının geçiş araçları sayfası (helikopter2 6 kare, mekik2 4, kamyon2 + kamyon2_on +
+## kamyon2_kapak, tekne2 4 kare + tekne2_on). `true` yapılırsa eski çizimler ve eski ayarlar geri gelir.
+const ESKI_GECIS := false
+const HELI_YOL := "res://assets/gecis/helikopter.png" if ESKI_GECIS else "res://assets/gecis/helikopter2.png"
+const MEKIK_YOL := "res://assets/gecis/mekik.png" if ESKI_GECIS else "res://assets/gecis/mekik2.png"
 const HELI_N := 6
-const MEKIK_N := 3
+const MEKIK_N := 3 if ESKI_GECIS else 4
+const TEKNE_N := 1 if ESKI_GECIS else 4
 const ATLA_SON := 60            # ilk bu kadar karede atlanamaz
 const T_BINIS := 20
 const T_KALK := 150
@@ -132,12 +136,12 @@ const ARAC_TABLO := {1: "kamyon", 2: "kamyon", 3: "heli", 4: "kamyon", 5: "kamyo
 	7: "tekne", 8: "tekne", 9: "heli", 10: "mekik", 11: "heli",
 	12: "kamyon", 13: "kamyon", 14: "tekne", 15: "tekne", 16: "heli", 17: "kamyon",
 	18: "heli", 19: "mekik", 20: "mekik", 21: "mekik"}
-const KAMYON_YOL := "res://assets/gecis/kamyon.png"
-const TEKNE_YOL := "res://assets/v53/tekne.png"
+const KAMYON_YOL := "res://assets/gecis/kamyon.png" if ESKI_GECIS else "res://assets/gecis/kamyon2.png"
+const TEKNE_YOL := "res://assets/v53/tekne.png" if ESKI_GECIS else "res://assets/gecis/tekne2.png"
 const KAMYON_N := 4
-const KAMYON_ON_YOL := "res://assets/gecis/kamyon_on.png"       # v5.34: yan kapak (ön katman)
-const KAMYON_KAPAK_YOL := "res://assets/gecis/kamyon_kapak.png" # v5.34: arka kapak (5 kare)
-const TEKNE_ON_YOL := "res://assets/gecis/tekne_on.png"         # v5.34: küpeşte (ön katman)
+const KAMYON_ON_YOL := "res://assets/gecis/kamyon_on.png" if ESKI_GECIS else "res://assets/gecis/kamyon2_on.png"       # v5.34: yan kapak / korkuluk (ön katman)
+const KAMYON_KAPAK_YOL := "res://assets/gecis/kamyon_kapak.png" if ESKI_GECIS else "res://assets/gecis/kamyon2_kapak.png" # v5.34: arka kapak (5 kare)
+const TEKNE_ON_YOL := "res://assets/gecis/tekne_on.png" if ESKI_GECIS else "res://assets/gecis/tekne2_on.png"         # v5.34: küpeşte (ön katman)
 ## Araç başına sayılar (v5.34: kamyon / tekne gerçek kasalı, komandolar İÇİNE biner):
 ##   zy yerdeki zemin çizgisi, y0 yerdeki merkez y'si, yucus uçuştaki merkez y'si, olcek_u uçuş ölçeği,
 ##   ayak ayakta komandonun kasa zeminindeki ayak çizgisi (merkeze göre), coke oturunca ayağın batma payı,
@@ -147,7 +151,8 @@ const TEKNE_ON_YOL := "res://assets/gecis/tekne_on.png"         # v5.34: küpeş
 ##   on_rel ön katmanın (yan kapak / küpeşte) merkezinin araç merkezine göre yeri, gelis durma karesi,
 ##   tj her komandonun atlayış karesi, ivme gidişte hızlanma, ivme_h haritadan ayrılırken hızlanma,
 ##   toz toz / köpük çıkış noktası (merkeze göre), kapak_ofs kapak hücresinin merkezinin menteşeye göre yeri.
-const AYARLAR := {
+static var AYARLAR: Dictionary = AYARLAR_ESKI if ESKI_GECIS else AYARLAR_YENI
+const AYARLAR_ESKI := {
 	"kamyon": {"zy": 198.0, "y0": 198.0 - 32.0, "yucus": 136.0 - 32.0 * 0.55, "olcek_u": 0.55, "ayak": 10.0, "coke": 2.0,
 		"yuk": [-4.0, -36.0], "arka": -56.0, "kapak": true, "hinge": Vector2(-54.0, 10.0), "kapak_boy": 20.0,
 		"kapak_aci": -30.0, "kapak_ofs": Vector2(-14.0, -5.0), "on_rel": Vector2(-18.0, 2.0), "gelis": 70,
@@ -156,6 +161,19 @@ const AYARLAR := {
 		"yuk": [-20.0, -42.0], "arka": -76.0, "kapak": false, "inis": Vector2(-62.0, -10.0), "kuyruk": Vector2(-68.0, -10.0),
 		"on_rel": Vector2(-35.0, -15.0), "gelis": 90, "tj": [92, 106], "ivme": 0.06, "ivme_h": 0.045,
 		"toz": Vector2(-72.0, 14.0)},
+}
+## v5.42: yeni araç çizimlerine göre ölçülmüş ayarlar (nesneler.py ölçümleri; kare merkezine göre px):
+##   kamyon: kasa zemini (turuncu şerit üstü) merkezden +6, arka kenar -55; korkuluk katmanı (67x21)
+##   tekne: omurga (su çizgisi) merkezden +20, güverte +2, kıç -66; küpeşte katmanı kıç güvertede.
+const AYARLAR_YENI := {
+	"kamyon": {"zy": 198.0, "y0": 198.0 - 32.0, "yucus": 136.0 - 32.0 * 0.55, "olcek_u": 0.55, "ayak": 6.0, "coke": 2.0,
+		"yuk": [-4.0, -36.0], "arka": -57.0, "kapak": true, "hinge": Vector2(-55.0, 6.0), "kapak_boy": 20.0,
+		"kapak_aci": -30.0, "kapak_ofs": Vector2(-14.0, -5.0), "on_rel": Vector2(-21.5, -0.5), "gelis": 70,
+		"tj": [84, 102], "ivme": 0.1, "ivme_h": 0.09, "toz": Vector2(-48.0, 30.0)},
+	"tekne": {"zy": 180.0, "y0": 180.0 + 14.0, "yucus": 136.0 - 4.0, "olcek_u": 0.5, "ayak": 2.0, "coke": 2.0,
+		"yuk": [-20.0, -42.0], "arka": -70.0, "kapak": false, "inis": Vector2(-60.0, 2.0), "kuyruk": Vector2(-66.0, 2.0),
+		"on_rel": Vector2(-27.5, -0.5), "gelis": 90, "tj": [92, 106], "ivme": 0.06, "ivme_h": 0.045,
+		"toz": Vector2(-68.0, 18.0)},
 }
 const XD := 250.0           # yerde durma yeri
 const GEZ_HIZ := 2.6        # kasada yürüme hızı (araç birimi / kare)
@@ -208,7 +226,7 @@ func _ready() -> void:
 	_ip = _katman(5)
 	_arac_s = Sprite2D.new()
 	var yollar := {"heli": HELI_YOL, "mekik": MEKIK_YOL, "kamyon": KAMYON_YOL, "tekne": TEKNE_YOL}
-	var kareler := {"heli": HELI_N, "mekik": MEKIK_N, "kamyon": KAMYON_N, "tekne": 1}
+	var kareler := {"heli": HELI_N, "mekik": MEKIK_N, "kamyon": KAMYON_N, "tekne": TEKNE_N}
 	_arac_s.texture = load(yollar[_arac])
 	_arac_s.hframes = kareler[_arac]
 	add_child(_arac_s)
@@ -679,7 +697,7 @@ func _mekik_guncelle() -> void:
 			pos.x += q2 * q2 * 0.03 * _yon
 			pos.y -= q2 * 0.4
 			gorunur = pos.y > -40 and absf(pos.x - HX) < 300
-	var kare := 0 if _t < 120 else 1 + (_t / 4) % 2
+	var kare := 0 if _t < 120 else 1 + (_t / 4) % (MEKIK_N - 1)
 	_arac_s.frame = clampi(kare, 0, MEKIK_N - 1)
 	if _t >= 120 and _t < 232 and _t % 2 == 0 and gorunur:
 		_duman_ekle(pos + Vector2(-60, 12) * olcek, Color(1, 0.85, 0.6) if _t % 4 == 0 else Color(0.9, 0.9, 0.95))
@@ -724,6 +742,9 @@ func _yerli_guncelle() -> void:
 	var yay := clampf(_vel / 1.2, 0.0, 1.0)
 	if tekne:
 		pos.y += sin(_t * 0.07) * 1.5 + sin(_t * 0.19) * 0.6 * (0.4 + yay)
+		if TEKNE_N > 1:
+			# v5.42: dalga / köpük kareleri: durunca 0, giderken 1..3 (3,75 adım/sn)
+			_arac_s.frame = 0 if _vel < 0.3 else 1 + (_t >> 4) % (TEKNE_N - 1)
 	else:
 		pos.y += sin(_t * 0.9) * 0.9 * yay + sin(_t * 1.9) * 0.25
 		_teker += _vel * 0.22 / maxf(olcek, 0.4)
