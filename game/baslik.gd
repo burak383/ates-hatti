@@ -339,19 +339,37 @@ func _yazi(s: String, p: Vector2, c := Color.WHITE, parent: Node = null) -> Yazi
 
 ## Sky, drifting mountains and hills, a strip of grass, a pine, the hero on a rock.
 func _sahne() -> void:
+	# v5.42: ana menü arka planı kızıl ay + kale resmi (kullanıcı çizimi, assets/v543/menu/ay.png);
+	# resim yoksa eski gökyüzü / dağ / zemin sahnesi kalır.
+	var ay_var := ResourceLoader.exists(MENU_AY)
+	var eski: Array = []
 	var gok := Sprite2D.new()
 	gok.texture = load("res://assets/bg/gok.png")
 	gok.centered = false
 	add_child(gok)
+	eski.append(gok)
+	if ay_var:
+		var ay := Sprite2D.new()
+		ay.texture = load(MENU_AY)
+		ay.centered = false
+		add_child(ay)
+		ay.add_child(_gradyan(Color(0.02, 0.01, 0.05, 0.6), Color(0.02, 0.01, 0.05, 0.0), Rect2(0, 0, W, 90)))
+		ay.add_child(_gradyan(Color(0.02, 0.01, 0.05, 0.0), Color(0.02, 0.01, 0.05, 0.55), Rect2(0, 150, W, 90)))
 	bulut = _katman("res://assets/tren/bg/tren_bulut_uzak.png", 20)
 	bulut.modulate = Color(1.0, 0.62, 0.66, 0.5)
+	eski.append(bulut)
 	dag = _katman("res://assets/bg/daglar.png", 118)
 	tepe = _katman("res://assets/bg/tepeler.png", 150)
+	eski.append(dag)
+	eski.append(tepe)
 	kivilcim = Kivilcim.new()
 	add_child(kivilcim)
 	var cam := _sus(Rect2(7, 137, 88, 119), Vector2(52, ZEMIN + 2))
 	cam.modulate = Color(0.85, 0.76, 0.86)
-	_sus(Rect2(105, 272, 47, 112), Vector2(404, ZEMIN + 2)).modulate = Color(0.85, 0.76, 0.86)
+	var cam2 := _sus(Rect2(105, 272, 47, 112), Vector2(404, ZEMIN + 2))
+	cam2.modulate = Color(0.85, 0.76, 0.86)
+	eski.append(cam)
+	eski.append(cam2)
 	var zemin := TileMapLayer.new()
 	zemin.tile_set = load("res://assets/tiles.tres")
 	zemin.position = Vector2(0, ZEMIN - 6)
@@ -360,6 +378,7 @@ func _sahne() -> void:
 		for y in range(1, 3):
 			zemin.set_cell(Vector2i(x, y), 0, Vector2i(5 + (x + y) % 3, 0))
 	add_child(zemin)
+	eski.append(zemin)
 	var kaya := Sprite2D.new()
 	kaya.texture = load("res://assets/cevre/kaya_kucuk.png")
 	kaya.centered = false
@@ -370,6 +389,26 @@ func _sahne() -> void:
 	kahraman.position = Vector2(359, ZEMIN - 30 - 18)
 	add_child(kahraman)
 	_kahraman_kare()
+	if ay_var:
+		for n in eski:
+			n.visible = false
+		kaya.visible = false
+		kahraman_dy = 14.0     # kaya gizlendi: resimdeki zemin taşlarının üstünde dursun
+	# v5.42: BAŞLIK ekranı (START'A BAS): asker + kale resmi, yavaşça yana kayar; menüye geçince solar.
+	if ResourceLoader.exists(MENU_GIRIS):
+		giris_kok = Node2D.new()
+		add_child(giris_kok)
+		giris_resim = Sprite2D.new()
+		giris_resim.texture = load(MENU_GIRIS)
+		giris_resim.centered = false
+		giris_kok.add_child(giris_resim)
+		giris_kok.add_child(_gradyan(Color(0.02, 0.01, 0.05, 0.55), Color(0.02, 0.01, 0.05, 0.0), Rect2(0, 0, 426, 100)))
+		giris_kok.add_child(_gradyan(Color(0.02, 0.01, 0.05, 0.0), Color(0.02, 0.01, 0.05, 0.6), Rect2(0, 120, 426, 120)))
+		# "START'A BAS" yazısının arkası okunsun diye yumuşak koyu bant
+		var kb := Color(0.02, 0.01, 0.05)
+		giris_kok.add_child(_gradyan(Color(kb, 0.0), Color(kb, 0.5), Rect2(0, 112, 426, 16)))
+		giris_kok.add_child(_gradyan(Color(kb, 0.5), Color(kb, 0.5), Rect2(0, 128, 426, 18)))
+		giris_kok.add_child(_gradyan(Color(kb, 0.5), Color(kb, 0.0), Rect2(0, 146, 426, 16)))
 
 
 ## v5.41: menüdeki kahraman, 1. oyuncunun seçtiği görünümde (palet malzemesi dahil).
@@ -382,6 +421,32 @@ func _kahraman_kare() -> void:
 
 
 var _kahraman_imza := ""
+
+const MENU_AY := "res://assets/v543/menu/ay.png"
+const MENU_GIRIS := "res://assets/v543/menu/giris.png"
+var giris_resim: Sprite2D           # v5.42: başlık ekranı resmi (944x240, yatay kayar)
+var giris_kok: Node2D
+var giris_alfa := 1.0
+var kahraman_dy := 0.0
+
+
+## Dikey gradyan (yukarıdan aşağı `a` -> `b`), `r` dikdörtgenine; ayrı bir Sprite2D çocuğu.
+func _gradyan(a: Color, b: Color, r: Rect2) -> Sprite2D:
+	var g := Gradient.new()
+	g.set_color(0, a)
+	g.set_color(1, b)
+	var tx := GradientTexture2D.new()
+	tx.gradient = g
+	tx.fill_from = Vector2(0, 0)
+	tx.fill_to = Vector2(0, 1)
+	tx.width = 4
+	tx.height = int(r.size.y)
+	var sp := Sprite2D.new()
+	sp.texture = tx
+	sp.centered = false
+	sp.position = r.position
+	sp.scale = Vector2(r.size.x / 4.0, 1.0)
+	return sp
 
 
 func _katman(path: String, y: float) -> Sprite2D:
@@ -408,6 +473,10 @@ func _sus(r: Rect2, foot: Vector2) -> Sprite2D:
 
 
 # ------------------------------------------------------------------ pages --
+
+## v5.42: mağaza satırı -> silah resmi
+const MAGAZA_SILAH := { "y_hazir": "hizli", "y_saglam": "normal", "y_miras": "roket", "y_sogutucu": "alev" }
+
 
 func _sayfa_kur(ad: String) -> void:
 	sayfa = ad
@@ -585,6 +654,14 @@ func _sayfa_kur(ad: String) -> void:
 		var d := _yazi("", Vector2(x0 + genislik - 12, y + 2), DEGER, sayfa_kok)
 		d.hiza = Yazi.Hiza.SAG
 		degerler.append(d)
+		# v5.42: silahla ilgili yeteneklerin yanında silah resmi (SilahIkon, assets/v543/silah/*_s.png)
+		if ad == "magaza" and MAGAZA_SILAH.has(satirlar[i][0]):
+			var mt: Texture2D = load("res://assets/v543/silah/%s_s.png" % MAGAZA_SILAH[satirlar[i][0]])
+			var ms := Sprite2D.new()
+			ms.texture = mt
+			ms.centered = false
+			ms.position = Vector2(x0 + 168 + floorf((24.0 - mt.get_width()) / 2.0), y + 6 - floorf(mt.get_height() / 2.0))
+			sayfa_kok.add_child(ms)
 		if satirlar[i][0] in ["muzik", "efekt"]:
 			var parcalar: Array = []
 			for k in 10:
@@ -1022,6 +1099,16 @@ func _physics_process(_delta: float) -> void:
 	dag.region_rect.position.x += 0.12
 	tepe.region_rect.position.x += 0.3
 	bulut.region_rect.position.x += 0.06
+	# v5.42: başlık resmi yavaş (~13 px/sn) gidip gelir; ARKA PLAN SAKİN ayarında durur. Menüye geçince solar.
+	if giris_resim:
+		var pan := 0.0
+		if not Erisim.sakin():
+			var ph := fposmod(t / 2400.0, 2.0)
+			pan = smoothstep(0.0, 1.0, ph if ph < 1.0 else 2.0 - ph)
+		giris_resim.position.x = -roundf(pan * (giris_resim.texture.get_width() - W))
+		giris_alfa = 1.0 if sayfa == "giris" else maxf(0.0, giris_alfa - 1.0 / 40.0)
+		giris_kok.modulate.a = giris_alfa
+		giris_kok.visible = giris_alfa > 0.0
 	# the shine runs over the logo every 4 seconds
 	var sw := float(t % 240) / 60.0 - 0.6
 	(logo.material as ShaderMaterial).set_shader_parameter("sweep", sw if t > 50 else -1.0)
@@ -1041,7 +1128,7 @@ func _physics_process(_delta: float) -> void:
 	logo.position.y = floorf(lerpf(-60.0, 44.0, e))
 	var parla := 0.95 + 0.05 * sin(t * 0.05)
 	logo.modulate = Color(parla, parla, parla)
-	kahraman.position.y = ZEMIN - 30 - 18 + (1 if (t / 40) % 2 == 1 else 0)
+	kahraman.position.y = ZEMIN - 30 - 18 + kahraman_dy + (1 if (t / 40) % 2 == 1 else 0)
 	_kahraman_kare()
 	if sayfa == "karsec":
 		_onizleme_guncelle()
