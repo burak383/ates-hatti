@@ -11,7 +11,7 @@ Full history: DEGISIKLIKLER.txt (newest on top, read only the top part). Interna
 - Bundle: `git bundle create /mnt/user-data/outputs/AtesHatti_gecmis_v5.18-vX.bundle 6646388..master`
 - Version: `SURUM` in game/main.gd
 - Test args: --bolum N, --karakter mavi|kamuflaj|mor|oncu07|kizil, --tum-kilitler-acik, --silah H|Y|L|A|G|R, --dil tr|en,
-  --ekran son, --gecis N, --meydan ID, --arcade, --dusmansiz, --kutu-goster, --iskeletsiz. `--x` = camera left edge; spawn shield covers ~300 frames.
+  --ekran son, --dusme-test, --gecis N, --meydan ID, --arcade, --dusmansiz, --kutu-goster, --iskeletsiz. `--x` = camera left edge; spawn shield covers ~300 frames.
 
 ## Code map
 | Where | What |
@@ -29,7 +29,7 @@ Full history: DEGISIKLIKLER.txt (newest on top, read only the top part). Interna
 | oyun/oyuncu/ | oyuncu.gd states, oyuncu_gorunum.gd frames (ESKI_OYUNCU_EK), tabanca.gd fire/heat/muzzles, kos_faz.gd |
 | oyun/dusman/ | dusman.gd base (ESKI_ASKER, BULASIK), yaratik.gd (ESKI_SICRAYAN), patron/ (PatronTemel, VeriPatronu, 40 bosses) |
 | oyun/silah/ | weapons data, bullets, silah_ikon.gd (HUD icons), silah_kapsul.gd |
-| oyun/mekanik/ | platforms, press, SurprizAlan, ZihinParcasi, ZirhliArac, KirilirSiper |
+| oyun/mekanik/ | DusenEsya (enemy drops; hooks Dusman._can_bitti + PatronTemel._start_death), platforms, press, SurprizAlan, ZihinParcasi, ZirhliArac, KirilirSiper |
 | oyun/efekt/ | explosions, geri_bildirim (shake/rumble), namlu_alevi, kovan |
 | oyun/arayuz/gosterge.gd | HUD |
 | oyun/skor/ | records, basarimlar.gd (25 achievements) |
