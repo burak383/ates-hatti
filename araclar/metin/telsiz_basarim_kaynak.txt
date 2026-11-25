@@ -1,0 +1,250 @@
+ATEŞ HATTI — TELSİZ KONUŞMALARI VE BAŞARIMLAR (kullanıcı kaynağı, ChatGPT, 2026-11-26)
+Tek oyuncuda KIZIL/MAVİ replikleri seçili kahramana uyarlanır; iki oyuncuda ikisi konuşur.
+
+PERDE I — DEMİR ZİHİN
+
+01 Sınır Karakolu
+GİRİŞ
+KOMUTAN: Sınır karakolunun savunma sistemleri bize ateş açtı. Kodlarımızı tanımıyorlar.
+MAVİ: Kendi silahlarımız bize dönmüş yani.
+KIZIL: Komutan, karakolu geri almak için izin istiyorum.
+ÇIKIŞ
+KIZIL: Zehir Tankı devre dışı. Karakol temiz.
+KOMUTAN: Güzel iş. Ancak saldırı emri tek bir merkezden gelmiş.
+
+02 Demir Fabrika
+GİRİŞ
+KOMUTAN: Demir Zihin üretim hattını durdurmamış. Üç vardiyadır kesintisiz savaş makinesi üretiyor.
+MAVİ: O zaman fabrikayı erken paydos ettirelim.
+KIZIL: Önce presleri geçmemiz gerekiyor.
+ÇIKIŞ
+MAVİ: Çelik Dev hurdaya döndü.
+KOMUTAN: Üretim ağı kesildi. Ama enerji akışı yeraltındaki Magma tesisine yöneliyor.
+
+03 Proje Magma
+GİRİŞ
+KOMUTAN: Magma tesisinde sıcaklık güvenlik sınırlarını aştı. Demir Zihin reaktörleri zorluyor.
+KIZIL: Dikey bir lav kuyusundayız. Aşağısını göremiyorum.
+MAVİ: Ben görüyorum. Hiç hoşuma gitmedi.
+ÇIKIŞ
+KIZIL: Giga-Drake yok edildi. Reaktörler duruyor.
+KOMUTAN: Demir Zihin bu kadar enerjiyi yalnızca asker üretmek için kullanmıyordu.
+
+04 Neon Şehir
+GİRİŞ
+KOMUTAN: Şehirdeki bütün haberleşme kuleleri düşmanın kontrolünde.
+MAVİ: Fırtınanın ortasında kulelere tırmanmamızı mı istiyorsun?
+KOMUTAN: Başka bir yolumuz olsaydı önce onu söylerdim.
+ÇIKIŞ
+KIZIL: Kara Akbaba düştü. Kuleleri geri aldık.
+KOMUTAN: İlk kez Demir Zihin'in ağından veri çekebiliyoruz.
+
+05 Buzul Üssü
+GİRİŞ
+KOMUTAN: Demir Zihin kuzeydeki deney üssünü yeniden faaliyete geçirmiş.
+KIZIL: Tipi yüzünden on metre önümüzü göremiyoruz.
+MAVİ: Düşman da bizi göremiyorsa eşit şartlardayız.
+ÇIKIŞ
+MAVİ: Buzul Tankı donmuş halde kaldı. Biraz yardım ettik.
+KOMUTAN: Üsten alınan kayıtlarda çöl rafinerisine gönderilen gizli sevkiyatlar var.
+
+06 Çöl Rafinerisi
+GİRİŞ
+KOMUTAN: Rafineri normal kapasitesinin dört katında çalışıyor. Bütün yakıt makine ordusuna gidiyor.
+KIZIL: Petrol hatlarına fazla yaklaşamayız.
+MAVİ: Alev jetleri de yaklaşmamızı pek istemiyor.
+ÇIKIŞ
+KIZIL: Kum Solucanı sustu. Rafineri devre dışı.
+KOMUTAN: İyi. Demir Zihin'in ikmal zinciri kırılmaya başladı.
+
+07 Bataklık Ormanı
+GİRİŞ
+KOMUTAN: Bataklık tesisindeki gaz bacaları normal dışı bileşikler yayıyor.
+MAVİ: Burası fabrika değil. Bir şey burada büyüyor.
+KIZIL: Biyo Çekirdek'i bulup kapatacağız.
+ÇIKIŞ
+KIZIL: Biyo Çekirdek parçalandı. Gaz üretimi durdu.
+KOMUTAN: Numuneler beklediğimiz gibi değil. Bunların tasarımını Demir Zihin yapmamış olabilir.
+
+08 Nehir Geçidi
+GİRİŞ
+KOMUTAN: Kara yolu kapalı. Demir Zihin nehir üzerindeki bütün köprüleri yıkmış.
+MAVİ: Tekneyi kim kullanacak?
+KIZIL: Sen ateş et. Yönünü ben hallederim.
+ÇIKIŞ
+MAVİ: Hücumbotu battı. Nehir açık.
+KOMUTAN: Önünüzde hareketli bir zırhlı tren var. Demir Zihin önemli bir şeyi taşıyor.
+
+09 Zırhlı Tren
+GİRİŞ
+KOMUTAN: Trenin rotası doğrudan yörünge fırlatma tesisine uzanıyor.
+KIZIL: Hareket halindeyken durdurmak zorundayız.
+MAVİ: Trene bindiğimizde bilet kontrolü yapmazlar umarım.
+ÇIKIŞ
+KIZIL: Lokomotif imha edildi. Sevkiyat durdu.
+KOMUTAN: Kargo kayıtlarında yörüngeye gönderilmiş bir sinyal vericisi görünüyor.
+
+10 Yörünge İstasyonu
+GİRİŞ
+KOMUTAN: Demir Zihin, istasyonu Dünya'ya çevirmiş dev bir silaha dönüştürdü.
+MAVİ: Yerçekimi düşük. En azından düşerken biraz vaktimiz olur.
+KIZIL: Lazeri ateşlemeden durdurmalıyız.
+ÇIKIŞ
+KIZIL: Yörünge Lazeri yok edildi. Dünya güvende.
+KOMUTAN: Demir Zihin'in ana çekirdeğinin yerini bulduk. Bütün birlikler geri çekiliyor. Son saldırı sizin.
+
+11 Makine Çekirdeği
+GİRİŞ
+KOMUTAN: On bir operasyondur bu anı bekliyoruz. Ana çekirdek karşınızda.
+KIZIL: Demir Zihin burada bitiyor.
+MAVİ: Bu kez yeniden başlayamayacak.
+ÇIKIŞ
+KOMUTAN: Başardınız! Bütün makine birlikleri duruyor. DEMİR ZİHİN YOK EDİLDİ!
+KIZIL: Komutan... Çekirdek ölmeden hemen önce uzaya bir sinyal gönderdi.
+ARA SAHNE: Ekran kısa süre kararır. Dünya yörüngesinden uzaklaşan tek bir sinyal görünür. Uzaklık göstergesinde bilinmeyen bir karşılık belirir.
+
+PERDE II — İSTİLA
+
+12 Düşüş Bölgesi
+GİRİŞ
+KOMUTAN: Demir Zihin'in son sinyaline cevap geldi. Atmosfere büyük bir cisim girdi.
+MAVİ: Başka bir makine ordusu mu?
+KIZIL: Hayır. Bu şey canlı.
+ÇIKIŞ
+KIZIL: Tohum Kovanı yok edildi. Ama etrafa binlerce spor saçıldı.
+KOMUTAN: Rüzgâr onları şehre taşıyor. Karantina emri verildi.
+
+13 Karantina Şehri
+GİRİŞ
+KOMUTAN: Sporlar yalnızca insanları tehdit etmiyor. Makineleri de ele geçiriyorlar.
+MAVİ: Sokaklarda yürüyen binalar görüyorum.
+KIZIL: Karantina hattı fazla dayanmaz. İçeri giriyoruz.
+ÇIKIŞ
+MAVİ: Yürüyen Kovan düştü. Ama şehir tamamen enfekte.
+KOMUTAN: Karakoncolos kayıtlarını da gördüm. Eski efsaneler artık istihbarat raporlarında.
+
+14 Kanallar
+GİRİŞ
+KOMUTAN: Sporlar kanalizasyon ağına sızdı. Şehrin altındaki tüneller canlı bir organizmaya dönüşüyor.
+KIZIL: Duvarlar hareket ediyor.
+MAVİ: Biraz önce bir boru bana baktı.
+ÇIKIŞ
+KIZIL: Şahmeran yok edildi. Ana kanal temiz.
+KOMUTAN: Sporların bir kısmı sualtı üssüne kadar ulaşmış.
+
+15 Batık Üs
+GİRİŞ
+KOMUTAN: Batık üsten gelen son kayıt, içeride devasa bir hareket tespit edildiğini söylüyor.
+MAVİ: Su altında silahlarımızın nasıl davranacağını bilmiyoruz.
+KIZIL: Öğrenmenin hızlı bir yolu var.
+ÇIKIŞ
+MAVİ: Derin Kraken artık hareket etmiyor.
+KOMUTAN: İyi. Deniz tabanında bir Kovan tüneli bulundu. Mağaraya girmeniz gerekiyor.
+
+16 Kovan Mağarası
+GİRİŞ
+KOMUTAN: Burası doğal bir mağara değil. Duvarlar büyüyor ve kendilerini onarıyor.
+KIZIL: İçeride büyük bir hareket var.
+MAVİ: O şey bizi beklemiyor. Yeni yaratıklar üretiyor.
+ÇIKIŞ
+KIZIL: Ana Yengeç yok edildi. Mağaradaki hareket durdu.
+KOMUTAN: Kovan'ın kökleri ormana uzanıyor. Oradaki canlıları da değiştiriyor.
+
+17 Yaban Orman
+GİRİŞ
+KOMUTAN: Uydu görüntülerinde ormanın sınırları her saat genişliyor.
+MAVİ: Ağaçların arasında bir şey bizi takip ediyor.
+KIZIL: Bu orman artık doğanın kontrolünde değil.
+ÇIKIŞ
+MAVİ: Arçura kayboldu. Orman sakinleşiyor.
+KOMUTAN: Sporların izleri kadim kalıntılara uzanıyor. Kovan orada bir şey arıyor.
+
+18 Kadim Kalıntı
+GİRİŞ
+KOMUTAN: Bu yapıların yaşı belirlenemedi. Kovan sporları taşların içine kadar işlemiş.
+KIZIL: Tepegöz'ün hareket ettiği bildiriliyor.
+MAVİ: Çocukken dinlediğimiz masalların silahlarla çözülmesi tuhaf.
+ÇIKIŞ
+KIZIL: Kadim Bekçi düştü. Kalıntılar sessiz.
+KOMUTAN: Kovan'ın uzaya uzanan bir yapıyı ele geçirdiğini tespit ettik. Yörünge asansörüne gidiyorsunuz.
+
+19 Yörünge Asansörü
+GİRİŞ
+KOMUTAN: Kovan asansörün savunma sistemlerini enfekte etmiş. Kapı, yörüngeye geçişi engelliyor.
+MAVİ: Kaf Kapısı dedikleri bu mu?
+KIZIL: Adı ne olursa olsun, açacağız.
+ÇIKIŞ
+KIZIL: Kaf Kapısı kırıldı. Yörüngeye çıkıyoruz.
+KOMUTAN: Kovan'ın ana gemisi görüş alanına girdi. Enerji kaynağı tahmin ettiğimizden çok daha büyük.
+
+20 Ana Gemi
+GİRİŞ
+KOMUTAN: Ana gemiye girdiniz. Dışarıyla bağlantı her an kesilebilir.
+MAVİ: Koridorların içinde nabız sesi duyuyorum.
+KIZIL: Geminin kalbine yaklaşıyoruz.
+ÇIKIŞ
+KIZIL: Kovan Çekirdeği yok edildi. Ama gemi hâlâ canlı.
+KOMUTAN: Çünkü asıl zihin çekirdekte değil. Daha derinde.
+
+21 Kızıl Kalp
+GİRİŞ
+KOMUTAN: Bu son operasyon. Kovan Zihni yok edilirse bütün enfeksiyon ağı çökecek.
+MAVİ: Arkada bıraktığımız her şey için...
+KIZIL: Bu savaşı burada bitiriyoruz.
+ÇIKIŞ (normal son)
+KIZIL: Kovan Zihni sustu. Komutan, duyuyor musun?
+KOMUTAN: Duyuyorum asker. Dünya'daki bütün Kovan sinyalleri kesildi. Eve dönün.
+FİNAL: Kovan gemisi çökerken gün doğar. Kurtarma helikopteri yaklaşır.
+
+GİZLİ SON (beş Zihin Parçası)
+KOMUTAN: Beş Zihin Parçası birleşti. Demir Zihin'in son sinyalini çözebiliyoruz.
+MAVİ: Demek Kovan'ı rastgele çağırmamış.
+KIZIL: Her şey önceden hazırlanmış.
+KOMUTAN: Sinyalin içinde bir koordinat daha var. Demir Zihin'in bilmediğimiz bir yedeğine işaret ediyor olabilir.
+Ekran kararır. Eski bir askeri veri dosyası açılır. Tek bir koordinat yanıp söner.
+
+BAŞARIMLAR (ad | açıklama | koşul | gizli)
+A. Hikâye
+1 İlk Hurda | Makine ordusu ilk kaybını verdi. | İlk düşmanı yok et | H
+2 Fişi Çektik | Demir Zihin artık düşünemiyor. | Hikâyede 11. bölümü bitir | E
+3 Kovan Dağıldı | İstilaya son noktayı koydun. | Hikâyede 21. bölümü bitir | E
+4 Alışveriş Terapisi | Savaşın da bir maliyeti var. | Dükkânda ilk harcama | H
+5 Silahsızlandırma | Patronu parçalarına ayırdın. | Bir patronun tüm silah parçalarını patron ölmeden yok et | H
+6 Beş Parça, Tek Sır | Saklanan bütün izleri buldun. | 5 Zihin Parçasını topla | E
+7 Gerçeğin Ardında | Savaş bitti ama sorular bitmedi. | Gizli sonu izle | E
+B. Silah
+8 Tetiği Hafiflet | Hızlı silahla tanıştın. | Hızlı silahı ilk kez al | H
+9 Her Yere Biraz | Tek mermiyle yetinmiyorsun. | Yayılım ilk kez | H
+10 Işık Hızında | Biraz fazla parlak oldu. | Lazer ilk kez | H
+11 Ortam Isındı | Ateşe ateşle karşılık ver. | Alev ilk kez | H
+12 Adresini Biliyorum | Kaçsan da bulur. | Güdümlü ilk kez | H
+13 Büyük Konuşan | Sorun büyükse çözüm de büyük. | Roket ilk kez | H
+14 Akım Kapıldı | Elektrik faturası kabaracak. | Zincir Şimşek ilk kez | H
+15 Sekerek Geldi | Fizik kuralları senin yanında. | Sekmeli Bomba ilk kez | H
+16 Üçe Katladım | Silahın son seviyeye ulaştı. | Bir silahı seviye 3 yap | H
+17 Tam Zamanında | Sıcak kafayla savaşılmaz. | Başarılı soğutma dalgası | H
+18 Hepsini Kapat | Silah seviyesini feda etmeye değdi. | Aşırı yükleme ile en az bir düşman öldür | H
+C. Hareket/savunma/araç
+19 Yerimde Duramam | Hareket hayat kurtarır. | İlk atılma | H
+20 İade-i Ziyaret | Merminizi geri gönderiyoruz. | Tam zamanında atılmayla mermi sektir | H
+21 Yere Yakın | Tehlike geçene kadar yat. | Yatarak ateşle düşman öldür | H
+22 Yükseklik Korkum Yok | Yukarı çıkmanın bir yolunu buldun. | Merdiven/ip tırmanışını tamamla | H
+23 Derin Nefes | Su altında da savaş devam ediyor. | İlk suya dalma | H
+24 Hava Desteği | Küçük yardımcın iş başında. | Saldırı dronu ilk kez | H
+25 Önce Güvenlik | Savunmayı başkasına bıraktın. | Kalkan dronu ilk kez | H
+26 Avcı Avcıyı Buldu | Hedefleme artık daha kolay. | Avcı dronu ilk kez | H
+27 Bana İşlemez | Kalkanın hakkını verdi. | Kalkan bir hasarı engellesin | H
+28 Yedekte Dursun | Her ihtimale bir silah. | Yedek yuvaya silah koy | H
+29 Kaplanın Sırtında | Artık ağır vasıtasın. | Çelik Kaplan'a ilk biniş | H
+30 Arka Plana Alındı | Uzaktaki silah da tehlikelidir. | Arka plan topçu kulesini yok et | H
+31 Siperin Arkasına Saklanma | Artık siperin de yok. | Kırılabilir siperi tamamen yok et | H
+32 Dişlerini Söktüm | Patronun silahları artık çalışmıyor. | Bir patron savaşında en az 2 farklı silah parçası yok et | H
+D. Modlar/ustalık
+33 Kimse Yetişemiyor | Arcade çarpanını zirveye taşıdın. | Arcade x5 çarpan | H
+34 Madalya Koleksiyoncusu | On görev, on madalya. | 10 meydan okumanın hepsinde madalya | H
+35 Tek Hata Lüks | Kusursuz olmak zorundasın. | Tek Vuruş modunda bölüm bitir | H
+36 Omuz Omuza | İki asker, tek hedef. | İki kişilik oyunda bölüm bitir | H
+37 Zoru Severim | Kolay yol sana göre değil. | Zor'da hikâye 21. bölümü bitir | H
+38 Sınıfın Birincisi | Daha yüksek notu yok. | Bir bölümde S notu | H
+39 Beş Farklı Yüz | Her zırhın bir hikâyesi var. | 5 karakterin her biriyle bölüm bitir | H
+40 Kusursuz Operasyon | Bütün bölümlerin hakkını verdin. | 21 bölümün hepsinde S (farklı oturumlarda olabilir) | H
