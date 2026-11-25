@@ -21,6 +21,7 @@
 ## MEYDAN OKUMA görevi), --gizli-son (gizli sonu göster), --yedek HARF (yedek
 ## silah), --dron 0|1|2 (dron cinsi), --olcum DOSYA (kare süreleri),
 ## --dusman-denet DOSYA (düşman denetim raporu).
+## v5.43: --dusme-test (düşen eşya ihtimalleri çok yüksek; ekran görüntüsü için).
 ## v5.33: --gecis N (N. bölümden N+1'e geçiş sinematiğini sahte karne ile oynatır;
 ## --iki-oyuncu ile 2 oyunculu, N=0: son bölüm), --eski-gecis (karne + harita ekranları).
 ## v5.20: sahneler arası geçişler Perde ile kararıp açılır (_karart).
@@ -257,6 +258,8 @@ func _yeni_motor() -> void:
 	# Mağaza yetenekleri ve zırhlı araç meydan okumada / test botunda kapalıdır.
 	Magaza.etkin = oyun_modu != "meydan" and bot == null
 	Dunya.arac_etkin = bot == null
+	DusenEsya.etkin = bot == null          # v5.43: test botunda eşya düşmez (bot bozulmasın)
+	DusenEsya.test_modu = args.has("dusme-test")
 	dunya = Dunya.new()
 	dunya.bolum_no = d.n
 	dunya.tasinan = carry
@@ -274,6 +277,8 @@ func _yeni_motor() -> void:
 	elif resume.get("level", -1) == level_i and oyun_modu != "meydan":
 		dunya.test_x = float(resume.x) - 72.0
 	dunya.kur(sahne, _iki_oyuncu(), [_read_input, _read_input2])
+	if DusenEsya.test_modu and bot == null:
+		DusenEsya.test_yerlestir(dunya)
 	dunya.kontrol_noktasi.connect(func(x): resume = {"level": level_i, "x": x})
 	dunya.egitim = Ayar.egitim and not Ayar.egitim_bitti and not bot and not pilot \
 			and script_steps.is_empty() and not args.has("sahnesiz") or args.has("egitim")

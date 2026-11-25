@@ -10,9 +10,8 @@ Eslesme (oyundaki nesne -> kare grubu):
   silah modulu / ucan kapsul (SilahKapsul)      -> kanatli kapsul   esya_kapsul_0..3
   ikmal sandigi, bekleme hali (ikmal_sandigi.gd) -> bomba sandigi    esya_sandik_0..3
   kalkan kutusu (silah_kutusu.gd, tur 5)         -> kalkan kuresi    esya_kalkan_0..3
-  Eslesmeyenler (kullanilmadi): saglik kutusu (oyunda saglik esyasi yok; kalp HUD'da, can
-  dogustan), ekstra can kaski (+1 CAN yalniz gizli SurprizAlan, gorunmez tasarim), altin kredi
-  (oyunda toplanan kredi nesnesi yok; kredi bolum sonunda sayi olarak verilir).
+  saglik kutusu -> esya_saglik_0..3, ekstra can kaski -> esya_kask_0..3, altin kredi ->
+  esya_kredi_0..3 (v5.43: dusman olunce dusen esyalar, oyun/mekanik/dusen_esya.gd)
 
 Islem: kenardan bagli koyu bolge = zemin (alfa 0, yalniz parilti yumusak alfa ile kalir; govde
 ici koyu pikseller korunur), ALAN ORTALAMASI (BOX, onceden carpilmis) ile oyun boyutuna kucultulur;
@@ -44,6 +43,10 @@ GRUPLAR = {
     "esya_kapsul": dict(cx=[89, 207, 292, 391], ay=332, hw=70, ust=60, alt=60, ol=0.305),
     "esya_sandik": dict(cx=[1540, 1620, 1698, 1778], ay=372, hw=40, ust=118, alt=14, ol=0.34),
     "esya_kalkan": dict(cx=[1212, 1288, 1360, 1434], ay=332, hw=37, ust=52, alt=52, ol=0.32),
+    # v5.43 dusen esyalar (anchor tuvalin orta noktasi): saglik kutusu, ekstra can kaski, altin kredi
+    "esya_saglik": dict(cx=[524, 601, 683, 760], ay=332, hw=38, ust=56, alt=56, ol=0.32),
+    "esya_kask": dict(cx=[872, 946, 1020, 1092], ay=332, hw=38, ust=56, alt=56, ol=0.32),
+    "esya_kredi": dict(cx=[1887, 1962, 2040, 2115], ay=330, hw=38, ust=56, alt=56, ol=0.32),
 }
 # kapsul camlari (kaynak dikdortgen x0,y0,x1,y1); icindeki tabanca silinir
 CAM = [(68, 321, 110, 345), (187, 320, 217, 344), (269, 320, 285, 343), None]

@@ -1,6 +1,25 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.43: DÜŞEN EŞYALAR (sağlık kutusu, altın kredi, ekstra can kaskı)
+-----------------------------------------------------------------
+* v5.43: gerçek düşmanlar (asker, nişancı, kum torbalı nişancı, bombacı, dron, örümcek, uzaylı, Kovan yaratıkları) ölünce
+  eşya bırakabilir; taret, arka plan topçusu ve patron parçaları hiçbir şey bırakmaz. Merkez: Dusman._can_bitti
+  (ara patronlar için PatronTemel._start_death) -> DusenEsya.dusur (oyun/mekanik/dusen_esya.gd). Kovan ele geçirme
+  ölümü ve KirilirSiper / parça sistemi aynen çalışır.
+* v5.43: SAĞLIK KUTUSU: normal düşmandan ~%3; +1 kalp. Kalpler doluysa yerine +500 puan (uçan yazıyla).
+  ALTIN KREDİ: normal düşmandan ~%10 (5 kredi); ara patron 3-5 altın saçar (10'ar kredi). Mağaza parasına (Ayar.kredi)
+  eklenir; uçan yazı "+N KREDİ" / "+N CREDIT". EKSTRA CAN KASKI: yalnız ara patrondan ~%25, +1 can; gizli SurprizAlan canı aynı.
+* v5.43: zorluk çarpanı KOLAY 1,5x, NORMAL 1x, ZOR 0,6x. Sağlık TEK VURUŞ'ta ve meydan okumada düşmez; meydan okumada
+  hiçbir eşya düşmez; ARCADE'de kredi ve sağlık düşer. Test botunda eşya hiç düşmez (DusenEsya.etkin).
+  Bölüm başına en çok 30 eşya (asker kapısı çiftliği olmasın), sahnede en çok 14.
+* v5.43: eşya küçük bir sıçramayla fırlar, yerde seker, 4 kareli parıltı döngüsüyle parlar; 8 sn sonra kaybolur, son 2 sn
+  yanıp söner (IŞIK HASSASİYETİ açıkken yavaşça solar). Zemine çarpar, nehirde suda durur; çukura düşüp ekran dışına
+  çıkarsa sessizce yok olur. 2 oyuncuda ilk dokunan alır. Ses: güç alma / ekstra can; kredi için görev sesinin yüksek perdesi
+  (Ses.play'e isteğe bağlı perde eklendi).
+* v5.43: kareler kullanıcının esyalar_kapsul.png sayfasından kesildi (esya_saglik_, esya_kask_, esya_kredi_ 0..3;
+  araclar/grafik/v543/esya_bitis.py). Test: --dusme-test (ihtimaller ~%90, oyuncunun yanına örnek eşyalar doğar).
+
 v5.43: ANA MENÜ METAL PLAKA STİLİ (menü taslağına göre)
 --------------------------------------------------------
 * v5.43: ana menü ve alt sayfalar (AYARLAR, GÖRÜNTÜ VE SES, IŞIK HASSASİYETİ, ÖZEL MODLAR, MAĞAZA, KARAKTER SEÇ,

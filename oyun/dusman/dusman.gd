@@ -290,6 +290,7 @@ func _can_bitti() -> void:
 	_kutulari_kapat()
 	if bulasik and randf() < float(BULASIK[tur][1]):
 		_parazit_cikar(int(BULASIK[tur][0]))
+	DusenEsya.dusur(self)    # v5.43: düşen eşyalar (sağlık / kredi / kask); tek merkez
 	if not patron:
 		_olum_hissi()
 	oldu()

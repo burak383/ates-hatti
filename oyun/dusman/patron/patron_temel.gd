@@ -610,6 +610,7 @@ func _start_death() -> void:
 	air = false
 	pos.y = floor_y
 	dunya.puan_ekle(puan)
+	DusenEsya.dusur(self)              # v5.43: ara patron kredi saçar / kask bırakır (boss_* hiçbir şey)
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	_olum_hissi()                      # v5.35: donma + flaş
 	dunya.oldurulen += 1
