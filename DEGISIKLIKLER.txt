@@ -1,6 +1,21 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.43: ANA MENÜ METAL PLAKA STİLİ (menü taslağına göre)
+--------------------------------------------------------
+* v5.43: ana menü ve alt sayfalar (AYARLAR, GÖRÜNTÜ VE SES, IŞIK HASSASİYETİ, ÖZEL MODLAR, MAĞAZA, KARAKTER SEÇ,
+  uyarı, KONTROLLER, JENERİK, EN İYİLER) aynı çizimi kullanır: kodla çizilmiş koyu çelik plaka (perçin, eğimli kenar),
+  seçili satır kırmızı plaka + sarı-siyah tehlike şeridi + ▶ (baslik.gd: Plakalar, SecimSeridi, Kutu).
+* v5.43: ana menü satırlarının solunda 9x9 piksel ikonlar (kodla; oynat, kişiler, nişan, dişli, liste, güç...).
+  1 OYUNCU ve 2 OYUNCU yan yana iki yarım plaka; sol / sağ seçer. Eski işlevler aynı.
+* v5.43: 10 satır 240 px'e sığsın diye JENERİK ve ÇIKIŞ en alt satırda yan yana (yukarı/aşağı tek satır sayılır,
+  sol/sağ ikisi arasında geçer). Plaka 12 px, adım 13 px.
+* v5.43: logo: arkasında gri-kırmızı kanatlar ve kelime boşluğunda yıldız + şevron amblemi (Amblem), slogan sarı-siyah
+  şeritli çelik plakada (SloganPlaka). Logo 8 px yukarı alındı. Sürüm yazısı sağ alta taşındı. Arka plan ay.png aynı.
+* v5.43: ışık hassasiyeti: yeni yanıp sönme yok. Seçim değişince kırmızı plaka 2-3 karede kayar; ▶ 1 px'lik yavaş
+  nefesi ARKA PLAN SAKİN açıkken durur. Plaka yazıları dış çizgisiz (TR / EN okunur).
+* v5.43: test seçenekleri: --baslik-satir N (seçili satır), --baslik-iki (2 OYUNCU seçili).
+
 v5.43: EŞYA RESİMLERİ VE BİTİŞ SAHNESİ
 --------------------------------------
 * v5.43: silah kapsülü (silah modülü ve uçan kapsül çizimi) artık kullanıcının kanatlı kapsülü,
