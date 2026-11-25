@@ -1,6 +1,24 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.42: SİLAH RESİMLERİ VE ANA MENÜ GÖRSELLERİ
+---------------------------------------------
+* v5.42: HUD'daki silah çerçevesi artık kullanıcının silah resimlerini gösterir
+  (TÜFEK = taarruz tüfeği, YAYILIM = pompalı, ROKETATAR = RPG, MAKİNELİ, GÜDÜMLÜ,
+  ALEV, LAZER = bilim kurgu simgeleri). Resimli silahta çerçeve 34 px'e genişler,
+  seviye çentikleri, ısı çubuğu ve yedek silah kutusu buna göre kayar. ŞİMŞEK ve
+  SEKEN BOMBA'nın eşleşen resmi olmadığı için eski desen kaldı. Silah kapsülü içi
+  (10x10 cam) resim için çok küçük olduğundan eski simgeyle kaldı.
+* v5.42: MAĞAZA listesinde silahla ilgili satırların (HAZIR SİLAH, SAĞLAM KABZA,
+  SİLAH MİRASI, SOĞUTUCU) yanında küçük silah resmi.
+* v5.42: ana menü arka planı kızıl ay ve kale resmi (426x240, alan ortalamasıyla
+  küçültüldü); üst ve altta hafif koyu geçiş. Menü kutusu ortada, resmin boş
+  yerinde. Başlık ekranı (START'A BAS) asker + kale resmiyle, yavaşça yana kayar
+  (ARKA PLAN SAKİN açıkken durur), menüye geçerken yavaşça solar. Yeni yanıp
+  sönme / flaş yok.
+* v5.42: araçlar/grafik/v543/ikon_anamenu.py resimleri kaynaktan keser
+  (siyah zemin saydam yapılır) ve assets/v543/ altına yazar.
+
 v5.41 - KARAKTER SEÇİMİ VE YENİ ÇİZİMLER
 ----------------------------------------
 * KARAKTER SEÇ (ana menü): her oyuncu kendi karakterini seçer.

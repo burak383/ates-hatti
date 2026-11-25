@@ -151,40 +151,43 @@ class Ust extends Node2D:
 						var j := i if not sag else hp_max - 1 - i      # soldan sağa kalp sırası
 						_pip(Vector2(pip_x, 14) + sk, j < hp, j)
 				var ex := 30.0 + maxf(30.0, hp_max * 7.0 if hp_max > 1 else 0.0) + 6.0
-				_amblem(Vector2(X.call(ex, 20.0), 4), renkler[silah], harfler[silah], SilahIkon.SILAH[silah] if silah < SilahIkon.SILAH.size() else "normal")
+				var ikon_ad: String = SilahIkon.SILAH[silah] if silah < SilahIkon.SILAH.size() else "normal"
+				var bw: float = 34.0 if SilahIkon.resim_var(ikon_ad) else 20.0     # v5.42: resimli silah geniş çerçeve
+				_amblem(Vector2(X.call(ex, bw), 4), renkler[silah], harfler[silah], ikon_ad, bw)
 				# v5.19: yeni silahta rozet beyaz parlar ve silah renginde bir halka
 				# dışarı doğru genişleyip söner.
 				if degisim > 0:
-					var dp :=Vector2(X.call(ex, 20.0), 4)
+					var dp :=Vector2(X.call(ex, bw), 4)
 					var k := 1.0 - degisim / 40.0
-					draw_rect(Rect2(dp, Vector2(20, 20)), Color(1, 1, 1, 0.55 * (1.0 - k)))
+					draw_rect(Rect2(dp, Vector2(bw, 20)), Color(1, 1, 1, 0.55 * (1.0 - k)))
 					var g := 2.0 + k * 10.0
-					draw_rect(Rect2(dp - Vector2(g, g), Vector2(20 + 2 * g, 20 + 2 * g)),
+					draw_rect(Rect2(dp - Vector2(g, g), Vector2(bw + 2 * g, 20 + 2 * g)),
 						Color(renkler[silah].lightened(0.4), 1.0 - k), false, 1.0)
 				# v5.5: seviye rozetin çerçevesinde de görünür: 2 gümüş, 3 parıldayan altın
 				if seviye >= 2:
-					var rp := Vector2(X.call(ex, 20.0), 4)
-					var cr := Rect2(rp - Vector2(2, 2), Vector2(24, 24))
+					var rp := Vector2(X.call(ex, bw), 4)
+					var cr := Rect2(rp - Vector2(2, 2), Vector2(bw + 4, 24))
 					var cc := Color("c8d0e0") if seviye == 2 else Color("ffd050")
 					draw_rect(cr, cc, false, 1.0)
 					if seviye >= 3:
-						var u := int(Engine.get_process_frames() / 2) % 92
+						var kw := int(bw) + 3
+						var u := int(Engine.get_process_frames() / 2) % (2 * (kw + 23))
 						var pp: Vector2
-						if u < 23: pp = cr.position + Vector2(u, 0)
-						elif u < 46: pp = cr.position + Vector2(23, u - 23)
-						elif u < 69: pp = cr.position + Vector2(23 - (u - 46), 23)
-						else: pp = cr.position + Vector2(0, 23 - (u - 69))
+						if u < kw: pp = cr.position + Vector2(u, 0)
+						elif u < kw + 23: pp = cr.position + Vector2(kw, u - kw)
+						elif u < 2 * kw + 23: pp = cr.position + Vector2(kw - (u - kw - 23), 23)
+						else: pp = cr.position + Vector2(0, 23 - (u - 2 * kw - 23))
 						draw_rect(Rect2(pp - Vector2(1, 1), Vector2(3, 3)), Color(1, 1, 0.85))
 				# v5.4: silah seviyesi: rozetin yanında alttan üste 3 çentik
 				for k in 3:
-					var px: float = X.call(ex + 23.0, 3.0)
+					var px: float = X.call(ex + bw + 3.0, 3.0)
 					var py := 19.0 - k * 6.0
 					var dolu := k < seviye
 					draw_rect(Rect2(px - 1, py - 1, 5, 5), KOYU)
 					draw_rect(Rect2(px, py, 3, 3), renkler[silah].lightened(0.35) if dolu else Color(0.25, 0.22, 0.3))
 				if isi_acik:
-					_isi_cubugu(Vector2(X.call(ex - 4.0, 28.0), 27))
-				var ix: float = X.call(ex + 28.0, 4.0)
+					_isi_cubugu(bw + 8.0, Vector2(X.call(ex - 4.0, bw + 8.0), 27))
+				var ix: float = X.call(ex + bw + 8.0, 4.0)
 				if hizli:
 					Mini.yaz(self, "+", Vector2(ix, 5), Color("ffe060"))
 				if dron:
@@ -192,7 +195,7 @@ class Ust extends Node2D:
 				# v5.22: yedek silah küçük bir kutuda, harfi ve koyulaştırılmış rengiyle
 				# (ana rozetin yanında).
 				if yedek >= 0 and yedek < renkler.size():
-					var yx: float = X.call(ex + 35.0, 11.0)
+					var yx: float = X.call(ex + bw + 15.0, 11.0)
 					draw_rect(Rect2(yx - 1, 8, 13, 13), KOYU)
 					draw_rect(Rect2(yx, 9, 11, 11), renkler[yedek].darkened(0.35))
 					draw_rect(Rect2(yx, 9, 11, 1), renkler[yedek].lightened(0.3))
@@ -242,8 +245,7 @@ class Ust extends Node2D:
 	## v4.0: the heat bar under the weapon: blue to yellow to red, a notch
 	## where the hot zone starts; locked it blinks and shows the vent
 	## window (green) and the sweeping marker (white).
-	func _isi_cubugu(p: Vector2) -> void:
-		var w := 28.0
+	func _isi_cubugu(w: float, p: Vector2) -> void:
 		draw_rect(Rect2(p.x - 1, p.y - 1, w + 2, 5), KOYU)
 		draw_rect(Rect2(p.x, p.y, w, 3), Color(0.14, 0.09, 0.2))
 		var kizgin := Tabanca.ISI_KIZGIN / 100.0
@@ -309,31 +311,36 @@ class Ust extends Node2D:
 
 	## The weapon: a framed slot like the portrait, tinted with the
 	## weapon's colour, little wings at its sides and the big letter.
-	func _amblem(p: Vector2, renk: Color, harf: String, ikon := "") -> void:
-		var r := Rect2(p, Vector2(20, 20))
+	func _amblem(p: Vector2, renk: Color, harf: String, ikon := "", bw := 20.0) -> void:
+		var r := Rect2(p, Vector2(bw, 20))
 		# wings behind the slot
 		for y in AMBLEM.size():
 			var row: String = AMBLEM[y]
 			for x in row.length():
 				if row[x] == "#" and (x < 5 or x > 11):
-					var wx := p.x - 6 + (x if x < 5 else x + 15)
+					var wx := p.x - 6 + (x if x < 5 else x + 15 + int(bw - 20.0))
 					draw_rect(Rect2(wx - 1, p.y + y + 1, 3, 3), KOYU)
 		for y in AMBLEM.size():
 			var row: String = AMBLEM[y]
 			var c := renk.lightened(0.3 - y * 0.05) if y < 6 else renk.darkened((y - 5) * 0.08)
 			for x in row.length():
 				if row[x] == "#" and (x < 5 or x > 11):
-					var wx := p.x - 6 + (x if x < 5 else x + 15)
+					var wx := p.x - 6 + (x if x < 5 else x + 15 + int(bw - 20.0))
 					draw_rect(Rect2(wx, p.y + y + 2, 1, 1), c)
 		draw_rect(r.grow(1), KOYU)
 		for y in 20:
-			draw_rect(Rect2(p.x, p.y + y, 20, 1), renk.darkened(0.55).lerp(renk.darkened(0.8), y / 20.0))
-		draw_rect(Rect2(p.x, p.y, 20, 1), renk.lightened(0.4))
+			draw_rect(Rect2(p.x, p.y + y, bw, 1), renk.darkened(0.55).lerp(renk.darkened(0.8), y / 20.0))
+		draw_rect(Rect2(p.x, p.y, bw, 1), renk.lightened(0.4))
 		draw_rect(Rect2(p.x, p.y, 1, 20), renk.lightened(0.2))
-		draw_rect(Rect2(p.x, p.y + 19, 20, 1), renk.darkened(0.6))
-		draw_rect(Rect2(p.x + 19, p.y, 1, 20), renk.darkened(0.6))
+		draw_rect(Rect2(p.x, p.y + 19, bw, 1), renk.darkened(0.6))
+		draw_rect(Rect2(p.x + bw - 1, p.y, 1, 20), renk.darkened(0.6))
 		# v5.4: harf yerine silahın simgesi
-		if ikon != "":
+		if ikon != "" and bw > 20.0 and SilahIkon.resim_var(ikon):
+			# v5.42: kullanıcının silah resmi (nearest), oyuncu rengine boyanmadan, çerçevede ortalı
+			var tx: Texture2D = SilahIkon.resim(ikon)
+			var ts := tx.get_size()
+			draw_texture(tx, p + Vector2(floorf((bw - ts.x) / 2.0), floorf((20.0 - ts.y) / 2.0)))
+		elif ikon != "":
 			SilahIkon.ciz(self, ikon, p + Vector2(1, 1), renk.lightened(0.35) if harf != "" else Color(0.7, 0.66, 0.8), 2.0)
 		else:
 			var h := harf if harf != "" else "-"

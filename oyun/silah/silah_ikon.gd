@@ -165,3 +165,21 @@ static func ciz(ci: CanvasItem, ad: String, p: Vector2, renk: Color, olcek := 1.
 			if ch == ".":
 				continue
 			ci.draw_rect(Rect2(p + Vector2(x, y) * olcek, Vector2.ONE * olcek), parlak if ch == "+" else renk)
+
+
+## v5.42: kullanıcının silah resimleri (assets/v543/silah/<simge>.png, araclar/grafik/v543/ikon_anamenu.py).
+## Yalnızca eşleşen silahların resmi var (normal, hizli, yayilim, lazer, alev, gudumlu, roket);
+## diğerleri (simsek, sekme, özellikler) eski 9x9 desenle çizilir.
+const RESIM_DIR := "res://assets/v543/silah/"
+static var _resim := {}
+
+
+static func resim_var(ad: String) -> bool:
+	return resim(ad) != null
+
+
+static func resim(ad: String) -> Texture2D:
+	if not _resim.has(ad):
+		var yol := RESIM_DIR + ad + ".png"
+		_resim[ad] = load(yol) if ResourceLoader.exists(yol) else null
+	return _resim[ad]
