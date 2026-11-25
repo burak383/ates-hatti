@@ -41,6 +41,14 @@ var _yk_sald := 0
 var _yk_ara := 0
 var _yk_yakin := false
 var _yk_olum := -1                  # >= 0: ölüm animasyonu oynuyor
+# v5.43: sıçrayan yaratık kareleri (kullanıcının sayfası: sicrayan_bekle_0..5, _ziplama_0..7, _isir_0..5, _olum_0..8).
+# Davranış / hasar / kutu aynı; yalnız çizim. `true` yapılırsa eski sicrayan_dur_0..3 / sicrayan_zipla geri gelir.
+const ESKI_SICRAYAN := false
+const SICRAYAN_OLUM := [5, 5, 6, 6, 6, 6, 7, 9, 16]   # ölüm karelerinin süresi (66 kare = 1,1 sn)
+const SICRAYAN_KALKIS := 5          # fizik karesi: havadaki ilk kareler "kalkış" (toz) karesi
+var _sc_olum := -1                  # >= 0: sıçrayan ölüm animasyonu
+var _sc_hava := 0                   # havada geçen fizik karesi
+var _sc_uzak := 9999.0              # oyuncuya uzaklık (yalnız çizim için)
 
 
 func kur() -> void:
@@ -54,6 +62,7 @@ func kur() -> void:
 		govde_kur(15.0, 6.0, 18.0)
 		yere_otur()
 	_bas = global_position
+	kareli_olum = cins == SICRAYAN and _sc_yeni()
 	match cins:
 		SICRAYAN: _t = 30 + randi() % 50
 		SALYANGOZ: _t = 40
@@ -107,7 +116,12 @@ func davran(delta: float) -> void:
 					_yk_sald -= 1
 				yuru(-1.0 if sola else 1.0, hiz, delta, 15.0, G)
 		SICRAYAN:
+			_sc_uzak = (op - global_position).length() if o else 9999.0
+			if _havada:
+				_sc_hava += 1
 			if not _ucus(delta):
+				if o and _sc_yeni():
+					sola = op.x < global_position.x        # v5.43: bakış oyuncuya döner (yalnız çizim)
 				yuru(0.0, 0.0, delta, 15.0, G)
 				if o and _t > 70 and absf(op.x - global_position.x) < 160:
 					_zipla(op, clampf(absf(op.x - global_position.x) / 40.0, 0.8, 2.4) * 60.0, -264.0)
@@ -194,6 +208,7 @@ func _ucus(delta: float) -> bool:
 func _zipla(op: Vector2, vx: float, vy: float) -> void:
 	sola = op.x < global_position.x
 	_havada = true
+	_sc_hava = 0
 	velocity = Vector2((-1.0 if sola else 1.0) * vx, vy)
 	dunya.ses("creature_jump")
 
@@ -265,11 +280,43 @@ func oldu() -> void:
 		_yk_olum = 0
 		dunya.ses("explosion")
 		return
+	if cins == SICRAYAN and _sc_yeni():
+		# v5.43: ölüm kare animasyonu (yeşil sıvıya ve dumana dağılır); kodla savrulma / patlama yok.
+		# Havada ölürse yere inene kadar düşer (_ciz). Kutular _can_bitti'de kapandı.
+		_sc_olum = 0
+		velocity.x = 0.0
+		dunya.ses(Isabet.ses_olum(self))
+		return
 	patla(cins == MAYIN or cins == YUMURTA)
+
+
+func _sc_yeni() -> bool:
+	return not ESKI_SICRAYAN and Sprites.has("sicrayan_bekle_0")
 
 
 ## v5.40: yengeç ölüm animasyonunu burada çizer (Dusman._ciz anahtar'ı kullanır).
 func _ciz() -> void:
+	if _sc_olum >= 0:
+		if _havada:
+			_ucus(get_physics_process_delta_time())       # havada ölen: önce yere iner (kare 0'da bekler)
+		else:
+			_sc_olum += 1
+		var t := _sc_olum
+		var i := 0
+		while i < SICRAYAN_OLUM.size() and t >= SICRAYAN_OLUM[i]:
+			t -= SICRAYAN_OLUM[i]
+			i += 1
+		if i >= SICRAYAN_OLUM.size():
+			queue_free()
+			return
+		# parlak yeşil sıvı karelerinde ışık hassasiyeti AZALTILMIŞ / KAPALI'da kısık sürüm
+		var soluk: bool = Erisim.flas_kademe() != Erisim.FLAS_NORMAL and i >= 3
+		anahtar = "sicrayan_olum_%d%s" % [i, "_s" if soluk else ""]
+		if t == 0 and i == 2 and Parcacik.aktif != null:
+			Parcacik.kivilcim(global_position + Vector2(0, 2), Vector2.UP, 5, Color(0.55, 1.0, 0.35))
+		kod_attr = 0x40 if sola else 0
+		super._ciz()
+		return
 	if _yk_olum >= 0:
 		var t := _yk_olum
 		var i := 0
@@ -292,6 +339,30 @@ func _ciz() -> void:
 	super._ciz()
 
 
+## v5.43: sıçrayan yaratığın kare seçimi (yalnız çizim). Havada: kalkış (toz) / yükseliş / tepe / düşüş;
+## oyuncuya yakın düşüşte ısırık karesi; inişte toz karesi; yerde yakında ısırık; sıçramadan önce çömelme.
+func _sc_kare() -> String:
+	if not _sc_yeni():
+		return "sicrayan_zipla" if _havada else "sicrayan_dur_%d" % ((_t >> 3) % 4)
+	if _havada:
+		if velocity.y > 0.0 and _sc_uzak < 56.0:
+			return "sicrayan_isir_%d" % (1 if _sc_uzak > 44.0 else (2 if _sc_uzak > 30.0 else 3))
+		if _sc_hava < SICRAYAN_KALKIS:
+			return "sicrayan_ziplama_2"
+		if velocity.y < -120.0:
+			return "sicrayan_ziplama_3"
+		return "sicrayan_ziplama_4" if velocity.y < 120.0 else "sicrayan_ziplama_5"
+	if _t < 5:
+		return "sicrayan_ziplama_6"                  # iniş (toz)
+	if _t < 11:
+		return "sicrayan_ziplama_7"                  # toparlanma
+	if _sc_uzak < 30.0:
+		return "sicrayan_isir_%d" % ((_t / 5) % 6)    # dibindeki oyuncuya ısırık
+	if _t >= 60 and _t <= 70 and _sc_uzak < 160.0:
+		return "sicrayan_ziplama_1"                  # sıçrama öncesi çömelme (süre / koşul aynı, yalnız uyarı)
+	return "sicrayan_bekle_%d" % ((_t / 7) % 6)
+
+
 func _goster() -> void:
 	var k := ""
 	match cins:
@@ -306,7 +377,7 @@ func _goster() -> void:
 			else:
 				k = "yengec_%d" % ((_t >> 2) % 4)
 			_yk_x = global_position.x
-		SICRAYAN: k = "sicrayan_zipla" if _havada else "sicrayan_dur_%d" % ((_t >> 3) % 4)
+		SICRAYAN: k = _sc_kare()
 		AHTAPOT: k = "ahtapot_%d" % ((_t >> 3) % 4)
 		SALYANGOZ: k = "salyangoz_tukur_%d" % clampi((40 - _evre) / 4, 0, 9) if _evre > 0 else "salyangoz_dur_%d" % ((_t >> 4) % 4)
 		SOLUCAN:
