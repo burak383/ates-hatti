@@ -120,9 +120,18 @@ func _yeni_kare() -> void:
 		anahtar = "sandik_ini_%d" % mini(3, _faz_t / INIS_ADIM)
 		if _faz_t >= INIS_ADIM * 4:
 			_faz = 2
-			anahtar = "sandik_ac_0"
+			anahtar = _bekle_anahtar()
 	else:
-		anahtar = "sandik_ac_0"
+		anahtar = _bekle_anahtar()
+
+
+## v5.43: bekleyen sandık kullanıcının bomba sandığı (esya_sandik_0..3, parıltı döngüsü; yavaş:
+## döngü 48 kare, ışık hassasiyetinde 64). Kare yoksa eski sandık karesi.
+func _bekle_anahtar() -> String:
+	if not Sprites.has("esya_sandik_0"):
+		return "sandik_ac_0"
+	var adim := 16 if (Erisim.yumusak() or Erisim.flas_kademe() > 0) else 12
+	return "esya_sandik_%d" % ((_t / adim) % 4)
 
 
 ## v5.42: açılma: kıvılcım -> kapak açılır -> kapak uçar -> altın ışık (modül bu sırada fırlar), sonra söner.

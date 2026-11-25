@@ -7,6 +7,8 @@ extends Dusman
 const SILAH := {0: Silahlar.HIZLI, 1: Silahlar.YAYILIM, 2: Silahlar.LAZER, 3: Silahlar.ALEV,
 	7: Silahlar.GUDUMLU, 8: Silahlar.ROKET, 10: Silahlar.SIMSEK, 11: Silahlar.SEKME}
 
+const KALKAN_ADIM := 12             # v5.43: kalkan küresi kare başına fizik karesi (döngü 48 kare)
+
 var _yerde := false
 var _omur := 8.0
 var _toplama: Area2D
@@ -83,6 +85,12 @@ func _draw() -> void:
 	var o := Vector2(0, yuk)
 	# ışık halkası
 	draw_circle(o, 13.0 + sin(f * 0.15), Color(renk, 0.12))
+	# v5.43: kalkan kutusu (tür 5) kullanıcının mavi kalkan küresi (4 kareli parıltı döngüsü; yavaş,
+	# parlak kare yalnız döngünün bir bölümünde: saniyede 3 flaştan az)
+	if t == 5 and Sprites.has("esya_kalkan_0"):
+		var kk := (int(f) / KALKAN_ADIM) % 4
+		Sprites.ust_ciz(self, "esya_kalkan_%d" % kk, o)
+		return
 	# v5.42: kullanıcının silah kapsülü (kapsul_0..7, dönen halkalı); içindeki silah simgesi (SilahIkon)
 	# kapsülün camının ortasına çizilir. Kare yoksa eski altıgen çip.
 	if SilahKapsul.ciz(self, t, o, f):

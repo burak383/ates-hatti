@@ -17,6 +17,8 @@ var index := {}
 const UST_DIR := "res://assets/v57/sprite"
 ## v5.42: kullanıcının efekt sayfası (patlama_k_, isabet_k_, kapsul_, balon_, puf_): aynı biçim, ayrı klasör.
 const EFEKT_DIR := "res://assets/v542/efekt"
+## v5.43: kullanıcının eşya sayfası (esya_kapsul_, esya_sandik_, esya_kalkan_: 4 kareli parıltı döngüleri).
+const ESYA_DIR := "res://assets/v543/esya"
 var ust := {}       # anahtar -> [Texture2D, ox, oy]
 
 var eksik:= { }
@@ -47,7 +49,7 @@ func setup(dir := DIR) -> bool:
 
 func _ust_yukle() -> void:
 	ust.clear()
-	for dizin in [UST_DIR, EFEKT_DIR]:
+	for dizin in [UST_DIR, EFEKT_DIR, ESYA_DIR]:
 		var cj: String = dizin.path_join("capalar.json")
 		if not FileAccess.file_exists(cj):
 			continue
