@@ -29,6 +29,28 @@ v5.43: EŞYA RESİMLERİ VE BİTİŞ SAHNESİ
   şerit içinde kayar (uzun satırlar sarılır). Helikopter ±1 px yavaşça sallanır; ARKA PLAN SAKİN
   (Erisim.sakin) açıkken durur. Yanıp sönme yok. Test: --ekran son
 * v5.43: araçlar/grafik/v543/esya_bitis.py resimleri kaynaktan keser ve assets/v543/esya, bitis altına yazar.
+* v5.43: KOMANDO (Mavi, Kamuflaj, Mor Muhafız) ek hareket sayfası (kaynak/oyuncu_ek_hareketler.png):
+  - İleri zıplama takla (pg_takla_0..7; ateşte silah yatay kare 1/2, iniş çömelmesi kare 7; yön
+    ara kareleri ve yukarı/aşağı zıplamalar eski karelerde kaldı), yatarak ateş (pg_yatis_0..3; namlu
+    alevi kareden silindi, oyunun NamluAlevi'si var), çapraz yukarı koşu 8 kare (pg_kos8_u_*; ayak
+    kilidi dx yok, 52 px döngü), ayakta dik yukarı nişan (pg_yukari_0..3; 1-2 silah kalkışı, 3 dik),
+    merdiven tırmanışı 6 kare (pg_tirman_*; kaynaktaki merdiven silindi). Merdivende ateş eski kare.
+  - Ölçek: ayakta boy 46 px (0,3286); çapa ayak = 18 px altı, yatay/havada kütle merkezi eski karelerle aynı.
+  - Kareler MEVCUT pg paletine (21 renk) oturtuldu: Kamuflaj / Mor palet görünümleri (silah_boya.gdshader)
+    yeni karelerde de çalışır. Öncü-07 ve Kızıl Muhafız kendi karelerinde kaldı.
+  - Namlu tabloları Tabanca.KOMANDO_NAMLU_EK: yatarak (22,-7), çapraz yukarı koşu (18,-42), dik yukarı
+    (10,-51), havada ileri ateş (20,-29). Geri alma: OyuncuGorunum.ESKI_OYUNCU_EK = true.
+  - Araç: araclar/grafik/v543/oyuncu_ek.py (--kontak DIZIN, --namlu).
+* v5.43: SON PATRON (bölüm 20, KOVAN ÇEKİRDEĞİ) kullanıcının mor "kale çekirdeği" kare animasyonu
+  (assets/v543/patron/kale; Idle 5, Attack kol darbesi 8, Charge çekirdek şarjı 8, Hasar 4, Death 10).
+  Mor ANA GEMİ arenasına ve "çekirdek" adına uyduğu için 20. bölümün patronuna bağlandı (21. bölümün
+  Kovan Zihni kızıl et mağarasında, o kalır).
+  - Kol darbesi YAĞMUR saldırısına bağlı (kollar kalkar, işaretlerle birlikte; darbe karesi düşme anına denk);
+    çekirdek şarjı LAZER (uyarı + ışın boyunca parlak kare), yelpaze ve çağırmaya; ATEŞ / FÜZE yerinde durur.
+  - Hasar şeridi öfke evresinde (can < %30) bekleme yerine döner. Ölüm şeridi patlama zincirine (100 kare) yayılır.
+  - Görünür kutu karenin kendi kutusundan (kutular.json), düğüm / kalp parça kutuları ve namlular yeni
+    resme göre; HUD parça çubukları (SOL DÜĞÜM, SAĞ DÜĞÜM, KALP) ve kilit zinciri aynı.
+  - Geri alma: boss_kovan_cekirdegi.gd ESKI_CEKIRDEK = true. Araç: araclar/grafik/v543/kale.py.
 v5.42: YENİ ÇİZİMLER (SIÇRAYAN, KIZIL ÖLÜM, ASKER)
 -------------------------------------------------
 - v5.42: Sıçrayan yaratık baştan çizildi: bekleme, çömelip sıçrama, havada süzülme, iniş, ısırık ve yeşil sıvıya dağılan ölüm.

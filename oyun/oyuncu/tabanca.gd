@@ -30,6 +30,12 @@ const KOMANDO_NAMLU := {
 	Vector2i(3, 1): Vector2(18, -18), Vector2i(3, 2): Vector2(18, -18),
 	Vector2i(4, 0): Vector2(20, -24), Vector2i(5, 0): Vector2(16, -7), Vector2i(6, 2): Vector2(-8, -10),
 }
+## v5.43: ek hareket sayfasının kareleri (araclar/grafik/v543/oyuncu_ek.py --namlu ile ölçüldü; ESKI_OYUNCU_EK
+## true ise kullanılmaz): yatarak ateş (5,0), çapraz yukarı koşu (1,1), ayakta dik yukarı (0,0), havada ileri ateş (2,2).
+const KOMANDO_NAMLU_EK := {
+	Vector2i(0, 0): Vector2(10, -51), Vector2i(1, 1): Vector2(18, -42), Vector2i(2, 2): Vector2(20, -29),
+	Vector2i(5, 0): Vector2(22, -7),
+}
 const YER := 0
 const KOS := 1
 const HAVA := 2
@@ -220,6 +226,9 @@ static func namlu_konum(nisan: int, egimde: bool, durum_ := YER, no := 0) -> Vec
 				if v != null:
 					m = v
 					break
+			elif not OyuncuGorunum.ESKI_OYUNCU_EK and KOMANDO_NAMLU_EK.has(Vector2i(i, d)):
+				m = KOMANDO_NAMLU_EK[Vector2i(i, d)]
+				break
 			elif KOMANDO_NAMLU.has(Vector2i(i, d)):
 				m = KOMANDO_NAMLU[Vector2i(i, d)]
 				break
