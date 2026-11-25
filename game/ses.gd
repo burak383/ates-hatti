@@ -94,7 +94,8 @@ func _stream(path: String) -> AudioStream:
 
 
 ## Plays a game event's effect (see EFEKT) or an effect file by name.
-func play(event: String) -> void:
+## `perde` > 0: sabit perde çarpanı (ör. kısa "madeni para" tınısı için görev sesi yükseltilir).
+func play(event: String, perde := 0.0) -> void:
 	if muted:
 		return
 	var file: String = EFEKT.get(event, event)
@@ -129,6 +130,8 @@ func play(event: String) -> void:
 	else:
 		players[pick].pitch_scale = _perde_sec(file)
 		players[pick].volume_db = sfx_volume_db + _rng.randf_range(-DUZEY_SAPMA, DUZEY_SAPMA)
+	if perde > 0.0:
+		players[pick].pitch_scale = perde
 	players[pick].play()
 	started[pick] = now
 
