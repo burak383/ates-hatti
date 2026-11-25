@@ -1,6 +1,12 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.42: YENİ ÇİZİMLER (SIÇRAYAN, KIZIL ÖLÜM, ASKER)
+-------------------------------------------------
+- v5.42: Sıçrayan yaratık baştan çizildi: bekleme, çömelip sıçrama, havada süzülme, iniş, ısırık ve yeşil sıvıya dağılan ölüm.
+- v5.42: Kızıl Muhafız ölümü yenilendi: vurulma, pelerin savrularak düşüş, yerde yatış ve duman.
+- v5.42: Düşman askerin koşusu 8 yeni kareyle akıcı hale geldi; bombacı asker artık kolunu kaldırıp bombayı fırlatıyor (bomba elden çıktığı karede doğuyor).
+
 v5.42: SİLAH RESİMLERİ VE ANA MENÜ GÖRSELLERİ
 ---------------------------------------------
 * v5.42: HUD'daki silah çerçevesi artık kullanıcının silah resimlerini gösterir
