@@ -33,6 +33,11 @@ const KOS_SATIR := {0x01: "n", 0x02: "n", 0x03: "n", 0x04: "n", 0x05: "n",
 const KOS_KARE := KosFaz.KARE       # v5.36: KOMANDO koşu döngüsündeki kare sayısı (40)
 const HAVA_NISAN := ["y", "u", "f", "d", "f", "f", "a", "f", "f", "d", "f", "u", "y"]
 const AYAK := 18.0                  # karelerin kökü ayağın bu kadar üstünde
+## v5.43: KOMANDO (pg_*) ek hareket sayfası (araclar/grafik/v543/oyuncu_ek.py): takla, yatarak ateş,
+## çapraz yukarı koşu (8), ayakta dik yukarı nişan, merdiven tırmanışı. true = v5.42 kareleri
+## (Tabanca.KOMANDO_NAMLU_EK de devre dışı kalır). Öncü-07 / Kızıl kendi karelerini kullanır.
+const ESKI_OYUNCU_EK := false
+const TAKLA_AD := "pg_takla_%d"      # 0 çömelme, 1 sıçrama, 2 yükseliş, 3-5 takla, 6 düşüş, 7 iniş
 
 # Suda yüzme (v5.19): çizim SU_BATMA px aşağı kayar; dalınca (dalgin) yalnız
 # DALIS_GORUNUR px'i su yüzeyinin (SU_YUZEY) üstünde kalır. Yüzeyin altı
@@ -492,6 +497,8 @@ func _anahtar() -> String:
 		if pre == "pg":
 			if o.tabanca.geri_tepme > 0.0:
 				return "pg_merdiven_ates_%d" % pal
+			if not ESKI_OYUNCU_EK and Sprites.has("pg_tirman_0"):
+				return "pg_tirman_%d" % ((o.merdiven_adim / 6) % 6)
 			return "pg_merdiven_%d_%d" % [(o.merdiven_adim / 8) % 4, pal]
 		return "%s_18_%d" % [pre, pal]
 	if pre == "pg" and not o.canli() and o.dm.ad in ["vuruldu", "yerde_olu"] and Sprites.has("pg_olum_0"):
@@ -506,6 +513,8 @@ func _anahtar() -> String:
 		var yon_i: int = "yufda".find(yon)
 		var asama := _zip_asama(o)
 		var g := _gecis_adim("hava", yon_i, o)
+		if not ESKI_OYUNCU_EK and yon == "f" and g.x == 2 and g.y == 0 and Sprites.has("pg_takla_0"):
+			return _takla_kare(o, ates)
 		var an := "%s_%s_%s_%d_%d" % [pre, ad, yon, asama, pal]
 		if g.y == 1:
 			# v5.37: yu / da da var (silah döndürülerek üretildi, araclar/grafik/v537);
@@ -528,14 +537,31 @@ func _anahtar() -> String:
 			satir = duz + ("u" if g.x == 1 else "d")
 		elif g.x != zincir[satir]:
 			satir = ["d", duz, "u"][g.x]
+		# v5.43: çapraz yukarı koşu: kullanıcının 8 karelik döngüsü (ayak kilidi dx yok; 52 px / döngü)
+		if not ESKI_OYUNCU_EK and satir == "u" and Sprites.has("pg_kos8_u_0"):
+			sprite.position.x = 0.0
+			return "pg_kos8_u_%d" % (posmod(_kos, OZEL_KOS_DONGU) * 8 / OZEL_KOS_DONGU)
 		# v5.31: koşu 24 kare (RIFE ara kareleri, araclar/grafik/v531); döngü
 		# süresi eskisiyle aynı (40 fizik karesi), kare başına 5/3 fizik karesi
 		return "%s_%s_%s_%d_%d" % [pre, "kosa" if ates else "kos", satir, _kos_kare, pal]
+	# v5.43: yatarak ateş (4 kare: 0 / 2 / 3 nefes, 1 ateş) ve iniş çömelmesi
+	if not ESKI_OYUNCU_EK and pre == "pg" and o.dm.ad == "oyun" and o.is_on_floor() and not o.suda:
+		if kod == 0x16 and Sprites.has("pg_yatis_0"):
+			return "pg_yatis_%d" % [0, 2, 3, 2][(o.dunya.frame / 14) % 4]
+		if kod == 0x17 and Sprites.has("pg_yatis_1"):
+			return "pg_yatis_1"
+		if _inis_t >= 4 and _inis_g > 0.6 and kod == 8 and not _kos_goster and Sprites.has("pg_takla_7"):
+			return "pg_takla_7"
 	# v5.36: ayakta düz <-> yukarı nişan: ara poz (yukarı çapraz gövde, ayakta bacaklar)
 	if pre == "pg" and o.dm.ad == "oyun" and o.is_on_floor() and not o.suda and kod in [8, 11, 0x18, 0x19]:
 		var gd := _gecis_adim("dur", 1 if kod in [0x18, 0x19] else 0, o)
 		if gd.y == 1:
+			# v5.43: silah kalkış kareleri (pg_yukari_1 / _2)
+			if not ESKI_OYUNCU_EK and Sprites.has("pg_yukari_1"):
+				return "pg_yukari_%d" % (2 if kod in [11, 0x19] else 1)
 			return "pg_dur_nu%s_0" % ("a" if kod in [11, 0x19] else "")
+		if not ESKI_OYUNCU_EK and kod in [0x18, 0x19] and Sprites.has("pg_yukari_3"):
+			return "pg_yukari_3"
 		if gd.x == 0 and kod in [8, 11]:
 			var yeni := _dur_kare(o)
 			if yeni != "":
@@ -691,6 +717,26 @@ func _iz_yaz(o) -> void:
 				int(o.sola), sprite.position.x, int(o.is_on_floor()), o.dm.ad]
 				+ ",%.1f,%.1f,%.1f" % [o.global_position.y, o.dunya.cam.x, o.dunya.cam.y])
 		_iz.flush()
+
+
+## v5.43: ileri zıplama (nişan düz): takla kareleri. Ateşte takla yok: silah yatay (kare 1 / 2).
+## Yükselirken sıçrama (1), dik yükseliş (2), tepede takla (3-5), düşerken açılış (6).
+func _takla_kare(o, ates: bool) -> String:
+	var vy: float = o.velocity.y
+	var n := 6
+	if vy < -200.0:
+		n = 1
+	elif vy < -140.0:
+		n = 2
+	elif vy < -70.0:
+		n = 3
+	elif vy < -5.0:
+		n = 4
+	elif vy < 70.0:
+		n = 5
+	if ates:
+		n = 1 if n == 1 else 2
+	return TAKLA_AD % n
 
 
 ## v5.36: zıplama bacak aşaması (0 kalkış, 1 dizler toplanıyor, 2 toplu, 3 açılıyor,
