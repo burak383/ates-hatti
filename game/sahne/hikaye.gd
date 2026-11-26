@@ -278,7 +278,7 @@ const SAHNE := {
 			["", "Kovan Zihni öldüğünde, Dünya'daki bütün sporlar aynı anda kurudu."],
 			["", "Uyananlar da yeniden uykuya daldı: dağın altında, suyun dibinde, eski masallarda."],
 		]},
-		{"resim": "son2_safak", "kaydir": Vector2(-40, 0), "satirlar": [
+		{"resim": "son2_safak", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Gökyüzü yanıyor... ama bu kez bizim için."],
 			["KIZIL", "Eve dönelim."],
 			["MAVİ", "Sınır hattı güvende. Bu sefer gerçekten."],
