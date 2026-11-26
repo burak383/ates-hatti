@@ -261,7 +261,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_20": [
-		{"resim": "ana_gemi", "kaydir": Vector2(-60, 0), "satirlar": [
+		{"resim": "ana_gemi", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Gemi değil bu. Canlı."],
 			["KOVAN", "...SİZİ ÇAĞIRAN BİZ DEĞİLDİK... SİZİN YAPTIĞINIZ ZİHİNDİ..."],
 		]},
