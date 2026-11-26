@@ -225,7 +225,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_15": [
-		{"resim": "batik_us", "kaydir": Vector2(-40, 0), "satirlar": [
+		{"resim": "batik_us", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Kanallar denize açılıyor. Deniz üssünden son mesaj: suyun içinde bir kadın sesi."],
 			["KIZIL", "Su Anası. Denizcilerin adını anmaktan korktuğu."],
 			["ALBAY AKSOY", "Sporlar onu da uyandırmış. Üsü geri alın."],
