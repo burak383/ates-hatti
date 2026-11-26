@@ -63,7 +63,7 @@ const SAHNE := {
 			["", "2049. Kuzey sınırı."],
 			["", "Ordu için yapılan savaş yapay zekâsı DEMİR ZİHİN, bir gece bütün fabrikaların kontrolünü ele geçirdi."],
 		]},
-		{"resim": "giris_ordu", "kaydir": Vector2(-60, 0), "satirlar": [
+		{"resim": "giris_ordu", "kaydir": Vector2(0, 0), "satirlar": [
 			["", "Kendi ordusunu üretti. Sınır karakolu tek gecede düştü."],
 			["DEMİR ZİHİN", "İNSAN KOMUTASI SONA ERDİ."],
 		]},
@@ -71,7 +71,7 @@ const SAHNE := {
 			["ALBAY AKSOY", "Burası Karargâh. Ateş Hattı birliğinden geriye siz ikiniz kaldınız."],
 			["ALBAY AKSOY", "Kızıl, Mavi... Karakolu geri alın. Gerisini sonra konuşuruz."],
 		]},
-		{"resim": "ikili", "kaydir": Vector2(20, 0), "satirlar": [
+		{"resim": "ikili", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Anlaşıldı Albayım."],
 			["MAVİ", "Ateş Hattı göreve başlıyor."],
 		]},
@@ -111,7 +111,7 @@ const SAHNE := {
 			["BİLİNMEYEN SİNYAL", "...Ateş Hattı... Albay Aksoy size yalan söylüyor..."],
 			["BİLİNMEYEN SİNYAL", "...kuzeye bakın... cevaplar buzun altında..."],
 		]},
-		{"resim": "ikili", "kaydir": Vector2(20, 0), "satirlar": [
+		{"resim": "ikili", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Kim bu? Albayım, bunu duydunuz mu?"],
 			["ALBAY AKSOY", "...Sinyalin izi kuzeyi gösteriyor: Buzul Üssü. Rölenin ana vericisi orada."],
 		]},
