@@ -1,6 +1,10 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.47: HİKÂYE PANELLERİ
+----------------------
+- v5.47: 13 hikâye paneli kullanıcının çizimleriyle yenilendi: fabrika enkazı, Proje Magma terminali, reaktör sonu, neon şehir sinyali, Kara Akbaba enkazı, parazit sinyali, buzul vericisi, gizli dosya, rafineri yangını, General Demirtaş ekranı, bataklık laboratuvarı, zırhlı tren ve roket kalkışı.
+
 v5.46: 1. PERDE TAKTİK HARİTASI (kullanıcının yazısız çizimi)
 ------------------------------------------------------------
 * v5.46: bölüm 1-11'e giden geçişlerde (GecisSinematik) ve eski harita ekranında (HaritaEkrani) arka plan artık
