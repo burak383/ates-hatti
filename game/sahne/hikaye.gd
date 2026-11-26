@@ -184,7 +184,7 @@ const SAHNE := {
 		{"resim": "cekirdek_patlama", "kaydir": Vector2(0, 0), "satirlar": [
 			["", "Demir Zihin'in çekirdeği çöktü. Bütün makineler aynı anda durdu."],
 		]},
-		{"resim": "son_safak", "kaydir": Vector2(-40, 0), "satirlar": [
+		{"resim": "son_safak", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Ateş Hattı... Eve dönün. Bunu hak ettiniz."],
 			["MAVİ", "Sınır hattı güvende."],
 		]},
