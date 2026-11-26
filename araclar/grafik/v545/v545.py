@@ -89,6 +89,20 @@ def uret_tum():
     ekle("yuz", uret.uret_satir(k["ana_yuz"], o["ana"], "ust", None, None))
     mk = eski_merkez(["pg_zipla_f_%d_0" % i for i in range(5)])
     ekle("zp", uret.uret_satir(k["ana_zipla"], o["ana"], "hava", None, None, merkez_k=mk))
+    # takla (v5.45, takla_b.gif 16 kare): 0-2 comelme, 3-6 yukselis, 7-10 takla (top), 11-14 dusus, 15 inis. Kosu GIF'iyle
+    # ayni olcek. Yer kareleri (0, 1, 2, 15): ayak cizgisi capanin AYAK px alti. Hava kareleri: govde kutle merkezi, ayakta
+    # kare 0 / 15 ile ayni noktada (capaya gore); x: doygun piksellerin ortalamasi.
+    tk = k["gif_takla"]
+    yer_i = [0, 1, 2, 15]
+    yer_s = dict(zip(yer_i, uret.uret_satir([tk[i] for i in yer_i], o["gif"], "yer", None, None, zemine=True)))
+    ys0 = []
+    for i in (0, 15):
+        a, cp = yer_s[i]
+        yy, xx = np.nonzero(a[:, :, 3] > 0)
+        ys0.append((xx.mean() - cp[0], yy.mean() - cp[1]))
+    mk = (float(np.mean([v[0] for v in ys0])), float(np.mean([v[1] for v in ys0])))
+    for i in range(16):
+        F["tk_%d" % i] = yer_s[i] if i in yer_s else uret.uret_satir([tk[i]], o["gif"], "hava", None, None, merkez_k=mk, x_mod="tum")[0]
     for i in range(KOS_N):
         F["kosu_%d" % i] = kompozit(F["yukari_1"], F["kos_%d" % i])
         F["kosd_%d" % i] = kompozit(F["kdr_%d" % (i * 8 // KOS_N)], F["kos_%d" % i])
@@ -97,7 +111,8 @@ def uret_tum():
 
 def snap(F):
     pal0 = uret.pg_palet()
-    pal, ek = uret.palet_genislet([a for a, _ in F.values()], pal0)
+    # takla kareleri (tk_*) paleti genisletmez: mevcut 40 renge oturur (silah_boya.gdshader / gorunum.gd tablolari ayni kalir)
+    pal, ek = uret.palet_genislet([a for ad, (a, _) in F.items() if not ad.startswith("tk_")], pal0)
     for ad, (a, cp) in list(F.items()):
         F[ad] = (ortak.palete_oturt(a.copy(), pal), cp)
     return F, pal, ek
@@ -134,8 +149,8 @@ def harita_yap():
                                ("kos", "d", "kosd"), ("kosa", "d", "kosd"), ("kos", "nd", "kosd"), ("kosa", "fd", "kosd")):
             al("pg_%s_%s_%d_0" % (on, satir, i), "%s_%d" % (ham, i))
     # ziplama: takla (ileri) 8 anahtar
-    for n, h in enumerate(["zp_0", "zp_1", "zp_2", "zp_3", "zp_3", "zp_4", "zp_5", "comel_0"]):
-        al("pg_takla_%d" % n, h)
+    for n in range(16):
+        al("pg_takla_%d" % n, "tk_%d" % n)
     # havada nisan yonleri: 5 bacak asamasi
     f_asama = ["zp_1", "zp_2", "zp_3", "zp_5", "zp_5"]
     yon_kare = {"y": "yukari_3", "yu": "yukari_2", "u": "yukari_1", "uf": "yukari_0", "fd": "da_1", "d": "da_2",
@@ -356,7 +371,7 @@ def namlu_tablo(F):
     T["1,0"] = T["1,2"] = T["1,3"] = ort(["yukari_1"], (d2, -d2))
     T["2,0"] = ort(["dur_%d" % i for i in range(6)], (1, 0))
     T["2,1"] = ort(["kos_%d" % i for i in range(KOS_N)], (1, 0))
-    T["2,2"] = ort(["zp_%d" % i for i in (1, 2, 3, 4, 5)], (1, 0))
+    T["2,2"] = ort(["tk_%d" % i for i in (3, 4, 5, 6, 11, 12, 13, 14)], (1, 0))   # havada ileri ates: silah duz takla kareleri
     T["2,3"] = ort(["yuz_%d" % i for i in range(8)], (1, 0))
     T["2,4"] = ort(["ates_1", "ates_4"], (1, 0))
     T["3,1"] = ort(["kosd_%d" % i for i in range(KOS_N)], (d2, d2))
