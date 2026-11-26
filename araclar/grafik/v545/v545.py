@@ -32,7 +32,8 @@ from uret import AYAK, ortak  # noqa: E402
 
 KOK = uret.KOK
 CIKTI = os.path.join(KOK, "assets/v545/oyuncu")
-KOS_N = 16
+KOS_N = 8
+PAL_JSON = os.path.join(AD, "palet.json")
 
 
 def eski_merkez(adlar):
@@ -58,6 +59,25 @@ def kompozit(ust, alt, kesim=-4):
     return out, (sol, yst)
 
 
+def yeni_kareler():
+    """v5.52: kullanicinin capraz yukari sayfasi (cz: ayakta 4, ck: capraz yukari kosu 8) ve ayaklari yere basan duz kosu
+    (ks, 8). Olcek: ayakta boy 46 px (cz ve ks medyan boy), ck: miğfer genisligi cz ile ayni (kosu kareleri egilik, boy olcmez).
+    Ayakta: ayak cizgisi capanin AYAK px alti (zemine); kosu: her karenin en alt pikseli zemine (kos GIF'i gibi)."""
+    import kes2
+    n = kes2.kareler()
+    S = {}
+    for ad in ("cz", "ks"):
+        S[ad] = uret.AYAK_BOY / float(np.median([uret.boy(c[1]) for c in n[ad]]))
+    S["ck"] = np.median([uret.kask_gen(c[0], c[1]) for c in n["cz"]]) * S["cz"] / float(
+        np.median([uret.kask_gen(c[0], c[1]) for c in n["ck"]]))
+    F = {}
+    for ad in ("cz", "ck", "ks"):
+        satir = uret.uret_satir(n[ad], S[ad], "yer", None, None, zemine=(ad == "cz"))
+        for i, (a, cp) in enumerate(satir):
+            F["%s_%d" % (ad, i)] = (a, cp)
+    return F, S
+
+
 def uret_tum():
     k, o = uret.hepsi()
     F = {}
@@ -74,10 +94,7 @@ def uret_tum():
     ekle("dur", yer("ek_bekle", o["ek"]))
     ekle("ates", yer("ana_ates", o["ana"]))
     ekle("yukari", yer("ek_yukari", o["ek"]))
-    ekle("cu", yer("ana_yukari", o["ana"]))
-    ekle("cc", yer("ana_capraz", o["ana"]))
     ekle("da", yer("ek_asagi", o["ek"]))
-    ekle("kos", yer("gif_kos", o["gif"], kendi=True))
     ekle("kdr", yer("ek_kosd", o["ek"], zemine=False, ust=4))
     ekle("atil", yer("ana_atil", o["ana"], zemine=False, ust=3))
     ekle("vurul", yer("ana_vurul", o["ana"]))
@@ -103,16 +120,22 @@ def uret_tum():
     mk = (float(np.mean([v[0] for v in ys0])), float(np.mean([v[1] for v in ys0])))
     for i in range(16):
         F["tk_%d" % i] = yer_s[i] if i in yer_s else uret.uret_satir([tk[i]], o["gif"], "hava", None, None, merkez_k=mk, x_mod="tum")[0]
+    # v5.52: capraz yukari ayakta (cz 4) + kosu (ck 8) ve duz kosu (ks 8, ayaklari yere basan cizim): kompozit gerekmez.
+    # Capraz asagi kosu: kdr govdesi + ks bacaklari (8 kare, ayni faz).
+    Fy, _ = yeni_kareler()
+    F.update(Fy)
     for i in range(KOS_N):
-        F["kosu_%d" % i] = kompozit(F["yukari_1"], F["kos_%d" % i])
-        F["kosd_%d" % i] = kompozit(F["kdr_%d" % (i * 8 // KOS_N)], F["kos_%d" % i])
+        F["kosd_%d" % i] = kompozit(F["kdr_%d" % (i * 8 // KOS_N)], F["ks_%d" % i])
+    for i in range(3):
+        del F["yukari_%d" % i]          # capraz yukari ayakta kareleri artik cz (yukari_3 = dik yukari kalir)
     return F, k, o
 
 
 def snap(F):
-    pal0 = uret.pg_palet()
-    # takla kareleri (tk_*) paleti genisletmez: mevcut 40 renge oturur (silah_boya.gdshader / gorunum.gd tablolari ayni kalir)
-    pal, ek = uret.palet_genislet([a for ad, (a, _) in F.items() if not ad.startswith("tk_")], pal0)
+    # v5.52: palet SABIT (palet.json, 40 renk: silah_boya.gdshader / gorunum.gd tablolari ayni kalir); yeni kareler (cz / ck /
+    # ks) ve tum eski kareler bu 40 renge oturur. (v5.45 paleti pg_palet() + palet_genislet ile uretilmisti.)
+    P = json.load(open(PAL_JSON))
+    pal, ek = [tuple(c) for c in P["palet"]], [tuple(c) for c in P["ek"]]
     for ad, (a, cp) in list(F.items()):
         F[ad] = (ortak.palete_oturt(a.copy(), pal), cp)
     return F, pal, ek
@@ -133,19 +156,21 @@ def harita_yap():
     for k in ("pg_08_0", "pg_02_0", "pg_03_0"):
         al(k, "dur_0")
     al("pg_0b_0", "dur_0")
-    for i in range(4):
-        al("pg_yukari_%d" % i, "yukari_%d" % i)
+    # v5.52: capraz yukari ayakta (yukari_0..2 ve gecis kareleri) = cz (kullanicinin capraz_yukari.png sayfasi); dik yukari = yukari_3
+    for i in range(3):
+        al("pg_yukari_%d" % i, "cz_%d" % i)
+    al("pg_yukari_3", "yukari_3")
     al("pg_18_0", "yukari_3")
     al("pg_19_0", "yukari_3")
-    al("pg_dur_nu_0", "yukari_1")
-    al("pg_dur_nua_0", "yukari_2")
+    al("pg_dur_nu_0", "cz_1")
+    al("pg_dur_nua_0", "cz_2")
     for k, h in (("pg_yatis_0", "yat_0"), ("pg_yatis_1", "yates_1"), ("pg_yatis_2", "yat_1"), ("pg_yatis_3", "yat_2"),
                  ("pg_16_0", "yat_0"), ("pg_17_0", "yates_1"), ("pg_23_0", "yat_0"), ("pg_24_0", "yates_1")):
         al(k, h)
-    # kosu: 16 kare; n / f -> kos, u -> kosu, d -> kosd (ates ve gecis varyantlari ayni kareler: namlu alevi oyunun)
+    # kosu: 8 kare; n / f -> ks (duz), u -> ck (capraz yukari), d -> kosd (ates ve gecis varyantlari ayni kareler: namlu alevi oyunun)
     for i in range(KOS_N):
-        for on, satir, ham in (("kos", "n", "kos"), ("kosa", "f", "kos"), ("kosa", "n", "kos"), ("kos", "f", "kos"),
-                               ("kos", "u", "kosu"), ("kosa", "u", "kosu"), ("kos", "nu", "kosu"), ("kosa", "fu", "kosu"),
+        for on, satir, ham in (("kos", "n", "ks"), ("kosa", "f", "ks"), ("kosa", "n", "ks"), ("kos", "f", "ks"),
+                               ("kos", "u", "ck"), ("kosa", "u", "ck"), ("kos", "nu", "ck"), ("kosa", "fu", "ck"),
                                ("kos", "d", "kosd"), ("kosa", "d", "kosd"), ("kos", "nd", "kosd"), ("kosa", "fd", "kosd")):
             al("pg_%s_%s_%d_0" % (on, satir, i), "%s_%d" % (ham, i))
     # ziplama: takla (ileri) 8 anahtar
@@ -153,7 +178,7 @@ def harita_yap():
         al("pg_takla_%d" % n, "tk_%d" % n)
     # havada nisan yonleri: 5 bacak asamasi
     f_asama = ["zp_1", "zp_2", "zp_3", "zp_5", "zp_5"]
-    yon_kare = {"y": "yukari_3", "yu": "yukari_2", "u": "yukari_1", "uf": "yukari_0", "fd": "da_1", "d": "da_2",
+    yon_kare = {"y": "yukari_3", "yu": "cz_2", "u": "cz_1", "uf": "cz_0", "fd": "da_1", "d": "da_2",
                 "da": "da_3", "a": "da_3"}
     for ad in ("zipla", "ziplaa"):
         for s in range(5):
@@ -273,36 +298,55 @@ def kayma_olc(ay, idx, dx, tur=8, esik=5):
 
 
 def faz_uret(F):
-    ay = [ayak_liste(*F["kos_%d" % i]) for i in range(KOS_N)]
-    rnd = random.Random(545)
-
-    def puan(holds, C):
-        idx, dx = faz_tablo(ay, holds, C)
-        m, ort, n = kayma_olc(ay, idx, dx)
-        L = sum(holds)
-        return m * 10 + ort * 2 + abs(L - 40) * 0.05, (idx, dx, m, ort, n)
-
+    """v5.52: duz kosu (ks, 8 kare) ve capraz yukari kosu (ck, 8 kare) AYNI faza baglanir: ayni kare sureleri (holds) ve ayni
+    kare sirasi, ama her biri kendi yatay duzeltme (DX) tablosuyla (ayak kilidi). Boylece kosu sirasinda nisan yonu degisince
+    faz kesilmez. Kare sureleri (2..5 fizik karesi, dongu ~30 px) iki kosunun ortak kaymasini en aza indirir.
+    Doner: idx, dx_duz, dx_capraz, (maks, ort) duz, (maks, ort) capraz, rapor (dict)."""
+    ayd = [ayak_liste(*F["ks_%d" % i]) for i in range(KOS_N)]
+    ayu = [ayak_liste(*F["ck_%d" % i]) for i in range(KOS_N)]
     C = 4
-    en = [2] * KOS_N
-    ep, ed = puan(en, C)
-    for _ in range(500):
-        h = list(en)
-        for _ in range(rnd.choice((1, 2, 3))):
-            j = rnd.randrange(KOS_N)
-            h[j] = max(2, min(4, h[j] + rnd.choice((-1, 1))))
-        p, d = puan(h, C)
-        if p < ep:
-            en, ep, ed = h, p, d
-    idx, dx, m, ort, n = ed
-    print("kos faz: holds", en, "dongu", sum(en), "maks kayma %.1f ort %.2f (%d temas)" % (m, ort, n))
-    return idx, dx, (m, ort)
+
+    def puan(holds):
+        tot, res = 0.0, []
+        for ay in (ayd, ayu):
+            idx, dx = faz_tablo(ay, holds, C)
+            m, ort, n = kayma_olc(ay, idx, dx)
+            tot += m * 10 + ort * 2
+            res.append((idx, dx, m, ort, n))
+        return tot + abs(sum(holds) - 30) * 0.05, res
+
+    en, ep, er = None, 1e9, None
+    for tohum in (1, 2, 3):
+        rnd = random.Random(552 + tohum)
+        h = [3] * KOS_N
+        p0, r0 = puan(h)
+        for _ in range(2500):
+            g = list(h)
+            for _ in range(rnd.choice((1, 2, 3))):
+                j = rnd.randrange(KOS_N)
+                g[j] = max(2, min(5, g[j] + rnd.choice((-1, 1))))
+            pg, rg = puan(g)
+            if pg < p0:
+                h, p0, r0 = g, pg, rg
+        if p0 < ep:
+            en, ep, er = h, p0, r0
+    (idx, dxd, md, od, nd), (_, dxu, mu, ou, nu) = er
+    # karsilastirma: capraz kosu duz kosunun DX tablosunu kullansaydi (tek tablo)
+    m1, o1, _ = kayma_olc(ayu, idx, dxd)
+    # eski 16 karelik GIF kosusu (v5.45): maks 1.5, ort 0.62 (v545.py v5.45 ciktisi)
+    print("kos faz: holds", en, "dongu", sum(en))
+    print("  duz kosu (ks)     maks kayma %.1f ort %.2f (%d temas)" % (md, od, nd))
+    print("  capraz kosu (ck)  maks kayma %.1f ort %.2f (%d temas); duz tablosunu paylasirsa: maks %.1f ort %.2f" % (mu, ou, nu, m1, o1))
+    return idx, dxd, dxu, (md, od), (mu, ou)
 
 
-def kos_faz_yaz(idx, dx):
-    gd = '''## v5.45: koşu faz tablosu (araclar/grafik/v545/v545.py üretir, elle değiştirme).
-## Yeni Mavi Komando koşusu (kosu_a.gif, 16 kare). Her fizik karesi (60 px/s = kare başına 1 px) için
-## koşu döngüsünden hangi karenin gösterileceği ve çizimin yatay düzeltmesi (DX): yere basan ayak temas
-## boyunca dünyaya göre sabit kalır (ölçülen en çok kayma v545.py çıktısında / DEGISIKLIKLER.txt).
+def kos_faz_yaz(idx, dx, dxu):
+    gd = '''## v5.45 / v5.52: koşu faz tablosu (araclar/grafik/v545/v545.py üretir, elle değiştirme).
+## v5.52: düz koşu (ks, kullanıcının "ayakları yere basan" 8 karelik çizimi) ve çapraz yukarı koşu (ck, 8 kare) AYNI faza
+## bağlıdır (aynı kare sırası ve süreleri; koşarken nişan değişince faz kesilmez). Her fizik karesi (60 px/s = kare başına 1 px)
+## için koşu döngüsünden hangi karenin gösterileceği (IDX) ve çizimin yatay düzeltmesi: DX düz koşu (ve çapraz aşağı koşu),
+## DX_U çapraz yukarı koşu. Yere basan ayak temas boyunca dünyaya göre sabit kalır (ölçülen en çok kayma v545.py çıktısında /
+## DEGISIKLIKLER.txt). v5.45 koşusu (kosu_a.gif, 16 kare, 40 px döngü) bu tabloyla değişti.
 ## ESKI_MAVI_V545 true ise v5.36 tablosu (40 kare, 52 px) kullanılır.
 class_name KosFaz
 extends RefCounted
@@ -314,6 +358,7 @@ const IDX_ESKI := [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
 const DX_ESKI := [0, 0, -1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, -1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 const IDX_YENI := [%(idx)s]
 const DX_YENI := [%(dx)s]
+const DX_U := [%(dxu)s]
 ## Temas başlangıç kareleri ve "iki ayak altta" duruş kareleri (yalnız eski 40 karelik tablo).
 const DURUS := [0, 20]
 
@@ -328,6 +373,11 @@ static func kare(faz: int) -> int:
 	return IDX_ESKI[posmod(faz, DONGU)] if ESKI else IDX_YENI[posmod(faz, DONGU)]
 
 
+## Çapraz yukarı koşu (ck) için faz sırasının çizim düzeltmesi (kare: kare(faz), düz koşuyla aynı).
+static func dx_u(faz: int) -> int:
+	return 0 if ESKI else DX_U[posmod(faz, DONGU)]
+
+
 ## Verilen kareye (ileri yönde) en yakın fazın sırası.
 static func faz_bul(k: int) -> int:
 	var en := 0
@@ -338,7 +388,8 @@ static func faz_bul(k: int) -> int:
 			fark = d
 			en = i
 	return en
-''' % {"kare": KOS_N, "dongu": len(idx), "idx": ", ".join(str(v) for v in idx), "dx": ", ".join(str(v) for v in dx)}
+''' % {"kare": KOS_N, "dongu": len(idx), "idx": ", ".join(str(v) for v in idx), "dx": ", ".join(str(v) for v in dx),
+          "dxu": ", ".join(str(v) for v in dxu)}
     open(os.path.join(KOK, "oyun/oyuncu/kos_faz.gd"), "w").write(gd)
 
 
@@ -367,10 +418,11 @@ def namlu_tablo(F):
 
     T = {}
     T["0,0"] = T["0,2"] = T["0,3"] = ort(["yukari_3"], (0, -1))
-    T["1,1"] = ort(["kosu_%d" % i for i in range(KOS_N)], (d2, -d2))
-    T["1,0"] = T["1,2"] = T["1,3"] = ort(["yukari_1"], (d2, -d2))
+    T["1,1"] = ort(["ck_%d" % i for i in range(KOS_N)], (d2, -d2))
+    T["1,0"] = ort(["cz_%d" % i for i in range(3)], (d2, -d2))       # ayakta (gecis kareleri cz_0..2)
+    T["1,2"] = T["1,3"] = ort(["cz_1"], (d2, -d2))                    # havada (cz_1) / suda
     T["2,0"] = ort(["dur_%d" % i for i in range(6)], (1, 0))
-    T["2,1"] = ort(["kos_%d" % i for i in range(KOS_N)], (1, 0))
+    T["2,1"] = ort(["ks_%d" % i for i in range(KOS_N)], (1, 0))
     T["2,2"] = ort(["tk_%d" % i for i in (3, 4, 5, 6, 11, 12, 13, 14)], (1, 0))   # havada ileri ates: silah duz takla kareleri
     T["2,3"] = ort(["yuz_%d" % i for i in range(8)], (1, 0))
     T["2,4"] = ort(["ates_1", "ates_4"], (1, 0))
@@ -452,15 +504,14 @@ if __name__ == "__main__":
     F, k, o = uret_tum()
     F, PAL, EK = snap(F)
     print("palet", len(PAL), "ek", EK)
-    json.dump({"palet": [list(c) for c in PAL], "ek": [list(c) for c in EK]}, open(os.path.join(AD, "palet.json"), "w"))
     if len(sys.argv) > 2 and sys.argv[1] == "--kontak":
         kontak(F, sys.argv[2])
     else:
         H = harita_yap()
         for v in H.values():
             assert v in F, v
-        idx, dx, (m, ort) = faz_uret(F)
+        idx, dx, dxu, _, _ = faz_uret(F)
         kaydet(F, H)
-        kos_faz_yaz(idx, dx)
+        kos_faz_yaz(idx, dx, dxu)
         portre_yaz(F)
         print(json.dumps(namlu_tablo(F)))
