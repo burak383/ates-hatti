@@ -1,6 +1,22 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.49: YENİ GEÇİŞ ARAÇLARI (kullanıcının 4 kareli sayfaları)
+-----------------------------------------------------------
+* v5.49: geçiş sinematiğinde kamyon, helikopter, tekne ve mekik kullanıcının yeni çizimleri (araclar/grafik/v548/kaynak/arac_*.png).
+  Üretici: araclar/grafik/v548/arac.py -> assets/gecis/{kamyon3,kamyon3_on,helikopter3,tekne3,tekne3_on,mekik3}.png. Siyah zemin kenardan
+  taşırılarak şeffaflaştırılır (araç içi koyu çizgiler kalır), kareler çapaya hizalanır (kamyon: kasa arka kenarı + tekerlek altı;
+  tekne: sol + üst; mekik: burun + üst; heli: gövde SAD), hepsi aynı hücre genişliğinde, alan ortalaması (INTER_AREA), nearest.
+  Ölçekler: kamyon 0.28 (139x69 hücre), heli 0.17 (89x60), tekne 0.36 (180x63), mekik 0.25 (119x64).
+* v5.49: kamyon: yer çizgisi silindi; kasanın yan paneli (korkuluk + tahtalar) kamyon3_on.png ön katmanı (hücre ile aynı boyut, kare kare,
+  kasa sıçramasını izler): komando panelin ARKASINDA çömelir. Yeni kasada arka kapak yok (kapak: false): komando yerden kasaya atlar
+  (AYARLAR_V549.kamyon.hop), kıçtan atlayıp iner. Tahta aralıkları şeffaf kalmasın diye panel içi koyu doldurulur.
+* v5.49: tekne: 4 asker + makineli tüfekçi çizimde kalır (mürettebat); komando kıç tarafta mürettebatın önünde çömelir; gövde şeridi
+  (güverte çizgisinin altı) tekne3_on.png ön katmanı (küpeşte olarak komandonun önünde, kare kare).
+* v5.49: helikopter: çizimdeki ip silindi (kapı içi boyandı, eşik altı şeffaf); ip yine kodda (_ip), çıkışı kapı eşiği (IP_ORJ). Yerde
+  komandoların koştuğu x ipin x'ine hizalı. Mekik: bekleme karesi 3, yerde alt kenar zemine oturur (MEKIK_YER_Y), duman motor ofseti (MEKIK_MOTOR).
+* v5.49: GecisSinematik.ESKI_ARAC_V549 := false. true yapılırsa v5.42 araçları (helikopter2, kamyon2 + kapak, tekne2, mekik2) ve AYARLAR_YENI geri gelir.
+
 v5.48: HİKÂYE TAMAMLANDI
 -----------------------
 - v5.48: Hikâyenin bütün panelleri (41 sahne) artık kullanıcının çizimleri: yörünge istasyonu, generalin iskeleti, Demir Zihin'in yüzü, çekirdek haritası ve patlaması, iki şafak sahnesi, yedek sunucu, istila açılışı, uzaya giden sinyal, meteor yağmuru, tohum krateri, karantina şehri ve Karakoncolos, Şahmeran, Su Anası, Kovan mağarası, Arçura, Tepegöz, Kaf Dağı ve Zümrüdüanka, canlı ana gemi, Kovan Zihni ve gemi patlaması.

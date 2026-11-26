@@ -30,10 +30,21 @@ signal bitti
 ## v5.42: kullanıcının geçiş araçları sayfası (helikopter2 6 kare, mekik2 4, kamyon2 + kamyon2_on +
 ## kamyon2_kapak, tekne2 4 kare + tekne2_on). `true` yapılırsa eski çizimler ve eski ayarlar geri gelir.
 const ESKI_GECIS := false
-const HELI_YOL := "res://assets/gecis/helikopter.png" if ESKI_GECIS else "res://assets/gecis/helikopter2.png"
-const MEKIK_YOL := "res://assets/gecis/mekik.png" if ESKI_GECIS else "res://assets/gecis/mekik2.png"
-const HELI_N := 6
+## v5.49: kullanıcının yeni araç sayfaları (araclar/grafik/v548/arac.py -> *3.png: kamyon 4 kare + yan panel ön katmanı
+## (kasa kapaksız: komandolar yerden kasaya atlar), helikopter 4 kare (ip çizimde yok, kodda), tekne 4 kare + gövde şeridi,
+## mekik 4 kare). `true` yapılırsa v5.42 araçları ve ayarları (AYARLAR_YENI) geri gelir.
+const ESKI_ARAC_V549 := false
+const ESKI_V542 := ESKI_GECIS or ESKI_ARAC_V549
+const HELI_YOL := "res://assets/gecis/helikopter.png" if ESKI_GECIS else ("res://assets/gecis/helikopter2.png" if ESKI_ARAC_V549 else "res://assets/gecis/helikopter3.png")
+const MEKIK_YOL := "res://assets/gecis/mekik.png" if ESKI_GECIS else ("res://assets/gecis/mekik2.png" if ESKI_ARAC_V549 else "res://assets/gecis/mekik3.png")
+const HELI_N := 6 if ESKI_V542 else 4
 const MEKIK_N := 3 if ESKI_GECIS else 4
+const MEKIK_BOSTA := 0 if ESKI_V542 else 3      # yerde beklerken kare (yeni sayfada 3. kare en küçük alev)
+## ip çıkışı (kare merkezine göre, kapı eşiği), yerde heli yüksekliği, mekik yer / motor ofsetleri
+const IP_ORJ := Vector2(0.0, 12.0) if ESKI_V542 else Vector2(9.0, 4.5)
+const HELI_YER := 60.0 + 2.0 * IP_ORJ.y
+const MEKIK_YER_Y := 21.0 if ESKI_V542 else 43.0
+const MEKIK_MOTOR := Vector2(-60.0, 12.0) if ESKI_V542 else Vector2(-54.0, 2.0)
 const TEKNE_N := 1 if ESKI_GECIS else 4
 const ATLA_SON := 60            # ilk bu kadar karede atlanamaz
 const T_BINIS := 20
@@ -139,12 +150,13 @@ const ARAC_TABLO := {1: "kamyon", 2: "kamyon", 3: "heli", 4: "kamyon", 5: "kamyo
 	7: "tekne", 8: "tekne", 9: "heli", 10: "mekik", 11: "heli",
 	12: "kamyon", 13: "kamyon", 14: "tekne", 15: "tekne", 16: "heli", 17: "kamyon",
 	18: "heli", 19: "mekik", 20: "mekik", 21: "mekik"}
-const KAMYON_YOL := "res://assets/gecis/kamyon.png" if ESKI_GECIS else "res://assets/gecis/kamyon2.png"
-const TEKNE_YOL := "res://assets/v53/tekne.png" if ESKI_GECIS else "res://assets/gecis/tekne2.png"
+const KAMYON_YOL := "res://assets/gecis/kamyon.png" if ESKI_GECIS else ("res://assets/gecis/kamyon2.png" if ESKI_ARAC_V549 else "res://assets/gecis/kamyon3.png")
+const TEKNE_YOL := "res://assets/v53/tekne.png" if ESKI_GECIS else ("res://assets/gecis/tekne2.png" if ESKI_ARAC_V549 else "res://assets/gecis/tekne3.png")
 const KAMYON_N := 4
-const KAMYON_ON_YOL := "res://assets/gecis/kamyon_on.png" if ESKI_GECIS else "res://assets/gecis/kamyon2_on.png"       # v5.34: yan kapak / korkuluk (ön katman)
+const ON_N := 1 if ESKI_V542 else 4       # ön katman sayfasının kare sayısı (v5.49: ana sayfayla aynı hücre, kare kare)
+const KAMYON_ON_YOL := "res://assets/gecis/kamyon_on.png" if ESKI_GECIS else ("res://assets/gecis/kamyon2_on.png" if ESKI_ARAC_V549 else "res://assets/gecis/kamyon3_on.png")       # v5.34: yan kapak / korkuluk (ön katman)
 const KAMYON_KAPAK_YOL := "res://assets/gecis/kamyon_kapak.png" if ESKI_GECIS else "res://assets/gecis/kamyon2_kapak.png" # v5.34: arka kapak (5 kare)
-const TEKNE_ON_YOL := "res://assets/gecis/tekne_on.png" if ESKI_GECIS else "res://assets/gecis/tekne2_on.png"         # v5.34: küpeşte (ön katman)
+const TEKNE_ON_YOL := "res://assets/gecis/tekne_on.png" if ESKI_GECIS else ("res://assets/gecis/tekne2_on.png" if ESKI_ARAC_V549 else "res://assets/gecis/tekne3_on.png")         # v5.34: küpeşte (ön katman)
 ## Araç başına sayılar (v5.34: kamyon / tekne gerçek kasalı, komandolar İÇİNE biner):
 ##   zy yerdeki zemin çizgisi, y0 yerdeki merkez y'si, yucus uçuştaki merkez y'si, olcek_u uçuş ölçeği,
 ##   ayak ayakta komandonun kasa zeminindeki ayak çizgisi (merkeze göre), coke oturunca ayağın batma payı,
@@ -154,7 +166,7 @@ const TEKNE_ON_YOL := "res://assets/gecis/tekne_on.png" if ESKI_GECIS else "res:
 ##   on_rel ön katmanın (yan kapak / küpeşte) merkezinin araç merkezine göre yeri, gelis durma karesi,
 ##   tj her komandonun atlayış karesi, ivme gidişte hızlanma, ivme_h haritadan ayrılırken hızlanma,
 ##   toz toz / köpük çıkış noktası (merkeze göre), kapak_ofs kapak hücresinin merkezinin menteşeye göre yeri.
-static var AYARLAR: Dictionary = AYARLAR_ESKI if ESKI_GECIS else AYARLAR_YENI
+static var AYARLAR: Dictionary = AYARLAR_ESKI if ESKI_GECIS else (AYARLAR_YENI if ESKI_ARAC_V549 else AYARLAR_V549)
 const AYARLAR_ESKI := {
 	"kamyon": {"zy": 198.0, "y0": 198.0 - 32.0, "yucus": 136.0 - 32.0 * 0.55, "olcek_u": 0.55, "ayak": 10.0, "coke": 2.0,
 		"yuk": [-4.0, -36.0], "arka": -56.0, "kapak": true, "hinge": Vector2(-54.0, 10.0), "kapak_boy": 20.0,
@@ -177,6 +189,18 @@ const AYARLAR_YENI := {
 		"yuk": [-20.0, -42.0], "arka": -70.0, "kapak": false, "inis": Vector2(-60.0, 2.0), "kuyruk": Vector2(-66.0, 2.0),
 		"on_rel": Vector2(-27.5, -0.5), "gelis": 90, "tj": [92, 106], "ivme": 0.06, "ivme_h": 0.045,
 		"toz": Vector2(-68.0, 18.0)},
+}
+## v5.49: arac.py ölçümleri (hücre merkezine göre px). Kamyon kasası kapaksız: komando yerden arka kenara atlar (hop = sıçrama
+## yüksekliği). kamyon: tekerlek altı +32, kasa arka kenarı -67, panel -16..+5.5 (ön katman, hücre ile aynı boyut -> on_rel 0);
+## tekne: gövde güverte çizgisi +4.5 (sol) .. +1.6 (baş), gövde altı +17, kıç -88. Koltuklar mürettebatın üstünde.
+const AYARLAR_V549 := {
+	"kamyon": {"zy": 198.0, "y0": 198.0 - 32.0, "yucus": 136.0 - 32.0 * 0.55, "olcek_u": 0.55, "ayak": -14.0, "coke": 2.0,
+		"yuk": [-22.0, -48.0], "arka": -67.0, "kapak": false, "inis": Vector2(-58.0, 2.0), "kuyruk": Vector2(-62.0, 2.0),
+		"on_rel": Vector2.ZERO, "gelis": 70, "tj": [84, 102], "ivme": 0.1, "ivme_h": 0.09, "toz": Vector2(-62.0, 30.0), "hop": 24.0},
+	"tekne": {"zy": 180.0, "y0": 180.0 - 4.0, "yucus": 126.0, "olcek_u": 0.5, "ayak": 6.0, "coke": 2.0,
+		"yuk": [-24.0, -46.0], "arka": -86.0, "kapak": false, "inis": Vector2(-70.0, 8.0), "kuyruk": Vector2(-76.0, 8.0),
+		"on_rel": Vector2.ZERO, "gelis": 90, "tj": [92, 106], "ivme": 0.06, "ivme_h": 0.045,
+		"toz": Vector2(-84.0, 22.0), "hop": 16.0},
 }
 const XD := 250.0           # yerde durma yeri
 const GEZ_HIZ := 2.6        # kasada yürüme hızı (araç birimi / kare)
@@ -251,6 +275,7 @@ func _ready() -> void:
 	if _yerli():
 		_on_s = Sprite2D.new()
 		_on_s.texture = load(KAMYON_ON_YOL if _arac == "kamyon" else TEKNE_ON_YOL)
+		_on_s.hframes = ON_N
 		add_child(_on_s)
 	_bulut_on = _katman(3)
 	_cerceve = _katman(4)
@@ -692,7 +717,7 @@ func _heli_guncelle() -> void:
 	_rotor_ilerlet(1.0 if _t > 20 else 0.5)
 	var olcek := lerpf(2.0, 1.0, s)
 	var bob := sin(_t * 0.05) * 2.0 * (1.0 - s) + sin(_t * 0.06) * 1.6 * s
-	var pos := Vector2(lerpf(250.0, HX, s), lerpf(_zy - 84.0, HY, s) + bob)
+	var pos := Vector2(lerpf(250.0 - 2.0 * IP_ORJ.x, HX, s), lerpf(_zy - HELI_YER, HY, s) + bob)
 	if _t >= T_UCUS:
 		pos = Vector2(HX, HY + bob)
 		if _t >= T_AYRIL:
@@ -716,10 +741,10 @@ func _mekik_guncelle() -> void:
 	var aci := 0.0
 	var gorunur := true
 	if _t < 120:
-		pos = Vector2(250, _zy - 21.0)
+		pos = Vector2(250, _zy - MEKIK_YER_Y)
 	elif _t < 232:
 		var q := float(_t - 120)
-		pos = Vector2(250 + q * q * 0.045, _zy - 21.0 - maxf(0.0, q - 40.0) * (q - 40.0) * 0.03)
+		pos = Vector2(250 + q * q * 0.045, _zy - MEKIK_YER_Y - maxf(0.0, q - 40.0) * (q - 40.0) * 0.03)
 		aci = -clampf(q - 50.0, 0.0, 60.0) / 60.0 * 0.45
 		gorunur = pos.x < Level.VIEW.x + 90 and pos.y > -50
 	elif _t < T_UCUS + 30:
@@ -736,10 +761,10 @@ func _mekik_guncelle() -> void:
 			pos.x += q2 * q2 * 0.03 * _yon
 			pos.y -= q2 * 0.4
 			gorunur = pos.y > -40 and absf(pos.x - HX) < 300
-	var kare := 0 if _t < 120 else 1 + (_t / 4) % (MEKIK_N - 1)
+	var kare := MEKIK_BOSTA if _t < 120 else (1 + (_t / 4) % (MEKIK_N - 1) if ESKI_V542 else (_t / 4) % MEKIK_N)
 	_arac_s.frame = clampi(kare, 0, MEKIK_N - 1)
 	if _t >= 120 and _t < 232 and _t % 2 == 0 and gorunur:
-		_duman_ekle(pos + Vector2(-60, 12) * olcek, Color(1, 0.85, 0.6) if _t % 4 == 0 else Color(0.9, 0.9, 0.95))
+		_duman_ekle(pos + MEKIK_MOTOR * olcek, Color(1, 0.85, 0.6) if _t % 4 == 0 else Color(0.9, 0.9, 0.95))
 	_arac_konum = pos
 	_arac_olcek = olcek
 	_arac_aci = aci
@@ -819,6 +844,7 @@ func _yerli_katmanlari() -> void:
 		_on_s.position = _kt(ay.on_rel)
 		_on_s.scale = olcek
 		_on_s.flip_h = yon < 0.0 and ucuyor
+		_on_s.frame = _arac_s.frame if ON_N > 1 else 0
 	if _kapak_s != null:
 		_kapak_s.visible = _arac_gorunur
 		_kapak_s.position = _kt((ay.hinge as Vector2) + (ay.kapak_ofs as Vector2))
@@ -870,7 +896,10 @@ func _ip_guncelle() -> void:
 	_ip_acik = false
 	if _arac != "heli" and _arac != "mekik":
 		return
-	var ust := _arac_konum + Vector2(0.0, 12.0 * _arac_olcek * (1.0 if _arac == "heli" else 0.0) + (12.0 if _arac == "mekik" else 0.0))
+	var ust := _arac_konum + Vector2(0.0, (12.0 if _arac == "mekik" else 0.0))
+	if _arac == "heli":
+		var sx := -1.0 if (_t >= T_UCUS and _yon < 0.0) else 1.0      # sprite hedefte yöne göre aynalanır
+		ust = _arac_konum + Vector2(IP_ORJ.x * sx, IP_ORJ.y) * _arac_olcek
 	if _arac == "heli" and _t < T_UCUS:
 		# yerdeki helikopter: ip yere kadar sarkar (heli yükselince kısalır)
 		_ip_acik = true
@@ -1069,7 +1098,7 @@ func _asker_yerli(s: Sprite2D, i: int, _gec: int) -> void:
 		var q := float(_t - bz[0]) / HOP
 		var hedef := _kt(_inis_noktasi())
 		var ee := yumusak(q)
-		var ayak := yer.lerp(hedef, ee) + Vector2(0.0, -14.0 * sin(PI * q))
+		var ayak := yer.lerp(hedef, ee) + Vector2(0.0, -float(ay.get("hop", 14.0)) * sin(PI * q))
 		# havada uzar; ilk yarıda yukarı bakan atlayış karesi, sonra düşüş
 		_poz(s, ayak, _hava_anahtar(q < 0.55, i), ters, ol, 1.0 - 0.05 * sin(PI * q), 1.0 + 0.1 * sin(PI * q))
 		return
