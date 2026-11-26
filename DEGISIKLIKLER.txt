@@ -1,6 +1,10 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.48: HİKÂYE TAMAMLANDI
+-----------------------
+- v5.48: Hikâyenin bütün panelleri (41 sahne) artık kullanıcının çizimleri: yörünge istasyonu, generalin iskeleti, Demir Zihin'in yüzü, çekirdek haritası ve patlaması, iki şafak sahnesi, yedek sunucu, istila açılışı, uzaya giden sinyal, meteor yağmuru, tohum krateri, karantina şehri ve Karakoncolos, Şahmeran, Su Anası, Kovan mağarası, Arçura, Tepegöz, Kaf Dağı ve Zümrüdüanka, canlı ana gemi, Kovan Zihni ve gemi patlaması.
+
 v5.47: HİKÂYE PANELLERİ
 ----------------------
 - v5.47: 13 hikâye paneli kullanıcının çizimleriyle yenilendi: fabrika enkazı, Proje Magma terminali, reaktör sonu, neon şehir sinyali, Kara Akbaba enkazı, parazit sinyali, buzul vericisi, gizli dosya, rafineri yangını, General Demirtaş ekranı, bataklık laboratuvarı, zırhlı tren ve roket kalkışı.

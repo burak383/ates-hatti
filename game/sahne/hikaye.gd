@@ -232,7 +232,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_16": [
-		{"resim": "magara_yumurta", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "magara_yumurta", "kaydir": Vector2(0, 0), "satirlar": [
 			["MAVİ", "İzler dağın altına gidiyor. Mağaralara."],
 			["KOVAN", "...UYUYANLARI UYANDIRDIK... HEPSİ ARTIK BİZİM..."],
 			["KIZIL", "Kafamın içinde konuşuyor."],
