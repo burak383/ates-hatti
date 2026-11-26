@@ -239,7 +239,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_17": [
-		{"resim": "orman_spor", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "orman_spor", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Güneydeki orman bir haftada iki katına çıktı. Ağaçlar yürüyor."],
 			["MAVİ", "Ormanın sahibi Arçura. Kovan onu kendine bağlamış."],
 			["ALBAY AKSOY", "Sporların kaynağı orada. Kesin onu."],
