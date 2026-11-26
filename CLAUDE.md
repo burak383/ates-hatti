@@ -32,12 +32,12 @@ Full history: DEGISIKLIKLER.txt (newest on top, read only the top part). Interna
 | oyun/mekanik/ | DusenEsya (enemy drops; hooks Dusman._can_bitti + PatronTemel._start_death), platforms, press, SurprizAlan, ZihinParcasi, ZirhliArac, KirilirSiper |
 | oyun/efekt/ | explosions, geri_bildirim (shake/rumble), namlu_alevi, kovan |
 | oyun/arayuz/gosterge.gd | HUD |
-| oyun/skor/ | records, basarimlar.gd (25 achievements) |
+| oyun/skor/ | records, basarimlar.gd (57 achievements, STEAM id map) |
 | oyun/bot/ | test bot (A*, Hayalet, pilot, denetci) |
 | levels/ | bolumN.txt + .tscn (levels/OKU_BENI.txt = format) |
 | araclar/grafik/v5xx/ | art pipeline per release (slicing, black key, palette, anchors) |
 | araclar/grafik/v543/kaynak/ | user's latest ChatGPT drawings |
-| araclar/metin/ | radio dialogue + 40 achievements source (not yet integrated) |
+| araclar/metin/ | radio dialogue + achievements source; telsiz_uret.py -> assets/dil/telsiz.json (TelsizKutusu: game/sahne/telsiz_kutusu.gd) |
 | araclar/ses/ | music/sfx generators |
 
 ## Revert constants (old art)

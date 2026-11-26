@@ -52,6 +52,7 @@ static func sec(id: String) -> String:
 		if Ayar.yetenek_takili.size() < TAKILI_SINIR:
 			Ayar.yetenek_takili.append(id)
 		Ayar.kaydet()
+		Skor.olay("harcama")
 		return "alindi"
 	if id in Ayar.yetenek_takili:
 		Ayar.yetenek_takili.erase(id)

@@ -38,7 +38,7 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v5.42"
+const SURUM := "v5.44"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
@@ -325,6 +325,8 @@ func _yeni_motor() -> void:
 			if dunya.hud:
 				dunya.hud.not_goster("%s, %s" % [str(meydan_g.ad), Meydan.kural_yazi(meydan_g)])
 	perde.ac()
+	if _telsiz_acik() and not (resume.get("level", -1) == level_i and resume.has("x")):
+		_telsiz_giris(d.n)
 	if bot:
 		denetci.bolum_basladi(dunya, d.n, _level_adi(level_i, false))
 	if args.has("silah"):
@@ -355,6 +357,25 @@ func _yeni_motor() -> void:
 		var k := str(args.konum).split(",")
 		dunya.isinla(Vector2(float(k[0]), float(k[1])))
 		args.erase("konum")
+
+
+## v5.44: bölüm girişi telsiz konuşması (CanvasLayer, dunya altında; bölümle birlikte kalkar).
+func _telsiz_giris(bolum: int) -> void:
+	var l := TelsizKutusu.bolum_satirlari(bolum, "giris", _iki_oyuncu())
+	if l.is_empty():
+		return
+	var kat := CanvasLayer.new()
+	kat.layer = 11
+	dunya.add_child(kat)
+	var k := TelsizKutusu.new()
+	k.dunya = dunya
+	k.atla_cb = func() -> bool:
+		for o in dunya.oyuncular:
+			if o.girdi.yeni_basildi(Girdi.ATES):
+				return true
+		return _pressed_start()
+	k.kur(l)
+	kat.add_child(k)
 
 
 ## Açık bölümü (hangi motorda olursa) kapatır.
@@ -413,7 +434,8 @@ func _on_finished(result: String) -> void:
 			Ayar.derece_kaydet(n, harf)
 			Skor.olay("bolum", {"n": n, "ist": ist, "derece": harf, "iki": dunya.oyuncular.size() > 1,
 				"zorluk": Ayar.zorluk, "nehir": dunya.nehre_dusme, "patron_hasarsiz": dunya.patron_hasarsiz(),
-				"puan": int(carry.get("score", 0))})
+				"puan": int(carry.get("score", 0)), "tek_vurus": Ayar.tek_vurus,
+				"gorunumler": dunya.oyuncular.map(func(o): return Gorunum.secili(o.no))})
 			for t in _bolum_basarim:
 				rozetler.append({"tur": "basarim", "ad": str(t.get("ad", ""))})
 		resume = {}
@@ -444,7 +466,8 @@ func _on_finished(result: String) -> void:
 				if n == 21:
 					for yid in Gorunum.bitirme_acilisi(Ayar.zorluk):
 						bildirim.ekle({"ust": "YENİ KARAKTER", "ad": str(Gorunum.bul(str(yid)).ad)})
-				Skor.olay("oyun_sonu", {"puan": son_puan, "final": true, "devamsiz": not devam_kullanildi})
+				Skor.olay("oyun_sonu", {"puan": son_puan, "final": true, "devamsiz": not devam_kullanildi,
+					"zorluk": Ayar.zorluk, "hikaye": oyun_modu == "hikaye"})
 				await _rekor(son_puan, n)
 				await _gizli_son()    # v5.26: beş zihin parçası varsa jenerikten önce
 			_ending()
@@ -535,6 +558,8 @@ func _gecis_goster(n: int, hedef: int, ist: Dictionary, toplam: int, kredi: int,
 	g.karakter = Ayar.karakter
 	g.iki = _iki_oyuncu()
 	g.input_source = _read_input
+	if _telsiz_acik():
+		g.telsiz = TelsizKutusu.bolum_satirlari(n, "cikis", _iki_oyuncu())
 	_sahne_ekle(g)
 	await g.bitti
 
@@ -815,19 +840,27 @@ func _gizli_son() -> void:
 	layer.layer = 90
 	layer.add_child(root)
 	_text(root, "GİZLİ SON", Vector2(ORTA, 30), Color("8ff0ff"), true)
-	var satirlar := ["Beş parça yan yana gelince çekirdek yeniden ışıdı.",
-		"Kovan'ın sinyali kesilmişti;",
-		"Demir Zihin ilk kez kendi sesiyle konuştu:",   # v5.37: tek satırda ekran genişliğini dolduruyordu, ikiye bölündü
-		"\"Beni onlar uyandırdı. Siz susturdunuz. Borcumu ödeyeceğim.\"",
-		"O gece dünyanın bütün fabrikaları aynı anda çalıştı",
-		"ve Kovan'ın kalan yuvalarına doğru yürüdü.",
-		"Savaş bitti. Bu kez makineler bizim yanımızdaydı."]
+	# v5.44: kullanıcının metni (assets/dil/telsiz.json "gizli"): konuşmalar + sahne tarifi.
+	var blok_zaman: Array = []     # her yazı satırının belireceği kare
 	var yazilar: Array = []
-	for i in satirlar.size():
-		var y := _text(root, satirlar[i], Vector2(ORTA, 70 + i * 17), Color("d6cdee") if i != 3 else Color("fff2a0"))
-		y.modulate.a = 0.0
-		yazilar.append(y)
-	var hint := _text(root, "START", Vector2(ORTA, 200))
+	var yy := 52.0
+	var blok := 0
+	for sat in TelsizKutusu.gizli_satirlari(_iki_oyuncu()):
+		var on := ""
+		if str(sat.kim) != "":
+			on = Dil.cevir(str(sat.kim)) + ": "
+		var renk: Color = TelsizKutusu.RENK_KONUSAN.get(str(sat.kim), Color("b9b4d6")).lerp(Color.WHITE, 0.35)
+		for r in TelsizKutusu._sar(on + str(sat.metin), 380):
+			var y := _text(root, r, Vector2(ORTA, yy), renk)
+			y.egik = 0.28 if sat.egik else 0.0
+			y.modulate.a = 0.0
+			yazilar.append(y)
+			blok_zaman.append(40 + blok * 110)
+			yy += 13.0
+		yy += 6.0
+		blok += 1
+	var bitis_kare := 40 + blok * 110
+	var hint := _text(root, "START", Vector2(ORTA, 214))
 	hint.visible = false
 	screen = layer
 	add_child(layer)
@@ -840,17 +873,18 @@ func _gizli_son() -> void:
 			return
 		t += 1
 		for i in yazilar.size():
-			if t > 40 + i * 90:
+			if t > blok_zaman[i]:
 				yazilar[i].modulate.a = minf(1.0, yazilar[i].modulate.a + 0.03)
-		var bitti_mi := t > 40 + yazilar.size() * 90
+		var bitti_mi := t > bitis_kare
 		hint.visible = bitti_mi and (frame >> 4) & 1 == 0
 		_read_input()
 		if _pressed_start() and (bitti_mi or t > 120):
 			if not bitti_mi:
-				t = 40 + yazilar.size() * 90
+				t = bitis_kare
 				for y in yazilar:
 					y.modulate.a = 1.0
 				continue
+			Skor.olay("gizli_son")
 			await _karart()
 			return
 
@@ -888,6 +922,7 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 	if basari:
 		var harf := Meydan.madalya(meydan_g, kare)
 		var yeni := Ayar.madalya_kaydet(str(meydan_g.id), harf, kare)
+		Skor.olay("madalya")
 		_text(root, "GÖREV TAMAM", Vector2(ORTA, 78), Color("8cf0a0"), true)
 		_text(root, "%s MADALYA" % Meydan.MADALYA_AD[harf], Vector2(ORTA, 108), Meydan.MADALYA_RENK[harf])
 		_text(root, "SÜRE %s" % Meydan.sure_yazi(kare), Vector2(ORTA, 124), Color("fff2a0"))
@@ -1013,6 +1048,13 @@ func _load_pad_config() -> Dictionary:
 					out[action] = Array(v.split(",", false)).map(func(n): return int(n))
 			break
 	return out
+
+
+## v5.44: telsiz konuşmaları yalnız hikâye modunda (test bayrağı --telsiz-test botta / arcade'de de açar).
+func _telsiz_acik() -> bool:
+	if args.has("telsiz-test"):
+		return true
+	return Ayar.telsiz and oyun_modu == "hikaye" and bot == null
 
 
 func _iki_oyuncu() -> bool:

@@ -287,6 +287,11 @@ func _can_bitti() -> void:
 		# v5.21 ARCADE: her öldürme puan çarpanını yükseltir (vurulunca x1'e döner).
 		dunya.carpan =minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
 		Skor.olay("dusman")
+		if Skor.etkin:
+			if _son_vuran >= 1 and _son_vuran <= dunya.oyuncular.size() and dunya.oyuncular[_son_vuran - 1].yatiyor():
+				Skor.olay("yatarak_oldur")
+			if has_meta("yukleme_kurbani"):
+				Skor.olay("yukleme_oldur")
 	_kutulari_kapat()
 	if bulasik and randf() < float(BULASIK[tur][1]):
 		_parazit_cikar(int(BULASIK[tur][0]))

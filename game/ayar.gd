@@ -56,6 +56,8 @@ var ekstra_can_ayar := 0  # from kontroller.cfg; 0 = use the difficulty's value
 var asagi_zipla_atil := true
 ## v4.0: the gun heats up (AYARLAR > ISI SİSTEMİ; off = the old endless fire)
 var isi_sistemi := true
+## v5.44: hikâye bölümlerinin başında / sonunda telsiz konuşmaları (AYARLAR > TELSİZ)
+var telsiz := true
 ## v4.0: "tr" or "en" (AYARLAR > DİL / LANGUAGE; first run: the system's)
 var dil := "tr" if OS.get_locale_language() == "tr" else "en"
 
@@ -173,6 +175,7 @@ func _ready() -> void:
 		egitim = bool(cfg.get_value("ayar", "egitim", true))
 		egitim_bitti = bool(cfg.get_value("ayar", "egitim_bitti", false))
 		isi_sistemi = bool(cfg.get_value("ayar", "isi_sistemi", true))
+		telsiz = bool(cfg.get_value("ayar", "telsiz", true))
 		var d := str(cfg.get_value("ayar", "dil", dil))
 		dil = d if d in ["tr", "en"] else dil
 		# v3.6: everyone meets the new commando once (the choice stays in AYARLAR)
@@ -295,6 +298,7 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "komando_v36", true)
 	cfg.set_value("ayar", "karakter_v40", true)
 	cfg.set_value("ayar", "isi_sistemi", isi_sistemi)
+	cfg.set_value("ayar", "telsiz", telsiz)
 	cfg.set_value("ayar", "dil", dil)
 	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
 	cfg.set_value("ayar", "otomatik_ates", otomatik_ates)
