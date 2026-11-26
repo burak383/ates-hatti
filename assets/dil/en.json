@@ -754,5 +754,19 @@
 "Oyuncu başına karakter seç.": "Pick a character for each player.",
 "Bazıları kilitli; mağazadan ya da oyunu bitirince açılır.": "Some are locked; unlock them in the shop or by finishing the game.",
 "Oyuncu başına karakter seç.\nBazıları kilitli; mağazadan ya da oyunu bitirince açılır.": "Pick a character for each player.\nSome are locked: buy them in the shop or finish the game.",
-"Kazandığın krediyle kalıcı yetenek ve karakter al.\nKREDİ %d": "Buy permanent upgrades and characters with your credits.\nCREDITS %d"
+"Kazandığın krediyle kalıcı yetenek ve karakter al.\nKREDİ %d": "Buy permanent upgrades and characters with your credits.\nCREDITS %d",
+"TEK OYUNCU": "1 PLAYER",
+"İKİ OYUNCU": "2 PLAYERS",
+"DİĞER": "MORE",
+"OPERASYON HAZIRLIĞI": "MISSION PREP",
+"OPERASYONU BAŞLAT": "START MISSION",
+"MAKİNE ORDUSUNA KARŞI": "AGAINST THE MACHINE ARMY",
+"KARAKTER 1P": "CHAR. 1P",
+"KARAKTER 2P": "CHAR. 2P",
+"Tek başına oyna. Sağ tuş: İKİ OYUNCU.": "Play alone. Right: 2 PLAYERS.",
+"1P: ok tuşları + Z X C   2P: I J K L + U O P (ya da kollar)": "1P: arrows + Z X C   2P: I J K L + U O P (or pads)",
+"En iyiler, kontroller ve jenerik.": "High scores, controls and credits.",
+"Seçimlerinle göreve çık.": "Head out with your choices.",
+"Kilitli karakter seçili. Önce açık bir karakter seç.": "A locked character is selected. Pick an unlocked one first.",
+"Geri dön.": "Go back."
 }
