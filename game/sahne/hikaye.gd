@@ -210,7 +210,7 @@ const SAHNE := {
 		{"resim": "tohum_krater", "kaydir": Vector2(0, 0), "satirlar": [
 			["MAVİ", "Tohum öldü. Ama içi boştu... sporları rüzgâra çoktan karışmış."],
 		]},
-		{"resim": "karantina_sehir", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "karantina_sehir", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Şehirde spor salgını. Askerlerimiz... onlar artık bizden değil."],
 			["ALBAY AKSOY", "Bir de gece sokaklarda kıllı bir dev görülmüş. Yaşlılar Karakoncolos diyor."],
 			["KIZIL", "Masal bu, albayım."],
