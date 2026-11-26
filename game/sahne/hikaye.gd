@@ -207,7 +207,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_13": [
-		{"resim": "tohum_krater", "kaydir": Vector2(-40, 0), "satirlar": [
+		{"resim": "tohum_krater", "kaydir": Vector2(0, 0), "satirlar": [
 			["MAVİ", "Tohum öldü. Ama içi boştu... sporları rüzgâra çoktan karışmış."],
 		]},
 		{"resim": "karantina_sehir", "kaydir": Vector2(-30, 0), "satirlar": [
