@@ -86,7 +86,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_3": [
-		{"resim": "fabrika_enkaz", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "fabrika_enkaz", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Çelik Dev yerle bir. Bant durdu."],
 		]},
 		{"resim": "terminal_magma", "kaydir": Vector2(0, 0), "satirlar": [
