@@ -40,9 +40,10 @@ script = ExtResource("2_nfq8e")
 metadata/bolgeler = [["cati", 0], ["kule", 1616], ["zirve", 2032]]
 
 [node name="Cati Gok" type="Sprite2D" parent="ArkaPlan" unique_id=1401077906]
+position = Vector2(0, -80)
 texture = ExtResource("3_y5w84")
 centered = false
-metadata/hiz = Vector2(0, 0)
+metadata/hiz = Vector2(0, 0.13)
 metadata/bolge = "cati"
 
 [node name="Cati Uzak" type="Sprite2D" parent="ArkaPlan" unique_id=1500664403]
@@ -81,9 +82,10 @@ metadata/bolge = "kule"
 metadata/dikey = true
 
 [node name="Zirve Gok" type="Sprite2D" parent="ArkaPlan" unique_id=684716328]
+position = Vector2(0, -80)
 texture = ExtResource("9_rdsmc")
 centered = false
-metadata/hiz = Vector2(0, 0)
+metadata/hiz = Vector2(0, 0.13)
 metadata/bolge = "zirve"
 
 [node name="Zirve Sehir" type="Sprite2D" parent="ArkaPlan" unique_id=1047902966]
