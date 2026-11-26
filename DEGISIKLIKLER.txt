@@ -1,6 +1,20 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.46: 1. PERDE TAKTİK HARİTASI (kullanıcının yazısız çizimi)
+------------------------------------------------------------
+* v5.46: bölüm 1-11'e giden geçişlerde (GecisSinematik) ve eski harita ekranında (HaritaEkrani) arka plan artık
+  assets/hikaye/harita_a1.png (araclar/grafik/v545/kaynak/taktik_harita_temiz.png, alan ortalamasıyla 426x240, nearest).
+  Üretici: araclar/grafik/v546/harita_a1.py. 2. perde (12-21) ve 11->12 geçişi eski haritada (harita.png, YER) kaldı.
+* v5.46: HaritaEkrani.YER1 (görüntü pikseli * 426/1673): 1 sınır otlağı (195,96), 2 fabrika (139,125), 3 magma (102,151),
+  4 gri kayalık (234,148), 5 buzul (178,43), 6 çöl rafinerisi (316,174), 7 bataklık (318,128), 8 nehir (190,139),
+  9 köprü (351,102), 10 fırlatma kulesi (390,79), 11 uzay penceresi (389,26). Araçlar (ARAC_TABLO) aynı; 10->11 mekik
+  fırlatma kulesinden sağ üstteki uzay penceresine yükselir (ayrı uzay görünümü yok).
+* v5.46: HaritaEkrani.ROTA1: ara noktalı yollar; tekne 7->8 ve 8->9'da nehri izler (GecisSinematik.rota_nokta: çokgen ya da
+  bezier). Geçmiş yol kesik çizgi (uçulan gerçek yol), yeni haritada hedef işareti yumuşak nabız atar (Erisim.sakin(): sabit,
+  yanıp sönme yok). Geçişte bölüm adı + "GÖREV:" satırı sol alanda altta ortalı levhada (TR/EN: Yazi çeviriyor).
+* v5.46: 1. perdede ESKI harita yok (eski haritaya dönmek için HaritaEkrani.yeni_mu() false döndürülür).
+
 v5.45: YENİ MAVİ KOMANDO (kullanıcının yeni çizimi: mavi zırh, kırmızı omuz, plazma tüfeği)
 -----------------------------------------------------------------------------------------
 * v5.45: OyuncuGorunum.ESKI_MAVI_V545 := false. true yapılırsa v5.43 Mavi Komandosu geri gelir (Sprites yeni kareleri
