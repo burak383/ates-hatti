@@ -36,12 +36,12 @@ Full history: DEGISIKLIKLER.txt (newest on top, read only the top part). Interna
 | oyun/bot/ | test bot (A*, Hayalet, pilot, denetci) |
 | levels/ | bolumN.txt + .tscn (levels/OKU_BENI.txt = format) |
 | araclar/grafik/v5xx/ | art pipeline per release (slicing, black key, palette, anchors) |
-| araclar/grafik/v543/kaynak/ | user's latest ChatGPT drawings |
+| araclar/grafik/v543/kaynak/, v545/kaynak/ | user's latest ChatGPT drawings (v545: new Mavi Komando; pipeline v545.py -> assets/v545/oyuncu) |
 | araclar/metin/ | radio dialogue + achievements source; telsiz_uret.py -> assets/dil/telsiz.json (TelsizKutusu: game/sahne/telsiz_kutusu.gd) |
 | araclar/ses/ | music/sfx generators |
 
 ## Revert constants (old art)
-ESKI_ORUMCEK, ESKI_ISKELET, ESKI_DRON, ESKI_SANDIK, ESKI_ARAC, ESKI_SIPER, ESKI_GECIS, ESKI_SICRAYAN, ESKI_ASKER, ESKI_OYUNCU_EK, ESKI_CEKIRDEK.
+ESKI_ORUMCEK, ESKI_ISKELET, ESKI_DRON, ESKI_SANDIK, ESKI_ARAC, ESKI_SIPER, ESKI_GECIS, ESKI_SICRAYAN, ESKI_ASKER, ESKI_OYUNCU_EK, ESKI_CEKIRDEK, ESKI_MAVI_V545 (OyuncuGorunum; yeni Mavi Komando: Sprites harita.json, KosFaz, Tabanca.KOMANDO_NAMLU_V545, portre_pgn).
 
 ## Rules
 - Agents: Sonnet in worktrees, max 2 at once; Opus reviews, merges, writes DEGISIKLIKLER.txt, packages. Remove merged worktrees.

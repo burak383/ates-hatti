@@ -37,6 +37,12 @@ const AYAK := 18.0                  # karelerin kökü ayağın bu kadar üstün
 ## çapraz yukarı koşu (8), ayakta dik yukarı nişan, merdiven tırmanışı. true = v5.42 kareleri
 ## (Tabanca.KOMANDO_NAMLU_EK de devre dışı kalır). Öncü-07 / Kızıl kendi karelerini kullanır.
 const ESKI_OYUNCU_EK := false
+## v5.45: yeni Mavi Komando (mavi zırh, kırmızı omuz, plazma tüfeği; araclar/grafik/v545). true = v5.43 kareleri
+## (KosFaz 40 karelik eski tablo, Tabanca eski namlu tabloları, eski HUD portresi, eski palet eşlemeleri).
+## Öncü-07 / Kızıl Muhafız etkilenmez. Kare anahtarları aynı ("pg_*"): Sprites yeni kareleri harita.json ile bağlar.
+const ESKI_MAVI_V545 := false
+const BEKLE_N := 8 if ESKI_MAVI_V545 else 6          # nefes döngüsündeki kare sayısı
+const TIRMAN_N := 6 if ESKI_MAVI_V545 else 8         # merdiven tırmanış kareleri
 const TAKLA_AD := "pg_takla_%d"      # 0 çömelme, 1 sıçrama, 2 yükseliş, 3-5 takla, 6 düşüş, 7 iniş
 
 # Suda yüzme (v5.19): çizim SU_BATMA px aşağı kayar; dalınca (dalgin) yalnız
@@ -102,7 +108,10 @@ const BEKLE_GECIKME := 24       # kare: ayakta hareketsiz bu kadar durunca nefes
 const BEKLE_KARE_SURE := 10     # fizik karesi / nefes karesi (8 kare = 1,33 sn)
 const SENDELE_SURE := 12        # kare (0,2 sn): ölümcül olmayan vurulma sendelemesi
 # Ağır silahta (roket, yayılım sv3, seken bomba) ayakta ateşte geriye yaslanma: [ates karesi, süre]
-const AGIR_ATES := [[3, 1], [4, 2], [5, 3], [6, 2], [7, 2]]
+const AGIR_ATES_ESKI := [[3, 1], [4, 2], [5, 3], [6, 2], [7, 2]]
+const AGIR_ATES_YENI := [[1, 1], [2, 2], [3, 3], [4, 2], [5, 2]]       # v5.45: SHOOT 6 kare (yeni ates_0..5)
+const AGIR_ATES := AGIR_ATES_ESKI if ESKI_MAVI_V545 else AGIR_ATES_YENI
+const HAFIF_ATES := 3 if ESKI_MAVI_V545 else -1     # hafif silahta ayakta ateş karesi (yeni: ayakta karesi + 1 px itiş)
 var _bekle_t := 0
 var _sendele_t := 0
 var _ates_say := -1             # ağır silah ateş animasyonunun başından beri kare (-1: yok)
@@ -264,6 +273,10 @@ func guncelle(_delta: float) -> void:
 		sprite.position.y = -AYAK * sprite.scale.y
 	if not suda_yuzuyor:
 		_su_y = -AYAK
+	if suda_yuzuyor and not sprite.region_enabled and sprite.texture != null:
+		# v5.45: ayrı kare (assets/v545) bütün dokuyu kapsayan region ile kesilir (su yüzeyinin altı gizlenir)
+		sprite.region_enabled = true
+		sprite.region_rect = Rect2(Vector2.ZERO, sprite.texture.get_size())
 	if suda_yuzuyor and sprite.region_enabled:
 		# Göğse kadar suya gömül, 24 karede bir 1 px hafif sallan; dalınca
 		# yalnız miğfer görünsün. Su yüzeyinin altı kesilir ve hasar kutusu
@@ -308,6 +321,8 @@ static func su_sallanma(kare: int) -> float:
 ## (bacaklar geri yürümesin), en çok 6 karede ve en çok kare başına 2 kare hızla.
 ## 1 kare ya da daha yakınsa geçiş gerekmez. Dönüş: geçiş başladı mı.
 func _durus_planla() -> bool:
+	if not ESKI_MAVI_V545:
+		return false        # v5.45: kosu karelerinde "ayaklar yerde" duruş karesi yok; doğrudan ayakta karesi
 	var f: int = KosFaz.kare(_kos)
 	var n: int = (20 - f % 20) % 20
 	if n < 3:
@@ -493,12 +508,20 @@ func _anahtar() -> String:
 	var pre: String = Ayar.karakter_onek()
 	if Gorunum.ozel(o.no):
 		return _anahtar_ozel(o, Gorunum.onek(o.no))
+	# v5.45: atılma (DASH 5 kare, süreye göre) ve yüzme (SWIM 8 kare; yukarı ateşte dik yukarı nişan karesi)
+	if not ESKI_MAVI_V545 and pre == "pg" and Sprites.has("pg_atil_0"):
+		if o.dm.ad == "atil":
+			return "pg_atil_%d" % clampi(int(o.dm.sure / Oyuncu.ATIL_SURE * 5.0), 0, 4)
+		if o.suda and o.dm.ad == "oyun" and o.canli() and Sprites.has("pg_yuz_0"):
+			if kod in [0x2a, 0x2b]:
+				return "pg_yukari_3"
+			return "pg_yuz_%d" % ((o.dunya.frame / 6) % 8)
 	if o.dm.ad == "merdiven":
 		if pre == "pg":
 			if o.tabanca.geri_tepme > 0.0:
 				return "pg_merdiven_ates_%d" % pal
 			if not ESKI_OYUNCU_EK and Sprites.has("pg_tirman_0"):
-				return "pg_tirman_%d" % ((o.merdiven_adim / 6) % 6)
+				return "pg_tirman_%d" % ((o.merdiven_adim / 6) % TIRMAN_N)
 			return "pg_merdiven_%d_%d" % [(o.merdiven_adim / 8) % 4, pal]
 		return "%s_18_%d" % [pre, pal]
 	if pre == "pg" and not o.canli() and o.dm.ad in ["vuruldu", "yerde_olu"] and Sprites.has("pg_olum_0"):
@@ -685,14 +708,14 @@ func _dur_kare(o) -> String:
 			t -= int(a[1])
 	if kar:
 		_bekle_t = 0
-		return "pg_ates_3" if _hafif_silah(o) else ""
+		return ("pg_ates_%d" % HAFIF_ATES) if (_hafif_silah(o) and HAFIF_ATES >= 0) else ""
 	if kod != 8 or not o.canli():
 		_bekle_t = 0
 		return ""
 	_bekle_t += 1
 	if _bekle_t <= BEKLE_GECIKME:
 		return ""
-	return "pg_bekle_%d" % (((_bekle_t - BEKLE_GECIKME - 1) / BEKLE_KARE_SURE) % 8)
+	return "pg_bekle_%d" % (((_bekle_t - BEKLE_GECIKME - 1) / BEKLE_KARE_SURE) % BEKLE_N)
 
 
 func _hafif_silah(o) -> bool:

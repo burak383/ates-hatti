@@ -1,6 +1,40 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.45: YENİ MAVİ KOMANDO (kullanıcının yeni çizimi: mavi zırh, kırmızı omuz, plazma tüfeği)
+-----------------------------------------------------------------------------------------
+* v5.45: OyuncuGorunum.ESKI_MAVI_V545 := false. true yapılırsa v5.43 Mavi Komandosu geri gelir (Sprites yeni kareleri
+  yüklemez, KosFaz 40 karelik eski tabloya döner, Tabanca eski namlu tabloları, eski HUD portresi). Kamuflaj ve Mor Muhafız
+  aynı çizimin paletleri olduğundan yeni kareleri de giyer; Öncü-07 / Kızıl Muhafız kendi kareleriyle dokunulmadı.
+* v5.45: kaynak (araclar/grafik/v545/kaynak): ana_sayfa.png (etiketli ana sayfa), mavi_yeni_ek_nisan.png (dik yukarı, çapraz
+  aşağı nişan, çapraz aşağı koşu, nefes), kosu_a.gif / yuru_a.gif. araclar/grafik/v545: kes.py (dilimleme + temizlik: etiket
+  kutuları, gri ayırıcılar, merdiven rayı, namlu alevi, "!" ve kıvılcımlar silinir), uret.py (alan ortalamasıyla ayakta boy
+  46 px, ayak çizgisi çapanın 18 px altı, palete oturtma), v545.py (kare + harita + KosFaz + namlu + portre üretir),
+  oyun_ekran.py (oyun içi ekran görüntüleri), ayak_oyun.py (oyun içi ayak kayması ölçümü).
+  Çıktı: assets/v545/oyuncu (capalar.json + harita.json + ~140 PNG). Eski "pg_*" kare anahtarları aynen kalır: Sprites
+  ESKI_MAVI_V545 false iken bütün eski pg_* karelerini siler ve anahtarları harita.json ile yeni karelere bağlar (eski + yeni
+  karışmaz; bot 0 eksik kare). OyuncuGorunum durum mantığı değişmedi; yeni dallar: atılma (pg_atil_0..4, süreye göre),
+  yüzme (pg_yuz_0..7 + su kırpma ayrı karelerde de çalışır), merdiven (8 kare), nefes 6 kare, AGIR_ATES_YENI.
+* v5.45: koşu kaynağı: ana sayfadaki 11 küçük kare ile kosu_a.gif (16 kare) karşılaştırıldı; GIF seçildi (aynı ölçekte daha
+  net, silah ek sayfadaki ayakta karelerle aynı boyda; ana sayfa karelerinde silah küçük ve kenarlar bozuk). Çapraz yukarı
+  koşu (kaynakta yok) = ek sayfanın çapraz yukarı gövdesi + GIF bacakları; çapraz aşağı koşu = ek sayfanın 8 karelik gövdesi
+  + GIF bacakları (kompozit, bel hizasından): hepsi aynı bacak döngüsünü kullandığından tek KosFaz tablosu geçerlidir.
+  Ateşli koşu = aynı kareler (namlu alevi oyunun NamluAlevi'si). Ana sayfa kareleri: ayakta ateş (SHOOT, ağır silah geri tepme
+  dizisi), yatış / yatarak ateş, zıplama (takla), atılma, vurulma, ölüm (8 kare -> 12 anahtar), merdiven, yüzme.
+  Kaynakta karşılığı olmayanlar: yürüme (oyunda yürüme yok), çömelme (oyunda yok; iniş çömelmesi için kullanıldı), asılma /
+  çekilme (oyunda yok), dalış (dalınca yalnız miğfer görünür). Havada çapraz / dik nişan = ek sayfanın ayakta nişan kareleri.
+* v5.45: AYAK KİLİDİ: kos_faz.gd yeniden üretildi (v545.py): 16 kare, 40 px döngü (kare başına 2-4 fizik karesi) + DX
+  düzeltmesi. Kaynak karelerde yere basan ayak gövdeye göre ilerlemediği için eski ölçüt (<= 1 px) tam tutmadı: oyun içi iz
+  ölçümü (araclar/grafik/v545/ayak_oyun.py) maks 1,5 px, ortalama 0,65 px kayma (düz, çapraz yukarı, çapraz aşağı, ateşli
+  koşu; her biri 50 temas). Eski 40 karelik tablo: maks <= 1 px. Koşu durunca ayakta karesine doğrudan geçilir.
+* v5.45: palet: mevcut 21 renkli pg paleti yeni çizime yetmedi (koyu lacivert / orta mavi tonları zeytin griye düşüyordu);
+  40 renge genişletildi (21 + 19). Kamuflaj / Mor eşlemeleri aynı parlaklık sırasıyla 8'er ek renkle genişletildi
+  (silah_boya.gdshader dizisi 24 girişlik; en çok 18 kullanılıyor).
+* v5.45: namlu tabloları: Tabanca.KOMANDO_NAMLU_V545 (yeni silahın ucu, kare başına ölçüm: araclar/grafik/v545/v545.py);
+  ESKI_MAVI_V545 true ise KOMANDO_NAMLU / _EK. HUD portresi ve telsiz portresi: assets/v36/hud/portre_pgn(_2).png (yeni
+  idle'dan 18x16); OPERASYON HAZIRLIĞI önizlemesi ve KARAKTER SEÇ aynı pg_bekle karelerini kullandığından kendiliğinden
+  güncellendi. Test: bot 1,3,8,10 + Kamuflaj + Mor B1: 0 SCRIPT ERROR; ekranlar docs/v545/.
+
 v5.44: TELSİZ KONUŞMALARI + 57 BAŞARIM (kullanıcının metinleri)
 -----------------------------------------------------------------
 * v5.44: TELSİZ KUTUSU (game/sahne/telsiz_kutusu.gd): alt orta şeritte yarı saydam koyu kutu, solda 18x16 portre,

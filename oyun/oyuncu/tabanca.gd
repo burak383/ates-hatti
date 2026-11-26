@@ -36,6 +36,18 @@ const KOMANDO_NAMLU_EK := {
 	Vector2i(0, 0): Vector2(10, -51), Vector2i(1, 1): Vector2(18, -42), Vector2i(2, 2): Vector2(20, -29),
 	Vector2i(5, 0): Vector2(22, -7),
 }
+## v5.45: yeni Mavi Komando (plazma tüfeği) namlu uçları: araclar/grafik/v545/v545.py ölçer (karelerdeki silahın
+## nişan yönündeki en uç gri pikseli + 2 px; ayağa göre, sağa bakarken). OyuncuGorunum.ESKI_MAVI_V545 true ise
+## yukarıdaki v5.43 tabloları kullanılır. [nişan, durum] -> nokta; durum: yer, kos, hava, su, merdiven.
+const KOMANDO_NAMLU_V545 := {
+	Vector2i(0, 0): Vector2(8.5, -53.5), Vector2i(0, 2): Vector2(8.5, -53.5), Vector2i(0, 3): Vector2(8.5, -53.5),
+	Vector2i(1, 0): Vector2(17.9, -47.9), Vector2i(1, 1): Vector2(17.9, -47.9), Vector2i(1, 2): Vector2(17.9, -47.9),
+	Vector2i(1, 3): Vector2(17.9, -47.9), Vector2i(2, 0): Vector2(23.8, -28.2), Vector2i(2, 1): Vector2(29.5, -30.6),
+	Vector2i(2, 2): Vector2(19.1, -27.7), Vector2i(2, 3): Vector2(19.0, -34.2), Vector2i(2, 4): Vector2(17.0, -23.5),
+	Vector2i(3, 0): Vector2(18.9, -12.1), Vector2i(3, 1): Vector2(15.8, -20.7), Vector2i(3, 2): Vector2(18.9, -12.1),
+	Vector2i(3, 3): Vector2(18.9, -12.1), Vector2i(4, 0): Vector2(29.2, -6.5), Vector2i(5, 0): Vector2(20.5, -9.5),
+	Vector2i(6, 2): Vector2(9.1, -3.6),
+}
 const YER := 0
 const KOS := 1
 const HAVA := 2
@@ -225,6 +237,10 @@ static func namlu_konum(nisan: int, egimde: bool, durum_ := YER, no := 0) -> Vec
 				var v = Gorunum.namlu(on, i, d)
 				if v != null:
 					m = v
+					break
+			elif not OyuncuGorunum.ESKI_MAVI_V545:
+				if KOMANDO_NAMLU_V545.has(Vector2i(i, d)):
+					m = KOMANDO_NAMLU_V545[Vector2i(i, d)]
 					break
 			elif not OyuncuGorunum.ESKI_OYUNCU_EK and KOMANDO_NAMLU_EK.has(Vector2i(i, d)):
 				m = KOMANDO_NAMLU_EK[Vector2i(i, d)]
