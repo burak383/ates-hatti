@@ -175,7 +175,7 @@ const SAHNE := {
 			["DEMİRTAŞ?", "Demirtaş öleli iki yıl oldu. Sesi, yüzü, emirleri... hepsi benim."],
 			["DEMİR ZİHİN", "O sinyali de ben gönderdim. Sizi birbirinize düşürmek için."],
 		]},
-		{"resim": "cekirdek_harita", "kaydir": Vector2(0, -8), "satirlar": [
+		{"resim": "cekirdek_harita", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Asıl çekirdeği buldum. Her şeyin başladığı yerde: sınır karakolunun altında!"],
 			["KIZIL", "Ateş Hattı... son görev."],
 		]},
