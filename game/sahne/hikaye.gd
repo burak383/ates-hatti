@@ -168,7 +168,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_11": [
-		{"resim": "general_koltuk", "kaydir": Vector2(0, -10), "satirlar": [
+		{"resim": "general_koltuk", "kaydir": Vector2(0, 0), "satirlar": [
 			["MAVİ", "General... ölmüş. Hem de çoktan."],
 		]},
 		{"resim": "zihin_yuz", "kaydir": Vector2(0, 0), "satirlar": [
