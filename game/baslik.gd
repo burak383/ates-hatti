@@ -1092,6 +1092,9 @@ func _onizleme_kur(x0: float, ust: float, yuk: int) -> void:
 	_kar_ad.clear()
 	_kar_mat.clear()
 	_kar_ptr = [Gorunum.sira(str(Ayar.gorunum[0])), Gorunum.sira(str(Ayar.gorunum[1]))]
+	for _i in 2:  # kilitli kayıtlı görünüm hazırlıkta MAVİ'ye düşer (oyun da öyle başlatırdı)
+		if not Gorunum.acik_mi(str(Gorunum.LISTE[_kar_ptr[_i]].id)):
+			_kar_ptr[_i] = 0
 	var vit := Vitrin.new()
 	vit.boyut = Vector2(160, yuk - 20)
 	vit.zemin_y = 110.0
