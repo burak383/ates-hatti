@@ -254,7 +254,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_19": [
-		{"resim": "asansor_kalkis", "kaydir": Vector2(0, -30), "satirlar": [
+		{"resim": "asansor_kalkis", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Kalıntıdaki yazı: kovan zihnini yok edersen uyananlar yeniden uyur. Zihin ana gemide."],
 			["ALBAY AKSOY", "Ekvatordaki uzay asansörü hâlâ çalışıyor. Yukarı çıkın."],
 			["KIZIL", "Yazıda asansörün adı da var: Kaf Dağı. Kapısında Zümrüdüanka bekler."],
