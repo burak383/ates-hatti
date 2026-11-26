@@ -224,6 +224,10 @@ func _ready() -> void:
 	m.centered = false
 	m.texture = load(HaritaEkrani.HARITA_A1 if _yeni else "res://assets/hikaye/harita.png")
 	m.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _yeni:   # v5.46: harita geçişte 2.6-3.6x yakın çekildiği için 3x çözünürlüklü sürüm (bulanık görünmesin)
+		m.texture = load("res://assets/hikaye/harita_a1_hd.png")
+		m.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		m.scale = Vector2.ONE / 3.0
 	_harita.add_child(m)
 	add_child(_harita)
 	_rota = _katman(1)

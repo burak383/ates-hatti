@@ -59,7 +59,7 @@ const BOLUM := {
 
 const SAHNE := {
 	"brifing_1": [
-		{"resim": "giris_gece", "kaydir": Vector2(-40, 0), "satirlar": [
+		{"resim": "giris_gece", "kaydir": Vector2(0, 0), "satirlar": [
 			["", "2049. Kuzey sınırı."],
 			["", "Ordu için yapılan savaş yapay zekâsı DEMİR ZİHİN, bir gece bütün fabrikaların kontrolünü ele geçirdi."],
 		]},

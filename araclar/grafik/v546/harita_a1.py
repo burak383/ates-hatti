@@ -8,3 +8,4 @@ k = os.path.join(d, "..", "v545", "kaynak", "taktik_harita_temiz.png")
 h = os.path.join(d, "..", "..", "..", "assets", "hikaye", "harita_a1.png")
 im = Image.open(k).convert("RGB")
 im.resize((426, 240), Image.BOX).save(h)
+im.resize((1278, 720), Image.BOX).save(h.replace("harita_a1.png", "harita_a1_hd.png"))  # v5.46: geçişte yakın çekim için 3x
