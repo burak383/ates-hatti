@@ -65,10 +65,10 @@ const TEMALAR := {
 	# Its big props are animated neon signs and roof tanks (NEON_SUSLAR).
 	"neon": {"tiles": "res://assets/neon/tiles.tres", "json": "res://assets/neon/tiles.json",
 		"bg": "res://assets/neon/bg", "dusman": "n", "sus_renk": Color.WHITE, "suslar": "neon",
-		"katman": [["cati_gok", 0, 0.0, 0.0, "cati"], ["cati_uzak", 80, 0.05, 0.03, "cati"],
+		"katman": [["cati_gok", -80, 0.0, 0.13, "cati"], ["cati_uzak", 80, 0.05, 0.03, "cati"],
 			["cati_orta", 80, 0.15, 0.08, "cati"], ["cati_on", 80, 0.35, 0.16, "cati"],
 			["kule_cephe", 0, 0.3, 0.3, "kule", true], ["kule_kablo", 0, 0.55, 0.55, "kule", true],
-			["zirve_gok", 0, 0.0, 0.0, "zirve"], ["zirve_sehir", 136, 0.04, 0.03, "zirve"]]},
+			["zirve_gok", -80, 0.0, 0.13, "zirve"], ["zirve_sehir", 136, 0.04, 0.03, "zirve"]]},
 	# v2.0: levels 5-10 (araclar/grafik/karolar_v2.py, arkaplan_v2.py); each
 	# front has its own soldiers (dusmanlar_v2.py)
 	"buzul": {"tiles": "res://assets/buzul/tiles.tres", "json": "res://assets/buzul/tiles.json",

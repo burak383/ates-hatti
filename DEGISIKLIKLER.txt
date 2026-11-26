@@ -1,3 +1,8 @@
+v5.52: 2. bölüm (DEMİR FABRİKA) ve 4. bölüm (NEON ŞEHİR) arka planları kullanıcının çizimleriyle (araclar/grafik/v552/arkaplan_v552.py; 1672x941 kaynak, alan ortalamalı küçültme, oyunda nearest, 64 renk, temaya doğru koyulaştırılmış).
+v5.52: DEMİR: fabrika 1. katmanda (426x324; sahne 240 satır, üstte 84 satır tavan uzantısı; tscn'de katman y=-84 olduğundan tam oturur). 2-5. katmanlar boş (eski koyu siluetler sahneyi örtüyordu). v5.38 SD çelikhane assets/demir/bg/eski/v538/ altında, özgün paket katmanları eski/ altında. Duvar dokusu (ArkaDoku) mavi-mordan yeni paletin erik rengine çekildi (ort 21,17,38 -> 26,15,34); eski hali assets/demir/eski_duvar_doku_v538.png (geri almak için duvar_doku.png yerine kopyala).
+v5.52: NEON: şehir cati_gok ve zirve_gok katmanlarında (426x320: altta 240 satırlık sahne, üstte 80 satır fırtına bulutuna giden degrade). Katman y=-80, dikey paralaks 0.13 (levels/bolum4.tscn + bolum_yapici.gd): kamera yükseldikçe katman aşağı kayar, üst bulutlar görünür; kule bölgesindeki dikey döşenen cephe katmanları aynen kaldı. cati_uzak/orta/on ve zirve_sehir boş (eski siluetler assets/neon/bg/eski/). Resimdeki yıldırım sabit; "yagmur simsek" hava efektine ve Erisim'e dokunulmadı, yeni yanıp sönme yok.
+v5.52: Test: bot 2,4 SCRIPT ERROR 0; karşılaştırma ekran görüntüleri docs/v552/.
+
 v5.51: Tekne geçişinin açılışında kullanıcının tam çözünürlüklü, yazısız nehir ve iskele çizimi (eski kırpılmış nehrin yerine).
 
 ATEŞ HATTI - DEĞİŞİKLİKLER
