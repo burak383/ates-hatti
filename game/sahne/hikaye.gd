@@ -162,7 +162,7 @@ const SAHNE := {
 		{"resim": "roket", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Geç kaldık! Roket kalktı."],
 		]},
-		{"resim": "yorunge", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "yorunge", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Hedefi Yörünge İstasyonu. Oradaki lazer uydularıyla şehirleri vurabilir."],
 			["ALBAY AKSOY", "Son mekiği hazırladım. Yukarı çıkın, istasyonu susturun."],
 		]},
