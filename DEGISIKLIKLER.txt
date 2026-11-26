@@ -3,6 +3,16 @@ ATEŞ HATTI - DEĞİŞİKLİKLER
 
 v5.45: YENİ MAVİ KOMANDO (kullanıcının yeni çizimi: mavi zırh, kırmızı omuz, plazma tüfeği)
 -----------------------------------------------------------------------------------------
+* v5.45: TAKLA (ileri zıplama, nişan düz): kullanıcının yüksek çözünürlüklü 16 karelik takla_b.gif'i (vücut takla sırasında top gibi
+  toplanır) pg_takla_0..15 olarak girdi (ilk sürüm takla.gif kaynakta kaldı, karşılaştırma için). Koşu GIF'iyle aynı ölçek,
+  mevcut 40 renkli palete oturtuldu (palet genişlemedi: Kamuflaj / Mor Muhafız yeni karelerde de çalışır). Ayak çapası: yer
+  kareleri 0-2 ve 15'te ayak çizgisi çapanın 18 px altı; hava karelerinde kütle merkezi ayakta karenin merkeziyle aynı noktada.
+  Kare düzeni: 0-2 çömelme, 3-6 yükseliş (silah düz), 7-10 top takla, 11-14 düşüş (silah düz), 15 iniş (iniş çömelmesi
+  pg_takla_15). Dikey hıza göre: -225 / -190 / -155 / -90 -> 3 / 4 / 5 / 6, -55 / -20 / 20 / 55 -> 7-10 (tepede takla),
+  90 / 140 / 200 -> 11 / 12 / 13, daha hızlı düşüş 14. Ateş sırasında takla karesi (7-10) yerine silahı düz kare gelir
+  (yükselirken 6, düşerken 11). Mantık (yalnız ileri zıplama + ateş yok) aynen duruyor. ESKI_MAVI_V545 true ise eski 8 karelik tablo.
+  Namlu: havada ileri ateş (2,2) 19.1,-27.7 -> 23.6,-25.2 (düz silahlı takla karelerinin ortalaması). araclar/grafik/v545:
+  kes.py (gif_takla), v545.py (tk_* kareleri, harita, namlu), oyun_ekran.py (takla_e/f, takla_ates_* senaryoları).
 * v5.45: OyuncuGorunum.ESKI_MAVI_V545 := false. true yapılırsa v5.43 Mavi Komandosu geri gelir (Sprites yeni kareleri
   yüklemez, KosFaz 40 karelik eski tabloya döner, Tabanca eski namlu tabloları, eski HUD portresi). Kamuflaj ve Mor Muhafız
   aynı çizimin paletleri olduğundan yeni kareleri de giyer; Öncü-07 / Kızıl Muhafız kendi kareleriyle dokunulmadı.

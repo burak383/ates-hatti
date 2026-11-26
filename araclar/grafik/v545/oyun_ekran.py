@@ -26,6 +26,8 @@ SEN = {
     "ziplama_a": (1, 0, ["60 A"], 72, []), "ziplama_b": (1, 0, ["60 A"], 80, []), "ziplama_c": (1, 0, ["60 A"], 92, []),
     "takla_a": (1, 0, ["60 RIGHT+A"], 70, []), "takla_b": (1, 0, ["60 RIGHT+A"], 78, []),
     "takla_c": (1, 0, ["60 RIGHT+A"], 86, []), "takla_d": (1, 0, ["60 RIGHT+A"], 96, []),
+    "takla_e": (1, 0, ["60 RIGHT+A"], 106, []), "takla_f": (1, 0, ["60 RIGHT+A"], 116, []),
+    "takla_ates_a": (1, 0, ["60 RIGHT+A+B"], 80, []), "takla_ates_b": (1, 0, ["60 RIGHT+A+B"], 100, []),
     "havada_ates_yukari": (1, 0, ["60 A+UP+B"], 76, []),
     "havada_capraz": (1, 0, ["60 A+RIGHT+UP+B"], 78, []),
     "havada_asagi": (1, 0, ["60 A+RIGHT+DOWN+B"], 78, []),

@@ -43,7 +43,7 @@ const KOMANDO_NAMLU_V545 := {
 	Vector2i(0, 0): Vector2(8.5, -53.5), Vector2i(0, 2): Vector2(8.5, -53.5), Vector2i(0, 3): Vector2(8.5, -53.5),
 	Vector2i(1, 0): Vector2(17.9, -47.9), Vector2i(1, 1): Vector2(17.9, -47.9), Vector2i(1, 2): Vector2(17.9, -47.9),
 	Vector2i(1, 3): Vector2(17.9, -47.9), Vector2i(2, 0): Vector2(23.8, -28.2), Vector2i(2, 1): Vector2(29.5, -30.6),
-	Vector2i(2, 2): Vector2(19.1, -27.7), Vector2i(2, 3): Vector2(19.0, -34.2), Vector2i(2, 4): Vector2(17.0, -23.5),
+	Vector2i(2, 2): Vector2(23.6, -25.2), Vector2i(2, 3): Vector2(19.0, -34.2), Vector2i(2, 4): Vector2(17.0, -23.5),
 	Vector2i(3, 0): Vector2(18.9, -12.1), Vector2i(3, 1): Vector2(15.8, -20.7), Vector2i(3, 2): Vector2(18.9, -12.1),
 	Vector2i(3, 3): Vector2(18.9, -12.1), Vector2i(4, 0): Vector2(29.2, -6.5), Vector2i(5, 0): Vector2(20.5, -9.5),
 	Vector2i(6, 2): Vector2(9.1, -3.6),

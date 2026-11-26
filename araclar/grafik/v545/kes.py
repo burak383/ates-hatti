@@ -279,6 +279,8 @@ def kareler():
     k.update(ek_kareler())
     k["gif_kos"] = gif_kareler("kosu_a.gif")
     k["gif_yuru"] = gif_kareler("yuru_a.gif")
+    k["gif_takla"] = gif_kareler("takla_b.gif")      # ana kaynak (v5.45: top gibi toplanan takla)
+    k["gif_takla_a"] = gif_kareler("takla.gif")      # ilk surum (yalniz karsilastirma kontagi)
     return k
 
 

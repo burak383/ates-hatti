@@ -43,7 +43,8 @@ const ESKI_OYUNCU_EK := false
 const ESKI_MAVI_V545 := false
 const BEKLE_N := 8 if ESKI_MAVI_V545 else 6          # nefes döngüsündeki kare sayısı
 const TIRMAN_N := 6 if ESKI_MAVI_V545 else 8         # merdiven tırmanış kareleri
-const TAKLA_AD := "pg_takla_%d"      # 0 çömelme, 1 sıçrama, 2 yükseliş, 3-5 takla, 6 düşüş, 7 iniş
+const TAKLA_AD := "pg_takla_%d"      # v5.45 (takla_b.gif, 16 kare): 0-2 çömelme, 3-6 yükseliş, 7-10 takla (top), 11-14 düşüş, 15 iniş
+## ESKI_MAVI_V545 true ise v5.43 tablosu (8 kare): 0 çömelme, 1 sıçrama, 2 yükseliş, 3-5 takla, 6 düşüş, 7 iniş
 
 # Suda yüzme (v5.19): çizim SU_BATMA px aşağı kayar; dalınca (dalgin) yalnız
 # DALIS_GORUNUR px'i su yüzeyinin (SU_YUZEY) üstünde kalır. Yüzeyin altı
@@ -574,7 +575,7 @@ func _anahtar() -> String:
 		if kod == 0x17 and Sprites.has("pg_yatis_1"):
 			return "pg_yatis_1"
 		if _inis_t >= 4 and _inis_g > 0.6 and kod == 8 and not _kos_goster and Sprites.has("pg_takla_7"):
-			return "pg_takla_7"
+			return "pg_takla_7" if ESKI_MAVI_V545 else "pg_takla_15"
 	# v5.36: ayakta düz <-> yukarı nişan: ara poz (yukarı çapraz gövde, ayakta bacaklar)
 	if pre == "pg" and o.dm.ad == "oyun" and o.is_on_floor() and not o.suda and kod in [8, 11, 0x18, 0x19]:
 		var gd := _gecis_adim("dur", 1 if kod in [0x18, 0x19] else 0, o)
@@ -746,19 +747,48 @@ func _iz_yaz(o) -> void:
 ## Yükselirken sıçrama (1), dik yükseliş (2), tepede takla (3-5), düşerken açılış (6).
 func _takla_kare(o, ates: bool) -> String:
 	var vy: float = o.velocity.y
-	var n := 6
-	if vy < -200.0:
-		n = 1
-	elif vy < -140.0:
-		n = 2
-	elif vy < -70.0:
+	if ESKI_MAVI_V545:
+		var e := 6
+		if vy < -200.0:
+			e = 1
+		elif vy < -140.0:
+			e = 2
+		elif vy < -70.0:
+			e = 3
+		elif vy < -5.0:
+			e = 4
+		elif vy < 70.0:
+			e = 5
+		if ates:
+			e = 1 if e == 1 else 2
+		return TAKLA_AD % e
+	# v5.45: dikey hıza göre 3-14: kalkış / yükseliş (3-6, silah düz), tepede top gibi takla (7-10), düşüş (11-14, silah düz)
+	var n := 14
+	if vy < -225.0:
 		n = 3
-	elif vy < -5.0:
+	elif vy < -190.0:
 		n = 4
-	elif vy < 70.0:
+	elif vy < -155.0:
 		n = 5
-	if ates:
-		n = 1 if n == 1 else 2
+	elif vy < -90.0:
+		n = 6
+	elif vy < -55.0:
+		n = 7
+	elif vy < -20.0:
+		n = 8
+	elif vy < 20.0:
+		n = 9
+	elif vy < 55.0:
+		n = 10
+	elif vy < 90.0:
+		n = 11
+	elif vy < 140.0:
+		n = 12
+	elif vy < 200.0:
+		n = 13
+	# ateşte silah düz kalır: takla karelerinin yerine yükselişin son / düşüşün ilk düz silahlı karesi
+	if ates and n >= 7 and n <= 10:
+		n = 6 if vy < 0.0 else 11
 	return TAKLA_AD % n
 
 
