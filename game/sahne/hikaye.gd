@@ -201,7 +201,7 @@ const SAHNE := {
 			["ALBAY AKSOY", "Demir Zihin'in yedeği sustu ama son anda bir sinyal göndermiş. Dünyaya değil... yıldızlara."],
 			["ALBAY AKSOY", "Buzun altındaki doku bir gemi parçasıymış. Sahibi sinyali duydu."],
 		]},
-		{"resim": "meteor_yagmuru", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "meteor_yagmuru", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Göktaşı değil bunlar. Tohum."],
 			["ALBAY AKSOY", "Ormana ilk düşeni yok edin. Ateş Hattı, yeniden göreve."],
 		]},
