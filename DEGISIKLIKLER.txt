@@ -6,6 +6,13 @@ v5.45: YENİ MAVİ KOMANDO (kullanıcının yeni çizimi: mavi zırh, kırmızı
 * v5.45: OyuncuGorunum.ESKI_MAVI_V545 := false. true yapılırsa v5.43 Mavi Komandosu geri gelir (Sprites yeni kareleri
   yüklemez, KosFaz 40 karelik eski tabloya döner, Tabanca eski namlu tabloları, eski HUD portresi). Kamuflaj ve Mor Muhafız
   aynı çizimin paletleri olduğundan yeni kareleri de giyer; Öncü-07 / Kızıl Muhafız kendi kareleriyle dokunulmadı.
+* v5.45: KARARGAH EKRANI (kullanıcının çizimi araclar/grafik/v545/kaynak/albay_aksoy_karargah.png): hikâye panelinde "karargah"
+  resmi (Albay Aksoy konuşan 4 kare) artık çizimin üst yarısı (406x144, alan ortalamalı, pan yok); k_karargah_en.png'de gömülü
+  yazılı sağ panel koyu kutuyla örtülü. Hikâye kutusu portresi portre_aksoy.png (72x72) çizimin sol alt küçük portresi.
+  Üretici: araclar/grafik/v545/karargah.py.
+* v5.45: TELSİZ: KOMUTAN portresi artık kodla çizilmiyor, assets/hikaye/portre_aksoy_telsiz.png (18x16, alan ortalamalı).
+  Veri dosyası aynı (KOMUTAN); ekranda ad "ALBAY AKSOY" (EN "COL. AKSOY") (TelsizKutusu.gorunen_ad).
+* v5.45: test: --hikaye-test N = brifing_N'in yalnız Albay Aksoy konuşan panelleri (--shots ile ekran görüntüsü alınabilir).
 * v5.45: kaynak (araclar/grafik/v545/kaynak): ana_sayfa.png (etiketli ana sayfa), mavi_yeni_ek_nisan.png (dik yukarı, çapraz
   aşağı nişan, çapraz aşağı koşu, nefes), kosu_a.gif / yuru_a.gif. araclar/grafik/v545: kes.py (dilimleme + temizlik: etiket
   kutuları, gri ayırıcılar, merdiven rayı, namlu alevi, "!" ve kıvılcımlar silinir), uret.py (alan ortalamasıyla ayakta boy

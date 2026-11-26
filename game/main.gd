@@ -122,6 +122,17 @@ func _ready() -> void:
 	if args.has("gecis"):
 		_gecis_testi(int(args.gecis))
 		return
+	if args.has("hikaye-test"):
+		# v5.45: --hikaye-test N: brifing_N'in yalnız ALBAY AKSOY konuşan panellerini açar
+		var an: Array = []
+		for k in Hikaye.SAHNE.get("brifing_%d" % int(args["hikaye-test"]), []):
+			for sat in k.satirlar:
+				if sat[0] == "ALBAY AKSOY":
+					an.append(k)
+					break
+		await _hikaye_goster(an)
+		get_tree().quit()
+		return
 	if args.has("ekran"):
 		# test option: --ekran bitti|son shows the game-over or ending screen
 		if args.ekran == "son":
@@ -157,7 +168,7 @@ func _parse_args() -> Dictionary:
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
 		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "meydan", "yedek", "dron", "x", "otopilot", "silah", "seviye", "vurulma-log", "donma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
-				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "grafik", "olcum", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor"] and i + 1 < a.size():
+				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "hikaye-test", "grafik", "olcum", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
