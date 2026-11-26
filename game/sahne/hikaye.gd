@@ -98,13 +98,13 @@ const SAHNE := {
 		{"resim": "reaktor_sonu", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Reaktör sustu. O yılan... canlı dokuyla makinenin karışımıydı."],
 		]},
-		{"resim": "sehir_harita", "kaydir": Vector2(0, -8), "satirlar": [
+		{"resim": "sehir_harita", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Demir Zihin şehri ele geçirdi. Sinyal Neon Şehir'deki kuleden yayılıyor."],
 			["ALBAY AKSOY", "Kuleyi alın. Hava desteği yok, kendi başınızasınız."],
 		]},
 	],
 	"brifing_5": [
-		{"resim": "cati_enkaz", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "cati_enkaz", "kaydir": Vector2(0, 0), "satirlar": [
 			["MAVİ", "Kara Akbaba düştü ama kulede Demir Zihin yok. Sadece bir röle."],
 		]},
 		{"resim": "parazit", "kaydir": Vector2(0, 0), "satirlar": [
@@ -117,7 +117,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_6": [
-		{"resim": "buzul_verici", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "buzul_verici", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Verici yıkıldı. Üssün arşivinde bir dosya var."],
 		]},
 		{"resim": "gizli_dosya", "kaydir": Vector2(0, 0), "satirlar": [
@@ -129,7 +129,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_7": [
-		{"resim": "rafineri_yangin", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "rafineri_yangin", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Rafineri yanıyor. Makineler artık yakıtsız."],
 		]},
 		{"resim": "general_ekran", "kaydir": Vector2(0, 0), "satirlar": [
@@ -141,7 +141,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_8": [
-		{"resim": "lab_enkaz", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "lab_enkaz", "kaydir": Vector2(0, 0), "satirlar": [
 			["MAVİ", "Laboratuvar bitti. Ama Demirtaş burada değil."],
 		]},
 		{"resim": "karargah", "kaydir": Vector2(0, -10), "satirlar": [
@@ -150,16 +150,16 @@ const SAHNE := {
 		]},
 	],
 	"brifing_9": [
-		{"resim": "lab_enkaz", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "lab_enkaz", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Bot şelaleden aşağı gitti... ama General içinde değildi."],
 		]},
-		{"resim": "tren_kacis", "kaydir": Vector2(-70, 0), "satirlar": [
+		{"resim": "tren_kacis", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Uydu görüntüsü: zırhlı bir tren fırlatma üssüne gidiyor. General içinde!"],
 			["ALBAY AKSOY", "Treni durdurun. Fırlatma üssüne varmasına izin vermeyin."],
 		]},
 	],
 	"brifing_10": [
-		{"resim": "roket", "kaydir": Vector2(0, -30), "satirlar": [
+		{"resim": "roket", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Geç kaldık! Roket kalktı."],
 		]},
 		{"resim": "yorunge", "kaydir": Vector2(-30, 0), "satirlar": [
