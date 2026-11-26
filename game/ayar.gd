@@ -70,6 +70,10 @@ var otomatik_ates := false # v2.0: holding fire keeps firing (like holding TURBO
 var olcek_tam := false    # whole-number screen scaling only
 var grafik_hd := true     # v3.0: HD-2D picture (lights, glow, depth); false: classic pixels only
 var tam_ekran := true
+## v5.52: mobil (iOS) - dokunmatik düğmeler (AYARLAR > GÖRÜNTÜ VE SES, yalnız dokunmatik cihazda)
+var dokunmatik_boyut := 100     # % (60-160)
+var dokunmatik_alfa := 40       # % (15-80)
+var mobil_dusuk := OS.has_feature("mobile")   # MOBİL DÜŞÜK KALİTE: ışık / bloom kapalı, 1x çözünürlük
 ## v1.8: the player's look: 0 classic hero, 1 red soldier, 2 blue soldier
 ## (araclar/grafik/oyuncu_asker.py)
 var karakter := 1          # v4.0: KOMANDO (the main look) by default
@@ -167,6 +171,9 @@ func _ready() -> void:
 		mermi_parlak = bool(cfg.get_value("ayar", "mermi_parlak", mermi_parlak))
 		olcek_tam = bool(cfg.get_value("ayar", "olcek_tam", olcek_tam))
 		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
+		dokunmatik_boyut = clampi(int(cfg.get_value("ayar", "dokunmatik_boyut", dokunmatik_boyut)), 60, 160)
+		dokunmatik_alfa = clampi(int(cfg.get_value("ayar", "dokunmatik_alfa", dokunmatik_alfa)), 15, 80)
+		mobil_dusuk = bool(cfg.get_value("ayar", "mobil_dusuk", mobil_dusuk))
 		var k_eski := int(cfg.get_value("ayar", "karakter", karakter))
 		if not cfg.has_section_key("ayar", "karakter_v40"):
 			k_eski = 0 if k_eski == 0 else 1          # old: 0 classic, 1 red, 2 blue, 3 commando
@@ -291,6 +298,9 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "mermi_parlak", mermi_parlak)
 	cfg.set_value("ayar", "olcek_tam", olcek_tam)
 	cfg.set_value("ayar", "tam_ekran", tam_ekran)
+	cfg.set_value("ayar", "dokunmatik_boyut", dokunmatik_boyut)
+	cfg.set_value("ayar", "dokunmatik_alfa", dokunmatik_alfa)
+	cfg.set_value("ayar", "mobil_dusuk", mobil_dusuk)
 	cfg.set_value("ayar", "karakter", karakter)
 	cfg.set_value("ayar", "oyuncu_sayisi", oyuncu_sayisi)
 	cfg.set_value("ayar", "egitim", egitim)
@@ -315,6 +325,11 @@ func kaydet() -> void:
 	cfg.set_value("gorunum", "secim2", gorunum_kayit[1])
 	cfg.set_value("gorunum", "acik", gorunum_acik)
 	cfg.save(PATH)
+
+
+## v5.52: HD-2D resmi (ışık, bloom, yüksek iç çözünürlük) gerçekten açık mı?
+func hd_etkin() -> bool:
+	return grafik_hd and not mobil_dusuk
 
 
 ## A setting was changed in the menu: apply it and save.

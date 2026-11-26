@@ -38,7 +38,7 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v5.51"
+const SURUM := "v5.52"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
@@ -91,7 +91,7 @@ func _ready() -> void:
 	Skor.basarim_acildi.connect(bildirim.ekle)
 	Skor.basarim_acildi.connect(func(t: Dictionary) -> void: _bolum_basarim.append(t))
 	_setup_input()
-	if not OS.has_feature("editor") and not args.has("windowed") and not args.has("input") and Ayar.tam_ekran:
+	if not OS.has_feature("editor") and not OS.has_feature("mobile") and not args.has("windowed") and not args.has("input") and Ayar.tam_ekran:
 		get_window().mode = Window.MODE_FULLSCREEN
 	if args.has("bolum-yap"):
 		print(BuilderScript.build_all())
@@ -163,6 +163,9 @@ func _ready() -> void:
 
 func _parse_args() -> Dictionary:
 	var out := {}
+	# v5.52: mobilde (iOS) test bayrakları kapalı
+	if OS.has_feature("mobile"):
+		return out
 	var a := OS.get_cmdline_user_args()
 	var i := 0
 	while i < a.size():
@@ -788,6 +791,15 @@ func esc() -> bool:
 	return false
 
 
+## v5.52: dokunma / fare tıklaması (oyun resmi koordinatında) -> açık ekran (başlık menüsü).
+func menu_tikla(p: Vector2) -> bool:
+	if bot:
+		return false
+	if screen is BaslikEkrani:
+		return screen.tikla(p)
+	return false
+
+
 func _game_over() -> void:
 	var root := Node2D.new()
 	var dim := ColorRect.new()
@@ -1091,6 +1103,8 @@ func _oyuncu_tuslari(i: int) -> int:
 	for action in TUSLAR_2P[i]:
 		if Input.is_physical_key_pressed(TUSLAR_2P[i][action]):
 			bits |= ACTIONS[action]
+	if i == 0:
+		bits |= Dokunmatik.bitler      # v5.52: dokunmatik düğmeler yalnız 1. oyuncuyu sürer
 	var pads := Input.get_connected_joypads()
 	if i < pads.size():
 		var dev: int = pads[i]

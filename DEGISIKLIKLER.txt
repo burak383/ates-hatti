@@ -8,6 +8,23 @@ v5.51: Tekne geçişinin açılışında kullanıcının tam çözünürlüklü,
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.52: iOS HAZIRLIĞI - DOKUNMATİK DÜĞMELER, GÜVENLİ ALAN, iOS DIŞA AKTARIM (Windows sürümü değişmedi)
+-------------------------------------------------------------------------
+* v5.52: oyun/arayuz/dokunmatik.gd (Dokunmatik): sol altta kayan 8 yönlü joystick, sağ altta ATEŞ (büyük) / ZIPLA / ATIL, sağ üstte
+  DURAKLAT (start) ve SİLAH (select; basılı tut = aşırı yük). Düğmeler oyunun mevcut eylemlerine Input.action_press / action_release
+  ile bağlanır (oyun mantığı değişmedi); çoklu dokunma, piksel sanatı yuvarlaklar + kodla çizilen simgeler, alfa ~0,4.
+  Yalnız mobilde ya da --dokunmatik-test ile görünür (masaüstünde dokunmatik ekran varsa ilk dokunuşa kadar gizli); kol bağlanınca
+  gizlenir, dokununca döner. 2 oyuncuda yalnız 1. oyuncuyu sürer (Main._oyuncu_tuslari). Duraklatmada START = DEVAM, SELECT = MENÜ.
+* v5.52: menüler dokunmayla / fareyle çalışır: satıra dokun = seç, seçili satıra tekrar = onayla, < > bölgesi değeri değiştirir,
+  TEK | İKİ OYUNCU yarım plakaları, sol üstte GERİ düğmesi (Ekran._input -> Main.menu_tikla -> BaslikEkrani.tikla). Hikâye / jenerik
+  gibi ekranlarda düğmeler görünür, ekranın boş yerine dokunmak A (ZIPLA) sayılır.
+* v5.52: AYARLAR > GÖRÜNTÜ VE SES (dokunmatik cihazda en üstte): DOKUNMATİK BOYUT (%60-160), DOKUNMATİK ŞEFFAFLIK (%15-80),
+  MOBİL DÜŞÜK KALİTE (ışık / bloom kapalı, 1x iç çözünürlük; mobilde varsayılan AÇIK). Mobilde ÇIKIŞ, TAM EKRAN ve TEST BOTU satırları yok.
+* v5.52: güvenli alan: oyun resmi Ekran.guvenli_alan() (DisplayServer.get_display_safe_area) içine sığdırılır, HUD çentik altında kalmaz,
+  fazlası siyah bant (germe yok). Test: --guvenli-alan x,y,w,h. Yatay kilit (orientation=sensor landscape), emulate_mouse_from_touch kapalı.
+* v5.52: export_presets.cfg'ye "iOS" ayarı (com.volkanturkman.ateshatti, ikonlar assets/ios_ikon/), IOS_KILAVUZ.md. Mobilde test bayrakları kapalı.
+* v5.52: test bayrakları: --dokunmatik-test, --dokunmatik-sim "kare:d|s|b:parmak:x:y;...", --guvenli-alan x,y,w,h.
+
 v5.52: ÇAPRAZ YUKARI NİŞAN + AYAKLARI YERE BASAN DÜZ KOŞU (Mavi Komando)
 -------------------------------------------------------------------------
 * v5.52: çapraz yukarı nişan artık kullanıcının çizimi (araclar/grafik/v545/kaynak/capraz_yukari.png: ayakta 4 nefes karesi, 45 derece

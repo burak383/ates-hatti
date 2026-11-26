@@ -29,6 +29,8 @@ static var ic := 1
 static var arayuz_vp: SubViewport
 var arayuz: TextureRect
 var mat_ui: ShaderMaterial
+## v5.52: dokunmatik düğmeler (oyun/arayuz/dokunmatik.gd), pencerenin üstünde
+var dokunmatik: Dokunmatik
 
 
 func _ready() -> void:
@@ -83,7 +85,15 @@ func _ready() -> void:
 	mat_ui.set_shader_parameter("oyun", Vector2(OYUN))
 	arayuz.material = mat_ui
 	add_child(arayuz)
-	vp.add_child(preload("res://game/main.tscn").instantiate())
+	var ana := preload("res://game/main.tscn").instantiate()
+	vp.add_child(ana)
+	# v5.52: dokunmatik katman (masaüstünde dokunmatik ekran / --dokunmatik-test yoksa görünmez)
+	var kat := CanvasLayer.new()
+	kat.layer = 50
+	add_child(kat)
+	dokunmatik = Dokunmatik.new()
+	dokunmatik.ana = ana
+	kat.add_child(dokunmatik)
 	get_viewport().size_changed.connect(_yerlestir)
 	_yerlestir()
 	# test option: --pencere-resmi FILE FRAME saves the whole window once
@@ -135,7 +145,7 @@ func _ayar_oku() -> void:
 func _ayar_degisti() -> void:
 	sadece_tam = Ayar.olcek_tam
 	_yerlestir()
-	if not OS.has_feature("editor"):
+	if not OS.has_feature("editor") and not OS.has_feature("mobile"):
 		var w := get_window()
 		var want := Window.MODE_FULLSCREEN if Ayar.tam_ekran else Window.MODE_WINDOWED
 		if w.mode != want and (w.mode == Window.MODE_FULLSCREEN or w.mode == Window.MODE_WINDOWED):
@@ -144,7 +154,11 @@ func _ayar_degisti() -> void:
 
 ## Fits the game picture into the window, centred, keeping 16:9.
 func _yerlestir() -> void:
-	var pencere := get_viewport().get_visible_rect().size
+	var pencere_tam := get_viewport().get_visible_rect().size
+	# v5.52: çentik / ana ekran çubuğu olan telefonlarda resim güvenli alana sığdırılır
+	# (HUD de resmin içinde olduğundan çentiğin altında kalmaz); artan yer siyah bant.
+	var alan := guvenli_alan(pencere_tam)
+	var pencere := alan.size
 	var k := minf(pencere.x / OYUN.x, pencere.y / OYUN.y)
 	if sadece_tam and k >= 1.0:
 		k = floorf(k)
@@ -152,11 +166,11 @@ func _yerlestir() -> void:
 		k = roundf(k)
 	var boyut := (Vector2(OYUN) * k).round()
 	resim.size = boyut
-	resim.position = ((pencere - boyut) / 2.0).floor()
+	resim.position = (alan.position + (pencere - boyut) / 2.0).floor()
 	# HD-2D: render at the biggest whole multiple that fits (max 9x = 4K)
 
 
-	var yeni:= clampi(int(floorf(k + 0.01)), 1, 6) if Ayar.grafik_hd else 1
+	var yeni:= clampi(int(floorf(k + 0.01)), 1, 6) if Ayar.hd_etkin() else 1
 	if yeni != ic or vp.size != OYUN * yeni:
 		ic = yeni
 		vp.size = OYUN * ic
@@ -164,7 +178,7 @@ func _yerlestir() -> void:
 	var kalan := k / float(ic)
 	mat.set_shader_parameter("kaynak", Vector2(OYUN * ic))
 	mat.set_shader_parameter("olcek", maxf(kalan, 1.0))
-	mat.set_shader_parameter("efekt", 1.0 if Ayar.grafik_hd else 0.0)
+	mat.set_shader_parameter("efekt", 1.0 if Ayar.hd_etkin() else 0.0)
 	# v5.32: PARLAK IŞIKLAR: KISIK bloom'u da kısar (0,38 -> 0,14)
 	mat.set_shader_parameter("bloom_guc", 0.14 if Erisim.isik_kisik() else 0.38)
 	arayuz.size = resim.size
@@ -175,6 +189,49 @@ func _yerlestir() -> void:
 	var tam := absf(kalan - roundf(kalan)) < 0.01
 	resim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if tam else CanvasItem.TEXTURE_FILTER_LINEAR
 	arayuz.texture_filter = resim.texture_filter
+
+
+## v5.52: pencere içinde güvenli alan (iPhone çentiği / ana ekran çubuğu dışı).
+## Masaüstünde tüm pencere; test için --guvenli-alan x,y,w,h ile sahte alan verilebilir.
+static func guvenli_alan(pencere: Vector2) -> Rect2:
+	var tam := Rect2(Vector2.ZERO, pencere)
+	var a := OS.get_cmdline_user_args()
+	var i := a.find("--guvenli-alan")
+	if i >= 0 and i + 1 < a.size():
+		var p := a[i + 1].split(",")
+		if p.size() == 4:
+			return tam.intersection(Rect2(float(p[0]), float(p[1]), float(p[2]), float(p[3])))
+	if OS.has_feature("mobile"):
+		var r := Rect2(DisplayServer.get_display_safe_area())
+		r.position -= Vector2(DisplayServer.window_get_position())
+		if r.size.x > 0.0 and r.size.y > 0.0:
+			var kes := tam.intersection(r)
+			if kes.size.x > 0.0 and kes.size.y > 0.0:
+				return kes
+	return tam
+
+
+## Pencere noktası -> oyun resmi koordinatı (426x240).
+func oyun_noktasi(p: Vector2) -> Vector2:
+	return (p - resim.position) / resim.size * Vector2(OYUN)
+
+
+func _input(event: InputEvent) -> void:
+	# v5.52: dokunma (ve fare) -> önce dokunmatik düğmeler, sonra menü satırları
+	var dokun := event is InputEventScreenTouch or event is InputEventScreenDrag
+	if dokun and dokunmatik and dokunmatik.girdi(event):
+		get_viewport().set_input_as_handled()
+		return
+	var p := Vector2.ZERO
+	if event is InputEventScreenTouch and event.pressed:
+		p = event.position
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		p = event.position
+	else:
+		return
+	var oyun: Node = vp.get_child(0) if vp.get_child_count() > 0 else null
+	if oyun and oyun.has_method("menu_tikla") and oyun.menu_tikla(oyun_noktasi(p)):
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -191,5 +248,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		var oyun: Node = vp.get_child(0) if vp.get_child_count() > 0 else null
 		if oyun and oyun.has_method("esc") and oyun.esc():
 			get_viewport().set_input_as_handled()
-		elif not OS.has_feature("editor"):
+		elif not OS.has_feature("editor") and not OS.has_feature("mobile"):
 			get_tree().quit()

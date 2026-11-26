@@ -11,7 +11,7 @@ Full history: DEGISIKLIKLER.txt (newest on top, read only the top part). Interna
 - Bundle: `git bundle create /mnt/user-data/outputs/AtesHatti_gecmis_v5.18-vX.bundle 6646388..master`
 - Version: `SURUM` in game/main.gd
 - Test args: --bolum N, --karakter mavi|kamuflaj|mor|oncu07|kizil, --tum-kilitler-acik, --silah H|Y|L|A|G|R, --dil tr|en,
-  --ekran son, --dusme-test, --gecis N, --meydan ID, --arcade, --dusmansiz, --kutu-goster, --iskeletsiz. `--x` = camera left edge; spawn shield covers ~300 frames.
+  --dokunmatik-test (+ --dokunmatik-sim "kare:d|s|b:parmak:x:y;..." , --guvenli-alan x,y,w,h), --ekran son, --dusme-test, --gecis N, --meydan ID, --arcade, --dusmansiz, --kutu-goster, --iskeletsiz. `--x` = camera left edge; spawn shield covers ~300 frames.
 
 ## Code map
 | Where | What |
@@ -32,6 +32,7 @@ Full history: DEGISIKLIKLER.txt (newest on top, read only the top part). Interna
 | oyun/mekanik/ | DusenEsya (enemy drops; hooks Dusman._can_bitti + PatronTemel._start_death), platforms, press, SurprizAlan, ZihinParcasi, ZirhliArac, KirilirSiper |
 | oyun/efekt/ | explosions, geri_bildirim (shake/rumble), namlu_alevi, kovan |
 | oyun/arayuz/gosterge.gd | HUD |
+| oyun/arayuz/dokunmatik.gd | touch buttons (Dokunmatik; action_press into existing input actions; owned by ekran.gd CanvasLayer); menu taps: Ekran._input -> Main.menu_tikla -> BaslikEkrani.tikla; Ekran.guvenli_alan = iPhone safe area; IOS_KILAVUZ.md |
 | oyun/skor/ | records, basarimlar.gd (57 achievements, STEAM id map) |
 | oyun/bot/ | test bot (A*, Hayalet, pilot, denetci) |
 | levels/ | bolumN.txt + .tscn (levels/OKU_BENI.txt = format) |
