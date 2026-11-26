@@ -653,6 +653,11 @@ func _ready() -> void:
 	var bi := a.find("--baslik-sayfa")
 	if bi >= 0 and bi + 1 < a.size():
 		_sayfa_kur(a[bi + 1])
+		# v5.44 test: --enler-sekme N başarım sayfası (5 = ilk başarım sayfası)
+		var ei := a.find("--enler-sekme")
+		if ei >= 0 and ei + 1 < a.size() and a[bi + 1] == "enler":
+			enler_sekme = int(a[ei + 1])
+			_enler_goster()
 	# test: --baslik-satir N seçili satırı belirler, --baslik-esc Esc'e basılmış gibi davranır
 	var si := a.find("--baslik-satir")
 	if si >= 0 and si + 1 < a.size() and not ids.is_empty():
@@ -878,7 +883,7 @@ func _sayfa_kur(ad: String) -> void:
 		"ayar":
 			genislik = 236.0
 			# v4.0: two pages - the game, then picture and sound
-			satirlar = [["dil", "DİL / LANGUAGE"], ["karakter", "KARAKTER"], ["isi", "ISI SİSTEMİ"],
+			satirlar = [["dil", "DİL / LANGUAGE"], ["karakter", "KARAKTER"], ["isi", "ISI SİSTEMİ"], ["telsiz", "TELSİZ"],
 				["otoates", "OTOMATİK ATEŞ"], ["dmermi", "DÜŞMAN MERMİSİ"], ["egitim", "EĞİTİM"],
 				["ayar2", "GÖRÜNTÜ VE SES >"], ["isik", "IŞIK HASSASİYETİ >"], ["geri", "GERİ"]]
 		"ayar2":
@@ -1155,7 +1160,7 @@ func _onizleme_guncelle() -> void:
 var _ozel := ""                 # v5.21: seçilen özel mod ("arcade" / "meydan"), "" = normal başlangıç
 var enler_kok: Node2D
 var enler_sekme := 0
-const ENLER_SAYFA := 7          # başarım sayfasında kaç satır
+const ENLER_SAYFA := 5          # başarım sayfasında kaç kayıt (v5.44: iki satırlı: ad + açıklama)
 
 
 # Sekmeler: 1 OYUNCU, 2 OYUNCU, ARCADE 1 OYUNCU, ARCADE 2 OYUNCU, ÇEVRİMİÇİ
@@ -1198,14 +1203,14 @@ func _enler_goster() -> void:
 			var id: String = ids[i]
 			var t: Dictionary = Basarimlar.TANIM[id]
 			var acik := Skor.acik(id)
-			var y := ust + 27 + (i - bas) * 16
+			var gizli: bool = Basarimlar.gizli_mi(id) and not acik    # v5.44: gizli + kilitli: ad ve açıklama ???
+			var y := ust + 21 + (i - bas) * 21
 			var ik := IkonCiz.new()
 			ik.ikon = str(t.simge) if acik else ""
-			ik.position = Vector2(x0 + 12, y - 1)
+			ik.position = Vector2(x0 + 12, y + 2)
 			enler_kok.add_child(ik)
-			_yazi(str(t.ad) if acik else "???", Vector2(x0 + 30, y), SARI if acik else SOLUK, enler_kok)
-			var a := _yazi(str(t.aciklama), Vector2(x0 + kutu.boyut.x - 10, y), DEGER if acik else Color(0.5, 0.46, 0.6), enler_kok)
-			a.hiza = Yazi.Hiza.SAG
+			_yazi("???" if gizli else str(t.ad), Vector2(x0 + 30, y), SARI if acik else (SOLUK if gizli else Color(0.78, 0.72, 0.9)), enler_kok)
+			_yazi("???" if gizli else str(t.aciklama), Vector2(x0 + 30, y + 10), DEGER if acik else Color(0.5, 0.46, 0.6), enler_kok)
 
 
 func _enler_liste(l: Array, ust: float) -> void:
@@ -1373,6 +1378,8 @@ func _deger(id: String) -> String:
 			return "< %s >" % Ayar.MERMI_HIZI_ADLARI[Ayar.mermi_hizi]
 		"isi":
 			return "< AÇIK >" if Ayar.isi_sistemi else "< KAPALI >"
+		"telsiz":
+			return "< AÇIK >" if Ayar.telsiz else "< KAPALI >"
 		"dil":
 			return "< TÜRKÇE >" if Ayar.dil == "tr" else "< ENGLISH >"
 	return ""
@@ -1426,6 +1433,8 @@ func _aciklama(id: String) -> String:
 			return "Müzik, efekt, mermiler, grafik, ekran ve titreşim."
 		"isi":
 			return "Silah ateş ettikçe ısınır, kızınca sert vurur.\nKilitlenince yeşilde ateşle: soğutma dalgası!"
+		"telsiz":
+			return "Hikâye bölümlerinin başında ve sonunda telsiz konuşmaları."
 		"jenerik":
 			return "Oyunda kullanılan çizim, müzik ve yazı tiplerinin\nsahipleri ve lisansları."
 		"modlar":
@@ -1730,6 +1739,9 @@ func _degistir(id: String, step: int) -> void:
 			Ayar.ayar_degisti()
 		"isi":
 			Ayar.isi_sistemi = not Ayar.isi_sistemi
+			Ayar.ayar_degisti()
+		"telsiz":
+			Ayar.telsiz = not Ayar.telsiz
 			Ayar.ayar_degisti()
 		"dil":
 			Ayar.dil = "en" if Ayar.dil == "tr" else "tr"

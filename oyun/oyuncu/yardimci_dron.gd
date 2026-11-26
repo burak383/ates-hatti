@@ -43,6 +43,7 @@ func kur(d, o) -> void:
 	add_child(_sprite)
 	d.aktorler.add_child(self)
 	d.ses("power_up")
+	Skor.olay("dron", cins)
 
 
 func _physics_process(_delta: float) -> void:
@@ -81,6 +82,7 @@ func _physics_process(_delta: float) -> void:
 # Yeni D kapsülü: dron sıradaki cinse geçer, adı yazılır.
 func cins_degis(c: int) -> void:
 	cins = c
+	Skor.olay("dron", c)
 	_dinlen = 0
 	dunya.yazi(ADLAR[cins], global_position + Vector2(0, -12), Color(RENKLER[cins].r, RENKLER[cins].g, RENKLER[cins].b).lightened(0.2))
 	Parcacik.kivilcim(global_position, Vector2.UP, 8, Color(0.6, 0.9, 1.0))

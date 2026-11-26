@@ -1066,6 +1066,8 @@ func puan_ekle(n: int) -> void:
 		n = roundi(n * carpan)
 	var once := puan
 	puan += n
+	if carpan_acik and carpan >= Dunya.CARPAN_SINIR:
+		Skor.olay("carpan5")
 	var adim := Ayar.ekstra_can()
 	for i in puan / adim - once / adim:
 		ses("extra_life")

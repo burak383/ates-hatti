@@ -376,7 +376,10 @@ func _inis_x(x: float, y: float) -> float:
 
 func _oyun_fizik(delta: float) -> void:
 	var yerde := is_on_floor()
+	var suda_once := suda
 	suda = yerde and dunya.fizik.kod_px(global_position + Vector2(0, -4)) == 4
+	if suda and not suda_once:
+		Skor.olay("dalis")
 	yuzey = dunya.fizik.kod_px(global_position + Vector2(0, 4 - FizikKurucu.YUZEY)) if yerde else 0
 	if yerde and yuzey == 0:
 		yuzey = dunya.fizik.kod_px(global_position + Vector2(0, 12 - FizikKurucu.YUZEY))
@@ -540,6 +543,7 @@ func _atil_gir() -> void:
 		zipliyor = true
 	velocity = Vector2(_atil_yon * ATIL_HIZ, 0.0)
 	dunya.ses("dash")
+	Skor.olay("atilma")
 
 
 func _atil_fizik(_delta: float) -> void:
@@ -622,6 +626,7 @@ func _merdiven_fizik(_delta: float) -> void:
 				if ayak.y + adim <= hedef:
 					global_position.y = hedef
 					velocity = Vector2.ZERO
+					Skor.olay("merdiven")
 					dm.gec("oyun")
 					return
 			else:
@@ -634,6 +639,7 @@ func _merdiven_fizik(_delta: float) -> void:
 						if ayak.y + adim <= hedef + 1.0:
 							global_position = Vector2(ayak.x + yan, hedef)
 							velocity = Vector2.ZERO
+							Skor.olay("merdiven")
 							dm.gec("oyun")
 							return
 						break
@@ -695,6 +701,8 @@ func vur(sebep: String, oldurur := false) -> bool:
 			dm.gec("dogus")
 			return true
 	var cukur := sebep in ["dusme", "lav", "asit", "nehir"] or oldurur
+	if not cukur and kalkan > 0.0:
+		Skor.olay("kalkan_engel")
 	if not cukur and (koruma > 0.0 or kalkan > 0.0 or atil_koruma > 0.0 or dalgin()):
 		return false
 	if cukur and (koruma > 0.0 or kalkan > 0.0) and sebep != "dusme":
@@ -814,6 +822,7 @@ func asiri_yukle() -> void:
 				for i in sv + 1:
 					e.dalga_vurur()
 		elif uzak <= yaricap:
+			e.set_meta("yukleme_kurbani", true)
 			e.can.vur(4 + 6 * sv)
 	koruma = maxf(koruma, 0.8 + 0.5 * sv)
 	dunya.ses("explosion")
@@ -988,6 +997,7 @@ func silah_al(no_: int) -> void:
 		if silah_no != Silahlar.NORMAL and yedek_silah < 0:
 			yedek_silah = silah_no
 			yedek_seviye = silah_seviye
+			Skor.olay("yedek")
 			if not _yedek_ipucu and dunya.hud:
 				_yedek_ipucu = true
 				dunya.hud.not_goster("SELECT: SİLAH DEĞİŞTİR")

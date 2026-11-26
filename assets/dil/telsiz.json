@@ -1,0 +1,688 @@
+{
+ "1": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Sınır karakolunun savunma sistemleri bize ateş açtı. Kodlarımızı tanımıyorlar.",
+    "The border post's defense systems opened fire on us. They don't recognize our codes."
+   ],
+   [
+    "MAVİ",
+    "Kendi silahlarımız bize dönmüş yani.",
+    "So our own guns turned on us."
+   ],
+   [
+    "KIZIL",
+    "Komutan, karakolu geri almak için izin istiyorum.",
+    "Commander, request permission to take the post back."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Zehir Tankı devre dışı. Karakol temiz.",
+    "Poison Tank is down. The post is clear."
+   ],
+   [
+    "KOMUTAN",
+    "Güzel iş. Ancak saldırı emri tek bir merkezden gelmiş.",
+    "Nice work. But the attack order came from a single source."
+   ]
+  ]
+ },
+ "2": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Demir Zihin üretim hattını durdurmamış. Üç vardiyadır kesintisiz savaş makinesi üretiyor.",
+    "Iron Mind never shut down the production line. Three shifts, nonstop war machines."
+   ],
+   [
+    "MAVİ",
+    "O zaman fabrikayı erken paydos ettirelim.",
+    "Then let's send the factory home early."
+   ],
+   [
+    "KIZIL",
+    "Önce presleri geçmemiz gerekiyor.",
+    "First we have to get past the presses."
+   ]
+  ],
+  "cikis": [
+   [
+    "MAVİ",
+    "Çelik Dev hurdaya döndü.",
+    "Steel Giant is scrap."
+   ],
+   [
+    "KOMUTAN",
+    "Üretim ağı kesildi. Ama enerji akışı yeraltındaki Magma tesisine yöneliyor.",
+    "Production network cut. But the power flow is heading to the underground Magma facility."
+   ]
+  ]
+ },
+ "3": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Magma tesisinde sıcaklık güvenlik sınırlarını aştı. Demir Zihin reaktörleri zorluyor.",
+    "Temperatures at the Magma facility are past safety limits. Iron Mind is pushing the reactors."
+   ],
+   [
+    "KIZIL",
+    "Dikey bir lav kuyusundayız. Aşağısını göremiyorum.",
+    "We're in a vertical lava shaft. I can't see the bottom."
+   ],
+   [
+    "MAVİ",
+    "Ben görüyorum. Hiç hoşuma gitmedi.",
+    "I can. I don't like it one bit."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Giga-Drake yok edildi. Reaktörler duruyor.",
+    "Giga-Drake destroyed. The reactors are shutting down."
+   ],
+   [
+    "KOMUTAN",
+    "Demir Zihin bu kadar enerjiyi yalnızca asker üretmek için kullanmıyordu.",
+    "Iron Mind wasn't using that much power just to build soldiers."
+   ]
+  ]
+ },
+ "4": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Şehirdeki bütün haberleşme kuleleri düşmanın kontrolünde.",
+    "Every comm tower in the city is under enemy control."
+   ],
+   [
+    "MAVİ",
+    "Fırtınanın ortasında kulelere tırmanmamızı mı istiyorsun?",
+    "You want us to climb towers in the middle of a storm?"
+   ],
+   [
+    "KOMUTAN",
+    "Başka bir yolumuz olsaydı önce onu söylerdim.",
+    "If there were another way, I'd have mentioned it first."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Kara Akbaba düştü. Kuleleri geri aldık.",
+    "Black Vulture is down. The towers are ours again."
+   ],
+   [
+    "KOMUTAN",
+    "İlk kez Demir Zihin'in ağından veri çekebiliyoruz.",
+    "For the first time we can pull data from Iron Mind's network."
+   ]
+  ]
+ },
+ "5": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Demir Zihin kuzeydeki deney üssünü yeniden faaliyete geçirmiş.",
+    "Iron Mind has reactivated the research base up north."
+   ],
+   [
+    "KIZIL",
+    "Tipi yüzünden on metre önümüzü göremiyoruz.",
+    "The blizzard has us blind past ten meters."
+   ],
+   [
+    "MAVİ",
+    "Düşman da bizi göremiyorsa eşit şartlardayız.",
+    "If the enemy can't see us either, we're even."
+   ]
+  ],
+  "cikis": [
+   [
+    "MAVİ",
+    "Buzul Tankı donmuş halde kaldı. Biraz yardım ettik.",
+    "Glacier Tank is left frozen solid. We helped a little."
+   ],
+   [
+    "KOMUTAN",
+    "Üsten alınan kayıtlarda çöl rafinerisine gönderilen gizli sevkiyatlar var.",
+    "The records from the base show secret shipments to the desert refinery."
+   ]
+  ]
+ },
+ "6": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Rafineri normal kapasitesinin dört katında çalışıyor. Bütün yakıt makine ordusuna gidiyor.",
+    "The refinery is running at four times its normal capacity. All of the fuel goes to the machine army."
+   ],
+   [
+    "KIZIL",
+    "Petrol hatlarına fazla yaklaşamayız.",
+    "We can't get close to the oil lines."
+   ],
+   [
+    "MAVİ",
+    "Alev jetleri de yaklaşmamızı pek istemiyor.",
+    "The flame jets don't want us close either."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Kum Solucanı sustu. Rafineri devre dışı.",
+    "Sand Worm has gone quiet. The refinery is offline."
+   ],
+   [
+    "KOMUTAN",
+    "İyi. Demir Zihin'in ikmal zinciri kırılmaya başladı.",
+    "Good. Iron Mind's supply chain is starting to crack."
+   ]
+  ]
+ },
+ "7": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Bataklık tesisindeki gaz bacaları normal dışı bileşikler yayıyor.",
+    "The gas vents at the swamp facility are releasing abnormal compounds."
+   ],
+   [
+    "MAVİ",
+    "Burası fabrika değil. Bir şey burada büyüyor.",
+    "This isn't a factory. Something is growing here."
+   ],
+   [
+    "KIZIL",
+    "Biyo Çekirdek'i bulup kapatacağız.",
+    "We'll find the Bio Core and shut it down."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Biyo Çekirdek parçalandı. Gaz üretimi durdu.",
+    "Bio Core is shattered. Gas production has stopped."
+   ],
+   [
+    "KOMUTAN",
+    "Numuneler beklediğimiz gibi değil. Bunların tasarımını Demir Zihin yapmamış olabilir.",
+    "The samples aren't what we expected. Iron Mind may not have designed these."
+   ]
+  ]
+ },
+ "8": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Kara yolu kapalı. Demir Zihin nehir üzerindeki bütün köprüleri yıkmış.",
+    "The road is closed. Iron Mind has taken out every bridge on the river."
+   ],
+   [
+    "MAVİ",
+    "Tekneyi kim kullanacak?",
+    "Who's driving the boat?"
+   ],
+   [
+    "KIZIL",
+    "Sen ateş et. Yönünü ben hallederim.",
+    "You shoot. I'll handle the steering."
+   ]
+  ],
+  "cikis": [
+   [
+    "MAVİ",
+    "Hücumbotu battı. Nehir açık.",
+    "The gunboat is sunk. The river is open."
+   ],
+   [
+    "KOMUTAN",
+    "Önünüzde hareketli bir zırhlı tren var. Demir Zihin önemli bir şeyi taşıyor.",
+    "There's a moving armored train ahead. Iron Mind is carrying something important."
+   ]
+  ]
+ },
+ "9": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Trenin rotası doğrudan yörünge fırlatma tesisine uzanıyor.",
+    "The train's route leads straight to the orbital launch facility."
+   ],
+   [
+    "KIZIL",
+    "Hareket halindeyken durdurmak zorundayız.",
+    "We have to stop it while it's moving."
+   ],
+   [
+    "MAVİ",
+    "Trene bindiğimizde bilet kontrolü yapmazlar umarım.",
+    "I hope they don't check tickets when we board."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Lokomotif imha edildi. Sevkiyat durdu.",
+    "Locomotive destroyed. The shipment has stopped."
+   ],
+   [
+    "KOMUTAN",
+    "Kargo kayıtlarında yörüngeye gönderilmiş bir sinyal vericisi görünüyor.",
+    "The cargo logs show a signal transmitter sent into orbit."
+   ]
+  ]
+ },
+ "10": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Demir Zihin, istasyonu Dünya'ya çevirmiş dev bir silaha dönüştürdü.",
+    "Iron Mind has turned the station into a giant weapon aimed at Earth."
+   ],
+   [
+    "MAVİ",
+    "Yerçekimi düşük. En azından düşerken biraz vaktimiz olur.",
+    "Gravity is low. At least we'll have some time on the way down."
+   ],
+   [
+    "KIZIL",
+    "Lazeri ateşlemeden durdurmalıyız.",
+    "We have to stop the laser before it fires."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Yörünge Lazeri yok edildi. Dünya güvende.",
+    "Orbital Laser destroyed. Earth is safe."
+   ],
+   [
+    "KOMUTAN",
+    "Demir Zihin'in ana çekirdeğinin yerini bulduk. Bütün birlikler geri çekiliyor. Son saldırı sizin.",
+    "We've located Iron Mind's main core. All units are pulling back. The final assault is yours."
+   ]
+  ]
+ },
+ "11": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "On bir operasyondur bu anı bekliyoruz. Ana çekirdek karşınızda.",
+    "Eleven operations we've waited for this moment. The main core is right in front of you."
+   ],
+   [
+    "KIZIL",
+    "Demir Zihin burada bitiyor.",
+    "Iron Mind ends here."
+   ],
+   [
+    "MAVİ",
+    "Bu kez yeniden başlayamayacak.",
+    "This time it won't be able to restart."
+   ]
+  ],
+  "cikis": [
+   [
+    "KOMUTAN",
+    "Başardınız! Bütün makine birlikleri duruyor. DEMİR ZİHİN YOK EDİLDİ!",
+    "You did it! Every machine unit is shutting down. IRON MIND IS DESTROYED!"
+   ],
+   [
+    "KIZIL",
+    "Komutan... Çekirdek ölmeden hemen önce uzaya bir sinyal gönderdi.",
+    "Commander... just before the core died, it sent a signal into space."
+   ]
+  ]
+ },
+ "12": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Demir Zihin'in son sinyaline cevap geldi. Atmosfere büyük bir cisim girdi.",
+    "Iron Mind's last signal has been answered. A massive object has entered the atmosphere."
+   ],
+   [
+    "MAVİ",
+    "Başka bir makine ordusu mu?",
+    "Another machine army?"
+   ],
+   [
+    "KIZIL",
+    "Hayır. Bu şey canlı.",
+    "No. This thing is alive."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Tohum Kovanı yok edildi. Ama etrafa binlerce spor saçıldı.",
+    "Seed Hive destroyed. But thousands of spores were scattered."
+   ],
+   [
+    "KOMUTAN",
+    "Rüzgâr onları şehre taşıyor. Karantina emri verildi.",
+    "The wind is carrying them to the city. Quarantine has been ordered."
+   ]
+  ]
+ },
+ "13": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Sporlar yalnızca insanları tehdit etmiyor. Makineleri de ele geçiriyorlar.",
+    "The spores don't only threaten people. They're taking over machines too."
+   ],
+   [
+    "MAVİ",
+    "Sokaklarda yürüyen binalar görüyorum.",
+    "I see buildings walking in the streets."
+   ],
+   [
+    "KIZIL",
+    "Karantina hattı fazla dayanmaz. İçeri giriyoruz.",
+    "The quarantine line won't hold long. We're going in."
+   ]
+  ],
+  "cikis": [
+   [
+    "MAVİ",
+    "Yürüyen Kovan düştü. Ama şehir tamamen enfekte.",
+    "Walking Hive is down. But the city is fully infected."
+   ],
+   [
+    "KOMUTAN",
+    "Karakoncolos kayıtlarını da gördüm. Eski efsaneler artık istihbarat raporlarında.",
+    "I saw the Karakoncolos files too. Old legends are now in intelligence reports."
+   ]
+  ]
+ },
+ "14": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Sporlar kanalizasyon ağına sızdı. Şehrin altındaki tüneller canlı bir organizmaya dönüşüyor.",
+    "The spores have seeped into the sewer network. The tunnels under the city are turning into a living organism."
+   ],
+   [
+    "KIZIL",
+    "Duvarlar hareket ediyor.",
+    "The walls are moving."
+   ],
+   [
+    "MAVİ",
+    "Biraz önce bir boru bana baktı.",
+    "A pipe just looked at me."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Şahmeran yok edildi. Ana kanal temiz.",
+    "Shahmaran destroyed. The main channel is clean."
+   ],
+   [
+    "KOMUTAN",
+    "Sporların bir kısmı sualtı üssüne kadar ulaşmış.",
+    "Some of the spores reached the underwater base."
+   ]
+  ]
+ },
+ "15": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Batık üsten gelen son kayıt, içeride devasa bir hareket tespit edildiğini söylüyor.",
+    "The last record from the sunken base reports massive movement inside."
+   ],
+   [
+    "MAVİ",
+    "Su altında silahlarımızın nasıl davranacağını bilmiyoruz.",
+    "We don't know how our weapons will behave underwater."
+   ],
+   [
+    "KIZIL",
+    "Öğrenmenin hızlı bir yolu var.",
+    "There's a fast way to find out."
+   ]
+  ],
+  "cikis": [
+   [
+    "MAVİ",
+    "Derin Kraken artık hareket etmiyor.",
+    "Deep Kraken isn't moving anymore."
+   ],
+   [
+    "KOMUTAN",
+    "İyi. Deniz tabanında bir Kovan tüneli bulundu. Mağaraya girmeniz gerekiyor.",
+    "Good. A Hive tunnel was found on the seabed. You have to enter the cave."
+   ]
+  ]
+ },
+ "16": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Burası doğal bir mağara değil. Duvarlar büyüyor ve kendilerini onarıyor.",
+    "This is no natural cave. The walls are growing and repairing themselves."
+   ],
+   [
+    "KIZIL",
+    "İçeride büyük bir hareket var.",
+    "There's heavy movement inside."
+   ],
+   [
+    "MAVİ",
+    "O şey bizi beklemiyor. Yeni yaratıklar üretiyor.",
+    "That thing isn't waiting for us. It's producing new creatures."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Ana Yengeç yok edildi. Mağaradaki hareket durdu.",
+    "Mother Crab destroyed. The movement in the cave has stopped."
+   ],
+   [
+    "KOMUTAN",
+    "Kovan'ın kökleri ormana uzanıyor. Oradaki canlıları da değiştiriyor.",
+    "The Hive's roots extend into the forest. It's changing the creatures there too."
+   ]
+  ]
+ },
+ "17": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Uydu görüntülerinde ormanın sınırları her saat genişliyor.",
+    "Satellite images show the forest's edge expanding every hour."
+   ],
+   [
+    "MAVİ",
+    "Ağaçların arasında bir şey bizi takip ediyor.",
+    "Something is following us between the trees."
+   ],
+   [
+    "KIZIL",
+    "Bu orman artık doğanın kontrolünde değil.",
+    "This forest is no longer under nature's control."
+   ]
+  ],
+  "cikis": [
+   [
+    "MAVİ",
+    "Arçura kayboldu. Orman sakinleşiyor.",
+    "Arcura has vanished. The forest is calming down."
+   ],
+   [
+    "KOMUTAN",
+    "Sporların izleri kadim kalıntılara uzanıyor. Kovan orada bir şey arıyor.",
+    "Traces of the spores lead to ancient ruins. The Hive is looking for something there."
+   ]
+  ]
+ },
+ "18": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Bu yapıların yaşı belirlenemedi. Kovan sporları taşların içine kadar işlemiş.",
+    "We can't determine the age of these structures. The Hive spores have seeped into the stone itself."
+   ],
+   [
+    "KIZIL",
+    "Tepegöz'ün hareket ettiği bildiriliyor.",
+    "Tepegoz has been reported moving."
+   ],
+   [
+    "MAVİ",
+    "Çocukken dinlediğimiz masalların silahlarla çözülmesi tuhaf.",
+    "It's strange to be settling the fairy tales we grew up with using guns."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Kadim Bekçi düştü. Kalıntılar sessiz.",
+    "Ancient Guardian has fallen. The ruins are silent."
+   ],
+   [
+    "KOMUTAN",
+    "Kovan'ın uzaya uzanan bir yapıyı ele geçirdiğini tespit ettik. Yörünge asansörüne gidiyorsunuz.",
+    "We've detected the Hive taking over a structure reaching into space. You're heading for the orbital elevator."
+   ]
+  ]
+ },
+ "19": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Kovan asansörün savunma sistemlerini enfekte etmiş. Kapı, yörüngeye geçişi engelliyor.",
+    "The Hive has infected the elevator's defenses. The gate blocks the way to orbit."
+   ],
+   [
+    "MAVİ",
+    "Kaf Kapısı dedikleri bu mu?",
+    "Is this what they call the Gate of Qaf?"
+   ],
+   [
+    "KIZIL",
+    "Adı ne olursa olsun, açacağız.",
+    "Whatever its name, we're opening it."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Kaf Kapısı kırıldı. Yörüngeye çıkıyoruz.",
+    "The Gate of Qaf is broken. Heading to orbit."
+   ],
+   [
+    "KOMUTAN",
+    "Kovan'ın ana gemisi görüş alanına girdi. Enerji kaynağı tahmin ettiğimizden çok daha büyük.",
+    "The Hive's mothership is in view. Its power source is far bigger than we estimated."
+   ]
+  ]
+ },
+ "20": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Ana gemiye girdiniz. Dışarıyla bağlantı her an kesilebilir.",
+    "You're aboard the mothership. Contact with the outside may drop at any moment."
+   ],
+   [
+    "MAVİ",
+    "Koridorların içinde nabız sesi duyuyorum.",
+    "I can hear a pulse inside the corridors."
+   ],
+   [
+    "KIZIL",
+    "Geminin kalbine yaklaşıyoruz.",
+    "We're closing in on the ship's heart."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Kovan Çekirdeği yok edildi. Ama gemi hâlâ canlı.",
+    "Hive Core destroyed. But the ship is still alive."
+   ],
+   [
+    "KOMUTAN",
+    "Çünkü asıl zihin çekirdekte değil. Daha derinde.",
+    "Because the real mind isn't in the core. It's deeper."
+   ]
+  ]
+ },
+ "21": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Bu son operasyon. Kovan Zihni yok edilirse bütün enfeksiyon ağı çökecek.",
+    "This is the final operation. If the Hive Mind is destroyed, the entire infection network collapses."
+   ],
+   [
+    "MAVİ",
+    "Arkada bıraktığımız her şey için...",
+    "For everything we left behind..."
+   ],
+   [
+    "KIZIL",
+    "Bu savaşı burada bitiriyoruz.",
+    "We end this war here."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Kovan Zihni sustu. Komutan, duyuyor musun?",
+    "The Hive Mind has fallen silent. Commander, do you copy?"
+   ],
+   [
+    "KOMUTAN",
+    "Duyuyorum asker. Dünya'daki bütün Kovan sinyalleri kesildi. Eve dönün.",
+    "I copy, soldier. All Hive signals on Earth have been cut. Come home."
+   ]
+  ]
+ },
+ "ara11": [
+  "Ekran kısa süre kararır. Dünya yörüngesinden uzaklaşan tek bir sinyal görünür. Uzaklık göstergesinde bilinmeyen bir karşılık belirir.",
+  "The screen goes dark for a moment. A single signal drifts away from Earth's orbit. On the distance gauge, an unknown reply appears."
+ ],
+ "final21": [
+  "Kovan gemisi çökerken gün doğar. Kurtarma helikopteri yaklaşır.",
+  "As the Hive ship collapses, the sun rises. A rescue helicopter approaches."
+ ],
+ "gizli": [
+  [
+   "KOMUTAN",
+   "Beş Zihin Parçası birleşti. Demir Zihin'in son sinyalini çözebiliyoruz.",
+   "Five Mind Fragments have joined. We can decode Iron Mind's last signal."
+  ],
+  [
+   "MAVİ",
+   "Demek Kovan'ı rastgele çağırmamış.",
+   "So it didn't summon the Hive by chance."
+  ],
+  [
+   "KIZIL",
+   "Her şey önceden hazırlanmış.",
+   "Everything was prepared in advance."
+  ],
+  [
+   "KOMUTAN",
+   "Sinyalin içinde bir koordinat daha var. Demir Zihin'in bilmediğimiz bir yedeğine işaret ediyor olabilir.",
+   "There's one more coordinate inside the signal. It may point to a backup Iron Mind never told us about."
+  ],
+  [
+   "",
+   "Ekran kararır. Eski bir askeri veri dosyası açılır. Tek bir koordinat yanıp söner.",
+   "The screen goes dark. An old military data file opens. A single coordinate blinks."
+  ]
+ ]
+}

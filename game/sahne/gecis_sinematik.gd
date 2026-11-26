@@ -64,6 +64,8 @@ var iki := false               # 2 oyuncu
 var kredi := 0                 # bu bölümden kazanılan kredi
 var rozetler: Array = []       # [{"tur": "rekor"|"derece"|"madalya"|"basarim", "ad": String}]
 var ses_calsin := true
+var telsiz: Array = []         # v5.44: çıkış telsiz satırları (TelsizKutusu.bolum_satirlari); boşsa kutu yok
+var _telsiz_k: TelsizKutusu
 
 var _t := 0
 var _hiz := 1
@@ -248,6 +250,13 @@ func _ready() -> void:
 	_bulutlari_dagit()
 	_yazilari_kur()
 	_panel_kur()
+	if not telsiz.is_empty():
+		# v5.44: telsiz konuşmaları t=40..690 arasında biter (panel T_PANEL'de, bölüm adı T_YAZI'da gelir)
+		_telsiz_k = TelsizKutusu.new()
+		_telsiz_k.oto = false
+		_telsiz_k.baslama_gecikmesi = 40
+		_telsiz_k.kur(telsiz, 650)
+		add_child(_telsiz_k)
 	Ses.song("gecis2" if _perde2 else "gecis1")
 
 
@@ -548,6 +557,8 @@ func _adim(ilk: bool) -> void:
 	_parcalari_isle()
 	_harita_guncelle()
 	_yazilari_guncelle(ilk)
+	if _telsiz_k != null:
+		_telsiz_k.adim()
 	if _t >= T_BIT:
 		_bitir()
 

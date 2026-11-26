@@ -242,6 +242,7 @@ func _bin(o) -> void:
 	sola = o.sola
 	_namlu = PI if sola else 0.0
 	o.araca_bin(self)
+	Skor.olay("kaplan")
 	_yakin = false
 	dunya.ses("weapon")
 	dunya.yazi("ÇELİK KAPLAN", global_position + Vector2(0, -48), Color("d8e080"))

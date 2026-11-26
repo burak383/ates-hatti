@@ -46,6 +46,7 @@ func _al(o) -> void:
 	if yeni and Skor.etkin and Magaza.etkin:
 		Ayar.parcalar.append(dunya.bolum_no)
 		Ayar.kaydet()
+	Skor.olay("parca", Ayar.parcalar.size())
 	dunya.puan_ekle(PUAN)
 	dunya.ses("weapon")
 	dunya.ses("charge")

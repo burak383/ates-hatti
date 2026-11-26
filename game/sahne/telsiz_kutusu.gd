@@ -1,0 +1,292 @@
+## v5.44: TELSİZ KUTUSU. Hikâye bölümlerinin başında (oyun içi) ve sonunda (geçiş sinematiği) alt
+## orta şeritte yarı saydam koyu bir kutu: solda 18x16 portre, yanında konuşanın adı ve daktilo
+## yazısı. Metinler assets/dil/telsiz.json (araclar/metin/telsiz_uret.py üretir):
+##   {"1": {"giris": [[konusan, tr, en]], "cikis": [...]}, ..., "ara11": [tr, en], "final21": [tr, en],
+##    "gizli": [[konusan, tr, en]]}
+## Konuşan: KOMUTAN (portresi kodla çizilir), MAVİ, KIZIL ya da "" (anlatım: portresiz, italik).
+## Tek oyuncuda MAVİ ve KIZIL kendi adı ve portresiyle konuşur; iki oyuncuda P1 = MAVİ, P2 = KIZIL
+## (P1 KIZIL MUHAFIZ ise roller yer değiştirir). Her satır ~1,5 sn + uzunluğu kadar kalır;
+## ATEŞ / START bir sonraki satıra geçirir (oyun içinde `atla_cb`). Oyun duraklatılınca bekler.
+## `oto` kapalıysa sahip (geçiş sinematiği) her karede adim() çağırır. Erisim: yanıp sönme yok,
+## kutu yavaşça belirir / söner.
+class_name TelsizKutusu
+extends Node2D
+
+signal bitti
+
+const SOL := 6.0
+const ALT := 227.0
+const YUKSEK := 46.0
+const PORTRE := Vector2(18, 16)
+const SATIR_ADIM := 12.0
+const MAX_SATIR := 3
+const RENK_KONUSAN := {
+	"KOMUTAN": Color("ffd36a"), "MAVİ": Color("8cc8ff"), "KIZIL": Color("ff8a7a"), "": Color("b9b4d6"),
+}
+static var _veri := {}
+
+var liste: Array = []              # [{kim, ad, metin, portre, egik}]
+var oto := true
+var atla_cb := Callable()          # oyun içinde: bu karede ATEŞ / START yeni basıldı mı
+var dunya = null                   # duraklatma için (isteğe bağlı)
+var genislik := 426.0 - 12.0       # kutunun genişliği (geçişte panele değmesin diye daraltılır)
+var baslama_gecikmesi := 60        # oto kipinde ilk satırdan önce
+var _i := 0
+var _t := 0
+var _sure := 0
+var _k := 1.0
+var _rows: Array = []              # [str]: bu satırın sarılmış metni
+var _ad_y: Yazi
+var _yaz: Array = []
+var _portre: Texture2D = null
+var _gor := 0.0                    # 0..1 kutunun görünürlüğü
+var _bitti := false
+var _basladi := false
+
+
+# ------------------------------------------------------------ veri ----
+
+static func yukle() -> Dictionary:
+	if _veri.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://assets/dil/telsiz.json"))
+		_veri = d if d is Dictionary else {"_": true}
+	return _veri
+
+
+static func _dilli(sat: Array) -> String:
+	return str(sat[2]) if Dil.ingilizce() and sat.size() > 2 else str(sat[1])
+
+
+## Bir bölümün girişi ("giris") ya da çıkışı ("cikis"). Çıkışta L11'de ARA SAHNE anlatımı konuşmalardan
+## SONRA gelir (Kızıl sinyali haber verir, ekran kararır); L21'de FİNAL anlatımı konuşmalardan SONRA gelir.
+static func bolum_satirlari(bolum: int, kip: String, iki: bool) -> Array:
+	var v := yukle()
+	var out: Array = []
+	for sat in v.get(str(bolum), {}).get(kip, []):
+		out.append(_satir(sat, iki))
+	if kip == "cikis" and bolum == 11 and v.has("ara11"):
+		out.append(_anlatim(v["ara11"]))
+	if kip == "cikis" and bolum == 21 and v.has("final21"):
+		out.append(_anlatim(v["final21"]))
+	return out
+
+
+static func gizli_satirlari(iki: bool) -> Array:
+	var out: Array = []
+	for sat in yukle().get("gizli", []):
+		out.append(_satir(sat, iki))
+	return out
+
+
+static func _anlatim(sat: Array) -> Dictionary:
+	return {"kim": "", "ad": "", "metin": str(sat[1]) if Dil.ingilizce() and sat.size() > 1 else str(sat[0]), "portre": null, "egik": true}
+
+
+static func _satir(sat: Array, iki: bool) -> Dictionary:
+	var kim := str(sat[0])
+	if kim == "":
+		return _anlatim([sat[1], sat[2] if sat.size() > 2 else sat[1]])
+	return {"kim": kim, "ad": kim, "metin": _dilli(sat), "portre": portre_al(kim, iki), "egik": false}
+
+
+## Konuşanın portresi. İki oyuncuda MAVİ = P1, KIZIL = P2 (P1 KIZIL MUHAFIZ ise yer değiştirir).
+static func portre_al(kim: String, iki: bool) -> Texture2D:
+	if kim == "KOMUTAN":
+		return komutan_portresi()
+	if iki:
+		var p1_kizil: bool = Gorunum.secili(1) == "kizil"
+		var no := 1 if (kim == "MAVİ") != p1_kizil else 2
+		return Gorunum.portre(no)
+	return load("res://assets/v36/hud/portre_%s.png" % ("pg" if kim == "MAVİ" else "km"))
+
+
+static var _komutan: Texture2D
+## 18x16 KOMUTAN portresi: kodla çizilir (bere, kulaklık, kır sakal).
+static func komutan_portresi() -> Texture2D:
+	if _komutan != null:
+		return _komutan
+	var img := Image.create(18, 16, false, Image.FORMAT_RGBA8)
+	img.fill(Color("1c2433"))
+	var r := func(x: int, y: int, w: int, h: int, c: Color) -> void:
+		for yy in range(y, y + h):
+			for xx in range(x, x + w):
+				img.set_pixel(xx, yy, c)
+	r.call(2, 12, 14, 4, Color("3b4a2c"))       # üniforma
+	r.call(7, 12, 4, 1, Color("d9b84a"))        # yaka
+	r.call(7, 10, 4, 3, Color("b88a6a"))        # boyun
+	r.call(4, 5, 10, 7, Color("e0b08c"))        # yüz
+	r.call(5, 10, 8, 2, Color("c8c8d0"))        # sakal
+	r.call(7, 11, 4, 1, Color("a0a0aa"))
+	r.call(6, 6, 2, 1, Color("9a9aa4"))         # kaşlar
+	r.call(10, 6, 2, 1, Color("9a9aa4"))
+	r.call(6, 7, 2, 1, Color("1c1420"))         # gözler
+	r.call(10, 7, 2, 1, Color("1c1420"))
+	r.call(8, 8, 2, 2, Color("c89572"))         # burun
+	r.call(3, 2, 12, 3, Color("4d6236"))        # bere
+	r.call(2, 5, 14, 1, Color("34452a"))        # siperlik
+	r.call(8, 3, 2, 2, Color("e6c24a"))         # rozet
+	r.call(3, 6, 1, 4, Color("2a2a32"))         # kulaklık
+	r.call(4, 10, 3, 1, Color("2a2a32"))
+	for i in 18:
+		img.set_pixel(i, 0, Color("0b0f18"))
+		img.set_pixel(i, 15, Color("0b0f18"))
+	for j in 16:
+		img.set_pixel(0, j, Color("0b0f18"))
+		img.set_pixel(17, j, Color("0b0f18"))
+	_komutan = ImageTexture.create_from_image(img)
+	return _komutan
+
+
+# ----------------------------------------------------------- akış ----
+
+## `sigdir` > 0: toplam süre (kare) bu değeri geçecekse satırlar orantılı kısalır.
+func kur(l: Array, sigdir := -1) -> void:
+	liste = l
+	var toplam := 0
+	for s in liste:
+		toplam += _ham_sure(s)
+	_k = 1.0
+	if sigdir > 0 and toplam > sigdir:
+		_k = float(sigdir) / float(toplam)
+	_ad_y = Yazi.new()
+	add_child(_ad_y)
+	for j in MAX_SATIR:
+		var y := Yazi.new()
+		add_child(y)
+		_yaz.append(y)
+	visible = false
+	if liste.is_empty():
+		_bitir()
+
+
+func _ready() -> void:
+	set_physics_process(oto)    # (GDScript, _ready'de _physics_process'i kendiliğinden açar)
+
+
+static func _ham_sure(s: Dictionary) -> int:
+	return 90 + int(1.5 * str(s.metin).length())
+
+
+func _satiri_ac() -> void:
+	var s: Dictionary = liste[_i]
+	_t = 0
+	_sure = maxi(60, int(_ham_sure(s) * _k))
+	_portre = s.portre
+	var ic := genislik - 16.0 - (PORTRE.x + 8.0 if _portre != null else 0.0)
+	_rows = _sar(str(s.metin), int(ic))
+	_ad_y.text = str(s.ad)
+	_ad_y.color = RENK_KONUSAN.get(str(s.kim), Color.WHITE)
+	for j in MAX_SATIR:
+		var y: Yazi = _yaz[j]
+		y.color = Color("c8c2e6") if s.egik else Color("f2f0ff")
+		y.egik = 0.28 if s.egik else 0.0
+		y.text = ""
+	queue_redraw()
+
+
+static func _sar(s: String, genis: int) -> Array:
+	var out: Array = []
+	var satir := ""
+	for kelime in s.split(" "):
+		var dene: String = kelime if satir == "" else satir + " " + kelime
+		if satir != "" and Yazi.width_of(dene) > genis:
+			out.append(satir)
+			satir = kelime
+		else:
+			satir = dene
+	if satir != "":
+		out.append(satir)
+	return out
+
+
+func _physics_process(_delta: float) -> void:
+	if dunya != null and is_instance_valid(dunya) and dunya.duraklatildi:
+		return
+	var atla := atla_cb.is_valid() and bool(atla_cb.call()) and _basladi
+	adim(atla)
+
+
+## Bir kare ilerler (geçiş sinematiği her _adim()'de çağırır).
+func adim(atla := false) -> void:
+	if _bitti:
+		return
+	if not _basladi:
+		if baslama_gecikmesi > 0:
+			baslama_gecikmesi -= 1
+			return
+		_basladi = true
+		visible = true
+		_satiri_ac()
+	_t += 1
+	var son := _i >= liste.size() - 1
+	# kutu yavaşça belirir; son satırdan sonra yavaşça söner
+	if _i == 0 and _t <= 20:
+		_gor = float(_t) / 20.0
+	elif son and _t > _sure - 20:
+		_gor = maxf(0.0, float(_sure - _t) / 20.0)
+	else:
+		_gor = 1.0
+	modulate.a = _gor
+	_yazilari_guncelle()
+	if (atla and _t > 8) or _t >= _sure:
+		_i += 1
+		if _i >= liste.size():
+			_bitir()
+			return
+		_satiri_ac()
+
+
+func _yazilari_guncelle() -> void:
+	var yaz_sure := maxf(1.0, float(_sure) * 0.55)
+	var kalan := int(ceil(float(_toplam_harf()) * clampf(float(_t) / yaz_sure, 0.0, 1.0)))
+	var ust := ALT - _kutu_yuk() + 17.0
+	_ad_y.position = Vector2(_metin_x(), ALT - _kutu_yuk() + 4.0)
+	for j in MAX_SATIR:
+		var y: Yazi = _yaz[j]
+		y.position = Vector2(_metin_x(), ust + j * SATIR_ADIM)
+		if j < _rows.size():
+			var s: String = _rows[j]
+			var g := mini(kalan, s.length())
+			y.text = s.substr(0, g)
+			kalan -= g
+		else:
+			y.text = ""
+	queue_redraw()
+
+
+func _toplam_harf() -> int:
+	var n := 0
+	for s in _rows:
+		n += s.length()
+	return n
+
+
+func _kutu_yuk() -> float:
+	return 21.0 + _rows.size() * SATIR_ADIM if not _rows.is_empty() else YUKSEK
+
+
+func _metin_x() -> float:
+	return SOL + 8.0 + (PORTRE.x + 8.0 if _portre != null else 0.0)
+
+
+func _bitir() -> void:
+	if _bitti:
+		return
+	_bitti = true
+	visible = false
+	bitti.emit()
+	if oto:
+		queue_free()
+
+
+func _draw() -> void:
+	if not _basladi or _bitti or _i >= liste.size():
+		return
+	var yuk := _kutu_yuk()
+	var r := Rect2(SOL, ALT - yuk, genislik, yuk)
+	draw_rect(r, Color(0.02, 0.03, 0.08, 0.78))
+	draw_rect(r, Color(0.45, 0.55, 0.8, 0.7), false, 1.0)
+	if _portre != null:
+		var p := Vector2(SOL + 6.0, r.position.y + 5.0)
+		draw_rect(Rect2(p - Vector2(1, 1), PORTRE + Vector2(2, 2)), Color(0.45, 0.55, 0.8, 0.9))
+		draw_texture(_portre, p)

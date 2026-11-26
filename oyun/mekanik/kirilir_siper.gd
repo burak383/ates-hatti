@@ -93,6 +93,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _dagil() -> void:
+	Skor.olay("siper")
 	var p := global_position + Vector2(0, -16)
 	Parcacik.kivilcim(p, Vector2.UP, 14, Color(0.65, 0.75, 0.9))
 	Parcacik.duman(p, 4, Color(0.6, 0.65, 0.75, 0.7))

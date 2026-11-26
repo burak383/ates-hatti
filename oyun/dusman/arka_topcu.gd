@@ -160,6 +160,7 @@ func _draw() -> void:
 
 func oldu() -> void:
 	olu = true
+	Skor.olay("arka_topcu")
 	_kutulari_kapat()
 	dunya.ses("big_explosion")
 	dunya.salla(0.25)

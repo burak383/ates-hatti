@@ -211,6 +211,7 @@ static func satin_al(id: String) -> String:
 	Ayar.kredi -= int(g.fiyat)
 	Ayar.gorunum_acik.append(id)
 	Ayar.kaydet()
+	Skor.olay("harcama")
 	return "alindi"
 
 

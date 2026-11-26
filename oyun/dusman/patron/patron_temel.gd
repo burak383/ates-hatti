@@ -610,6 +610,9 @@ func _start_death() -> void:
 	air = false
 	pos.y = floor_y
 	dunya.puan_ekle(puan)
+	# v5.44 başarım: 3+ silah parçalı patron, bütün parçaları yok edilerek öldü (SİLAHSIZLANDIRMA)
+	if parcalar.size() >= 3 and parcalar.all(func(q): return not q.canli()):
+		Skor.olay("silahsiz")
 	DusenEsya.dusur(self)              # v5.43: ara patron kredi saçar / kask bırakır (boss_* hiçbir şey)
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	_olum_hissi()                      # v5.35: donma + flaş

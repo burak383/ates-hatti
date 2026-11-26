@@ -1,6 +1,31 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.44: TELSİZ KONUŞMALARI + 57 BAŞARIM (kullanıcının metinleri)
+-----------------------------------------------------------------
+* v5.44: TELSİZ KUTUSU (game/sahne/telsiz_kutusu.gd): alt orta şeritte yarı saydam koyu kutu, solda 18x16 portre,
+  konuşanın adı + daktilo yazısı; satır başına ~1,5 sn + uzunluğu kadar; ATEŞ / START bir sonraki satıra geçer; oyun
+  duraklatılınca bekler. KOMUTAN'ın portresi kodla çizilir; MAVİ / KIZIL Gorunum.portre. Tek oyuncuda MAVİ ve KIZIL kendi
+  adı ve portresiyle konuşur; iki oyuncuda P1 = MAVİ, P2 = KIZIL (P1 KIZIL MUHAFIZ ise roller yer değiştirir).
+  Yanıp sönme yok (kutu yavaşça belirir / söner).
+* v5.44: veri: araclar/metin/telsiz_uret.py (kaynak TR metin + EN çeviri) -> assets/dil/telsiz.json
+  {bölüm: {giris, cikis}, ara11, final21, gizli}. Bölüm girişi: Main._start_level (_telsiz_giris, CanvasLayer 11, kontrol
+  noktasından devamda gösterilmez). Bölüm çıkışı: GecisSinematik her _adim()'de kutuyu bir kare ilerletir; satırlar
+  t=40..690 arasına sığacak şekilde orantılanır. L11: ARA SAHNE anlatımı (italik, portresiz; Yazi.egik eklendi) çıkış
+  konuşmalarından ÖNCE; L21: FİNAL anlatımı SONRA. GİZLİ SON ekranı artık kullanıcının metnini gösteriyor.
+* v5.44: yalnız hikâye modunda; AYARLAR > TELSİZ (Ayar.telsiz, ayarlar.cfg [ayar] telsiz, varsayılan AÇIK).
+  Test: --telsiz-test botta / arcade'de de gösterir.
+* v5.44: BAŞARIMLAR 57: 25 eski + 40 yeni - 8 birleşme (ilk_kan, asama1, asama2, seviye3, ikili, ilk_s, hepsi_s,
+  patron_hasarsiz eski kimliklerini korur; ad + açıklama kullanıcınınki). Gizli (asama1, asama2, bes_parca, gercek)
+  açılana dek listede ??? görünür. SİLAHSIZLANDIRMA: 3+ parçalı patron bütün parçaları yok edilerek ölür.
+  DİŞLERİNİ SÖKTÜM (eski patron_hasarsiz) koşulu aynen: patronu hiç vurulmadan yen. Yeni sayaçlar basarimlar.json
+  sayac içinde (yuzler: kullanılan görünümler); S dereceleri sayac.s_bolumler + Ayar.dereceler'den, madalyalar
+  Ayar.madalyalar'dan. Basarimlar.STEAM = {id: "ACH_..."} sözlüğü (Steam entegrasyonu yok). Başarım listesi iki satırlı
+  (ad + açıklama), sayfa başına 5.
+* v5.44: yeni olaylar: Skor.olay harcama, silahsiz, parca, gizli_son, sogutma, yukleme_oldur, atilma, yatarak_oldur,
+  merdiven, dalis, dron, kalkan_engel, yedek, kaplan, arka_topcu, siper, carpan5, madalya (+ bolum olayına tek_vurus,
+  gorunumler). Başarım adları / açıklamaları ve TELSİZ için assets/dil/en.json eklendi.
+
 v5.43: ANA MENÜ DÜZENİ (2. tur) VE OPERASYON HAZIRLIĞI
 -------------------------------------------------------
 * v5.43: ana menü 5 satır: TEK OYUNCU | İKİ OYUNCU (yarım plakalar, sol/sağ), ÖZEL MODLAR, AYARLAR, DİĞER, ÇIKIŞ.

@@ -55,6 +55,12 @@ enum { KUCUK, BUYUK }
 		aralik = v
 		queue_redraw()
 
+## v5.44: italik (0 = dik; 0,25 civarı hafif yatık): her satır taban çizgisinden yana kaydırılır.
+@export var egik := 0.0:
+	set(v):
+		egik = v
+		queue_redraw()
+
 const DOSYA := ["kucuk", "buyuk"]
 static var _fonts := {}
 
@@ -133,6 +139,9 @@ func _draw() -> void:
 			elif hiza == Hiza.SAG:
 				x = -w * s
 			var y := li * float(meta.line) * s
+			if egik != 0.0:
+				var taban := y + float(meta.cap) * s
+				draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-egik, 1), Vector2(egik * taban, 0)))
 			for i in line.length():
 				var g: Array = _glyph(meta, line[i])
 				if int(g[1]) > 0:
@@ -147,3 +156,5 @@ func _draw() -> void:
 						draw_texture_rect_region(tex, Rect2(pos - Vector2(s, s) + off, Vector2(int(g[1]) + 2, int(g[2]) + 2) * s),
 							Rect2(int(g[0]), ch_h, int(g[1]) + 2, int(g[2]) + 2), c)
 				x += (float(g[5]) + aralik) * s
+		if egik != 0.0:
+			draw_set_transform_matrix(Transform2D.IDENTITY)

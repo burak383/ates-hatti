@@ -296,6 +296,7 @@ func _bosalt_dene() -> void:
 		bosaltti = true
 		_dalga()
 		oyuncu.dunya.yazi("SOĞUTMA DALGASI!", oyuncu.global_position + Vector2(0, -56), Color("8ae0ff"))
+		Skor.olay("sogutma")
 	else:
 		kilit += ISI_CEZA
 		kilit_bas += ISI_CEZA
