@@ -218,7 +218,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_14": [
-		{"resim": "kanal_giris", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "kanal_giris", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Kovan şehrin altına iniyor. Kanallar yumurta dolu."],
 			["MAVİ", "Eski hamamların altında bir şey uyanmış. Ninem anlatırdı: yılanların şahı..."],
 			["MAVİ", "Şahmeran."],
