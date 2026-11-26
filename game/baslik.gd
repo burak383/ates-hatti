@@ -177,6 +177,7 @@ const LOGO_OLCEK := 0.9
 const SLOGAN_Y := 57.0           # slogan şeridinin üstü
 const YARDIM_RENK := Color(0.56, 0.55, 0.64)
 const ALT_BANT := 222.0          # alttaki koyu bandın üstü (tek satır yardım yazısı)
+var MOBIL := OS.has_feature("mobile")   # v5.52: iOS / Android (ÇIKIŞ, TAM EKRAN, TEST BOTU satırları yok)
 const GORUNUR_SATIR := 5         # alt sayfalarda aynı anda görünen satır (fazlası kayar)
 
 
@@ -866,7 +867,9 @@ func _sayfa_kur(ad: String) -> void:
 		"ana":
 			# v5.43 (2. tur): 5 satır; TEK OYUNCU | İKİ OYUNCU yan yana yarım plakalar (sol / sağ seçer)
 			satirlar = [["basla", "TEK OYUNCU"], ["modlar", "ÖZEL MODLAR"], ["ayarlar", "AYARLAR"],
-				["diger", "DİĞER"], ["cikis", "ÇIKIŞ"]]
+				["diger", "DİĞER"]]
+			if not MOBIL:      # v5.52: iOS'ta çıkış yok
+				satirlar.append(["cikis", "ÇIKIŞ"])
 		"diger":
 			satirlar = [["enler", "EN İYİLER"], ["kontrol", "KONTROLLER"], ["jenerik", "JENERİK"], ["geri", "GERİ"]]
 		"hazir":
@@ -890,6 +893,11 @@ func _sayfa_kur(ad: String) -> void:
 			genislik = 236.0
 			satirlar = [["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"], ["grafik", "GRAFİK"],
 				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["titresim", "TİTREŞİM"], ["donma", "KISA DONMA"], ["geri", "GERİ"]]
+			# v5.52: dokunmatik cihazda: boyut / şeffaflık / düşük kalite satırları en üstte; iOS'ta TAM EKRAN yok
+			if Dokunmatik.kullanilabilir():
+				satirlar = [["dboyut", "DOKUNMATİK BOYUT"], ["dalfa", "DOKUNMATİK ŞEFFAFLIK"], ["dusuk", "MOBİL DÜŞÜK KALİTE"]] + satirlar
+			if MOBIL:
+				satirlar = satirlar.filter(func(r: Array) -> bool: return r[0] != "tamekran")
 		"isik":
 			# v5.32: ışığa duyarlı epilepsi için ayrı sayfa (Erisim)
 			genislik = 262.0
@@ -908,6 +916,8 @@ func _sayfa_kur(ad: String) -> void:
 			genislik = 250.0
 			satirlar = [["arcade", "ARCADE"], ["meydan", "MEYDAN OKUMA"], ["magaza", "MAĞAZA"], ["tekvurus", "TEK VURUŞ"],
 				["zorluk", "ZORLUK"], ["testbotu", "TEST BOTU"], ["geri", "GERİ"]]
+			if MOBIL:
+				satirlar = satirlar.filter(func(r: Array) -> bool: return r[0] != "testbotu")
 		"magaza":
 			# Her yetenek için bir satır; satır kimliği "y_" + yetenek kimliğidir.
 			genislik = 260.0
@@ -1361,6 +1371,12 @@ func _deger(id: String) -> String:
 			return "< HD-2D >" if Ayar.grafik_hd else "< KLASİK >"
 		"tamekran":
 			return "< AÇIK >" if Ayar.tam_ekran else "< KAPALI >"
+		"dboyut":
+			return "< %%%d >" % Ayar.dokunmatik_boyut
+		"dalfa":
+			return "< %%%d >" % Ayar.dokunmatik_alfa
+		"dusuk":
+			return "< AÇIK >" if Ayar.mobil_dusuk else "< KAPALI >"
 		# v5.32: oyun hissi
 		"sarsinti":
 			return "< %s >" % Ayar.SARSINTI_ADLARI[_sarsinti_sira()]
@@ -1399,6 +1415,12 @@ func _aciklama(id: String) -> String:
 		return "%s\nKREDİ %d, TAKILI %d / %d" % [str(Magaza.bul(id.substr(2)).aciklama), Ayar.kredi,
 			Ayar.yetenek_takili.size(), Magaza.TAKILI_SINIR]
 	match id:
+		"dboyut":
+			return "Ekrandaki düğmelerin büyüklüğü."
+		"dalfa":
+			return "Düğmelerin saydamlığı. Yüksek değer: daha belirgin."
+		"dusuk":
+			return "Işık ve parlama efektlerini kapatır; telefon daha az ısınır."
 		"tekvurus":
 			return "Klasik Contra: her zorlukta tek vuruşta ölürsün.\nKarşılığında bölüm kredisi 1,5 kat."
 		"magaza":
@@ -1604,6 +1626,8 @@ func _physics_process(_delta: float) -> void:
 	var now: int = input_source.call() if input_source.is_valid() else 0
 	var hit := now & ~held
 	held = now
+	hit |= dokunma_hit      # v5.52: dokunma / fare tıklaması
+	dokunma_hit = 0
 	if t < 12:
 		return
 	if sayfa == "giris":
@@ -1636,6 +1660,54 @@ func _physics_process(_delta: float) -> void:
 		_sec(ids[satir])
 	elif hit & (Girdi.SELECT | Girdi.ATES):
 		_geri()
+
+
+## v5.52: dokunma / fare. `p` oyun resmi koordinatı (426x240). Satıra dokun = seç; seçili
+## satıra tekrar dokun = onayla; değer satırında soldaki / sağdaki < > bölgesi değeri değiştirir.
+## Eylem bir sonraki fizik karesinde normal tuş basışı gibi işlenir (dokunma_hit).
+var dokunma_hit := 0
+
+
+func tikla(p: Vector2) -> bool:
+	if cikis > 0 or t < 12:
+		return true
+	if sayfa == "giris":
+		if t > 20:
+			dokunma_hit |= Girdi.START
+		return true
+	var q := p - sayfa_kok.position
+	for i in ids.size():
+		var rc: Rect2 = satir_rect[i]
+		if rc.size.x <= 0.0 or not rc.has_point(q):
+			continue
+		var id: String = ids[i]
+		var degerli: bool = degerler[i].text.begins_with("<") or id in ["muzik", "efekt"]
+		if sayfa == "ana" and i == 0:
+			# TEK OYUNCU | İKİ OYUNCU yarım plakaları
+			var iki_mi := q.x >= rc.position.x + rc.size.x / 2.0
+			if (Ayar.oyuncu_sayisi == 2) != iki_mi:
+				satir = 0
+				_degistir("basla", 1)
+				return true
+		if i != satir:
+			satir = i
+			Ses.play("menu")
+			_guncelle()
+			if not (degerli and (q.x < rc.position.x + 26.0 or q.x > rc.end.x - 26.0)):
+				return true
+		if degerli and q.x < rc.position.x + 26.0:
+			dokunma_hit |= Girdi.SOL
+		elif degerli and q.x > rc.end.x - 26.0:
+			dokunma_hit |= Girdi.SAG
+		else:
+			dokunma_hit |= Girdi.START
+		return true
+	if sayfa == "enler" or sayfa == "jenerik":
+		if p.x < ORTA - 70.0:
+			dokunma_hit |= Girdi.SOL
+		elif p.x > ORTA + 70.0:
+			dokunma_hit |= Girdi.SAG
+	return true
 
 
 ## Yukarı / aşağı: bir sonraki satır (sarar).
@@ -1693,6 +1765,15 @@ func _degistir(id: String, step: int) -> void:
 			Ayar.ayar_degisti()
 		"tamekran":
 			Ayar.tam_ekran = not Ayar.tam_ekran
+			Ayar.ayar_degisti()
+		"dboyut":
+			Ayar.dokunmatik_boyut = clampi(Ayar.dokunmatik_boyut + step * 10, 60, 160)
+			Ayar.ayar_degisti()
+		"dalfa":
+			Ayar.dokunmatik_alfa = clampi(Ayar.dokunmatik_alfa + step * 5, 15, 80)
+			Ayar.ayar_degisti()
+		"dusuk":
+			Ayar.mobil_dusuk = not Ayar.mobil_dusuk
 			Ayar.ayar_degisti()
 		"sarsinti":
 			Ayar.sarsinti = clampi(_sarsinti_sira() + step, 0, Ayar.SARSINTI_ADLARI.size() - 1) * Ayar.SARSINTI_ADIM

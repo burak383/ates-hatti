@@ -70,7 +70,7 @@ var _tema := {}
 
 
 static func hd() -> bool:
-	return Ayar.grafik_hd
+	return Ayar.hd_etkin()
 
 
 ## A radial light picture (white in the middle, fading to nothing).
