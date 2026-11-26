@@ -246,7 +246,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_18": [
-		{"resim": "kalinti_kesif", "kaydir": Vector2(-40, 0), "satirlar": [
+		{"resim": "kalinti_kesif", "kaydir": Vector2(0, 0), "satirlar": [
 			["MAVİ", "Bu kuleler binlerce yıllık. Üstlerindeki işaretler... kovanınkiyle aynı."],
 			["KIZIL", "Daha önce de gelmişler. Masallar o savaştan kalma: Tepegöz, Şahmeran... hepsi."],
 			["ALBAY AKSOY", "Eski kahramanlar onları yenip uyutmuş. Nasıl yaptıklarını öğrenin."],
