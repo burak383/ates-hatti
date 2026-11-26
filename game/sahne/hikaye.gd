@@ -95,7 +95,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_4": [
-		{"resim": "reaktor_sonu", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "reaktor_sonu", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Reaktör sustu. O yılan... canlı dokuyla makinenin karışımıydı."],
 		]},
 		{"resim": "sehir_harita", "kaydir": Vector2(0, -8), "satirlar": [
