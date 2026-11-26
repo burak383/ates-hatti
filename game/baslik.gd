@@ -1204,7 +1204,7 @@ func _enler_goster() -> void:
 			var t: Dictionary = Basarimlar.TANIM[id]
 			var acik := Skor.acik(id)
 			var gizli: bool = Basarimlar.gizli_mi(id) and not acik    # v5.44: gizli + kilitli: ad ve açıklama ???
-			var y := ust + 21 + (i - bas) * 21
+			var y := ust + 30 + (i - bas) * 21
 			var ik := IkonCiz.new()
 			ik.ikon = str(t.simge) if acik else ""
 			ik.position = Vector2(x0 + 12, y + 2)
