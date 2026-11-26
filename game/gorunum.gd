@@ -35,12 +35,16 @@ const PALETLER := {
 		[[211, 245, 255], [238, 205, 140]], [[118, 179, 200], [86, 140, 80]],
 		[[225, 36, 15], [223, 59, 9]], [[140, 32, 33], [150, 40, 8]], [[239, 90, 90], [240, 110, 50]],
 		[[230, 122, 93], [238, 140, 70]], [[255, 180, 150], [255, 205, 150]],
+		# v5.45: yeni Mavi Komando'nun ek renkleri (araclar/grafik/v545/palet.json), parlaklığa göre aynı aile
+		[[42, 100, 198], [40, 64, 37]], [[79, 6, 11], [66, 18, 4]], [[7, 194, 208], [86, 140, 80]], [[61, 130, 233], [48, 79, 44]], [[21, 42, 98], [19, 30, 18]], [[73, 231, 244], [160, 205, 120]], [[89, 120, 176], [47, 77, 43]], [[182, 7, 17], [141, 38, 8]],
 	],
 	"mor": [
 		[[121, 155, 244], [91, 46, 141]], [[28, 89, 140], [56, 26, 91]], [[149, 175, 247], [132, 81, 192]],
 		[[211, 245, 255], [211, 177, 247]], [[118, 179, 200], [70, 200, 215]],
 		[[225, 36, 15], [246, 197, 68]], [[140, 32, 33], [200, 146, 34]], [[239, 90, 90], [251, 214, 94]],
 		[[230, 122, 93], [251, 222, 120]], [[255, 180, 150], [255, 232, 170]],
+		# v5.45: yeni Mavi Komando'nun ek renkleri (araclar/grafik/v545/palet.json), parlaklığa göre aynı aile
+		[[42, 100, 198], [64, 30, 102]], [[79, 6, 11], [88, 64, 15]], [[61, 130, 233], [76, 37, 119]], [[21, 42, 98], [31, 14, 50]], [[89, 120, 176], [74, 36, 117]], [[182, 7, 17], [188, 137, 32]],
 	],
 }
 
@@ -179,7 +183,8 @@ static func portre(no: int) -> Texture2D:
 	var anahtar := "%s_%s_%s" % [on, str(c.palet), "2" if c.ikinci else "1"]
 	if _portre_onbellek.has(anahtar):
 		return _portre_onbellek[anahtar]
-	var yol := "res://assets/v36/hud/portre_%s%s.png" % [on, "_2" if c.ikinci else ""]
+	var dosya := "pgn" if (on == "pg" and not OyuncuGorunum.ESKI_MAVI_V545) else on     # v5.45: yeni Mavi Komando portresi
+	var yol := "res://assets/v36/hud/portre_%s%s.png" % [dosya, "_2" if c.ikinci else ""]
 	var tex: Texture2D = load(yol)
 	var tablo: Array = PALETLER.get(str(c.palet), [])
 	if tex and on == "pg" and not tablo.is_empty():

@@ -97,7 +97,7 @@ static func portre_al(kim: String, iki: bool) -> Texture2D:
 		var p1_kizil: bool = Gorunum.secili(1) == "kizil"
 		var no := 1 if (kim == "MAVİ") != p1_kizil else 2
 		return Gorunum.portre(no)
-	return load("res://assets/v36/hud/portre_%s.png" % ("pg" if kim == "MAVİ" else "km"))
+	return load("res://assets/v36/hud/portre_%s.png" % (("pg" if OyuncuGorunum.ESKI_MAVI_V545 else "pgn") if kim == "MAVİ" else "km"))
 
 
 static var _komutan: Texture2D

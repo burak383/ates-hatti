@@ -1135,7 +1135,7 @@ func _onizleme_guncelle() -> void:
 		if on in ["o7", "km"]:
 			anahtar = "%s_%s" % [on, "bekle_1" if (t / 30) % 2 == 1 else "dur"]
 		else:
-			anahtar = "pg_bekle_%d" % ((t / 10) % 8)
+			anahtar = "pg_bekle_%d" % ((t / 10) % OyuncuGorunum.BEKLE_N)
 		var acik := Gorunum.acik_mi(str(g.id))
 		var imza := str(g.id) + str(acik)
 		if _kar_mat[i] != imza:

@@ -19,6 +19,9 @@ const UST_DIR := "res://assets/v57/sprite"
 const EFEKT_DIR := "res://assets/v542/efekt"
 ## v5.43: kullanıcının eşya sayfası (esya_kapsul_, esya_sandik_, esya_kalkan_: 4 kareli parıltı döngüleri).
 const ESYA_DIR := "res://assets/v543/esya"
+## v5.45: yeni Mavi Komando (OyuncuGorunum.ESKI_MAVI_V545 false iken): eski pg_* kareleri kaldırılır, yerine
+## assets/v545/oyuncu karelerine harita.json ile bağlı pg_* anahtarları gelir (eski + yeni karışmaz).
+const MAVI_DIR := "res://assets/v545/oyuncu"
 var ust := {}       # anahtar -> [Texture2D, ox, oy]
 
 var eksik:= { }
@@ -60,6 +63,33 @@ func _ust_yukle() -> void:
 			var yol: String = dizin.path_join(k + ".png")
 			if ResourceLoader.exists(yol):
 				ust[k] = [load(yol), float(c[k][0]), float(c[k][1])]
+	if not OyuncuGorunum.ESKI_MAVI_V545:
+		_mavi_yukle()
+
+
+func _mavi_yukle() -> void:
+	for k in ust.keys():
+		if str(k).begins_with("pg_"):
+			ust.erase(k)
+	for k in index.keys():
+		if str(k).begins_with("pg_"):
+			index.erase(k)
+	var cj: String = MAVI_DIR.path_join("capalar.json")
+	var hj: String = MAVI_DIR.path_join("harita.json")
+	if not FileAccess.file_exists(cj) or not FileAccess.file_exists(hj):
+		return
+	var c = JSON.parse_string(FileAccess.get_file_as_string(cj))
+	var h = JSON.parse_string(FileAccess.get_file_as_string(hj))
+	if not (c is Dictionary and h is Dictionary):
+		return
+	var ham := {}
+	for k in c:
+		var yol: String = MAVI_DIR.path_join(k + ".png")
+		if ResourceLoader.exists(yol):
+			ham[k] = [load(yol), float(c[k][0]), float(c[k][1])]
+	for k in h:
+		if ham.has(h[k]):
+			ust[k] = ham[h[k]]
 
 
 ## v5.42: `ust` karesini bir CanvasItem'ın _draw()'ında `p` çapa noktasına çizer (silah kapsülü).
