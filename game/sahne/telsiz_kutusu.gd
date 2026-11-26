@@ -3,7 +3,7 @@
 ## yazısı. Metinler assets/dil/telsiz.json (araclar/metin/telsiz_uret.py üretir):
 ##   {"1": {"giris": [[konusan, tr, en]], "cikis": [...]}, ..., "ara11": [tr, en], "final21": [tr, en],
 ##    "gizli": [[konusan, tr, en]]}
-## Konuşan: KOMUTAN (portresi kodla çizilir), MAVİ, KIZIL ya da "" (anlatım: portresiz, italik).
+## Konuşan: KOMUTAN (ekranda ALBAY AKSOY, portresi assets/hikaye/portre_aksoy_telsiz.png), MAVİ, KIZIL ya da "" (anlatım: portresiz, italik).
 ## Tek oyuncuda MAVİ ve KIZIL kendi adı ve portresiyle konuşur; iki oyuncuda P1 = MAVİ, P2 = KIZIL
 ## (P1 KIZIL MUHAFIZ ise roller yer değiştirir). Her satır ~1,5 sn + uzunluğu kadar kalır;
 ## ATEŞ / START bir sonraki satıra geçirir (oyun içinde `atla_cb`). Oyun duraklatılınca bekler.
@@ -86,7 +86,7 @@ static func _satir(sat: Array, iki: bool) -> Dictionary:
 	var kim := str(sat[0])
 	if kim == "":
 		return _anlatim([sat[1], sat[2] if sat.size() > 2 else sat[1]])
-	return {"kim": kim, "ad": kim, "metin": _dilli(sat), "portre": portre_al(kim, iki), "egik": false}
+	return {"kim": kim, "ad": gorunen_ad(kim), "metin": _dilli(sat), "portre": portre_al(kim, iki), "egik": false}
 
 
 ## Konuşanın portresi. İki oyuncuda MAVİ = P1, KIZIL = P2 (P1 KIZIL MUHAFIZ ise yer değiştirir).
@@ -101,40 +101,18 @@ static func portre_al(kim: String, iki: bool) -> Texture2D:
 
 
 static var _komutan: Texture2D
-## 18x16 KOMUTAN portresi: kodla çizilir (bere, kulaklık, kır sakal).
+## v5.45: 18x16 ALBAY AKSOY portresi (kullanıcının çizimi, alan ortalamalı küçültme; araclar/grafik/v545/karargah.py).
 static func komutan_portresi() -> Texture2D:
-	if _komutan != null:
-		return _komutan
-	var img := Image.create(18, 16, false, Image.FORMAT_RGBA8)
-	img.fill(Color("1c2433"))
-	var r := func(x: int, y: int, w: int, h: int, c: Color) -> void:
-		for yy in range(y, y + h):
-			for xx in range(x, x + w):
-				img.set_pixel(xx, yy, c)
-	r.call(2, 12, 14, 4, Color("3b4a2c"))       # üniforma
-	r.call(7, 12, 4, 1, Color("d9b84a"))        # yaka
-	r.call(7, 10, 4, 3, Color("b88a6a"))        # boyun
-	r.call(4, 5, 10, 7, Color("e0b08c"))        # yüz
-	r.call(5, 10, 8, 2, Color("c8c8d0"))        # sakal
-	r.call(7, 11, 4, 1, Color("a0a0aa"))
-	r.call(6, 6, 2, 1, Color("9a9aa4"))         # kaşlar
-	r.call(10, 6, 2, 1, Color("9a9aa4"))
-	r.call(6, 7, 2, 1, Color("1c1420"))         # gözler
-	r.call(10, 7, 2, 1, Color("1c1420"))
-	r.call(8, 8, 2, 2, Color("c89572"))         # burun
-	r.call(3, 2, 12, 3, Color("4d6236"))        # bere
-	r.call(2, 5, 14, 1, Color("34452a"))        # siperlik
-	r.call(8, 3, 2, 2, Color("e6c24a"))         # rozet
-	r.call(3, 6, 1, 4, Color("2a2a32"))         # kulaklık
-	r.call(4, 10, 3, 1, Color("2a2a32"))
-	for i in 18:
-		img.set_pixel(i, 0, Color("0b0f18"))
-		img.set_pixel(i, 15, Color("0b0f18"))
-	for j in 16:
-		img.set_pixel(0, j, Color("0b0f18"))
-		img.set_pixel(17, j, Color("0b0f18"))
-	_komutan = ImageTexture.create_from_image(img)
+	if _komutan == null:
+		_komutan = load("res://assets/hikaye/portre_aksoy_telsiz.png")
 	return _komutan
+
+
+## v5.45: veri dosyasındaki "KOMUTAN" ekranda ALBAY AKSOY (EN: COL. AKSOY) görünür.
+static func gorunen_ad(kim: String) -> String:
+	if kim == "KOMUTAN":
+		return "COL. AKSOY" if Dil.ingilizce() else "ALBAY AKSOY"
+	return kim
 
 
 # ----------------------------------------------------------- akış ----
