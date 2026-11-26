@@ -74,10 +74,9 @@ def arkalar():
     # helipad: ön kenar (duvar üstü) kaynakta y~790 -> 4.0x; zemin 198'e inecek (ayak platformun içinde)
     yaz(koyulas(kapak(hel, W / 1672.0 * 1.06, (0, 790), (0, 214))), "arka_helipad.png")
     # bant arka planları (set_b): kaynak ~3.4-3.9:1, 426x240'a kapak kırpma = yükseklik tam, genişlik kırpılır
-    nehir = set_b[478:684, 846:1662]        # 816x206
-    # iskele güvertesi (kaynak y~630-645 mutlak -> bant içi ~160) 180'e (iskele x<180, tekne x 160-340)
-    s = 240.0 / 206.0 * 1.0
-    yaz(koyulas(kapak(nehir, s, (330, 168), (130, 182))), "arka_nehir.png")
+    # v5.50: kullanıcının tam çözünürlüklü yazısız nehri (1672x941); iskele güvertesi ön kenarı y~795 -> 182
+    nehir = yukle("arka_nehir.png")
+    yaz(koyulas(kapak(nehir, W / 1672.0 * 1.06, (0, 795), (0, 166))), "arka_nehir.png")
     buzul = set_b[698:934, 846:1662]        # 816x236
     yaz(koyulas(kapak(buzul, 1.04 * 240.0 / 236.0, (500, 172), (213, 196))), "arka_buzul.png")
     firla = set_b[698:934, 10:828]

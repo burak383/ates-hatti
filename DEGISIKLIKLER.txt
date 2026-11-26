@@ -1,3 +1,5 @@
+v5.51: Tekne geçişinin açılışında kullanıcının tam çözünürlüklü, yazısız nehir ve iskele çizimi (eski kırpılmış nehrin yerine).
+
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
