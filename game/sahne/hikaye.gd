@@ -77,7 +77,7 @@ const SAHNE := {
 		]},
 	],
 	"brifing_2": [
-		{"resim": "karakol_safak", "kaydir": Vector2(-30, 0), "satirlar": [
+		{"resim": "karakol_safak", "kaydir": Vector2(0, 0), "satirlar": [
 			["MAVİ", "Karakol bizde. Zehir Tankı'nın enkazında bir veri çipi buldum."],
 		]},
 		{"resim": "cip", "kaydir": Vector2(0, 0), "satirlar": [
