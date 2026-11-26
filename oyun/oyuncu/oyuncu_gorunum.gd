@@ -30,7 +30,7 @@ const KOS_SATIR := {0x01: "n", 0x02: "n", 0x03: "n", 0x04: "n", 0x05: "n",
 	0x06: "f", 0x07: "f", 0x08: "f", 0x09: "f", 0x0a: "f",
 	0x0c: "u", 0x0d: "u", 0x0e: "u", 0x0f: "u", 0x10: "u",
 	0x11: "d", 0x12: "d", 0x13: "d", 0x14: "d", 0x15: "d"}
-const KOS_KARE := KosFaz.KARE       # v5.36: KOMANDO koşu döngüsündeki kare sayısı (40)
+const KOS_KARE := KosFaz.KARE       # v5.36: KOMANDO koşu döngüsündeki kare sayısı (40; v5.52 yeni Mavi: 8)
 const HAVA_NISAN := ["y", "u", "f", "d", "f", "f", "a", "f", "f", "d", "f", "u", "y"]
 const AYAK := 18.0                  # karelerin kökü ayağın bu kadar üstünde
 ## v5.43: KOMANDO (pg_*) ek hareket sayfası (araclar/grafik/v543/oyuncu_ek.py): takla, yatarak ateş,
@@ -562,7 +562,10 @@ func _anahtar() -> String:
 		elif g.x != zincir[satir]:
 			satir = ["d", duz, "u"][g.x]
 		# v5.43: çapraz yukarı koşu: kullanıcının 8 karelik döngüsü (ayak kilidi dx yok; 52 px / döngü)
-		if not ESKI_OYUNCU_EK and satir == "u" and Sprites.has("pg_kos8_u_0"):
+		# v5.52: yeni Mavi Komando: 8 karelik çapraz yukarı koşu (ck), düz koşuyla aynı faz (KosFaz.kare), kendi ayak kilidi DX_U
+		if not ESKI_MAVI_V545 and satir == "u":
+			sprite.position.x = float(KosFaz.dx_u(_kos)) * (-1.0 if o.sola else 1.0)
+		elif not ESKI_OYUNCU_EK and satir == "u" and Sprites.has("pg_kos8_u_0"):
 			sprite.position.x = 0.0
 			return "pg_kos8_u_%d" % (posmod(_kos, OZEL_KOS_DONGU) * 8 / OZEL_KOS_DONGU)
 		# v5.31: koşu 24 kare (RIFE ara kareleri, araclar/grafik/v531); döngü
