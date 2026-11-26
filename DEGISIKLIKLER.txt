@@ -1,6 +1,25 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.50: GEÇİŞ ARKA PLANLARI + METAL KARNE PANELİ + DERECE MADALYALARI
+-------------------------------------------------------------------
+* v5.50: geçiş sinematiğinin ilk sahnesi (biniş) düz gün batımı yerine kullanıcının arka planlarını kullanır (426x240, alan ortalaması,
+  oyunda nearest): kamyon -> arka_karakol (1-2, 4, 6, 12, 13, 17); kamyon 5. bölümden -> karlı üs (arka_buzul; 4 NEON ŞEHİR karlı değil,
+  karakolda kaldı); helikopter -> arka_helipad (magma / helipad); tekne -> nehir + iskele (arka_nehir; kodla çizilen iskele kalktı, sadece
+  dalga çizgileri kaldı). Mekik: fırlatma üssü YALNIZ yerden yörüngeye kalkışta (9->10, 19->20); sabit roketi yüzünden yörüngeden dönüş
+  (10->11), 20->21 ve Dünya'ya dönüş (21->0) eski gün batımı gökyüzünde kaldı.
+* v5.50: zemin hizası: kamyon tekerleği / tekne su çizgisi / helikopter ayağı (AYARLAR_V549, ZEMIN 198) arka plandaki yol / iskele güvertesi /
+  helipad üstüne oturtuldu (fizik koordinatları değişmedi, sadece görsel hiza). Bant kaynaklar (3.4-3.9:1) kapak kırpmayla 16:9'a; 1.0-1.2x
+  büyütme Lanczos. Kalkışta (heli / mekik) görüntü rijit biçimde aşağı kayar, üstte açılan boşluk koyu mora geçer. Sol altta (levha + telsiz
+  kutusu) ve genel olarak hafif koyulaştırıldı. Telsiz kutusu çerçevenin soluna sığacak şekilde daraltıldı (genişlik 226).
+* v5.50: karne paneli set_b'nin metal çerçevesi (assets/gecis/panel_v550.png, 186x233, TEK tip ölçek 0.52: perçinler / köşeler bozulmaz,
+  9-dilim gerekmedi). Yazılar iç alana taşındı (x 259-405, y 40-220); satır aralığı 12, 2 oyunculuda rozet satırı en çok 2.
+* v5.50: derece madalyaları gecis_set_a'dan: S altın, A gümüş, B bronz (harfler madalyonun parçası, 44 px genişlik); C = bronz madalyanın
+  harfi silinip gri tonlanmış, üstüne "C" çizilmiş. Harf yerine madalya aynı damga animasyonuyla (2.2x -> 1.5x -> 1x) oturur.
+  set_b'nin yıldız madalyaları kullanılmadı (altın olanda zaten bir S var, gümüş / bronzda harf yok).
+* v5.50: üretici araclar/grafik/v548/gecis_arka.py (arka planlar, panel, madalyalar). GecisSinematik.ESKI_GECIS_V550 := false;
+  true yapılırsa eski gökyüzü + düz kutu + harf derecesi + eski panel yerleşimi geri gelir.
+
 v5.49: YENİ GEÇİŞ ARAÇLARI (kullanıcının 4 kareli sayfaları)
 -----------------------------------------------------------
 * v5.49: geçiş sinematiğinde kamyon, helikopter, tekne ve mekik kullanıcının yeni çizimleri (araclar/grafik/v548/kaynak/arac_*.png).

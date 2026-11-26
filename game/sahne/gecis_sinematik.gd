@@ -35,6 +35,22 @@ const ESKI_GECIS := false
 ## mekik 4 kare). `true` yapılırsa v5.42 araçları ve ayarları (AYARLAR_YENI) geri gelir.
 const ESKI_ARAC_V549 := false
 const ESKI_V542 := ESKI_GECIS or ESKI_ARAC_V549
+## v5.50: kullanıcının yeni açılış arka planları (araç / bölüme göre; araclar/grafik/v548/gecis_arka.py ->
+## assets/gecis/arka_*.png), metal karne çerçevesi (panel_v550.png) ve derece madalyaları (madalya_S/A/B/C.png).
+## `true` yapılırsa eski gün batımı gökyüzü + düz karne kutusu + harf derecesi geri gelir.
+const ESKI_GECIS_V550 := false
+const ARKA_KARAKOL := "res://assets/gecis/arka_karakol.png"
+const ARKA_HELIPAD := "res://assets/gecis/arka_helipad.png"
+const ARKA_NEHIR := "res://assets/gecis/arka_nehir.png"
+const ARKA_BUZUL := "res://assets/gecis/arka_buzul.png"
+const ARKA_FIRLATMA := "res://assets/gecis/arka_firlatma.png"
+const PANEL_YOL := "res://assets/gecis/panel_v550.png"
+const PANEL_YER := Vector2(240.0, 4.0)       # çerçevenin sol üstü (186x233; iç alan x 256-408, y 40-220)
+const ETK_X := 246.0 if ESKI_GECIS_V550 else 259.0           # karne etiketlerinin x'i
+const DEGER_SAG := 412.0 if ESKI_GECIS_V550 else 405.0       # değerlerin sağ kenarı
+const SATIR_ADIM := 12.0
+const SATIR_Y0 := 20.0 if ESKI_GECIS_V550 else 40.0
+const MADALYA_X := 360.0 if ESKI_GECIS_V550 else 345.0       # derece (harf / madalya) merkezi
 const HELI_YOL := "res://assets/gecis/helikopter.png" if ESKI_GECIS else ("res://assets/gecis/helikopter2.png" if ESKI_ARAC_V549 else "res://assets/gecis/helikopter3.png")
 const MEKIK_YOL := "res://assets/gecis/mekik.png" if ESKI_GECIS else ("res://assets/gecis/mekik2.png" if ESKI_ARAC_V549 else "res://assets/gecis/mekik3.png")
 const HELI_N := 6 if ESKI_V542 else 4
@@ -95,6 +111,10 @@ var _yon := 1.0                 # aracın baktığı yön (1 sağ, -1 sol)
 var _rotor := 0.0
 var _satirlar: Array = []       # panel satırları
 var _derece_t := -1
+var _arka_tex: Texture2D        # v5.50: açılış arka planı (null: eski gökyüzü)
+var _arka_ust := Color.BLACK    # kalkışta üstte açılan boşluğun rengi
+var _panel_tex: Texture2D
+var _madalya: Sprite2D
 var _harf := "C"
 var _bonus := 0
 var _rozet_t0 := 0
@@ -210,6 +230,25 @@ const KAPAK_SURE := 16      # arka kapak inip kalkma süresi
 const KAPAK_N := 5          # kapak kare sayısı
 
 
+## Açılış (biniş) arka planı: araca / bölüme göre. "" = eski gün batımı gökyüzü.
+## Mekik: fırlatma üssü YALNIZ yerden yörüngeye kalkışta (9->10, 19->20); yörüngeden dönüş (10->11), yörünge
+## bölümleri (20->21) ve Dünya'ya dönüş (21->0) eski gökyüzünde kalır (üssün sabit roketi dönüşe uymaz).
+static func arka_yol(biten: int, gidilen: int) -> String:
+	if ESKI_GECIS_V550:
+		return ""
+	match arac_sec(biten, gidilen):
+		"kamyon":
+			return ARKA_BUZUL if biten == 5 else ARKA_KARAKOL
+		"heli":
+			return ARKA_HELIPAD
+		"tekne":
+			return ARKA_NEHIR
+		"mekik":
+			if gidilen in YORUNGE and not (biten in YORUNGE):
+				return ARKA_FIRLATMA
+	return ""
+
+
 static func arac_sec(biten: int, gidilen: int) -> String:
 	if gidilen == 0 or gidilen in YORUNGE:
 		return "mekik"
@@ -235,6 +274,12 @@ func _ready() -> void:
 	_yon = signf(_b.x - _a.x) if absf(_b.x - _a.x) > 0.5 else 1.0
 	if _yerli():
 		_zy = AYARLAR[_arac].zy
+	if not ESKI_GECIS_V550:
+		_panel_tex = load(PANEL_YOL)
+	var ayol := arka_yol(bolum, hedef)
+	if ayol != "":
+		_arka_tex = load(ayol)
+		_arka_ust = _arka_tex.get_image().get_pixel(0, 0)
 	_harf = ZaferEkrani.derece_hesap(ist)
 	_bonus = int(ZaferEkrani.BONUS[_harf])
 	# katmanlar (alttan üste)
@@ -287,6 +332,8 @@ func _ready() -> void:
 		_telsiz_k = TelsizKutusu.new()
 		_telsiz_k.oto = false
 		_telsiz_k.baslama_gecikmesi = 40
+		if not ESKI_GECIS_V550:
+			_telsiz_k.genislik = PANEL_YER.x - 10.0 - 6.0     # metal çerçevenin soluna sığar
 		_telsiz_k.kur(telsiz, 650)
 		add_child(_telsiz_k)
 	Ses.song("gecis2" if _perde2 else "gecis1")
@@ -469,16 +516,16 @@ func _yazilari_kur() -> void:
 		_bolum_no.position.y = 172.0
 		_ad.position.y = 183.0
 		_gorev.position.y = 200.0
-	_ipucu = _yazi(Vector2(Level.VIEW.x - 6, 228), "", Color("8a80a0"), Yazi.KUCUK, Yazi.Hiza.SAG)
+	_ipucu = _yazi(Vector2(Level.VIEW.x - 6 if ESKI_GECIS_V550 else PX - 4.0, 228), "", Color("8a80a0"), Yazi.KUCUK, Yazi.Hiza.SAG)
 
 
 # ------------------------------------------------------------ panel ----
 
 func _satir_ekle(etiket: String, tur: int, degerler: Array, bicim: String, renk := Color.WHITE) -> void:
-	var s := {"etiket": _yazi(Vector2(PX + 8, 0), etiket, Color("c8c0e0")), "tur": tur, "hedef": degerler,
+	var s := {"etiket": _yazi(Vector2(ETK_X, 0), etiket, Color("c8c0e0")), "tur": tur, "hedef": degerler,
 		"bicim": bicim, "y": [], "t0": 0, "bitti": false}
 	for i in degerler.size():
-		var v := _yazi(Vector2(Level.VIEW.x - 14 - (degerler.size() - 1 - i) * 52, 0), "", renk, Yazi.KUCUK, Yazi.Hiza.SAG)
+		var v := _yazi(Vector2(DEGER_SAG - (degerler.size() - 1 - i) * 52, 0), "", renk, Yazi.KUCUK, Yazi.Hiza.SAG)
 		v.visible = false
 		s.y.append(v)
 	s.etiket.visible = false
@@ -492,8 +539,8 @@ func _panel_kur() -> void:
 	_satir_ekle("PUAN", 0, [int(ist.get("puan", 0))], "%d", Color("ffffff"))
 	_satir_ekle("SÜRE", 0, [int(ist.get("sure", 0)) / 60], "sure")
 	if iki and not o1.is_empty():
-		_basliklar = [_yazi(Vector2(Level.VIEW.x - 66, 0), "1P", Color("6ab4ff"), Yazi.KUCUK, Yazi.Hiza.SAG),
-			_yazi(Vector2(Level.VIEW.x - 14, 0), "2P", Color("9be86a"), Yazi.KUCUK, Yazi.Hiza.SAG)]
+		_basliklar = [_yazi(Vector2(DEGER_SAG - 52, 0), "1P", Color("6ab4ff"), Yazi.KUCUK, Yazi.Hiza.SAG),
+			_yazi(Vector2(DEGER_SAG, 0), "2P", Color("9be86a"), Yazi.KUCUK, Yazi.Hiza.SAG)]
 		for b in _basliklar:
 			b.visible = false
 		_satir_ekle("ÖLDÜRÜLEN", 1, [int(o1.get("oldurulen", 0)), int(o2.get("oldurulen", 0))], "%d")
@@ -508,23 +555,23 @@ func _panel_kur() -> void:
 	_satir_ekle("DERECE BONUSU", 0, [_bonus], "+%d", Color("ffd66e"))
 	_satirlar[-1]["ozel"] = "derece"
 	_satir_ekle("KREDİ", 0, [kredi], "+%d", Color("8fe0ff"))
-	_derece_y = _yazi(Vector2(PX + 122, 0), _harf, Color({"S": "ffd66e", "A": "9fd27a", "B": "8ab4ff", "C": "c8c0e0"}[_harf]),
+	_derece_y = _yazi(Vector2(MADALYA_X, 0), _harf, Color({"S": "ffd66e", "A": "9fd27a", "B": "8ab4ff", "C": "c8c0e0"}[_harf]),
 		Yazi.BUYUK, Yazi.Hiza.ORTA)
 	_derece_y.visible = false
-	_hasarsiz_y = _yazi(Vector2(PX + 8, 0), "HASARSIZ!", Color("ff8a5a"))
+	_hasarsiz_y = _yazi(Vector2(ETK_X, 0), "HASARSIZ!", Color("ff8a5a"))
 	_hasarsiz_y.visible = false
-	_toplam_y = _yazi(Vector2(PX + 8, 0), "", Color("ffffff"))
+	_toplam_y = _yazi(Vector2(ETK_X, 0), "", Color("ffffff"))
 	_toplam_y.visible = false
-	_rutbe_y = _yazi(Vector2(PX + 8, 0), "", Color("9fd27a"))
+	_rutbe_y = _yazi(Vector2(ETK_X, 0), "", Color("9fd27a"))
 	_rutbe_y.visible = false
-	var y := 20.0
+	var y := SATIR_Y0
 	if not _basliklar.is_empty():
-		y = 32.0
-		_basliklar_y(20.0)
+		y = SATIR_Y0 + (12.0 if ESKI_GECIS_V550 else 9.0)
+		_basliklar_y(SATIR_Y0)
 	var k := 0
 	var gap := 0.0
 	for s in _satirlar:
-		var yy := y + k * 12.0 + gap
+		var yy := y + k * SATIR_ADIM + gap
 		s.etiket.position.y = yy
 		for v in s.y:
 			v.position.y = yy
@@ -535,14 +582,32 @@ func _panel_kur() -> void:
 			_derece_y.position.y = yy - 2.0
 			_hasarsiz_y.position.y = yy + 12.0
 			gap = 14.0
-	var ky := y + k * 12.0 + gap + 4.0
+			if not ESKI_GECIS_V550:
+				gap = 20.0      # madalya (44x33) bu satırın altındaki boşluğa, değerlerin altında sağda oturur
+				_madalya_kur(Vector2(MADALYA_X, yy + SATIR_ADIM + 12.0))
+	var ky := y + k * SATIR_ADIM + gap + 4.0
 	_toplam_y.position.y = ky
-	_rutbe_y.position.y = ky + 12.0
+	_rutbe_y.position.y = ky + (12.0 if ESKI_GECIS_V550 else 11.0)
 	_rozet_t0 = T_PANEL + k * 30 + 60
-	_rozet_y0 = ky + 28.0
+	_rozet_y0 = ky + (28.0 if ESKI_GECIS_V550 else 23.0)
 
 
 var _rozet_y0 := 150.0
+
+
+## v5.50: derece madalyası (S / A / B altın-gümüş-bronz, C gri tonlu bronz); yerine oturunca "damga" animasyonu.
+func _madalya_kur(p: Vector2) -> void:
+	_madalya = Sprite2D.new()
+	_madalya.texture = load("res://assets/gecis/madalya_%s.png" % _harf)
+	_madalya.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_madalya.position = p
+	_madalya.visible = false
+	add_child(_madalya)
+
+
+## Çerçevenin iç alanına sığacak rozet satırı sayısı (2 oyunculu karnede iki sütun yer kaplar: 2).
+func _rozet_azami() -> int:
+	return 2 if (iki and not ESKI_GECIS_V550) else 3
 
 
 func _basliklar_y(y: float) -> void:
@@ -1215,14 +1280,18 @@ func _yazilari_guncelle(ilk: bool) -> void:
 			s.bitti = true
 			if ilk and ses_calsin:
 				Ses.play("enemy_down")
-		if s.get("ozel", "") == "derece" and not _derece_y.visible and _t >= s.t0 + 4:
+		if s.get("ozel", "") == "derece" and _derece_t < 0 and _t >= s.t0 + 4:
 			_derece_goster(ilk)
 	for b in _basliklar:
 		b.visible = _t >= T_PANEL
 	if sayiyor and ilk and ses_calsin and _t % 3 == 0:
 		Ses.play("menu")
 	# derece harfi: büyük başlar, 2'ye oturur
-	if _derece_t >= 0:
+	if _derece_t >= 0 and _madalya != null:
+		var km := _t - _derece_t
+		var sc := 2.2 if km < 6 else (1.5 if km < 10 else 1.0)
+		_madalya.scale = Vector2(sc, sc)
+	elif _derece_t >= 0:
 		var k := _t - _derece_t
 		_derece_y.olcek = 4 if k < 6 else (3 if k < 10 else 2)
 		_derece_y.position.y = _derece_y.get_meta("y0") - (_derece_y.olcek - 2) * 8.0
@@ -1233,14 +1302,16 @@ func _yazilari_guncelle(ilk: bool) -> void:
 		_rutbe_y.visible = _t >= _rozet_t0 - 20
 		_rutbe_y.text = "RÜTBE: %s" % ZaferEkrani.rutbe_adi(toplam)
 	if ilk and ses_calsin:
-		for r in mini(rozetler.size(), 3):
+		for r in mini(rozetler.size(), _rozet_azami()):
 			if _t == _rozet_t0 + r * 34:
 				Ses.play("extra_life")
 
 
 func _derece_goster(ilk: bool) -> void:
 	_derece_t = _t
-	_derece_y.visible = true
+	_derece_y.visible = _madalya == null
+	if _madalya != null:
+		_madalya.visible = true
 	_derece_y.set_meta("y0", _derece_y.position.y)
 	_hasarsiz_y.visible = int(ist.get("vurulma", 1)) == 0
 	if ilk and ses_calsin:
@@ -1285,6 +1356,9 @@ class Arka extends Node2D:
 		var dy := 0.0
 		if (e._arac == "heli" or e._arac == "mekik") and e._t > T_KALK:
 			dy = pow(float(e._t - T_KALK), 1.5) * 0.9
+		if e._arka_tex != null:
+			_arka_zemin(dy)
+			return
 		var pal: Array = [Color("120a22"), Color("5a1a3a"), Color("d8483a")] if e._perde2 \
 			else [Color("2a1e4a"), Color("c8587a"), Color("ffb36a")]
 		draw_rect(Rect2(0, 0, W, Level.VIEW.y), pal[0])
@@ -1342,6 +1416,28 @@ class Arka extends Node2D:
 		draw_rect(Rect2(386, y1 - 20, 3, 20), Color("3a3646"))
 		draw_rect(Rect2(385, y1 - 22, 5, 3), Color("c83a2a") if (e._t / 40) % 2 == 0 or Erisim.yumusak() else Color("5a2a2a"))
 		# duman / toz / köpük (uçuş başlayınca haritanın üstünde çizilir)
+		if e._t < 240:
+			_parcaciklar()
+
+	## v5.50: kullanıcının arka planı. Kalkışta (helikopter / mekik) bütün görüntü kameranın yükselişi gibi aşağı kayar.
+	func _arka_zemin(dy: float) -> void:
+		var W := Level.VIEW.x
+		draw_rect(Rect2(0, 0, W, Level.VIEW.y), e._arka_ust)
+		if dy > 0.0:      # görüntünün üstünde açılan boşluk: üst kenar renginden koyu moraya yumuşak geçiş
+			var koyu := Color("120a22") if e._perde2 else Color("2a1e4a")
+			var y := dy
+			while y > 0.0:
+				y -= 12.0
+				draw_rect(Rect2(0, y, W, 12), e._arka_ust.lerp(koyu, clampf((dy - y) / 160.0, 0.0, 1.0)))
+		draw_texture(e._arka_tex, Vector2(0, dy))
+		if e._arac == "tekne":
+			var zy: float = e._zy
+			for k in 10:
+				var y := zy + 12.0 + k * 3.5
+				var a := 0.07 + 0.03 * (k % 3)
+				for m in 10:
+					var x := fposmod(m * 52.0 + k * 17.0 + e._t * (0.25 + 0.05 * (k % 4)), W + 60.0) - 30.0
+					draw_rect(Rect2(x, y, 14 + (k % 3) * 6, 1), Color(0.8, 0.9, 1.0, a))
 		if e._t < 240:
 			_parcaciklar()
 
@@ -1522,26 +1618,29 @@ class Arka extends Node2D:
 				draw_rect(Rect2(0, 168, 236, 58), Color(0.02, 0.01, 0.05, 0.72))
 		if e._t >= GecisSinematik.T_PANEL - 10:
 			var a := clampf(float(e._t - GecisSinematik.T_PANEL + 10) / 14.0, 0.0, 1.0)
-			var r := Rect2(PX, 18, PW - 4, 204)
-			draw_rect(r.grow(1), Color(0.02, 0.01, 0.05, 0.9 * a))
-			draw_rect(r, Color(0.07, 0.05, 0.13, 0.84 * a))
-			draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color(1.0, 0.82, 0.45, a))
+			if ESKI_GECIS_V550:
+				var r := Rect2(PX, 18, PW - 4, 204)
+				draw_rect(r.grow(1), Color(0.02, 0.01, 0.05, 0.9 * a))
+				draw_rect(r, Color(0.07, 0.05, 0.13, 0.84 * a))
+				draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color(1.0, 0.82, 0.45, a))
+			else:
+				draw_texture(e._panel_tex, PANEL_YER, Color(1, 1, 1, a))
 			# rozetler
-			var n := mini(e.rozetler.size(), 3)
+			var n := mini(e.rozetler.size(), e._rozet_azami())
 			for i in n:
 				var t0: int = e._rozet_t0 + i * 34
 				if e._t < t0:
 					continue
-				var y: float = e._rozet_y0 + i * 15.0
+				var y: float = e._rozet_y0 + i * (15.0 if ESKI_GECIS_V550 else 14.0)
 				var info: Array = e.rozet_metni(e.rozetler[i])
 				var c: Color = info[1]
 				var gelis := clampf(float(e._t - t0) / 10.0, 0.0, 1.0)
 				var parla := 0.35 + 0.65 * e._nabiz()
-				draw_rect(Rect2(PX + 6, y, PW - 16, 13), Color(0.12, 0.09, 0.2, 0.95 * gelis))
+				draw_rect(Rect2(ETK_X - 4, y, DEGER_SAG - ETK_X + 8, 13), Color(0.12, 0.09, 0.2, 0.95 * gelis))
 				var cc := c
 				cc.a = (0.4 + 0.6 * parla) * gelis
-				draw_rect(Rect2(PX + 6, y, PW - 16, 13), cc, false, 1.0)
-				e._rozet_yazi(i, str(info[0]), Vector2(PX + 10, y + 1), c, gelis)
+				draw_rect(Rect2(ETK_X - 4, y, DEGER_SAG - ETK_X + 8, 13), cc, false, 1.0)
+				e._rozet_yazi(i, str(info[0]), Vector2(ETK_X, y + 1), c, gelis)
 
 	# ---- ip (sallanan): ip_nokta(f) üzerinden parçalı çizgi
 	func _ip() -> void:
