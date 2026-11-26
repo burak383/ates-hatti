@@ -73,6 +73,7 @@ var _onceki := 0
 var _bitti := false
 var _arac := "heli"
 var _perde2 := false
+var _yeni := false              # v5.46: 1. perde haritası (bölüm 1-11'e giden geçişler)
 var _a := Vector2.ZERO          # çıkış yeri (harita pikseli)
 var _b := Vector2.ZERO          # varış yeri
 var _bend := 10.0
@@ -199,7 +200,8 @@ func _yerli() -> bool:
 func _ready() -> void:
 	_perde2 = bolum >= 12
 	_arac = arac_sec(bolum, hedef)
-	var yer: Dictionary = HaritaEkrani.YER
+	_yeni = HaritaEkrani.yeni_mu(hedef)
+	var yer: Dictionary = HaritaEkrani.yer_tablosu(_yeni)
 	_a = yer.get(bolum, Vector2(196, 96))
 	_b = yer.get(hedef, yer.get(12, Vector2(228, 112))) if hedef > 0 else yer.get(12, Vector2(228, 112))
 	var mesafe := maxf(_a.distance_to(_b), 40.0)
@@ -220,7 +222,8 @@ func _ready() -> void:
 	_harita.visible = false
 	var m := Sprite2D.new()
 	m.centered = false
-	m.texture = load("res://assets/hikaye/harita.png")
+	m.texture = load(HaritaEkrani.HARITA_A1 if _yeni else "res://assets/hikaye/harita.png")
+	m.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_harita.add_child(m)
 	add_child(_harita)
 	_rota = _katman(1)
@@ -429,6 +432,14 @@ func _yazilari_kur() -> void:
 	_bolum_no = _yazi(Vector2(8, 173), "", Color("9fd27a"))
 	_ad = _yazi(Vector2(8, 185), "", Color("ffc868"), Yazi.BUYUK)
 	_gorev = _yazi(Vector2(8, 205), "", Color("e8e0f4"))
+	if _yeni:
+		# v5.46: 1. perde: levha altta ortada (sol alan 0..236), sarı başlık + "GÖREV:" satırı
+		for y in [_bolum_no, _ad, _gorev]:
+			y.hiza = Yazi.Hiza.ORTA
+			y.position.x = 118.0
+		_bolum_no.position.y = 172.0
+		_ad.position.y = 183.0
+		_gorev.position.y = 200.0
 	_ipucu = _yazi(Vector2(Level.VIEW.x - 6, 228), "", Color("8a80a0"), Yazi.KUCUK, Yazi.Hiza.SAG)
 
 
@@ -606,8 +617,21 @@ func _ucus_orani() -> float:
 
 
 func _yol_nokta(s: float) -> Vector2:
-	var c := (_a + _b) * 0.5 + (_b - _a).orthogonal().normalized() * _bend
-	return _a.lerp(c, s).lerp(c.lerp(_b, s), s)
+	return rota_nokta(bolum, hedef, _yeni, s)
+
+
+## bol -> hed uçuş yolunun s (0..1) noktası. Yeni haritada ara noktalı yollar (tekne nehri izler) çokgen,
+## diğerleri bezier. Geçmiş yolları çizmek için de kullanılır.
+static func rota_nokta(bol: int, hed: int, yeni: bool, s: float) -> Vector2:
+	var yer: Dictionary = HaritaEkrani.yer_tablosu(yeni)
+	var a: Vector2 = yer.get(bol, Vector2(196, 96))
+	var b: Vector2 = yer.get(hed, yer.get(12, Vector2(228, 112))) if hed > 0 else yer.get(12, Vector2(228, 112))
+	if yeni and hed == bol + 1 and HaritaEkrani.ROTA1.has(bol):
+		var pts: Array = HaritaEkrani.yol(bol)
+		return HaritaEkrani.yol_nokta(pts, HaritaEkrani.yol_boy(pts) * s)
+	var bend := clampf(maxf(a.distance_to(b), 40.0) * 0.12, 6.0, 22.0) * (1.0 if bol % 2 == 0 else -1.0)
+	var c := (a + b) * 0.5 + (b - a).orthogonal().normalized() * bend
+	return a.lerp(c, s).lerp(c.lerp(b, s), s)
 
 
 func _harita_guncelle() -> void:
@@ -1322,14 +1346,21 @@ class Arka extends Node2D:
 			return
 		var h := e.hedef
 		var bas := 12 if e.bolum >= 12 else 1
-		var Y: Dictionary = HaritaEkrani.YER
-		# şimdiye kadarki yol (soluk)
+		var Y: Dictionary = HaritaEkrani.yer_tablosu(e._yeni)
+		# şimdiye kadarki yol (kesik çizgi; yeni haritada uçulan gerçek yol)
 		for n in range(bas, e.bolum):
 			if Y.has(n) and Y.has(n + 1):
-				_nokta_cizgi(e.ekran(Y[n]), e.ekran(Y[n + 1]), Color(0.95, 0.92, 0.85, 0.55), 6)
+				if e._yeni:
+					var o: Vector2 = e.ekran(Y[n])
+					for i in range(1, 25):
+						var q: Vector2 = e.ekran(GecisSinematik.rota_nokta(n, n + 1, true, i / 24.0))
+						_nokta_cizgi(o, q, Color(0.95, 0.92, 0.85, 0.7), 6)
+						o = q
+				else:
+					_nokta_cizgi(e.ekran(Y[n]), e.ekran(Y[n + 1]), Color(0.95, 0.92, 0.85, 0.55), 6)
 		# tamamlanan yerler
 		for n in range(bas, e.bolum + 1):
-			if Y.has(n) and not (n == 1 and e.bolum == 10):
+			if Y.has(n) and not (n == 1 and e.bolum == 10 and not e._yeni):
 				_isaret(e.ekran(Y[n]), Color("8ad06a"), 3)
 		var son: bool = h == 11 or h == 21 or h == 0
 		var renk := Color("ff5a4a") if son else Color("ffd66e")
@@ -1347,13 +1378,23 @@ class Arka extends Node2D:
 		# hedef
 		if h > 0:
 			var hp: Vector2 = e.ekran(e._b)
-			var yanip := Erisim.bit(e._t, 3) == 0
 			var c: Color = Color("ff3a2a") if son else Color("ffd66e")
-			_isaret(hp, c if yanip else Color.WHITE, 4)
-			var r := float((e._t * 2) % 48) / 2.0 + 6.0
-			var cc := c
-			cc.a = clampf(1.0 - (r - 6.0) / 24.0, 0.0, 1.0)
-			draw_arc(hp, r, 0, TAU, 28, cc, 1.0)
+			if e._yeni:
+				# v5.46: yumuşak nabız; Erisim.sakin() açıkken nabız yok, yanıp sönme yok
+				var nb := HaritaEkrani.nabiz(e._t)
+				_isaret(hp, c, 4)
+				var r2 := 12.0 + 2.5 * nb
+				var c2 := c
+				c2.a = 0.75 + 0.2 * nb
+				draw_arc(hp, r2, 0, TAU, 32, Color("05030a"), 3.0)
+				draw_arc(hp, r2, 0, TAU, 32, c2, 1.5)
+			else:
+				var yanip := Erisim.bit(e._t, 3) == 0
+				_isaret(hp, c if yanip else Color.WHITE, 4)
+				var r := float((e._t * 2) % 48) / 2.0 + 6.0
+				var cc := c
+				cc.a = clampf(1.0 - (r - 6.0) / 24.0, 0.0, 1.0)
+				draw_arc(hp, r, 0, TAU, 28, cc, 1.0)
 		else:
 			_isaret(e.ekran(e._b), Color("8ad06a"), 4)
 		if e._t >= 240:
@@ -1439,7 +1480,13 @@ class Arka extends Node2D:
 		draw_rect(Rect2(0, 225, W, 1), Color(1.0, 0.68, 0.36, 0.5))
 		# yazıların altı okunur olsun
 		if e._t >= GecisSinematik.T_YAZI:
-			draw_rect(Rect2(0, 168, 236, 58), Color(0.02, 0.01, 0.05, 0.72))
+			if e._yeni:
+				var lv := Rect2(6, 170, 224, 54)
+				draw_rect(lv.grow(1), Color(0.02, 0.01, 0.05, 0.9))
+				draw_rect(lv, Color(0.05, 0.07, 0.14, 0.86))
+				draw_rect(Rect2(lv.position, Vector2(lv.size.x, 1)), Color(1.0, 0.82, 0.45, 0.9))
+			else:
+				draw_rect(Rect2(0, 168, 236, 58), Color(0.02, 0.01, 0.05, 0.72))
 		if e._t >= GecisSinematik.T_PANEL - 10:
 			var a := clampf(float(e._t - GecisSinematik.T_PANEL + 10) / 14.0, 0.0, 1.0)
 			var r := Rect2(PX, 18, PW - 4, 204)
