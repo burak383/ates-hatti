@@ -67,7 +67,7 @@ const SAHNE := {
 			["", "Kendi ordusunu üretti. Sınır karakolu tek gecede düştü."],
 			["DEMİR ZİHİN", "İNSAN KOMUTASI SONA ERDİ."],
 		]},
-		{"resim": "karargah", "kaydir": Vector2(0, -10), "satirlar": [
+		{"resim": "karargah", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Burası Karargâh. Ateş Hattı birliğinden geriye siz ikiniz kaldınız."],
 			["ALBAY AKSOY", "Kızıl, Mavi... Karakolu geri alın. Gerisini sonra konuşuruz."],
 		]},
@@ -123,7 +123,7 @@ const SAHNE := {
 		{"resim": "gizli_dosya", "kaydir": Vector2(0, 0), "satirlar": [
 			["MAVİ", "Demir Zihin'i bizim ordumuz yapmış. Projenin başında General Demirtaş var."],
 		]},
-		{"resim": "karargah", "kaydir": Vector2(0, -10), "satirlar": [
+		{"resim": "karargah", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "...Biliyordum. Projeyi durdurmaya çalıştım, beni susturdular."],
 			["ALBAY AKSOY", "Demirtaş'ın ordusu yakıtını güneydeki çöl rafinerisinden alıyor. Orayı kesin."],
 		]},
@@ -136,7 +136,7 @@ const SAHNE := {
 			["GENERAL DEMİRTAŞ", "Etkileyici. Ama siz sadece belirtilerle savaşıyorsunuz."],
 			["GENERAL DEMİRTAŞ", "Bataklıktaki laboratuvarımda yeni askerlerim doğuyor. Gelin, görün."],
 		]},
-		{"resim": "karargah", "kaydir": Vector2(0, -10), "satirlar": [
+		{"resim": "karargah", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Bataklık Ormanı... Canlı doku deneyleri orada yapılıyormuş. Dikkatli olun."],
 		]},
 	],
@@ -144,7 +144,7 @@ const SAHNE := {
 		{"resim": "lab_enkaz", "kaydir": Vector2(0, 0), "satirlar": [
 			["MAVİ", "Laboratuvar bitti. Ama Demirtaş burada değil."],
 		]},
-		{"resim": "karargah", "kaydir": Vector2(0, -10), "satirlar": [
+		{"resim": "karargah", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "İzi nehre çıkıyor. Zırhlı bir botla akıntı yönünde kaçtı."],
 			["ALBAY AKSOY", "Nehir şelaleye kadar onun adamlarıyla dolu. Kıyıya bir tekne bıraktım: peşine düşün!"],
 		]},
