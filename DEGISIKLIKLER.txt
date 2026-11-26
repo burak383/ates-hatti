@@ -1,6 +1,26 @@
 ATEŞ HATTI - DEĞİŞİKLİKLER
 ==========================
 
+v5.43: ANA MENÜ DÜZENİ (2. tur) VE OPERASYON HAZIRLIĞI
+-------------------------------------------------------
+* v5.43: ana menü 5 satır: TEK OYUNCU | İKİ OYUNCU (yarım plakalar, sol/sağ), ÖZEL MODLAR, AYARLAR, DİĞER, ÇIKIŞ.
+  BÖLÜM / ZORLUK / KARAKTER satırları ana menüden kalktı. DİĞER alt sayfası: EN İYİLER, KONTROLLER, JENERİK, GERİ.
+* v5.43: ana menüde Esc (klavye) ya da B / X / Select (kol) imleci ÇIKIŞ'a atlatır; ikinci Esc oyunu kapatmaz
+  (çıkmak için ÇIKIŞ + A). Alt sayfalarda geri davranışı aynı (DİĞER'in altındakiler DİĞER'e döner).
+* v5.43: yeni OPERASYON HAZIRLIĞI (EN: MISSION PREP) sayfası, oyuncu sayısı seçilince açılır: solda seçili
+  karakterin 2x bekleme animasyonu (iki oyuncuda 1P ve 2P yan yana, her biri kendi karakterini seçer), sağda
+  BÖLÜM < n >, ZORLUK, KARAKTER, OPERASYONU BAŞLAT (kırmızı plaka) ve GERİ. Kilitli karakter "KİLİTLİ" gösterilir,
+  açılma koşulu alttaki yardım satırındadır; kilitli karakterle başlanmaz. Eski KARAKTER SEÇ sayfası kalktı.
+  Bölüm / zorluk / karakter mantığı (Ayar, Gorunum kilitleri) aynı. ZORLUK satırı arcade için ÖZEL MODLAR'a da eklendi.
+* v5.43: boşluk: plaka 24 piksel yüksek, büyük harfler üstten 7 piksel (İ Ö Ü Ğ aksanı ve Ş Ç çengeli için plaka
+  kenarından >= 2 piksel boşluk). Ana menüde boşluk 4, alt sayfalarda 3 piksel. Alt sayfalar en çok 5 satır
+  gösterir, fazlası kayar (kutuda ▲ ▼); başlık plakası da aksanlı harflere göre büyütüldü. Logo gerektiren
+  yerde olmayan sayfalarda (KONTROLLER, JENERİK, EN İYİLER, uyarı, hazırlık) logo gizlenir.
+* v5.43: logo ve amblem %10 küçüldü. Slogan "MAKİNE ORDUSUNA KARŞI" (EN: AGAINST THE MACHINE ARMY), plakasız,
+  yalnız iki yanında tehlike şeridi. Alttaki yardım yazısı koyu gri ve tek satır; A / B ipucu satırı kalktı.
+* v5.43: test seçenekleri: --baslik-sayfa ana|diger|hazir|..., --baslik-iki, --baslik-satir N, --baslik-esc.
+  --bolum / --karakter / --test-botu gibi doğrudan başlatma seçenekleri menüyü hiç açmaz (değişmedi).
+
 v5.43: ANA MENÜ METAL PLAKA STİLİ (menü taslağına göre)
 --------------------------------------------------------
 * v5.43: ana menü ve alt sayfalar (AYARLAR, GÖRÜNTÜ VE SES, IŞIK HASSASİYETİ, ÖZEL MODLAR, MAĞAZA, KARAKTER SEÇ,
