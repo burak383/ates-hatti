@@ -171,7 +171,7 @@ func _parse_args() -> Dictionary:
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
 		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "meydan", "yedek", "dron", "x", "otopilot", "silah", "seviye", "vurulma-log", "donma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
-				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "hikaye-test", "grafik", "olcum", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor"] and i + 1 < a.size():
+				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "hikaye-test", "grafik", "olcum", "bellek-rapor", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -193,6 +193,8 @@ func _parse_args() -> Dictionary:
 		donma_log = FileAccess.open(out["donma-log"], FileAccess.WRITE)    # v5.35: her donma: fizik karesi,kare,neden
 	if out.has("olcum"):
 		_olcum_dosya = out.olcum
+	if out.has("bellek-rapor"):
+		Olcum.bellek_ac(str(out["bellek-rapor"]))    # v5.53: bölüm başı / ortası / patron bellek satırları
 	# --dusman-denet: DusmanDenet düğümü düşmanları koşu boyunca denetler
 	# (rapor _olcum_yaz içinde yazılır).
 	if out.has("dusman-denet"):
@@ -397,6 +399,7 @@ func _bolumu_kapat() -> void:
 	if dunya and is_instance_valid(dunya):
 		dunya.queue_free()
 	dunya = null
+	OnYukleyici.birak()    # v5.53: bölümün dokuları bırakılır
 
 
 func _on_finished(result: String) -> void:
@@ -723,7 +726,7 @@ func _show_title() -> void:
 ## v5.32: bot / test seçenekleriyle başlatıldıysa true (ilk açılış uyarısı gösterilmez).
 func _test_kosusu() -> bool:
 	for k in ["test-botu", "bolum", "shots", "input", "frames", "ekran", "sahne", "kontrol-ekrani", "meydan",
-			"gizli-son", "baslik-sayfa", "otopilot", "olcum", "dusman-denet", "denge-rapor", "arcade", "menu", "trace", "konum"]:
+			"gizli-son", "baslik-sayfa", "otopilot", "olcum", "bellek-rapor", "dusman-denet", "denge-rapor", "arcade", "menu", "trace", "konum"]:
 		if args.has(k):
 			return true
 	return false

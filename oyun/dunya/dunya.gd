@@ -224,6 +224,8 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 		DusmanKatalogu.betik(y.tur)
 	for tur_ in ON_YUKLE:
 		DusmanKatalogu.betik(tur_)
+	# v5.53: bölümün patron / düşman dokuları (yalnız kullanılan türlerin klasörleri).
+	OnYukleyici.bolum_icin(_yerler.map(func(y): return y.tur))
 	var patronlu := _yerler.any(func(y): return y.tur.begins_with("boss_"))
 	if end_x <= 0.0 and not patronlu:
 		end_x = level_size.x - 96.0
@@ -470,6 +472,8 @@ func _physics_process(delta: float) -> void:
 	if duraklatildi:
 		return
 	frame += 1
+	if Olcum.bellek_dosya != "":
+		_bellek_olc()
 	if tekne:
 		tekne.adim(frame)
 	kamera.guncelle(delta)
@@ -933,6 +937,7 @@ func alan_icindeki_hedefler(p: Vector2, r: float) -> Array:
 ## patlar), ekran olduğu yerde durur, patron müziği çalar.
 func patron_geldi(b) -> void:
 	patron = b
+	Olcum.bellek(bolum_no, "patron", frame)
 	if _patron_vurulma < 0:
 		_patron_vurulma = vurulma
 	for e in get_tree().get_nodes_in_group("dusman"):
@@ -948,6 +953,16 @@ func patron_geldi(b) -> void:
 	ses("warning")
 	if hud:
 		hud.uyari(b)
+
+
+# v5.53: --bellek-rapor ölçüm noktaları: başlangıç (90. kare), orta (bölümün yarısı), patron.
+func _bellek_olc() -> void:
+	if frame == 90:
+		Olcum.bellek(bolum_no, "baslangic", frame)
+	elif frame % 30 == 0 and cam.x + VIEW.x * 0.5 >= level_size.x * 0.5:
+		Olcum.bellek(bolum_no, "orta", frame)
+	elif patron != null and frame % 30 == 0:
+		Olcum.bellek(bolum_no, "patron_30", frame)
 
 
 ## Ekranı patron dövüşüne kilitler: kameranın sol kenarı `istenen`de (ya da
