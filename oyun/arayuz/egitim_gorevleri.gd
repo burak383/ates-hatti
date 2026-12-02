@@ -57,6 +57,8 @@ func _yeni_yazi(c: Color) -> Yazi:
 func _sonraki() -> void:
 	simdi = -1
 	for i in GOREVLER.size():
+		if GOREVLER[i][0] == "turbo" and Dil.dokunmatik and not yapildi.has("turbo"):
+			yapildi["turbo"] = true      # v5.53: dokunmatikte turbo düğmesi yok; görev sessizce geçilir
 		if not yapildi.has(GOREVLER[i][0]):
 			simdi = i
 			break
@@ -73,6 +75,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	dunya.hud.not_y = 88.0 if simdi >= 0 else 52.0   # notes go under the panel
 	t += 1
+	if Dil.dokunmatik and simdi >= 0 and tik == 0 and GOREVLER[simdi][0] == "turbo":
+		_sonraki()
 	if simdi >= 0 or tik > 0:
 		_bak()
 	# v3.7: no capsule in sight for long: drop the weapon task (no points)

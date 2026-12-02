@@ -1283,6 +1283,14 @@ func _jenerik_goster() -> void:
 func _kontrol_yazilari(x0: float, ust: float) -> void:
 	var sol := x0 + 14
 	var sag := x0 + 196
+	if Dil.dokunmatik:
+		# v5.53: dokunmatik: ekran düğmeleri
+		_yazi("DOKUNMATİK", Vector2(sol, ust + 6), SARI, sayfa_kok)
+		var d := ["Joystick: hareket, yat, merdiven", "Ateş: ateş et   Zıpla: zıpla", "Atıl: mermiden kaç",
+			"Silah: silah değiştir (basılı tut: aşırı yükleme)", "Duraklat: duraklat, devam"]
+		for i in d.size():
+			_yazi(d[i], Vector2(sol, ust + 20 + i * 12), SOLUK, sayfa_kok)
+		return
 	_yazi("KLAVYE", Vector2(sol, ust + 6), SARI, sayfa_kok)
 	_yazi("OYUN KOLU", Vector2(sag, ust + 6), SARI, sayfa_kok)
 	var k := ["Yön tuşları: hareket", "Z: zıpla     X: ateş", "V: TURBO ateş", "C / Boşluk: atıl",

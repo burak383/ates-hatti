@@ -15,6 +15,7 @@ enum { KUCUK, BUYUK }
 @export_multiline var text := "":
 	set(v):
 		# v4.0: shown in the chosen language (Dil; Turkish as written)
+		_ham = v
 		text = v if Engine.is_editor_hint() else Dil.cevir(v)
 		queue_redraw()
 @export var color := Color.WHITE:
@@ -60,6 +61,19 @@ enum { KUCUK, BUYUK }
 	set(v):
 		egik = v
 		queue_redraw()
+
+var _ham := ""                 # v5.53: çevrilmemiş metin (giriş türü değişince yeniden çevrilir)
+
+
+func _enter_tree() -> void:
+	if not Engine.is_editor_hint():
+		Dil.izle(_girdi_yenile)
+
+
+func _girdi_yenile() -> void:
+	if _ham != "" and Dil.cevir(_ham) != text:
+		text = _ham
+
 
 const DOSYA := ["kucuk", "buyuk"]
 static var _fonts := {}

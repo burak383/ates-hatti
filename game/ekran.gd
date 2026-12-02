@@ -93,6 +93,7 @@ func _ready() -> void:
 	add_child(kat)
 	dokunmatik = Dokunmatik.new()
 	dokunmatik.ana = ana
+	dokunmatik.ekran = self
 	kat.add_child(dokunmatik)
 	get_viewport().size_changed.connect(_yerlestir)
 	_yerlestir()
@@ -189,6 +190,8 @@ func _yerlestir() -> void:
 	var tam := absf(kalan - roundf(kalan)) < 0.01
 	resim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if tam else CanvasItem.TEXTURE_FILTER_LINEAR
 	arayuz.texture_filter = resim.texture_filter
+	if dokunmatik:
+		dokunmatik._yerlestir()      # v5.53: düğmeler resmin (HUD'un) yerine göre
 
 
 ## v5.52: pencere içinde güvenli alan (iPhone çentiği / ana ekran çubuğu dışı).

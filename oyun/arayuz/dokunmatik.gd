@@ -37,6 +37,8 @@ const SIMGE := {
 }
 
 var ana: Node                       # Main
+var ekran: Ekran                    # v5.53: resmin yeri (düğme yerleşimi)
+var _ust_yer := 3
 var _gorunur_istek := false         # cihaz dokunmatik mi / test bayrağı
 var _kol_var := false
 var _gizli := false                 # kol takılı: gizle (dokunuşta geri gelir)
@@ -76,6 +78,7 @@ func _ready() -> void:
 			var p := kayit.split(":")
 			if p.size() >= 5:
 				_sim.append([int(p[0]), p[1], int(p[2]), Vector2(float(p[3]), float(p[4]))])
+	Dil.dokunmatik_ayarla(gorunur_mu())
 	_yerlestir()
 
 
@@ -84,6 +87,7 @@ func _kol_degisti(_dev: int, _bagli: bool) -> void:
 	_gizli = _kol_var
 	if _gizli:
 		_hepsini_birak()
+	Dil.dokunmatik_ayarla(gorunur_mu())
 	queue_redraw()
 
 
@@ -102,7 +106,11 @@ func _yerlestir() -> void:
 	var pencere := get_viewport().get_visible_rect().size
 	_guvenli = Ekran.guvenli_alan(pencere)
 	var carpan := float(Ayar.dokunmatik_boyut) / 100.0
-	_u = clampf(minf(_guvenli.size.x, _guvenli.size.y) * 0.105 * carpan, 18.0, 140.0)
+	# v5.53: birim resmin yüksekliğine göre (iPad 4:3'te alt/üst siyah bant düğmeleri şişirmesin)
+	var taban := minf(_guvenli.size.x, _guvenli.size.y)
+	if ekran != null and ekran.resim != null and ekran.resim.size.y > 1.0:
+		taban = minf(taban, ekran.resim.size.y)
+	_u = clampf(taban * 0.105 * carpan, 18.0, 140.0)
 	var u := _u
 	var s := _guvenli
 	var m := 0.55 * u
@@ -110,13 +118,66 @@ func _yerlestir() -> void:
 	_kontrol["ates"] = [Vector2(s.end.x - m - 1.35 * u, s.end.y - m - 1.35 * u), 1.35 * u]
 	_kontrol["zipla"] = [Vector2(s.end.x - m - 4.5 * u, s.end.y - m - 1.0 * u), 1.0 * u]
 	_kontrol["atil"] = [Vector2(s.end.x - m - 3.6 * u, s.end.y - m - 4.0 * u), 0.9 * u]
-	_kontrol["start"] = [Vector2(s.end.x - m - 0.7 * u, s.position.y + m + 0.7 * u), 0.7 * u]
-	_kontrol["select"] = [Vector2(s.end.x - m - 2.3 * u, s.position.y + m + 0.7 * u), 0.7 * u]
+	_ust_dugmeler(s, u, m)
 	_kontrol["geri"] = [Vector2(s.position.x + m + 0.7 * u, s.position.y + m + 0.7 * u), 0.7 * u]
 	_stick_r = 1.9 * u
+	_serit_hesapla()
 	_stick_alan = Rect2(s.position.x, s.position.y + s.size.y * 0.3, s.size.x * 0.42, s.size.y * 0.7)
 	_doku.clear()
 	queue_redraw()
+
+
+## v5.53: DURAKLAT / SİLAH, HUD'un (skor / 1UP, resmin üst ~32 oyun pikseli) üstüne binmesin:
+##  1) resmin üstünde siyah bant yeterliyse (iPad 4:3) bandın içinde, yan yana (gerekirse küçülür);
+##  2) yanlarda siyah bant yeterliyse (19,5:9) sağ bandda, üst üste;
+##  3) yoksa (16:9) sağ üstte, HUD'un hemen altında yan yana.
+func _ust_dugmeler(s: Rect2, u: float, m: float) -> void:
+	var resim := s
+	if ekran != null and ekran.resim != null and ekran.resim.size.x > 1.0:
+		resim = Rect2(ekran.resim.position, ekran.resim.size).intersection(s)
+	var k := resim.size.x / 426.0
+	var ust_bant := resim.position.y - s.position.y
+	var sag_bant := s.end.x - resim.end.x
+	var r := 0.7 * u
+	var yer := 3
+	var kucuk := minf(r, (ust_bant - 0.2 * u) / 2.0)
+	if ust_bant >= 1.0 and kucuk >= 0.45 * u:
+		yer = 1
+		r = kucuk
+	elif sag_bant >= 1.55 * u + 0.3 * m:
+		yer = 2
+	var cs := s.end.x - m - r                      # sağ düğmenin merkezi (x)
+	match yer:
+		1:
+			var cy := s.position.y + ust_bant / 2.0
+			_kontrol["start"] = [Vector2(cs, cy), r]
+			_kontrol["select"] = [Vector2(cs - 2.3 * r - 0.3 * u, cy), r]
+		2:
+			var cx := resim.end.x + sag_bant / 2.0
+			_kontrol["start"] = [Vector2(cx, s.position.y + m + r), r]
+			_kontrol["select"] = [Vector2(cx, s.position.y + m + 3.3 * r), r]
+		_:
+			var cy2 := resim.position.y + 33.0 * k + 0.25 * u + r
+			_kontrol["start"] = [Vector2(cs, cy2), r]
+			_kontrol["select"] = [Vector2(cs - 2.3 * r - 0.3 * u, cy2), r]
+	_ust_yer = yer
+	_kontrol["geri"] = [Vector2(s.position.x + m + 0.7 * u, s.position.y + m + 0.7 * u), 0.7 * u]
+
+
+## Alttaki boş şerit (oyun koordinatı, x aralığı): joystick'in sağı ile sağ düğmelerin solu arası.
+## Telsiz kutusu dokunmatikte bu şeride sığar.
+static var serit := Vector2(0.0, 426.0)
+
+
+func _serit_hesapla() -> void:
+	var sol := _guvenli.position.x + 0.55 * _u + 2.0 * _stick_r + 0.4 * _u
+	var zc: Array = _kontrol["zipla"]
+	var sag: float = zc[0].x - float(zc[1])
+	if ekran != null and ekran.resim != null and ekran.resim.size.x > 1.0:
+		serit = Vector2(clampf(ekran.oyun_noktasi(Vector2(sol, 0)).x, 0.0, 426.0),
+			clampf(ekran.oyun_noktasi(Vector2(sag, 0)).x, 0.0, 426.0))
+	else:
+		serit = Vector2(0.0, 426.0)
 
 
 func _dinlenme_merkezi() -> Vector2:
@@ -148,11 +209,23 @@ func _gorunen() -> Array:
 		return [] if sy in ["ana", "giris", ""] else ["geri"]
 	if _duraklatildi():
 		return ["start", "select"]
+	if _gecis_sahnesi():
+		return ["start"]
 	return ["ates", "zipla", "atil", "start", "select"]
 
 
+## v5.53: hikâye / harita / jenerik: yalnız ilerlet (ekrana dokun) ve atla (start); joystick ve
+## ATEŞ / ZIPLA / ATIL yazıyı örtmesin.
+func _gecis_sahnesi() -> bool:
+	var sc = ana.get("screen") if ana else null
+	if sc is CanvasLayer and sc.get_child_count() > 0:
+		var n = sc.get_child(0)
+		return n is HikayeEkrani or n is HaritaEkrani or n is Jenerik
+	return false
+
+
 func _stick_acik() -> bool:
-	return gorunur_mu() and not _menu_modu() and not _duraklatildi()
+	return gorunur_mu() and not _menu_modu() and not _duraklatildi() and not _gecis_sahnesi()
 
 
 func _process(_d: float) -> void:
@@ -172,7 +245,8 @@ func _process(_d: float) -> void:
 			st.pressed = k[1] == "d"
 			ev = st
 		Input.parse_input_event(ev)
-	_mod = "%s|%s|%s|%s" % [_menu_modu(), _duraklatildi(), gorunur_mu(), _baslik_sayfa()]
+	Dil.dokunmatik_ayarla(gorunur_mu())      # v5.53: ipuçları dokunmatik / klavye-kol arasında geçer
+	_mod = "%s|%s|%s|%s|%s" % [_menu_modu(), _duraklatildi(), gorunur_mu(), _baslik_sayfa(), _gecis_sahnesi()]
 	if _mod != _son_mod:
 		_son_mod = _mod
 		if not _stick_acik() and not _dokunus.is_empty():
