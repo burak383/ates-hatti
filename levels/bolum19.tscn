@@ -13,7 +13,7 @@
 script = ExtResource("1_rbi6j")
 bolum_adi = "BÖLÜM 19"
 alt_baslik = "YÖRÜNGE ASANSÖRÜ"
-muzik = "bolum9"
+muzik = "asansor"
 boss_muzik = "patron19"
 tema = "asansor"
 dusman_seti = "x"

@@ -3,7 +3,7 @@
 ad: BÖLÜM 19
 alt_baslik: YÖRÜNGE ASANSÖRÜ
 tema: asansor
-muzik: bolum9
+muzik: asansor
 boss_muzik: patron19
 asagi_kaydir: evet
 yercekimi: 0.6 0:240

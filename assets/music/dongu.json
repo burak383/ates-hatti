@@ -407,5 +407,29 @@
   "dongu_basi": 0.0,
   "sure": 34.286,
   "olcu": 1.4286
+ },
+ "nehir": {
+  "dongu_basi": 3.8095,
+  "sure": 49.524
+ },
+ "karantina": {
+  "dongu_basi": 4.2857,
+  "sure": 55.714
+ },
+ "batik": {
+  "dongu_basi": 4.6154,
+  "sure": 60.0
+ },
+ "yaban": {
+  "dongu_basi": 3.3803,
+  "sure": 43.944
+ },
+ "asansor": {
+  "dongu_basi": 3.75,
+  "sure": 48.75
+ },
+ "kalp": {
+  "dongu_basi": 4.4444,
+  "sure": 57.778
  }
 }

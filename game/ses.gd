@@ -12,7 +12,7 @@ const EFEKT := {
 	"fire_7": "simsek_cat", "fire_8": "sekme_atis", "kovan": "kovan_tingirti", "zincir": "zincir",
 	"hit": "kalkan_sekme", "enemy_down": "vurus", "explosion": "patlama",
 	"big_explosion": "buyuk_patlama", "player_death": "olum", "power_up": "silah_al",
-	"pause": "duraklat", "turret": "taret", "warning": "uyari", "land": "",
+	"pause": "duraklat", "turret": "taret", "warning": "uyari", "land": "inis_bot_1", "weapon": "silah_degis", "step": "ayak_1",
 	"menu": "menu", "start": "basla", "door": "kapi", "enemy_fire": "dusman_ates", "player_hurt": "hasar", "checkpoint": "kontrol",
 	"extra_life": "ekstra_can", "dive": "dalis", "dash": "atil", "charge": "sarj",
 	"cannon": "top_atis", "gas": "gaz", "punch": "yumruk", "scythe": "tirpan", "part_hit": "parca", "acid": "asit", "yazi": "yazi",
@@ -31,6 +31,8 @@ const EFEKT := {
 ## v5.32: her çalışta küçük rastgele perde (+-%5) ve ses düzeyi (+-1 dB) sapması
 ## uygulanır, böylece art arda aynı ses makine gibi tekrarlanmaz. Bu efektler
 ## (arayüz, müzikal, uyarı sesleri) hep aynı çalar.
+## v5.53: bir olay birden çok dosyaya bağlıysa her çalışta farklı olan seçilir (art arda aynısı gelmez).
+const CESIT := {"step": ["ayak_1", "ayak_2", "ayak_3"], "land": ["inis_bot_1", "inis_bot_2"]}
 const SABIT := ["menu", "basla", "duraklat", "kontrol", "ekstra_can", "silah_al", "uyari", "gorev",
 	"yazi", "dogus", "asiri_isi", "isi_dalga", "sarj"]
 const PERDE_SAPMA := 0.05
@@ -101,6 +103,8 @@ func play(event: String, perde := 0.0) -> void:
 	var file: String = EFEKT.get(event, event)
 	if file == "":
 		return
+	if CESIT.has(event):
+		file = _cesit_sec(event)
 	var s := _stream("res://assets/sfx/%s.wav" % file)
 	if s == null:
 		return
@@ -134,6 +138,19 @@ func play(event: String, perde := 0.0) -> void:
 		players[pick].pitch_scale = perde
 	players[pick].play()
 	started[pick] = now
+
+
+var _son_cesit := {}
+
+
+func _cesit_sec(olay: String) -> String:
+	var l: Array = CESIT[olay]
+	var son: int = _son_cesit.get(olay, -1)
+	var i := _rng.randi() % l.size()
+	if i == son:
+		i = (i + 1) % l.size()
+	_son_cesit[olay] = i
+	return l[i]
 
 
 ## v5.32: aynı efektin ardışık iki çalışı en az 0.02 perde farkıyla ayrılır.

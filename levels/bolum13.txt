@@ -3,7 +3,7 @@
 ad: BÖLÜM 13
 alt_baslik: KARANTİNA ŞEHRİ
 tema: karantina
-muzik: bolum4
+muzik: karantina
 boss_muzik: patron13
 asagi_kaydir: evet
 hava: yaprak; yagmur

@@ -12,7 +12,7 @@
 script = ExtResource("1_gf64y")
 bolum_adi = "BÖLÜM 21"
 alt_baslik = "KIZIL KALP"
-muzik = "bolum10"
+muzik = "kalp"
 boss_muzik = "patron21"
 tema = "kalp"
 dusman_seti = "x"

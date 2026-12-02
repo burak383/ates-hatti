@@ -17,6 +17,7 @@
 script = ExtResource("1_55bxe")
 bolum_adi = "BÖLÜM 8"
 alt_baslik = "NEHİR GEÇİDİ"
+muzik = "nehir"
 boss_muzik = "patron08"
 tema = "orman"
 dusman_seti = "o"

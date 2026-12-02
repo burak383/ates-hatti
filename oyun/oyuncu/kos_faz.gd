@@ -20,6 +20,12 @@ const DX_U := [0, -1, -2, 0, -1, -2, 0, 0, -2, -2, 3, 2, 1, 0, -1, 0, -1, -2, -3
 const DURUS := [0, 20]
 
 
+## v5.53 P7: ayağın yere BASTIĞI kareler (yeni 8 karelik koşuda ayak çıkarılan kareler 3 ve 7: ayak yeni, gövdenin önünde
+## yere iner; eski 40 karelik tabloda 0 ve 20). Oyuncu görünümü bu kareye geçince adım sesi çalar.
+static func temas(k: int) -> bool:
+	return (k == 0 or k == 20) if ESKI else (k == 3 or k == 7)
+
+
 ## Faz sırası için çizim düzeltmesi.
 static func dx(faz: int) -> int:
 	return DX_ESKI[posmod(faz, DONGU)] if ESKI else DX_YENI[posmod(faz, DONGU)]

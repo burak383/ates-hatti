@@ -16,6 +16,7 @@ import os
 
 import numpy as np
 
+from olcum import hedefe
 from sentez import (SR, env_adsr, env_exp, highpass_fast, lowpass_fast, noise, normalize, note_freq,
                     pulse, sine, sweep, triangle, write_wav)
 
@@ -791,7 +792,139 @@ def olum_organik():
     return lowpass_fast(x, 5000)
 
 
+# ------------------------------------------------- v5.53 P7: ayak / iniş / silah
+def _adim(tohum, f0, f1, uzun=0.07, parlak=1800, g_tok=1.0, g_surt=0.7):
+    """Bot adımı: kısa alçak tok + zemine sürtünen bantlı gürültü. Gerçekçi, kısık."""
+    rng = np.random.default_rng(tohum)
+    n = N(uzun)
+    tok = sine(sweep(f0, f1, n)) * env_exp(n, 0.022)
+    surt = highpass_fast(lowpass_fast(lowpass_fast(rng.standard_normal(n), parlak), parlak), 300) * env_exp(n, 0.018) * 3.0
+    tik = lowpass_fast(highpass_fast(rng.standard_normal(n), 900), 3500) * env_exp(n, 0.002) * 0.3
+    return tok * g_tok + surt * g_surt + tik
+
+
+def ayak_1():
+    """v5.53: koşu adımı, 1. çeşit (game/ses.gd "step" üçünden birini seçer)."""
+    return _adim(701, 105, 62, 0.07, 1700)
+
+
+def ayak_2():
+    return _adim(702, 118, 66, 0.065, 2100, 0.9, 0.8)
+
+
+def ayak_3():
+    return _adim(703, 96, 58, 0.075, 1500, 1.05, 0.65)
+
+
+def _inis(tohum, f0, f1):
+    """Bot iniş: adımdan ağır tok + toz sürtmesi + kemer / teçhizat şıngırtısı."""
+    rng = np.random.default_rng(tohum)
+    n = N(0.16)
+    tok = sine(sweep(f0, f1, n)) * env_exp(n, 0.05)
+    surt = highpass_fast(lowpass_fast(rng.standard_normal(n), 2200), 300) * env_exp(n, 0.035) * 1.8
+    m = N(0.1)
+    sing = _metal_ring(m, rng, 1.9) * env_exp(m, 0.02) * 0.12
+    x = tok * 1.0 + surt * 0.7
+    x[:m] += sing
+    return x
+
+
+def inis_bot_1():
+    """v5.53: "land": zıplayıp inme (oyuncu), sandık düşmesi vb."""
+    return _inis(711, 130, 55)
+
+
+def inis_bot_2():
+    return _inis(712, 118, 50)
+
+
+def silah_degis():
+    """v5.53: "weapon": silah alma / değiştirme / parça toplama: mekanik "çık-çak" (sürgü) + kısa parlak tını."""
+    rng = np.random.default_rng(721)
+    out = np.zeros(N(0.34))
+    for t0, f, g in ((0.0, 1.0, 1.0), (0.085, 0.78, 0.85)):
+        m = N(0.09)
+        click = highpass_fast(rng.standard_normal(m), 1400) * env_exp(m, 0.003)
+        ring = _metal_ring(m, rng, f * 1.2) * env_exp(m, 0.025) * 0.5
+        body = sine(sweep(260 * f, 110 * f, m)) * env_exp(m, 0.014) * 0.7
+        seg = (click * 0.9 + ring + body) * g
+        i = N(t0)
+        out[i:i + m] += seg
+    m = N(0.2)
+    t = np.arange(m) / SR
+    ping = (sine(np.full(m, 1480.0)) + 0.4 * sine(np.full(m, 2960.0))) * env_exp(m, 0.07) * 0.22
+    out[N(0.14):N(0.14) + m] += ping
+    return out
+
+
+# ------------------------------------------- v5.53 P7: katmanlı güçlendirme --
+def _bant(x, lo, hi):
+    return lowpass_fast(highpass_fast(x, lo), hi)
+
+
+def katman(x, tohum, punch=None, govde=None, kuyruk=None, doy=1.0):
+    """Mevcut sesin üstüne üç katman ekler (alçak vuruş + orta gövde + gürültü kuyruğu), hafif doygunluk.
+
+    punch  = (f0, f1, süre, kazanç)        alçak sinüs vuruşu (alçak "yumruk")
+    govde  = (lo, hi, çürüme, kazanç)      bantlı gürültü patlaması (orta gövde)
+    kuyruk = (lp, çürüme, süre, kazanç)    alçak geçirgen gürültü kuyruğu (patlama / yuvarlanma)
+    """
+    rng = np.random.default_rng(tohum)
+    n0 = len(x)
+    n = n0
+    if kuyruk:
+        n = max(n, N(kuyruk[2]))
+    y = np.zeros(n)
+    y[:n0] += x
+    ref = max(np.max(np.abs(x)), 1e-6)
+    if punch:
+        f0, f1, sure, g = punch
+        m = N(sure)
+        p = sine(sweep(f0, f1, m)) * env_exp(m, sure / 3.0)
+        y[:m] += p * g * ref
+    if govde:
+        lo, hi, cur, g = govde
+        m = min(n, N(cur * 5))
+        b = _bant(rng.standard_normal(m), lo, hi) * env_exp(m, cur)
+        b /= max(np.max(np.abs(b)), 1e-6)
+        y[:m] += b * g * ref
+    if kuyruk:
+        lp, cur, sure, g = kuyruk
+        m = N(sure)
+        k = lowpass_fast(lowpass_fast(rng.standard_normal(m), lp), lp) * env_exp(m, cur)
+        k /= max(np.max(np.abs(k)), 1e-6)
+        y[:m] += k * g * ref
+    s = np.tanh(y * doy / ref) * ref / np.tanh(doy)     # hafif doygunluk, tepeyi korur
+    return s
+
+
+# ad -> (tohum, katman parametreleri, hedef ses düzeyi LUFS)
+GUCLU = {
+    'patlama': dict(punch=(78, 34, 0.30, 0.9), govde=(180, 2200, 0.11, 0.55), kuyruk=(900, 0.28, 0.7, 0.35), doy=1.5),
+    'buyuk_patlama': dict(punch=(60, 26, 0.55, 1.0), govde=(150, 1800, 0.2, 0.5), kuyruk=(700, 0.5, 1.6, 0.4), doy=1.6),
+    'kalkan_sekme': dict(punch=(190, 95, 0.05, 0.55), govde=(500, 3500, 0.015, 0.25), doy=1.2),
+    'isabet_metal': dict(punch=(200, 90, 0.06, 0.6), govde=(700, 3200, 0.03, 0.35), kuyruk=(2500, 0.05, 0.22, 0.12), doy=1.3),
+    'isabet_organik': dict(punch=(120, 55, 0.1, 0.8), govde=(180, 1300, 0.04, 0.5), kuyruk=(900, 0.06, 0.2, 0.12), doy=1.3),
+    'olum_robot': dict(punch=(130, 40, 0.28, 0.8), govde=(280, 2600, 0.1, 0.45), kuyruk=(1400, 0.2, 0.8, 0.22), doy=1.4),
+    'olum_organik': dict(punch=(100, 40, 0.32, 0.8), govde=(150, 1500, 0.09, 0.45), kuyruk=(1800, 0.13, 0.5, 0.2), doy=1.3),
+    'hasar': dict(punch=(170, 62, 0.2, 0.9), govde=(450, 3000, 0.06, 0.45), kuyruk=(1000, 0.14, 0.4, 0.2), doy=1.5),
+    'silah_al': dict(punch=(220, 110, 0.09, 0.6), govde=(2500, 9000, 0.05, 0.3), kuyruk=(6000, 0.1, 0.55, 0.12), doy=1.2),
+    'gorev': dict(punch=(330, 165, 0.07, 0.5), govde=(3000, 10000, 0.05, 0.3), kuyruk=(7000, 0.12, 0.4, 0.12), doy=1.2),
+    'merdiven': dict(punch=(210, 100, 0.06, 0.8), govde=(600, 3200, 0.03, 0.6), kuyruk=(2500, 0.05, 0.14, 0.2), doy=1.3),
+    'zipla_d': dict(punch=(150, 70, 0.14, 0.8), govde=(300, 1600, 0.05, 0.5), kuyruk=(1500, 0.09, 0.28, 0.2), doy=1.3),
+}
+# ses düzeyi hedefleri (etkin LUFS, olcum.py): güçlendirilen / yeni sesler birbirine denk otursun
+HEDEF_LUFS = {
+    'patlama': -15.0, 'buyuk_patlama': -14.0, 'kalkan_sekme': -17.0, 'isabet_metal': -16.0, 'isabet_organik': -16.0,
+    'olum_robot': -16.0, 'olum_organik': -16.0, 'hasar': -16.0, 'silah_al': -16.0, 'gorev': -16.0,
+    'merdiven': -19.0, 'zipla_d': -18.0,
+    # yeni, kasıtlı kısık
+    'ayak_1': -27.0, 'ayak_2': -27.0, 'ayak_3': -27.0, 'inis_bot_1': -21.0, 'inis_bot_2': -21.0, 'silah_degis': -17.0,
+}
+
 EFFECTS = {
+    'ayak_1': ayak_1, 'ayak_2': ayak_2, 'ayak_3': ayak_3, 'inis_bot_1': inis_bot_1, 'inis_bot_2': inis_bot_2,
+    'silah_degis': silah_degis,
     'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
     'ates_lazer': ates_lazer, 'ates_alev': ates_alev, 'dusman_ates': dusman_ates, 'taret': taret,
     'zirh': zirh, 'vurus': vurus, 'patlama': patlama, 'buyuk_patlama': buyuk_patlama,
@@ -830,8 +963,13 @@ def main(only=None):
         if only and name not in only:
             continue
         x = fn()
+        if name in GUCLU:    # v5.53: alçak vuruş + orta gövde + gürültü kuyruğu + hafif doygunluk
+            x = katman(x, 5300 + sum(map(ord, name)), **GUCLU[name])
         x = highpass_fast(x, 30)
-        x = normalize(x, LEVEL[name])
+        if name in HEDEF_LUFS:    # v5.53: etkin ses düzeyini hedefe getir, tepe <= -1 dBFS (yumuşak sınır)
+            x = hedefe(normalize(x, 0.5), HEDEF_LUFS[name])
+        else:
+            x = normalize(x, LEVEL[name])
         if name not in ('yagmur', 'tipi', 'motor'):  # loops: no fade at the seam
             x = fade_tail(x)
         write_wav(os.path.join(OUT, name + '.wav'), x)

@@ -464,7 +464,10 @@ func _kod_hesapla() -> void:
 			_kos = KosFaz.faz_bul(posmod(roundi(_dur_f), KOS_KARE)) - 1
 		_kos_durum = KOS_KOSUYOR
 		_kos += 1
+		var onceki_kare := _kos_kare
 		_kos_kare = KosFaz.kare(_kos)
+		if _kos_kare != onceki_kare and KosFaz.temas(_kos_kare):
+			o.dunya.ses("step")     # v5.53 P7: ayak yere basınca kısık bot adımı
 		_kos_dx = KosFaz.dx(_kos)
 		_kos_goster = true
 		_kare_t += 1

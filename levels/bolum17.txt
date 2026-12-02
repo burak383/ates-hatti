@@ -3,7 +3,7 @@
 ad: BÖLÜM 17
 alt_baslik: YABAN ORMAN
 tema: yaban
-muzik: bolum5
+muzik: yaban
 boss_muzik: patron17
 asagi_kaydir: evet
 hava: yaprak

@@ -822,6 +822,10 @@ SONGS['gecis2'] = gecis2    # v5.33: geçiş sinematiği, 2. perde
 from muzik_patron_kayit import PATRON_SONGS, QUALITY as PATRON_KALITE, EXTRA as PATRON_EK
 SONGS.update(PATRON_SONGS)
 
+# v5.53 P7: 2. perde bölüm şarkıları (muzik_v553.py)
+import muzik_v553
+SONGS.update(muzik_v553.kur(globals()))
+
 
 def main(names):
     os.makedirs(OUT, exist_ok=True)
