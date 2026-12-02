@@ -13,9 +13,8 @@ extends PatronTemel
 
 const SWEEP := Rect2(20, -78, 64, 76)    # v5.31: yeni kolun erişimine göre
 const FLIGHT := 64.0
-## v5.42: true -> eski iskeletli çizim (assets/v57/patron/tirpan); false -> kullanıcının kare animasyonu
-## (assets/v542/patron/tirpan, kutular karelerin alfa sınırından: araclar/grafik/v542/ara_patron.py).
-const ESKI_ISKELET := false
+## v5.42: kullanıcının kare animasyonu (assets/v542/patron/tirpan, kutular karelerin alfa sınırından:
+## araclar/grafik/v542/ara_patron.py).
 const KARE_KLASOR := "res://assets/v542/patron/tirpan"
 
 var target_x := 0.0
@@ -25,10 +24,7 @@ var walk_dir := 1.0
 
 func _kur() -> void:
 	boss_adi = "TIRPAN"
-	serit = null if ESKI_ISKELET else kare_serit_kur(KARE_KLASOR)
-	if serit == null:
-		kare_kutu = {}
-		serit = IskeletSerit.olustur("res://assets/v57/patron/tirpan", 144, 1.0, Vector2(72, 143))
+	serit = kare_serit_kur(KARE_KLASOR)
 	add_child(serit)
 	hp_taban = 80
 	puan = 7000
@@ -189,16 +185,13 @@ func _walk() -> void:
 				_end_act()
 
 
-## v5.42: hazırlık animasyonu: iskeletli çizimde poz tutulur (9999), karede kareler oynar.
+## v5.42: hazırlık animasyonu: kareler oynar.
 func _haz_hiz(kare_hizi: int) -> int:
-	return 9999 if kare_kutu.is_empty() else kare_hizi
+	return kare_hizi
 
 
-## v5.42: savurma kutusu: kare animasyonunda pençe / iz karelerinde karenin kendi ölçüsü
-## (eski erişimle kesilir, 12 px pay), değilse eski sabit kutu.
+## v5.42: savurma kutusu: pençe / iz karelerinde karenin kendi ölçüsü (eski erişimle kesilir, 12 px pay).
 func _savurma_kutusu() -> Rect2:
-	if kare_kutu.is_empty():
-		return SWEEP
 	return kare_saldiri(SWEEP, 12.0, 18.0)
 
 
@@ -206,8 +199,6 @@ func _savurma_kutusu() -> Rect2:
 func _tirpan_degdi(en_az: int, en_cok: int) -> bool:
 	if anim_i < en_az or anim_i > en_cok:
 		return false
-	if kare_kutu.is_empty():
-		return vurdu_mu(SWEEP)
 	return kare_vurdu_mu(_savurma_kutusu())
 
 
@@ -215,8 +206,6 @@ func _tirpan_degdi_yuru() -> bool:
 	var k := anim_i % 6
 	if k < 1 or k > 3:
 		return false
-	if kare_kutu.is_empty():
-		return vurdu_mu(SWEEP)
 	return kare_vurdu_mu(_savurma_kutusu())
 
 

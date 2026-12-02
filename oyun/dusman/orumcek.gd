@@ -3,8 +3,7 @@
 extends Dusman
 
 # v5.41: yeşil-turuncu zırhlı mekanik örümcek (kullanıcının sayfası: orumcek_yuru_0..7,
-# orumcek_saldiri_0..5, orumcek_olum_0..7). `true` yapılırsa eski mor-beyaz orumcek_0..4 geri gelir.
-const ESKI_ORUMCEK := false
+# orumcek_saldiri_0..5, orumcek_olum_0..7).
 ## Saldırı karesi: durma süresi 30 karedir; ateş `_duruyor == 14`te (16. kare). 0-2. kareler telegraf
 ## (bacaklar kalkar, göz parlar), 3-4 pençe savurma yayı, 5 toparlanma.
 const SALDIRI_KARE := [5, 10, 16, 21, 26]      # kare eşikleri (geçen kare < eşik -> o kare)
@@ -35,7 +34,7 @@ func kur() -> void:
 	_bekle = ilk_ates(90)
 	sprite.z_index = -1
 	_onc = global_position
-	kareli_olum = not ESKI_ORUMCEK and Sprites.has("orumcek_olum_0")
+	kareli_olum = true
 
 
 func _ekran_disi() -> bool:
@@ -60,9 +59,6 @@ func davran(_delta: float) -> void:
 		if _bekle <= 0 and o and absf(global_position.y - dunya.cam.y - Dunya.VIEW.y / 2) < 110:
 			_duruyor = 30
 			_bekle = ates_arasi(200)
-	if ESKI_ORUMCEK or not Sprites.has("orumcek_yuru_0"):
-		anahtar = "orumcek_%d" % (0 if _duruyor > 0 else (_t >> 3) % 5)
-		return
 	# v5.41: yeni kareler. Bakış oyuncuya döner (saldırı sürerken sabit); yürüme kareleri hıza bağlı.
 	if o and _duruyor <= 0:
 		var dx: float = hedef_noktasi(o).x - global_position.x
@@ -82,9 +78,6 @@ func davran(_delta: float) -> void:
 
 
 func oldu() -> void:
-	if not kareli_olum:
-		patla(true)
-		return
 	# v5.41: ölüm kare animasyonu (çatlar, yeşil-mor patlama, duman, enkaz); kodla savrulma / patlama yok.
 	# Kutular _can_bitti'de kapandı; Bulaşık gölgelendiricisi sprite'ta kalır.
 	_olum_t = 0

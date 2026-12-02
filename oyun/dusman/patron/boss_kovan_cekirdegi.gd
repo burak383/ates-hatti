@@ -3,11 +3,9 @@
 extends VeriPatronu
 
 
-## v5.43: true -> eski iskeletli çizim (assets/v57/patron/kovan_cekirdegi: kırmızı beyin + dokunaçlar);
-## false -> kullanıcının "kale çekirdeği" kare animasyonu (assets/v543/patron/kale, araclar/grafik/v543/kale.py;
+## v5.43: kullanıcının "kale çekirdeği" kare animasyonu (assets/v543/patron/kale, araclar/grafik/v543/kale.py;
 ## kutular karenin kendi ölçüsünden). Şeritler: Idle (5), Attack (kol darbesi 8), Charge (çekirdek açılır ve
 ## şarj olur 8), Hasar (öfke evresi: bekleme yerine 4), Death (10).
-const ESKI_CEKIRDEK := false
 const KARE_KLASOR := "res://assets/v543/patron/kale"
 
 
@@ -16,14 +14,9 @@ func _kur() -> void:
 	son = true
 	puan = 24000
 	# v5.10: Stable Diffusion ile çizildi (assets/v57, araclar/grafik/sd); yoksa eski hali
-	serit = null if ESKI_CEKIRDEK else kare_serit_kur(KARE_KLASOR)
-	var yeni := serit != null
-	if serit == null:
-		kare_kutu = {}
-		serit = IskeletSerit.olustur("res://assets/v57/patron/kovan_cekirdegi",
-			208, 1.0, Vector2(104, 207))
+	serit = kare_serit_kur(KARE_KLASOR)
 	add_child(serit)
-	govde = Rect2(-60, -16, 120, 16) if not yeni else Rect2(-80, -20, 160, 20)
+	govde = Rect2(-80, -20, 160, 20)
 	gorunur_kutu = Rect2(-87, -169, 173, 164)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	giris_tur = "yerinde"
 	sabit_yon = true
@@ -32,16 +25,11 @@ func _kur() -> void:
 	var sol: PatronParcasi
 	var sag: PatronParcasi
 	var kalp: PatronParcasi
-	if yeni:
-		# kale kareleri (200x200, çapa 100,188): kol omuz / pençe ışık küreleri = düğümler (resimdeki sağ kol
-		# ekranda SOL: patron oyuncuya dönük, resim aynalanır), kubbenin camı = kalp; namlular küre / kalp merkezi
-		sol = parca("SOL DÜĞÜM", 44, Rect2(158, 138, 36, 34), Vector2(185, 157))
-		sag = parca("SAĞ DÜĞÜM", 44, Rect2(6, 138, 36, 34), Vector2(16, 158))
-		kalp = parca("KALP", 70, Rect2(76, 112, 50, 42), Vector2(101, 134))
-	else:
-		sol = parca("SOL DÜĞÜM", 44, Rect2(72, 99, 21, 19), Vector2(82, 108))
-		sag = parca("SAĞ DÜĞÜM", 44, Rect2(111, 99, 21, 19), Vector2(121, 108))
-		kalp = parca("KALP", 70, Rect2(72, 42, 63, 47), Vector2(103, 66))
+	# kale kareleri (200x200, çapa 100,188): kol omuz / pençe ışık küreleri = düğümler (resimdeki sağ kol
+	# ekranda SOL: patron oyuncuya dönük, resim aynalanır), kubbenin camı = kalp; namlular küre / kalp merkezi
+	sol = parca("SOL DÜĞÜM", 44, Rect2(158, 138, 36, 34), Vector2(185, 157))
+	sag = parca("SAĞ DÜĞÜM", 44, Rect2(6, 138, 36, 34), Vector2(16, 158))
+	kalp = parca("KALP", 70, Rect2(76, 112, 50, 42), Vector2(101, 134))
 	kilit = {kalp: [sol, sag]}
 	gerek = {"ates": sol, "fuze": sag, "yelpaze": kalp, "lazer": kalp}
 	ayar = {"ates": {"sayi": 5, "ara": 9, "hiz": 2}, "fuze": {"sayi": 3},
@@ -56,7 +44,7 @@ func _kur() -> void:
 ## toz çıkar. ÇEKİRDEK ŞARJI: lazer (uyarı çizgisi + ışın boyunca son parlak kare tutulur), yelpaze ve çağırma.
 ## Öfke evresinde (< %30) bekleme yerine hasarlı döngü (duman, kıvılcım).
 func _play(adi: String, hiz_ := 6, dongu := true) -> void:
-	if not kare_kutu.is_empty() and evre == 1:
+	if evre == 1:
 		if adi == "Idle" and ofke_evresi():
 			adi = "Hasar"
 			hiz_ = 9
@@ -87,5 +75,4 @@ func _play(adi: String, hiz_ := 6, dongu := true) -> void:
 ## v5.43: ölüm şeridi (10 kare) patlama zincirine yayılır: 10 kare x 10 = 100 kare (zincir ~115 kare).
 func _start_death() -> void:
 	super._start_death()
-	if not kare_kutu.is_empty():
-		_play("Death", 10, false)
+	_play("Death", 10, false)

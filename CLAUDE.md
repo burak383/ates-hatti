@@ -27,7 +27,7 @@ Full history: DEGISIKLIKLER.txt (newest on top, read only the top part). Interna
 | oyun/MIMARI.md | v5 engine layers and physics layers — read for engine work |
 | oyun/dunya/dunya.gd | level loading, spawning, auto-placement (siper, arac, topçu, parça), donma hit-stop |
 | oyun/oyuncu/ | oyuncu.gd states, oyuncu_gorunum.gd frames (ESKI_OYUNCU_EK), tabanca.gd fire/heat/muzzles, kos_faz.gd |
-| oyun/dusman/ | dusman.gd base (ESKI_ASKER, BULASIK), yaratik.gd (ESKI_SICRAYAN), patron/ (PatronTemel, VeriPatronu, 40 bosses) |
+| oyun/dusman/ | dusman.gd base (BULASIK), yaratik.gd, patron/ (PatronTemel, VeriPatronu, 40 bosses) |
 | oyun/silah/ | weapons data, bullets, silah_ikon.gd (HUD icons), silah_kapsul.gd |
 | oyun/mekanik/ | DusenEsya (enemy drops; hooks Dusman._can_bitti + PatronTemel._start_death), platforms, press, SurprizAlan, ZihinParcasi, ZirhliArac, KirilirSiper |
 | oyun/efekt/ | explosions, geri_bildirim (shake/rumble), namlu_alevi, kovan |
@@ -42,7 +42,8 @@ Full history: DEGISIKLIKLER.txt (newest on top, read only the top part). Interna
 | araclar/ses/ | music/sfx generators |
 
 ## Revert constants (old art)
-ESKI_ORUMCEK, ESKI_ISKELET, ESKI_DRON, ESKI_SANDIK, ESKI_ARAC, ESKI_SIPER, ESKI_GECIS, ESKI_SICRAYAN, ESKI_ASKER, ESKI_OYUNCU_EK, ESKI_CEKIRDEK, ESKI_MAVI_V545 (OyuncuGorunum; yeni Mavi Komando: Sprites harita.json, KosFaz, Tabanca.KOMANDO_NAMLU_V545, portre_pgn).
+v5.53 P3 removed the enemy/mechanic ones (ORUMCEK, ISKELET, SANDIK, ARAC, SIPER, SICRAYAN, ASKER, CEKIRDEK); old files are in araclar/arsiv_eski/ (.gdignore; mekanik, v2, v35, v57_patron/{kovan_cekirdegi,tirpan,kaya}). Remaining:
+ESKI_DRON, ESKI_GECIS, ESKI_OYUNCU_EK, ESKI_MAVI_V545 (OyuncuGorunum; yeni Mavi Komando: Sprites harita.json, KosFaz, Tabanca.KOMANDO_NAMLU_V545, portre_pgn).
 
 ## Rules
 - Agents: Sonnet in worktrees, max 2 at once; Opus reviews, merges, writes DEGISIKLIKLER.txt, packages. Remove merged worktrees.
