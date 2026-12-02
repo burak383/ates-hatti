@@ -19,8 +19,9 @@ func _kur() -> void:
 	add_child(serit)
 	govde = Rect2(-42, -60, 84, 60)
 	hiz = 1.6
-	var agiz: PatronParcasi = parca("AĞIZ", 54, Rect2(45, 94, 28, 20), Vector2(59, 104))
-	var sirt: PatronParcasi = parca("SIRT", 58, Rect2(53, 54, 22, 16), Vector2(63, 60))
+	# v5.53: zayıf nokta kutuları büyütüldü (AĞIZ 28x20 -> 36x26, SIRT 22x16 -> 30x22): NORMAL ölçümü 57 / 29 sn
+	var agiz: PatronParcasi = parca("AĞIZ", 54, Rect2(41, 91, 36, 26), Vector2(59, 104))
+	var sirt: PatronParcasi = parca("SIRT", 58, Rect2(49, 51, 30, 22), Vector2(63, 60))
 	gerek = {"yelpaze": agiz, "cagir": sirt}
 	ayar = {"yelpaze": {"adet": 5, "aci": 0.26, "v": 1.6, "tekrar": 2}}
 	yardimci = "drone"
