@@ -166,7 +166,7 @@ func _parse_args() -> Dictionary:
 	# v5.52: mobilde (iOS) test bayrakları kapalı
 	if OS.has_feature("mobile"):
 		return out
-	var a := OS.get_cmdline_user_args()
+	var a := Kayit.arglar()      # v5.53: release'te hile bayrakları ayıklanır, bot bayrakları kalır
 	var i := 0
 	while i < a.size():
 		var k := a[i].trim_prefix("--")

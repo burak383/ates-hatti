@@ -34,10 +34,9 @@ func kur(oyuncu_kimligi: String) -> void:
 			adres = str(cfg.get_value("online", "skor_sunucu", "")).strip_edges().trim_suffix("/")
 			anahtar = str(cfg.get_value("online", "anahtar", anahtar))
 			break
-	if FileAccess.file_exists(BEKLEYEN):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(BEKLEYEN))
-		if d is Array:
-			_bekleyen = d
+	var d = Kayit.json_yukle(BEKLEYEN)
+	if d is Array:
+		_bekleyen = d
 	if ayarli() and not _bekleyen.is_empty():
 		_sirayi_gonder.call_deferred()
 
@@ -76,9 +75,7 @@ func basarim_gonder(id: String) -> void:
 
 
 func _bekleyeni_yaz() -> void:
-	var f := FileAccess.open(BEKLEYEN, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(_bekleyen))
+	Kayit.json_kaydet(BEKLEYEN, _bekleyen, "")
 
 
 func _sirayi_gonder() -> void:

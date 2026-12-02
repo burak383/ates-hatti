@@ -1,4 +1,4 @@
-## Boss of level 19, "KOVAN ÇEKİRDEĞİ" (drawn in patronlar_v35.py): the beating
+## Boss of level 20, "KOVAN ÇEKİRDEĞİ" (drawn in patronlar_v35.py): the beating
 ## heart of the mothership, fed by two nodes. LEFT NODE, RIGHT NODE, then HEART.
 extends VeriPatronu
 

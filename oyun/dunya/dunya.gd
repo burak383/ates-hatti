@@ -268,8 +268,8 @@ func _sahipsiz(n: Node) -> void:
 
 
 func _ready() -> void:
-	god_mode = god_mode or OS.get_cmdline_user_args().has("--god")
-	dusmansiz = OS.get_cmdline_user_args().has("--dusmansiz")
+	god_mode = god_mode or Kayit.arglar().has("--god")
+	dusmansiz = Kayit.arglar().has("--dusmansiz")
 	# PlayerStart eski oyuncu kökünde (ayağın 18 px üstü)
 	var bas := _baslangic
 	if test_x >= 0.0:

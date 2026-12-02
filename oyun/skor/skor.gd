@@ -37,7 +37,7 @@ var sunucu: SkorSunucusu
 
 
 func _ready() -> void:
-	var a := OS.get_cmdline_user_args()
+	var a := Kayit.arglar()
 	if a.has("--test-botu") or a.has("--input") or a.has("--god"):
 		etkin = false
 	_profil_yukle()
@@ -52,8 +52,7 @@ func _ready() -> void:
 # --------------------------------------------------------------- profil --
 
 func _profil_yukle() -> void:
-	var cfg := ConfigFile.new()
-	cfg.load(PROFIL)
+	var cfg := Kayit.cfg_yukle(PROFIL)
 	oyuncu_kimligi = str(cfg.get_value("profil", "kimlik", ""))
 	son_ad = str(cfg.get_value("profil", "ad", ""))
 	if oyuncu_kimligi == "":
@@ -65,7 +64,7 @@ func _profil_kaydet() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("profil", "kimlik", oyuncu_kimligi)
 	cfg.set_value("profil", "ad", son_ad)
-	cfg.save(PROFIL)
+	Kayit.cfg_kaydet(cfg, PROFIL)
 
 
 static func _yeni_kimlik() -> String:
@@ -80,17 +79,13 @@ static func _yeni_kimlik() -> String:
 # ------------------------------------------------------------- sıralama --
 
 func _skorlari_yukle() -> void:
-	if not FileAccess.file_exists(SKOR_DOSYA):
-		return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(SKOR_DOSYA))
+	var d = Kayit.json_goc(Kayit.json_yukle(SKOR_DOSYA), "skorlar")      # v1: çıplak dizi, v2: {kayit_surumu, skorlar}
 	if d is Array:
 		_skorlar = d.filter(func(k): return k is Dictionary and k.has("puan"))
 
 
 func _skorlari_kaydet() -> void:
-	var f := FileAccess.open(SKOR_DOSYA, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(_skorlar, "\t"))
+	Kayit.json_kaydet(SKOR_DOSYA, {"kayit_surumu": Kayit.SURUM, "skorlar": _skorlar})
 
 
 ## Bir moddaki ilk 10, en iyiden ("" = hepsi bir arada).
@@ -147,18 +142,20 @@ func cevrimici_var() -> bool:
 # ------------------------------------------------------------ başarımlar --
 
 func _basarimlari_yukle() -> void:
-	if not FileAccess.file_exists(BASARIM_DOSYA):
-		return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(BASARIM_DOSYA))
+	var d = Kayit.json_yukle(BASARIM_DOSYA)      # v1 ve v2 aynı alanlar (acik, sayac); v2 + kayit_surumu
 	if d is Dictionary:
 		_acik = d.get("acik", {})
 		sayac = d.get("sayac", {})
 
 
 func _basarimlari_kaydet() -> void:
-	var f := FileAccess.open(BASARIM_DOSYA, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify({"acik": _acik, "sayac": sayac}, "\t"))
+	Kayit.json_kaydet(BASARIM_DOSYA, {"kayit_surumu": Kayit.SURUM, "acik": _acik, "sayac": sayac})
+
+
+## Uygulama kapanırken / arka plana giderken bekleyen sayaçları yaz.
+func kapanista_kaydet() -> void:
+	if etkin:
+		_basarimlari_kaydet()
 
 
 func acik(id: String) -> bool:

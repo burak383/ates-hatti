@@ -127,8 +127,9 @@ static func _adim(db_value: float) -> int:
 
 
 func _ready() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(PATH) == OK:
+	var cfg := Kayit.cfg_yukle(PATH)      # v5.53: bozuksa .bak
+	if not cfg.get_sections().is_empty():
+		_goc(cfg, Kayit.cfg_surum(cfg))
 		zorluk = clampi(int(cfg.get_value("oyun", "zorluk", KOLAY)), KOLAY, ZOR)
 		acik_bolum = maxi(1, int(cfg.get_value("oyun", "acik_bolum", 1)))
 		if cfg.has_section("bolum_rekor"):
@@ -202,7 +203,7 @@ func _ready() -> void:
 		titresim = bool(cfg.get_value("ayar", "titresim", titresim))
 		donma = bool(cfg.get_value("ayar", "donma", donma))
 	# test options: --zorluk kolay|normal|zor, --karakter 0|1|2 (not saved)
-	var a := OS.get_cmdline_user_args()
+	var a := Kayit.arglar()      # v5.53: release'te hile bayrakları ayıklanır
 	var ki := a.find("--karakter")
 	if ki >= 0 and ki + 1 < a.size():
 		if a[ki + 1].is_valid_int():
@@ -324,7 +325,22 @@ func kaydet() -> void:
 	cfg.set_value("gorunum", "secim1", gorunum_kayit[0])
 	cfg.set_value("gorunum", "secim2", gorunum_kayit[1])
 	cfg.set_value("gorunum", "acik", gorunum_acik)
-	cfg.save(PATH)
+	Kayit.cfg_kaydet(cfg, PATH)
+
+
+## v5.53: eski kayit_surumu -> güncel. v1 (sürüm alanı yok) biçimi aynen okunur; yeni biçim
+## değişince burada `if s < 3:` adımı eklenir. (v5.3 bolum_duzeni kayması _ready'de.)
+func _goc(_cfg: ConfigFile, _s: int) -> void:
+	pass
+
+
+## Uygulama arka plana gidince / kapanırken / odak kaybolunca kaydet (iOS, Android, Windows).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST \
+			or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if not Kayit.yazma_kapali():
+			kaydet()
+			Skor.kapanista_kaydet()
 
 
 ## v5.52: HD-2D resmi (ışık, bloom, yüksek iç çözünürlük) gerçekten açık mı?
