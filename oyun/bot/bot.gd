@@ -54,6 +54,13 @@ var no := 1:
 			pilot.no = v
 
 
+## v5.53: true -> botun yengeç için eğilip ateş etmesi kapalı (eski ölçümlerle karşılaştırma).
+static var yengec_kapali := false
+## Aynı yengeçe en çok bu kadar kare eğilip ateş eder (vurulamayan yengeçte takılmasın).
+const YENGEC_BEKLE := 400
+var _yengec_sure := {}
+
+
 func _init(seed_value := 1) -> void:
 	pilot = PatronPilotu.new(seed_value, 0.6)
 
@@ -112,6 +119,14 @@ func _karar(d) -> int:
 	if p.is_on_floor() and yapilan == null and _kiris_geliyor(d, p):
 		son_ilerleme = t
 		return DOWN | (B if t & 2 else 0)
+	# v5.53: kısa boylu yengeç: ayakta ateş üstünden geçer; yakında yengeç varsa eğilip ateş eder
+	if not yengec_kapali and p.is_on_floor() and yapilan == null:
+		var yg = _yakin_yengec(d, p)
+		if yg != null:
+			var yid: int = yg.get_instance_id()
+			_yengec_sure[yid] = int(_yengec_sure.get(yid, 0)) + 1
+			son_ilerleme = t
+			return (RIGHT if yg.global_position.x > p.global_position.x else LEFT) | DOWN | B
 	var bits := _yuru(d, p)
 	bits = _savas(d, p, bits)
 	if yapilan != null and yapilan.e.tip == "tirman":
@@ -141,6 +156,7 @@ func _yeni_bolum(d) -> void:
 	en_iyi_kalan = INF
 	son_ilerleme = t
 	_dusman_bekle = {}
+	_yengec_sure = {}
 	fizik_farki = 0
 	dar_adaylar = []
 	_pencere_bakildi = {}
@@ -400,6 +416,21 @@ func _savas(d, p, bits: int) -> int:
 			son_ilerleme += 1
 			bits &= ~(LEFT | RIGHT)
 	return bits
+
+
+## v5.53: önümüzdeki 100 px içindeki (aynı zeminde) canlı yengeç.
+func _yakin_yengec(d, p):
+	var pp: Vector2 = p.global_position
+	var best = null
+	var bx := 100.0
+	for e in BotOrtak.dusmanlar(d):
+		if e.tur != "yaratik" or int(e.get("cins")) != 0 or not e.vurulabilir():
+			continue
+		var dx: float = absf(e.global_position.x - pp.x)
+		if dx < bx and absf(e.global_position.y - pp.y) < 28.0 and int(_yengec_sure.get(e.get_instance_id(), 0)) < YENGEC_BEKLE:
+			bx = dx
+			best = e
+	return best
 
 
 func _en_yakin(d, pp: Vector2):

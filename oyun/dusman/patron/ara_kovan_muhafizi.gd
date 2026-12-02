@@ -1,4 +1,4 @@
-## Mid-boss of level 19, "KOVAN MUHAFIZI" ("Sideview Sci-Fi" mech by ansimuz,
+## Mid-boss of level 20, "KOVAN MUHAFIZI" ("Sideview Sci-Fi" mech by ansimuz,
 ## CC0, black and magenta): one of Demir Zihin's last machines, now the hive's
 ## door-keeper. EYE, then CORE.
 extends VeriPatronu

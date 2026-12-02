@@ -276,6 +276,9 @@ func _yeni_motor() -> void:
 	Dunya.arac_etkin = bot == null
 	DusenEsya.etkin = bot == null          # v5.43: test botunda eşya düşmez (bot bozulmasın)
 	DusenEsya.test_modu = args.has("dusme-test")
+	DusenEsya.sim_modu = bot != null and args.has("dusme-sim")    # v5.53: yalnız say, doğurma
+	Bot.yengec_kapali = args.has("yengec-kapali")
+	DusenEsya.sim_say = {"kredi": 0, "saglik": 0, "kask": 0}
 	dunya = Dunya.new()
 	dunya.bolum_no = d.n
 	dunya.tasinan = carry

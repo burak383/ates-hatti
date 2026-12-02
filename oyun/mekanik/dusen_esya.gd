@@ -41,6 +41,10 @@ const TOPLAMA_GECIKME := 18           # fırlayış bitmeden alınmasın (kare)
 static var etkin := true
 ## --dusme-test: ihtimaller çok yüksek, zorluk çarpanı yok.
 static var test_modu := false
+## v5.53: --dusme-sim (yalnız test botu): eşya doğmaz, botun oyunu değişmez; düşecek olanlar
+## yalnızca sayılır (sim_say: kredi, sağlık, kask) ve denge raporuna yazılır.
+static var sim_modu := false
+static var sim_say := {"kredi": 0, "saglik": 0, "kask": 0}
 ## Kendi üreteci: oyunun tohumlu rastgeleliğini (tekrar oynatma testleri) etkilemesin.
 static var _rng := RandomNumberGenerator.new()
 
@@ -57,7 +61,7 @@ var _toplama: Area2D
 
 ## Düşman öldüğünde bir kez çağrılır (Dusman._can_bitti). Kararı ve doğurmayı burada verir.
 static func dusur(e) -> void:
-	if not etkin or e.dunya == null or not is_instance_valid(e.dunya):
+	if (not etkin and not sim_modu) or e.dunya == null or not is_instance_valid(e.dunya):
 		return
 	var d = e.dunya
 	if e.has_meta("dusurdu"):
@@ -75,7 +79,7 @@ static func dusur(e) -> void:
 	var say: int = int(d.get_meta("dusen_say", 0))
 	var p: Vector2 = e.global_position + Vector2(0, -22 if ara else -12)
 	if ara:
-		if Magaza.etkin:
+		if Magaza.etkin or sim_modu:
 			var n := _rng.randi_range(ARA_KREDI_MIN, ARA_KREDI_MAX)
 			for i in n:
 				var gecikme := i
@@ -90,7 +94,7 @@ static func dusur(e) -> void:
 	if not Ayar.tek_vurus and _sans(SAGLIK_SANS):
 		_dogur(d, Tur.SAGLIK, p, _rng.randf_range(-30.0, 30.0), 0, 0)
 		verdi = true
-	if Magaza.etkin and _sans(KREDI_SANS):
+	if (Magaza.etkin or sim_modu) and _sans(KREDI_SANS):
 		_dogur(d, Tur.KREDI, p, _rng.randf_range(-30.0, 30.0), KREDI_DEGER, 0)
 		verdi = true
 	if verdi:
@@ -118,6 +122,12 @@ static func test_yerlestir(d) -> void:
 
 
 static func _dogur(d, t: int, p: Vector2, vx: float, deger_: int, gecikme: int) -> void:
+	if sim_modu:
+		match t:
+			Tur.KREDI: sim_say["kredi"] += deger_
+			Tur.SAGLIK: sim_say["saglik"] += 1
+			Tur.KASK: sim_say["kask"] += 1
+		return
 	if d.get_tree().get_nodes_in_group("dusen_esya").size() >= SINIR:
 		return
 	var o := DusenEsya.new()

@@ -117,6 +117,7 @@ func denge_satiri(level, sonuc: String) -> Dictionary:
 		"kredi": Magaza.bolum_kredisi(puan),
 		"kalp_son": int(o.can.kalan), "kalp_azami": int(o._kalp_sayisi()),
 		"silahlar": silahlar, "patronlar": patronlar, "olumler": olum_x, "vurulma_x": vurulma_x,
+		"sim_dusen": DusenEsya.sim_say.duplicate(),
 		"isinlama": b.isinlar.size(), "bulgu": b.bulgular.size(), "hedef_sure": float(ist.hedef) / 60.0,
 	}
 
