@@ -10,6 +10,77 @@ static var _tablo := {}
 static var _desenler: Array = []       # [RegEx, key, english]
 static var _yuklu := false
 
+## v5.53: dokunmatik denetimler görünürken ipuçları klavye/kol tuşları yerine ekrandaki
+## düğmeleri anlatır. Dokunmatik katman (Dokunmatik) görünürlüğü değişince `dokunmatik_ayarla`
+## çağırır; Yazi'ler `Ayar.girdi_degisti` ile metinlerini canlı yeniler.
+static var dokunmatik := false
+
+## Tam eşleşme: özgün (klavye/kol) metin -> dokunmatik metin.
+const DOK_TAM := {
+	"> / SOL ÇUBUK": "JOYSTICK",
+	"Z / A": "ZIPLA",
+	"X / X": "ATEŞ",
+	"YUKARI + ATEŞ": "JOYSTICK YUKARI + ATEŞ",
+	"AŞAĞI": "JOYSTICK AŞAĞI",
+	"START'A BAS": "EKRANA DOKUN",
+	"START": "DOKUN",
+}
+## Parça değiştirme (sırayla; uzun olan önce): [aranan, yerine].
+const DOK_PARCA := [
+	["HAZIR!  BAŞLAMAK İÇİN START YA DA A", "HAZIR!  BAŞLAMAK İÇİN EKRANA DOKUN"],
+	["START: DEVAM     SELECT: ANA MENÜ", "DEVAM / ANA MENÜ DÜĞMESİNE DOKUN"],
+	["A: İLERİ   START: ATLA", "EKRANA DOKUN: İLERİ   DURAKLAT: ATLA"],
+	["ZIPLA / ATEŞ: HIZLANDIR", "EKRANA DOKUN: HIZLANDIR"],
+	["ZIPLA / ATEŞ: GEÇ", "EKRANA DOKUN: GEÇ"],
+	["YUKARI/AŞAĞI: HARF   SAĞ: SONRAKİ   SOL: SİL   START: TAMAM", "JOYSTICK: HARF / SONRAKİ / SİL   DURAKLAT: TAMAM"],
+	["SELECT BASILI TUT: AŞIRI YÜKLEME", "SİLAH BASILI TUT: AŞIRI YÜKLEME"],
+	["SELECT: SİLAH DEĞİŞTİR", "SİLAH DÜĞMESİ: DEĞİŞTİR"],
+	["KAÇIŞ: C / LB-RB / AŞAĞI+ZIPLA = ATIL", "KAÇIŞ: ATIL DÜĞMESİ"],
+	["KAÇIŞ: C / LB-RB = ATIL", "KAÇIŞ: ATIL DÜĞMESİ"],
+	["C / LB-RB", "ATIL"],
+	["START: ", "DURAKLAT: "],
+	["SELECT: ", "SİLAH: "],
+]
+
+
+## Bir giriş adının (klavye / kol / dokunmatik) etiketi: tek merkez. `ad`: ilerle, zipla, ates,
+## yukari_ates, yat, atil, silah, duraklat, dokun; `normal` dokunmatik değilken döner.
+static func tus(ad: String, normal := "") -> String:
+	if not dokunmatik:
+		return normal
+	match ad:
+		"ilerle": return "JOYSTICK"
+		"zipla": return "ZIPLA"
+		"ates": return "ATEŞ"
+		"yukari_ates": return "JOYSTICK YUKARI + ATEŞ"
+		"yat": return "JOYSTICK AŞAĞI"
+		"atil": return "ATIL"
+		"silah": return "SİLAH"
+		"duraklat": return "DURAKLAT"
+		"dokun": return "EKRANA DOKUN"
+	return normal
+
+
+static func dokunmatik_ayarla(v: bool) -> void:
+	if v == dokunmatik:
+		return
+	dokunmatik = v
+	Ayar.girdi_degisti.emit()
+
+
+static func izle(f: Callable) -> void:
+	if not Ayar.girdi_degisti.is_connected(f):
+		Ayar.girdi_degisti.connect(f)
+
+
+static func _dok(s: String) -> String:
+	if DOK_TAM.has(s):
+		return DOK_TAM[s]
+	for p in DOK_PARCA:
+		if s.contains(p[0]):
+			s = s.replace(p[0], p[1])
+	return s
+
 
 static func _yukle() -> void:
 	_yuklu = true
@@ -43,7 +114,11 @@ static func ingilizce() -> bool:
 
 
 static func cevir(s: String) -> String:
-	if s == "" or not ingilizce():
+	if s == "":
+		return s
+	if dokunmatik:
+		s = _dok(s)
+	if not ingilizce():
 		return s
 	if not _yuklu:
 		_yukle()

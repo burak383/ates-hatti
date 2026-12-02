@@ -20,6 +20,7 @@ const YUKSEK := 46.0
 const PORTRE := Vector2(18, 16)
 const SATIR_ADIM := 12.0
 const MAX_SATIR := 3
+const MAX_SATIR_DOKUNMATIK := 6      # v5.53: dar şeritte daha çok satır
 const RENK_KONUSAN := {
 	"KOMUTAN": Color("ffd36a"), "MAVİ": Color("8cc8ff"), "KIZIL": Color("ff8a7a"), "": Color("b9b4d6"),
 }
@@ -31,6 +32,9 @@ var atla_cb := Callable()          # oyun içinde: bu karede ATEŞ / START yeni 
 var dunya = null                   # duraklatma için (isteğe bağlı)
 var genislik := 426.0 - 12.0       # kutunun genişliği (geçişte panele değmesin diye daraltılır)
 var baslama_gecikmesi := 60        # oto kipinde ilk satırdan önce
+var _sol := SOL                    # v5.53: kutunun sol kenarı / genişliği (dokunmatikte düğmelerin arasına sığar)
+var _gen := 426.0 - 12.0
+var _max := MAX_SATIR
 var _i := 0
 var _t := 0
 var _sure := 0
@@ -128,7 +132,7 @@ func kur(l: Array, sigdir := -1) -> void:
 		_k = float(sigdir) / float(toplam)
 	_ad_y = Yazi.new()
 	add_child(_ad_y)
-	for j in MAX_SATIR:
+	for j in MAX_SATIR_DOKUNMATIK:
 		var y := Yazi.new()
 		add_child(y)
 		_yaz.append(y)
@@ -150,16 +154,32 @@ func _satiri_ac() -> void:
 	_t = 0
 	_sure = maxi(60, int(_ham_sure(s) * _k))
 	_portre = s.portre
-	var ic := genislik - 16.0 - (PORTRE.x + 8.0 if _portre != null else 0.0)
+	_yerles()
+	var ic := _gen - 16.0 - (PORTRE.x + 8.0 if _portre != null else 0.0)
 	_rows = _sar(str(s.metin), int(ic))
 	_ad_y.text = str(s.ad)
 	_ad_y.color = RENK_KONUSAN.get(str(s.kim), Color.WHITE)
-	for j in MAX_SATIR:
+	for j in _yaz.size():
 		var y: Yazi = _yaz[j]
 		y.color = Color("c8c2e6") if s.egik else Color("f2f0ff")
 		y.egik = 0.28 if s.egik else 0.0
 		y.text = ""
 	queue_redraw()
+
+
+## v5.53: dokunmatik denetimler görünürken kutu, joystick ile sağ düğmeler arasındaki boş şeride sığar
+## (Dokunmatik.serit, oyun koordinatı); satır sayısı artar.
+func _yerles() -> void:
+	_sol = SOL
+	_gen = genislik
+	_max = MAX_SATIR
+	if Dil.dokunmatik and Dokunmatik.serit.y - Dokunmatik.serit.x > 90.0:
+		var x0 := maxf(SOL, Dokunmatik.serit.x + 4.0)
+		var x1 := minf(SOL + genislik, Dokunmatik.serit.y - 4.0)
+		if x1 - x0 > 80.0:
+			_sol = x0
+			_gen = x1 - x0
+			_max = MAX_SATIR_DOKUNMATIK
 
 
 static func _sar(s: String, genis: int) -> Array:
@@ -219,7 +239,7 @@ func _yazilari_guncelle() -> void:
 	var kalan := int(ceil(float(_toplam_harf()) * clampf(float(_t) / yaz_sure, 0.0, 1.0)))
 	var ust := ALT - _kutu_yuk() + 17.0
 	_ad_y.position = Vector2(_metin_x(), ALT - _kutu_yuk() + 4.0)
-	for j in MAX_SATIR:
+	for j in _max:
 		var y: Yazi = _yaz[j]
 		y.position = Vector2(_metin_x(), ust + j * SATIR_ADIM)
 		if j < _rows.size():
@@ -244,7 +264,7 @@ func _kutu_yuk() -> float:
 
 
 func _metin_x() -> float:
-	return SOL + 8.0 + (PORTRE.x + 8.0 if _portre != null else 0.0)
+	return _sol + 8.0 + (PORTRE.x + 8.0 if _portre != null else 0.0)
 
 
 func _bitir() -> void:
@@ -261,10 +281,10 @@ func _draw() -> void:
 	if not _basladi or _bitti or _i >= liste.size():
 		return
 	var yuk := _kutu_yuk()
-	var r := Rect2(SOL, ALT - yuk, genislik, yuk)
+	var r := Rect2(_sol, ALT - yuk, _gen, yuk)
 	draw_rect(r, Color(0.02, 0.03, 0.08, 0.78))
 	draw_rect(r, Color(0.45, 0.55, 0.8, 0.7), false, 1.0)
 	if _portre != null:
-		var p := Vector2(SOL + 6.0, r.position.y + 5.0)
+		var p := Vector2(_sol + 6.0, r.position.y + 5.0)
 		draw_rect(Rect2(p - Vector2(1, 1), PORTRE + Vector2(2, 2)), Color(0.45, 0.55, 0.8, 0.9))
 		draw_texture(_portre, p)

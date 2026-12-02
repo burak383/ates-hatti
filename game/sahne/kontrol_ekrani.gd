@@ -36,6 +36,19 @@ const SATIRLAR := [
 ]
 
 
+## v5.53: dokunmatik: [ne, düğme]
+const DOKUNMATIK_SATIRLAR := [
+	["HAREKET", "JOYSTICK"],
+	["ZIPLA", "ZIPLA"],
+	["ATEŞ", "ATEŞ"],
+	["ATIL (KAÇ)", "ATIL"],
+	["YERE YAT", "JOYSTICK AŞAĞI"],
+	["MERDİVEN", "JOYSTICK YUKARI / AŞAĞI"],
+	["SİLAH DEĞİŞTİR", "SİLAH"],
+	["DURAKLAT", "DURAKLAT"],
+]
+
+
 ## A key on the keyboard: a bevelled cap with a letter or an arrow.
 class Tus extends Node2D:
 	var harf := "Z"
@@ -103,11 +116,19 @@ func _ready() -> void:
 	var c_k2 := x0 + 184
 	var c_kol := x0 + (264 if iki else 190)
 	var ust := 36.0
-	_yazi_sol("KLAVYE" + (" 1P" if iki else ""), Vector2(c_k1, ust), Color("ff8a6a") if iki else SARI)
-	if iki:
-		_yazi_sol("KLAVYE 2P", Vector2(c_k2, ust), Color("9ae070"))
-	_yazi_sol("OYUN KOLU" + (" (1. / 2.)" if iki else ""), Vector2(c_kol, ust), SARI)
-	for i in SATIRLAR.size():
+	if Dil.dokunmatik:
+		# v5.53: dokunmatik denetimler: klavye / kol sütunları yerine ekran düğmeleri
+		_yazi_sol("DOKUNMATİK", Vector2(c_k1, ust), SARI)
+		for i in DOKUNMATIK_SATIRLAR.size():
+			var yd := ust + 17 + i * 16
+			_yazi_sol(DOKUNMATIK_SATIRLAR[i][0], Vector2(c_ne, yd), SOLUK)
+			_yazi_sol(DOKUNMATIK_SATIRLAR[i][1], Vector2(c_k1, yd), Color("ffc868"))
+	else:
+		_yazi_sol("KLAVYE" + (" 1P" if iki else ""), Vector2(c_k1, ust), Color("ff8a6a") if iki else SARI)
+		if iki:
+			_yazi_sol("KLAVYE 2P", Vector2(c_k2, ust), Color("9ae070"))
+		_yazi_sol("OYUN KOLU" + (" (1. / 2.)" if iki else ""), Vector2(c_kol, ust), SARI)
+	for i in (0 if Dil.dokunmatik else SATIRLAR.size()):
 		var r: Array = SATIRLAR[i]
 		var y := ust + 17 + i * 16
 		_yazi_sol(r[0], Vector2(c_ne, y), SOLUK)

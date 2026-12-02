@@ -115,6 +115,7 @@ const SARSINTI_VARSAYILAN := 50
 const FLAS_ADLARI := ["NORMAL", "AZALTILMIŞ", "KAPALI"]
 const SARSINTI_ADLARI := ["KAPALI", "HAFİF", "ORTA", "GÜÇLÜ", "ÇOK GÜÇLÜ"]
 signal degisti
+signal girdi_degisti       # v5.53: dokunmatik katman göründü/gizlendi (ipuçları yenilenir)
 
 
 ## Volume step 0..10 to decibels (3 dB per step, 0 = silent).
