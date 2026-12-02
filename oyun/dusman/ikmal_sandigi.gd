@@ -13,8 +13,7 @@ extends Dusman
 
 # v5.42: kullanıcının sandık sayfası (sandik_dus_0..5 paraşütle düşüş, sandik_ini_0..3 iniş + toz,
 # sandik_ac_0..5 vurulup açılma). Yerdeki sandık paraşütle iner; vurulunca kapak fırlar, altın ışık
-# yanar, modül (kendi silah ikonu) fırlar. `true` yapılırsa eski kodla çizilmiş sandık geri gelir.
-const ESKI_SANDIK := false
+# yanar, modül (kendi silah ikonu) fırlar.
 const DUS_SURE := 60                 # paraşütle iniş (kare)
 const DUS_YUK := 84.0                # iniş başlangıç yüksekliği (px)
 const INIS_ADIM := 7                 # sandik_ini_N başına kare
@@ -29,7 +28,6 @@ var _kilitli := false
 var _t := 0
 var _durus := "yer"                  # yer, su, balon
 var _y0 := 0.0
-var _yeni := false                   # v5.42: yeni sandık dokuları
 var _faz := 2                        # 0 paraşütle iniş, 1 toz, 2 bekleme
 var _faz_t := 0
 var _acilis := -1                    # vurulduktan sonraki kare (-1: kapalı)
@@ -53,13 +51,11 @@ func kur() -> void:
 	else:
 		_durus = "balon"
 	_y0 = global_position.y
-	_yeni = not ESKI_SANDIK and Sprites.has("sandik_ac_0")
-	if _yeni:
-		anahtar = "sandik_ac_0"
-		if _durus == "yer":
-			_faz = 0                 # paraşütle iner (bu sürede mermi işlemez)
-			can.zirhli = true
-			global_position.y = _y0 - DUS_YUK
+	anahtar = "sandik_ac_0"
+	if _durus == "yer":
+		_faz = 0                     # paraşütle iner (bu sürede mermi işlemez)
+		can.zirhli = true
+		global_position.y = _y0 - DUS_YUK
 	_bekci_ara()
 
 
@@ -91,8 +87,7 @@ func davran(_delta: float) -> void:
 		_bekci_ara()
 	else:
 		_kilit_tazele()
-	if _yeni:
-		_yeni_kare()
+	_yeni_kare()
 	match _durus:
 		"su":
 			global_position.y = _y0 + sin(_t * 0.07) * 1.5
@@ -160,30 +155,18 @@ func _physics_process(delta: float) -> void:
 
 
 func oldu() -> void:
-	if _yeni:
-		# v5.42: kapak açılır; modül birkaç kare sonra fırlar (_acilis_isle)
-		Skor.olay("sandik")
-		Parcacik.kivilcim(global_position + Vector2(0, -8), Vector2.UP, 10, Color(0.75, 0.7, 0.5))
-		dunya.ses("door")
-		_acilis = 0
-		anahtar = "sandik_ac_2"
-		queue_redraw()
-		return
-	# kırıldı: modül fırlar, tahta ve metal parçaları saçılır
-	dunya.dogur("weapon_item", global_position + Vector2(0, -12), tur_no)
+	# v5.42: kapak açılır; modül birkaç kare sonra fırlar (_acilis_isle)
 	Skor.olay("sandik")
 	Parcacik.kivilcim(global_position + Vector2(0, -8), Vector2.UP, 10, Color(0.75, 0.7, 0.5))
-	dunya.patlama(global_position + Vector2(0, -8), false)
 	dunya.ses("door")
-	queue_free()
-
-
+	_acilis = 0
+	anahtar = "sandik_ac_2"
+	queue_redraw()
 
 
 func _draw() -> void:
 	var bilgi: Array = SilahIkon.KUTU.get(tur_no, ["normal", Color.WHITE])
 	var renk: Color = bilgi[1]
-	var parla := 1.6 if _parla > 0 else 1.0
 	if _durus == "balon":
 		var by := -40.0 + sin(_t * 0.05) * 1.0
 		draw_line(Vector2(-6, -16), Vector2(0, by + 8), Color(0.2, 0.18, 0.15), 1.0)
@@ -191,23 +174,8 @@ func _draw() -> void:
 		draw_circle(Vector2(0, by), 9.0, Color(0.08, 0.06, 0.1))
 		draw_circle(Vector2(0, by), 8.0, Color(0.78, 0.22, 0.18))
 		draw_circle(Vector2(-3, by - 3), 2.5, Color(1.0, 0.6, 0.5))
-	if _yeni:
-		if _acilis >= 0 or _faz < 2:
-			return         # iniş / açılma sırasında yalnız sprite (hologram ve kilit ışığı yok)
-	else:
-		# sandık: koyu çerçeve, yeşil metal gövde, sarı-siyah şerit, cıvatalar
-		var g := Rect2(-11, -15, 22, 15)
-		draw_rect(g.grow(1), Color(0.05, 0.04, 0.06))
-		draw_rect(g, Color(0.27, 0.32, 0.18) * parla)
-		draw_rect(Rect2(-11, -15, 22, 3), Color(0.42, 0.48, 0.28) * parla)
-		draw_rect(Rect2(-11, -3, 22, 3), Color(0.17, 0.2, 0.11))
-		for x in range(-11, 11, 4):
-			draw_rect(Rect2(x, -9, 2, 3), Color(0.95, 0.78, 0.2))
-			draw_rect(Rect2(x + 2, -9, 2, 3), Color(0.1, 0.08, 0.06))
-		draw_rect(Rect2(-12, -12, 1, 6), Color(0.6, 0.62, 0.66))
-		draw_rect(Rect2(11, -12, 1, 6), Color(0.6, 0.62, 0.66))
-		for p in [Vector2(-9, -13), Vector2(8, -13), Vector2(-9, -2), Vector2(8, -2)]:
-			draw_rect(Rect2(p, Vector2(1, 1)), Color(0.75, 0.78, 0.6))
+	if _acilis >= 0 or _faz < 2:
+		return             # iniş / açılma sırasında yalnız sprite (hologram ve kilit ışığı yok)
 	# kilit ışığı
 	var isik := Color(1.0, 0.25, 0.2) if _kilitli else Color(0.35, 1.0, 0.45)
 	if not _kilitli or Erisim.bit(_t, 3) == 0:

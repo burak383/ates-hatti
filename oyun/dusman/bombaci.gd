@@ -26,7 +26,7 @@ func kur() -> void:
 func davran(_delta: float) -> void:
 	kod_attr = 0x01 | (0x40 if oyuncu_solda() else 0)
 	kod = 0x27
-	var yeni := not ESKI_ASKER and Sprites.has(dunya.dusman_seti + "_bomba_0")
+	var yeni := Sprites.has(dunya.dusman_seti + "_bomba_0")
 	if yeni:
 		_bomba_ciz()
 	if _atis > 0:

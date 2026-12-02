@@ -42,8 +42,7 @@ var _yk_ara := 0
 var _yk_yakin := false
 var _yk_olum := -1                  # >= 0: ölüm animasyonu oynuyor
 # v5.43: sıçrayan yaratık kareleri (kullanıcının sayfası: sicrayan_bekle_0..5, _ziplama_0..7, _isir_0..5, _olum_0..8).
-# Davranış / hasar / kutu aynı; yalnız çizim. `true` yapılırsa eski sicrayan_dur_0..3 / sicrayan_zipla geri gelir.
-const ESKI_SICRAYAN := false
+# Davranış / hasar / kutu aynı; yalnız çizim.
 const SICRAYAN_OLUM := [5, 5, 6, 6, 6, 6, 7, 9, 16]   # ölüm karelerinin süresi (66 kare = 1,1 sn)
 const SICRAYAN_KALKIS := 5          # fizik karesi: havadaki ilk kareler "kalkış" (toz) karesi
 var _sc_olum := -1                  # >= 0: sıçrayan ölüm animasyonu
@@ -62,7 +61,7 @@ func kur() -> void:
 		govde_kur(15.0, 6.0, 18.0)
 		yere_otur()
 	_bas = global_position
-	kareli_olum = cins == SICRAYAN and _sc_yeni()
+	kareli_olum = cins == SICRAYAN
 	match cins:
 		SICRAYAN: _t = 30 + randi() % 50
 		SALYANGOZ: _t = 40
@@ -120,7 +119,7 @@ func davran(delta: float) -> void:
 			if _havada:
 				_sc_hava += 1
 			if not _ucus(delta):
-				if o and _sc_yeni():
+				if o:
 					sola = op.x < global_position.x        # v5.43: bakış oyuncuya döner (yalnız çizim)
 				yuru(0.0, 0.0, delta, 15.0, G)
 				if o and _t > 70 and absf(op.x - global_position.x) < 160:
@@ -280,7 +279,7 @@ func oldu() -> void:
 		_yk_olum = 0
 		dunya.ses("explosion")
 		return
-	if cins == SICRAYAN and _sc_yeni():
+	if cins == SICRAYAN:
 		# v5.43: ölüm kare animasyonu (yeşil sıvıya ve dumana dağılır); kodla savrulma / patlama yok.
 		# Havada ölürse yere inene kadar düşer (_ciz). Kutular _can_bitti'de kapandı.
 		_sc_olum = 0
@@ -288,10 +287,6 @@ func oldu() -> void:
 		dunya.ses(Isabet.ses_olum(self))
 		return
 	patla(cins == MAYIN or cins == YUMURTA)
-
-
-func _sc_yeni() -> bool:
-	return not ESKI_SICRAYAN and Sprites.has("sicrayan_bekle_0")
 
 
 ## v5.40: yengeç ölüm animasyonunu burada çizer (Dusman._ciz anahtar'ı kullanır).
@@ -342,8 +337,6 @@ func _ciz() -> void:
 ## v5.43: sıçrayan yaratığın kare seçimi (yalnız çizim). Havada: kalkış (toz) / yükseliş / tepe / düşüş;
 ## oyuncuya yakın düşüşte ısırık karesi; inişte toz karesi; yerde yakında ısırık; sıçramadan önce çömelme.
 func _sc_kare() -> String:
-	if not _sc_yeni():
-		return "sicrayan_zipla" if _havada else "sicrayan_dur_%d" % ((_t >> 3) % 4)
 	if _havada:
 		if velocity.y > 0.0 and _sc_uzak < 56.0:
 			return "sicrayan_isir_%d" % (1 if _sc_uzak > 44.0 else (2 if _sc_uzak > 30.0 else 3))

@@ -12,9 +12,8 @@ extends PatronTemel
 const HAND := Vector2(36, -54)
 const PUNCH := Rect2(16, -70, 56, 40)
 const FLIGHT := 56.0
-## v5.42: true -> eski iskeletli çizim (assets/v57/patron/kaya); false -> kullanıcının kare animasyonu
-## (assets/v542/patron/kaya, kutular karelerin alfa sınırından: araclar/grafik/v542/ara_patron.py).
-const ESKI_ISKELET := false
+## v5.42: kullanıcının kare animasyonu (assets/v542/patron/kaya, kutular karelerin alfa sınırından:
+## araclar/grafik/v542/ara_patron.py).
 const KARE_KLASOR := "res://assets/v542/patron/kaya"
 
 var shots := 0
@@ -27,10 +26,7 @@ var mark: ColorRect
 
 func _kur() -> void:
 	boss_adi = "KAYA"
-	serit = null if ESKI_ISKELET else kare_serit_kur(KARE_KLASOR)
-	if serit == null:
-		kare_kutu = {}
-		serit = IskeletSerit.olustur("res://assets/v57/patron/kaya", 104, 1.0, Vector2(52, 103))
+	serit = kare_serit_kur(KARE_KLASOR)
 	add_child(serit)
 	hp_taban = 60
 	puan = 5000
@@ -193,18 +189,14 @@ func _charge() -> void:
 				_end_act()
 
 
-## v5.42: el noktası: kare animasyonunda karedeki yumruk, değilse iskeletli el.
+## v5.42: el noktası: karedeki yumruk.
 func _el() -> Vector2:
-	if not kare_kutu.is_empty():
-		return kare_el(HAND)
-	return iskeletli(HAND)
+	return kare_el(HAND)
 
 
 ## v5.42: yumruk kutusu: kare animasyonunda kolun uzandığı karelerde karenin kendi ölçüsü
-## (eski erişimle kesilir; 24 px uzatılır: görünür yumruk eski erişimden kısa), değilse eski sabit zamanlama ve kutu.
+## (eski erişimle kesilir; 24 px uzatılır: görünür yumruk eski erişimden kısa).
 func _yumruk_kutusu() -> Rect2:
-	if kare_kutu.is_empty():
-		return PUNCH if anim_i >= 3 and anim_i <= 4 else Rect2()
 	if anim_i < 3 or anim_i > 4:    # zamanlama eskisiyle aynı: kare 3-4
 		return Rect2()
 	return kare_saldiri(PUNCH, 12.0, 24.0)
