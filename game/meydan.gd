@@ -17,13 +17,13 @@ extends RefCounted
 const LISTE := [
 	{ "id": "kosu1", "ad": "SINIR KOŞUSU", "bolum": 1, "bas": 0, "hedef": 100, "sure": [34, 44, 70],
 		"aciklama": "1. bölümde 100. sütuna koş." },
-	{ "id": "tank", "ad": "TANKA DOKUNMA", "bolum": 1, "bas": "patron", "hedef": "patron", "sure": [45, 75, 150],
+	{ "id": "tank", "ad": "TANKA DOKUNMA", "bolum": 1, "bas": "patron", "hedef": "patron", "sure": [32, 60, 150],
 		"hasarsiz": true, "aciklama": "Zehir Tankı'nı hiç vurulmadan yen." },
-	{ "id": "dev", "ad": "ÜÇ NAMLU", "bolum": 2, "bas": "patron", "hedef": "patron", "sure": [40, 65, 140],
+	{ "id": "dev", "ad": "ÜÇ NAMLU", "bolum": 2, "bas": "patron", "hedef": "patron", "sure": [30, 55, 140],
 		"silah": "Y", "seviye": 3, "aciklama": "Çelik Dev'i tam güç YAYILIM ile süreye karşı yen." },
-	{ "id": "muhafiz", "ad": "IŞIK KILICI", "bolum": 3, "bas": "ara", "hedef": "ara", "sure": [30, 50, 110],
+	{ "id": "muhafiz", "ad": "IŞIK KILICI", "bolum": 3, "bas": "ara", "hedef": "ara", "sure": [22, 42, 110],
 		"silah": "L", "seviye": 3, "aciklama": "Ağır Muhafız'ı LAZER ile süreye karşı yen." },
-	{ "id": "akbaba", "ad": "TÜY BİLE DEĞMEDİ", "bolum": 4, "bas": "patron", "hedef": "patron", "sure": [50, 80, 160],
+	{ "id": "akbaba", "ad": "TÜY BİLE DEĞMEDİ", "bolum": 4, "bas": "patron", "hedef": "patron", "sure": [36, 65, 160],
 		"hasarsiz": true, "aciklama": "Kara Akbaba'yı hiç vurulmadan yen." },
 	{ "id": "tipi", "ad": "TİPİDE KOŞU", "bolum": 5, "bas": 0, "hedef": 110, "sure": [42, 55, 85],
 		"aciklama": "Buzul Üssü'nde 110. sütuna koş." },
@@ -33,7 +33,7 @@ const LISTE := [
 		"silah": "R", "seviye": 2, "aciklama": "Demir Zihin'i ROKETATAR ile süreye karşı yen." },
 	{ "id": "sahmeran", "ad": "YILANIN GÖZÜ", "bolum": 14, "bas": "patron", "hedef": "patron", "sure": [55, 85, 170],
 		"hasarsiz": true, "aciklama": "Şahmeran'ı hiç vurulmadan yen." },
-	{ "id": "kalp", "ad": "SON NEFES", "bolum": 21, "bas": "patron", "hedef": "patron", "sure": [60, 95, 200],
+	{ "id": "kalp", "ad": "SON NEFES", "bolum": 21, "bas": "patron", "hedef": "patron", "sure": [45, 80, 200],
 		"aciklama": "Kovan Zihni'ni süreye karşı yen." },
 ]
 # Madalya harfleri: A altın, G gümüş, B bronz.
