@@ -279,6 +279,42 @@
   22,
   39
  ],
+ "balik_ziplama_0": [
+  17,
+  8
+ ],
+ "balik_ziplama_1": [
+  16,
+  8
+ ],
+ "balik_ziplama_2": [
+  15,
+  8
+ ],
+ "balik_ziplama_3": [
+  14,
+  8
+ ],
+ "balik_ziplama_4": [
+  12,
+  8
+ ],
+ "balik_ziplama_5": [
+  16,
+  8
+ ],
+ "balik_ziplama_6": [
+  14,
+  8
+ ],
+ "balik_ziplama_7": [
+  17,
+  8
+ ],
+ "balik_ziplama_8": [
+  18,
+  8
+ ],
  "c_26t_1": [
   16,
   4
@@ -2274,6 +2310,22 @@
  "m_yuru_7": [
   16,
   20
+ ],
+ "mayin_nabiz_0": [
+  23,
+  23
+ ],
+ "mayin_nabiz_1": [
+  22,
+  23
+ ],
+ "mayin_nabiz_2": [
+  23,
+  23
+ ],
+ "mayin_nabiz_3": [
+  22,
+  22
  ],
  "mech_comel": [
   67,
@@ -6967,9 +7019,113 @@
   19,
   19
  ],
+ "solucan_hareket_0": [
+  14,
+  -7
+ ],
+ "solucan_hareket_1": [
+  15,
+  -3
+ ],
+ "solucan_hareket_2": [
+  14,
+  0
+ ],
+ "solucan_hareket_3": [
+  16,
+  5
+ ],
+ "solucan_hareket_4": [
+  18,
+  7
+ ],
+ "solucan_hareket_5": [
+  19,
+  11
+ ],
+ "solucan_hareket_6": [
+  20,
+  7
+ ],
+ "solucan_hareket_7": [
+  18,
+  0
+ ],
+ "solucan_hareket_8": [
+  15,
+  -6
+ ],
+ "solucan_hareket_9": [
+  13,
+  -8
+ ],
  "solucan_kuyruk": [
   14,
   12
+ ],
+ "spor_olum_0": [
+  9,
+  10
+ ],
+ "spor_olum_0_s": [
+  9,
+  10
+ ],
+ "spor_olum_1": [
+  10,
+  10
+ ],
+ "spor_olum_1_s": [
+  10,
+  10
+ ],
+ "spor_olum_2": [
+  10,
+  11
+ ],
+ "spor_olum_2_s": [
+  10,
+  11
+ ],
+ "spor_olum_3": [
+  11,
+  11
+ ],
+ "spor_olum_3_s": [
+  11,
+  11
+ ],
+ "spor_olum_4": [
+  12,
+  12
+ ],
+ "spor_olum_4_s": [
+  12,
+  12
+ ],
+ "spor_olum_5": [
+  12,
+  12
+ ],
+ "spor_olum_5_s": [
+  12,
+  12
+ ],
+ "spor_ucus_0": [
+  9,
+  10
+ ],
+ "spor_ucus_1": [
+  9,
+  10
+ ],
+ "spor_ucus_2": [
+  9,
+  10
+ ],
+ "spor_ucus_3": [
+  9,
+  10
  ],
  "t_26t_1": [
   16,
@@ -8182,6 +8338,94 @@
  "yengec_yuru_7": [
   15,
   13
+ ],
+ "yumurta_bekle_0": [
+  18,
+  8
+ ],
+ "yumurta_bekle_1": [
+  19,
+  7
+ ],
+ "yumurta_bekle_2": [
+  18,
+  8
+ ],
+ "yumurta_bekle_3": [
+  19,
+  9
+ ],
+ "yumurta_catla_0": [
+  17,
+  7
+ ],
+ "yumurta_catla_1": [
+  18,
+  7
+ ],
+ "yumurta_catla_2": [
+  18,
+  8
+ ],
+ "yumurta_catla_3": [
+  19,
+  8
+ ],
+ "yumurta_catla_4": [
+  19,
+  8
+ ],
+ "yumurta_catla_5": [
+  20,
+  -2
+ ],
+ "yumurta_olum_0": [
+  18,
+  7
+ ],
+ "yumurta_olum_0_s": [
+  18,
+  7
+ ],
+ "yumurta_olum_1": [
+  18,
+  7
+ ],
+ "yumurta_olum_1_s": [
+  18,
+  7
+ ],
+ "yumurta_olum_2": [
+  20,
+  7
+ ],
+ "yumurta_olum_2_s": [
+  20,
+  7
+ ],
+ "yumurta_olum_3": [
+  20,
+  6
+ ],
+ "yumurta_olum_3_s": [
+  20,
+  6
+ ],
+ "yumurta_olum_4": [
+  20,
+  3
+ ],
+ "yumurta_olum_4_s": [
+  20,
+  3
+ ],
+ "yumurta_olum_5": [
+  20,
+  -7
+ ],
+ "yumurta_olum_5_s": [
+  20,
+  -7
  ],
  "z_26t_1": [
   16,
