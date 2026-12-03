@@ -30,7 +30,7 @@ const DUSUS_SURE := 0.27
 # yerde duranlar için DUSUS_SON'a (0,55 sn) uzar: yay + sekme sığsın.
 const DUSUS_SON := 0.55
 ## v5.43: asker koşusu ve bombacı atışı kullanıcının sayfasından (<set>_kosu_0..7, <set>_bomba_0..5, <set>_yuru_0..7;
-## araclar/grafik/v543/v543.py). Setinde bu kareler yoksa (L1, L2, L4: e, f, n) eski atlas kareleri kullanılır.
+## araclar/grafik/v543/v543.py). Setinde bu kareler yoksa eski atlas kareleri kullanılır; v5.54: L1 "e", L2 "f", L4 "n" de bu karelere geçti.
 const DUSUS_AYAK := 15.0
 const SAVRUL_YATAY := 70.0            # px/s, silah gücü 1'de
 const SAVRUL_DIKEY := -125.0          # px/s, ilk sıçrama
@@ -202,15 +202,16 @@ func _dizi_sirasi(n: int, sira: int) -> int:
 func kare_anahtari(k: int, a: int) -> String:
 	var anah := Sprites.enemy_key(k, a)
 	var ds: String = dunya.dusman_seti
+	if ds != "" and k >= 27 and k <= 31 and Sprites.has(ds + "_kosu_0"):
+		# v5.43: kullanıcının 8 karelik koşu sayfası (<set>_kosu_0..7); döngü eski 33 karelik koşuyla aynı
+		# sürede (44 fizik karesi), `sira` kayması aynı. v5.54: e / f / n (L1, L2, L4) de; bunların eski
+		# `_kos_` dizisi yok, o yüzden bu dal kos_sayisi'ndan bağımsız.
+		return "%s_kosu_%d" % [ds, (dunya.frame * 2 / 11 + int(get_instance_id() % 8)) % 8]
 	if ds != "" and Sprites.kos_sayisi(ds) > 0:
 		if _dusus_t >= 0.0 and Sprites.has(ds + "_vurul"):
 			return ds + "_vurul"
 		var ucan: String = Sprites.ucan_seti(ds)
 		var sira := int(get_instance_id() % 8)
-		if k >= 27 and k <= 31 and Sprites.has(ds + "_kosu_0"):
-			# v5.43: kullanıcının 8 karelik koşu sayfası (<set>_kosu_0..7); döngü eski 33 karelik koşuyla aynı
-			# sürede (44 fizik karesi), `sira` kayması aynı
-			return "%s_kosu_%d" % [ds, (dunya.frame * 2 / 11 + sira) % 8]
 		if k >= 27 and k <= 31:
 			return "%s_kos_%d" % [ds, _dizi_sirasi(Sprites.kos_sayisi(ds), sira)]
 		if k == 0x50 or k == 0x51:

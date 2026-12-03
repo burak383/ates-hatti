@@ -9,13 +9,16 @@ extends Dusman
 enum { GIZLI, KALK, NISAN, ATES, IN }
 
 # HD (büyük çizimli) düşman setleri: çizim kayması, kesim yüksekliği, namlu ucu.
-const HD_SET := ["c", "k", "m", "o", "t", "u", "x", "z"]
+const HD_SET := ["c", "k", "m", "o", "t", "u", "x", "z", "e", "f", "n"]
 const HD_YER := Vector2(9, -1)
 const HD_KESIM := -2.0    # çizimin bu y'nin altı torbanın içinde kalır (kesilir)
 const HD_NAMLU := Vector2(24, -11)
 # v5.39: ateş kareleri (<set>_ates_0..7) olan setlerde namlu ucu ve ağız alevi kare sırası
 # (_alev 5..1 -> kıvılcım, büyük alev, büyük alev, tepme, dönüş).
 const ATES_NAMLU := Vector2(31, -7)
+# v5.54: e / f / n (L1, L2, L4) tüfeği daha kısa: namlu ucu = HD_YER.x + kare namlu ucu (v554/asker.py); torba
+# <set>_26t_1 de bu setlerde HD ölçüsünde (49x20, çapa 16,4).
+const ATES_NAMLU_SET := { "e": Vector2(25, -8), "f": Vector2(26, -8), "n": Vector2(22, -7) }
 const ATES_SIRA := [0, 7, 6, 5, 5, 4]
 
 # Tek (küçük) setlerde kesim çizgisi tema harfine göre değişir.
@@ -87,7 +90,7 @@ func davran(_delta: float) -> void:
 
 func _ates() -> void:
 	var sol := kod_attr & 64 != 0
-	var n: Vector2 = (ATES_NAMLU if _ates_seti else HD_NAMLU) if _hd else TEK_NAMLU
+	var n: Vector2 = (ATES_NAMLU_SET.get(dunya.dusman_seti, ATES_NAMLU) if _ates_seti else HD_NAMLU) if _hd else TEK_NAMLU
 	nisanla_ates(global_position + Vector2(-n.x if sol else n.x, n.y), 2)
 	_alev = 5
 	_atis += 1

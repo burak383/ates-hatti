@@ -9,6 +9,7 @@ var _atis := 0
 # süreleri aynı; yalnız bomba, animasyonun 3. karesine (BOMBA_KARE_SURE x 3 fizik karesi sonra) ertelenir.
 const BOMBA_KARE_SURE := 3          # fizik karesi / kare (6 kare = 18 fizik karesi)
 const BOMBA_BIRAK := 3              # bombanın elden çıktığı kare
+const BOMBA_BIRAK_SET := { "f": 4, "n": 4 }    # v5.54: L2 / L4 sayfalarında bomba 5. karede (indeks 4) elden çıkar
 var _bomba_t := -1                  # >= 0: atış animasyonu oynuyor
 var _bomba_yon := 0
 
@@ -55,7 +56,7 @@ func _bomba_ciz() -> void:
 	var k := 0
 	if _bomba_t >= 0:
 		k = _bomba_t / BOMBA_KARE_SURE
-		if _bomba_t % BOMBA_KARE_SURE == 0 and k == BOMBA_BIRAK:
+		if _bomba_t % BOMBA_KARE_SURE == 0 and k == BOMBA_BIRAK_SET.get(dunya.dusman_seti, BOMBA_BIRAK):
 			dunya.dogur("grenade", global_position + Vector2(0, -21), _bomba_yon)
 		_bomba_t += 1
 		if k >= 6:
