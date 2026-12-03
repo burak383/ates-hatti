@@ -261,9 +261,10 @@ Düşmanlar (zeminin üstündeki kareye koy; kapsüller havada da olabilir):
       eder, arada pike yapar)   W   daha sık pike yapan dron
   @   patron: "Zehir Tankı". Tankın duracağı yere, zemine koy (ekranın
       sağ kenarına yakın durur). Sırayla ve önceden uyararak: top atışı
-      (namlu kalkar, 3 mermi), zehirli gaz (yere yat ya da uzak dur),
-      hücum (100 piksel ileri atılır), pilot dışarı çıkıp bomba atar.
-      Silahları tek tek patlatılır: TOP, GAZ tüpleri, PİLOT; üçü de
+      (3 mermi), zehirli gaz (yere yat ya da uzak dur),
+      hücum (100 piksel ileri atılır), arkadaki füze rampası kalkıp 3
+      salvo füze atar (yerdeki kırmızı işarete dalar). Silahları tek
+      tek patlatılır: TOP, GAZ tüpü, FÜZE rampası; üçü de
       patlayınca tank ölür. Arenası en az 27 kare düz olsun.
   M   patron: yürüyen dev robot "Çelik Dev". İneceği yere, zemine koy;
       arenanın sağ yarısında yürür, yere vurup şok dalgası çıkarır

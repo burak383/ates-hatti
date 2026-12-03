@@ -11,15 +11,18 @@
 ## and the order is mixed.
 extends PatronTemel
 
-const SWEEP := Rect2(20, -78, 64, 76)    # v5.31: yeni kolun erişimine göre
+const SWEEP := Rect2(20, -90, 80, 90)    # v5.54: yeni bıçak / kanca erişimine göre (görünür uç ~çapadan 90 px)
 const FLIGHT := 64.0
-## v5.42: kullanıcının kare animasyonu (assets/v542/patron/tirpan, kutular karelerin alfa sınırından:
-## araclar/grafik/v542/ara_patron.py).
-const KARE_KLASOR := "res://assets/v542/patron/tirpan"
+## v5.54: kullanıcının yeni kare animasyonu (assets/v554/patron/tirpan, kutular karelerin alfa sınırından:
+## araclar/grafik/v554/patron.py). Kırmızı savurma izi karelerden silindi, oyun kendi izini çizer (_iz).
+## Tırpan savurma = Attack / WalkAttack (sweep, walk), üç dişli kanca = Attack3 (shards), öfkede Hasar.
+const KARE_KLASOR := "res://assets/v554/patron/tirpan"
 
 var target_x := 0.0
 var mark: ColorRect
 var walk_dir := 1.0
+var atildi := false
+var iz: Line2D    # v5.54: oyunun kendi savurma izi
 
 
 func _kur() -> void:
@@ -28,10 +31,23 @@ func _kur() -> void:
 	add_child(serit)
 	hp_taban = 80
 	puan = 7000
-	govde = Rect2(-46, -126, 92, 126)
-	gorunur_kutu = Rect2(-42, -123, 84, 120)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
+	govde = Rect2(-58, -100, 140, 100)    # v5.54: yeni, geniş örümcek (görünür 147x100)
+	gorunur_kutu = Rect2(-61, -100, 147, 100)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	lock_screen_x = Dunya.VIEW.x - 110.0
 	temas = {"walk": [2]}
+	iz = Line2D.new()
+	iz.width = 5.0
+	iz.default_color = Color(1.0, 0.25, 0.2, 0.8)
+	iz.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	iz.end_cap_mode = Line2D.LINE_CAP_ROUND
+	iz.visible = false
+	iz.z_index = 1
+	var yay := PackedVector2Array()
+	for i in 9:    # yay: bıçağın üstten yere inişi (sağa bakan, çapaya göre)
+		var a := deg_to_rad(lerpf(-105.0, 10.0, i / 8.0))
+		yay.append(Vector2(34.0 + 58.0 * cos(a), -52.0 + 50.0 * sin(a)))
+	iz.points = yay
+	add_child(iz)
 	mark = ColorRect.new()
 	mark.top_level = true
 	mark.color = Color("ff4040")
@@ -62,7 +78,7 @@ func _sweep() -> void:
 				dunya.ses("scythe")
 				adim = 2
 		2:
-			if _tirpan_degdi(1, 3):
+			if _tirpan_degdi(2, 4):    # v5.54: bıçak aşağı iner (kare 2-3), sonra uzanır (4)
 				var p = en_yakin_oyuncu()
 				if p:
 					p.vur("ara_tirpan:tirpan")
@@ -124,26 +140,33 @@ func _shards() -> void:
 	match adim:
 		0:
 			face_player()
-			_play("Prepare3", _haz_hiz(13), false)   # both arms up
+			_play("Prepare3", _haz_hiz(13), false)   # v5.54: kanca kolu geriye çekilir
 			t = _warn(36)
 			adim = 1
 		1:
 			t -= 1
 			if t <= 0:
-				_play("Attack3", 4, false)
-				anim_i = 3
-				anim_t = 0
+				_play("Attack3", 5, false)    # v5.54: üç dişli kanca öne uzanır (kare 1-4)
+				atildi = false
+				dunya.ses("scythe")
 				adim = 2
 		2:
-			if anim_i >= 4:
+			if _kanca_degdi(1, 4):
+				var pk = en_yakin_oyuncu()
+				if pk:
+					pk.vur("ara_tirpan:kanca")
+			if anim_i >= 3 and not atildi:
+				atildi = true
 				dunya.salla(10 / 60.0)
 				dunya.ses("punch")
 				var n := 5 if phase2() else 4
+				var uc := kare_el(Vector2(100, -44))
 				for i in n:
-					var g = dunya.dogur("grenade", pos + Vector2(0, -60), 0x02)
+					var g = dunya.dogur("grenade", pos + Vector2(-uc.x if facing_left else uc.x, uc.y), 0x02)
 					if g:
 						var sx := -1.0 if i % 2 == 0 else 1.0
 						g.velocity = (Vector2(sx * randf_range(0.6, 2.6), randf_range(-4.8, -3.8))) * 60.0
+			if anim_i >= 5:
 				t = 40
 				adim = 3
 		3:
@@ -202,9 +225,20 @@ func _tirpan_degdi(en_az: int, en_cok: int) -> bool:
 	return kare_vurdu_mu(_savurma_kutusu())
 
 
+## v5.54: kanca (Attack3) kutusu: dişlerin uzandığı karelerde karenin kendi ölçüsü.
+func _kanca_kutusu() -> Rect2:
+	return kare_saldiri(SWEEP, 12.0, 6.0)
+
+
+func _kanca_degdi(en_az: int, en_cok: int) -> bool:
+	if anim_i < en_az or anim_i > en_cok:
+		return false
+	return kare_vurdu_mu(_kanca_kutusu())
+
+
 func _tirpan_degdi_yuru() -> bool:
 	var k := anim_i % 6
-	if k < 1 or k > 3:
+	if k < 2 or k > 4:
 		return false
 	return kare_vurdu_mu(_savurma_kutusu())
 
@@ -214,6 +248,17 @@ func kutu_cizimi() -> Array:
 	var r := _savurma_kutusu()
 	l.append([dunya_kutu(r if r.has_area() else SWEEP), Color(1.0, 0.55, 0.1)])
 	return l
+
+
+## v5.54: savurma izi: bıçak aşağı inerken (Attack / WalkAttack kare 2-3) yay görünür, sonra söner.
+func _ciz_patron() -> void:
+	super._ciz_patron()
+	var k := -1
+	if evre == 1 and (anim == "Attack" or anim == "WalkAttack"):
+		k = anim_i % 6 if anim == "WalkAttack" else anim_i
+	iz.visible = k == 2 or k == 3
+	iz.scale.x = -1.0 if facing_left else 1.0
+	iz.modulate.a = 1.0 if k == 2 else 0.55
 
 
 func _end_act() -> void:
