@@ -13,6 +13,13 @@
 ##   - Canı <= %40: çekirdek nabız gibi atar (Erisim: YUMUŞAK yavaş sinüs, KAPALI sabit ton).
 ##   - Ölünce: namlu, iki gövde yarısı ve çekirdek parçaları yay çizip düşer, seker, söner;
 ##     geride duman tüten kararmış taban kalır.
+##
+## v5.54: GÖRÜNÜM kullanıcının yeni taret sayfasından (araclar/grafik/v554/taret.py -> assets/v554/taret):
+##   KAFA = lzr_bekle_0..2 / lzr_sarj_0..6 / lzr_ates_0..2 (tek parça kapsul + dayanak; kapsul merkezi
+##   etrafında +-35 derece döner, sola bakınca ayna), TABAN = lzr_taban (yalnız sabit ayak şeridi), moloz
+##   lzr_enkaz. Nişan / kilit / şarj halkaları / ışın mantığı DEĞİŞMEDİ (halkalar merceğin üstünde). Namlu alevi
+##   NamluAlevi, ölüm patlaması fx_bpat (Dunya.patlama büyük + araç) + fx_duman; çizilmiş parça uçuşu (Enkaz) kalktı.
+##   Eski v5.39 katmanlı görünüm (assets/lazer539 kafa_0..4 / taban) dosyada duruyor, kullanılmıyor.
 extends Dusman
 
 const BEKLE := 110
@@ -20,17 +27,13 @@ const SARJ := 46
 const KILIT := 16               # şarjın son bu kadar karesinde nişan kilitli
 const ATES := 34
 const SOGU := 18
-const PIVOT := Vector2(0, -19)           # sapın tepesi: kafanın dönme noktası (taret köküne göre)
-const NAMLU_YEREL := Vector2(33, -14)    # kafa yerelinde (sağa bakan) namlu ağzı
-const CEKIRDEK_YEREL := Vector2(-2, -13.5)
+const PIVOT := Vector2(0, -27.6)         # kapsul merkezi: kafanın dönme noktası (taret köküne göre; taret.py meta.json)
+const NAMLU_YEREL := Vector2(27.9, 0.3)  # kafa yerelinde (sağa bakan) namlu ağzı (mercek ön kenarı)
+const CEKIRDEK_YEREL := Vector2(12.4, 1.2)   # mercek merkezi
 const YAY := 35.0                        # derece, en çok sapma
 const TAKIP := 0.8                       # derece / kare
 const TEPME := 0.105                     # radyan (yaklaşık 6 derece), kafanın geri devrilmesi
-
-const KAFA := [preload("res://assets/lazer539/kafa_0.png"), preload("res://assets/lazer539/kafa_1.png"),
-	preload("res://assets/lazer539/kafa_2.png"), preload("res://assets/lazer539/kafa_3.png"),
-	preload("res://assets/lazer539/kafa_4.png")]
-const TABAN := preload("res://assets/lazer539/taban.png")
+const SARJ_KARE := 7                     # lzr_sarj_0..6
 
 const KURE_DIS := Color(0.85, 0.12, 0.08)
 const KURE_ORTA := Color(1.0, 0.5, 0.12)
@@ -92,7 +95,7 @@ class Fx:
 func kur() -> void:
 	puan = 1000
 	can.kur(8)
-	kutular(0, Rect2(-24, -62, 48, 62), Rect2(-24, -62, 48, 62))
+	kutular(0, Rect2(-28, -44, 56, 44), Rect2(-28, -44, 56, 44))
 	govde_kutu.monitorable = false
 	yere_otur(0)
 	_sola = oyuncu_solda()
@@ -102,17 +105,15 @@ func kur() -> void:
 	anahtar = ""
 	kod = 0
 	_taban_spr = Sprite2D.new()
-	_taban_spr.texture = TABAN
 	_taban_spr.centered = false
-	_taban_spr.offset = Vector2(-22, -19)
+	Sprites.show(_taban_spr, "lzr_taban")
 	add_child(_taban_spr)
 	_kafa = Node2D.new()
 	_kafa.position = PIVOT
 	add_child(_kafa)
 	_kafa_spr = Sprite2D.new()
-	_kafa_spr.texture = KAFA[0]
 	_kafa_spr.centered = false
-	_kafa_spr.offset = Vector2(-22, -26)
+	Sprites.show(_kafa_spr, "lzr_bekle_0")
 	_kafa.add_child(_kafa_spr)
 	_isin = Isin.new()
 	add_child(_isin)
@@ -160,7 +161,7 @@ func _takip() -> void:
 		return
 	# baş hizası: eski yatay ışınla aynı yükseklik; yatan oyuncu altından geçer
 	var hedef: Vector2 = hedef_noktasi(o) + Vector2(0, -18)
-	var p: Vector2 = global_position + PIVOT + Vector2(0, -14)
+	var p: Vector2 = global_position + PIVOT + Vector2(0, NAMLU_YEREL.y)
 	var dx: float = hedef.x - p.x
 	if _evre == 0 and dx * _yon_isareti() < -24.0:
 		_arka_say += 1
@@ -170,7 +171,7 @@ func _takip() -> void:
 			_arka_say = 0
 	else:
 		_arka_say = 0
-	var ist := atan2(hedef.y - p.y, maxf(absf(dx) - 30.0, 12.0))
+	var ist := atan2(hedef.y - p.y, maxf(absf(dx) - 24.0, 12.0))
 	ist = clampf(ist, -deg_to_rad(YAY), deg_to_rad(YAY))
 	_sap = move_toward(_sap, ist, deg_to_rad(TAKIP))
 
@@ -213,19 +214,22 @@ func davran(_delta: float) -> void:
 		_tepme_t += 1
 		if _tepme_t > 40:
 			_tepme_t = -1
-	# kafa karesi (tasarımdaki çekirdek renkleri aynen)
-	var f := 0
+	# v5.54: kafa karesi: bekleme döngüsü, şarj ilerlemesi (kilit: son kare), ateş (yumuşak 3 kare döngüsü)
+	var anah := "lzr_bekle_%d" % [0, 1, 2, 1][(dunya.frame / 14) % 4]
 	match _evre:
-		# v5.39: çekirdek ateşte/kilitte kırmızı kalır (soluk bej kareler 2/3 kullanılmaz);
-		# parlaklık Fx'te kırmızı-turuncu-beyaz halka olarak çizilir
-		1: f = 0 if _kilit else (1 if Erisim.bit(_t, 2) else 0)
-		2: f = 0
-		3: f = 4
-	_kafa_spr.texture = KAFA[f]
+		1:
+			var ilr := clampf(float(SARJ - _t) / float(SARJ), 0.0, 1.0)
+			anah = "lzr_sarj_%d" % mini(int(ilr * SARJ_KARE), SARJ_KARE - 1)
+		2:
+			anah = "lzr_ates_0" if Erisim.flas_kademe() != Erisim.FLAS_NORMAL else "lzr_ates_%d" % ((dunya.frame / 5) % 3)
+		3:
+			anah = "lzr_bekle_0"
+	Sprites.show(_kafa_spr, anah)
 	var geri := clampf(_tepme_degeri() / TEPME, 0.0, 1.0) * 1.5
 	_kafa.position = PIVOT - _isin_yonu() * geri
 	_kafa.rotation = _kafa_donusu()
 	_kafa.scale.x = _yon_isareti()
+	_taban_spr.scale.x = _yon_isareti()
 	# ışın
 	var acik := _evre == 2
 	var boy := 0.0
@@ -377,9 +381,9 @@ func _fx_ciz(c: Node2D) -> void:
 	# atış sonrası gövdede küçük titreme çizgileri
 	if _tepme_t >= 2 and _tepme_t <= 10:
 		var g := Color(0.85, 0.85, 0.9, 0.85)
-		c.draw_line(PIVOT + Vector2(-yx * 17.0, -32.0), PIVOT + Vector2(-yx * 20.0, -35.0), g, 1.0)
-		c.draw_line(PIVOT + Vector2(-yx * 19.0, -27.0), PIVOT + Vector2(-yx * 23.0, -28.0), g, 1.0)
-		c.draw_line(PIVOT + Vector2(-yx * 17.0, -22.0), PIVOT + Vector2(-yx * 20.0, -20.0), g, 1.0)
+		c.draw_line(PIVOT + Vector2(-yx * 30.0, -14.0), PIVOT + Vector2(-yx * 33.0, -17.0), g, 1.0)
+		c.draw_line(PIVOT + Vector2(-yx * 32.0, -8.0), PIVOT + Vector2(-yx * 36.0, -9.0), g, 1.0)
+		c.draw_line(PIVOT + Vector2(-yx * 30.0, -2.0), PIVOT + Vector2(-yx * 33.0, 0.0), g, 1.0)
 
 
 # ------------------------------------------------------------------ ölüm ----
@@ -389,96 +393,16 @@ func oldu() -> void:
 	_isin.queue_redraw()
 	_isin_alan.set_deferred("monitorable", false)
 	dunya.ses("explosion")
-	dunya.patlama(global_position + Vector2(0, -34), false)
-	var e := Enkaz.new()
-	var yon_x := signf(_vurus_yonu.x)
-	if yon_x == 0.0:
-		yon_x = -_yon_isareti()      # yönsüz isabet: arkaya savrulur
-	e.kur(self, yon_x)
-	add_child(e)
-	_kafa.visible = false          # kararma Enkaz'da kademeli (parçalar uçarken parlak görünsün)
-
-
-## Ölüm parçaları: namlu, gövdenin iki yarısı ve çekirdek kıvılcımları yay çizip düşer,
-## seker; çekirdek kıvılcımları sönerken parçalar moloz olarak yerde kalır ve taban
-## birkaç saniye tüter (v5.39). Yalnız metal (kan yok).
-class Enkaz:
-	extends Node2D
-	const YER_G := 560.0
-	var _p: Array = []         # [Sprite2D, hız, dönme hızı, yarı boy, sekme, durdu]
-	var _k: Array = []         # çekirdek parçaları: [konum, hız, sekme, durdu]
-	var _t := 0
-	var _rng := RandomNumberGenerator.new()
-
-	func kur(ana, yon_x: float) -> void:
-		_rng.seed = hash(str(ana.global_position)) + 7
-		var yi: float = ana._yon_isareti()
-		var r: float = ana._kafa_donusu()
-		var parcalar := [
-			[Rect2(35, 7, 18, 11), Vector2(yon_x * _rng.randf_range(70, 100), _rng.randf_range(-190, -150)), 14.0],
-			[Rect2(0, 0, 35, 13), Vector2(yon_x * _rng.randf_range(25, 45), _rng.randf_range(-210, -170)), 9.0],
-			[Rect2(0, 13, 35, 13), Vector2(-yon_x * _rng.randf_range(10, 30), _rng.randf_range(-150, -110)), -7.0],
-		]
-		for pc in parcalar:
-			var rc: Rect2 = pc[0]
-			var s := Sprite2D.new()
-			var at := AtlasTexture.new()
-			at.atlas = ana.KAFA[0]
-			at.region = rc
-			s.texture = at
-			s.flip_h = yi < 0.0
-			var c: Vector2 = rc.get_center() - Vector2(22, 26)
-			s.position = ana._kafa.position + Vector2(yi * c.x, c.y).rotated(r)
-			s.rotation = r
-			add_child(s)
-			_p.append([s, pc[1], float(pc[2]) * yon_x, rc.size.y * 0.5, 0, false])
-		var cp: Vector2 = ana._kafa_noktasi(ana.CEKIRDEK_YEREL)
-		for i in 4:
-			_k.append([cp + Vector2(_rng.randf_range(-2, 2), _rng.randf_range(-2, 2)),
-				Vector2(_rng.randf_range(-75, 75), _rng.randf_range(-190, -110)), 0, false])
-
-	func _physics_process(delta: float) -> void:
-		_t += 1
-		var ana = get_parent()
-		ana.renk = Color.WHITE.lerp(Color(0.45, 0.45, 0.5), clampf(float(_t - 8) / 30.0, 0.0, 1.0))
-		for q in _p:
-			var s: Sprite2D = q[0]
-			if not q[5]:
-				q[1].y += YER_G * delta
-				s.position += q[1] * delta
-				s.rotation += float(q[2]) * delta
-				if s.position.y >= -float(q[3]) and q[1].y > 0.0:
-					s.position.y = -float(q[3])
-					if q[4] == 0:
-						q[1] = Vector2(q[1].x * 0.6, -q[1].y * 0.4)
-						q[2] = float(q[2]) * 0.5
-						q[4] = 1
-						Parcacik.kivilcim(get_parent().global_position + s.position, Vector2.UP, 3, Color(1.0, 0.8, 0.45))
-					else:
-						q[5] = true
-		for k in _k:
-			if not k[3]:
-				k[1].y += YER_G * delta
-				k[0] += k[1] * delta
-				if k[0].y >= -1.0 and k[1].y > 0.0:
-					k[0].y = -1.0
-					if k[2] == 0:
-						k[1] = Vector2(k[1].x * 0.5, -k[1].y * 0.45)
-						k[2] = 1
-					else:
-						k[3] = true
-		# taban tüter
-		if _t < 220 and _t % 14 == 0:
-			Parcacik.duman(get_parent().global_position + Vector2(_rng.randf_range(-4, 4), -22), 1)
-		queue_redraw()
-		if _t >= 220:
-			set_physics_process(false)
-
-	func _draw() -> void:
-		var a := clampf(1.0 - float(_t - 50) / 40.0, 0.0, 1.0)
-		if a <= 0.0:
-			return
-		for k in _k:
-			var p: Vector2 = k[0].floor()
-			draw_rect(Rect2(p - Vector2(1, 1), Vector2(3, 3)), Color(0.8, 0.1, 0.05, a))
-			draw_rect(Rect2(p, Vector2.ONE), Color(1.0, 0.8, 0.4, a))
+	# v5.54: büyük patlama (fx_bpat) kafanın olduğu yerde; patlama örtünce taban molozla değişir, kafa gizlenir
+	var kp: Vector2 = global_position + _kafa_noktasi(Vector2.ZERO)
+	dunya.patlama(kp, true, true)
+	get_tree().create_timer(8.0 / 60.0, false, true).timeout.connect(func():
+		if is_instance_valid(self):
+			_kafa.visible = false
+			_taban_spr.scale.x = 1.0
+			Sprites.show(_taban_spr, "lzr_enkaz")
+			renk = Color(0.8, 0.8, 0.85))
+	TaretEfekt.parcala(dunya, kp, _vurus_yonu if _vurus_yonu != Vector2.ZERO else Vector2.UP, 12)
+	if Sprites.has("fx_duman_0"):
+		EfektKare.oynat(dunya.efektler, global_position + Vector2(0, -4), "fx_duman", 8, 7, 0, false, Color(1, 1, 1, 0.85), 1.4)
+	TaretEfekt.duman_tuttur(self, Vector2(0, -12), 220)

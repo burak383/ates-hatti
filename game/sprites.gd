@@ -19,6 +19,8 @@ const UST_DIR := "res://assets/v57/sprite"
 const EFEKT_DIR := "res://assets/v542/efekt"
 ## v5.43: kullanıcının eşya sayfası (esya_kapsul_, esya_sandik_, esya_kalkan_: 4 kareli parıltı döngüleri).
 const ESYA_DIR := "res://assets/v543/esya"
+## v5.54: kullanıcının taret sayfaları (taret_*, lzr_*, topcu_*): araclar/grafik/v554/taret.py.
+const TARET_DIR := "res://assets/v554/taret"
 ## v5.45: yeni Mavi Komando (OyuncuGorunum.ESKI_MAVI_V545 false iken): eski pg_* kareleri kaldırılır, yerine
 ## assets/v545/oyuncu karelerine harita.json ile bağlı pg_* anahtarları gelir (eski + yeni karışmaz).
 const MAVI_DIR := "res://assets/v545/oyuncu"
@@ -52,7 +54,7 @@ func setup(dir := DIR) -> bool:
 
 func _ust_yukle() -> void:
 	ust.clear()
-	for dizin in [UST_DIR, EFEKT_DIR, ESYA_DIR]:
+	for dizin in [UST_DIR, EFEKT_DIR, ESYA_DIR, TARET_DIR]:
 		var cj: String = dizin.path_join("capalar.json")
 		if not FileAccess.file_exists(cj):
 			continue
