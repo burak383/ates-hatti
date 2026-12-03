@@ -56,7 +56,20 @@ const YARATIK_OLUM := {
 	AHTAPOT: [6, 6, 6, 6, 7, 8, 9, 14],
 	SALYANGOZ: [6, 6, 6, 7, 7, 8, 9, 14],
 	KURBAGA: [5, 5, 6, 6, 7, 8, 9, 14],
+	SPOR: [5, 5, 6, 7, 8, 9],                  # v5.54 (sayfa B): yeşil buluta dağılır (40 kare)
+	YUMURTA: [6, 6, 7, 8, 9, 14],              # yeşil sıvıya dağılır (50 kare)
 }
+# parlak yeşil bulut / sıvı karelerinin başladığı kare (ışık hassasiyetinde _s sürümü bundan itibaren); öncekilerde 3
+const YARATIK_SOLUK := { SPOR: 1, YUMURTA: 2 }
+# v5.54 (sayfa B): spor_ucus_0..3 / _olum_0..5; yumurta_bekle_0..3 / _catla_0..5 / _olum_0..5; mayin_nabiz_0..3;
+# balik_ziplama_0..8; solucan_hareket_0..9. Yumurta kümesi: çatlama 42 fizik karesi, yavru (yengeç) kare 4 başında doğar.
+# Mayın patlayınca oyunun kendi patlaması (patla). Balık sıçrayışı dikey hıza göre kare seçer; sayfadaki su sıçraması
+# silindi (oyunun kendi su kıvılcımı var). Solucan: çıkış (_evre 1) / ısırık (2) / gömülme (3) kodun süreleriyle aynı.
+const YUMURTA_CATLA := 42
+const YUMURTA_DOGUM := 24
+const SOLUCAN_ISIR := [5, 6, 5, 4]
+var _yu_t := -1                     # >= 0: yumurta çatlama animasyonu (fizik karesi)
+var _bl_t := 0                      # balık havada geçen fizik karesi
 const AHTAPOT_TELGRAF := 12         # fizik karesi: damla bırakılmadan önce saldırı karesi 0-1 (kare 2 = bırakma)
 const AHTAPOT_SALDIRI := 36         # 6 kare x 6 fizik karesi
 var _ah_t := -1                     # >= 0: ahtapot saldırı animasyonu oynuyor (fizik karesi)
@@ -73,7 +86,7 @@ func kur() -> void:
 		govde_kur(15.0, 6.0, 18.0)
 		yere_otur()
 	_bas = global_position
-	kareli_olum = cins == SICRAYAN or YARATIK_OLUM.has(cins)
+	kareli_olum = cins == SICRAYAN or (YARATIK_OLUM.has(cins) and (cins != SPOR or Sprites.has("spor_olum_0")))
 	match cins:
 		SICRAYAN: _t = 30 + randi() % 50
 		SALYANGOZ: _t = 40
@@ -195,18 +208,32 @@ func davran(delta: float) -> void:
 		YUMURTA:
 			yuru(0.0, 0.0, delta, 15.0, G)
 			_cocuklar = _cocuklar.filter(func(c): return is_instance_valid(c) and not c.olu)
-			if o and _t > 240 and absf(op.x - global_position.x) < 180 and _cocuklar.size() < 2:
+			if _yu_t >= 0:
+				# v5.54: çatlama; yavru kare 4'te (kabuktan çıkarken) doğar
+				_yu_t += 1
+				if _yu_t == YUMURTA_DOGUM:
+					_yumurta_dogur(o, op)
+				if _yu_t >= YUMURTA_CATLA:
+					_yu_t = -1
+			elif o and _t > 240 and absf(op.x - global_position.x) < 180 and _cocuklar.size() < 2:
 				_t = 0
-				_evre = 20
-				var c = dunya.dogur("yaratik", global_position + Vector2(0, -2), YENGEC)
-				if c:
-					c.sola = op.x < global_position.x
-					_cocuklar.append(c)
+				if Sprites.has("yumurta_catla_0"):
+					_yu_t = 0
+				else:
+					_evre = 20
+					_yumurta_dogur(o, op)
 			if _evre > 0:
 				_evre -= 1
 		MAYIN:
 			global_position.y = _bas.y + sin(_t * 0.05) * 3.0
 	_goster()
+
+
+func _yumurta_dogur(o, op: Vector2) -> void:
+	var c = dunya.dogur("yaratik", global_position + Vector2(0, -2), YENGEC)
+	if c:
+		c.sola = (op.x < global_position.x) if o else sola
+		_cocuklar.append(c)
 
 
 ## Havadaysa düşer, inince durur. Uçuyorsa true.
@@ -259,6 +286,7 @@ func _solucan(o, op: Vector2) -> void:
 
 func _balik(o, op: Vector2, delta: float) -> void:
 	if _havada:
+		_bl_t += 1
 		velocity.y += 576.0 * delta
 		position += velocity * delta
 		if velocity.y > 0 and global_position.y >= _bas.y:
@@ -271,6 +299,7 @@ func _balik(o, op: Vector2, delta: float) -> void:
 	if o and _t > 100 and absf(op.x - global_position.x) < 150:
 		sola = op.x < global_position.x
 		_havada = true
+		_bl_t = 0
 		_gizli(false)
 		velocity = Vector2(clampf((op.x - global_position.x) / 60.0, -1.8, 1.8) * 60.0, -312.0)
 		Parcacik.kivilcim(global_position, Vector2.UP, 8, Color(0.7, 0.9, 1.0))
@@ -278,12 +307,19 @@ func _balik(o, op: Vector2, delta: float) -> void:
 
 
 func _spor_patla() -> void:
+	if _sc_olum >= 0:
+		return
 	for k in 6:
 		dunya.dusman_mermisi(global_position, Vector2.from_angle(k * TAU / 6.0 + 0.3) * 72.0, "spor")
 	if not olu:
 		olu = true
 		dunya.puan_ekle(puan)
 		_kutulari_kapat()
+	if Sprites.has("spor_olum_0"):
+		# v5.54: yeşil buluta dağılma karesi (kodla patlama yok); mermiler yukarıda çıktı
+		_sc_olum = 0
+		dunya.ses(Isabet.ses_olum(self))
+		return
 	patla()
 
 
@@ -324,7 +360,7 @@ func _ciz() -> void:
 			queue_free()
 			return
 		# parlak yeşil sıvı karelerinde ışık hassasiyeti AZALTILMIŞ / KAPALI'da kısık sürüm
-		var soluk: bool = Erisim.flas_kademe() != Erisim.FLAS_NORMAL and i >= 3
+		var soluk: bool = Erisim.flas_kademe() != Erisim.FLAS_NORMAL and i >= YARATIK_SOLUK.get(cins, 3)
 		anahtar = "%s_olum_%d%s" % [AD[cins] if YARATIK_OLUM.has(cins) else "sicrayan", i, "_s" if soluk else ""]
 		if t == 0 and i == 2 and Parcacik.aktif != null:
 			Parcacik.kivilcim(global_position + Vector2(0, 2), Vector2.UP, 5, Color(0.55, 1.0, 0.35))
@@ -391,6 +427,29 @@ func _kurbaga_kare(e: int) -> int:
 	return 5
 
 
+## v5.54: yumurta çatlama karesi (e = 0..41): 0-3 çatlar (6'şar kare), 4 yavru çıkar (kare 24'te doğar), 5 kabuk.
+func _yumurta_kare(e: int) -> int:
+	for i in [[6, 0], [12, 1], [18, 2], [24, 3], [33, 4]]:
+		if e < i[0]:
+			return i[1]
+	return 5
+
+
+## v5.54: balık sıçrama karesi dikey hıza göre (-312 çıkış ... +312 iniş); ilk 3 kare düz (sudan çıkış).
+func _balik_kare() -> int:
+	if _bl_t < 3:
+		return 0
+	var v := velocity.y
+	if v < -260.0: return 1
+	if v < -190.0: return 2
+	if v < -110.0: return 3
+	if v < -35.0: return 4
+	if v < 35.0: return 5
+	if v < 140.0: return 6
+	if v < 240.0: return 7
+	return 8
+
+
 func _goster() -> void:
 	var k := ""
 	match cins:
@@ -422,9 +481,9 @@ func _goster() -> void:
 				k = "salyangoz_yuru_%d" % ((_t >> 4) % 4)
 		SOLUCAN:
 			match _evre:
-				1: k = "tsolucan_cik_%d" % clampi(_t / 2, 0, 9)
-				2: k = "tsolucan_isir_%d" % ((_t >> 2) % 6)
-				3: k = "tsolucan_cik_%d" % clampi(9 - _t / 2, 0, 9)
+				1: k = ("solucan_hareket_%d" % clampi(_t / 4, 0, 4)) if Sprites.has("solucan_hareket_0") else "tsolucan_cik_%d" % clampi(_t / 2, 0, 9)
+				2: k = ("solucan_hareket_%d" % SOLUCAN_ISIR[(_t / 8) % 4]) if Sprites.has("solucan_hareket_0") else "tsolucan_isir_%d" % ((_t >> 2) % 6)
+				3: k = ("solucan_hareket_%d" % (6 + clampi(_t / 5, 0, 3))) if Sprites.has("solucan_hareket_0") else "tsolucan_cik_%d" % clampi(9 - _t / 2, 0, 9)
 				_: k = "-"
 		KURBAGA:
 			if not Sprites.has("kurbaga_hareket_0"):
@@ -437,11 +496,32 @@ func _goster() -> void:
 				k = "kurbaga_hareket_4"                  # iniş
 			else:
 				k = "kurbaga_hareket_%d" % [0, 1, 4, 5][(_t >> 3) % 4]
-		BALIK: k = "balik_%d" % ((_t >> 2) % 4) if _havada else "-"
-		SPOR: k = "spor_%d" % ((_t >> 3) % 4)
-		YUMURTA: k = "yumurta_acik" if _evre > 0 else "yumurta_%d" % ((_t >> 4) % 4)
-		MAYIN: k = "mayin"
+		BALIK:
+			if not _havada:
+				k = "-"
+			elif Sprites.has("balik_ziplama_0"):
+				k = "balik_ziplama_%d" % _balik_kare()
+			else:
+				k = "balik_%d" % ((_t >> 2) % 4)
+		SPOR: k = ("spor_ucus_%d" if Sprites.has("spor_ucus_0") else "spor_%d") % ((_t >> 3) % 4)
+		YUMURTA:
+			if not Sprites.has("yumurta_bekle_0"):
+				k = "yumurta_acik" if _evre > 0 else "yumurta_%d" % ((_t >> 4) % 4)
+			elif _yu_t >= 0:
+				k = "yumurta_catla_%d" % _yumurta_kare(_yu_t)
+			else:
+				k = "yumurta_bekle_%d" % ((_t >> 4) % 4)
+		MAYIN:
+			if not Sprites.has("mayin_nabiz_0"):
+				k = "mayin"
+			elif Erisim.flas_kademe() != Erisim.FLAS_NORMAL or Ayar.yanip_yumusak:
+				k = "mayin_nabiz_1"                      # ışık hassasiyeti: nabız yok, sabit orta parlaklık
+			else:
+				k = "mayin_nabiz_%d" % [0, 1, 2, 3, 2, 1][(_t / 14) % 6]   # yavaş nabız (84 karelik döngü, komşu kareler)
 	anahtar = k
 	kod_attr = 0x40 if sola else 0
 	if cins == BALIK:
-		sprite.rotation = velocity.angle() + (PI if velocity.x < 0 else 0.0) if _havada else 0.0
+		if Sprites.has("balik_ziplama_0"):
+			sprite.rotation = 0.0                            # eğim kareye çizili
+		else:
+			sprite.rotation = velocity.angle() + (PI if velocity.x < 0 else 0.0) if _havada else 0.0
