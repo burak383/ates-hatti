@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/cevre/kaya_kucuk.png" id="9_2n5yg"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="10_jelw3"]
 [ext_resource type="Script" path="res://oyun/mekanik/surpriz_alan.gd" id="11_xxxep"]
+[ext_resource type="Texture2D" path="res://assets/karantina/bg/arka2_v554.png" id="a2v554_13"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_m45h0"]
 size = Vector2(32, 32)
@@ -30,28 +31,39 @@ camera_stops = PackedVector2Array()
 [node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=1241555315]
 script = ExtResource("2_yqeob")
 
+[node name="Arka2 V554" type="Sprite2D" parent="ArkaPlan"]
+texture = ExtResource("a2v554_13")
+position = Vector2(0, -8)
+centered = false
+metadata/hiz = Vector2(0.08, 0.06)
+metadata/yeni_v554 = true
+
 [node name="Karantina Gok" type="Sprite2D" parent="ArkaPlan" unique_id=1979649615]
 texture = ExtResource("3_pjxfd")
 centered = false
 metadata/hiz = Vector2(0, 0)
+metadata/eski_v554 = true
 
 [node name="Karantina Uzak" type="Sprite2D" parent="ArkaPlan" unique_id=1350834286]
 position = Vector2(0, 98)
 texture = ExtResource("4_krn0q")
 centered = false
 metadata/hiz = Vector2(0.06, 0.03)
+metadata/eski_v554 = true
 
 [node name="Karantina Bina" type="Sprite2D" parent="ArkaPlan" unique_id=166142166]
 position = Vector2(0, 96)
 texture = ExtResource("5_5dnkl")
 centered = false
 metadata/hiz = Vector2(0.15, 0.08)
+metadata/eski_v554 = true
 
 [node name="Karantina Kovan" type="Sprite2D" parent="ArkaPlan" unique_id=1225355754]
 position = Vector2(0, 92)
 texture = ExtResource("6_cc53t")
 centered = false
 metadata/hiz = Vector2(0.15, 0.08)
+metadata/eski_v554 = true
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=688153122]
 position = Vector2(0, 6)

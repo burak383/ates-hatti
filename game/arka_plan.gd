@@ -19,6 +19,9 @@ extends CanvasLayer
 
 var level
 const GECIS := 96.0      # pixels over which one part's layers fade into the next
+## v5.54: bölüm 12-21 arka planları kullanıcının çizimleri (araclar/grafik/v554/arka2.py).
+## true yapılırsa "yeni_v554" katmanları atılır, "eski_v554" olanlar (eski çizim) geri gelir.
+const ESKI_ARKA2_V554 := false
 
 
 func _ready() -> void:
@@ -26,6 +29,15 @@ func _ready() -> void:
 	# Katmanlar kendi ara değerlemesini _process'te yapar (aşağıda); motorunki
 	# ikinci kez uygulanıp titremesin.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	for c in get_children():
+		if Engine.is_editor_hint():
+			break
+		if c.has_meta("yeni_v554") and ESKI_ARKA2_V554:
+			remove_child(c)
+			c.free()
+		elif c.has_meta("eski_v554") and not ESKI_ARKA2_V554:
+			remove_child(c)
+			c.free()
 	for c in get_children():
 		if c is Sprite2D and c.texture:
 			c.centered = false

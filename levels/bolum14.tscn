@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/kanal/bg/kanal_boru.png" id="4_vpca0"]
 [ext_resource type="TileSet" path="res://assets/kanal/tiles.tres" id="5_888fd"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="6_hp03t"]
+[ext_resource type="Texture2D" path="res://assets/kanal/bg/arka2_v554.png" id="a2v554_14"]
 
 [node name="Bolum14" type="Node2D" unique_id=351338436]
 script = ExtResource("1_mow8i")
@@ -21,16 +22,25 @@ camera_stops = PackedVector2Array()
 [node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=652101027]
 script = ExtResource("2_tmggp")
 
+[node name="Arka2 V554" type="Sprite2D" parent="ArkaPlan"]
+texture = ExtResource("a2v554_14")
+position = Vector2(0, -8)
+centered = false
+metadata/hiz = Vector2(0.08, 0.06)
+metadata/yeni_v554 = true
+
 [node name="Kanal Duvar" type="Sprite2D" parent="ArkaPlan" unique_id=256663147]
 texture = ExtResource("3_ytbjn")
 centered = false
 metadata/hiz = Vector2(0.2, 0.1)
+metadata/eski_v554 = true
 
 [node name="Kanal Boru" type="Sprite2D" parent="ArkaPlan" unique_id=1378421266]
 position = Vector2(0, 10)
 texture = ExtResource("4_vpca0")
 centered = false
 metadata/hiz = Vector2(0.35, 0.15)
+metadata/eski_v554 = true
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=1491856004]
 position = Vector2(0, 6)

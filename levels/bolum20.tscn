@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/anagemi/bg/anagemi_yapi.png" id="4_f7qem"]
 [ext_resource type="TileSet" path="res://assets/anagemi/tiles.tres" id="5_5ilyd"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="6_371ht"]
+[ext_resource type="Texture2D" path="res://assets/anagemi/bg/arka2_v554.png" id="a2v554_20"]
 
 [node name="Bolum20" type="Node2D" unique_id=2077270079]
 script = ExtResource("1_ollb7")
@@ -21,16 +22,25 @@ camera_stops = PackedVector2Array()
 [node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=423929598]
 script = ExtResource("2_y34im")
 
+[node name="Arka2 V554" type="Sprite2D" parent="ArkaPlan"]
+texture = ExtResource("a2v554_20")
+position = Vector2(0, -8)
+centered = false
+metadata/hiz = Vector2(0.08, 0.06)
+metadata/yeni_v554 = true
+
 [node name="Anagemi Duvar" type="Sprite2D" parent="ArkaPlan" unique_id=1136356457]
 texture = ExtResource("3_aer21")
 centered = false
 metadata/hiz = Vector2(0.15, 0.1)
+metadata/eski_v554 = true
 
 [node name="Anagemi Yapi" type="Sprite2D" parent="ArkaPlan" unique_id=1479489093]
 position = Vector2(0, 64)
 texture = ExtResource("4_f7qem")
 centered = false
 metadata/hiz = Vector2(0.3, 0.15)
+metadata/eski_v554 = true
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=708268560]
 position = Vector2(0, 6)

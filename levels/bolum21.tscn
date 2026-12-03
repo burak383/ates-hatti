@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/kalp/bg/kalp_yapi.png" id="5_o6qht"]
 [ext_resource type="TileSet" path="res://assets/kalp/tiles.tres" id="6_xm54d"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="7_4yotu"]
+[ext_resource type="Texture2D" path="res://assets/kalp/bg/arka2_v554.png" id="a2v554_21"]
 
 [node name="Bolum21" type="Node2D" unique_id=2136736033]
 script = ExtResource("1_gf64y")
@@ -22,21 +23,31 @@ camera_stops = PackedVector2Array()
 [node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=1363666285]
 script = ExtResource("2_808oc")
 
+[node name="Arka2 V554" type="Sprite2D" parent="ArkaPlan"]
+texture = ExtResource("a2v554_21")
+position = Vector2(0, -8)
+centered = false
+metadata/hiz = Vector2(0.08, 0.06)
+metadata/yeni_v554 = true
+
 [node name="Kalp Duvar" type="Sprite2D" parent="ArkaPlan" unique_id=1890585486]
 texture = ExtResource("3_xablx")
 centered = false
 metadata/hiz = Vector2(0.1, 0.05)
+metadata/eski_v554 = true
 
 [node name="Kalp Damar" type="Sprite2D" parent="ArkaPlan" unique_id=1086419474]
 texture = ExtResource("4_v7880")
 centered = false
 metadata/hiz = Vector2(0.2, 0.1)
+metadata/eski_v554 = true
 
 [node name="Kalp Yapi" type="Sprite2D" parent="ArkaPlan" unique_id=2141125222]
 position = Vector2(0, 64)
 texture = ExtResource("5_o6qht")
 centered = false
 metadata/hiz = Vector2(0.3, 0.15)
+metadata/eski_v554 = true
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=835227000]
 position = Vector2(0, 6)

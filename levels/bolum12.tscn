@@ -9,6 +9,7 @@
 [ext_resource type="TileSet" path="res://assets/dusus/tiles.tres" id="7_bflk0"]
 [ext_resource type="Texture2D" path="res://assets/cevre/cevre.png" id="8_07u4j"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="9_3ytmr"]
+[ext_resource type="Texture2D" path="res://assets/dusus/bg/arka2_v554.png" id="a2v554_12"]
 
 [node name="Bolum12" type="Node2D" unique_id=882140881]
 script = ExtResource("1_r0hg5")
@@ -25,10 +26,18 @@ camera_stops = PackedVector2Array()
 [node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=985829821]
 script = ExtResource("2_rcfr7")
 
+[node name="Arka2 V554" type="Sprite2D" parent="ArkaPlan"]
+texture = ExtResource("a2v554_12")
+position = Vector2(0, -8)
+centered = false
+metadata/hiz = Vector2(0.08, 0.06)
+metadata/yeni_v554 = true
+
 [node name="Dusus Gok" type="Sprite2D" parent="ArkaPlan" unique_id=59843336]
 texture = ExtResource("3_hd0lr")
 centered = false
 metadata/hiz = Vector2(0, 0)
+metadata/eski_v554 = true
 
 [node name="Dusus Meteor" type="Sprite2D" parent="ArkaPlan" unique_id=1293603542]
 texture = ExtResource("4_jhbxi")
@@ -42,12 +51,14 @@ position = Vector2(0, 100)
 texture = ExtResource("5_j0aq6")
 centered = false
 metadata/hiz = Vector2(0.06, 0.03)
+metadata/eski_v554 = true
 
 [node name="Dusus Orman" type="Sprite2D" parent="ArkaPlan" unique_id=831374868]
 position = Vector2(0, 126)
 texture = ExtResource("6_6r04a")
 centered = false
 metadata/hiz = Vector2(0.15, 0.08)
+metadata/eski_v554 = true
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=1702850830]
 position = Vector2(0, 6)
