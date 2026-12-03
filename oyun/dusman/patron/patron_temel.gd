@@ -262,6 +262,9 @@ func _bitis() -> void:
 
 
 func _play(name: String, speed := 6, loop := true) -> void:
+	# v5.54: kare animasyonunda "Hasar" şeridi varsa öfke evresinde (< %30 can) Idle yerine o oynar
+	if name == "Idle" and kare_kutu.has("Hasar") and ofke_evresi():
+		name = "Hasar"
 	anim_speed = speed
 	anim_loop = loop
 	if anim != name:

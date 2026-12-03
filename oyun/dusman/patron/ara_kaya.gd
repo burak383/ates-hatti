@@ -9,12 +9,13 @@
 extends PatronTemel
 
 ## v5.31: yeni çizimde yumruk önde; elin ve yumruğun ayağa göre yeri (KAT = 1)
-const HAND := Vector2(36, -54)
+const HAND := Vector2(0, -80)    # v5.54: fırlatmada eller tepede (Attack3 karesi "e" verir)
 const PUNCH := Rect2(16, -70, 56, 40)
 const FLIGHT := 56.0
-## v5.42: kullanıcının kare animasyonu (assets/v542/patron/kaya, kutular karelerin alfa sınırından:
-## araclar/grafik/v542/ara_patron.py).
-const KARE_KLASOR := "res://assets/v542/patron/kaya"
+## v5.54: kullanıcının yeni kare animasyonu (assets/v554/patron/kaya, kutular karelerin alfa sınırından:
+## araclar/grafik/v554/patron.py). Fırlatma = eller tepede (Attack3), sıçrama inişi = iki el yere (Attack),
+## yumruk = Attack2 (uzanma kare 3-4), öfke evresinde (< %30) Idle yerine Hasar (kükreme) oynar.
+const KARE_KLASOR := "res://assets/v554/patron/kaya"
 
 var shots := 0
 var thrown := false
@@ -30,8 +31,8 @@ func _kur() -> void:
 	add_child(serit)
 	hp_taban = 60
 	puan = 5000
-	govde = Rect2(-32, -90, 64, 90)
-	gorunur_kutu = Rect2(-32, -84, 66, 82)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
+	govde = Rect2(-38, -80, 86, 80)    # v5.54: yeni çömelik dev (görünür 91x80)
+	gorunur_kutu = Rect2(-40, -80, 92, 80)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
 	lock_screen_x = Dunya.VIEW.x - 70.0
 	temas = {"charge": [2, 3]}
 	mark = ColorRect.new()
@@ -130,14 +131,20 @@ func _leap() -> void:
 			if not air:
 				mark.visible = false
 				_landed()
+				_play("Attack", 4, false)
+				hit_done = false
+				t = 34
+				adim = 3
+		3:
+			# v5.54: şok dalgaları iki elin yere indiği karede (Attack kare 1) çıkar
+			if not hit_done and anim_i >= 1:
+				hit_done = true
+				dunya.salla(5 / 60.0)
+				dunya.ses("punch")
 				for dir in [-1, 1]:
 					var w = dunya.dogur("shockwave", Vector2(pos.x + dir * 24, floor_y), 0 if dir < 0 else 1)
 					if w:
 						w.hiz = 2.6 if phase2() else 2.1
-				_play("Attack", 4, false)
-				t = 34
-				adim = 3
-		3:
 			t -= 1
 			if t <= 0:
 				_end_act()
@@ -147,7 +154,7 @@ func _charge() -> void:
 	match adim:
 		0:
 			face_player()
-			_play("Prepare", 3)
+			_play("Prepare2", 8, false)    # v5.54: yumruk geride
 			t = _warn(40)
 			adim = 1
 		1:
@@ -194,12 +201,13 @@ func _el() -> Vector2:
 	return kare_el(HAND)
 
 
-## v5.42: yumruk kutusu: kare animasyonunda kolun uzandığı karelerde karenin kendi ölçüsü
-## (eski erişimle kesilir; 24 px uzatılır: görünür yumruk eski erişimden kısa).
+## v5.42: yumruk kutusu: kare animasyonunda kolun uzandığı karelerde karenin kendi ölçüsü.
+## v5.54: yeni yumruk görünür olarak çapadan ~61 px uzanır (eski +24 uzatma kaldırıldı, 6 px pay kaldı):
+## kutu yumruğun gördüğü yere denk gelir; kosu "near" mesafesi (62 px) yumruk menziliyle aynı.
 func _yumruk_kutusu() -> Rect2:
 	if anim_i < 3 or anim_i > 4:    # zamanlama eskisiyle aynı: kare 3-4
 		return Rect2()
-	return kare_saldiri(PUNCH, 12.0, 24.0)
+	return kare_saldiri(PUNCH, 12.0, 6.0)
 
 
 func _yumruk_degdi() -> bool:

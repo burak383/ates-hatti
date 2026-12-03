@@ -1,7 +1,8 @@
-## Level 1 boss "Zehir Tankı": a poison-gas tank (art: CraftPix factory boss
-## pack, assets/craftpix/tank, drawn at 2x). Place its marker where the tank
-## should stop (the middle of its tracks, on the ground). When the camera gets
-## close the screen locks and the tank rolls in from the right.
+## Level 1 boss "Zehir Tankı": a poison-gas tank (v5.54: the user's own frame
+## strips, assets/v554/patron/zehir_tanki, 1x; pipeline araclar/grafik/v554/patron.py).
+## Place its marker where the tank should stop (the middle of its tracks, on the
+## ground). When the camera gets close the screen locks and the tank rolls in
+## from the right.
 ##
 ## It attacks ONE AT A TIME. Every attack is announced first - a blinking "!"
 ## over the tank, a charging sound and a sign of what is coming - and there is
@@ -13,38 +14,43 @@
 ##            it, or stay at the far left
 ##   ram    - the engine revs and the tank shakes, then it charges forward
 ##            about 100 px: get to the left third of the screen
-##   pilot  - the hatch opens, the pilot climbs out and throws grenades
-## Below half health the pauses are shorter, there is one more shot / grenade
+##   fuze   - (v5.54, replaces the pilot) the missile pod on its back rises, red
+##            marks show where the missiles will land, then a salvo of 3 volleys
+##            leaves the pod and dives at the marks: move away
+## Below half health the pauses are shorter, there is one more shot / missile
 ## and the order is mixed. The dash (C / LB) passes through everything.
+## Every attack follows the art: cannon = frame 2 of Atis, missiles = frames 2-4
+## of Fuze. Below 30% health (rage) the "Hasar" frames replace Idle.
 ##
-## v1.6: its three WEAPONS are what you destroy - the cannon (TOP), the two
-## gas tanks on its back (GAZ) and the pilot (PİLOT, only while he is out).
-## Each has its own bar in the HUD; shots on the hull just bounce off. A
-## destroyed weapon blows up, keeps smoking and its attack is gone (pictures:
-## araclar/grafik/tank_hasar.py). When all three are destroyed the tank dies;
-## until then it still rams.
+## v1.6: its three WEAPONS are what you destroy - the cannon (TOP), the green
+## gas tank on its back (GAZ) and the missile pod (FÜZE, only while it is
+## raised). Each has its own bar in the HUD; shots on the hull just bounce off. A
+## destroyed weapon blows up, keeps smoking and its attack is gone. When all
+## three are destroyed the tank dies; until then it still rams.
 extends PatronTemel
 
-# (temelde) const KAT := 2.0
-const CAPA := Vector2(45, 96)           # tank centre on the floor (right-facing frame)
+const FOLDER := "res://assets/v554/patron/zehir_tanki"
 const LOCK_SCREEN_X := Dunya.VIEW.x - 96.0
-const MUZZLE := [Vector2(-88, -76), Vector2(-82, -96), Vector2(-74, -106)]
-const IDLE := ["Idle", "Idle2", "Idle3"]
-const PILOT_BOX := Rect2(-18, -134, 36, 36)
+## Right-facing frame points are counted from the anchor (feet middle): +x forward, -y up.
+## In the world the tank faces left: rel = Vector2(-x, y).
+const MUZZLE := Vector2(-93, -72)       # cannon mouth
+const LAUNCH := Vector2(-8, -116)       # missile pod tip (raised)
 const RAM_DIST := 100.0
 const SHELL_G := 0.14
 ## weapon hit points (times the difficulty's patron_can)
 const TOP_HP := 12
 const GAZ_HP := 12
-const PILOT_HP := 4
-## weapon boxes in the frame (original right-facing picture, 96x96)
-const TOP_KUTU := [Rect2(57, 52, 36, 16), Rect2(57, 44, 32, 24), Rect2(57, 39, 28, 29)]
-const GAZ_KUTU := Rect2(4, 28, 46, 25)
-const PILOT_KUTU := Rect2(34, 24, 26, 28)    # the pilot and the open hatch
+const FUZE_HP := 4
+## weapon boxes, anchor-relative, right-facing picture (v5.54, measured on the new frames)
+const TOP_KUTU := Rect2(2, -94, 92, 38)
+const GAZ_KUTU := Rect2(-68, -122, 54, 62)
+const FUZE_KUTU := Rect2(-12, -122, 40, 42)    # only while the pod is raised
+const GOVDE_Y := -58.0                         # hull top: below it shots bounce
 ## where a wrecked weapon smokes (relative to the tank)
-const TOP_DUMAN := Vector2(-56, -72)
-const GAZ_DUMAN := Vector2(40, -112)
-const PILOT_DUMAN := Vector2(-8, -96)
+const TOP_DUMAN := Vector2(-48, -76)
+const GAZ_DUMAN := Vector2(40, -104)
+const FUZE_DUMAN := Vector2(-6, -108)
+const KUTU_YOK := Rect2()
 
 # (temelde) var boss_adi := "ZEHİR TANKI"
 # (temelde) var serit: Serit
@@ -58,14 +64,18 @@ var home_x := 0.0
 # (temelde) var adim := 0
 # (temelde) var t := 0
 var aim_time := 0
-var elev := 0
+var capa := Vector2.ZERO        # frame anchor (from kutular.json)
+var kare_boyu := 192
+var atildi := false
+var flash_t := 0
+var volley := 0
 # (temelde) var anim := "Drive"
 # (temelde) var anim_i := 0
 # (temelde) var anim_t := 0
 # (temelde) var anim_speed := 6
 # (temelde) var anim_loop := true
 var shots_left := 0
-var pilot_out := false
+var pod_acik := false
 var gas = null
 # (temelde) var warn: Yazi
 # (temelde) var warn_t := 0
@@ -75,8 +85,7 @@ var angry := false
 # (temelde) var parcalar: Array = []
 var p_top: PatronParcasi
 var p_gaz: PatronParcasi
-var p_pilot: PatronParcasi
-var kirik := ""          # broken weapons: letters of t, g, p
+var p_fuze: PatronParcasi
 
 
 func kur() -> void:
@@ -85,8 +94,8 @@ func kur() -> void:
 	var k := float(Ayar.d("patron_can"))
 	p_top = PatronParcasi.new("TOP", maxi(4, roundi(TOP_HP * k)))
 	p_gaz = PatronParcasi.new("GAZ", maxi(4, roundi(GAZ_HP * k)))
-	p_pilot = PatronParcasi.new("PİLOT", maxi(3, roundi(PILOT_HP * k)))
-	parcalar = [p_top, p_gaz, p_pilot]
+	p_fuze = PatronParcasi.new("FÜZE", maxi(3, roundi(FUZE_HP * k)))
+	parcalar = [p_top, p_gaz, p_fuze]
 	max_hp = 0
 	for pp in parcalar:
 		max_hp += pp.max_hp
@@ -99,9 +108,11 @@ func kur() -> void:
 	home_x = lock + LOCK_SCREEN_X
 	pos.x = lock + Dunya.VIEW.x + 110
 	evre = 0
-	serit = Serit.new("tank", 96, KAT, CAPA)
+	serit = kare_serit_kur(FOLDER)
+	capa = serit.capa
+	kare_boyu = serit.kare
 	add_child(serit)
-	mask = Serit.maske("tank", "Idle", 0)
+	mask = Serit.maske(FOLDER, "Idle", 0, kare_boyu)
 	for pp in parcalar:
 		pp.kur(self)
 	flash = Sprites.make_sprite()
@@ -112,7 +123,7 @@ func kur() -> void:
 	warn.boyut = Yazi.BUYUK
 	warn.hiza = Yazi.Hiza.ORTA
 	warn.color = Color("ffe040")
-	warn.position = Vector2(-8, -150)
+	warn.position = Vector2(-8, -146)
 	warn.visible = false
 	add_child(warn)
 
@@ -137,20 +148,31 @@ func davran(_delta: float) -> void:
 	if anim_t >= anim_speed:
 		anim_t = 0
 		anim_i += 1
+	if flash_t > 0:
+		flash_t -= 1
 	p_top.position = TOP_DUMAN
 	p_gaz.position = GAZ_DUMAN
-	p_pilot.position = PILOT_DUMAN
+	p_fuze.position = FUZE_DUMAN
 	for pp in parcalar:
 		pp.tick(dunya, pos)
 
 
 func _play(name: String, speed := 6, loop := true) -> void:
+	# v5.54: below 30% health (rage) the damaged frames replace Idle
+	if name == "Idle" and ofke_evresi() and kare_kutu.has("Hasar"):
+		name = "Hasar"
 	anim_speed = speed
 	anim_loop = loop
 	if anim != name:
 		anim = name
 		anim_i = 0
 		anim_t = 0
+
+
+## Starts strip `name` from its first frame even when it is already playing.
+func _baslat(name: String, speed: int, loop := false) -> void:
+	anim = ""
+	_play(name, speed, loop)
 
 
 ## Frames the warning before an attack lasts (a bit longer on easy).
@@ -186,14 +208,14 @@ func _fight() -> void:
 		dunya.hud.not_goster("TANK ÖFKELENDİ!")
 	match act:
 		"rest":
-			_play(IDLE[0])
+			_play("Idle")
 			t -= 1
 			if t <= 0:
 				_next_act()
 		"shells": _shells()
 		"gas": _gas()
 		"ram": _ram()
-		"pilot": _pilot()
+		"fuze": _fuze()
 
 
 ## Is the weapon this attack needs still there?
@@ -201,7 +223,7 @@ func _var_mi(a: String) -> bool:
 	match a:
 		"shells": return p_top.canli()
 		"gas": return p_gaz.canli()
-		"pilot": return p_pilot.canli()
+		"fuze": return p_fuze.canli()
 	return true
 
 
@@ -210,12 +232,12 @@ func _next_act() -> void:
 		queue.pop_front()
 	if queue.is_empty():
 		if phase2():
-			queue = ["shells", "gas", "ram", "pilot"]
+			queue = ["shells", "gas", "ram", "fuze"]
 			queue.shuffle()
 			if queue[0] == last_act:
 				queue.push_back(queue.pop_front())
 		else:
-			queue = ["shells", "pilot", "gas", "ram"]
+			queue = ["shells", "fuze", "gas", "ram"]
 		queue = queue.filter(_var_mi)
 	act = queue.pop_front()
 	last_act = act
@@ -231,6 +253,7 @@ func _end_act() -> void:
 	serit.position = Vector2.ZERO
 
 
+## shells: the cannon frames (Atis 0-1) are the warning, the shell leaves on frame 2.
 func _shells() -> void:
 	match adim:
 		0:
@@ -238,19 +261,18 @@ func _shells() -> void:
 			aim_time = 50
 			adim = 1
 		1:
-			var p = en_yakin_oyuncu()
-			var px: float = op(p).x if p else pos.x - 160.0
-			var dx: float = pos.x + MUZZLE[0].x - px
-			elev = 0 if dx < 110 else (1 if dx < 210 else 2)
 			t = _warn(aim_time)
 			aim_time = 28
+			_baslat("Atis", maxi(2, ceili(t / 2.0)))
+			atildi = false
 			adim = 2
 		2:
-			_play(IDLE[elev])
 			t -= 1
-			if t <= 0:
+			if not atildi and anim_i >= 2:
 				_fire_shell()
 				shots_left -= 1
+				atildi = true
+				anim_speed = 4
 				t = 16
 				adim = 3
 		3:
@@ -262,14 +284,15 @@ func _shells() -> void:
 
 
 func _fire_shell() -> void:
-	var from: Vector2 = pos + MUZZLE[elev]
+	var from: Vector2 = pos + MUZZLE
 	var p = en_yakin_oyuncu()
 	var target: Vector2 = (op(p) + Vector2(0, 0x15)) if p else from + Vector2(-160, 76)
-	var tt: float = [38.0, 50.0, 62.0][elev]
+	var tt := 50.0
 	var s = dunya.dogur("tank_mermisi", from, 0)
 	if s:
 		s.velocity = (Vector2((target.x - from.x) / tt, (target.y - from.y) / tt - 0.5 * SHELL_G * tt)) * 60.0
 	dunya.patlama(from)
+	flash_t = 6
 	dunya.ses("cannon")
 	dunya.salla(3 / 60.0)
 
@@ -277,16 +300,15 @@ func _fire_shell() -> void:
 func _gas() -> void:
 	match adim:
 		0:
-			elev = 0
 			t = _warn(60)
 			adim = 1
 		1:
-			_play(IDLE[0])
+			_play("Idle")
 			renk = Color(0.75, 1.5, 0.75) if Erisim.bit(t, 3) else Color.WHITE
 			t -= 1
 			if t <= 0:
 				renk = Color.WHITE
-				var from: Vector2 = pos + (MUZZLE[0] if p_top.canli() else TOP_DUMAN)
+				var from: Vector2 = pos + (MUZZLE if p_top.canli() else TOP_DUMAN)
 				gas = dunya.dogur("zehir_gazi", from, int(pos.y))
 				dunya.ses("gas")
 				adim = 2
@@ -321,7 +343,7 @@ func _ram() -> void:
 				t = 30
 				adim = 3
 		3:
-			_play(IDLE[0])
+			_play("Idle")
 			t -= 1
 			if t <= 0:
 				adim = 4
@@ -333,93 +355,94 @@ func _ram() -> void:
 				_end_act()
 
 
-func _pilot() -> void:
+## fuze: the pod rises (Fuze 0-1 = warning), volleys leave on frames 2, 3 and 4, the raised pod
+## stays open for a while (that is when it can be shot), then folds back (FuzeKapa).
+func _fuze() -> void:
 	match adim:
 		0:
-			t = _warn(30)
+			t = _warn(34)
+			_baslat("Fuze", maxi(2, ceili(t / 2.0)))
+			volley = 0
 			adim = 1
 		1:
-			_play(IDLE[0])
 			t -= 1
-			if t <= 0:
-				_play("MoveOut", 6, false)
+			if anim_i >= 2:
+				anim_speed = 5
 				dunya.ses("door")
+				pod_acik = true
 				adim = 2
 		2:
-			if anim_i >= 3:
-				pilot_out = true
-				shots_left = 3 if phase2() else 2
-				# the pilot is the last weapon left: he stays out longer
-				if not p_top.canli() and not p_gaz.canli():
-					shots_left += 2
-				t = 16
+			if volley < 3 and anim_i >= 2 + volley:
+				_volley()
+				volley += 1
+			if volley >= 3 and anim_i >= 7:
+				t = 50 if phase2() else 70
 				adim = 3
 		3:
-			_play("Special", 5)
 			t -= 1
 			if t <= 0:
-				_throw()
-				shots_left -= 1
-				t = 26 if phase2() else 34
-				if shots_left <= 0:
-					t = 40
-					adim = 4
+				_baslat("FuzeKapa", 6)
+				adim = 4
 		4:
-			_play("Special", 5)
-			t -= 1
-			if t <= 0:
-				_play("MoveIn", 6, false)
-				adim = 5
-		5:
+			if anim_i >= 1:
+				pod_acik = false
 			if anim_i >= 2:
-				pilot_out = false
-			if anim_i >= 4:
 				_end_act()
 
 
-func _throw() -> void:
-	var from := pos + Vector2(-8, -126)
+## One volley: 1 missile (2 in the second half) leaves the pod, aimed at a mark on the floor
+## where the player stands now (the missile shows its red mark itself).
+func _volley() -> void:
 	var p = en_yakin_oyuncu()
-	var target: Vector2 = (op(p) + Vector2(randf_range(-16, 16), 0x15)) if p else from + Vector2(-140, 120)
-	var g = dunya.dogur("grenade", from, 0x02)
-	if g:
-		var gr := 0.08
-		var tt := 56.0
-		g.velocity = (Vector2((target.x - from.x) / tt, (target.y - from.y) / tt - 0.5 * gr * tt)) * 60.0
+	var px: float = op(p).x if p else pos.x - 140.0
+	var n := 2 if phase2() else 1
+	for i in n:
+		var off: float = [0.0, 56.0][i] * (1.0 if volley % 2 == 0 else -1.0)
+		var x := clampf(px + off, dunya.cam.x + 24.0, dunya.cam.x + Dunya.VIEW.x - 24.0)
+		var r = dunya.dogur("akbaba_fuze", pos + LAUNCH + Vector2(-6.0 * i, 0), 0)
+		if r:
+			r.velocity = Vector2(-1.1 - 0.5 * i, -2.5) * 60.0
+			r.hedef = Vector2(x, pos.y + 4.0)
+			r.hiz = (3.3 if phase2() else 2.8) * Ayar.mermi_ayari()
 	dunya.ses("fire_4")
+	dunya.salla(2 / 60.0)
 
 
 # ------------------------------------------------------------------ hits --
 
+## Frame pixel of the right-facing picture, counted from the anchor, for a point relative to the tank.
+func _kare(rel: Vector2) -> Vector2:
+	return Vector2(-rel.x, rel.y)
+
+
 ## Is there tank at this point (relative to pos)?
 func _solid(rel: Vector2) -> bool:
-	var fx := CAPA.x - rel.x / KAT
-	var fy := rel.y / KAT + CAPA.y
-	if fx < 0 or fy < 0 or fx >= 96 or fy >= 96 or mask.is_empty():
+	var f := _kare(rel) + capa
+	if f.x < 0 or f.y < 0 or f.x >= kare_boyu or f.y >= kare_boyu or mask.is_empty():
 		return false
-	return mask[int(fy) / 4 * 24 + int(fx) / 4] == 1
+	return mask[int(f.y) / 4 * (kare_boyu / 4) + int(f.x) / 4] == 1
 
 
-## Point relative to the tank -> pixel of the (right-facing) frame.
-func _kare(rel: Vector2) -> Vector2:
-	return Vector2(CAPA.x - rel.x / KAT, rel.y / KAT + CAPA.y)
+## Anchor-relative box -> box in the frame (for the part flash).
+func _kb(r: Rect2) -> Rect2:
+	return Rect2(r.position + capa, r.size)
 
 
 ## Which weapon a shot at `rel` hits: a PatronParcasi, true for the armoured
 ## hull (deck and tracks), or null when it flies on. Shots pass through the
-## turret and the frame between the weapons, so the gas tanks on its back
+## turret and the frame between the weapons, so the gas tank on its back
 ## can be reached with level shots from a jump.
 func _hedef(rel: Vector2):
 	var f := _kare(rel)
-	if p_pilot.canli() and pilot_out and PILOT_KUTU.has_point(f):
-		return p_pilot
-	if p_top.canli() and TOP_KUTU[elev if act == "shells" else 0].has_point(f) and (elev > 0 or _solid(rel)):
+	if p_fuze.canli() and pod_acik and FUZE_KUTU.has_point(f):
+		return p_fuze
+	if p_top.canli() and TOP_KUTU.has_point(f) and _solid(rel):
 		return p_top
 	if not _solid(rel):
 		return null
-	if p_gaz.canli() and (f.y < 53 or (f.x < 27 and f.y < 62)) and not (f.x >= 38 and f.x <= 60 and f.y >= 43):
+	if p_gaz.canli() and GAZ_KUTU.has_point(f):
 		return p_gaz
-	return true if f.y >= 66 else null
+	return true if f.y >= GOVDE_Y else null
 
 
 func vur(miktar: int, b = null) -> bool:
@@ -451,25 +474,19 @@ func _parca_patladi(pp: PatronParcasi) -> void:
 	dunya.salla(10 / 60.0)
 	dunya.ses("big_explosion")
 	_hp_guncelle()
-	kirik = ("t" if not p_top.canli() else "") + ("g" if not p_gaz.canli() else "") \
-			+ ("p" if not p_pilot.canli() else "")
-	serit.klasor = "tank/hasar_" + kirik
-	serit.anim = ""
-	mask = Serit.maske(serit.klasor, "Idle", 0)
 	if hp <= 0:
 		_start_death()
 		return
 	dunya.hud.not_goster("%s PATLADI!" % pp.ad)
 	# the attack that used it stops
 	var stop: bool = (pp == p_top and act == "shells") or (pp == p_gaz and act == "gas" and adim < 2) \
-			or (pp == p_pilot and act == "pilot")
-	if pp == p_pilot:
-		pilot_out = false
-		dunya.patlama(pos + Vector2(0, -116), true)
+			or (pp == p_fuze and act == "fuze")
+	if pp == p_fuze:
+		pod_acik = false
+		dunya.patlama(pos + FUZE_DUMAN, true)
 	if stop:
 		warn_t = 0
-		elev = 0
-		_play(IDLE[0])
+		_play("Idle")
 		_end_act()
 
 
@@ -487,20 +504,20 @@ func _sebep() -> String:
 	return "zehir_tanki"
 
 
-## Test pilot: jump and shoot level (cannon, gas tanks), not diagonally.
+## Test pilot: jump and shoot level (cannon, gas tank), not diagonally.
 func hedef_zipla() -> bool:
-	return not (p_pilot.canli() and pilot_out)
+	return not (p_fuze.canli() and pod_acik)
 
 
 ## Test pilot: the weapon worth shooting at now (world position).
 func hedef_nokta() -> Vector2:
-	if p_pilot.canli() and pilot_out:
-		return pos + Vector2(-10, -112)
+	if p_fuze.canli() and pod_acik:
+		return pos + Vector2(-8, -100)
 	if p_top.canli():
-		return pos + Vector2(-66, -74)
+		return pos + Vector2(-50, -76)
 	if p_gaz.canli():
-		return pos + Vector2(30, -108)
-	return pos + Vector2(0, -60)
+		return pos + Vector2(40, -90)
+	return pos + Vector2(0, -50)
 
 
 # ----------------------------------------------------------------- death --
@@ -509,18 +526,19 @@ func _start_death() -> void:
 	evre = 2
 	explosions_left = 28
 	delay = 1
-	pilot_out = false
+	pod_acik = false
 	warn_t = 0
+	flash_t = 0
 	renk = Color.WHITE
 	serit.position = Vector2.ZERO
 	no_player_hit = true
 	dunya.puan_ekle(puan)
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	_olum_hissi()                      # v5.35: donma + flaş
-	elev = 0
-	_play(IDLE[0], 12)
+	# v5.54: the user's 10 death frames play over the explosion chain (~1.75 s) and hold on the wreck
+	_baslat("Death", 10)
 	for e in get_tree().get_nodes_in_group("dusman"):
-		if e is DusmanMermisi or e.tur in ["zehir_gazi", "tank_mermisi", "grenade"]:
+		if e is DusmanMermisi or e.tur in ["zehir_gazi", "tank_mermisi", "grenade", "akbaba_fuze"]:
 			e.queue_free()
 
 
@@ -529,13 +547,11 @@ func _die() -> void:
 	if delay > 0:
 		return
 	delay = _zincir_ara(explosions_left)    # v5.35: sıklaşan zincir
-	dunya.patlama(pos + Vector2(randi_range(-84, 84), randi_range(-120, -8)), randi() & 1 == 0)
+	dunya.patlama(pos + Vector2(randi_range(-84, 84), randi_range(-110, -8)), randi() & 1 == 0)
 	dunya.salla(6 / 60.0)
 	if explosions_left % 4 == 0:
 		dunya.ses("big_explosion")
 	explosions_left -= 1
-	var k := 1.0 - 0.6 * (1.0 - explosions_left / 28.0)
-	serit.modulate = Color(k, k * 0.9, k * 0.85)
 	if explosions_left <= 0:
 		_son_patlama(pos + Vector2(0, -50))    # v5.35: son büyük patlama
 		evre = 3
@@ -549,14 +565,15 @@ func _ciz_patron() -> void:
 		i = mini(i, serit.uzunluk(anim) - 1)
 	serit.goster(anim, i)
 	warn.visible = warn_t > 0 and Erisim.bit(warn_t, 2) == 0
-	if act == "shells" and adim == 2 and evre == 1 and Erisim.bit(t, 1):
+	# the game draws its own muzzle flash (the art has none)
+	if flash_t > 0 and evre == 1:
 		Sprites.show(flash, "e_02_2")
-		flash.position = MUZZLE[elev]
+		flash.position = MUZZLE
 	else:
 		flash.visible = false
-	p_top.parlat_serit(serit, TOP_KUTU[elev])
-	p_gaz.parlat_serit(serit, GAZ_KUTU)
-	if pilot_out:
-		p_pilot.parlat_serit(serit, PILOT_KUTU)
+	p_top.parlat_serit(serit, _kb(TOP_KUTU))
+	p_gaz.parlat_serit(serit, _kb(GAZ_KUTU))
+	if pod_acik:
+		p_fuze.parlat_serit(serit, _kb(FUZE_KUTU))
 	else:
-		p_pilot.gizle_parlama()
+		p_fuze.gizle_parlama()

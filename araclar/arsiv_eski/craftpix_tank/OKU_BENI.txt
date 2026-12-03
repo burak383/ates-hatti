@@ -1,0 +1,3 @@
+v5.54: Zehir Tanki artik kullanicinin kendi karelerini kullanir (assets/v554/patron/zehir_tanki).
+Eski CraftPix tank seritleri (Idle, Drive, Death, Hurt, MoveIn/Out, Special, Turn, Gas2/3, hasar_*) buraya tasindi.
+assets/craftpix/tank(_hd) icinde YALNIZ Gas_Start/Gas_Sycle/Gas_End kaldi: zehir_gazi.gd (gaz bulutu, gaz_bacasi dahil) bunlari cizer.

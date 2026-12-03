@@ -85,10 +85,10 @@ gövdenin zırhına gelen mermi sekip gider (tınlama sesi). Patlayan silah
 tüter, yanar, kıvılcım saçar ve o saldırı bir daha gelmez (+2500 puan).
 Bütün silahları patlayınca patron ölür.
   Zehir Tankı: TOP (namlu ve kulenin önü: zıplayıp düz ateş et),
-               GAZ (arkadaki iki gaz tüpü: top patladıktan sonra zıplayıp
+               GAZ (arkadaki yeşil gaz tüpü: top patladıktan sonra zıplayıp
                düz ateş et, mermi kulenin içinden geçer),
-               PİLOT (sadece kapaktan çıktığında: tankın önüne yaklaşıp
-               çapraz yukarı ateş et).
+               FÜZE (arkadaki füze rampası, sadece kalkıkken: tankın
+               arkasına yakın durup çapraz yukarı ateş et).
                Tankın paletlerine ve gövdesine gelen mermi seker.
   Çelik Dev:   TOP (kol topu: zıplayıp düz ya da uzaktan çapraz ateş et),
                ROKET (omzundaki roketatar: önüne yakın durup çapraz ateş et
