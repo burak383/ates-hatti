@@ -48,6 +48,18 @@ const SICRAYAN_KALKIS := 5          # fizik karesi: havadaki ilk kareler "kalkı
 var _sc_olum := -1                  # >= 0: sıçrayan ölüm animasyonu
 var _sc_hava := 0                   # havada geçen fizik karesi
 var _sc_uzak := 9999.0              # oyuncuya uzaklık (yalnız çizim için)
+# v5.54: ahtapot / salyangoz / kurbağa kareleri (kullanıcının sayfası A: ahtapot_bekle_0..5, _saldiri_0..5, _olum_0..7;
+# salyangoz_yuru_0..3, _saldiri_0..7, _olum_0..7; kurbaga_hareket_0..5, _ates_0..5, _olum_0..7). Davranış / hasar / kutu aynı.
+# Saldırı kareleri mermi anına eşlenir: ahtapot kare 2 = damla bırakılır (_t % 110 == 60), salyangoz kare 4 = tükürük
+# (_evre == 10), kurbağa kare 2-4 = zıpkın uzar (24 karelik saplama penceresi; kurbağanın mermisi yok).
+const YARATIK_OLUM := {
+	AHTAPOT: [6, 6, 6, 6, 7, 8, 9, 14],
+	SALYANGOZ: [6, 6, 6, 7, 7, 8, 9, 14],
+	KURBAGA: [5, 5, 6, 6, 7, 8, 9, 14],
+}
+const AHTAPOT_TELGRAF := 12         # fizik karesi: damla bırakılmadan önce saldırı karesi 0-1 (kare 2 = bırakma)
+const AHTAPOT_SALDIRI := 36         # 6 kare x 6 fizik karesi
+var _ah_t := -1                     # >= 0: ahtapot saldırı animasyonu oynuyor (fizik karesi)
 
 
 func kur() -> void:
@@ -61,7 +73,7 @@ func kur() -> void:
 		govde_kur(15.0, 6.0, 18.0)
 		yere_otur()
 	_bas = global_position
-	kareli_olum = cins == SICRAYAN
+	kareli_olum = cins == SICRAYAN or YARATIK_OLUM.has(cins)
 	match cins:
 		SICRAYAN: _t = 30 + randi() % 50
 		SALYANGOZ: _t = 40
@@ -145,6 +157,12 @@ func davran(delta: float) -> void:
 				global_position.x += clampf(dx * 0.01, -0.5, 0.5)
 				sola = dx < 0
 			global_position.y = _bas.y + sin(_t * 0.06) * 6.0
+			if _ah_t >= 0:
+				_ah_t += 1
+				if _ah_t >= AHTAPOT_SALDIRI:
+					_ah_t = -1
+			elif _t % 110 == 60 - AHTAPOT_TELGRAF and o and absf(op.x - global_position.x) < 90 and Sprites.has("ahtapot_saldiri_0"):
+				_ah_t = 0
 			if _t % 110 == 60 and o and absf(op.x - global_position.x) < 90:
 				dunya.dusman_mermisi(global_position + Vector2(0, 12), Vector2(0, 84), "ahtapot")
 		SALYANGOZ:
@@ -279,7 +297,7 @@ func oldu() -> void:
 		_yk_olum = 0
 		dunya.ses("explosion")
 		return
-	if cins == SICRAYAN:
+	if cins == SICRAYAN or (YARATIK_OLUM.has(cins) and Sprites.has(AD[cins] + "_olum_0")):
 		# v5.43: ölüm kare animasyonu (yeşil sıvıya ve dumana dağılır); kodla savrulma / patlama yok.
 		# Havada ölürse yere inene kadar düşer (_ciz). Kutular _can_bitti'de kapandı.
 		_sc_olum = 0
@@ -296,17 +314,18 @@ func _ciz() -> void:
 			_ucus(get_physics_process_delta_time())       # havada ölen: önce yere iner (kare 0'da bekler)
 		else:
 			_sc_olum += 1
+		var sure: Array = YARATIK_OLUM.get(cins, SICRAYAN_OLUM)
 		var t := _sc_olum
 		var i := 0
-		while i < SICRAYAN_OLUM.size() and t >= SICRAYAN_OLUM[i]:
-			t -= SICRAYAN_OLUM[i]
+		while i < sure.size() and t >= sure[i]:
+			t -= sure[i]
 			i += 1
-		if i >= SICRAYAN_OLUM.size():
+		if i >= sure.size():
 			queue_free()
 			return
 		# parlak yeşil sıvı karelerinde ışık hassasiyeti AZALTILMIŞ / KAPALI'da kısık sürüm
 		var soluk: bool = Erisim.flas_kademe() != Erisim.FLAS_NORMAL and i >= 3
-		anahtar = "sicrayan_olum_%d%s" % [i, "_s" if soluk else ""]
+		anahtar = "%s_olum_%d%s" % [AD[cins] if YARATIK_OLUM.has(cins) else "sicrayan", i, "_s" if soluk else ""]
 		if t == 0 and i == 2 and Parcacik.aktif != null:
 			Parcacik.kivilcim(global_position + Vector2(0, 2), Vector2.UP, 5, Color(0.55, 1.0, 0.35))
 		kod_attr = 0x40 if sola else 0
@@ -356,6 +375,22 @@ func _sc_kare() -> String:
 	return "sicrayan_bekle_%d" % ((_t / 7) % 6)
 
 
+## v5.54: salyangoz saldırı karesi (e = saldırıdan beri geçen fizik karesi, 0..39): kare 4 = tükürük, e == 30 (_evre == 10).
+func _salyangoz_kare(e: int) -> int:
+	for i in [[8, 0], [15, 1], [22, 2], [30, 3], [33, 4], [36, 5], [38, 6]]:
+		if e < i[0]:
+			return i[1]
+	return 7
+
+
+## v5.54: kurbağa atış karesi (e = 0..23): kare 2-4 zıpkın uzar, sonra toparlanma.
+func _kurbaga_kare(e: int) -> int:
+	for i in [[5, 0], [10, 1], [14, 2], [18, 3], [21, 4]]:
+		if e < i[0]:
+			return i[1]
+	return 5
+
+
 func _goster() -> void:
 	var k := ""
 	match cins:
@@ -371,15 +406,37 @@ func _goster() -> void:
 				k = "yengec_%d" % ((_t >> 2) % 4)
 			_yk_x = global_position.x
 		SICRAYAN: k = _sc_kare()
-		AHTAPOT: k = "ahtapot_%d" % ((_t >> 3) % 4)
-		SALYANGOZ: k = "salyangoz_tukur_%d" % clampi((40 - _evre) / 4, 0, 9) if _evre > 0 else "salyangoz_dur_%d" % ((_t >> 4) % 4)
+		AHTAPOT:
+			if not Sprites.has("ahtapot_bekle_0"):
+				k = "ahtapot_%d" % ((_t >> 3) % 4)
+			elif _ah_t >= 0:
+				k = "ahtapot_saldiri_%d" % clampi(_ah_t / 6, 0, 5)
+			else:
+				k = "ahtapot_bekle_%d" % ((_t >> 3) % 6)
+		SALYANGOZ:
+			if not Sprites.has("salyangoz_yuru_0"):
+				k = "salyangoz_tukur_%d" % clampi((40 - _evre) / 4, 0, 9) if _evre > 0 else "salyangoz_dur_%d" % ((_t >> 4) % 4)
+			elif _evre > 0:
+				k = "salyangoz_saldiri_%d" % _salyangoz_kare(40 - _evre)
+			else:
+				k = "salyangoz_yuru_%d" % ((_t >> 4) % 4)
 		SOLUCAN:
 			match _evre:
 				1: k = "tsolucan_cik_%d" % clampi(_t / 2, 0, 9)
 				2: k = "tsolucan_isir_%d" % ((_t >> 2) % 6)
 				3: k = "tsolucan_cik_%d" % clampi(9 - _t / 2, 0, 9)
 				_: k = "-"
-		KURBAGA: k = "kurbaga_atak_%d" % clampi((24 - _evre) / 6, 0, 3) if _evre > 0 else "kurbaga_yuru_%d" % ((_t >> 3) % 6)
+		KURBAGA:
+			if not Sprites.has("kurbaga_hareket_0"):
+				k = "kurbaga_atak_%d" % clampi((24 - _evre) / 6, 0, 3) if _evre > 0 else "kurbaga_yuru_%d" % ((_t >> 3) % 6)
+			elif _havada:
+				k = "kurbaga_hareket_2" if velocity.y < -100.0 else "kurbaga_hareket_3"
+			elif _evre > 0:
+				k = "kurbaga_ates_%d" % _kurbaga_kare(24 - _evre)
+			elif _t < 6:
+				k = "kurbaga_hareket_4"                  # iniş
+			else:
+				k = "kurbaga_hareket_%d" % [0, 1, 4, 5][(_t >> 3) % 4]
 		BALIK: k = "balik_%d" % ((_t >> 2) % 4) if _havada else "-"
 		SPOR: k = "spor_%d" % ((_t >> 3) % 4)
 		YUMURTA: k = "yumurta_acik" if _evre > 0 else "yumurta_%d" % ((_t >> 4) % 4)
