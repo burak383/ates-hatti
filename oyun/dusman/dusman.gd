@@ -322,14 +322,25 @@ func _olum_hissi() -> void:
 		if yuzey_turu() == Isabet.ORGANIK and tur not in ASKER_TUR:
 			# canlı yaratık: kan / et yok; koyu toz sıçraması (Isabet'in organik yüzeyi)
 			Parcacik.vurus(p, yon, Isabet.ORGANIK, 10, 1.6)
+			# v5.54: canlı yaratık ölümü: yeşil asit sıçraması (yerde, kan değil)
+			EfektKare.oynat(dunya.efektler, p + Vector2(0, 10), "fx_asit", 8, 4, 0, false, Color(1, 1, 1, 0.95),
+				1.3 if buyuk else 1.0, false, randi() & 1 == 0)
 		else:
 			Parcacik.parca(p, yon, 12 if buyuk else 8, palet, guc)
 			Parcacik.kivilcim(p, yon, 7 if buyuk else 5, Color(1.0, 0.85, 0.5))
+			# v5.54: robot / makine ölümü: metal parçalanma sprite'ı (Parcacik.parca ile birlikte, ayna rastgele)
+			if tur not in ASKER_TUR:
+				EfektKare.oynat(dunya.efektler, p, "fx_kirik", 8, 3, 0, false, Color.WHITE,
+					1.3 if buyuk else 1.0, false, randi() & 1 == 0)
 		if tur in DUMANLI_TUR:
 			Parcacik.duman(p + Vector2(0, -4), 3 if buyuk else 2)
-			# v5.42: ölüm dumanı puf'u (sprite; sayı Efekt tavanıyla sınırlı)
-			EfektKare.oynat(dunya.efektler, p + Vector2(0, -6), "puf", 6, 4, 2, false,
-				Color(1, 1, 1, 0.8), 1.0 if not buyuk else 1.5)
+			# v5.54: büyük (taret / örümcek bot / topçu) enkazı: siyah duman sütunu; küçük olanlar (dron) eski puf
+			if buyuk and Sprites.has("fx_duman_0"):
+				EfektKare.oynat(dunya.efektler, p + Vector2(0, 8), "fx_duman", 8, 7, 0, false, Color(1, 1, 1, 0.85), 1.2)
+			else:
+				# v5.42: ölüm dumanı puf'u (sprite; sayı Efekt tavanıyla sınırlı)
+				EfektKare.oynat(dunya.efektler, p + Vector2(0, -6), "puf", 6, 4, 2, false,
+					Color(1, 1, 1, 0.8), 1.0 if not buyuk else 1.5)
 	else:
 		# klasik grafik: parçacık yok; birkaç küçük çarpma karesi saçılır
 		for i in (3 if buyuk else 2):
@@ -524,7 +535,7 @@ func yuzey_turu() -> int:
 func patla(buyuk := false) -> void:
 	olu = true
 	_kutulari_kapat()
-	dunya.patlama(global_position, buyuk)
+	dunya.patlama(global_position, buyuk, not patron)
 	dunya.ses("explosion")
 	queue_free()
 

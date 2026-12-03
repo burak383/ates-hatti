@@ -75,6 +75,8 @@ func davran(_delta: float) -> void:
 					dunya.ses("slam")
 					dunya.salla(8 / 60.0)
 					Parcacik.duman(Vector2(global_position.x + 16, _dip + BAS_H), 6)
+					EfektKare.oynat(dunya.efektler, Vector2(global_position.x + 16, _dip + BAS_H), "fx_toz", 6, 4, 8, false,
+						Color(1, 1, 1, 0.9), 1.2)    # v5.54: pres darbesi tozu
 					Parcacik.kivilcim(Vector2(global_position.x + 16, _dip + BAS_H), Vector2(0, -1), 5)
 		3:
 			if _t <= 0:

@@ -302,7 +302,8 @@ func _olum_isle(delta: float) -> void:
 	if _patla_t > 0:
 		return
 	var p := global_position + Vector2(0, -14)
-	dunya.patlama(p, true)
+	dunya.patlama(p, true, true)
+	EfektKare.oynat(dunya.efektler, global_position + Vector2(0, 2), "fx_duman", 8, 8, 0, false, Color(1, 1, 1, 0.9), 1.4)   # v5.54: yanan enkaz dumanı
 	dunya.patlama(p + Vector2(-14, 4), false)
 	dunya.patlama(p + Vector2(14, -2), false)
 	dunya.ses("big_explosion")

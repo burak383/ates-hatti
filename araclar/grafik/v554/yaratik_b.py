@@ -38,6 +38,7 @@ import ortak  # noqa: E402
 
 KOK = os.path.abspath(os.path.join(AD, "..", "..", ".."))
 KAYNAK = os.path.join(AD, "kaynak", "yaratik_B_spor_yumurta_mayin_balik_solucan.png")
+DOLMA = os.path.join(AD, "kaynak", "yumurta_yeniden_dolma.png")      # 2508x627, tek satir 8 kare
 UST_DIR = os.path.join(KOK, "assets/v57/sprite")
 
 ZEMIN = 16.0
@@ -47,7 +48,7 @@ PALET = {"spor": 40, "yumurta": 56, "mayin": 32, "balik": 40, "solucan": 48}
 # (yaratik, tur, kare sayisi, satir y araligi anahtari)
 SATIRLAR = [("spor", "ucus", 4), ("spor", "olum", 6), ("yumurta", "bekle", 4), ("yumurta", "catla", 6),
             ("yumurta", "olum", 6), ("mayin", "nabiz", 4), ("balik", "ziplama", 9), ("solucan", "hareket", 10)]
-OLUM = ("spor", "yumurta")        # tur == "olum" olanlara _s yazilir
+OLUM = ("spor", "yumurta")        # tur == "olum" olanlara _s yazilir (yumurta "dolma" kare 6: parilti, _s de yazilir)
 
 
 def kareleri_bul(a):
@@ -70,6 +71,13 @@ def kareleri_bul(a):
 
 def balik_temizle(rgb, m):
     """Su sicramasi (mavi, govdeden kopuk / govdeye yapisik damla + birikinti) silinir: yalniz en buyuk govde kalir."""
+    # v5.54 (2): kuyruk ucunda kalan acik mavi su damlasi pikselleri: renkle sil (govde koyu mavi-gri / kirmizi,
+    # su acik mavi: b > 150 ve b - r > 40), 1 px genisletip kenar piksellerini (mavimsi, kirmizi degil) da al.
+    su = (rgb[:, :, 2] > 150) & (rgb[:, :, 2] - rgb[:, :, 0] > 40)
+    kenar = ndimage.binary_dilation(su, structure=np.ones((3, 3)), iterations=1) & \
+        (rgb[:, :, 2] > rgb[:, :, 0] + 12) & (rgb[:, :, 2] > 90)
+    rgb = rgb.copy()
+    rgb[su | kenar] = 0
     lab, n = ndimage.label(rgb.max(2) > 10, structure=np.ones((3, 3)))
     if n == 0:
         return rgb, m
@@ -168,6 +176,7 @@ def kareler():
                 ax, ay = float(xs.mean()), float(ys.mean())
             ham[(ad, tur, i)] = (rgb, m, ax, ay, s)
     k1 = {key: kare_yap(*v) for key, v in ham.items()}
+    dolma_ham = dolma_hazirla(ol["yumurta"], k1)
     son = {}
     for ad in GEN:
         keys = [k for k in k1 if k[0] == ad]
@@ -175,7 +184,47 @@ def kareler():
         for k in keys:
             kk, cp = k1[k]
             son[k] = (kirp(ortak.palete_oturt(kk, pal), cp), pal)
+    pal = ortak.palet_yap([k1[k][0] for k in k1 if k[0] == "yumurta"], PALET["yumurta"])
+    for i, (kk, cp) in enumerate(dolma_ham):
+        son[("yumurta", "dolma", i)] = (kirp(ortak.palete_oturt(kk, pal), cp), pal)
     return son
+
+
+def birlestir(c, n):
+    """Kare sayisi n'den fazlaysa en yakin komsu gruplari birlestirir (parcalanan kabuk, parilti)."""
+    c = list(c)
+    while len(c) > n:
+        j = int(np.argmin([c[i + 1][0] - c[i][1] for i in range(len(c) - 1)]))
+        c[j:j + 2] = [(c[j][0], c[j + 1][1])]
+    return c
+
+
+def dolma_hazirla(ol_yumurta, k1):
+    """Yumurta yeniden dolma (8 kare, yumurta_dolma_0..7): bekle ile ayni ayak cizgisi / x merkezi;
+    olcek: dolu kume (kare 8) genisligi = bekle karelerinin ortalama genisligi (ol_yumurta yedegi)."""
+    a = np.array(Image.open(DOLMA).convert("RGB")).astype(np.float64)
+    m = ortak.maske_yap(a, esik=24, min_alan=12)
+    satir = ortak.araliklar(m.sum(1), 4)
+    y0, y1 = satir[0][0], satir[-1][1]
+    sut = birlestir(ortak.araliklar(m[y0:y1 + 1].sum(0), 6), 8)
+    assert len(sut) == 8, sut
+    ham = []
+    for (x0, x1) in sut:
+        ya0, ya1, xa0, xa1 = y0 - 3, y1 + 4, max(0, x0 - 3), x1 + 4
+        mm = ndimage.binary_fill_holes(m[ya0:ya1, xa0:xa1])
+        ham.append((a[ya0:ya1, xa0:xa1].copy(), mm, xa0, ya0))
+    bek = [k1[("yumurta", "bekle", i)] for i in range(4)]
+    # bekle genisligi (oyun px): kare_yap ciktisinin opak genisligi
+    bw = float(np.mean([(np.where((b[0][:, :, 3] > 0).any(0))[0].max() - np.where((b[0][:, :, 3] > 0).any(0))[0].min() + 1) for b in bek]))
+    x0, x1, _, _ = kutu(ham[7][1])
+    s = bw / float(x1 - x0)
+    alt = float(np.median([kutu(r[1])[3] + r[3] for r in ham]))
+    out = []
+    for rgb, mm, xa0, ya0 in ham:
+        bx0, bx1, _, _ = kutu(mm)
+        out.append(kare_yap(rgb, mm, (bx0 + bx1) / 2.0, alt - ya0 - ZEMIN / s, s))
+    print("dolma: olcek %.4f (kaynak genislik %d -> %.1f px), bekle genisligi %.1f" % (s, x1 - x0, (x1 - x0) * s, bw))
+    return out
 
 
 def yumusat(k, pal):
@@ -203,7 +252,7 @@ def yaz():
         Image.fromarray(k).save(os.path.join(UST_DIR, anahtar + ".png"))
         capalar[anahtar] = [int(round(cp[0])), int(round(cp[1]))]
         n += 1
-        if tur == "olum" and ad in OLUM:
+        if (tur == "olum" and ad in OLUM) or (tur == "dolma" and i == 6):
             Image.fromarray(yumusat(k, pal)).save(os.path.join(UST_DIR, anahtar + "_s.png"))
             capalar[anahtar + "_s"] = capalar[anahtar]
             n += 1
@@ -216,8 +265,8 @@ def kontak(dosya):
     Z = 4
     bg = (58, 58, 64, 255)
     cw, ch = 56 * Z, 48 * Z
-    sh = Image.new("RGBA", (10 * cw, 8 * ch), bg)
-    for si, (ad, tur, nk) in enumerate(SATIRLAR):
+    sh = Image.new("RGBA", (10 * cw, 9 * ch), bg)
+    for si, (ad, tur, nk) in enumerate(SATIRLAR + [("yumurta", "dolma", 8)]):
         for i in range(nk):
             (k, cp), _ = son[(ad, tur, i)]
             g = Image.fromarray(k).resize((k.shape[1] * Z, k.shape[0] * Z), Image.NEAREST)
