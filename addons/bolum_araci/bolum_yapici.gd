@@ -13,7 +13,7 @@ extends RefCounted
 ## background and enemy colours. Header line "tema: fabrika".
 const TEMALAR := {
 	"gunbatimi": {"tiles": "res://assets/tiles.tres", "json": "res://assets/tiles.json",
-		"bg": "res://assets/bg", "dusman": "", "sus_renk": Color(0.93, 0.85, 0.93),
+		"bg": "res://assets/bg", "dusman": "e", "sus_renk": Color(0.93, 0.85, 0.93),
 		"katman": [["gok", 0, 0.0, 0.0], ["daglar", 118, 0.12, 0.1], ["tepeler", 150, 0.3, 0.25]]},
 	"fabrika": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
 		"bg": "res://assets/fabrika/bg", "dusman": "f", "sus_renk": Color(0.8, 0.72, 0.68),

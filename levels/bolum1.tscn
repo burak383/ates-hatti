@@ -17,6 +17,7 @@ size = Vector2(32, 32)
 [node name="Bolum1" type="Node2D" unique_id=570109058]
 script = ExtResource("1_8ujlu")
 alt_baslik = "SINIR KARAKOLU"
+dusman_seti = "e"
 boss_muzik = "patron01"
 allow_scroll_down = false
 camera_autoscroll = PackedVector2Array(784, 272, 1232, 192, 2160, 160)
