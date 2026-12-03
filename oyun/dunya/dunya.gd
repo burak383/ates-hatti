@@ -122,6 +122,14 @@ var _patron_vurulma := -1           # patron gelince kaç kez vurulmuştu
 var hit_log: FileAccess = null      # --vurulma-log
 
 
+# v5.54 ZEMİN DENEMESİ: kullanıcının çizdiği zemin ailesi (assets/v554/zemin/<aile>/).
+# Bölüm no -> aile: "sanayi" | "organik" | "gemi". Boş sözlük = eski zemin (geri alma).
+# Yalnız doku değişir: aynı atlas yerleşimi, fizik/çarpışma (tiles.tres) ve harita aynı kalır.
+# Atlaslar assets/demir/tiles.png yerleşimiyle üretilir (araclar/grafik/v554/zemin.py);
+# şimdilik yalnız 'demir' temalı bölümlerde (2) kullanılabilir.
+const ZEMIN_V554 := {2: "sanayi"}
+
+
 # v5.24: KIRILIR SİPER. Bu türlerin (sabit nişancılar) SIPER_UZAK px önüne,
 # düz zemine, birbirinden en az SIPER_ARA px arayla bir KirilirSiper konur
 # (_siperleri_yerlestir). Adaylar kur() sırasında toplanır.
@@ -158,6 +166,25 @@ var meydan := { }
 var meydan_neden := ""
 
 
+## v5.54: ZEMIN_V554'te adı geçen bölümde zemin atlasının dokusunu yeni aileyle değiştirir
+## (TileSet kopyalanır; paylaşılan kaynak ve diğer bölümler eskisi gibi kalır).
+func _zemin_v554_uygula() -> void:
+	if not ZEMIN_V554.has(bolum_no) or tiles == null or tiles.tile_set == null:
+		return
+	var yol := "res://assets/v554/zemin/%s/tiles_demir.png" % ZEMIN_V554[bolum_no]
+	if not ResourceLoader.exists(yol):
+		return
+	var tex := load(yol) as Texture2D
+	if tex == null:
+		return
+	var ts := tiles.tile_set.duplicate(true) as TileSet
+	var kaynak := ts.get_source(ts.get_source_id(0)) as TileSetAtlasSource
+	if kaynak == null or kaynak.texture == null or kaynak.texture.get_size() != tex.get_size():
+		return
+	kaynak.texture = tex
+	tiles.tile_set = ts
+
+
 ## `sahne`: bolumN.tscn'den açılmış ama ağaca eklenmemiş kök.
 func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 	aktif = self
@@ -185,6 +212,7 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 		_sahipsiz(c)
 		add_child(c)
 	tiles = get_node("Tiles")
+	_zemin_v554_uygula()
 	var arka := get_node_or_null("Arka") as CanvasItem
 	if arka:
 		arka.modulate = Color(0.72, 0.7, 0.78)
