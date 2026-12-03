@@ -1,4 +1,116 @@
 {
+ "ahtapot_bekle_0": [
+  14,
+  10
+ ],
+ "ahtapot_bekle_1": [
+  12,
+  10
+ ],
+ "ahtapot_bekle_2": [
+  13,
+  10
+ ],
+ "ahtapot_bekle_3": [
+  12,
+  11
+ ],
+ "ahtapot_bekle_4": [
+  12,
+  11
+ ],
+ "ahtapot_bekle_5": [
+  12,
+  10
+ ],
+ "ahtapot_olum_0": [
+  12,
+  10
+ ],
+ "ahtapot_olum_0_s": [
+  12,
+  10
+ ],
+ "ahtapot_olum_1": [
+  12,
+  10
+ ],
+ "ahtapot_olum_1_s": [
+  12,
+  10
+ ],
+ "ahtapot_olum_2": [
+  12,
+  10
+ ],
+ "ahtapot_olum_2_s": [
+  12,
+  10
+ ],
+ "ahtapot_olum_3": [
+  12,
+  10
+ ],
+ "ahtapot_olum_3_s": [
+  12,
+  10
+ ],
+ "ahtapot_olum_4": [
+  13,
+  7
+ ],
+ "ahtapot_olum_4_s": [
+  13,
+  7
+ ],
+ "ahtapot_olum_5": [
+  14,
+  4
+ ],
+ "ahtapot_olum_5_s": [
+  14,
+  4
+ ],
+ "ahtapot_olum_6": [
+  15,
+  2
+ ],
+ "ahtapot_olum_6_s": [
+  15,
+  2
+ ],
+ "ahtapot_olum_7": [
+  15,
+  -2
+ ],
+ "ahtapot_olum_7_s": [
+  15,
+  -2
+ ],
+ "ahtapot_saldiri_0": [
+  14,
+  10
+ ],
+ "ahtapot_saldiri_1": [
+  15,
+  9
+ ],
+ "ahtapot_saldiri_2": [
+  15,
+  10
+ ],
+ "ahtapot_saldiri_3": [
+  16,
+  10
+ ],
+ "ahtapot_saldiri_4": [
+  16,
+  10
+ ],
+ "ahtapot_saldiri_5": [
+  13,
+  9
+ ],
  "akbaba_govde_0": [
   49,
   35
@@ -1758,6 +1870,118 @@
  "km_zipla_y_1": [
   19,
   29
+ ],
+ "kurbaga_ates_0": [
+  17,
+  14
+ ],
+ "kurbaga_ates_1": [
+  17,
+  13
+ ],
+ "kurbaga_ates_2": [
+  18,
+  15
+ ],
+ "kurbaga_ates_3": [
+  17,
+  14
+ ],
+ "kurbaga_ates_4": [
+  17,
+  14
+ ],
+ "kurbaga_ates_5": [
+  17,
+  14
+ ],
+ "kurbaga_hareket_0": [
+  17,
+  10
+ ],
+ "kurbaga_hareket_1": [
+  18,
+  16
+ ],
+ "kurbaga_hareket_2": [
+  18,
+  13
+ ],
+ "kurbaga_hareket_3": [
+  18,
+  11
+ ],
+ "kurbaga_hareket_4": [
+  17,
+  13
+ ],
+ "kurbaga_hareket_5": [
+  17,
+  10
+ ],
+ "kurbaga_olum_0": [
+  17,
+  17
+ ],
+ "kurbaga_olum_0_s": [
+  17,
+  17
+ ],
+ "kurbaga_olum_1": [
+  17,
+  18
+ ],
+ "kurbaga_olum_1_s": [
+  17,
+  18
+ ],
+ "kurbaga_olum_2": [
+  18,
+  19
+ ],
+ "kurbaga_olum_2_s": [
+  18,
+  19
+ ],
+ "kurbaga_olum_3": [
+  17,
+  19
+ ],
+ "kurbaga_olum_3_s": [
+  17,
+  19
+ ],
+ "kurbaga_olum_4": [
+  17,
+  11
+ ],
+ "kurbaga_olum_4_s": [
+  17,
+  11
+ ],
+ "kurbaga_olum_5": [
+  19,
+  9
+ ],
+ "kurbaga_olum_5_s": [
+  19,
+  9
+ ],
+ "kurbaga_olum_6": [
+  21,
+  7
+ ],
+ "kurbaga_olum_6_s": [
+  21,
+  7
+ ],
+ "kurbaga_olum_7": [
+  23,
+  2
+ ],
+ "kurbaga_olum_7_s": [
+  23,
+  2
  ],
  "m_26t_1": [
   16,
@@ -6374,6 +6598,118 @@
  "sahmeran_kuyruk": [
   14,
   12
+ ],
+ "salyangoz_olum_0": [
+  17,
+  9
+ ],
+ "salyangoz_olum_0_s": [
+  17,
+  9
+ ],
+ "salyangoz_olum_1": [
+  17,
+  9
+ ],
+ "salyangoz_olum_1_s": [
+  17,
+  9
+ ],
+ "salyangoz_olum_2": [
+  18,
+  9
+ ],
+ "salyangoz_olum_2_s": [
+  18,
+  9
+ ],
+ "salyangoz_olum_3": [
+  18,
+  7
+ ],
+ "salyangoz_olum_3_s": [
+  18,
+  7
+ ],
+ "salyangoz_olum_4": [
+  20,
+  6
+ ],
+ "salyangoz_olum_4_s": [
+  20,
+  6
+ ],
+ "salyangoz_olum_5": [
+  20,
+  4
+ ],
+ "salyangoz_olum_5_s": [
+  20,
+  4
+ ],
+ "salyangoz_olum_6": [
+  21,
+  4
+ ],
+ "salyangoz_olum_6_s": [
+  21,
+  4
+ ],
+ "salyangoz_olum_7": [
+  21,
+  4
+ ],
+ "salyangoz_olum_7_s": [
+  21,
+  4
+ ],
+ "salyangoz_saldiri_0": [
+  17,
+  9
+ ],
+ "salyangoz_saldiri_1": [
+  17,
+  9
+ ],
+ "salyangoz_saldiri_2": [
+  15,
+  9
+ ],
+ "salyangoz_saldiri_3": [
+  15,
+  9
+ ],
+ "salyangoz_saldiri_4": [
+  16,
+  9
+ ],
+ "salyangoz_saldiri_5": [
+  15,
+  9
+ ],
+ "salyangoz_saldiri_6": [
+  17,
+  9
+ ],
+ "salyangoz_saldiri_7": [
+  17,
+  9
+ ],
+ "salyangoz_yuru_0": [
+  19,
+  10
+ ],
+ "salyangoz_yuru_1": [
+  18,
+  9
+ ],
+ "salyangoz_yuru_2": [
+  19,
+  10
+ ],
+ "salyangoz_yuru_3": [
+  18,
+  9
  ],
  "sandik_ac_0": [
   12,
