@@ -23,6 +23,9 @@ var hit_done := false
 var target_x := 0.0
 var run_dir := 1.0
 var mark: ColorRect
+## v5.54: vurulma kaplaması (serit karesinin kopyası, toplamalı beyaz) ve kalıcı hasar tonu
+const VURUS_GOLGE := preload("res://oyun/dusman/patron/kaya_vurus.gdshader")
+var vurus: Sprite2D
 
 
 func _kur() -> void:
@@ -41,6 +44,13 @@ func _kur() -> void:
 	mark.size = Vector2(24, 3)
 	mark.visible = false
 	add_child(mark)
+	vurus = Sprite2D.new()
+	vurus.centered = false
+	vurus.visible = false
+	var vm := ShaderMaterial.new()
+	vm.shader = VURUS_GOLGE
+	vurus.material = vm
+	serit.add_child(vurus)
 
 
 func _sira(phase2: bool) -> Array:
@@ -236,3 +246,41 @@ func _start_death() -> void:
 	mark.visible = false
 	serit.position = Vector2.ZERO
 	super._start_death()
+
+
+## v5.54: kaynak sayfada gerçek "hasar" satırı yok ("ofke" = kükreme), bu yüzden
+##  - vurulunca kısa (3 kare, Isabet.PARLA_ARA ile sınırlı) toplamalı beyaz kaplama;
+##    EKRAN FLAŞLARI kademesiyle ölçeklenir, Erisim.sakin() iken hiç çizilmez,
+##  - can %50 altında kalıcı (yanıp sönmeyen) kızgın kaya tonu, %30 altında daha güçlü
+##    (öfke evresinde Idle yerine zaten Hasar kükremesi oynar).
+var _vurus_kalan := 0
+
+
+func _ciz() -> void:
+	_vurus_kalan = _parla    # PatronTemel._ciz bu karede _parla'yı azaltır; çizilen kalan kare bu
+	super._ciz()
+
+
+func _ciz_patron() -> void:
+	super._ciz_patron()
+	if serit == null:
+		return
+	var ton := 0.0
+	if evre == 1 and hp > 0:
+		if ofke_evresi():
+			ton = 0.55
+		elif hp * 2 <= max_hp:
+			ton = 0.3
+	serit.self_modulate = Color.WHITE.lerp(Color(1.3, 0.72, 0.6), ton)
+	var kg := 0.0 if Erisim.sakin() else Isabet.kaplama_gucu(_vurus_kalan) * 0.45
+	if kg <= 0.0 or evre != 1 or not serit.visible or serit.texture == null:
+		vurus.visible = false
+		return
+	vurus.texture = serit.texture
+	vurus.hframes = serit.hframes
+	vurus.vframes = serit.vframes
+	vurus.frame = serit.frame
+	vurus.flip_h = serit.flip_h
+	vurus.offset = serit.offset
+	vurus.modulate = Color(kg, kg, kg)
+	vurus.visible = true
