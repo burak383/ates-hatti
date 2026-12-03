@@ -77,5 +77,5 @@ func davran(_delta: float) -> void:
 func oldu() -> void:
 	# v5.39: kabuk parçaları yay çizip düşer
 	TaretEfekt.parcala(dunya, global_position + Vector2(0, -26), _vurus_yonu if _vurus_yonu != Vector2.ZERO else Vector2.UP, 10)
-	dunya.patlama(global_position + Vector2(0, -30), true)
+	dunya.patlama(global_position + Vector2(0, -30), true, true)
 	patla(true)

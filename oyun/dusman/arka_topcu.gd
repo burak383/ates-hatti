@@ -184,7 +184,7 @@ class TopcuIsareti extends Node2D:
 	func _physics_process(_delta: float) -> void:
 		_t += 1
 		if _t == SURE:
-			dunya.patlama(global_position + Vector2(0, -8), true)
+			dunya.patlama(global_position + Vector2(0, -8), true, true)
 			dunya.ses("explosion")
 			dunya.salla(0.12)
 			HDIsik.parla(global_position + Vector2(0, -8), Color(1.0, 0.6, 0.3), 1.4, 20, 0.8)

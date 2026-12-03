@@ -389,6 +389,9 @@ func _oyun_fizik(delta: float) -> void:
 		if zipliyor or _hava_yon != 0.0:
 			if not suda:
 				dunya.ses("land")
+				# v5.54: iniş tozu (yalnız gerçek iniş: havadayken; yeni yanıp sönme yok)
+				EfektKare.oynat(dunya.efektler, global_position + Vector2(0, 14), "fx_toz", 6, 4, 8, false,
+					Color(1, 1, 1, 0.9), 0.8)
 		zipliyor = false
 		_hava_yon = 0.0
 	else:
@@ -543,6 +546,9 @@ func _atil_gir() -> void:
 		zipliyor = true
 	velocity = Vector2(_atil_yon * ATIL_HIZ, 0.0)
 	dunya.ses("dash")
+	if is_on_floor():
+		EfektKare.oynat(dunya.efektler, global_position + Vector2(-_atil_yon * 8.0, 14), "fx_toz", 6, 3, 8, false,
+			Color(1, 1, 1, 0.9), 0.7, false, _atil_yon < 0.0)    # v5.54: atılma tozu (geride kalır)
 	Skor.olay("atilma")
 
 

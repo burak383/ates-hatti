@@ -992,10 +992,13 @@ func ara_patron_bitti(b) -> void:
 
 # --------------------------------------------------------- efektler ----
 
-func patlama(p: Vector2, buyuk := false) -> void:
+## v5.54: `arac` true ise büyük patlama yeni kare dizisi (fx_bpat: araç / taret / robot ölümü); patronlar
+## kullanıcının 16 karelik patlama_b'sini (v5.39) kullanır.
+func patlama(p: Vector2, buyuk := false, arac := false) -> void:
 	var e := Patlama.new()
 	e.position = p
 	e.buyuk = buyuk
+	e.arac = arac
 	efektler.add_child(e)
 	# v5.32: büyük patlama ekranı sarsar, yakındaki oyuncunun padı titrer
 	GeriBildirim.patlama(self, p, buyuk)
@@ -1010,7 +1013,14 @@ func kivilcim(p: Vector2, renk := Color(1.0, 0.55, 0.3)) -> void:
 ## her isabette değil; en az 3 kare arayla ve en çok EfektKare.EN_COK tane (makineli ateşte
 ## seyreltilir, Parçacık tavanı 600'e ek yük binmez); EKRAN FLAŞLARI kademesine uyar.
 ## Sprite yoksa eski tek karelik çarpma efekti.
-func _kivilcim_kare(p: Vector2) -> void:
+func _kivilcim_kare(p: Vector2, mavi := false) -> void:
+	# v5.54: kullanıcının yeni kıvılcımları: mavi enerji (kalkan sekmesi), turuncu (metal), toplamalı
+	if mavi and Sprites.has("fx_mavi_0"):
+		EfektKare.oynat(efektler, p, "fx_mavi", 6, 2, 3, true, Color.WHITE, 1.0, true, randi() & 1 == 0)
+		return
+	if Sprites.has("fx_turuncu_0"):
+		EfektKare.oynat(efektler, p, "fx_turuncu", 6, 2, 3, true, Color.WHITE, 1.0, true, randi() & 1 == 0)
+		return
 	if Sprites.has("isabet_k_0"):
 		EfektKare.oynat(efektler, p, "isabet_k", 6, 1, 3, true)
 		return
@@ -1026,7 +1036,7 @@ func _kivilcim_kare(p: Vector2) -> void:
 func isabet_efekti(p: Vector2, yon: Vector2, yuzey: int, n := 8, olcek := 1.0) -> void:
 	Parcacik.vurus(p, yon, yuzey, n, olcek)
 	if (yuzey != Isabet.ORGANIK or Parcacik.aktif == null) and olcek <= 1.6:
-		_kivilcim_kare(p)
+		_kivilcim_kare(p, yuzey == Isabet.KALKAN)
 
 
 func yazi(metin: String, p: Vector2, renk := Color.WHITE) -> void:

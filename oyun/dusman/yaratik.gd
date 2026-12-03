@@ -67,7 +67,17 @@ const YARATIK_SOLUK := { SPOR: 1, YUMURTA: 2 }
 # silindi (oyunun kendi su kıvılcımı var). Solucan: çıkış (_evre 1) / ısırık (2) / gömülme (3) kodun süreleriyle aynı.
 const YUMURTA_CATLA := 42
 const YUMURTA_DOGUM := 24
+# v5.54 (3): çatlama bitince kabuk birden kapanmaz: yumurta_dolma_0..7 (kırık kabuk -> kabarma -> yumurtalar büyür ->
+# parıltı (kare 6) -> dolu küme), kare başı 14 fizik karesi = 112 kare (~1,9 sn); sonra bekle'ye döner.
+const YUMURTA_DOLMA_KARE := 8
+const YUMURTA_DOLMA_SURE := 14
+const YUMURTA_DOLMA_PARILTI := 6
 const SOLUCAN_ISIR := [5, 6, 5, 4]
+# v5.54 (2): solucan kutusu karenin görünen boyuna uyar. Kare tepesi (-çapa y; kare 5 en yüksek, 27 px) ile
+# zemin (+15) arası; genişlik 24 (eski). Eski kutu -9..+9 idi, yüksek karelerde tepe ve alt dışarıda kalıyordu.
+const SOLUCAN_UST := [7, 3, 0, -5, -7, -11, -7, 0, 6, 8]
+const SOLUCAN_ZEMIN := 15.0
+var _sol_kutu := -1
 var _yu_t := -1                     # >= 0: yumurta çatlama animasyonu (fizik karesi)
 var _bl_t := 0                      # balık havada geçen fizik karesi
 const AHTAPOT_TELGRAF := 12         # fizik karesi: damla bırakılmadan önce saldırı karesi 0-1 (kare 2 = bırakma)
@@ -213,7 +223,7 @@ func davran(delta: float) -> void:
 				_yu_t += 1
 				if _yu_t == YUMURTA_DOGUM:
 					_yumurta_dogur(o, op)
-				if _yu_t >= YUMURTA_CATLA:
+				if _yu_t >= YUMURTA_CATLA + _yumurta_dolma_suresi():
 					_yu_t = -1
 			elif o and _t > 240 and absf(op.x - global_position.x) < 180 and _cocuklar.size() < 2:
 				_t = 0
@@ -227,6 +237,11 @@ func davran(delta: float) -> void:
 		MAYIN:
 			global_position.y = _bas.y + sin(_t * 0.05) * 3.0
 	_goster()
+
+
+## Çatlamadan sonra dolma animasyonunun uzunluğu (kareler yoksa 0: eski davranış, kabuk hemen kapanır).
+func _yumurta_dolma_suresi() -> int:
+	return YUMURTA_DOLMA_KARE * YUMURTA_DOLMA_SURE if Sprites.has("yumurta_dolma_0") else 0
 
 
 func _yumurta_dogur(o, op: Vector2) -> void:
@@ -282,6 +297,17 @@ func _solucan(o, op: Vector2) -> void:
 				_evre = 0
 				_t = 0
 				_gizli(true)
+
+
+## v5.54 (2): solucan hasar + gövde kutusunu kare `fi`nin görünen boyuna ayarlar (kare değişince).
+func _solucan_kutusu(fi: int) -> void:
+	if fi == _sol_kutu or fi < 0 or fi >= SOLUCAN_UST.size():
+		return
+	_sol_kutu = fi
+	var ust: float = SOLUCAN_UST[fi]
+	var r := Rect2(-12.0, ust, 24.0, SOLUCAN_ZEMIN - ust)
+	Kutular.boyutla(hedef_kutu, r)
+	Kutular.boyutla(govde_kutu, r)
 
 
 func _balik(o, op: Vector2, delta: float) -> void:
@@ -485,6 +511,8 @@ func _goster() -> void:
 				2: k = ("solucan_hareket_%d" % SOLUCAN_ISIR[(_t / 8) % 4]) if Sprites.has("solucan_hareket_0") else "tsolucan_isir_%d" % ((_t >> 2) % 6)
 				3: k = ("solucan_hareket_%d" % (6 + clampi(_t / 5, 0, 3))) if Sprites.has("solucan_hareket_0") else "tsolucan_cik_%d" % clampi(9 - _t / 2, 0, 9)
 				_: k = "-"
+			if k.begins_with("solucan_hareket_"):
+				_solucan_kutusu(int(k.get_slice("_", 2)))
 		KURBAGA:
 			if not Sprites.has("kurbaga_hareket_0"):
 				k = "kurbaga_atak_%d" % clampi((24 - _evre) / 6, 0, 3) if _evre > 0 else "kurbaga_yuru_%d" % ((_t >> 3) % 6)
@@ -507,6 +535,12 @@ func _goster() -> void:
 		YUMURTA:
 			if not Sprites.has("yumurta_bekle_0"):
 				k = "yumurta_acik" if _evre > 0 else "yumurta_%d" % ((_t >> 4) % 4)
+			elif _yu_t >= YUMURTA_CATLA:
+				var di := mini((_yu_t - YUMURTA_CATLA) / YUMURTA_DOLMA_SURE, YUMURTA_DOLMA_KARE - 1)
+				k = "yumurta_dolma_%d" % di
+				# ışık hassasiyeti: parıltı karesi sönük (_s)
+				if di == YUMURTA_DOLMA_PARILTI and (Erisim.flas_kademe() != Erisim.FLAS_NORMAL or Ayar.yanip_yumusak):
+					k += "_s"
 			elif _yu_t >= 0:
 				k = "yumurta_catla_%d" % _yumurta_kare(_yu_t)
 			else:
