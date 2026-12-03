@@ -29,6 +29,8 @@ KAY = os.path.join(AD, "kaynak")
 CIKTI = os.path.join(KOK, "assets/v554/patron")
 
 ON_ESIK = 14    # on plan esigi: koyu kontur (tank palet, golem) korunur; kaynak zemini 0-1
+KENAR_R = 150   # bicak kenari: bu parlakligin altindaki kirmizi koruma altinda
+KENAR_YAKIN = 6    # ... ve metale bu kadar px yakin
 BOLGE = 16    # savurma izinin ince uclarini kovalama yaricapi (px)
 
 BOSS = {
@@ -151,7 +153,15 @@ def sil_kirmizi_iz(rgb, mm):
     # bicagin kendisi (gri metal + yanindaki kirmizi ic bant) korunur: metale 4 px'ten yakin pikseller silinmez
     metal = mm & ~izli & (rgb.max(-1) > 55)
     sil &= ~ndi.binary_dilation(metal, iterations=4)
+    # bicagin koyu kirmizi dis kenari (tip kancasi) da korunur: metale 10 px'ten yakin, parlak olmayan kirmizi pikseller
+    # (izin parlak cekirdegi r>150 silinmeye devam eder; yalniz koyu halka kalir)
+    koyu_kenar = mm & (r > 1.3 * g) & (r <= KENAR_R) & ndi.binary_dilation(metal, iterations=KENAR_YAKIN)
+    koyu_kenar = ndi.binary_opening(koyu_kenar, np.ones((3, 3))) | (koyu_kenar & ndi.binary_dilation(metal, iterations=4))
+    sil &= ~koyu_kenar
     out = mm & ~sil
+    # izin birakti ince kil / sarmasik kuyruklar (3x3 acilmayla tutunamayanlar): yalniz iz bolgesinde, metalden >=3 px uzakta
+    ince = out & ~ndi.binary_opening(out, np.ones((3, 3))) & bolge & ~ndi.binary_dilation(metal, iterations=3)
+    out &= ~ince
     # sil sonrasi kalan kucuk lekeler (izin kenari): govdeye bagli degilse at
     lab, n = ndi.label(out, structure=np.ones((3, 3)))
     if n > 1:
