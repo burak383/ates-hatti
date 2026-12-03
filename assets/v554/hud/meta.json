@@ -1,0 +1,128 @@
+{
+ "cerceve_kare": [
+  26,
+  25
+ ],
+ "cubuk_ince": [
+  65,
+  9
+ ],
+ "cubuk_isi": [
+  46,
+  9
+ ],
+ "cubuk_patron": [
+  177,
+  18
+ ],
+ "dilim": {
+  "cerceve_kare": [
+   7,
+   7,
+   7,
+   7
+  ],
+  "cubuk_ince": [
+   7,
+   0,
+   7,
+   0
+  ],
+  "cubuk_isi": [
+   6,
+   0,
+   6,
+   0
+  ],
+  "panel_skor": [
+   8,
+   0,
+   8,
+   0
+  ]
+ },
+ "dugme_koyu": [
+  116,
+  115
+ ],
+ "dugme_turuncu": [
+  116,
+  114
+ ],
+ "ic": {
+  "cerceve_kare": [
+   3,
+   4,
+   23,
+   21
+  ],
+  "cubuk_ince": [
+   5,
+   3,
+   60,
+   7
+  ],
+  "cubuk_isi": [
+   5,
+   3,
+   41,
+   7
+  ],
+  "cubuk_patron": [
+   18,
+   7,
+   160,
+   12
+  ],
+  "panel_skor": [
+   0,
+   0,
+   0,
+   25
+  ]
+ },
+ "isi_gradyan": [
+  38,
+  5
+ ],
+ "kalp_bos": [
+  11,
+  11
+ ],
+ "kalp_dolu": [
+  12,
+  11
+ ],
+ "kalp_yari": [
+  11,
+  11
+ ],
+ "ok_asagi": [
+  40,
+  28
+ ],
+ "ok_sag": [
+  27,
+  38
+ ],
+ "ok_sol": [
+  26,
+  38
+ ],
+ "ok_yukari": [
+  40,
+  27
+ ],
+ "panel_skor": [
+  95,
+  25
+ ],
+ "patron_dolgu": [
+  139,
+  5
+ ],
+ "patron_dolgu_gri": [
+  139,
+  5
+ ]
+}

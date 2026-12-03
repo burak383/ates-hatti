@@ -441,6 +441,9 @@ func _doku_al(id: String, r: float, simge: String, bas: bool) -> Texture2D:
 	var anahtar := "%s|%s|%s" % [id, simge, bas]
 	if _doku.has(anahtar):
 		return _doku[anahtar]
+	if not Gosterge.ESKI_HUD_V554 and Gosterge.ht("dugme_koyu") != null:
+		_doku[anahtar] = _doku_kit(id, r, simge, bas)
+		return _doku[anahtar]
 	var p := maxi(2, roundi(_u / 11.0))          # bir "oyun pikseli"nin ekran boyu
 	var n := maxi(5, int(ceil(r * 2.0 / p)))
 	if n % 2 == 0:
@@ -488,3 +491,52 @@ func _doku_al(id: String, r: float, simge: String, bas: bool) -> Texture2D:
 	tex = ImageTexture.create_from_image(buyuk)
 	_doku[anahtar] = tex
 	return tex
+
+
+## v5.54: kullanıcının HUD kitinden yuvarlak düğme (koyu / basılı: turuncu), yumuşak ölçeklenmiş;
+## simge eskisi gibi piksel sanatı (düğmenin rengiyle açık ton). Joystick tabanında 4 yön oku ipucu.
+func _doku_kit(id: String, r: float, simge: String, bas: bool) -> Texture2D:
+	var p := maxi(2, roundi(_u / 11.0))
+	var n := maxi(5, int(ceil(r * 2.0 / p)))
+	var boyut := maxi(12, n * p)
+	var img: Image = Gosterge.ht("dugme_turuncu" if bas else "dugme_koyu").get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	img.resize(boyut, boyut, Image.INTERPOLATE_LANCZOS)
+	if id == "stick_taban":
+		var sc := float(boyut) * 0.19 / 40.0
+		var ar := float(boyut) * 0.5 * 0.52
+		var c := Vector2(boyut / 2.0, boyut / 2.0)
+		for kv in [["ok_yukari", Vector2(0, -1)], ["ok_asagi", Vector2(0, 1)], ["ok_sol", Vector2(-1, 0)], ["ok_sag", Vector2(1, 0)]]:
+			var ai: Image = Gosterge.ht(kv[0]).get_image()
+			if ai.is_compressed():
+				ai.decompress()
+			ai.convert(Image.FORMAT_RGBA8)
+			ai.resize(maxi(2, roundi(ai.get_width() * sc)), maxi(2, roundi(ai.get_height() * sc)), Image.INTERPOLATE_LANCZOS)
+			for yy in ai.get_height():
+				for xx in ai.get_width():
+					var px := ai.get_pixel(xx, yy)
+					px.a *= 0.75
+					ai.set_pixel(xx, yy, px)
+			var yer: Vector2 = c + (kv[1] as Vector2) * ar - Vector2(ai.get_width(), ai.get_height()) / 2.0
+			img.blend_rect(ai, Rect2i(0, 0, ai.get_width(), ai.get_height()), Vector2i(yer.round()))
+	var sm: Array = SIMGE.get(simge, [])
+	if not sm.is_empty():
+		var ic := Image.create(n, n, false, Image.FORMAT_RGBA8)
+		var sh: int = sm.size()
+		var sw: int = (sm[0] as String).length()
+		var kare := maxi(1, int(floor(n * 0.5 / sw)))
+		var ox := int((n - sw * kare) / 2.0)
+		var oy := int((n - sh * kare) / 2.0)
+		var cer: Color = CERCEVE.get(simge if CERCEVE.has(simge) else id, Color("f2ead8"))
+		var col := Color.WHITE if bas else cer.lightened(0.45)
+		for yy in sh:
+			for xx in sw:
+				if (sm[yy] as String)[xx] == "#":
+					for dy in kare:
+						for dx in kare:
+							ic.set_pixel(ox + xx * kare + dx, oy + yy * kare + dy, col)
+		ic.resize(boyut, boyut, Image.INTERPOLATE_NEAREST)
+		img.blend_rect(ic, Rect2i(0, 0, boyut, boyut), Vector2i(0, 0))
+	return ImageTexture.create_from_image(img)

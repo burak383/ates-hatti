@@ -17,6 +17,51 @@ const W := Dunya.VIEW.x
 const ORTA := Dunya.VIEW.x / 2
 const KOYU := Color(0.03, 0.01, 0.06)
 
+## v5.54: kullanıcının HUD kiti (araclar/grafik/v554/hud.py -> assets/v554/hud). true: eski çizimler (geri dönüş).
+const ESKI_HUD_V554 := false
+const HUD_DIR := "res://assets/v554/hud/"
+## 3 / 9 dilim kenar boşlukları (sol, üst, sağ, alt) ve boş iç alan [x0, y0, x1, y1]: hud.py meta.json ile aynı.
+const DILIM := {"cerceve_kare": [7, 7, 7, 7], "cubuk_isi": [6, 0, 6, 0], "cubuk_ince": [7, 0, 7, 0], "panel_skor": [8, 0, 8, 0]}
+const IC := {"cerceve_kare": [3, 4, 23, 21], "cubuk_isi": [5, 3, 41, 7], "cubuk_ince": [5, 3, 60, 7],
+	"cubuk_patron": [18, 7, 160, 12]}
+static var _htex := {}
+
+
+static func ht(ad: String) -> Texture2D:
+	if not _htex.has(ad):
+		var yol := HUD_DIR + ad + ".png"
+		_htex[ad] = load(yol) if ResourceLoader.exists(yol) else null
+	return _htex[ad]
+
+
+## 3 / 9 dilimli çerçeve: r = hedef dikdörtgen; kenarlar DILIM'e göre, orta uzar (nearest).
+static func dilim(ci: CanvasItem, ad: String, r: Rect2) -> void:
+	var tx := ht(ad)
+	if tx == null:
+		return
+	var ts := tx.get_size()
+	var m: Array = DILIM[ad]
+	var l := minf(float(m[0]), r.size.x / 2.0)
+	var rr := minf(float(m[2]), r.size.x / 2.0)
+	var t := float(m[1])
+	var b := float(m[3])
+	var sx := [0.0, l, ts.x - rr, ts.x]
+	var dx := [r.position.x, r.position.x + l, r.end.x - rr, r.end.x]
+	var sy := [0.0, t, ts.y - b, ts.y]
+	var dy := [r.position.y, r.position.y + t, r.end.y - b, r.end.y]
+	if t + b == 0.0:
+		sy = [0.0, 0.0, 0.0, ts.y]
+		dy = [r.position.y, r.position.y, r.position.y, r.position.y + ts.y]
+	for j in 3:
+		for i in 3:
+			var dw: float = dx[i + 1] - dx[i]
+			var dh: float = dy[j + 1] - dy[j]
+			var sw: float = sx[i + 1] - sx[i]
+			var sh: float = sy[j + 1] - sy[j]
+			if dw <= 0.0 or dh <= 0.0 or sw <= 0.0 or sh <= 0.0:
+				continue
+			ci.draw_texture_rect_region(tx, Rect2(dx[i], dy[j], dw, dh), Rect2(sx[i], sy[j], sw, sh))
+
 
 ## A tiny pixel font (4x6) for the HUD's numbers and labels.
 class Mini:
@@ -119,6 +164,8 @@ class Ust extends Node2D:
 	var disarida := false       # out of lives: "START: KATIL"
 	var kare := 0
 	var boss_var := false
+	var yeni := not Gosterge.ESKI_HUD_V554      # v5.54: kit çerçeveleri
+	var kx := 33.0 if not Gosterge.ESKI_HUD_V554 else 30.0    # etiket / kalp sütununun soldan yeri
 
 	func _draw() -> void:
 		# a soft shade along the top (no boxes over the game)
@@ -130,15 +177,18 @@ class Ust extends Node2D:
 		if gorunur or disarida:
 			# x of something `w` wide that sits `x` from this cluster's edge
 			var X := func(x: float, w: float) -> float: return (W - x - w) if sag else x
-			_portre(Vector2(X.call(4.0, 22.0), 4))
+			if yeni:
+				_portre(Vector2(X.call(3.0, 26.0), 2))
+			else:
+				_portre(Vector2(X.call(4.0, 22.0), 4))
 			var etiket := "%dP" % no
 			if disarida:
 				if (kare >> 4) & 1 == 0:
-					Mini.yaz(self, "START", Vector2(X.call(30.0, Mini.genislik("START")), 5), Color("ffe060"))
-				Mini.yaz(self, etiket, Vector2(X.call(30.0, Mini.genislik(etiket)), 14), Color(0.6, 0.55, 0.7))
+					Mini.yaz(self, "START", Vector2(X.call(kx, Mini.genislik("START")), 5), Color("ffe060"))
+				Mini.yaz(self, etiket, Vector2(X.call(kx, Mini.genislik(etiket)), 14), Color(0.6, 0.55, 0.7))
 			else:
 				var ust_satir := etiket + " x" + str(can)
-				var ux: float = X.call(30.0, Mini.genislik(ust_satir))
+				var ux: float = X.call(kx, Mini.genislik(ust_satir))
 				# v5.32: vurulunca kalpler ve can yazısı kısa sarsılır (SARSINTI ayarına uyar)
 				var sk := _vurma_sars()
 				Mini.yaz(self, etiket, Vector2(ux, 5) + sk, Color("ff6a50") if no == 1 else Color("8ae060"))
@@ -147,10 +197,12 @@ class Ust extends Node2D:
 					Mini.yaz(self, str(can), Vector2(ux + 18, 5) + sk, Color("ffffff"))
 				if hp_max > 1:
 					for i in hp_max:
-						var pip_x: float = X.call(30.0 + i * 7, 5.0)
 						var j := i if not sag else hp_max - 1 - i      # soldan sağa kalp sırası
-						_pip(Vector2(pip_x, 14) + sk, j < hp, j)
-				var ex := 30.0 + maxf(30.0, hp_max * 7.0 if hp_max > 1 else 0.0) + 6.0
+						if yeni:
+							_kalp(Vector2(X.call(kx + i * 12.0, 12.0), 13) + sk, j < hp, j)
+						else:
+							_pip(Vector2(X.call(30.0 + i * 7, 5.0), 14) + sk, j < hp, j)
+				var ex := kx + maxf(30.0, hp_max * (12.0 if yeni else 7.0) if hp_max > 1 else 0.0) + (9.0 if yeni else 6.0)
 				var ikon_ad: String = SilahIkon.SILAH[silah] if silah < SilahIkon.SILAH.size() else "normal"
 				var bw: float = 34.0 if SilahIkon.resim_var(ikon_ad) else 20.0     # v5.42: resimli silah geniş çerçeve
 				_amblem(Vector2(X.call(ex, bw), 4), renkler[silah], harfler[silah], ikon_ad, bw)
@@ -166,28 +218,32 @@ class Ust extends Node2D:
 				# v5.5: seviye rozetin çerçevesinde de görünür: 2 gümüş, 3 parıldayan altın
 				if seviye >= 2:
 					var rp := Vector2(X.call(ex, bw), 4)
-					var cr := Rect2(rp - Vector2(2, 2), Vector2(bw + 4, 24))
+					var ra := 4.0 if yeni else 2.0         # kit çerçevesi 3 px taşar: halka onun dışında
+					var cr := Rect2(rp - Vector2(ra, ra), Vector2(bw + 2 * ra, 20 + 2 * ra))
 					var cc := Color("c8d0e0") if seviye == 2 else Color("ffd050")
 					draw_rect(cr, cc, false, 1.0)
 					if seviye >= 3:
-						var kw := int(bw) + 3
-						var u := int(Engine.get_process_frames() / 2) % (2 * (kw + 23))
+						var kw := int(bw) + 3 + 2 * int(ra - 2.0)
+						var kh := 23 + 2 * int(ra - 2.0)
+						var u := int(Engine.get_process_frames() / 2) % (2 * (kw + kh))
 						var pp: Vector2
 						if u < kw: pp = cr.position + Vector2(u, 0)
-						elif u < kw + 23: pp = cr.position + Vector2(kw, u - kw)
-						elif u < 2 * kw + 23: pp = cr.position + Vector2(kw - (u - kw - 23), 23)
-						else: pp = cr.position + Vector2(0, 23 - (u - 2 * kw - 23))
+						elif u < kw + kh: pp = cr.position + Vector2(kw, u - kw)
+						elif u < 2 * kw + kh: pp = cr.position + Vector2(kw - (u - kw - kh), kh)
+						else: pp = cr.position + Vector2(0, kh - (u - 2 * kw - kh))
 						draw_rect(Rect2(pp - Vector2(1, 1), Vector2(3, 3)), Color(1, 1, 0.85))
 				# v5.4: silah seviyesi: rozetin yanında alttan üste 3 çentik
 				for k in 3:
-					var px: float = X.call(ex + bw + 3.0, 3.0)
+					var px: float = X.call(ex + bw + (7.0 if yeni else 3.0), 3.0)
 					var py := 19.0 - k * 6.0
 					var dolu := k < seviye
 					draw_rect(Rect2(px - 1, py - 1, 5, 5), KOYU)
 					draw_rect(Rect2(px, py, 3, 3), renkler[silah].lightened(0.35) if dolu else Color(0.25, 0.22, 0.3))
-				if isi_acik:
+				if isi_acik and yeni:
+					_isi_cubugu_kit(bw + 14.0, Vector2(X.call(ex - 7.0, bw + 14.0), 28))
+				elif isi_acik:
 					_isi_cubugu(bw + 8.0, Vector2(X.call(ex - 4.0, bw + 8.0), 27))
-				var ix: float = X.call(ex + bw + 8.0, 4.0)
+				var ix: float = X.call(ex + bw + (12.0 if yeni else 8.0), 4.0)
 				if hizli:
 					Mini.yaz(self, "+", Vector2(ix, 5), Color("ffe060"))
 				if dron:
@@ -195,7 +251,7 @@ class Ust extends Node2D:
 				# v5.22: yedek silah küçük bir kutuda, harfi ve koyulaştırılmış rengiyle
 				# (ana rozetin yanında).
 				if yedek >= 0 and yedek < renkler.size():
-					var yx: float = X.call(ex + bw + 15.0, 11.0)
+					var yx: float = X.call(ex + bw + (19.0 if yeni else 15.0), 11.0)
 					draw_rect(Rect2(yx - 1, 8, 13, 13), KOYU)
 					draw_rect(Rect2(yx, 9, 11, 11), renkler[yedek].darkened(0.35))
 					draw_rect(Rect2(yx, 9, 11, 1), renkler[yedek].lightened(0.3))
@@ -210,18 +266,28 @@ class Ust extends Node2D:
 		var sifir := 0
 		while sifir < s.length() - 1 and s[sifir] == "0":
 			sifir += 1
-		Mini.yaz(self, s.substr(0, sifir), Vector2(sx, 4), Color(0.55, 0.5, 0.68), o)
-		Mini.yaz(self, s.substr(sifir), Vector2(sx + sifir * 5 * o, 4), Color("fff2a0"), o)
 		var by := 19.0
-		draw_rect(Rect2(sx - 1, by - 1, sw + 2, 5), KOYU)
-		draw_rect(Rect2(sx, by, sw, 3), Color(0.16, 0.1, 0.24))
+		var sy := 4.0
+		if yeni:
+			# v5.54: kit paneli: skor + 1UP etiketi panelin içinde (cam alan y ~ 5-21)
+			Gosterge.dilim(self, "panel_skor", Rect2(sx - 24.0, 1.0, sw + 24.0 + 6.0, 25.0))
+			sy = 6.0
+			by = 19.0
+		Mini.yaz(self, s.substr(0, sifir), Vector2(sx, sy), Color(0.55, 0.5, 0.68), o)
+		Mini.yaz(self, s.substr(sifir), Vector2(sx + sifir * 5 * o, sy), Color("fff2a0"), o)
+		var bh := 3.0 if not yeni else 2.0
+		draw_rect(Rect2(sx - 1, by - 1, sw + 2, bh + 2), KOYU)
+		draw_rect(Rect2(sx, by, sw, bh), Color(0.16, 0.1, 0.24))
 		var fw := roundf(sw * clampf(sonraki, 0.0, 1.0))
 		if fw > 0:
-			draw_rect(Rect2(sx, by, fw, 3), Color("e09a30"))
+			draw_rect(Rect2(sx, by, fw, bh), Color("e09a30"))
 			draw_rect(Rect2(sx, by, fw, 1), Color("ffe08a"))
-		Mini.yaz(self, "1UP", Vector2(sx - 18, by - 1), Color(0.75, 0.68, 0.9), 1)
+		Mini.yaz(self, "1UP", Vector2(sx - 18, 9.0 if yeni else by - 1), Color(0.75, 0.68, 0.9), 1)
 
 	func _portre(p: Vector2) -> void:
+		if yeni and Gosterge.ht("cerceve_kare") != null:
+			_portre_kit(p)
+			return
 		var r := Rect2(p, Vector2(22, 20))
 		draw_rect(r.grow(1), KOYU)
 		for y in int(r.size.y):
@@ -241,6 +307,77 @@ class Ust extends Node2D:
 		draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), koyu)
 		draw_rect(Rect2(r.end.x - 1, r.position.y, 1, r.size.y), koyu)
 		draw_rect(Rect2(r.position.x + 1, r.position.y + 1, r.size.x - 2, 1), Color(1, 1, 1, 0.12))
+
+	## v5.54: kit çerçeveli portre: p = çerçevenin sol üstü (26x25), iç alan 20x17 (x 3, y 4).
+	func _portre_kit(p: Vector2) -> void:
+		var ic := Rect2(p + Vector2(3, 4), Vector2(20, 17))
+		for y in int(ic.size.y):
+			draw_rect(Rect2(ic.position.x, ic.position.y + y, ic.size.x, 1),
+				Color(0.22, 0.15, 0.36).lerp(Color(0.07, 0.04, 0.13), y / ic.size.y))
+		var tex: Texture2D = portre.get(pre + ("_2" if no == 2 else ""), portre["pg"])
+		if pre == "pg":
+			tex = Gorunum.portre(no)
+		if tex:
+			draw_texture_rect_region(tex, Rect2(p.x + 4, p.y + 4, 18, 16), Rect2(0, 0, 18, 16),
+				Color(1, 1, 1, 0.35) if disarida else Color.WHITE)
+		draw_texture(Gosterge.ht("cerceve_kare"), p)
+
+	## v5.54: kit kalbi (12x11): dolu / yarı (yeni kaybolan) / boş. Son kalp nabzı: kızıl hale (FLAŞ / SARSINTI kuralları eskisi gibi).
+	func _kalp(p: Vector2, dolu: bool, j := -1) -> void:
+		var tx_dolu := Gosterge.ht("kalp_dolu")
+		if tx_dolu == null:
+			_pip(p, dolu, j)
+			return
+		if not dolu and vurma > 0 and j >= hp and j < eski_hp:
+			# yeni kaybolan kalp: önce yarım kalır, sonra boşalır (yanıp sönme yok)
+			draw_texture(Gosterge.ht("kalp_yari") if vurma > VURMA_SURE * 0.4 else Gosterge.ht("kalp_bos"), p)
+			return
+		if not dolu:
+			draw_texture(Gosterge.ht("kalp_bos"), p)
+			return
+		if hp == 1 and hp_max > 1 and j == 0:
+			# can azaldı: son kalp nabız gibi atar (hale + parlaklık)
+			var n := _nabiz()
+			var guc := n * (0.5 if GeriBildirim.flas_azalt() else 1.0) * (0.6 if Erisim.yumusak() else 1.0)
+			if n > 0.55:
+				var hale := Color(1.0, 0.3, 0.25, 0.4 * guc)
+				for d in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+					draw_texture(tx_dolu, p + d, hale)
+			draw_texture(tx_dolu, p, Color(1, 1, 1).lerp(Color(1.0, 0.8, 0.75), guc * 0.6))
+			return
+		draw_texture(tx_dolu, p)
+
+	## v5.54: kit çerçeveli aşırı ısı çubuğu (3 dilim); mavi-mor-kırmızı gradyan doluluk kadar görünür.
+	## Kilitli: kırmızı + yeşil boşaltma penceresi + beyaz işaret (eskisiyle aynı mantık, çerçevenin içinde).
+	func _isi_cubugu_kit(w: float, p: Vector2) -> void:
+		var gr := Gosterge.ht("isi_gradyan")
+		if gr == null or Gosterge.ht("cubuk_isi") == null:
+			_isi_cubugu(w - 6.0, p + Vector2(3, 3))
+			return
+		var ic: Array = Gosterge.IC["cubuk_isi"]
+		var tw: float = Gosterge.ht("cubuk_isi").get_size().x
+		var ix := p.x + float(ic[0])
+		var iy := p.y + float(ic[1])
+		var iw := w - float(ic[0]) - (tw - float(ic[2]))
+		var ih := float(ic[3] - ic[1])
+		draw_rect(Rect2(ix, iy, iw, ih), Color(0.1, 0.06, 0.16))
+		var kizgin := Tabanca.ISI_KIZGIN / 100.0
+		if isi_kilit:
+			var yan := Erisim.bit(kare, 2) == 0
+			draw_rect(Rect2(ix, iy, iw, ih), Color(0.75, 0.12, 0.08) if yan else Color(0.45, 0.06, 0.06))
+			var px0 := roundf(iw * isi_pencere.x)
+			var pw := maxf(2.0, roundf(iw * (isi_pencere.y - isi_pencere.x)))
+			draw_rect(Rect2(ix + px0, iy, pw, ih), Color("50e070"))
+			draw_rect(Rect2(ix + px0, iy, pw, 1), Color("b8ffb0"))
+			draw_rect(Rect2(ix + roundf(iw * isi_isaret) - 1, iy - 1, 2, ih + 2), Color.WHITE)
+		else:
+			var f := clampf(isi, 0.0, 1.0)
+			var fw := roundf(iw * f)
+			if fw > 0:
+				var gs := gr.get_size()
+				draw_texture_rect_region(gr, Rect2(ix, iy, fw, ih), Rect2(0, 0.5, gs.x * f, gs.y - 1.0))
+			draw_rect(Rect2(ix + roundf(iw * kizgin), iy, 1, ih), Color(1.0, 0.85, 0.6, 0.8))
+		Gosterge.dilim(self, "cubuk_isi", Rect2(p, Vector2(w, 9)))
 
 	## v4.0: the heat bar under the weapon: blue to yellow to red, a notch
 	## where the hot zone starts; locked it blinks and shows the vent
@@ -312,6 +449,9 @@ class Ust extends Node2D:
 	## The weapon: a framed slot like the portrait, tinted with the
 	## weapon's colour, little wings at its sides and the big letter.
 	func _amblem(p: Vector2, renk: Color, harf: String, ikon := "", bw := 20.0) -> void:
+		if yeni and Gosterge.ht("cerceve_kare") != null:
+			_amblem_kit(p, renk, harf, ikon, bw)
+			return
 		var r := Rect2(p, Vector2(bw, 20))
 		# wings behind the slot
 		for y in AMBLEM.size():
@@ -346,13 +486,74 @@ class Ust extends Node2D:
 			var h := harf if harf != "" else "-"
 			Mini.yaz(self, h, Vector2(p.x + 6, p.y + 4), renk.lightened(0.45) if harf != "" else Color(0.7, 0.66, 0.8), 2)
 
+	## v5.54: kit çerçeveli silah yuvası: p = iç alanın sol üstü (bw x 20), çerçeve dışarı taşar (9 dilim).
+	func _amblem_kit(p: Vector2, renk: Color, harf: String, ikon: String, bw: float) -> void:
+		var r := Rect2(p, Vector2(bw, 20))
+		for y in 20:
+			draw_rect(Rect2(p.x, p.y + y, bw, 1), renk.darkened(0.55).lerp(renk.darkened(0.8), y / 20.0))
+		draw_rect(Rect2(p.x, p.y, bw, 1), renk.darkened(0.2))
+		if ikon != "" and bw > 20.0 and SilahIkon.resim_var(ikon):
+			var tx: Texture2D = SilahIkon.resim(ikon)
+			var ts := tx.get_size()
+			draw_texture(tx, p + Vector2(floorf((bw - ts.x) / 2.0), floorf((20.0 - ts.y) / 2.0)))
+		elif ikon != "":
+			SilahIkon.ciz(self, ikon, p + Vector2(1, 1), renk.lightened(0.35) if harf != "" else Color(0.7, 0.66, 0.8), 2.0)
+		else:
+			var h := harf if harf != "" else "-"
+			Mini.yaz(self, h, Vector2(p.x + 6, p.y + 4), renk.lightened(0.45) if harf != "" else Color(0.7, 0.66, 0.8), 2)
+		Gosterge.dilim(self, "cerceve_kare", Rect2(r.position - Vector2(3, 4), r.size + Vector2(6, 8)))
 
-## Boss bars: [x, y, w, fill, chip, flash, dead] each.
+
+## Boss bars: [x, y, w, fill, chip, flash, dead, tek] each.
 class Cubuklar extends Node2D:
 	var liste: Array = []
 
+	func _kit(b: Array) -> void:
+		var x: float = b[0]
+		var w: float = b[2]
+		var f: float = b[3]
+		var chip: float = b[4]
+		var dead: bool = b[6]
+		var tek: bool = b.size() > 7 and b[7]
+		var ad := "cubuk_patron" if tek else "cubuk_ince"
+		var fr := Gosterge.ht(ad)
+		var fs := fr.get_size()
+		var ic: Array = Gosterge.IC[ad]
+		var fx := floorf(x + w / 2.0 - fs.x / 2.0) if tek else x - 4.0
+		if tek:
+			fx = maxf(fx, Gosterge.BOS_SOL + 2.0)       # silah / ısı çerçevesine binmesin
+		var fw: float = fs.x if tek else w + 8.0
+		var fy := 10.0 if tek else 14.0
+		var ix := fx + float(ic[0])
+		var iy := fy + float(ic[1])
+		var iw := fw - float(ic[0]) - (fs.x - float(ic[2]))
+		var ih := float(ic[3] - ic[1])
+		draw_rect(Rect2(ix, iy, iw, ih), Color("3a1a20") if dead else Color(0.14, 0.08, 0.18))
+		if chip > f:
+			draw_rect(Rect2(ix + roundf(iw * f), iy, roundf(iw * (chip - f)), ih), Color(1.0, 0.95, 0.85, 0.9))
+		var px := roundf(iw * f)
+		if px > 0:
+			var kirmizi: bool = f > 0.5 and not b[5]
+			var tx := Gosterge.ht("patron_dolgu") if kirmizi else Gosterge.ht("patron_dolgu_gri")
+			var c := Color.WHITE
+			if b[5]:
+				c = Color("fff6e0")
+			elif f <= 0.25:
+				c = Color("ffe060")
+			elif f <= 0.5:
+				c = Color("ffa030")
+			var ts := tx.get_size()
+			draw_texture_rect_region(tx, Rect2(ix, iy, px, ih), Rect2(0, 0, ts.x * f, ts.y), c)
+		if tek:
+			draw_texture(fr, Vector2(fx, fy))
+		else:
+			Gosterge.dilim(self, ad, Rect2(fx, fy, fw, fs.y))
+
 	func _draw() -> void:
 		for b in liste:
+			if not Gosterge.ESKI_HUD_V554 and Gosterge.ht("cubuk_ince") != null and Gosterge.ht("patron_dolgu") != null:
+				_kit(b)
+				continue
 			var x: float = b[0]
 			var y: float = b[1]
 			var w: float = b[2]
@@ -417,8 +618,8 @@ var seg_flash: Array[int] = []
 var seg_hp: Array[int] = []
 const SEG_GAP := 8.0
 const SEG_W := 186.0       # all weapon bars together
-const BOS_SOL := 96.0      # v3.7: the HUD's left corner ends here...
-const BOS_SAG := 90.0      # ...and the right one takes this much
+const BOS_SOL := 96.0 if ESKI_HUD_V554 else 128.0      # v3.7: the HUD's left corner ends here...
+const BOS_SAG := 90.0 if ESKI_HUD_V554 else 100.0   # v5.54: kit paneli sağ grubu genişletti
 
 
 func _ready() -> void:
@@ -593,7 +794,7 @@ func _boss_bar() -> void:
 	if parts.is_empty():
 		var f := clampf(float(b.hp) / b.max_hp, 0.0, 1.0)
 		chip_tek = maxf(f, chip_tek - 0.006) if chip_tek > f else f
-		liste.append([ORTA - BAR_W / 2, 17.0, BAR_W, f, chip_tek, false, false])
+		liste.append([ORTA - BAR_W / 2, 17.0, BAR_W, f, chip_tek, false, false, true])
 		cubuk_ciz.queue_redraw()
 		return
 	# one short bar per weapon, side by side, its name under it
