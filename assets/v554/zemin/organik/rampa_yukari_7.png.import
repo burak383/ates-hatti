@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddf7jiseaydxe"
-path="res://.godot/imported/tiles_demir.png-44df558a284f84567da696c4149f538a.ctex"
+uid="uid://cfpvbfkau55vm"
+path="res://.godot/imported/rampa_yukari_7.png-00e866a686503b8ca0c529a4e6f4261f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/v554/zemin/organik/tiles_demir.png"
-dest_files=["res://.godot/imported/tiles_demir.png-44df558a284f84567da696c4149f538a.ctex"]
+source_file="res://assets/v554/zemin/organik/rampa_yukari_7.png"
+dest_files=["res://.godot/imported/rampa_yukari_7.png-00e866a686503b8ca0c529a4e6f4261f.ctex"]
 
 [params]
 

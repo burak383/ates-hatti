@@ -122,12 +122,12 @@ var _patron_vurulma := -1           # patron gelince kaç kez vurulmuştu
 var hit_log: FileAccess = null      # --vurulma-log
 
 
-# v5.54 ZEMİN DENEMESİ: kullanıcının çizdiği zemin ailesi (assets/v554/zemin/<aile>/).
-# Bölüm no -> aile: "sanayi" | "organik" | "gemi". Boş sözlük = eski zemin (geri alma).
-# Yalnız doku değişir: aynı atlas yerleşimi, fizik/çarpışma (tiles.tres) ve harita aynı kalır.
-# Atlaslar assets/demir/tiles.png yerleşimiyle üretilir (araclar/grafik/v554/zemin.py);
-# şimdilik yalnız 'demir' temalı bölümlerde (2) kullanılabilir.
-const ZEMIN_V554 := {2: "sanayi"}
+# v5.54 ZEMİN: kullanıcının çizdiği zemin ailesi (assets/v554/zemin/<aile>/).
+# Bölüm no -> aile: "sanayi" | "organik" | "gemi". Listede olmayan bölüm = eski zemin
+# (geri alma: girişi sil). Yalnız doku değişir: aynı atlas yerleşimi, fizik/çarpışma (tiles.tres)
+# ve harita aynı kalır. Atlaslar her temanın kendi tiles.png'sinden üretilir
+# (araclar/grafik/v554/zemin.py HEDEF); bkz. _zemin_v554_uygula.
+const ZEMIN_V554 := {2: "sanayi", 9: "sanayi", 11: "sanayi", 13: "organik", 15: "gemi", 16: "organik", 17: "organik", 19: "gemi", 20: "gemi", 21: "organik"}
 
 
 # v5.24: KIRILIR SİPER. Bu türlerin (sabit nişancılar) SIPER_UZAK px önüne,
@@ -168,21 +168,92 @@ var meydan_neden := ""
 
 ## v5.54: ZEMIN_V554'te adı geçen bölümde zemin atlasının dokusunu yeni aileyle değiştirir
 ## (TileSet kopyalanır; paylaşılan kaynak ve diğer bölümler eskisi gibi kalır).
+## Atlas assets/v554/zemin/<aile>/tiles_<tema>.png: temanın kendi atlası (aynı hücre yerleşimi,
+## yalnız zemin / platform / yokuş hücreleri yeni) + satır 12-15 "banka" (dolgu plakası
+## varyantları). Dolgu hücreleri (toprak_a.., metal_blok, z2/z3/k2/k3) 32 px plaka olarak,
+## plaka konumunun deterministik hash'iyle banka plakalarından seçilir: aynı harita her
+## açılışta aynı görünür. Çarpışma kodu / fizik / harita değişmez (banka karoları col=2).
 func _zemin_v554_uygula() -> void:
 	if not ZEMIN_V554.has(bolum_no) or tiles == null or tiles.tile_set == null:
 		return
-	var yol := "res://assets/v554/zemin/%s/tiles_demir.png" % ZEMIN_V554[bolum_no]
-	if not ResourceLoader.exists(yol):
+	var aile: String = ZEMIN_V554[bolum_no]
+	var kok := "res://assets/v554/zemin/%s/" % aile
+	var yol := kok + "tiles_%s.png" % tema
+	if not ResourceLoader.exists(yol) or not FileAccess.file_exists(kok + "banka.json"):
 		return
 	var tex := load(yol) as Texture2D
 	if tex == null:
 		return
 	var ts := tiles.tile_set.duplicate(true) as TileSet
-	var kaynak := ts.get_source(ts.get_source_id(0)) as TileSetAtlasSource
-	if kaynak == null or kaynak.texture == null or kaynak.texture.get_size() != tex.get_size():
+	var sid := ts.get_source_id(0)
+	var kaynak := ts.get_source(sid) as TileSetAtlasSource
+	if kaynak == null or kaynak.texture == null or kaynak.texture.get_size().x != tex.get_size().x:
 		return
 	kaynak.texture = tex
+	var banka = JSON.parse_string(FileAccess.get_file_as_string(kok + "banka.json"))
+	if not (banka is Dictionary):
+		return
+	for sinif in ["z", "k"]:
+		for plaka in banka[sinif]:
+			for hc in plaka:
+				var v := Vector2i(int(hc[0]), int(hc[1]))
+				if not kaynak.has_tile(v):
+					kaynak.create_tile(v)
+					var td := kaynak.get_tile_data(v, 0)
+					td.set_custom_data("col", 2)
+					td.set_custom_data("ad", "zemin_dolgu")
+	var hucreler := tiles.get_used_cells()
+	var adlar := {}
+	for c in hucreler:
+		var td2 := tiles.get_cell_tile_data(c)
+		adlar[c] = str(td2.get_custom_data("ad")) if td2 else ""
 	tiles.tile_set = ts
+	for c in hucreler:
+		var bilgi := _zemin_sinif(adlar[c])
+		if bilgi.is_empty():
+			continue
+		var satir: int = bilgi[2]
+		if satir < 0:
+			# derinlik: üstteki dolgu hücrelerinin sayısı (ilk dolgu satırı plakanın üst yarısı)
+			var d := 1
+			var yy: int = c.y - 1
+			while adlar.has(Vector2i(c.x, yy)) and _zemin_dolgu_adi(adlar[Vector2i(c.x, yy)]):
+				d += 1
+				yy -= 1
+			satir = (d - 1) & 1
+		var liste: Array = banka[bilgi[0]]
+		var plaka: Array = liste[_zemin_hash(c.x >> 1, c.y - satir, 1 if bilgi[0] == "k" else 0) % liste.size()]
+		var kol: int = (c.x & 1) if bilgi[1] == 2 else bilgi[1]
+		var hc2: Array = plaka[satir * 2 + kol]
+		tiles.set_cell(c, sid, Vector2i(int(hc2[0]), int(hc2[1])))
+
+
+static func _zemin_dolgu_adi(ad: String) -> bool:
+	return ad.begins_with("toprak_") or ad == "metal_blok"
+
+
+## Dolgu hücresi adı -> [sınıf "z" (#) / "k" (%), sütun (0 sol kenar, 1 sağ kenar, 2 = x eşliği),
+## satır (0 plaka üst yarısı, 1 alt yarısı, -1 = derinlikten hesapla)]; dolgu değilse boş.
+static func _zemin_sinif(ad: String) -> Array:
+	if ad.length() >= 4 and ad[0] in ["z", "k"] and ad[1] in ["2", "3"] and ad[2] == "_":
+		var son := ad.substr(3)
+		return [ad[0], 0 if son == "l" else (1 if son == "r" else 2), int(ad[1]) - 2]
+	match ad:
+		"toprak_a", "toprak_b", "toprak_c":
+			return ["z", 2, -1]
+		"toprak_sol":
+			return ["z", 0, -1]
+		"toprak_sag":
+			return ["z", 1, -1]
+		"metal_blok":
+			return ["k", 2, -1]
+	return []
+
+
+static func _zemin_hash(a: int, b: int, tuz: int) -> int:
+	var n := (a * 73856093) ^ (b * 19349663) ^ (tuz * 83492791)
+	n = ((n >> 13) ^ n) * 1274126177
+	return ((n >> 16) ^ n) & 0x7fffffff
 
 
 ## `sahne`: bolumN.tscn'den açılmış ama ağaca eklenmemiş kök.

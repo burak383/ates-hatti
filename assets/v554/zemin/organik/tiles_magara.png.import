@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dury6hiqlisgh"
-path="res://.godot/imported/tiles_demir.png-09ea923547b6cf07260a89e22e1606ce.ctex"
+uid="uid://bwpeb1203s1b"
+path="res://.godot/imported/tiles_magara.png-64927fcf76a3541ff05bd046db3aedc0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/v554/zemin/gemi/tiles_demir.png"
-dest_files=["res://.godot/imported/tiles_demir.png-09ea923547b6cf07260a89e22e1606ce.ctex"]
+source_file="res://assets/v554/zemin/organik/tiles_magara.png"
+dest_files=["res://.godot/imported/tiles_magara.png-64927fcf76a3541ff05bd046db3aedc0.ctex"]
 
 [params]
 
