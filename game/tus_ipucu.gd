@@ -268,6 +268,19 @@ static func _coz(ad: String) -> String:
 	return ad
 
 
+## v5.56: KONTROLLER ekranının OYUN KOLU sütunu: son kullanılan aygıt klavye olsa bile kol simgeleri
+## (bağlı ilk kolun stili, kol yoksa Xbox). Aynı simge tablosu (_dugme), böylece Switch'te B A Y X.
+static func kol_sutunu(sablon: String) -> String:
+	_yukle()
+	var onceki := stil
+	if stil == "klavye":
+		var l := Input.get_connected_joypads()
+		stil = kol_stili(int(l[0])) if not l.is_empty() else "xbox"
+	var out := _doldur(sablon)
+	stil = onceki
+	return out
+
+
 ## Kaynak metinlerde açık işaret: "{jump} {fire} {turbo} {dash} {start} {select} {yon} {yukari} {asagi}".
 const ISARETLER := ["jump", "fire", "turbo", "dash", "start", "select", "yon", "yukari", "asagi"]
 

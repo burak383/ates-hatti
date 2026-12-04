@@ -23,16 +23,16 @@ var _bas: Yazi
 var _yuzde := 0.0
 
 ## [what, player 1 keys, player 2 keys, gamepad]; keys: "<", ">", "^", "v"
-## are arrows, anything else is printed on the key
+## are arrows, anything else is printed on the key; gamepad: TusIpucu {jump}... marks (v5.56, controller glyphs)
 const SATIRLAR := [
-	["HAREKET", ["<", ">", "^", "v"], ["J", "L", "I", "K"], "SOL ÇUBUK / YÖN"],
-	["ZIPLA", ["Z"], ["U"], "A"],
-	["ATEŞ", ["X"], ["O"], "X"],
-	["TURBO ATEŞ", ["V"], ["Y"], "B"],
-	["ATIL (KAÇ)", ["C"], ["P"], "LB / RB"],
-	["YERE YAT", ["v"], ["K"], "AŞAĞI"],
-	["MERDİVEN", ["^", "v"], ["I", "K"], "YUKARI / AŞAĞI"],
-	["DURAKLAT", ["ENTER"], ["7"], "START"],
+	["HAREKET", ["<", ">", "^", "v"], ["J", "L", "I", "K"], "{yon}"],
+	["ZIPLA", ["Z"], ["U"], "{jump}"],
+	["ATEŞ", ["X"], ["O"], "{fire}"],
+	["TURBO ATEŞ", ["V"], ["Y"], "{turbo}"],
+	["ATIL (KAÇ)", ["C"], ["P"], "{dash}"],
+	["YERE YAT", ["v"], ["K"], "{asagi}"],
+	["MERDİVEN", ["^", "v"], ["I", "K"], "{yukari} / {asagi}"],
+	["DURAKLAT", ["ENTER"], ["7"], "{start}"],
 ]
 
 
@@ -138,8 +138,8 @@ func _ready() -> void:
 		var kol: String = r[3]
 		# v3.7: the down + jump dash shortcut, when it is on
 		if r[0] == "ATIL (KAÇ)" and Ayar.asagi_zipla_atil:
-			kol = "LB/RB, AŞAĞI+A"
-		_yazi_sol(kol, Vector2(c_kol, y), Color("ffc868"))
+			kol = "{dash}, {asagi}+{jump}"
+		_yazi_sol(TusIpucu.kol_sutunu(kol), Vector2(c_kol, y), Color("ffc868"))
 	# v4.0: the heat (the ladders have their row in the table)
 	if Ayar.isi_sistemi:
 		_yazi("ISI: silah kızınca sert vurur. Kilitlenince YEŞİLDE ATEŞ: dalga!", Vector2(ORTA, 186), Color("ffc890"))

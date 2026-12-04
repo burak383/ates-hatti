@@ -38,7 +38,7 @@ const KARAKTER_ACIKLAMA := {
 	"mavi": "Mavi komando: standart asker.",
 	"kamuflaj": "Kamuflaj: yeşil-bej boya, aynı komando.",
 	"mor": "Mor Muhafız: mor-sarı boya, aynı komando.",
-	"oncu07": "Öncü-07: siyah zırh, turuncu omuzluk.",
+	"oncu07": "Öncü-07: siyah metalik zırh, turuncu omuzluk, beyaz vizör; aynı komando.",
 	"kizil": "Kızıl Muhafız: pelerinli keşif askeri.",
 }
 var _kar_ptr := [0, 0]              # KARAKTER SEÇ: oyuncu başına gösterilen görünümün sırası

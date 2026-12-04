@@ -19,6 +19,8 @@ uniform int palet_n = 0;
 uniform vec3 palet_a[24];
 uniform vec3 palet_b[24];
 // v5.41: iki oyuncu aynı görünümü seçtiyse ikincisinin tonu bu kadar (0..1) döner
+// v5.56: metal kenar parıltısı (Öncü-07): saydam komşusu olan koyu pikseller hafif açılır
+uniform float kenar = 0.0;
 uniform float ton_kaydir = 0.0;
 // v5.41: KARAKTER SEÇ'te kilitli görünümün gri silüeti
 uniform bool siluet = false;
@@ -76,6 +78,15 @@ void fragment() {
 				col = palet_b[i];
 				break;
 			}
+		}
+	}
+	if (kenar > 0.0 && !boyandi && c.a > 0.5) {
+		vec2 px = TEXTURE_PIXEL_SIZE;
+		float en = min(min(texture(TEXTURE, UV + vec2(px.x, 0.0)).a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a),
+				min(texture(TEXTURE, UV + vec2(0.0, px.y)).a, texture(TEXTURE, UV - vec2(0.0, px.y)).a));
+		float ll = (col.r + col.g + col.b) / 3.0;
+		if (en < 0.5 && ll < 0.4) {
+			col = mix(col, vec3(0.50, 0.55, 0.64), kenar);
 		}
 	}
 	if (ton_kaydir > 0.0 && !boyandi) {

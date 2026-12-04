@@ -1,6 +1,6 @@
 ## v5.41: oyuncu GÖRÜNÜMLERİ (KARAKTER seçimi). Beş görünüm: MAVİ KOMANDO (varsayılan), KAMUFLAJ ve MOR
 ## MUHAFIZ (aynı komando çizimi, ÇALIŞMA ZAMANI PALETİ: silah_boya.gdshader'daki palet_a / palet_b
-## tablosu; ek dosya yok), ÖNCÜ-07 ve KIZIL MUHAFIZ (kendi el çizimi kareleri: "o7_*", "km_*";
+## tablosu; ek dosya yok), KIZIL MUHAFIZ (kendi el çizimi kareleri: "km_*"; ÖNCÜ-07 de v5.56'dan beri palet, eski "o7_*" için ESKI_ONCU07;
 ## araclar/grafik/v541/karakter_uret.py üretir). Oyuncu başına seçim Ayar.gorunum'da.
 ## Kilitler: Mavi açık; Kamuflaj mağazadan (600 kredi); Mor Muhafız oyunu bir kez bitirince;
 ## Öncü-07 mağazadan (900); Kızıl Muhafız oyunu ZOR'da bitirince. Açılanlar Ayar.gorunum_acik'ta.
@@ -8,11 +8,15 @@
 class_name Gorunum
 extends RefCounted
 
+## v5.56: ÖNCÜ-07 artık yeni Mavi Komando'nun PALET görünümü (siyah metalik zırh, turuncu omuzluk, beyaz vizör).
+## true ise eski bağımsız "o7_*" çizimi geri gelir.
+const ESKI_ONCU07 := false
+
 const LISTE := [
 	{"id": "mavi", "ad": "MAVİ KOMANDO", "onek": "pg", "palet": "", "kilit": "acik"},
 	{"id": "kamuflaj", "ad": "KAMUFLAJ", "onek": "pg", "palet": "kamuflaj", "kilit": "magaza", "fiyat": 600},
 	{"id": "mor", "ad": "MOR MUHAFIZ", "onek": "pg", "palet": "mor", "kilit": "bitir"},
-	{"id": "oncu07", "ad": "ÖNCÜ-07", "onek": "o7", "palet": "", "kilit": "magaza", "fiyat": 900},
+	{"id": "oncu07", "ad": "ÖNCÜ-07", "onek": "o7" if ESKI_ONCU07 else "pg", "palet": "" if ESKI_ONCU07 else "oncu07", "kilit": "magaza", "fiyat": 900},
 	{"id": "kizil", "ad": "KIZIL MUHAFIZ", "onek": "km", "palet": "", "kilit": "zor"},
 ]
 
@@ -38,6 +42,18 @@ const PALETLER := {
 		# v5.45: yeni Mavi Komando'nun ek renkleri (araclar/grafik/v545/palet.json), parlaklığa göre aynı aile
 		[[42, 100, 198], [40, 64, 37]], [[79, 6, 11], [66, 18, 4]], [[7, 194, 208], [86, 140, 80]], [[61, 130, 233], [48, 79, 44]], [[21, 42, 98], [19, 30, 18]], [[73, 231, 244], [160, 205, 120]], [[89, 120, 176], [47, 77, 43]], [[182, 7, 17], [141, 38, 8]],
 	],
+	"oncu07": [
+		# mavi zırh rampası -> koyu gunmetal metal (gerçek parlak vurgularla, koyu zeminde de okunur)
+		[[21, 42, 98], [15, 16, 21]], [[28, 89, 140], [33, 36, 44]], [[42, 100, 198], [49, 53, 63]],
+		[[61, 130, 233], [67, 73, 87]], [[89, 120, 176], [57, 62, 75]], [[118, 179, 200], [84, 92, 108]],
+		[[121, 155, 244], [96, 104, 120]], [[149, 175, 247], [128, 137, 154]], [[183, 214, 246], [170, 180, 196]],
+		[[211, 245, 255], [214, 222, 234]], [[220, 240, 255], [232, 238, 246]],
+		# kırmızı omuzluk / diz-bot -> turuncu
+		[[79, 6, 11], [92, 38, 4]], [[140, 32, 33], [166, 74, 8]], [[182, 7, 17], [208, 100, 8]], [[225, 36, 15], [243, 132, 18]],
+		[[239, 90, 90], [251, 168, 62]], [[230, 122, 93], [248, 158, 66]], [[255, 180, 150], [255, 216, 150]], [[255, 126, 75], [255, 160, 52]],
+		# camgöbeği vizör / ışık -> beyaz
+		[[7, 194, 208], [226, 232, 240]], [[73, 231, 244], [255, 255, 255]],
+	],
 	"mor": [
 		[[121, 155, 244], [91, 46, 141]], [[28, 89, 140], [56, 26, 91]], [[149, 175, 247], [132, 81, 192]],
 		[[211, 245, 255], [211, 177, 247]], [[118, 179, 200], [70, 200, 215]],
@@ -47,6 +63,9 @@ const PALETLER := {
 		[[42, 100, 198], [64, 30, 102]], [[79, 6, 11], [88, 64, 15]], [[61, 130, 233], [76, 37, 119]], [[21, 42, 98], [31, 14, 50]], [[89, 120, 176], [74, 36, 117]], [[182, 7, 17], [188, 137, 32]],
 	],
 }
+
+## Palet görünümlerinde kenar (metal parıltısı) gücü: koyu kenar pikselleri hafif açılır (silah_boya.gdshader "kenar").
+const PALET_KENAR := {"oncu07": 0.6}
 
 ## Test bayrağıyla zorla açılanlar (--karakter ID) ve hepsini açan bayrak (--tum-kilitler-acik).
 static var zorla: Array = []
@@ -151,6 +170,7 @@ static func boya_id(m: ShaderMaterial, id: String, ton := 0.0, ikinci := false, 
 	m.set_shader_parameter("palet_a", a)
 	m.set_shader_parameter("palet_b", b)
 	m.set_shader_parameter("palet_n", tablo.size() if palet_acik else 0)
+	m.set_shader_parameter("kenar", float(PALET_KENAR.get(str(bul(id).palet), 0.0)) if palet_acik else 0.0)
 
 
 static func malzeme(no: int) -> ShaderMaterial:
