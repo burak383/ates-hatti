@@ -24,6 +24,8 @@ const DOK_TAM := {
 	"AŞAĞI": "JOYSTICK AŞAĞI",
 	"START'A BAS": "EKRANA DOKUN",
 	"START": "DOKUN",
+	"{start}": "DOKUN",
+	"{asagi}": "JOYSTICK AŞAĞI",
 }
 ## Parça değiştirme (sırayla; uzun olan önce): [aranan, yerine].
 const DOK_PARCA := [
@@ -113,9 +115,22 @@ static func ingilizce() -> bool:
 	return Ayar.dil == "en"
 
 
+## v5.56: çeviri + (dokunmatik değilken) düğme simgeleri (TusIpucu: klavye / Xbox / PlayStation / Switch).
 static func cevir(s: String) -> String:
 	if s == "":
 		return s
+	var r := _cevir(s)
+	if dokunmatik:
+		return r
+	if "\n" in r:
+		var satirlar := r.split("\n")
+		for j in satirlar.size():
+			satirlar[j] = TusIpucu.uygula(satirlar[j])
+		return "\n".join(satirlar)
+	return TusIpucu.uygula(r)
+
+
+static func _cevir(s: String) -> String:
 	if dokunmatik:
 		s = _dok(s)
 	if not ingilizce():
@@ -148,7 +163,7 @@ static func cevir(s: String) -> String:
 		while i < out.length():
 			if i < out.length() - 1 and out[i] == "%" and (out[i + 1] == "d" or out[i + 1] == "s") and k < parcalar.size():
 				var p: String = parcalar[k]
-				sonuc += cevir(p) if sira[k] == "s" else p
+				sonuc += _cevir(p) if sira[k] == "s" else p
 				k += 1
 				i += 2
 			else:
@@ -159,7 +174,7 @@ static func cevir(s: String) -> String:
 		var satirlar := s.split("\n")
 		var degisti := false
 		for j in satirlar.size():
-			var c := cevir(satirlar[j])
+			var c := _cevir(satirlar[j])
 			degisti = degisti or c != satirlar[j]
 			satirlar[j] = c
 		if degisti:
@@ -168,7 +183,7 @@ static func cevir(s: String) -> String:
 		var ogeler := s.split(", ")
 		var degisti2 := false
 		for j in ogeler.size():
-			var c := cevir(ogeler[j])
+			var c := _cevir(ogeler[j])
 			degisti2 = degisti2 or c != ogeler[j]
 			ogeler[j] = c
 		if degisti2:

@@ -420,6 +420,10 @@ func _draw() -> void:
 				kn = orig + (d.pos - orig).limit_length(_stick_r)
 		var tab := _doku_al("stick_taban", _stick_r, "", false)
 		draw_texture(tab, orig - tab.get_size() / 2.0, Color(1, 1, 1, alfa))
+		# v5.56: yön okları tabandan ayrı katman: taban alfa ayarına uyar, oklar en az %80 görünür
+		if not Gosterge.ESKI_HUD_V554 and Gosterge.ht("dugme_koyu") != null:
+			var ok := _doku_al("stick_ok", _stick_r, "", tutulan.has("stick"))
+			draw_texture(ok, orig - ok.get_size() / 2.0, Color(1, 1, 1, clampf(alfa + 0.45, 0.8, 1.0)))
 		var kr := _stick_r * 0.45
 		var kt := _doku_al("stick_kol", kr, "", tutulan.has("stick"))
 		draw_texture(kt, kn - kt.get_size() / 2.0, Color(1, 1, 1, minf(1.0, alfa + 0.15)))
@@ -504,23 +508,37 @@ func _doku_kit(id: String, r: float, simge: String, bas: bool) -> Texture2D:
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
 	img.resize(boyut, boyut, Image.INTERPOLATE_LANCZOS)
-	if id == "stick_taban":
-		var sc := float(boyut) * 0.19 / 40.0
-		var ar := float(boyut) * 0.5 * 0.52
+	if id == "stick_ok":
+		img.fill(Color(0, 0, 0, 0))
+		# v5.56: yön okları kitin soluk çizimi yerine kodla çizilen kalın V (chevron): açık krem dolgu,
+		# koyu dış hat, neredeyse opak; kol basılıyken beyaz. Tabanı bastırmadan okunur.
 		var c := Vector2(boyut / 2.0, boyut / 2.0)
-		for kv in [["ok_yukari", Vector2(0, -1)], ["ok_asagi", Vector2(0, 1)], ["ok_sol", Vector2(-1, 0)], ["ok_sag", Vector2(1, 0)]]:
-			var ai: Image = Gosterge.ht(kv[0]).get_image()
-			if ai.is_compressed():
-				ai.decompress()
-			ai.convert(Image.FORMAT_RGBA8)
-			ai.resize(maxi(2, roundi(ai.get_width() * sc)), maxi(2, roundi(ai.get_height() * sc)), Image.INTERPOLATE_LANCZOS)
-			for yy in ai.get_height():
-				for xx in ai.get_width():
-					var px := ai.get_pixel(xx, yy)
-					px.a *= 0.75
-					ai.set_pixel(xx, yy, px)
-			var yer: Vector2 = c + (kv[1] as Vector2) * ar - Vector2(ai.get_width(), ai.get_height()) / 2.0
-			img.blend_rect(ai, Rect2i(0, 0, ai.get_width(), ai.get_height()), Vector2i(yer.round()))
+		var ar := float(boyut) * 0.5 * 0.56
+		var sz := float(boyut) * 0.085
+		var kal := maxf(2.2, float(boyut) * 0.028)
+		var dolgu := Color(1, 1, 1, 0.97) if bas else Color(1.0, 0.95, 0.82, 0.94)
+		var cizgi := Color(0.06, 0.03, 0.03, 0.8)
+		for d in [Vector2(0, -1), Vector2(0, 1), Vector2(-1, 0), Vector2(1, 0)]:
+			var pos: Vector2 = c + (d as Vector2) * ar
+			var pr := Vector2(-d.y, d.x)
+			var uc: Vector2 = pos + d * sz * 0.6
+			var k1: Vector2 = pos - d * sz * 0.5 + pr * sz * 1.05
+			var k2: Vector2 = pos - d * sz * 0.5 - pr * sz * 1.05
+			var x0 := maxi(0, int(pos.x - sz * 2.5))
+			var y0 := maxi(0, int(pos.y - sz * 2.5))
+			var x1 := mini(boyut - 1, int(pos.x + sz * 2.5))
+			var y1 := mini(boyut - 1, int(pos.y + sz * 2.5))
+			for yy in range(y0, y1 + 1):
+				for xx in range(x0, x1 + 1):
+					var q := Vector2(xx + 0.5, yy + 0.5)
+					var dist := minf(_seg_uzak(q, k1, uc), _seg_uzak(q, uc, k2))
+					var a_ic := clampf(kal * 0.5 - dist + 0.5, 0.0, 1.0)
+					var a_dis := clampf(kal * 0.5 + 1.6 - dist + 0.5, 0.0, 1.0)
+					if a_dis <= 0.0:
+						continue
+					var m := img.get_pixel(xx, yy).blend(Color(cizgi.r, cizgi.g, cizgi.b, cizgi.a * a_dis))
+					m = m.blend(Color(dolgu.r, dolgu.g, dolgu.b, dolgu.a * a_ic))
+					img.set_pixel(xx, yy, m)
 	var sm: Array = SIMGE.get(simge, [])
 	if not sm.is_empty():
 		var ic := Image.create(n, n, false, Image.FORMAT_RGBA8)
@@ -540,3 +558,9 @@ func _doku_kit(id: String, r: float, simge: String, bas: bool) -> Texture2D:
 		ic.resize(boyut, boyut, Image.INTERPOLATE_NEAREST)
 		img.blend_rect(ic, Rect2i(0, 0, boyut, boyut), Vector2i(0, 0))
 	return ImageTexture.create_from_image(img)
+
+
+static func _seg_uzak(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+	return p.distance_to(a + ab * t)

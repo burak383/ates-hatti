@@ -160,10 +160,21 @@ func davran(delta: float) -> void:
 				if o and _t > 70 and absf(op.x - global_position.x) < 160:
 					_zipla(op, clampf(absf(op.x - global_position.x) / 40.0, 0.8, 2.4) * 60.0, -264.0)
 		KURBAGA:
+			_tuk_bekle -= 1
 			if not _ucus(delta):
-				if _evre > 0:
+				if _tuk > 0:
+					_kurbaga_tukur(o, op, delta)
+				elif _evre > 0:
 					_evre -= 1
 					yuru(0.0, 0.0, delta, 15.0, G)
+				elif o and _tuk_bekle <= 0 and _t > 30 and _tukurebilir(op):
+					_tuk = KURBAGA_TUK_SURE
+					_tuk_blob = dunya.asit_mermisi(_agiz(), "kurbaga")
+					if _tuk_blob != null:
+						_tuk_blob.sahip = self
+					else:
+						_tuk = 0
+						_tuk_bekle = 60
 				elif o and absf(op.x - global_position.x) < 34 and _t > 30:
 					sola = op.x < global_position.x
 					_evre = 24
@@ -445,6 +456,53 @@ func _salyangoz_kare(e: int) -> int:
 	return 7
 
 
+## v5.56: kurbağa asit tükürüğü. Orta mesafede (zıpkın menzilinin dışında) 40 karelik yükleme (ağızda büyüyen
+## yeşil damla + ates_0 / ates_1 karesi = uyarı, ~0,67 sn), ates_2'de damla oyuncuya nişanlı atılır (tek mermi,
+## sınıf 2 = 60 px/s x zorluk / mermi hızı), sonra toparlanma. Bekleme ates_arasi (zorluk) ile ölçeklenir.
+const KURBAGA_TUK_SURE := 56
+const KURBAGA_TUK_ATIS := 40
+const KURBAGA_TUK_ARA := 210
+var _tuk := 0
+var _tuk_bekle := 20
+var _tuk_blob: AsitTukuruk = null
+
+
+func _agiz() -> Vector2:
+	return global_position + Vector2(-14 if sola else 14, -5)
+
+
+func _tukurebilir(op: Vector2) -> bool:
+	var dx := absf(op.x - global_position.x)
+	return dx >= 56.0 and dx <= 170.0 and absf(op.y - global_position.y) < 70.0
+
+
+func _kurbaga_tukur(o, op: Vector2, delta: float) -> void:
+	yuru(0.0, 0.0, delta, 15.0, G)
+	var e := KURBAGA_TUK_SURE - _tuk
+	if o and e < KURBAGA_TUK_ATIS - 10:
+		sola = op.x < global_position.x
+	_tuk -= 1
+	if _tuk_blob != null and is_instance_valid(_tuk_blob) and _tuk_blob.yukleniyor:
+		_tuk_blob.global_position = _agiz()
+		if e == KURBAGA_TUK_ATIS:
+			var v := Dunya.nisanli_hiz(_agiz(), op, 2) * Ayar.mermi_carpani() if o else Vector2(-60.0 if sola else 60.0, 0.0)
+			_tuk_blob.birak(v)
+			dunya.ses("enemy_fire")
+	if _tuk == 0:
+		_tuk_bekle = ates_arasi(KURBAGA_TUK_ARA)
+		_t = 0
+
+
+## ates_0 / ates_1: uyarı (ağız şişer), 2-4: tükürük, 5: toparlanma.
+func _kurbaga_tuk_kare(e: int) -> int:
+	if e < 20: return 0
+	if e < KURBAGA_TUK_ATIS: return 1
+	if e < KURBAGA_TUK_ATIS + 4: return 2
+	if e < KURBAGA_TUK_ATIS + 8: return 3
+	if e < KURBAGA_TUK_ATIS + 12: return 4
+	return 5
+
+
 ## v5.54: kurbağa atış karesi (e = 0..23): kare 2-4 zıpkın uzar, sonra toparlanma.
 func _kurbaga_kare(e: int) -> int:
 	for i in [[5, 0], [10, 1], [14, 2], [18, 3], [21, 4]]:
@@ -518,6 +576,8 @@ func _goster() -> void:
 				k = "kurbaga_atak_%d" % clampi((24 - _evre) / 6, 0, 3) if _evre > 0 else "kurbaga_yuru_%d" % ((_t >> 3) % 6)
 			elif _havada:
 				k = "kurbaga_hareket_2" if velocity.y < -100.0 else "kurbaga_hareket_3"
+			elif _tuk > 0:
+				k = "kurbaga_ates_%d" % _kurbaga_tuk_kare(KURBAGA_TUK_SURE - _tuk)
 			elif _evre > 0:
 				k = "kurbaga_ates_%d" % _kurbaga_kare(24 - _evre)
 			elif _t < 6:

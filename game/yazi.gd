@@ -105,6 +105,14 @@ static func _glyph(meta: Dictionary, ch: String) -> Array:
 static func _line_width(meta: Dictionary, line: String, extra: int) -> int:
 	var w := 0
 	for i in line.length():
+		var kod := line.unicode_at(i)
+		if kod >= TusIpucu.TABAN:
+			if kod == 0xE1F0 or kod == 0xE1F1:
+				w += 4             # v5.56: tuş kapağı iç boşluğu
+				continue
+			if TusIpucu.simge_mi(kod):
+				w += TusIpucu.simge_alani(kod).size.x + 1 + extra
+				continue
 		w += int(_glyph(meta, line[i])[5]) + extra
 	return maxi(0, w - extra - 1)
 
@@ -156,13 +164,36 @@ func _draw() -> void:
 			if egik != 0.0:
 				var taban := y + float(meta.cap) * s
 				draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-egik, 1), Vector2(egik * taban, 0)))
+			var kapakta := false
 			for i in line.length():
+				var kod := line.unicode_at(i)
+				if kod >= TusIpucu.TABAN and (kod == 0xE1F0 or kod == 0xE1F1 or TusIpucu.simge_mi(kod)):
+					# v5.56: düğme simgesi (atlas) ya da klavye tuşu kapağı; yalnız dolgu geçişinde çizilir
+					if kod == 0xE1F0:
+						if pass_i == 2:
+							_kapak_ciz(meta, line, i, x, y, s)
+						kapakta = true
+						x += 4.0 * s
+					elif kod == 0xE1F1:
+						kapakta = false
+						x += 4.0 * s
+					else:
+						var al := TusIpucu.simge_alani(kod)
+						if pass_i == 2:
+							var dy := floorf((float(meta.cap) - float(al.size.y)) * 0.5) * s
+							draw_texture_rect_region(TusIpucu.texture, Rect2(Vector2(x, y + dy), Vector2(al.size) * s),
+								Rect2(al), Color(1, 1, 1, color.a))
+						x += (float(al.size.x) + 1.0 + aralik) * s
+					continue
 				var g: Array = _glyph(meta, line[i])
+				if kapakta and pass_i < 2:
+					x += (float(g[5]) + aralik) * s
+					continue
 				if int(g[1]) > 0:
 					var pos := Vector2(x + float(g[3]) * s, y + float(g[4]) * s)
 					if pass_i == 2:
 						draw_texture_rect_region(tex, Rect2(pos, Vector2(g[1], g[2]) * s),
-							Rect2(int(g[0]) + 1, 1, g[1], g[2]), color)
+							Rect2(int(g[0]) + 1, 1, g[1], g[2]), Color(0.07, 0.04, 0.12, color.a) if kapakta else color)
 					else:
 						var off := Vector2(s, s) if pass_i == 0 else Vector2.ZERO
 						var c := cerceve_renk
@@ -172,3 +203,20 @@ func _draw() -> void:
 				x += (float(g[5]) + aralik) * s
 		if egik != 0.0:
 			draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## v5.56: klavye tuşu kapağı: `i` konumundaki KAPAK'tan KAPAK_SON'a kadar metnin genişliğinde açık tuş, koyu dış hat,
+## alt kenar gölgesi. Harfler çağıran döngüde koyu renkle çizilir.
+func _kapak_ciz(meta: Dictionary, line: String, i: int, x: float, y: float, s: float) -> void:
+	var j := line.find(TusIpucu.KAPAK_SON, i)
+	var ic := line.substr(i + 1, (j if j >= 0 else line.length()) - i - 1)
+	var w := float(_line_width(meta, ic, aralik) + 1 + 8) * s
+	var cap := float(meta.cap)
+	var ust := y - 2.0 * s
+	var yuk := (cap + 4.0) * s
+	var a := color.a
+	var dis := Color(0.05, 0.03, 0.09, a)
+	draw_rect(Rect2(x + s, ust, w - 2.0 * s, yuk), dis)
+	draw_rect(Rect2(x, ust + s, w, yuk - 2.0 * s), dis)
+	draw_rect(Rect2(x + s, ust + s, w - 2.0 * s, yuk - 2.0 * s), Color(0.93, 0.92, 0.98, a))
+	draw_rect(Rect2(x + s, ust + yuk - 3.0 * s, w - 2.0 * s, 2.0 * s), Color(0.62, 0.6, 0.76, a))

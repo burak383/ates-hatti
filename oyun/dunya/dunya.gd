@@ -968,6 +968,19 @@ func dusman_mermisi(p: Vector2, hiz: Vector2, kaynak: String, gumus := false) ->
 	return m
 
 
+## v5.56: kurbağa asit tükürüğü (dusman_mermisi ile aynı sınır / zorluk çarpanı; yükleme için hiz çarpanı atılırken uygulanır).
+func asit_mermisi(p: Vector2, kaynak: String) -> AsitTukuruk:
+	if get_tree().get_nodes_in_group("dusman_mermisi").size() >= 40:
+		return null
+	var m := AsitTukuruk.new()
+	m.position = p
+	m.kur(self, Vector2.ZERO, kaynak)
+	m.yukle_basla()
+	m.add_to_group("dusman_mermisi")
+	aktorler.add_child.call_deferred(m)
+	return m
+
+
 ## Oyuncuya nişanlı hız: açı 15 derecelik adımlara oturur (eski oyunun
 ## hissi), hız sınıfı 0..4 (yaklaşık 30..90 px/s).
 static func nisanli_hiz(from: Vector2, hedef: Vector2, sinif: int) -> Vector2:

@@ -127,7 +127,13 @@ static func _adim(db_value: float) -> int:
 	return clampi(roundi(10 + db_value / 3.0), 0, 10)
 
 
+## v5.56: son kullanılan aygıt (klavye / Xbox / PlayStation / Switch) ipucu simgeleri için.
+func _input(e: InputEvent) -> void:
+	TusIpucu.olay(e)
+
+
 func _ready() -> void:
+	Input.joy_connection_changed.connect(TusIpucu.kol_degisti)
 	var cfg := Kayit.cfg_yukle(PATH)      # v5.53: bozuksa .bak
 	if not cfg.get_sections().is_empty():
 		_goc(cfg, Kayit.cfg_surum(cfg))

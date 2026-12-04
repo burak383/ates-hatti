@@ -512,8 +512,24 @@ class Ipucu extends Node2D:
 	var ogeler: Array = []      # [button text, colour, label]
 	var yazilar: Array = []
 
+	var _ham: Array = []
+
+	func _enter_tree() -> void:
+		Dil.izle(_yenile)
+
+	func _yenile() -> void:
+		if not _ham.is_empty():
+			kur(_ham)
+
 	func kur(liste: Array) -> void:
-		ogeler = liste
+		_ham = liste
+		ogeler = []
+		for o in liste:
+			var c: Color = o[1]
+			# v5.56: düğme simgesi / tuş kapağı kendi çizilir: sarı kutu yalnız düz metinde
+			if Dil.cevir(o[0]).unicode_at(0) >= TusIpucu.TABAN:
+				c.a = 0.0
+			ogeler.append([o[0], c, o[2]])
 		for y in yazilar:
 			y.queue_free()
 		yazilar.clear()
@@ -853,7 +869,7 @@ func _sayfa_kur(ad: String) -> void:
 		bilgi.text = "Ölümsüz makine ordusu sınırı geçti..."
 		bilgi.position.y = 209
 		ipucu.visible = true
-		ipucu.kur([["START", Color("ffc060"), "BAŞLA"]])
+		ipucu.kur([["{start}", Color("ffc060"), "BAŞLA"]])
 		return
 	# v5.43 (2. tur): düğme ipucu satırı kalktı; alttaki tek satır seçili satırı anlatır
 	ipucu.kur([])

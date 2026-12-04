@@ -889,7 +889,7 @@ func _gizli_son() -> void:
 		yy += 6.0
 		blok += 1
 	var bitis_kare := 40 + blok * 110
-	var hint := _text(root, "START", Vector2(ORTA, 214))
+	var hint := _text(root, "{start}", Vector2(ORTA, 214))
 	hint.visible = false
 	screen = layer
 	add_child(layer)

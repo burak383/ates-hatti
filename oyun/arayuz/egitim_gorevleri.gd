@@ -13,7 +13,7 @@ const GOREVLER := [
 	["zipla", "ZIPLA", "Z / A"],
 	["ates", "ATEŞ ET", "X / X"],
 	["yukari", "YUKARI NİŞAN AL", "YUKARI + ATEŞ"],
-	["yat", "YERE YAT", "AŞAĞI"],
+	["yat", "YERE YAT", "{asagi}"],
 	["turbo", "TURBO ATEŞ", "V / B (BASILI)"],
 	["atil", "ATIL, MERMİDEN KAÇ", "C / LB-RB"],
 	["silah", "İKMAL SANDIĞINI KIR, SİLAH AL", "ATEŞ"],
