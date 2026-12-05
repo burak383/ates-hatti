@@ -3,8 +3,10 @@ config_version=5
 
 [application]
 
+config/quit_on_go_back=false
+
 config/name="Ateş Hattı"
-config/version="5.52"
+config/version="5.57"
 config/description="Ateş Hattı - yandan kaydırmalı aksiyon oyunu"
 run/main_scene="res://game/ekran.tscn"
 config/features=PackedStringArray("4.7")

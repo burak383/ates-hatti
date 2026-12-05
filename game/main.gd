@@ -38,7 +38,7 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v5.56"
+const SURUM := "v5.57"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
@@ -795,6 +795,27 @@ func esc() -> bool:
 	if screen is BaslikEkrani:
 		return screen.esc()
 	return false
+
+
+## v5.57: Android geri tuşu. Bölümde duraklat / devam, menülerde geri. Hep true:
+## geri tuşu uygulamayı kapatmaz (project.godot: quit_on_go_back=false).
+func geri() -> bool:
+	if bot:
+		return true
+	if screen is BaslikEkrani:
+		screen.esc()
+		return true
+	if dunya and is_instance_valid(dunya) and not dunya.tamam:
+		dunya.duraklat(not dunya.duraklatildi)
+	return true
+
+
+## v5.57: uygulama arka plana geçince (telefon) bölüm kendiliğinden duraklar.
+func arka_plana_gecti() -> void:
+	if bot or dunya == null or not is_instance_valid(dunya):
+		return
+	if not dunya.tamam and not dunya.duraklatildi:
+		dunya.duraklat(true)
 
 
 ## v5.52: dokunma / fare tıklaması (oyun resmi koordinatında) -> açık ekran (başlık menüsü).

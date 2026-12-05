@@ -219,6 +219,17 @@ func oyun_noktasi(p: Vector2) -> Vector2:
 	return (p - resim.position) / resim.size * Vector2(OYUN)
 
 
+## v5.57: Android geri tuşu ve arka plana geçiş
+func _notification(what: int) -> void:
+	var oyun: Node = vp.get_child(0) if vp and vp.get_child_count() > 0 else null
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if oyun and oyun.has_method("geri"):
+			oyun.geri()
+	elif OS.has_feature("mobile") and (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT):
+		if oyun and oyun.has_method("arka_plana_gecti"):
+			oyun.arka_plana_gecti()
+
+
 func _input(event: InputEvent) -> void:
 	# v5.52: dokunma (ve fare) -> önce dokunmatik düğmeler, sonra menü satırları
 	var dokun := event is InputEventScreenTouch or event is InputEventScreenDrag
