@@ -6,7 +6,7 @@ config_version=5
 config/quit_on_go_back=false
 
 config/name="Ateş Hattı"
-config/version="5.57"
+config/version="5.58"
 config/description="Ateş Hattı - yandan kaydırmalı aksiyon oyunu"
 run/main_scene="res://game/ekran.tscn"
 config/features=PackedStringArray("4.7")
@@ -20,6 +20,7 @@ Ayar="*res://game/ayar.gd"
 Sprites="*res://game/sprites.gd"
 Ses="*res://game/ses.gd"
 Skor="*res://oyun/skor/skor.gd"
+Satin="*res://game/satin_alma.gd"
 
 [display]
 
@@ -52,4 +53,4 @@ environment/defaults/default_clear_color=Color(0.08, 0.05, 0.17, 1)
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/bolum_araci/plugin.cfg")
+enabled=PackedStringArray("res://addons/AtesHattiOdeme/plugin.cfg", "res://addons/bolum_araci/plugin.cfg")

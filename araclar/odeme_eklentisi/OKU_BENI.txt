@@ -1,0 +1,6 @@
+AtesHattiOdeme: Google Play Billing (9.1.0) için küçük Godot Android eklentisi (v5.58).
+Derleme: Godot'un android/build şablonundaki gradle sarmalayıcısı ile
+  cp -r ../../android/build/gradle ../../android/build/gradlew .
+  godot-lib.jar: android/build/libs/release/godot-lib.template_release.aar içindeki classes.jar -> libs/godot-lib.jar
+  ./gradlew :odeme:assembleRelease
+Çıktı: odeme/build/outputs/aar/odeme-release.aar -> addons/AtesHattiOdeme/bin/AtesHattiOdeme.aar

@@ -38,7 +38,7 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v5.57"
+const SURUM := "v5.58"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
@@ -133,6 +133,10 @@ func _ready() -> void:
 		await _hikaye_goster(an)
 		get_tree().quit()
 		return
+	if args.has("satin-ekrani"):
+		# v5.58 test: --satin-ekrani N  N. bölüme menüden gidiyormuş gibi (kilit ekranı)
+		_bolume_git(clampi(int(args["satin-ekrani"]) - 1, 0, levels.size() - 1))
+		return
 	if args.has("ekran"):
 		# test option: --ekran bitti|son shows the game-over or ending screen
 		if args.ekran == "son":
@@ -171,7 +175,7 @@ func _parse_args() -> Dictionary:
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
 		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "meydan", "yedek", "dron", "x", "otopilot", "silah", "seviye", "vurulma-log", "donma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
-				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "hikaye-test", "grafik", "olcum", "bellek-rapor", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor"] and i + 1 < a.size():
+				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "hikaye-test", "grafik", "olcum", "bellek-rapor", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor", "satin-ekrani"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -431,6 +435,8 @@ func _on_finished(result: String) -> void:
 			await _rekor(int(carry.get("score", 0)), an)
 			await _gizli_son()
 			_ending()
+		elif not await _kilit_ac(int(levels[level_i].n)):
+			_show_title()
 		else:
 			_start_level()
 		return
@@ -509,6 +515,10 @@ func _sahnesiz() -> bool:
 func _bolume_git(i: int) -> void:
 	level_i = i
 	var n: int = levels[i].n
+	# v5.58: 5. bölümden sonrası tam sürüm (Android)
+	if not await _kilit_ac(n):
+		_show_title()
+		return
 	if not _sahnesiz():
 		await _hikaye_goster(Hikaye.brifing(n))
 		# v5.33: sinematik hedefi zaten gösterdi; harita yalnız menüden / devamdan gelince
@@ -691,8 +701,11 @@ func _level_adi(i: int, derece := true) -> String:
 				"bolum_adi": ad = str(st.get_node_property_value(0, k))
 				"alt_baslik": alt = str(st.get_node_property_value(0, k))
 	var adi := ad + (": " + alt if alt != "" else "")
+	# v5.58: tam sürüm kilidi
+	if Satin.kilitli(int(d.n)):
+		adi += "  [TAM SÜRÜM]"
 	# v5.4: the best grade so far
-	if derece and Ayar.dereceler.has(int(d.n)):
+	elif derece and Ayar.dereceler.has(int(d.n)):
 		adi += "  [%s]" % Ayar.dereceler[int(d.n)]
 	return adi
 
@@ -762,6 +775,9 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 		for i in levels.size():
 			if levels[i].n == int(meydan_g.bolum):
 				level_i = i
+		if not await _kilit_ac(int(meydan_g.bolum)):
+			_show_title()
+			return
 		carry = { }
 		await _kontrol_goster()
 		await _karart()
@@ -774,6 +790,33 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 	# v3.6: which button does what, while the level loads; START goes on
 	await _kontrol_goster()
 	_bolume_git(level_i)
+
+
+## v5.58: bölüm kilitliyse TAM SÜRÜM ekranını gösterir; açılırsa (ya da kilit yoksa) true.
+func _kilit_ac(n: int) -> bool:
+	if not Satin.kilitli(n):
+		return true
+	await _karart()
+	_bolumu_kapat()
+	_clear_screen()
+	var root := Node2D.new()
+	root.add_child(_backdrop())
+	var k := SatinEkrani.new()
+	k.input_source = _read_input
+	k.bolum_no = n
+	root.add_child(k)
+	screen = root
+	_satin_ekrani = k
+	add_child(root)
+	perde.ac()
+	var acildi: bool = await k.bitti
+	_satin_ekrani = null
+	await _karart()
+	_clear_screen()
+	return acildi and not Satin.kilitli(n)
+
+
+var _satin_ekrani: SatinEkrani = null
 
 
 ## v3.6: the controls / loading screen before a game.
@@ -794,6 +837,8 @@ func esc() -> bool:
 		return true
 	if screen is BaslikEkrani:
 		return screen.esc()
+	if _satin_ekrani and is_instance_valid(_satin_ekrani):
+		return _satin_ekrani.geri()
 	return false
 
 
@@ -805,6 +850,8 @@ func geri() -> bool:
 	if screen is BaslikEkrani:
 		screen.esc()
 		return true
+	if _satin_ekrani and is_instance_valid(_satin_ekrani):
+		return _satin_ekrani.geri()
 	if dunya and is_instance_valid(dunya) and not dunya.tamam:
 		dunya.duraklat(not dunya.duraklatildi)
 	return true
@@ -824,6 +871,8 @@ func menu_tikla(p: Vector2) -> bool:
 		return false
 	if screen is BaslikEkrani:
 		return screen.tikla(p)
+	if _satin_ekrani and is_instance_valid(_satin_ekrani):
+		return _satin_ekrani.tikla(p)
 	return false
 
 

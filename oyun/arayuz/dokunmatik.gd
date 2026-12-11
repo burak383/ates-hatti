@@ -187,7 +187,11 @@ func _dinlenme_merkezi() -> Vector2:
 # ------------------------------------------------------------- kipler ----
 
 func _menu_modu() -> bool:
-	return ana != null and ana.get("screen") is BaslikEkrani
+	if ana == null:
+		return false
+	# v5.58: TAM SÜRÜM ekranı da menü gibi: düğmeler gizli, dokunmalar satırlara
+	var se = ana.get("_satin_ekrani")
+	return ana.get("screen") is BaslikEkrani or (se != null and is_instance_valid(se))
 
 
 func _baslik_sayfa() -> String:
