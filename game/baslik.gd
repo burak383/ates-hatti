@@ -1459,7 +1459,7 @@ func _aciklama(id: String) -> String:
 		"magaza":
 			return "Kazandığın krediyle kalıcı yetenek ve karakter al.\nKREDİ %d" % Ayar.kredi
 		"premium":
-			return "Tam sürüm, kredi paketleri ve tüm karakterler.\nÖdeme Google Play ile."
+			return "Tam sürüm, kredi paketleri ve tüm karakterler.\nÖdeme App Store ile." if OS.get_name() == "iOS" else "Tam sürüm, kredi paketleri ve tüm karakterler.\nÖdeme Google Play ile."
 		"gorunum":
 			return "Oyuncu başına karakter seç.\nBazıları kilitli; mağazadan ya da oyunu bitirince açılır."
 		"basla":

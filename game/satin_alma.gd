@@ -1,9 +1,10 @@
-## v5.58-5.59: Google Play satın almaları (yalnız Android; PC ve iOS'ta kilit ve mağaza yok).
+## v5.58-5.60: Google Play (Android) ve App Store (iOS, v5.60) satın almaları. PC'de kilit ve mağaza yok.
 ##   tam_surum        kalıcı: 6. bölüm ve sonrası (ilk UCRETSIZ_BOLUM bölüm ücretsiz)
 ##   tum_karakterler  kalıcı: bütün karakter görünümleri (Gorunum.acik_mi buna da bakar)
 ##   kredi_500/1500/4000  tüketilen: oyun içi mağaza KREDİSİ (Ayar.kredi)
 ## Google Play tarafı: addons/AtesHattiOdeme (kendi eklentimiz, Billing Library 9; kaynak
-## araclar/odeme_eklentisi/). Kalıcılar user://satin.cfg'de saklanır (internet yokken de açık);
+## araclar/odeme_eklentisi/). App Store tarafı: resmi godot-ios-plugins InAppStore (StoreKit),
+## Codemagic derlemesinde ios/plugins/inappstore'a konur (codemagic.yaml). Kalıcılar user://satin.cfg'de saklanır (internet yokken de açık);
 ## açılışta Google'a yeniden sorulur (iade edilmişse kilit geri gelir). Kredi paketinde kredi
 ## önce verilip kaydedilir, sonra ürün tüketilir; verilmiş token'lar kayıtlıdır (iki kez verilmez).
 ##
@@ -18,6 +19,7 @@ const UCRETSIZ_BOLUM := 5
 const KAYIT := "user://satin.cfg"
 const TAM := "tam_surum"
 const KARAKTERLER := "tum_karakterler"
+var MAGAZA_YOK := "APP STORE'A ULAŞILAMADI" if OS.get_name() == "iOS" else "GOOGLE PLAY'E ULAŞILAMADI"
 
 ## Ürünler (Play Console'da aynı kimliklerle). varsayilan: fiyat gelmeden gösterilen.
 const URUNLER := {
@@ -38,6 +40,9 @@ var acik: bool:           ## tam sürüm alındı mı (eski adı)
 	get: return sahip.get(TAM, false)
 var _verilen: Array = []  ## kredisi verilmiş satın alma token'ları
 var _eklenti: Object = null
+var _ios: Object = null           ## v5.60: InAppStore (App Store)
+var _ios_geri_yukleniyor := false
+var _ios_geri_bulunan := 0
 var _sahte := false
 var _test := false
 
@@ -66,6 +71,55 @@ func _ready() -> void:
 		_eklenti.connect("hata", _hata)
 		_eklenti.connect("iptal", _iptal)
 		_baglan()
+	elif Engine.has_singleton("InAppStore"):
+		_ios = Engine.get_singleton("InAppStore")
+		_ios.set_auto_finish_transaction(false)
+		_ios.request_product_info({"product_ids": PackedStringArray(URUNLER.keys())})
+
+
+## v5.60: InAppStore olaylarını her karede toplar (eklenti sinyal değil kuyruk kullanır).
+func _process(_d: float) -> void:
+	if _ios == null:
+		return
+	while _ios.get_pending_event_count() > 0:
+		_ios_olay(_ios.pop_pending_event())
+
+
+func _ios_olay(e: Dictionary) -> void:
+	var tur := str(e.get("type", ""))
+	var sonuc_ := str(e.get("result", ""))
+	var id := str(e.get("product_id", ""))
+	match tur:
+		"product_info":
+			if sonuc_ == "ok":
+				var ids: Array = e.get("ids", [])
+				var fiyatlar: Array = e.get("localized_prices", [])
+				for i in mini(ids.size(), fiyatlar.size()):
+					_fiyat_geldi(str(ids[i]), str(fiyatlar[i]))
+			else:
+				push_warning("app store urun bilgisi: %s" % str(e.get("error", "")))
+		"purchase", "restore":
+			if sonuc_ == "ok":
+				if tur == "restore":
+					_ios_geri_bulunan += 1
+				if URUNLER.get(id, {}).get("tur", "") == "tuketim":
+					_tuketim(id, "ios-" + str(e.get("transaction_id", id)))
+				else:
+					_sahip(id, true)
+					_ios.finish_transaction(id)
+			elif sonuc_ == "completed":
+				_ios_geri_yukleniyor = false
+				mesgul = false
+				durum = "SATIN ALIMLAR YÜKLENDİ" if _ios_geri_bulunan > 0 else "SATIN ALIM BULUNAMADI"
+				degisti.emit()
+			elif sonuc_ == "error":
+				var m := str(e.get("error", "")).to_lower()
+				if "cancel" in m or "iptal" in m:
+					_iptal()
+				else:
+					_hata(-100, str(e.get("error", "")))
+				if id != "":
+					_ios.finish_transaction(id)
 
 
 func _baglan() -> void:
@@ -83,7 +137,7 @@ func _baglan() -> void:
 func gerekli() -> bool:
 	if OS.get_cmdline_user_args().has("--test-botu"):
 		return false
-	return OS.get_name() == "Android" or _test or _sahte
+	return OS.get_name() in ["Android", "iOS"] or _test or _sahte
 
 
 func kilitli(bolum_no: int) -> bool:
@@ -126,8 +180,14 @@ func satin_al(id: String = TAM) -> void:
 		else:
 			_tuketim(id, "sahte-%d" % Time.get_ticks_msec())
 		return
+	if _ios != null:
+		mesgul = true
+		degisti.emit()
+		if _ios.purchase({"product_id": id}) != OK:
+			_hata(-101, "purchase istegi")
+		return
 	if _eklenti == null:
-		durum = "GOOGLE PLAY'E ULAŞILAMADI"
+		durum = MAGAZA_YOK
 		degisti.emit()
 		sonuc.emit("hata", id)
 		return
@@ -145,8 +205,13 @@ func geri_yukle() -> void:
 		durum = "SATIN ALIM BULUNAMADI" if sahip.is_empty() else "SATIN ALIMLAR YÜKLENDİ"
 		degisti.emit()
 		return
+	if _ios != null:
+		_ios_geri_yukleniyor = true
+		_ios_geri_bulunan = 0
+		_ios.restore_purchases()
+		return
 	if _eklenti == null:
-		durum = "GOOGLE PLAY'E ULAŞILAMADI"
+		durum = MAGAZA_YOK
 		degisti.emit()
 		return
 	_baglan()
@@ -202,6 +267,8 @@ func _tuketim(id: String, token: String) -> void:
 	degisti.emit()
 	if _eklenti != null:
 		_eklenti.call("tuket", token)
+	elif _ios != null:
+		_ios.finish_transaction(id)
 
 
 func _tuketildi(_token: String) -> void:
@@ -220,7 +287,7 @@ func _hata(kod: int, mesaj: String) -> void:
 	push_warning("satin alma: %d %s" % [kod, mesaj])
 	match kod:
 		2, -1, 3:     # SERVICE_UNAVAILABLE / SERVICE_DISCONNECTED / BILLING_UNAVAILABLE
-			durum = "GOOGLE PLAY'E ULAŞILAMADI"
+			durum = MAGAZA_YOK
 		4:            # ITEM_UNAVAILABLE
 			durum = "ÜRÜN ŞU AN SATIŞTA DEĞİL"
 		_:

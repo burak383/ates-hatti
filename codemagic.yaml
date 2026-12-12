@@ -1,0 +1,100 @@
+# v5.60: Ateş Hattı iOS -> TestFlight (Codemagic, bulut Mac).
+# Kurulum ve adımlar: IOS_YAYIN.md
+#
+# Codemagic'te bir kez yapılacaklar:
+#   * Teams > Integrations > Developer Portal: App Store Connect API anahtarını "AtesHatti ASC" adıyla ekle
+#   * (isteğe bağlı) Environment variables: APPLE_TEAM_ID = 10 haneli Apple takım kimliğin
+workflows:
+  ios-testflight:
+    name: Ateş Hattı iOS -> TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    integrations:
+      app_store_connect: AtesHatti ASC
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.burak383.ateshatti
+      vars:
+        GODOT_VERSION: "4.7.2"
+        # godot-ios-plugins (InAppStore / StoreKit) sabit sürüm
+        IOS_PLUGINS_COMMIT: "master"
+      xcode: latest
+    cache:
+      cache_paths:
+        - $HOME/godot_cache
+    scripts:
+      - name: Godot ve iOS şablonu
+        script: |
+          set -e
+          mkdir -p "$HOME/godot_cache"
+          cd "$HOME/godot_cache"
+          if [ ! -d "Godot.app" ]; then
+            curl -fsSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+            unzip -q g.zip && rm g.zip
+          fi
+          if [ ! -f "templates/ios.zip" ]; then
+            curl -fsSL -o t.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            unzip -q t.tpz "templates/ios.zip" "templates/version.txt" && rm t.tpz
+          fi
+          T="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$T"
+          cp templates/ios.zip templates/version.txt "$T/"
+          "$HOME/godot_cache/Godot.app/Contents/MacOS/Godot" --version
+
+      - name: InAppStore eklentisi (StoreKit)
+        script: |
+          set -e
+          C="$HOME/godot_cache/inappstore-${GODOT_VERSION}"
+          if [ ! -d "$C/inappstore.release.xcframework" ]; then
+            brew list scons >/dev/null 2>&1 || brew install scons
+            rm -rf "$HOME/ios-plugins"
+            git clone https://github.com/godot-sdk-integrations/godot-ios-plugins "$HOME/ios-plugins"
+            cd "$HOME/ios-plugins"
+            git checkout "$IOS_PLUGINS_COMMIT"
+            rm -rf godot
+            git clone --depth 1 --branch "${GODOT_VERSION}-stable" https://github.com/godotengine/godot godot
+            # Godot başlıklarını üretmek için motoru iOS'a bir kez derle (önbelleğe alınır)
+            (cd godot && scons platform=ios target=template_release -j"$(sysctl -n hw.ncpu)")
+            ./scripts/generate_xcframework.sh inappstore release 4.0
+            mkdir -p "$C"
+            cp -R bin/inappstore.release.xcframework "$C/"
+            cp plugins/inappstore/inappstore.gdip "$C/"
+          fi
+          P="$CM_BUILD_DIR/ios/plugins/inappstore"
+          mkdir -p "$P"
+          cp -R "$C/inappstore.release.xcframework" "$P/"
+          cp -R "$C/inappstore.release.xcframework" "$P/inappstore.debug.xcframework"
+          cp "$C/inappstore.gdip" "$P/"
+          ls -la "$P"
+
+      - name: Godot iOS dışa aktarım
+        script: |
+          set -e
+          cd "$CM_BUILD_DIR"
+          G="$HOME/godot_cache/Godot.app/Contents/MacOS/Godot"
+          TEAM="${APPLE_TEAM_ID:-AAAAAAAAAA}"
+          sed -i '' "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"$TEAM\"/" export_presets.cfg
+          sed -i '' "s/^application\/version=.*/application\/version=\"$BUILD_NUMBER\"/" export_presets.cfg
+          grep -n "bundle_identifier\|short_version\|application/version\|plugins/" export_presets.cfg
+          "$G" --headless --path . --import || true
+          mkdir -p build/ios
+          "$G" --headless --path . --export-release "iOS" build/ios/AtesHatti.ipa
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" build/ios/AtesHatti/AtesHatti-Info.plist || true
+          grep -c "inappstore" build/ios/AtesHatti.xcodeproj/project.pbxproj
+
+      - name: İmza ve IPA
+        script: |
+          set -e
+          cd "$CM_BUILD_DIR"
+          xcode-project use-profiles --project build/ios/AtesHatti.xcodeproj
+          xcode-project build-ipa --project build/ios/AtesHatti.xcodeproj --scheme AtesHatti
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

@@ -114,7 +114,7 @@ func _guncelle() -> void:
 		_durum.text = _tesekkur_yazi
 		_durum.color = YESIL
 	elif Satin.mesgul:
-		_durum.text = "GOOGLE PLAY AÇILIYOR..."
+		_durum.text = "APP STORE AÇILIYOR..." if OS.get_name() == "iOS" else "GOOGLE PLAY AÇILIYOR..."
 		_durum.color = SARI
 	else:
 		_durum.text = Satin.durum
