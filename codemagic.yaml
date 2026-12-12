@@ -12,9 +12,10 @@ workflows:
     integrations:
       app_store_connect: AtesHatti ASC
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.burak383.ateshatti
+      # İmzalama: sertifika ve App Store profili "İmza ve IPA" adımında API anahtarıyla
+      # otomatik bulunur / oluşturulur. CERTIFICATE_PRIVATE_KEY "ios_imza" grubunda (IOS_YAYIN.md).
+      groups:
+        - ios_imza
       vars:
         GODOT_VERSION: "4.7.2"
         # godot-ios-plugins (InAppStore / StoreKit) sabit sürüm
@@ -87,6 +88,12 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
+          keychain initialize
+          app-store-connect fetch-signing-files "com.burak383.ateshatti" \
+            --type IOS_APP_STORE \
+            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY \
+            --create
+          keychain add-certificates
           xcode-project use-profiles --project build/ios/AtesHatti.xcodeproj
           xcode-project build-ipa --project build/ios/AtesHatti.xcodeproj --scheme AtesHatti
 
