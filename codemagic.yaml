@@ -95,7 +95,12 @@ workflows:
             --create
           keychain add-certificates
           xcode-project use-profiles --project build/ios/AtesHatti.xcodeproj
-          xcode-project build-ipa --project build/ios/AtesHatti.xcodeproj --scheme AtesHatti
+          if ! xcode-project build-ipa --project build/ios/AtesHatti.xcodeproj --scheme AtesHatti; then
+            echo "=============== XCODE HATALARI ==============="
+            grep -h -B2 -A2 -E "error:|Undefined symbol|ld: " /tmp/xcodebuild_logs/*.log | head -120 || true
+            echo "=============================================="
+            exit 1
+          fi
 
     artifacts:
       - build/ios/ipa/*.ipa
