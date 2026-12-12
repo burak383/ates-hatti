@@ -49,6 +49,7 @@ var meydan_i := 0               # v5.21: MEYDAN OKUMA satırında seçili görev
 var surum := ""
 var satir_adim := 15.0          # row spacing of the current page
 
+var acilis_sayfa := ""          # v5.59: açılışta doğrudan bu sayfa (MAĞAZA dönüşü)
 var sayfa := "ana"              # ana / ayar / kontrol
 var satir := 0
 var held := 0
@@ -157,11 +158,12 @@ const IKON := {
 	"kisi": ["..#####..", ".#######.", ".#######.", ".#######.", "..#####..", ".........", ".#######.", "#########", "#########"],
 	"kupa": ["#########", "#.#####.#", "#.#####.#", ".#######.", "..#####..", "...###...", "....#....", "...###...", "..#####.."],
 	"kumanda": [".........", ".#######.", "##.#.#.##", "#.###.#.#", "##.#.#.##", "#########", "#.##.##.#", ".#.....#.", "........."],
+	"para": ["..#####..", ".##...##.", "##.###.##", "##.#...##", "##.###.##", "##...#.##", "##.###.##", ".##...##.", "..#####.."],
 	"yildiz": ["....#....", "....#....", "...###...", "#########", ".#######.", "..#####..", "..##.##..", ".##...##.", ".#.....#."],
 }
 ## Ana menü satırı -> ikon
 const IKON_SATIR := {
-	"basla": "oynat", "ayarlar": "disli", "diger": "liste", "modlar": "yildiz", "cikis": "guc",
+	"basla": "oynat", "ayarlar": "disli", "diger": "liste", "modlar": "yildiz", "cikis": "guc", "premium": "para",
 }
 const CELIK_YAZI := Color("e6dfcf")
 ## v5.43 (2. tur): plaka ölçüleri. Yazı (KUCUK): büyük harf yüksekliği 10, aksan üstte 3-4 (İ Ö Ü: 3, Ğ: 4),
@@ -666,6 +668,8 @@ func _ready() -> void:
 	if a.has("--baslik-iki"):
 		Ayar.oyuncu_sayisi = 2
 	_sayfa_kur("uyari" if uyari_goster else ("ana" if giris_atla else "giris"))
+	if acilis_sayfa != "":
+		_sayfa_kur(acilis_sayfa)    # v5.59: MAĞAZA'dan dönünce geldiği sayfa
 	# test: --baslik-sayfa ana|diger|hazir|ayar|kontrol|jenerik|isik|uyari|modlar|magaza|enler açar
 	var bi := a.find("--baslik-sayfa")
 	if bi >= 0 and bi + 1 < a.size():
@@ -884,6 +888,9 @@ func _sayfa_kur(ad: String) -> void:
 			# v5.43 (2. tur): 5 satır; TEK OYUNCU | İKİ OYUNCU yan yana yarım plakalar (sol / sağ seçer)
 			satirlar = [["basla", "TEK OYUNCU"], ["modlar", "ÖZEL MODLAR"], ["ayarlar", "AYARLAR"],
 				["diger", "DİĞER"]]
+			# v5.59: Google Play MAĞAZASI (Android): tam sürüm, kredi, karakterler
+			if Satin.gerekli():
+				satirlar.insert(2, ["premium", "MAĞAZA"])
 			if not MOBIL:      # v5.52: iOS'ta çıkış yok
 				satirlar.append(["cikis", "ÇIKIŞ"])
 		"diger":
@@ -943,6 +950,8 @@ func _sayfa_kur(ad: String) -> void:
 			for g in Gorunum.LISTE:
 				if str(g.kilit) == "magaza":
 					satirlar.append(["g_" + str(g.id), "KARAKTER: " + str(g.ad)])
+			if Satin.gerekli():
+				satirlar.append(["premium", "KREDİ SATIN AL"])
 			satirlar.append(["geri", "GERİ"])
 		"kontrol", "jenerik":
 			genislik = 380.0
@@ -1359,7 +1368,7 @@ func _isik_deger(id: String) -> String:
 func _deger(id: String) -> String:
 	# Mağaza satırı: takılıysa TAKILI, alınmışsa ALINDI, değilse fiyat.
 	if id.begins_with("g_"):
-		if id.substr(2) in Ayar.gorunum_acik:
+		if Gorunum.acik_mi(id.substr(2)):
 			return "ALINDI"
 		return "%d KR" % int(Gorunum.bul(id.substr(2)).fiyat)
 	if id == "k1" or id == "k2":
@@ -1449,6 +1458,8 @@ func _aciklama(id: String) -> String:
 			return "Klasik Contra: her zorlukta tek vuruşta ölürsün.\nKarşılığında bölüm kredisi 1,5 kat."
 		"magaza":
 			return "Kazandığın krediyle kalıcı yetenek ve karakter al.\nKREDİ %d" % Ayar.kredi
+		"premium":
+			return "Tam sürüm, kredi paketleri ve tüm karakterler.\nÖdeme Google Play ile."
 		"gorunum":
 			return "Oyuncu başına karakter seç.\nBazıları kilitli; mağazadan ya da oyunu bitirince açılır."
 		"basla":
@@ -1881,6 +1892,9 @@ func _sec(id: String) -> void:
 		_guncelle()
 		return
 	match id:
+		"premium":
+			Ses.play("menu")
+			secim.emit("premium")
 		"magaza":
 			Ses.play("menu")
 			_sayfa_kur("magaza")

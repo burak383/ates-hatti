@@ -896,5 +896,22 @@
 "ÖDEME BEKLENİYOR. ONAYLANINCA AÇILACAK": "PAYMENT PENDING. UNLOCKS WHEN CONFIRMED",
 "ÜRÜN ŞU AN SATIŞTA DEĞİL": "NOT AVAILABLE RIGHT NOW",
 "SATIN AL": "BUY",
-"SATIN ALMA TAMAMLANAMADI": "PURCHASE COULD NOT BE COMPLETED"
+"SATIN ALMA TAMAMLANAMADI": "PURCHASE COULD NOT BE COMPLETED",
+"KREDİN": "YOUR CREDITS",
+"TEŞEKKÜRLER!": "THANK YOU!",
+"TEŞEKKÜRLER! KARAKTERLER AÇILDI": "THANK YOU! CHARACTERS UNLOCKED",
+"KREDİ SATIN AL": "BUY CREDITS",
+"500 KREDİ": "500 CREDITS",
+"1500 KREDİ": "1500 CREDITS",
+"4000 KREDİ": "4000 CREDITS",
+"TÜM KARAKTERLER": "ALL CHARACTERS",
+"SATIN ALIMLAR YÜKLENDİ": "PURCHASES RESTORED",
+"6. bölümden 21. bölüme kadar her şey açılır.": "Unlocks everything from level 6 to level 21.",
+"Mağazada yetenek ve karakter almak için.": "To buy perks and characters in the shop.",
+"500'lük pakete göre %28 daha fazla kredi.": "28% more credits than the 500 pack.",
+"Bütün mağazaya yeter. En avantajlı paket.": "Enough for the whole shop. Best value.",
+"Kamuflaj, Mor Muhafız, Öncü-07 ve Kızıl Muhafız hemen açılır.": "Camo, Purple Guard, Vanguard-07 and Crimson Guard unlock at once.",
+"Tam sürüm, kredi paketleri ve tüm karakterler.\nÖdeme Google Play ile.": "Full version, credit packs and all characters.\nPaid via Google Play.",
+"OYUNU BİR KEZ BİTİR YA DA MAĞAZA": "FINISH THE GAME ONCE OR SHOP",
+"OYUNU ZOR'DA BİTİR YA DA MAĞAZA": "FINISH ON HARD OR SHOP"
 }

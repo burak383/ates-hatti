@@ -6,6 +6,7 @@ import com.android.billingclient.api.BillingClient.BillingResponseCode
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.ConsumeParams
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
@@ -18,39 +19,53 @@ import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
 
 /**
- * Ateş Hattı: the single one-time purchase that unlocks the full game.
+ * Ateş Hattı: Google Play satın almaları (v5.59).
  *
- * GDScript side (game/satin_alma.gd):
- *   baslat(urun_id)  -> connects, reads the price and the purchases the user already owns
- *   satin_al()       -> opens Google Play's purchase sheet
- *   yenile()         -> asks Google Play again which purchases the user owns
+ * Kalıcı ürünler (tam sürüm, karakterler) onaylanır (acknowledge) ve "sahip" ile bildirilir.
+ * Tüketilen ürünler (kredi paketleri) "tuketim(id, token)" ile bildirilir; oyun krediyi verip
+ * kaydettikten SONRA tuket(token) çağırır. Böylece uygulama arada kapanırsa kredi kaybolmaz,
+ * token oyunda kayıtlı olduğu için de iki kez verilmez.
  *
- * Signals:
- *   fiyat(String)              the product's localized price, e.g. "₺99,99"
- *   sahip(Boolean)             true when the user owns the product (purchased, acknowledged here)
- *   bekliyor()                 the purchase is pending (e.g. paid in cash at a store)
- *   hata(Int, String)          billing response code + debug message
- *   iptal()                    the user closed the purchase sheet
+ * GDScript (game/satin_alma.gd):
+ *   baslat(kalicilar_csv, tuketilenler_csv)
+ *   satin_al(urun_id)
+ *   yenile()
+ *   tuket(token)
+ *
+ * Sinyaller:
+ *   fiyat(id: String, fiyat: String)
+ *   sahip(id: String, var_mi: Boolean)   kalıcı ürün için; yenile() her kalıcı ürün için bir kez yollar
+ *   tuketim(id: String, token: String)   ödenmiş, henüz tüketilmemiş kredi paketi
+ *   tuketildi(token: String)
+ *   bekliyor(id: String)
+ *   hata(kod: Int, mesaj: String)
+ *   iptal()
  */
 class AtesHattiOdeme(godot: Godot) : GodotPlugin(godot), PurchasesUpdatedListener {
 
     private var client: BillingClient? = null
-    private var urunId: String = ""
-    private var urun: ProductDetails? = null
+    private var kalicilar: List<String> = emptyList()
+    private var tuketilenler: List<String> = emptyList()
+    private val urunler = HashMap<String, ProductDetails>()
 
     override fun getPluginName() = "AtesHattiOdeme"
 
     override fun getPluginSignals(): MutableSet<SignalInfo> = mutableSetOf(
-        SignalInfo("fiyat", String::class.java),
-        SignalInfo("sahip", java.lang.Boolean::class.java),
-        SignalInfo("bekliyor"),
+        SignalInfo("fiyat", String::class.java, String::class.java),
+        SignalInfo("sahip", String::class.java, java.lang.Boolean::class.java),
+        SignalInfo("tuketim", String::class.java, String::class.java),
+        SignalInfo("tuketildi", String::class.java),
+        SignalInfo("bekliyor", String::class.java),
         SignalInfo("hata", Integer::class.java, String::class.java),
         SignalInfo("iptal"),
     )
 
+    private fun liste(csv: String) = csv.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+
     @UsedByGodot
-    fun baslat(id: String) {
-        urunId = id
+    fun baslat(kalici: String, tuketilen: String) {
+        kalicilar = liste(kalici)
+        tuketilenler = liste(tuketilen)
         val act = activity ?: return
         if (client == null) {
             client = BillingClient.newBuilder(act)
@@ -74,7 +89,7 @@ class AtesHattiOdeme(godot: Godot) : GodotPlugin(godot), PurchasesUpdatedListene
             }
 
             override fun onBillingServiceDisconnected() {
-                // enableAutoServiceReconnection() reconnects on the next call.
+                // enableAutoServiceReconnection() bir sonraki çağrıda yeniden bağlanır.
             }
         })
     }
@@ -86,26 +101,23 @@ class AtesHattiOdeme(godot: Godot) : GodotPlugin(godot), PurchasesUpdatedListene
 
     private fun urunBilgisi() {
         val c = client ?: return
+        val hepsi = kalicilar + tuketilenler
+        if (hepsi.isEmpty()) return
         val params = QueryProductDetailsParams.newBuilder()
-            .setProductList(
-                listOf(
-                    QueryProductDetailsParams.Product.newBuilder()
-                        .setProductId(urunId)
-                        .setProductType(BillingClient.ProductType.INAPP)
-                        .build()
-                )
-            )
+            .setProductList(hepsi.map {
+                QueryProductDetailsParams.Product.newBuilder()
+                    .setProductId(it)
+                    .setProductType(BillingClient.ProductType.INAPP)
+                    .build()
+            })
             .build()
         c.queryProductDetailsAsync(params) { result, sonuc ->
             if (result.responseCode == BillingResponseCode.OK) {
-                val pd = sonuc.productDetailsList.firstOrNull { it.productId == urunId }
-                urun = pd
-                val fiyat = pd?.oneTimePurchaseOfferDetailsList?.firstOrNull()?.formattedPrice
-                    ?: pd?.oneTimePurchaseOfferDetails?.formattedPrice
-                if (fiyat != null) {
-                    emitSignal("fiyat", fiyat)
-                } else {
-                    emitSignal("hata", BillingResponseCode.ITEM_UNAVAILABLE, "urun bulunamadi: $urunId")
+                for (pd in sonuc.productDetailsList) {
+                    urunler[pd.productId] = pd
+                    val f = pd.oneTimePurchaseOfferDetailsList?.firstOrNull()?.formattedPrice
+                        ?: pd.oneTimePurchaseOfferDetails?.formattedPrice
+                    if (f != null) emitSignal("fiyat", pd.productId, f)
                 }
             } else {
                 emitSignal("hata", result.responseCode, result.debugMessage)
@@ -121,7 +133,7 @@ class AtesHattiOdeme(godot: Godot) : GodotPlugin(godot), PurchasesUpdatedListene
             .build()
         c.queryPurchasesAsync(params) { result, liste ->
             if (result.responseCode == BillingResponseCode.OK) {
-                isle(liste, false)
+                isle(liste, true)
             } else {
                 emitSignal("hata", result.responseCode, result.debugMessage)
             }
@@ -129,17 +141,17 @@ class AtesHattiOdeme(godot: Godot) : GodotPlugin(godot), PurchasesUpdatedListene
     }
 
     @UsedByGodot
-    fun satin_al() {
+    fun satin_al(id: String) {
         val c = client
         val act = activity
-        val pd = urun
         if (c == null || act == null || !c.isReady) {
             emitSignal("hata", BillingResponseCode.SERVICE_DISCONNECTED, "baglanti yok")
-            if (urunId.isNotEmpty()) baslat(urunId)
+            baslat(kalicilar.joinToString(","), tuketilenler.joinToString(","))
             return
         }
+        val pd = urunler[id]
         if (pd == null) {
-            emitSignal("hata", BillingResponseCode.ITEM_UNAVAILABLE, "urun bilgisi yok")
+            emitSignal("hata", BillingResponseCode.ITEM_UNAVAILABLE, "urun bilgisi yok: $id")
             urunBilgisi()
             return
         }
@@ -154,40 +166,52 @@ class AtesHattiOdeme(godot: Godot) : GodotPlugin(godot), PurchasesUpdatedListene
         }
     }
 
+    @UsedByGodot
+    fun tuket(token: String) {
+        val c = client ?: return
+        c.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build()) { result, t ->
+            if (result.responseCode == BillingResponseCode.OK) {
+                emitSignal("tuketildi", t)
+            } else {
+                emitSignal("hata", result.responseCode, result.debugMessage)
+            }
+        }
+    }
+
     override fun onPurchasesUpdated(result: BillingResult, purchases: MutableList<Purchase>?) {
         when (result.responseCode) {
-            BillingResponseCode.OK -> isle(purchases ?: emptyList(), true)
+            BillingResponseCode.OK -> isle(purchases ?: emptyList(), false)
             BillingResponseCode.USER_CANCELED -> emitSignal("iptal")
-            BillingResponseCode.ITEM_ALREADY_OWNED -> {
-                emitSignal("sahip", true)
-                yenile()
-            }
+            BillingResponseCode.ITEM_ALREADY_OWNED -> yenile()
             else -> emitSignal("hata", result.responseCode, result.debugMessage)
         }
     }
 
-    /** Looks at the purchases for our product: owned / pending / none. */
-    private fun isle(liste: List<Purchase>, satinAlmadan: Boolean) {
-        var sahipMi = false
-        var bekliyorMu = false
+    /** tumu = true: Google'ın bütün listesi (sahip olunmayan kalıcılar için de "sahip false" yollanır). */
+    private fun isle(liste: List<Purchase>, tumu: Boolean) {
+        val sahipOlunan = HashSet<String>()
         for (p in liste) {
-            if (!p.products.contains(urunId)) continue
-            when (p.purchaseState) {
-                Purchase.PurchaseState.PURCHASED -> {
-                    sahipMi = true
-                    if (!p.isAcknowledged) onayla(p.purchaseToken)
+            for (id in p.products) {
+                when (p.purchaseState) {
+                    Purchase.PurchaseState.PURCHASED -> {
+                        if (id in tuketilenler) {
+                            emitSignal("tuketim", id, p.purchaseToken)
+                        } else {
+                            sahipOlunan.add(id)
+                            if (!p.isAcknowledged) onayla(p.purchaseToken)
+                        }
+                    }
+                    Purchase.PurchaseState.PENDING -> emitSignal("bekliyor", id)
                 }
-                Purchase.PurchaseState.PENDING -> bekliyorMu = true
             }
         }
-        when {
-            sahipMi -> emitSignal("sahip", true)
-            bekliyorMu -> emitSignal("bekliyor")
-            !satinAlmadan -> emitSignal("sahip", false)
+        for (id in kalicilar) {
+            if (id in sahipOlunan) emitSignal("sahip", id, true)
+            else if (tumu) emitSignal("sahip", id, false)
         }
     }
 
-    /** Google refunds a purchase that is not acknowledged within 3 days. */
+    /** Google, 3 gün içinde onaylanmayan satın almayı iade eder. */
     private fun onayla(token: String) {
         val c = client ?: return
         val params = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build()

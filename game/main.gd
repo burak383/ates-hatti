@@ -38,7 +38,7 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v5.58"
+const SURUM := "v5.59"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
@@ -133,6 +133,11 @@ func _ready() -> void:
 		await _hikaye_goster(an)
 		get_tree().quit()
 		return
+	if args.has("satin-magaza"):
+		# v5.59 test: --satin-magaza 1  doğrudan MAĞAZA ekranı
+		await _satin_ekrani_ac("magaza", 0)
+		_show_title()
+		return
 	if args.has("satin-ekrani"):
 		# v5.58 test: --satin-ekrani N  N. bölüme menüden gidiyormuş gibi (kilit ekranı)
 		_bolume_git(clampi(int(args["satin-ekrani"]) - 1, 0, levels.size() - 1))
@@ -175,7 +180,7 @@ func _parse_args() -> Dictionary:
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
 		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "meydan", "yedek", "dron", "x", "otopilot", "silah", "seviye", "vurulma-log", "donma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
-				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "hikaye-test", "grafik", "olcum", "bellek-rapor", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor", "satin-ekrani"] and i + 1 < a.size():
+				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "hikaye-test", "grafik", "olcum", "bellek-rapor", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor", "satin-ekrani", "satin-magaza"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -710,7 +715,7 @@ func _level_adi(i: int, derece := true) -> String:
 	return adi
 
 
-func _show_title() -> void:
+func _show_title(sayfa := "") -> void:
 	_clear_screen()
 	_bolumu_kapat()
 	carry = {}
@@ -726,6 +731,7 @@ func _show_title() -> void:
 	b.pickable = pickable
 	b.level_i = level_i
 	b.surum = SURUM
+	b.acilis_sayfa = sayfa
 	b.giris_atla = args.has("menu") or not ilk_baslik
 	# v5.32: ilk açılışta ışığa duyarlılık uyarısı (bir kez; test / bot koşularında yok)
 	b.uyari_goster = ilk_baslik and not Ayar.isik_uyarisi_goruldu and not _test_kosusu()
@@ -755,6 +761,12 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 	if ne == "testbotu":
 		Ayar.kaydet()
 		_bot_kur()
+		return
+	if ne == "premium":
+		# v5.59: Google Play MAĞAZASI; kapanınca menüde geldiği sayfaya dönülür
+		var donus := b.sayfa
+		await _satin_ekrani_ac("magaza", 0)
+		_show_title(donus)
 		return
 	# Başlık menüsünden mod seçimi: hikaye (varsayılan), arcade, meydan.
 	oyun_modu = "hikaye"
@@ -796,6 +808,12 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 func _kilit_ac(n: int) -> bool:
 	if not Satin.kilitli(n):
 		return true
+	var acildi: bool = await _satin_ekrani_ac("kilit", n)
+	return acildi and not Satin.kilitli(n)
+
+
+## v5.58-5.59: satın alma ekranı ("kilit": bölüm kilidi, "magaza": MAĞAZA). Kapanınca true = tam sürüm açık.
+func _satin_ekrani_ac(mod: String, n: int) -> bool:
 	await _karart()
 	_bolumu_kapat()
 	_clear_screen()
@@ -803,6 +821,7 @@ func _kilit_ac(n: int) -> bool:
 	root.add_child(_backdrop())
 	var k := SatinEkrani.new()
 	k.input_source = _read_input
+	k.mod = mod
 	k.bolum_no = n
 	root.add_child(k)
 	screen = root
@@ -813,7 +832,7 @@ func _kilit_ac(n: int) -> bool:
 	_satin_ekrani = null
 	await _karart()
 	_clear_screen()
-	return acildi and not Satin.kilitli(n)
+	return acildi
 
 
 var _satin_ekrani: SatinEkrani = null

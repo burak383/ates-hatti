@@ -90,7 +90,7 @@ static func sira(id: String) -> int:
 
 
 static func acik_mi(id: String) -> bool:
-	if tum_acik or id in zorla or id in Ayar.gorunum_acik:
+	if tum_acik or id in zorla or id in Ayar.gorunum_acik or Satin.karakterler_acik():
 		return true
 	return str(bul(id).kilit) == "acik"
 
@@ -102,9 +102,9 @@ static func kilit_yazisi(id: String) -> String:
 		"magaza":
 			return "MAĞAZADAN AL: %d KREDİ" % int(g.fiyat)
 		"bitir":
-			return "OYUNU BİR KEZ BİTİR"
+			return "OYUNU BİR KEZ BİTİR" + (" YA DA MAĞAZA" if Satin.gerekli() else "")
 		"zor":
-			return "OYUNU ZOR'DA BİTİR"
+			return "OYUNU ZOR'DA BİTİR" + (" YA DA MAĞAZA" if Satin.gerekli() else "")
 	return ""
 
 
@@ -229,7 +229,7 @@ static func satin_al(id: String) -> String:
 	var g := bul(id)
 	if str(g.kilit) != "magaza":
 		return ""
-	if id in Ayar.gorunum_acik:
+	if id in Ayar.gorunum_acik or Satin.karakterler_acik():
 		return "zaten"
 	if Ayar.kredi < int(g.fiyat):
 		return "yetmez"
