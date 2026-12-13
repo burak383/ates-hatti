@@ -198,6 +198,8 @@ static func _sar(s: String, genis: int) -> Array:
 
 
 func _physics_process(_delta: float) -> void:
+	if is_queued_for_deletion() or (dunya != null and (not is_instance_valid(dunya) or dunya.is_queued_for_deletion())):
+		return    # v5.63: bölüm kapanıyor (menüye dönüş): atla_cb'yi çağırma
 	if dunya != null and is_instance_valid(dunya) and dunya.duraklatildi:
 		return
 	var atla := atla_cb.is_valid() and bool(atla_cb.call()) and _basladi

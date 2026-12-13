@@ -38,7 +38,7 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v5.62"
+const SURUM := "v5.63"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
@@ -402,7 +402,10 @@ func _telsiz_giris(bolum: int) -> void:
 	dunya.add_child(kat)
 	var k := TelsizKutusu.new()
 	k.dunya = dunya
+	# v5.63: menüye dönüşte dunya null olurken kutu o kare hâlâ çalışabilir (iOS'ta null erişimi çöktürüyordu)
 	k.atla_cb = func() -> bool:
+		if dunya == null or not is_instance_valid(dunya) or dunya.is_queued_for_deletion():
+			return false
 		for o in dunya.oyuncular:
 			if o.girdi.yeni_basildi(Girdi.ATES):
 				return true
@@ -414,6 +417,8 @@ func _telsiz_giris(bolum: int) -> void:
 ## Açık bölümü (hangi motorda olursa) kapatır.
 func _bolumu_kapat() -> void:
 	if dunya and is_instance_valid(dunya):
+		# v5.63: silinene kadar kalan karede çocuklar (telsiz vb.) çalışmasın; dunya artık null
+		dunya.process_mode = Node.PROCESS_MODE_DISABLED
 		dunya.queue_free()
 	dunya = null
 	OnYukleyici.birak()    # v5.53: bölümün dokuları bırakılır

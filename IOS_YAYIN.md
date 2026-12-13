@@ -5,7 +5,7 @@ iOS uygulaması yalnızca Mac'te derlenebildiği için derlemeyi **Codemagic**'i
 
 Uygulama bilgileri:
 - Paket kimliği (Bundle ID): `com.burak383.ateshatti`
-- Sürüm: 5.62 (yapı numarasını Codemagic her derlemede kendisi artırır)
+- Sürüm: 5.63 (yapı numarasını Codemagic her derlemede kendisi artırır)
 - Satın almalar Android'dekiyle aynı (oyun kodu `game/satin_alma.gd`, iOS'ta StoreKit)
 
 ---
