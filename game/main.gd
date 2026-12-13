@@ -38,7 +38,7 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v5.60"
+const SURUM := "v5.62"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
@@ -180,12 +180,17 @@ func _parse_args() -> Dictionary:
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
 		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "meydan", "yedek", "dron", "x", "otopilot", "silah", "seviye", "vurulma-log", "donma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
-				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "hikaye-test", "grafik", "olcum", "bellek-rapor", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor", "satin-ekrani", "satin-magaza"] and i + 1 < a.size():
+				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "hikaye-test", "grafik", "olcum", "bellek-rapor", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor", "satin-ekrani", "satin-magaza", "magaza-goruntu", "magaza-ad", "magaza-kare", "kalite"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
 			out[k] = true
 		i += 1
+	if out.has("magaza-goruntu"):
+		# v5.61: mağaza ekran görüntüsü kipi (bkz. Ekran._magaza_goruntusu): temiz görünüm, YÜKSEK kalite
+		Ayar.grafik_hd = true
+		if not out.has("kalite"):
+			Ayar.kalite = 2
 	if out.has("input"):
 		_load_script(out.input)
 	if out.has("trace"):
@@ -309,14 +314,14 @@ func _yeni_motor() -> void:
 		DusenEsya.test_yerlestir(dunya)
 	dunya.kontrol_noktasi.connect(func(x): resume = {"level": level_i, "x": x})
 	dunya.egitim = Ayar.egitim and not Ayar.egitim_bitti and not bot and not pilot \
-			and script_steps.is_empty() and not args.has("sahnesiz") or args.has("egitim")
+			and script_steps.is_empty() and not args.has("sahnesiz") and not args.has("magaza-goruntu") or args.has("egitim")
 	if not dunya.egitim and not resume.has("x"):
 		if d.n == 1:
 			dunya.ipucu = "KAÇIŞ: C / LB-RB" + (" / AŞAĞI+ZIPLA" if Ayar.asagi_zipla_atil else "") + " = ATIL"
 		elif d.n == 3:
 			dunya.ipucu = "LAZER IŞINI: YERE YAT, ALTINDAN GEÇER"
 	# Arcade ve meydan okumada eğitim görevleri ve ipuçları gösterilmez.
-	if oyun_modu != "hikaye":
+	if oyun_modu != "hikaye" or args.has("magaza-goruntu"):
 		dunya.egitim = false
 		dunya.ipucu = ""
 	dunya.bitti.connect(_on_finished)
@@ -1170,6 +1175,8 @@ func _load_pad_config() -> Dictionary:
 
 ## v5.44: telsiz konuşmaları yalnız hikâye modunda (test bayrağı --telsiz-test botta / arcade'de de açar).
 func _telsiz_acik() -> bool:
+	if args.has("magaza-goruntu"):
+		return false
 	if args.has("telsiz-test"):
 		return true
 	return Ayar.telsiz and oyun_modu == "hikaye" and bot == null

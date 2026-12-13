@@ -12,6 +12,7 @@ uniform vec2 kaynak = vec2(426.0, 240.0);   // render target size in texels
 uniform vec2 oyun = vec2(426.0, 240.0);     // the game's size in game pixels
 uniform float olcek = 1.0;                  // screen pixels per texel
 uniform float efekt = 0.0;                  // 0 classic .. 1 HD-2D
+uniform float bloom_ac = 1.0;               // v5.61: 0 = no bloom taps (ORTA quality), 1 = bloom
 uniform float bloom_guc = 0.38;
 uniform float bloom_esik = 0.8;
 uniform float vinyet = 0.28;
@@ -36,16 +37,19 @@ void fragment() {
 	if (efekt > 0.0) {
 		// bloom: three rings of 8 taps, 1.5 / 3.5 / 7 game pixels out
 		// (v5.19: yönler sabit tabloda; eskiden her pikselde 24 sin/cos)
-		vec3 b = parlak_kisim(renk.rgb) * 1.2;
-		float top = 1.2 + 8.0 * (1.0 + 0.7 + 0.4);
-		vec2 gp = 1.0 / oyun;
-		for (int i = 0; i < 8; i++) {
-			b += parlak_kisim(texture(TEXTURE, UV + YON0[i] * 1.5 * gp).rgb);
-			b += parlak_kisim(texture(TEXTURE, UV + YON1[i] * 3.5 * gp).rgb) * 0.7;
-			b += parlak_kisim(texture(TEXTURE, UV + YON0[i] * 7.0 * gp).rgb) * 0.4;
+		vec3 c = renk.rgb;
+		if (bloom_ac > 0.5) {
+			vec3 b = parlak_kisim(renk.rgb) * 1.2;
+			float top = 1.2 + 8.0 * (1.0 + 0.7 + 0.4);
+			vec2 gp = 1.0 / oyun;
+			for (int i = 0; i < 8; i++) {
+				b += parlak_kisim(texture(TEXTURE, UV + YON0[i] * 1.5 * gp).rgb);
+				b += parlak_kisim(texture(TEXTURE, UV + YON1[i] * 3.5 * gp).rgb) * 0.7;
+				b += parlak_kisim(texture(TEXTURE, UV + YON0[i] * 7.0 * gp).rgb) * 0.4;
+			}
+			b /= top;
+			c += b * bloom_guc * 2.2 * efekt;
 		}
-		b /= top;
-		vec3 c = renk.rgb + b * bloom_guc * 2.2 * efekt;
 		// grade
 		float l = dot(c, vec3(0.299, 0.587, 0.114));
 		c = mix(vec3(l), c, mix(1.0, doygunluk, efekt));

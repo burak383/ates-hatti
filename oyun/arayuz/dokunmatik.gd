@@ -124,7 +124,25 @@ func _yerlestir() -> void:
 	_serit_hesapla()
 	_stick_alan = Rect2(s.position.x, s.position.y + s.size.y * 0.3, s.size.x * 0.42, s.size.y * 0.7)
 	_doku.clear()
+	_doku_isit()
 	queue_redraw()
+
+
+## v5.62: basılı / bırakılmış düğme dokuları baştan üretilir: ilk dokunuşta (LANCZOS yeniden boyutlama
+## + doku yükleme, telefonda birkaç ms) takılma olmasın; hızlı art arda dokunuşta her yeni durum için olurdu.
+func _doku_isit() -> void:
+	if not gorunur_mu():
+		return
+	for bas in [false, true]:
+		_doku_al("stick_taban", _stick_r, "", bas)
+		_doku_al("stick_ok", _stick_r, "", bas)
+		_doku_al("stick_kol", _stick_r * 0.45, "", bas)
+		for id in _kontrol:
+			var c: Array = _kontrol[id]
+			_doku_al(id, float(c[1]), id, bas)
+		for id in ["start", "select"]:
+			var c: Array = _kontrol[id]
+			_doku_al(id, float(c[1]), "devam" if id == "start" else "menu", bas)
 
 
 ## v5.53: DURAKLAT / SİLAH, HUD'un (skor / 1UP, resmin üst ~32 oyun pikseli) üstüne binmesin:
@@ -357,7 +375,9 @@ func _esitle() -> void:
 			if v.length() >= 0.3 * r:
 				var ax := absf(v.x)
 				var ay := absf(v.y)
-				if ax >= 0.414 * ay:
+				# v5.62: aşağı bölgesi geniş (35 derece): yere yatmak için joystick'i tam dik tutmak gerekmesin
+				var yatay_sinir := 0.7 if v.y > 0.0 else 0.414
+				if ax >= yatay_sinir * ay:
 					olmali["right" if v.x > 0.0 else "left"] = true
 				if ay >= 0.414 * ax:
 					olmali["down" if v.y > 0.0 else "up"] = true

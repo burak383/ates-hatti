@@ -914,11 +914,11 @@ func _sayfa_kur(ad: String) -> void:
 				["ayar2", "GÖRÜNTÜ VE SES >"], ["isik", "IŞIK HASSASİYETİ >"], ["geri", "GERİ"]]
 		"ayar2":
 			genislik = 236.0
-			satirlar = [["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"], ["grafik", "GRAFİK"],
-				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["titresim", "TİTREŞİM"], ["donma", "KISA DONMA"], ["geri", "GERİ"]]
+			satirlar = [["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["mermi", "MERMİLER"], ["grafik", "GRAFİK"], ["kalite", "GÖRÜNTÜ KALİTESİ"], ["ekranhizi", "EKRAN HIZI"],
+				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["titresim", "TİTREŞİM"], ["donma", "KISA DONMA"], ["fpsgoster", "FPS GÖSTER"], ["geri", "GERİ"]]
 			# v5.52: dokunmatik cihazda: boyut / şeffaflık / düşük kalite satırları en üstte; iOS'ta TAM EKRAN yok
 			if Dokunmatik.kullanilabilir():
-				satirlar = [["dboyut", "DOKUNMATİK BOYUT"], ["dalfa", "DOKUNMATİK ŞEFFAFLIK"], ["dusuk", "MOBİL DÜŞÜK KALİTE"]] + satirlar
+				satirlar = [["dboyut", "DOKUNMATİK BOYUT"], ["dalfa", "DOKUNMATİK ŞEFFAFLIK"]] + satirlar
 			if MOBIL:
 				satirlar = satirlar.filter(func(r: Array) -> bool: return r[0] != "tamekran")
 		"isik":
@@ -1408,8 +1408,12 @@ func _deger(id: String) -> String:
 			return "< %%%d >" % Ayar.dokunmatik_boyut
 		"dalfa":
 			return "< %%%d >" % Ayar.dokunmatik_alfa
-		"dusuk":
-			return "< AÇIK >" if Ayar.mobil_dusuk else "< KAPALI >"
+		"kalite":
+			return "< %s >" % Ayar.KALITE_ADLARI[Ayar.kalite]
+		"ekranhizi":
+			return "< %s >" % EkranHizi.ADLAR[Ayar.ekran_hizi]
+		"fpsgoster":
+			return "< AÇIK >" if Ayar.fps_goster else "< KAPALI >"
 		# v5.32: oyun hissi
 		"sarsinti":
 			return "< %s >" % Ayar.SARSINTI_ADLARI[_sarsinti_sira()]
@@ -1452,8 +1456,12 @@ func _aciklama(id: String) -> String:
 			return "Ekrandaki düğmelerin büyüklüğü."
 		"dalfa":
 			return "Düğmelerin saydamlığı. Yüksek değer: daha belirgin."
-		"dusuk":
-			return "Işık ve parlama efektlerini kapatır; telefon daha az ısınır."
+		"kalite":
+			return "DÜŞÜK: ışık ve parlama kapalı, en akıcı; zayıf telefon.\nORTA: HD çözünürlük + ışık. YÜKSEK: parlama da açık."
+		"ekranhizi":
+			return "OTOMATİK: ekranın hızı (120 Hz telefonlarda 120).\nOyun mantığı hep 60; hızlı ekranda görüntü daha akıcı."
+		"fpsgoster":
+			return "Sol üstte FPS ve kare süresi göstergesi (test için)."
 		"tekvurus":
 			return "Klasik Contra: her zorlukta tek vuruşta ölürsün.\nKarşılığında bölüm kredisi 1,5 kat."
 		"magaza":
@@ -1807,8 +1815,14 @@ func _degistir(id: String, step: int) -> void:
 		"dalfa":
 			Ayar.dokunmatik_alfa = clampi(Ayar.dokunmatik_alfa + step * 5, 15, 80)
 			Ayar.ayar_degisti()
-		"dusuk":
-			Ayar.mobil_dusuk = not Ayar.mobil_dusuk
+		"kalite":
+			Ayar.kalite = wrapi(Ayar.kalite + (step if step != 0 else 1), 0, 3)
+			Ayar.ayar_degisti()
+		"ekranhizi":
+			Ayar.ekran_hizi = wrapi(Ayar.ekran_hizi + (step if step != 0 else 1), 0, EkranHizi.ADLAR.size())
+			Ayar.ayar_degisti()
+		"fpsgoster":
+			Ayar.fps_goster = not Ayar.fps_goster
 			Ayar.ayar_degisti()
 		"sarsinti":
 			Ayar.sarsinti = clampi(_sarsinti_sira() + step, 0, Ayar.SARSINTI_ADLARI.size() - 1) * Ayar.SARSINTI_ADIM

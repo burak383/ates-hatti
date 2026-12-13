@@ -916,5 +916,18 @@
 "OYUNU ZOR'DA BİTİR YA DA MAĞAZA": "FINISH ON HARD OR SHOP",
 "APP STORE'A ULAŞILAMADI": "COULD NOT REACH THE APP STORE",
 "APP STORE AÇILIYOR...": "OPENING THE APP STORE...",
-"Tam sürüm, kredi paketleri ve tüm karakterler.\nÖdeme App Store ile.": "Full version, credit packs and all characters.\nPaid via the App Store."
+"Tam sürüm, kredi paketleri ve tüm karakterler.\nÖdeme App Store ile.": "Full version, credit packs and all characters.\nPaid via the App Store.",
+"GÖRÜNTÜ KALİTESİ": "PICTURE QUALITY",
+"< DÜŞÜK >": "< LOW >",
+"< ORTA >": "< MEDIUM >",
+"< YÜKSEK >": "< HIGH >",
+"DÜŞÜK: ışık ve parlama kapalı, en akıcı; zayıf telefon.\nORTA: HD çözünürlük + ışık. YÜKSEK: parlama da açık.": "LOW: no lights or glow, smoothest; weak phones.\nMEDIUM: HD resolution + lights. HIGH: glow too.",
+"EKRAN HIZI": "REFRESH RATE",
+"< OTOMATİK >": "< AUTO >",
+"< 60 >": "< 60 >",
+"< 90 >": "< 90 >",
+"< 120 >": "< 120 >",
+"FPS GÖSTER": "SHOW FPS",
+"OTOMATİK: ekranın hızı (120 Hz telefonlarda 120).\nOyun mantığı hep 60; hızlı ekranda görüntü daha akıcı.": "AUTO: the screen's own rate (120 on 120 Hz phones).\nGame logic stays at 60; a fast screen looks smoother.",
+"Sol üstte FPS ve kare süresi göstergesi (test için).": "Shows FPS and frame time in the top left (for testing)."
 }

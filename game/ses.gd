@@ -143,6 +143,18 @@ func play(event: String, perde := 0.0) -> void:
 var _son_cesit := {}
 
 
+## v5.62: ilk çalışta yükleme takılması olmasın diye efektleri önceden önbelleğe alır.
+func onyukle(olaylar: Array) -> void:
+	for o in olaylar:
+		var f: String = EFEKT.get(o, o)
+		if CESIT.has(o):
+			for g in CESIT[o]:
+				_stream("res://assets/sfx/%s.wav" % g)
+		elif f != "":
+			_stream("res://assets/sfx/%s.wav" % f)
+
+
+
 func _cesit_sec(olay: String) -> String:
 	var l: Array = CESIT[olay]
 	var son: int = _son_cesit.get(olay, -1)

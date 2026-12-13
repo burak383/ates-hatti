@@ -9,9 +9,13 @@ Full history: DEGISIKLIKLER.txt (newest on top, read only the top part). Interna
 - Bot: `godot --headless --fixed-fps 60 --path . -- --test-botu --bolumler 1,2 --hiz 16 --rapor DIR --acma` → `grep "SCRIPT ERROR" DIR/*/ozet.txt`
 - Package: `bash /home/claude/paketle.sh vX.Y` → /home/claude/release_ates/vX.Y/
 - Bundle: `git bundle create /mnt/user-data/outputs/AtesHatti_gecmis_v5.18-vX.bundle 6646388..master`
-- Version: `SURUM` in game/main.gd
+- Version: `SURUM` in game/main.gd + `config/version` in project.godot
 - Test args: --bolum N, --karakter mavi|kamuflaj|mor|oncu07|kizil, --tum-kilitler-acik, --silah H|Y|L|A|G|R, --dil tr|en,
   --dokunmatik-test (+ --dokunmatik-sim "kare:d|s|b:parmak:x:y;..." , --guvenli-alan x,y,w,h), --ekran son, --dusme-test, --gecis N, --meydan ID, --arcade, --dusmansiz, --kutu-goster, --iskeletsiz. `--x` = camera left edge; spawn shield covers ~300 frames.
+
+- Quality (v5.61): `Ayar.kalite` 0 DÜŞÜK / 1 ORTA (mobile default, internal res <=3x, lights, no bloom) / 2 YÜKSEK (desktop default, <=6x + bloom); `--kalite dusuk|orta|yuksek`. Scaling in Ekran._yerlestir + game/hd2d.gdshader (sharp bilinear).
+- Frame pacing (v5.62): `Ayar.ekran_hizi` (EkranHizi: OTOMATİK/60/90/120), FPS overlay `Ayar.fps_goster`/`--fps-goster`, `--kare-log F [--kare-csv F]` (KareOlcer), headless touch tests need `--pencere 1278x720`; ordinary-kill hit-stop is off on touch (env ATES_ESKI_DONMA=1 restores for comparison); Isitma preloads sfx at level start.
+- Store screenshots: `bash araclar/magaza/magaza_goruntu.sh` (flags `--magaza-goruntu DIR --magaza-ad NN --magaza-kare F`, `--patron-basi`); details in IOS_YAYIN.md.
 
 ## Code map
 | Where | What |

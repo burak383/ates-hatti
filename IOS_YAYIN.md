@@ -5,7 +5,7 @@ iOS uygulaması yalnızca Mac'te derlenebildiği için derlemeyi **Codemagic**'i
 
 Uygulama bilgileri:
 - Paket kimliği (Bundle ID): `com.burak383.ateshatti`
-- Sürüm: 5.60 (yapı numarasını Codemagic her derlemede kendisi artırır)
+- Sürüm: 5.62 (yapı numarasını Codemagic her derlemede kendisi artırır)
 - Satın almalar Android'dekiyle aynı (oyun kodu `game/satin_alma.gd`, iOS'ta StoreKit)
 
 ---
@@ -87,3 +87,18 @@ Codemagic derleme sayfasındaki kırmızı adımın günlüğünü (log) kopyala
 - "InAppStore eklentisi" adımı hata verirse: godot-ios-plugins sürümü Godot 4.7 ile uyumsuz olabilir;
   `IOS_PLUGINS_COMMIT` değişkeni sabitlenir.
 - "İmza ve IPA" adımı hata verirse: Bundle ID / API anahtarı / anlaşmalar kontrol edilir.
+
+## Mağaza ekran görüntüleri (v5.61)
+
+Oyun, her mağaza biçiminin GERÇEK çözünürlüğünde çizilir (Xvfb :99 + opengl3; büyütülmüş görüntü değil),
+YÜKSEK kalitede, eğitim / telsiz / ipucu kutusu olmadan. 8 an: `araclar/magaza/anlar.txt` (bölüm, `--x` ya da
+`--patron-basi`, girdi, kare). Tek komut (yaklaşık 2 saat, yazılım GL; 2 çekirdekte yavaştır):
+
+    bash araclar/magaza/magaza_goruntu.sh                      # -> /mnt/user-data/outputs/magaza_goruntuleri/<biçim>/NN.png + ../magaza_ozet.jpg
+    bash araclar/magaza/magaza_goruntu.sh ÇIKIŞ_KLASÖRÜ 06,07 ipad_2732x2048  # yalnız seçili an / biçim (kısmi: çıkış korunur)
+
+Biçimler: google_telefon_1920x1080, google_telefon_2400x1080 (20:9), iphone_6.7_2796x1290, ipad_2732x2048 (4:3),
+steam_1920x1080. 16:9 olmayanlarda oyun resmi ortada keskin kalır; bantlar aynı karenin koyu, bulanık kopyasıyla
+dolar (`magaza_birlestir.py --bant siyah` ile düz siyah). Tek kare elle:
+`godot --path . --resolution 2400x1080 -- --windowed --god --sessiz --bolum 12 --patron-basi --input girdi.txt --magaza-goruntu KLASÖR --magaza-ad 01 --magaza-kare 420 --frames 450`
+(`--x N` = kameranın sol kenarı, `--patron-basi` / `--ara-basi` = ilk (ara) patronun bir ekran önü, `--kalite dusuk|orta|yuksek`).

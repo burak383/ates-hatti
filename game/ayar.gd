@@ -73,7 +73,13 @@ var tam_ekran := true
 ## v5.52: mobil (iOS) - dokunmatik düğmeler (AYARLAR > GÖRÜNTÜ VE SES, yalnız dokunmatik cihazda)
 var dokunmatik_boyut := 100     # % (60-160)
 var dokunmatik_alfa := 40       # % (15-80)
-var mobil_dusuk := OS.has_feature("mobile")   # MOBİL DÜŞÜK KALİTE: ışık / bloom kapalı, 1x çözünürlük
+## v5.61: GÖRÜNTÜ KALİTESİ: 0 DÜŞÜK (ışık / bloom kapalı, 1x çözünürlük; zayıf telefon),
+## 1 ORTA (HD iç çözünürlük en çok 3x, ışık açık, bloom kapalı; mobil varsayılanı),
+## 2 YÜKSEK (ekrana en yakın tam kat iç çözünürlük, ışık + bloom; masaüstü varsayılanı).
+## Eski `mobil_dusuk` (v5.52-v5.60) kayıtları yüklenirken buna çevrilir.
+const KALITE_ADLARI := ["DÜŞÜK", "ORTA", "YÜKSEK"]
+const KALITE_IC_AZAMI := [1, 3, 6]
+var kalite := 1 if OS.has_feature("mobile") else 2
 ## v1.8: the player's look: 0 classic hero, 1 red soldier, 2 blue soldier
 ## (araclar/grafik/oyuncu_asker.py)
 var karakter := 1          # v4.0: KOMANDO (the main look) by default
@@ -110,6 +116,9 @@ var isik_uyarisi_goruldu := false  # ilk açılış ışık hassasiyeti uyarıs�
 var titresim := true
 ## v5.35: vuruş / ölüm anında 2-10 karelik kısa küresel donma (hit-stop; AYARLAR > GÖRÜNTÜ VE SES)
 var donma := true
+## v5.62: EKRAN HIZI 0 OTOMATİK / 1 60 / 2 90 / 3 120 (bkz. EkranHizi); FPS GÖSTER: kare süresi göstergesi (KareOlcer)
+var ekran_hizi := 0
+var fps_goster := false
 const SARSINTI_ADIM := 25
 const SARSINTI_VARSAYILAN := 50
 const FLAS_ADLARI := ["NORMAL", "AZALTILMIŞ", "KAPALI"]
@@ -181,7 +190,15 @@ func _ready() -> void:
 		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
 		dokunmatik_boyut = clampi(int(cfg.get_value("ayar", "dokunmatik_boyut", dokunmatik_boyut)), 60, 160)
 		dokunmatik_alfa = clampi(int(cfg.get_value("ayar", "dokunmatik_alfa", dokunmatik_alfa)), 15, 80)
-		mobil_dusuk = bool(cfg.get_value("ayar", "mobil_dusuk", mobil_dusuk))
+		if cfg.has_section_key("ayar", "kalite"):
+			kalite = clampi(int(cfg.get_value("ayar", "kalite", kalite)), 0, 2)
+		elif cfg.has_section_key("ayar", "mobil_dusuk"):
+			# v5.60 ve öncesi: yalnız mobilde varsayılan "düşük" idi; onu ORTA'ya yükselt
+			var eski_dusuk := bool(cfg.get_value("ayar", "mobil_dusuk", false))
+			if not OS.has_feature("mobile"):
+				kalite = 0 if eski_dusuk else 2
+			else:
+				kalite = 1 if eski_dusuk else 2
 		var k_eski := int(cfg.get_value("ayar", "karakter", karakter))
 		if not cfg.has_section_key("ayar", "karakter_v40"):
 			k_eski = 0 if k_eski == 0 else 1          # old: 0 classic, 1 red, 2 blue, 3 commando
@@ -209,6 +226,8 @@ func _ready() -> void:
 		isik_uyarisi_goruldu = bool(cfg.get_value("ayar", "isik_uyarisi_goruldu", isik_uyarisi_goruldu))
 		titresim = bool(cfg.get_value("ayar", "titresim", titresim))
 		donma = bool(cfg.get_value("ayar", "donma", donma))
+		ekran_hizi = clampi(int(cfg.get_value("ayar", "ekran_hizi", ekran_hizi)), 0, 3)
+		fps_goster = bool(cfg.get_value("ayar", "fps_goster", fps_goster))
 	# test options: --zorluk kolay|normal|zor, --karakter 0|1|2 (not saved)
 	var a := Kayit.arglar()      # v5.53: release'te hile bayrakları ayıklanır
 	var ki := a.find("--karakter")
@@ -240,6 +259,11 @@ func _ready() -> void:
 	# --isi-kapali: no heat (test, not saved)
 	if a.has("--isi-kapali"):
 		isi_sistemi = false
+	# --kalite dusuk|orta|yuksek (test, kaydedilmez)
+	var qi := a.find("--kalite")
+	if qi >= 0 and qi + 1 < a.size():
+		var qa: String = a[qi + 1].to_lower().replace("ü", "u").replace("ö", "o")
+		kalite = {"dusuk": 0, "orta": 1, "yuksek": 2}.get(qa, kalite)
 	# --grafik hd|klasik (test, not saved)
 	var gi := a.find("--grafik")
 	if gi >= 0 and gi + 1 < a.size():
@@ -308,7 +332,7 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "tam_ekran", tam_ekran)
 	cfg.set_value("ayar", "dokunmatik_boyut", dokunmatik_boyut)
 	cfg.set_value("ayar", "dokunmatik_alfa", dokunmatik_alfa)
-	cfg.set_value("ayar", "mobil_dusuk", mobil_dusuk)
+	cfg.set_value("ayar", "kalite", kalite)
 	cfg.set_value("ayar", "karakter", karakter)
 	cfg.set_value("ayar", "oyuncu_sayisi", oyuncu_sayisi)
 	cfg.set_value("ayar", "egitim", egitim)
@@ -329,6 +353,8 @@ func kaydet() -> void:
 	cfg.set_value("ayar", "isik_uyarisi_goruldu", isik_uyarisi_goruldu)
 	cfg.set_value("ayar", "titresim", titresim)
 	cfg.set_value("ayar", "donma", donma)
+	cfg.set_value("ayar", "ekran_hizi", ekran_hizi)
+	cfg.set_value("ayar", "fps_goster", fps_goster)
 	cfg.set_value("gorunum", "secim1", gorunum_kayit[0])
 	cfg.set_value("gorunum", "secim2", gorunum_kayit[1])
 	cfg.set_value("gorunum", "acik", gorunum_acik)
@@ -352,7 +378,17 @@ func _notification(what: int) -> void:
 
 ## v5.52: HD-2D resmi (ışık, bloom, yüksek iç çözünürlük) gerçekten açık mı?
 func hd_etkin() -> bool:
-	return grafik_hd and not mobil_dusuk
+	return grafik_hd and kalite >= 1
+
+
+## v5.61: ağır parlama (bloom, 25 örnekli) yalnız YÜKSEK'te.
+func bloom_etkin() -> bool:
+	return hd_etkin() and kalite >= 2
+
+
+## v5.61: iç çözünürlüğün en büyük katı (Ekran.ic üst sınırı).
+func ic_azami() -> int:
+	return KALITE_IC_AZAMI[clampi(kalite, 0, 2)]
 
 
 ## A setting was changed in the menu: apply it and save.

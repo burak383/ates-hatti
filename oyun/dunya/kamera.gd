@@ -14,6 +14,10 @@ const ARENA_HIZ := 120.0        # px/s: arenaya kayarken
 # ekran kilidi açılınca ya da durak bitince görüntü sıçramaz, kayar.
 const YETISME_X := 5.0
 const YETISME_Y := 6.0
+# v5.62: bakış önü payı: oyuncu sağa bakarken kamera takip çizgisini en çok bu kadar piksel sola çeker
+# (ileriyi daha çok gösterir); yumuşak geçer, kamera yine geri dönmez.
+const BAKIS_ONU := 12.0
+const BAKIS_HIZ := 3.5          # 1/sn: bakış payının hedefe yaklaşma hızı (üstel)
 const TEKNE_SOL := 56.0         # v5.3: tekne yoldayken güvertenin sol ucu ekranın bu x'inde
 
 var dunya
@@ -33,6 +37,7 @@ var _gurultu: FastNoiseLite
 var sarsinti_ofset := Vector2.ZERO   # son karede uygulanan kayma (ölçüm için)
 var _oto_sira := 0
 var _oto_hedef := -1.0
+var _bakis := 0.0               # şimdiki bakış önü payı (px)
 
 # v5.19: fizik ara değerlemesi için bir önceki fizik karesinin konumları
 # (onceki: kamera düğümü, cam_onceki: dunya.cam). ArkaPlan cam_onceki ile
@@ -129,7 +134,10 @@ func guncelle(delta: float) -> void:
 			guvenli_y = cam.y
 			guvenli_x = o.global_position.x
 		var s: Vector2 = o.global_position - cam
-		if s.x > TAKIP_X:
+		var bakis_hedef := 0.0 if o.sola or o.dm.ad != "oyun" else BAKIS_ONU
+		_bakis = lerpf(_bakis, bakis_hedef, 1.0 - exp(-BAKIS_HIZ * delta))
+		var takip := TAKIP_X - _bakis
+		if s.x > takip:
 			var sinir := maxf(sinir_x, cam.x)
 			for st in dunya.camera_stops:
 				var kenar: float = st.x + Dunya.VIEW.x - 32
@@ -139,7 +147,7 @@ func guncelle(delta: float) -> void:
 			for p in dunya.oyuncular:
 				if p != o and p.canli():
 					sinir = minf(sinir, maxf(cam.x, p.global_position.x - 64))
-			cam.x = minf(minf(o.global_position.x - TAKIP_X, sinir), cam.x + YETISME_X)
+			cam.x = minf(minf(o.global_position.x - takip, sinir), cam.x + YETISME_X)
 		_oto_kay(cam)
 		cam = dunya.cam
 		if kilit_y >= 0:
@@ -157,7 +165,11 @@ func guncelle(delta: float) -> void:
 	dunya.cam = _sinirla(cam)
 	var off := _sarsinti_ofset(delta)
 	sarsinti_ofset = off
-	position = dunya.cam.floor() + off
+	# v5.62: kamera artık tam piksele KIRPILMAZ: önceden floor() her fizik karesinde 1,2,1,1,2 gibi
+	# düzensiz adımlar atıp (telefonda ~6,7x büyütmede) basamaklanma yapıyordu. Ekranın iç çözünürlüğü
+	# (SubViewport snap_2d_transforms_to_pixel) konumu zaten ekranın kendi piksel ızgarasına oturtur;
+	# fizik ara değerlemesi ara kareleri düzgün üretir. Sarsıntı (off) tam piksel kalır.
+	position = (dunya.cam if Ekran.ic > 1 else dunya.cam.floor()) + off
 
 
 const DONUS_HIZ := 9.0     # px/kare: aşağıda kalan kameranın yukarı dönüş hızı (v5.20)
@@ -173,7 +185,7 @@ func dogus_oncesi() -> bool:
 			_donus_y = guvenli_y
 			return true
 		dunya.cam.y = guvenli_y
-		position = dunya.cam.floor()
+		position = dunya.cam
 		onceki = position
 		cam_onceki = dunya.cam
 		reset_physics_interpolation()

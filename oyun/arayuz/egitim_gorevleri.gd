@@ -80,9 +80,15 @@ func _physics_process(_delta: float) -> void:
 	if simdi >= 0 or tik > 0:
 		_bak()
 	# v3.7: no capsule in sight for long: drop the weapon task (no points)
-	if simdi >= 0 and tik == 0 and GOREVLER[simdi][0] in ["silah", "sogut"]:
+	if simdi >= 0 and tik == 0 and (GOREVLER[simdi][0] in ["silah", "sogut"] or (Dil.dokunmatik and GOREVLER[simdi][0] in ["yat", "atil", "yukari"])):
 		_bekleme += 1
-		if _bekleme > SILAH_SURE * (2 if GOREVLER[simdi][0] == "sogut" else 1) \
+		# v5.62: dokunmatikte yat / atıl / yukarı görevi 25 sn'de takılı kalırsa sessizce geçilir
+		if Dil.dokunmatik and GOREVLER[simdi][0] in ["yat", "atil", "yukari"]:
+			if _bekleme > 1500:
+				yapildi[GOREVLER[simdi][0]] = true
+				_bekleme = 0
+				_sonraki()
+		elif _bekleme > SILAH_SURE * (2 if GOREVLER[simdi][0] == "sogut" else 1) \
 				or (GOREVLER[simdi][0] == "sogut" and not Ayar.isi_sistemi):
 			yapildi[GOREVLER[simdi][0]] = true
 			_bekleme = 0
@@ -122,7 +128,11 @@ func _bak() -> void:
 			_yap("sogut")
 		if g.yeni_basildi(Girdi.ATES) and g.basili(Girdi.YUKARI):
 			_yap("yukari")
-		if p.yatiyor():
+		# v5.62: dokunmatikte joystick'i tam aşağı tutmak zor (hafif yana kayınca yatay girdi "yat"ı
+		# bozuyordu, görev hiç bitmiyordu): ASAĞI yerdeyken 12 kare basılı tutmak yeter.
+		var yatti: bool = p.yatiyor() or (Dil.dokunmatik and p.dm.ad == "oyun" and p.is_on_floor() \
+				and not p.suda and g.basili(Girdi.ASAGI))
+		if yatti:
 			_yat += 1
 			if _yat > 12:
 				_yap("yat")

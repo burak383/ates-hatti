@@ -18,14 +18,14 @@ const HILE := [
 	"god", "tum-kilitler-acik", "silah", "seviye", "yedek", "dron", "karakter", "karakter2", "dusme-test",
 	"bolum", "bolum-yap", "x", "y", "konum", "gecis", "meydan", "sahne", "hikaye-test", "hemen-bitir",
 	"gizli-son", "dusmansiz", "otopilot", "beceri", "atilsiz", "input", "ekran", "telsiz-test", "isi-kapali",
-	"vur-kare", "ol-kare", "eski-gecis"]
+	"vur-kare", "ol-kare", "eski-gecis", "patron-basi", "ara-basi", "magaza-goruntu", "magaza-ad", "magaza-kare"]
 ## Of those, the ones that take a value (the next token is dropped too).
 const HILE_DEGERLI := ["silah", "seviye", "yedek", "dron", "karakter", "karakter2", "bolum", "x", "y", "konum",
 	"gecis", "meydan", "sahne", "hikaye-test", "hemen-bitir", "otopilot", "beceri", "input", "ekran",
-	"vur-kare", "ol-kare"]
+	"vur-kare", "ol-kare", "magaza-goruntu", "magaza-ad", "magaza-kare"]
 ## Args that mean "this is a test run": nothing is written to disk.
 const TEST := ["test-botu", "input", "god", "dusme-test", "otopilot", "hemen-bitir", "tum-kilitler-acik",
-	"silah", "bolum", "karakter", "gecis", "meydan", "frames", "shots", "sahne", "hikaye-test"]
+	"silah", "bolum", "karakter", "gecis", "meydan", "frames", "shots", "sahne", "hikaye-test", "magaza-goruntu"]
 
 
 ## Dev builds: editor, debug template, or env ATES_DEV set.

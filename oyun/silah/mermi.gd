@@ -37,6 +37,17 @@ var _delinen := []
 var _yuzey := Isabet.METAL           # v5.32: patla() kıvılcımının yüzeyi (isabette belirlenir)
 
 
+static var _sekiller := {}
+
+
+static func _sekil(r: float) -> CircleShape2D:
+	if not _sekiller.has(r):
+		var sh := CircleShape2D.new()
+		sh.radius = r
+		_sekiller[r] = sh
+	return _sekiller[r]
+
+
 func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
 	dunya = d
 	sahip = s
@@ -52,9 +63,7 @@ func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
 		collision_mask = Katman.maske([Katman.DUSMAN_HASAR])
 		hiz = (yon.normalized() * v.hiz + Vector2(0, -150)).limit_length(v.hiz * 1.3)
 	var cs := CollisionShape2D.new()
-	var sh := CircleShape2D.new()
-	sh.radius = 3.0 if v.tur != "alev" else 6.0
-	cs.shape = sh
+	cs.shape = _sekil(3.0 if v.tur != "alev" else 6.0)     # v5.62: atış başına yeni Shape yok
 	add_child(cs)
 	_parlak = Parlak.sprite()
 	add_child(_parlak)

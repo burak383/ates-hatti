@@ -338,6 +338,14 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 				break
 	elif not meydan.is_empty() and int(meydan.bas) > 0:
 		test_x = int(meydan.bas) * 16.0
+	elif test_x < 0.0 and (Kayit.arglar().has("--patron-basi") or Kayit.arglar().has("--ara-basi")):
+		# v5.61 test (mağaza görüntüsü): --patron-basi / --ara-basi: kamera ilk patronun
+		# (ara patronun) bir ekran önünde başlar
+		var ek: String = "boss_" if Kayit.arglar().has("--patron-basi") else "ara_"
+		for y in _yerler:
+			if y.tur.begins_with(ek):
+				test_x = maxf(0.0, y.pos.x - VIEW.x - 24.0)
+				break
 	sahne.free()
 	var fiz := Node2D.new()
 	fiz.name = "Fizik"
@@ -446,6 +454,7 @@ func _ready() -> void:
 		hud.add_child(eg)
 		eg.kur(self)
 	Ses.song(muzik)
+	Isitma.yap(self)       # v5.62: ilk kullanımda takılma yapan ses / doku / ışık yüklemeleri bölüm başında
 
 
 func _exit_tree() -> void:
@@ -487,6 +496,10 @@ func donma(kare: int, neden := "", siradan := false) -> void:
 		return
 	var pf := Engine.get_physics_frames()
 	if siradan:
+		# v5.62: telefonda sıradan ölüm donması yok: hızlı ardışık atışlarda (art arda ölümler) görüntü
+		# her ~10 karede 2 kare donup kayma takılıyordu; ekran hızı yüksekken daha da belirgin.
+		if (OS.has_feature("mobile") or Dokunmatik.kullanilabilir()) and not OS.has_environment("ATES_ESKI_DONMA"):
+			return
 		if pf - _siradan_son < SIRADAN_ARA or donma_kare > 0:
 			return
 		_siradan_son = pf

@@ -35,6 +35,14 @@ var dokunmatik: Dokunmatik
 
 func _ready() -> void:
 	_ayar_oku()
+	# v5.62 test: --pencere WxH (başsız koşuda 64x64 yerine telefon boyutu; dokunmatik testleri için)
+	var pa := OS.get_cmdline_user_args()
+	var pw := pa.find("--pencere")
+	if pw >= 0 and pw + 1 < pa.size():
+		var wh := pa[pw + 1].split("x")
+		if wh.size() == 2:
+			get_window().size = Vector2i(int(wh[0]), int(wh[1]))
+			get_window().content_scale_size = Vector2i.ZERO
 	var siyah := ColorRect.new()
 	siyah.color = Color.BLACK
 	siyah.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -95,6 +103,9 @@ func _ready() -> void:
 	dokunmatik.ana = ana
 	dokunmatik.ekran = self
 	kat.add_child(dokunmatik)
+	var olcer := KareOlcer.new()      # v5.62: FPS göstergesi / --kare-log
+	add_child(olcer)
+	EkranHizi.uygula()
 	get_viewport().size_changed.connect(_yerlestir)
 	_yerlestir()
 	# test option: --pencere-resmi FILE FRAME saves the whole window once
@@ -102,6 +113,11 @@ func _ready() -> void:
 	var i := a.find("--pencere-resmi")
 	if i >= 0 and i + 2 < a.size():
 		_pencere_resmi(a[i + 1], int(a[i + 2]))
+	# v5.61: --magaza-goruntu DIR [--magaza-ad NN] [--magaza-kare F]: pencereyi (gerçek çözünürlük) DIR/NN.png kaydedip çıkar
+	var mi := a.find("--magaza-goruntu")
+	if mi >= 0 and mi + 1 < a.size():
+		_magaza_goruntusu(a[mi + 1], a[a.find("--magaza-ad") + 1] if a.has("--magaza-ad") else "goruntu",
+				int(a[a.find("--magaza-kare") + 1]) if a.has("--magaza-kare") else 240)
 	# test option (v5.32): --parlaklik FILE N writes the screen's mean relative
 	# luminance for N frames ("kare,L"), for the photosensitivity measurement
 	var pi := a.find("--parlaklik")
@@ -130,6 +146,12 @@ func _parlaklik_olc(path: String, n: int) -> void:
 	get_tree().quit()
 
 
+func _magaza_goruntusu(klasor: String, ad: String, kare: int) -> void:
+	DirAccess.make_dir_recursive_absolute(klasor)
+	await _pencere_resmi(klasor.path_join(ad + ".png"), kare)
+	get_tree().quit()
+
+
 func _pencere_resmi(path: String, at_frame: int) -> void:
 	while Engine.get_physics_frames() < at_frame:
 		await get_tree().process_frame
@@ -145,6 +167,7 @@ func _ayar_oku() -> void:
 
 func _ayar_degisti() -> void:
 	sadece_tam = Ayar.olcek_tam
+	EkranHizi.uygula()
 	_yerlestir()
 	if not OS.has_feature("editor") and not OS.has_feature("mobile"):
 		var w := get_window()
@@ -168,10 +191,10 @@ func _yerlestir() -> void:
 	var boyut := (Vector2(OYUN) * k).round()
 	resim.size = boyut
 	resim.position = (alan.position + (pencere - boyut) / 2.0).floor()
-	# HD-2D: render at the biggest whole multiple that fits (max 9x = 4K)
-
-
-	var yeni:= clampi(int(floorf(k + 0.01)), 1, 6) if Ayar.hd_etkin() else 1
+	# HD-2D: render at the biggest whole multiple that fits, up to the quality
+	# tier's cap (v5.61: DÜŞÜK 1x, ORTA 3x, YÜKSEK 6x). What is left over
+	# (kalan) is a small non-integer step that the shader smooths "sharp bilinear".
+	var yeni := clampi(int(floorf(k + 0.01)), 1, Ayar.ic_azami()) if Ayar.hd_etkin() else 1
 	if yeni != ic or vp.size != OYUN * yeni:
 		ic = yeni
 		vp.size = OYUN * ic
@@ -180,6 +203,7 @@ func _yerlestir() -> void:
 	mat.set_shader_parameter("kaynak", Vector2(OYUN * ic))
 	mat.set_shader_parameter("olcek", maxf(kalan, 1.0))
 	mat.set_shader_parameter("efekt", 1.0 if Ayar.hd_etkin() else 0.0)
+	mat.set_shader_parameter("bloom_ac", 1.0 if Ayar.bloom_etkin() else 0.0)
 	# v5.32: PARLAK IŞIKLAR: KISIK bloom'u da kısar (0,38 -> 0,14)
 	mat.set_shader_parameter("bloom_guc", 0.14 if Erisim.isik_kisik() else 0.38)
 	arayuz.size = resim.size
