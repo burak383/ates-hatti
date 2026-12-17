@@ -31,7 +31,10 @@ workflows:
           mkdir -p "$HOME/godot_cache/$GODOT_VERSION"
           cd "$HOME/godot_cache/$GODOT_VERSION"
           if [ ! -d "Godot.app" ]; then
-            curl -fsSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+            # Godot 4.8'den itibaren macOS sürümü arm64 / x86_64 diye ayrı (eskiden tek "universal")
+            U="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_macos"
+            A="$( [ "$(uname -m)" = "arm64" ] && echo arm64 || echo x86_64 )"
+            curl -fsSL -o g.zip "${U}.${A}.zip" || curl -fsSL -o g.zip "${U}.universal.zip"
             unzip -q g.zip && rm g.zip
           fi
           if [ ! -f "templates/ios.zip" ]; then
