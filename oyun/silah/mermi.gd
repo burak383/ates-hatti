@@ -26,6 +26,9 @@ var veri: SilahVerisi
 var hiz := Vector2.ZERO
 var hasar := 1
 var kizgin := false
+var sarmal := 0
+var zincirli := false
+var asiri := false
 var bekle := 0.0                     # lazer parçası: sırası gelene kadar gizli
 var omur := 0.0
 var hedef: Node2D = null
@@ -71,9 +74,25 @@ func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
 	Parlak.goster(_parlak, v.parlak, hiz)
 	_parlak.scale = Vector2.ONE * v.olcek
 	area_entered.connect(_alana_degdi)
-	body_entered.connect(func(_b): patla())
+	body_entered.connect(_yuzeye)
 	visible = bekle <= 0.0
 	monitoring = bekle <= 0.0
+
+
+func _yuzeye(_b: Node) -> void:
+	if _bitti:
+		return
+	var yer := global_position + hiz.normalized()*3
+	var geri := -hiz.normalized()
+	if dunya.fizik.kod_px(yer)==4:
+		Parcacik.kivilcim(yer,Vector2.UP,4,Color("89deff"))
+	elif dunya.tema in ["orman","yaban","tren"] or dunya.bolum_no==1:
+		Parcacik.kivilcim(yer,geri,3,Color("ce995b"))
+	elif dunya.tema in ["col","kalinti","magara","buzul"]:
+		Parcacik.duman(yer,2,Color("aea3969c"))
+	else:
+		Parcacik.kivilcim(yer,geri,4,Color("ffde8c"))
+	patla()
 
 
 func _physics_process(delta: float) -> void:
@@ -98,6 +117,8 @@ func _physics_process(delta: float) -> void:
 			if _sek(delta) or omur > 2.4:
 				patla()
 				return
+	if sarmal!=0:
+		position += hiz.orthogonal().normalized()*sarmal*10.0*(sin(omur*24)-sin((omur-delta)*24))
 	position += hiz * delta
 	# bir alana girip de henüz vurmadıysa (patronun kaba kutusu) her kare yeniden dene
 	for a in get_overlapping_areas():
@@ -109,7 +130,9 @@ func _physics_process(delta: float) -> void:
 		return
 	Parlak.goster(_parlak, veri.parlak, hiz)
 	_parlak.scale = Vector2.ONE * veri.olcek
-	if veri.seviye >= 2 and not kizgin:
+	if asiri:
+		_parlak.modulate = Color(0.62,1.65,1.58)
+	elif veri.seviye >= 2 and not kizgin:
 		# 2: daha parlak, 3: altın sarısı çekirdek ve iz
 		_parlak.modulate = Color(1.25, 1.25, 1.25) if veri.seviye == 2 else Color(1.45, 1.3, 0.85)
 	if veri.seviye == 3 and Engine.get_physics_frames() % 3 == 0 and veri.tur != "lazer":
@@ -118,7 +141,7 @@ func _physics_process(delta: float) -> void:
 	# v5.32: seviye 1'de de hızlı mermilere (düz, güdümlü) silah renginde kısa, ince iz
 	# v5.35: roket / bomba / şimşek de seviye 1'de kendi izini taşır (silah kimliği)
 	var kimlik_izi: bool = veri.seviye == 1 and IZ_BOY_1.has(veri.tur)
-	if (veri.seviye >= 2 and veri.tur != "lazer") or veri.tur == "duz" or veri.tur == "gudumlu" or kimlik_izi:
+	if asiri or veri.seviye >= 2 or veri.tur in ["duz","lazer"] or veri.tur == "gudumlu" or kimlik_izi:
 		if _iz == null:
 			_iz = MermiIzi.new()
 			_iz.renk = veri.renk
@@ -126,6 +149,10 @@ func _physics_process(delta: float) -> void:
 			_iz.boy = IZ_BOY_1.get(veri.tur, 3) if veri.seviye == 1 else (4 if veri.seviye == 2 else 8)
 			_iz.kalin = veri.olcek * (1.0 if veri.seviye == 1 else 2.0)
 			_iz.guc = 0.7 if veri.seviye == 1 else 1.0
+			if asiri or veri.tur == "lazer":
+				_iz.renk = Color("54ffed") if asiri else veri.renk
+				_iz.boy = 5 + veri.seviye
+				_iz.kalin = 1.5 + veri.seviye*0.45
 			dunya.efektler.add_child(_iz)
 		_iz.ekle(global_position)
 	_kimlik_dumani()
@@ -152,6 +179,8 @@ func _alana_degdi(a: Area2D) -> void:
 		dunya.isabet += 1
 		if sahip != null:
 			dunya.oyuncu_say(sahip.no, "isabet")
+			if sahip is Oyuncu and not Isabet.sekme_bayragi:
+				sahip.zincir_artir()
 		# v5.32: yüzeye göre renkli, mermi yönünün tersine saçılan kıvılcım
 		_yuzey = Isabet.KALKAN if Isabet.sekme_bayragi else Isabet.yuzey(hk)
 		Isabet.sekme_bayragi = false
@@ -175,6 +204,8 @@ func patla() -> void:
 		dunya.patlama(global_position, true)
 		_vurus_efekti()
 		for a in dunya.alan_icindeki_hedefler(global_position, veri.alan if veri.alan > 0.0 else ROKET_ALAN):
+			if a is Dusman and a.tur in ["soldier","orumcek_bot","uzayli"] and not a.can.zirhli:
+				a.savrul = 150.0 if a.global_position.x >= global_position.x else -150.0
 			a.vur(1, self)
 	elif veri.tur == "sekme":
 		dunya.patlama(global_position, veri.seviye >= 2)
@@ -184,6 +215,26 @@ func patla() -> void:
 		var alan_: float = veri.alan if veri.alan > 0.0 else SEKME_ALAN
 		for a in dunya.alan_icindeki_hedefler(global_position, alan_):
 			a.vur(2, self)
+		if zincirli:
+			# En fazla iki ikincil patlama. Aynı hedef zincirde tekrar vurulmaz.
+			var merkez := global_position
+			var gorulen: Array = dunya.alan_icindeki_hedefler(merkez,alan_)
+			for adim in 2:
+				var sonraki = null
+				var uzak := 72.0
+				for e in dunya.alan_icindeki_hedefler(merkez,60):
+					if e in gorulen or e.global_position.distance_to(merkez)>=uzak:
+						continue
+					var q := PhysicsRayQueryParameters2D.create(merkez,e.global_position,Katman.bit(Katman.ZEMIN))
+					if get_world_2d().direct_space_state.intersect_ray(q).is_empty():
+						sonraki = e
+						uzak = e.global_position.distance_to(merkez)
+				if sonraki==null:
+					break
+				merkez = sonraki.global_position
+				gorulen.append(sonraki)
+				dunya.patlama(merkez,false)
+				sonraki.vur(1,self)
 		if veri.parcala:
 			# bomba 3: üç küçük patlama daha
 			for k in 3:
@@ -221,6 +272,11 @@ func _kimlik_dumani() -> void:
 ## v5.32: isabet / zemin kıvılcımı: silaha ve seviyeye göre parça sayısı,
 ## mermi yönünün tersine saçılma (Isabet, Parcacik.vurus).
 func _vurus_efekti() -> void:
+	if veri.tur == "lazer":
+		Parcacik.kivilcim(global_position,-hiz.normalized(),3,veri.renk)
+	if veri.tur == "roket":
+		dunya.salla(0.13)
+		Parcacik.kivilcim(global_position,Vector2.UP,8,Color("ffc560"))
 	var yon := -hiz.normalized() if hiz != Vector2.ZERO else Vector2.UP
 	dunya.isabet_efekti(global_position, yon, _yuzey, Isabet.parca_sayisi(veri.kimlik, veri.seviye),
 		Isabet.SILAH_OLCEK.get(veri.kimlik, 1.0))

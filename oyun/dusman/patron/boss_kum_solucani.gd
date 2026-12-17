@@ -226,7 +226,7 @@ func _tukur() -> void:
 			if pos.y <= floor_y - 79:
 				adim = 3
 				t = 0
-				_kalan = 4 + (1 if phase2() else 0)
+				_kalan = (3 if on == "sahmeran" or Ayar.zorluk==Ayar.ZOR else 4) + (1 if phase2() else 0)
 		3:
 			var p = en_yakin_oyuncu()
 			var sola: bool = p != null and op(p).x < pos.x

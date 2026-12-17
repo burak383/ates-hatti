@@ -65,6 +65,8 @@ static var _iz_acildi := false
 var _kare := 0
 var _kare_t := 0
 var _kos := 0
+var _adim_kesri := 0.0
+var _golge: Polygon2D
 var _olum_kare := 0
 var _olum_t := 0
 var _hayaletler: Array = []         # [Sprite2D, kalan kare]
@@ -88,6 +90,136 @@ var _dur_t := 0
 var _yerde_once := true
 var _hava_t := 0
 var _vy_son := 0.0
+var _adim_yon := 0
+var _fren := 0
+var _omuz := 0.0
+var _imza: Ekipman
+class Ekipman extends Node2D:
+	# Aynı iskelet üzerinde, çizim ölçeğinde elle tanımlı 13x12 portreler.
+	const BAS := {
+		"komando":[
+			"   kkkkkkk   ",
+			"  kblwwllbk  ",
+			" kblhlbbllbk ",
+			" klhbbbbbdbk ",
+			" kbbddbbblbbk",
+			" kddkkkddddd ",
+			" kdbsksskkfk ",
+			"  kdsksfkwsk ",
+			"   kkksffsssk",
+			"   kskkdksdk ",
+			"   kddkksfsk ",
+			"    kkkkkkk  "],
+		"hayalet":[
+			"   kkkkkkk   ",
+			"  kdghhhhgk  ",
+			" kdgghggggdk ",
+			" kdgddddgggk ",
+			" kddgkkkkkkk ",
+			" kdgdktwwwwtk",
+			" kgtgdkttttk ",
+			" kdgddkkggdk ",
+			"  kddgdkdggk ",
+			"   kkdggdddk ",
+			"   kttkddgk  ",
+			"    kttkkk   "],
+		"muhendis":[
+			"   kkkkkkk   ",
+			"  krraaaark  ",
+			" kraagarrark ",
+			" krrarrkrrrk ",
+			" krrrkssskrrk",
+			" krrksfffskr ",
+			" krasksskkfk ",
+			"  krskffkwsk ",
+			"  krksffffssk",
+			"  krksfsfssk ",
+			"  krkssssfsk ",
+			"   kkssskkk  "]}
+	const PALET := {"k":Color("121323"),"d":Color("1a2941"),"g":Color("3b5068"),"h":Color("91c8ed"),"w":Color("ecffff"),"t":Color("06edd2"),"b":Color("2354a1"),"l":Color("438bfc"),"s":Color("d47b50"),"f":Color("ffbf87"),"r":Color("392535"),"a":Color("754050")}
+	func _bas_ciz() -> void:
+		if not BAS.has(kim):
+			return
+		draw_rect(Rect2(-4,-40,9,2),Color("121323"))
+		draw_rect(Rect2(-6,-38,12,4),Color("121323"))
+		for y in 12:
+			var satir:String = BAS[kim][y]
+			for x in satir.length():
+				if satir[x]!=" ":
+					draw_rect(Rect2(x-6,y-40,1,1),PALET[satir[x]])
+	# Başın üst noktası duruşta -46, eğimli koşuda -42 ve atışta -41.
+	static func bag(kare:String) -> Vector2:
+		if kare.begins_with("pg_ates_"):
+			return Vector2(2,-1)
+		if kare.begins_with("pg_kos"):
+			if "_d_" in kare or "_nd_" in kare or "_fd_" in kare:
+				return Vector2(4,-2)
+			if "_u_" in kare or "_nu_" in kare or "_fu_" in kare:
+				return Vector2(1,-3)
+			return Vector2(1,-5 if "_3_0" in kare else -6)
+		return Vector2(0,-6)
+	var kim := ""
+	var faz := 0
+	func _draw() -> void:
+		var golge := Color("111727")
+		var dalga: int = [0,-1,-2,-1,0,1,1,0][faz]
+		if kim == "muhendis":
+			# Yüksek bağlı saç, bakır toka ve zırhlı omuzluk.
+			for i in 13:
+				var y := -40 + absi(i-4)/2 + roundi(dalga*i/12.0)
+				draw_rect(Rect2(-4-i,y,1,5-i/4),golge)
+				draw_rect(Rect2(-4-i,y+1,1,2 if i<9 else 1),Color("76404c"))
+			draw_rect(Rect2(-7,-39,2,4),Color("ffc338"))
+			_bas_ciz()
+			draw_rect(Rect2(-12,-30,8,6),golge)
+			draw_rect(Rect2(-11,-30,6,4),Color("eb8117"))
+			draw_rect(Rect2(-11,-30,6,1),Color("ffed83"))
+			draw_rect(Rect2(-10,-26,5,1),Color("b35a1b"))
+			draw_rect(Rect2(-9,-29,2,2),Color("fff3c4"))
+			return
+		var c := Color("ff342a") if kim=="komando" else Color("25f7d7")
+		for i in 15:
+			var y := -26 + roundi(dalga*i/14.0) + (1 if i>8 else 0)
+			draw_rect(Rect2(-3-i,y,1,4 if i<11 else 3),golge)
+			draw_rect(Rect2(-3-i,y,1,2 if i<11 else 1),c)
+			if i<10:
+				draw_rect(Rect2(-3-i,y+2,1,1),c.darkened(0.45))
+		_bas_ciz()
+		draw_rect(Rect2(-5,-29,8,2),c)
+		draw_rect(Rect2(-4,-27,6,1),c.darkened(0.42))
+
+var _donanim: KosDonanimi
+
+class KosDonanimi extends Node2D:
+	var faz := 0
+	var agir := false
+	var kademe := 1
+	var el := Vector2.ZERO
+	var renk := Color.WHITE
+	func _draw() -> void:
+		var koyu := Color("121a31")
+		# Omuz askısı, kemer tokası ve rüzgârda açılan iki kat kumaş.
+		var dalga: int = [0,-1,-2,-1,0,1,2,1][faz]
+		for i in 10:
+			var y := -26 + roundi(dalga*i/9.0) + (1 if i>6 else 0)
+			draw_rect(Rect2(-6-i,y,1,3),koyu)
+			draw_rect(Rect2(-6-i,y,1,1),renk)
+		for k in 6:
+			draw_rect(Rect2(-5+k,-22+k,2,2),koyu)
+			draw_rect(Rect2(-5+k,-22+k,1,1),Color("947558"))
+		draw_rect(Rect2(-2,-17,4,2),Color("343648"))
+		draw_rect(Rect2(-1,-17,2,1),Color("e5c080"))
+		# Kalın ön eldiven ağır silahta namluya yaklaşır.
+		var u := el.round()
+		for h in range(kademe-1):
+			draw_rect(Rect2(u+Vector2(2+h*3,-3),Vector2(3,3)),koyu)
+			draw_rect(Rect2(u+Vector2(2+h*3,-2),Vector2(2,1)),renk)
+		draw_rect(Rect2(u,Vector2(4,4 if agir else 3)),koyu)
+		draw_rect(Rect2(u+Vector2(1,0),Vector2(2,2)),Color("977c61"))
+		draw_rect(Rect2(u+Vector2(1,0),Vector2(2,1)),Color("e8b687"))
+
+var alt_govde: Sprite2D
+var _adim_son := Vector2.ZERO
 var _inis_t := 0
 var _inis_g := 1.0
 var _zipla_t := 0
@@ -133,6 +265,13 @@ var _bekle_ozel_t := 0              # v5.41: o7 / km nefes sayacı
 
 
 func _ready() -> void:
+	# Ayak altına sabit, pikselli temas gölgesi. Kenarlarda karakterin yönünü bozmaz.
+	_golge = Polygon2D.new()
+	_golge.polygon = PackedVector2Array([Vector2(-11,0), Vector2(-6,-1), Vector2(6,-1),
+		Vector2(11,0), Vector2(11,1), Vector2(6,2), Vector2(-6,2), Vector2(-11,1)])
+	_golge.color = Color(0.018, 0.02, 0.06, 0.53)
+	_golge.visible = false
+	add_child(_golge)
 	for i in 5:
 		var g := Sprites.make_sprite()
 		g.top_level = true
@@ -145,6 +284,14 @@ func _ready() -> void:
 	sprite = Sprites.make_sprite()
 	sprite.position = Vector2(0, -AYAK)
 	add_child(sprite)
+	alt_govde = Sprites.make_sprite()
+	alt_govde.visible = false
+	add_child(alt_govde)
+	_imza = Ekipman.new()
+	add_child(_imza)
+	_donanim = KosDonanimi.new()
+	add_child(_donanim)
+	_donanim.visible = false
 	_su_halka = SuHalkasi.new()
 	_su_halka.position = Vector2(0, SU_YUZEY)
 	_su_halka.visible = false
@@ -154,6 +301,7 @@ func _ready() -> void:
 	Gorunum.boya_uygula(_boya, oyuncu.no)       # v5.41: seçili görünümün paleti / tonu
 	_gor_imza = _gorunum_imza()
 	sprite.material = _boya
+	alt_govde.material = _boya
 	for g in _hayaletler:
 		g[0].material = _boya
 
@@ -165,6 +313,7 @@ func _silah_boya(o) -> void:
 	var v: SilahVerisi = o.tabanca.veri()
 	var guc := 0.0 if v.kimlik == "normal" or not o.dm.ad in ["oyun", "atil"] else 0.85
 	_boya.set_shader_parameter("guc", guc)
+	_boya.set_shader_parameter("atil_izi", son_anahtar == "pg_atil_2" and not ESKI_MAVI_V545)
 	if guc == 0.0:
 		return
 	var egimde: bool = v.yayilim == 0.0 and o.egimde()
@@ -222,7 +371,7 @@ func guncelle(_delta: float) -> void:
 	match o.dm.ad:
 		"oyun", "atil", "merdiven":
 			_kod_hesapla()
-			if o.yatiyor():
+			if o.yatiyor() or (o.dm.ad=="atil" and o.kayiyor):
 				h = 13.0
 			elif not o.is_on_floor() and o.zipliyor:
 				h = 22.0
@@ -248,18 +397,22 @@ func guncelle(_delta: float) -> void:
 	var suda_yuzuyor: bool = o.suda and o.canli() and o.dm.ad == "oyun"
 	if not suda_yuzuyor:
 		Kutular.boyutla(o.hasar_kutusu, Rect2(-5, 3.0 - h, 10, h))
+	_golge.visible = o.dm.ad == "oyun" and o.is_on_floor() and not o.suda and not o.egimde()
 	_su_halka.visible = suda_yuzuyor
+	_imza.visible = false
 	sprite.position = Vector2(float(_kos_dx) * (-1.0 if o.sola else 1.0), -AYAK)
 	sprite.scale = Vector2.ONE
 	sprite.rotation = 0.0
+	sprite.skew = 0.0
 	if _belir_t > 0:
 		_belir_t -= 1
 	# Ölü karakter, yok olmadan önceki son anlarda (1,15 sn sonrası) yanıp söner.
 	var soner: bool = o.dm.ad == "yerde_olu" and o.dm.sure > 1.15 and Erisim.bit(o.dunya.frame, 1)
-	# v5.32: dokunulmazlık eskiden her 2 karede gizlenirdi (30 Hz). YANIP SÖNME: YUMUŞAK
-	# iken gizlenmez: yarı saydam ve yavaş nabızla soluklaşır (aşağıda).
+	# Koruma süresince karakter ve animasyonu sürekli görünür.
 	var korunuyor: bool = o.koruma > 0.0 and o.canli() and _belir_t <= 0
-	if kod == 0 or soner or (korunuyor and not Erisim.yumusak() and o.dunya.frame & 1):
+	alt_govde.visible = false
+	_donanim.visible = false
+	if kod == 0 or soner:
 		sprite.visible = false
 		return
 	son_anahtar = _anahtar()
@@ -297,6 +450,8 @@ func guncelle(_delta: float) -> void:
 		var gorunur_h := clampf(SU_YUZEY - ust_h, 0.0, tam)
 		Kutular.boyutla(o.hasar_kutusu, Rect2(-5, ust_h + 2.0, 10, maxf(gorunur_h - 2.0, 6.0)))
 	_ezilme_uygula(o, suda_yuzuyor)
+	_agirlik(o, suda_yuzuyor)
+	_ayir(o)
 	_silah_boya(o)
 	# kalkan: eski oyundaki gibi renk yanıp söner
 	sprite.modulate = Color(1.6, 1.3, 0.6) if o.kalkan > 0.0 and Erisim.bit(o.dunya.frame, 2) else Color.WHITE
@@ -307,8 +462,75 @@ func guncelle(_delta: float) -> void:
 		_parla_t -= 1
 		if Erisim.bit(_parla_t, 2):
 			sprite.modulate = Color(1, 1, 1).lerp(_parla_renk * 2.2, 0.55)
-	if korunuyor and Erisim.yumusak():
-		sprite.modulate.a = Erisim.dokunulmaz_alfa(o.dunya.frame)
+	if korunuyor:
+		# Kalkan halkası korumayı zaten gösterir. Oyuncuyu kare atlayarak gizleme.
+		sprite.modulate.a = 0.96 if Erisim.sakin() or Erisim.yumusak() else 0.95 + 0.05 * sin(o.dunya.frame * TAU / 64.0)
+
+	if alt_govde.visible:
+		alt_govde.modulate = sprite.modulate
+		_donanim.modulate = sprite.modulate
+	if o.dm.ad == "oyun" and not o.suda and _belir_t <= 0 and (alt_govde.visible or son_anahtar.begins_with("pg_bekle") or son_anahtar.begins_with("pg_08") or son_anahtar.begins_with("pg_ates_")):
+		_imza.kim = Gorunum.secili(o.no)
+		_imza.visible = _imza.kim in ["komando","hayalet","muhendis"]
+		if _imza.visible:
+			_imza.scale.x = -1 if o.sola else 1
+			_imza.modulate = sprite.modulate
+			var bag := Ekipman.bag(son_anahtar)
+			_imza.position = Vector2(sprite.position.x+bag.x*_imza.scale.x,bag.y+sprite.position.y+AYAK)
+			_imza.faz = 0 if Erisim.sakin() else (o.dunya.frame / (4 if alt_govde.visible else 10)) % 8
+			_imza.queue_redraw()
+
+
+# Yüklenmiş tek kareyi kemerde iki bölgeye ayır. Doku ve çarpışma sabit kalır.
+func _ayir(o) -> void:
+	if not _kos_goster or not o.is_on_floor() or o.suda or o.dm.ad != "oyun" or _belir_t > 0:
+		return
+	if not sprite.visible or sprite.region_enabled or not "_kos" in son_anahtar or sprite.texture == null:
+		return
+	var kes := roundi(2.0 - sprite.offset.y)
+	var boy := sprite.texture.get_height()
+	var en := sprite.texture.get_width()
+	if kes < 8 or boy-kes < 6 or sprite.scale != Vector2.ONE:
+		return
+	alt_govde.texture = sprite.texture
+	alt_govde.region_enabled = true
+	alt_govde.region_rect = Rect2(0,kes,en,boy-kes)
+	alt_govde.flip_h = sprite.flip_h
+	alt_govde.offset = sprite.offset + Vector2(0,kes)
+	alt_govde.position = sprite.position
+	alt_govde.visible = true
+	_donanim.visible = true
+	_donanim.scale.x = -1 if o.sola else 1
+	_donanim.position.y = 0
+	_donanim.position.x = sprite.position.x
+	_donanim.renk = Gorunum.isik_rengi(o.no).darkened(0.24)
+	_donanim.faz = 0 if Erisim.sakin() else _kos_kare%8
+	_donanim.agir = _agir_silah(o)
+	_donanim.kademe = o.silah_seviye
+	var namlu := Tabanca.namlu_konum(o.nisan,o.egimde(),o.tabanca.durum(),o.no)
+	_donanim.el = Vector2(0,-21).lerp(Vector2(absf(namlu.x),namlu.y),0.61 if _donanim.agir else 0.44)-Vector2(2,0)
+	_donanim.queue_redraw()
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2(0,0,en,kes)
+	if Erisim.sakin():
+		return
+	# Adım ile silahın itişini ayır. Kemer hizasındaki fark bir pikseli aşmaz.
+	var taraf := -1.0 if o.sola else 1.0
+	var agir := _agir_silah(o)
+	var vurus := _tepme_t > 0
+	alt_govde.position.x -= roundf(_omuz*AYAK)
+	if vurus:
+		alt_govde.position.x += taraf * _tepme_px
+	sprite.position.x = alt_govde.position.x + clampf(sprite.position.x-alt_govde.position.x,-1,1)
+	sprite.skew = clampf(_omuz + taraf*(0.045 if agir else 0.0),-0.13,0.13)
+	# 8 ayak pozu x 2 üst gövde fazı. Temas kilidi alt gövdede korunur.
+	var ara := kos_pozu(_kos,_adim_kesri)
+	var salinim: float = [0,1,2,2,1,0,-1,-2,-2,-1,0,1,1,0,-1,-1][ara]
+	sprite.skew += taraf * salinim * (0.009 if agir else 0.017)
+	_donanim.position.y = -1 if ara in [2,3,10,11] else 0
+	_donanim.position.x += taraf * roundf(salinim * 0.5)
+	if vurus:
+		sprite.skew -= taraf * (0.065 if agir else 0.035)
 
 
 # Suda yüzen oyuncunun hafif aşağı yukarı sallanması: 24 karede bir 0 / 1 px.
@@ -321,6 +543,9 @@ static func su_sallanma(kare: int) -> float:
 ## (ayakta duruşa en çok benzeyen geniş duruşlar); adım hep ileri tamamlanır
 ## (bacaklar geri yürümesin), en çok 6 karede ve en çok kare başına 2 kare hızla.
 ## 1 kare ya da daha yakınsa geçiş gerekmez. Dönüş: geçiş başladı mı.
+static func kos_pozu(mesafe: int, kesir: float) -> int:
+	return floori(fposmod(mesafe+kesir,KosFaz.DONGU)*16.0/KosFaz.DONGU)
+
 func _durus_planla() -> bool:
 	if not ESKI_MAVI_V545:
 		return false        # v5.45: kosu karelerinde "ayaklar yerde" duruş karesi yok; doğrudan ayakta karesi
@@ -418,6 +643,32 @@ func _ezilme_uygula(o, suda_yuzuyor: bool) -> void:
 
 
 
+# Ayak temasını ve namlu hesabını koruyarak yön değişiminde gövdeyi yatır.
+func _agirlik(o, su: bool) -> void:
+	if su or o.dm.ad != "oyun" or Erisim.sakin():
+		_adim_yon = 0
+		_omuz = 0
+		_fren = 0
+		return
+	var yon := int(signf(o.velocity.x)) if o.is_on_floor() else 0
+	if _adim_yon != 0 and yon != _adim_yon and o.is_on_floor():
+		_fren = 5
+		if yon != 0:
+			var toz := IniszToz.new()
+			toz.position = o.global_position
+			o.dunya.efektler.add_child(toz)
+	_adim_yon = yon
+	var hedef := yon * 0.045 if _kos_goster else 0.0
+	if _fren > 0:
+		hedef *= 2.0
+		_fren -= 1
+	if _tepme_t > 0:
+		hedef += (1.0 if o.sola else -1.0) * minf(0.09, _tepme_px * 0.032)
+	_omuz = lerpf(_omuz, hedef, 0.48)
+	sprite.skew = _omuz
+	sprite.position.x += roundf(_omuz * AYAK)
+
+
 func _kod_hesapla() -> void:
 	_kos_dx = 0
 	var o = oyuncu
@@ -462,8 +713,17 @@ func _kod_hesapla() -> void:
 			_kos = -1
 		elif _kos_durum == KOS_DURUYOR:
 			_kos = KosFaz.faz_bul(posmod(roundi(_dur_f), KOS_KARE)) - 1
+		# Faz tablosu piksel cinsinden. İlk kare korunur, sonraki adımlar hıza uyar.
+		if _kos_durum != KOS_KOSUYOR:
+			_adim_kesri = 1.0
+		else:
+			# Duvara dayanınca yürüyüşü dondur, yavaşlama ve eğimlerde gerçek mesafeyi kullan.
+			_adim_kesri += minf(3.0,absf(o.global_position.x-_adim_son.x))
+		_adim_son = o.global_position
 		_kos_durum = KOS_KOSUYOR
-		_kos += 1
+		var adim := floori(_adim_kesri)
+		_kos += adim
+		_adim_kesri -= adim
 		var onceki_kare := _kos_kare
 		_kos_kare = KosFaz.kare(_kos)
 		if _kos_kare != onceki_kare and KosFaz.temas(_kos_kare):
@@ -515,6 +775,8 @@ func _anahtar() -> String:
 	# v5.45: atılma (DASH 5 kare, süreye göre) ve yüzme (SWIM 8 kare; yukarı ateşte dik yukarı nişan karesi)
 	if not ESKI_MAVI_V545 and pre == "pg" and Sprites.has("pg_atil_0"):
 		if o.dm.ad == "atil":
+			if o.kayiyor and Sprites.has("pg_yatis_0"):
+				return "pg_yatis_%d" % [0,2,3,2,0][clampi(int(o.dm.sure/Oyuncu.ATIL_SURE*5),0,4)]
 			return "pg_atil_%d" % clampi(int(o.dm.sure / Oyuncu.ATIL_SURE * 5.0), 0, 4)
 		if o.suda and o.dm.ad == "oyun" and o.canli() and Sprites.has("pg_yuz_0"):
 			if kod in [0x2a, 0x2b]:
@@ -648,11 +910,17 @@ func _anahtar_ozel(o, pre: String) -> String:
 				return "%s_sendele_%d" % [pre, 1 if r > 9 else (2 if r > 2 else 0)]     # 3 kareli (KIZIL MUHAFIZ)
 			return "%s_sendele_%d" % [pre, 1 if r > 3 and r <= 9 else 0]
 	if o.dm.ad == "merdiven":
+		if pre == "km" and not ates:
+			return "km_tirman_%d" % ((o.merdiven_adim / 6) % 4)
 		return pre + "_dur_y"
 	if o.suda:
 		return pre + ("_dur_f" if ates else "_dur")
 	if o.dm.ad == "atil":
-		return "%s_kos_n_3" % pre
+		# Özel görünümler tek pozda donmasın. İtiş, süzülme ve basış.
+		var an := clampi(int(o.dm.sure / Oyuncu.ATIL_SURE * 5.0), 0, 4)
+		if pre == "km":
+			return "km_atil_%d" % an
+		return "%s_kos_n_%d" % [pre, an+1]
 	if not o.is_on_floor():
 		if o.zipliyor and o.dm.ad == "oyun":
 			var yon: String = HAVA_NISAN[clampi(o.nisan, 0, 12)]
@@ -842,6 +1110,8 @@ func _gecis_adim(grup: String, hedef: int, o) -> Vector2i:
 
 
 func hayalet() -> void:
+	if not sprite.visible or sprite.texture == null:
+		return
 	for g in _hayaletler:
 		if g[1] <= 0:
 			var s: Sprite2D = g[0]
@@ -851,7 +1121,7 @@ func hayalet() -> void:
 			s.region_rect = sprite.region_rect
 			s.offset = sprite.offset
 			s.flip_h = sprite.flip_h
-			s.global_position = sprite.global_position
+			s.global_transform = sprite.global_transform
 			s.visible = sprite.visible
 			g[1] = 12
 			return

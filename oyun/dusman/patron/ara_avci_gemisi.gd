@@ -23,3 +23,10 @@ func _kur() -> void:
 		"dalis": {"yukseklik": 46}}
 	saldiri_1 = ["ates", "dalis", "fuze", "bomba"]
 	saldiri_2 = ["ates", "dalis", "fuze", "dalis", "bomba"]
+	if Ayar.zorluk == Ayar.ZOR:
+		# Hızlı mermiler çekilmeden ikinci kez dalma. Zeminden geçen
+		# oyuncu için gövdenin altında kesintisiz kaçış alanı bırak.
+		ayar.dalis.merge({"alt_sinir": 64.0, "uyari": 48}, true)
+		ayar.ates.ara = 9
+		ayar.fuze.merge({"uyari": 48, "bosluk": 80.0}, true)
+		saldiri_2 = ["ates", "dalis", "fuze", "bomba"]

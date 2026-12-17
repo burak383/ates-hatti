@@ -46,6 +46,7 @@ var hasar_esik := 1
 var giris_tur := "dus"
 var sabit_yon := false
 var kilit := {}
+var isabet_derinligi := 76.0
 var target_x := 0.0
 var _sway := 0.0
 var _isaretler: Array = []
@@ -349,9 +350,13 @@ func _fuze() -> void:
 	match adim:
 		0:
 			face_player()
-			t = _warn(40)
+			t = _warn(int(_a("fuze", "uyari", 40)))
 			_play("Attack", 6)
-			_kalan = int(_a("fuze", "sayi", 3)) + (1 if phase2() else 0)
+			var aralik := float(_a("fuze", "bosluk", 46.0))
+			_kalan = int(_a("fuze", "sayi", 3)) + (1 if phase2() and aralik <= 46.0 else 0)
+			if aralik > 46.0:
+				# İki sabit işaretin arasında her evrede güvenli bir aralık kalır.
+				varyant = 0
 			_hedefler = []
 			var o = en_yakin_oyuncu()
 			var px: float = o.global_position.x if o else pos.x
@@ -363,7 +368,7 @@ func _fuze() -> void:
 			# her roketin hedefi fırlatılırken oyuncuya yeniden çevrilir (aşağıda).
 			var yon := -1.0 if pos.x > px else 1.0
 			for i in _kalan:
-				var dx: float = (i - (_kalan - 1) / 2.0) * 46.0
+				var dx: float = (i - (_kalan - 1) / 2.0) * aralik
 				if varyant == 1:
 					dx = (i - 0.5) * 36.0 * yon
 				elif varyant == 2:
@@ -458,7 +463,7 @@ func _lazer() -> void:
 			_isin.position = Vector2(dunya.cam.x, _isin_y)
 			_isin.visible = true
 			adim = 1
-			t = 50
+			t = int(_a("lazer", "uyari", 50))
 		1:
 			t -= 1
 			_isin.visible = Erisim.bit(t, 2) == 0 or t < 12
@@ -468,7 +473,7 @@ func _lazer() -> void:
 					_end_act()
 					return
 				adim = 2
-				t = 34
+				t = int(_a("lazer", "sure", 34))
 				dunya.ses("charge")
 				dunya.salla(6 / 60.0)
 		2:
@@ -492,7 +497,7 @@ func _hucum() -> void:
 	match adim:
 		0:
 			face_player()
-			t = _warn(36)
+			t = _warn(int(_a("hucum", "uyari", 36)))
 			_play("Idle", 4)
 			adim = 1
 		1:
@@ -546,7 +551,7 @@ func _sicra() -> void:
 			face_player()
 			var o = en_yakin_oyuncu()
 			target_x = clampf(o.global_position.x if o else pos.x, x_min, x_max)
-			t = _warn(30)
+			t = _warn(int(_a("sicra", "uyari", 30)))
 			_play("Idle", 4)
 			_isaret_goster([target_x])
 			# Biçim 1 (ÇİFT SIÇRAYIŞ): _tekrar = 2 ikinci bir sıçrayış hakkı demektir;
@@ -617,7 +622,7 @@ func _cagir() -> void:
 func _yagmur() -> void:
 	match adim:
 		0:
-			t = _warn(36)
+			t = _warn(52 if dunya.bolum_no==19 else 36)
 			_play("Attack", 6)
 			var o = en_yakin_oyuncu()
 			var px: float = o.global_position.x if o else pos.x
@@ -673,7 +678,7 @@ func _dalis() -> void:
 	match adim:
 		0:
 			face_player()
-			t = _warn(34)
+			t = _warn(int(_a("dalis", "uyari", 34)))
 			adim = 1
 			_tekrar = 1 if varyant == 2 else 0
 			target_x = x_min if facing_left else x_max
@@ -690,6 +695,7 @@ func _dalis() -> void:
 			var yuk := float(_a("dalis", "yukseklik", 24))
 			if varyant == 1:
 				yuk = 44.0
+			yuk = maxf(yuk, float(_a("dalis", "alt_sinir", 0.0)))
 			pos.y = move_toward(pos.y, floor_y - yuk, 3.0)
 			if absf(pos.x - target_x) < 2.0:
 				if _tekrar > 0:
@@ -733,7 +739,7 @@ func vur(miktar: int, kaynak = null) -> bool:
 	if h == null and not zirh and kaynak and "hiz" in kaynak and kaynak.hiz is Vector2:
 		# mermi zırhta: yolu hemen arkadaki bir silaha çıkıyor mu?
 		var v: Vector2 = kaynak.hiz.normalized() * 4.0
-		for k in range(1, 20):
+		for k in range(1, ceili(isabet_derinligi / 4.0) + 1):
 			var q: Vector2 = p + v * k
 			for pp in parcalar:
 				if pp.canli() and _acik(pp) and kutu_dunya(kutu[pp]).grow(3).has_point(q):
@@ -766,6 +772,9 @@ func _hp_topla() -> void:
 
 
 func _parca_patladi(pp: PatronParcasi) -> void:
+	if _sahne and kutu.has(pp):
+		_sahne.kir(kutu_dunya(kutu[pp]).get_center())
+		_ipucu = 65
 	dunya.donma(4, "parca_yikim")    # v5.35: 4 karelik donma
 	dunya.puan_ekle(2500)
 	dunya.salla(10 / 60.0)

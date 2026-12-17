@@ -112,7 +112,7 @@ func _ready() -> void:
 	var x0 := kutu.position.x
 	# columns: what | keyboard (1P) | keyboard (2P) | gamepad
 	var c_ne := x0 + 12
-	var c_k1 := x0 + 104
+	var c_k1 := x0 + (124 if Dil.dokunmatik else 104)
 	var c_k2 := x0 + 184
 	var c_kol := x0 + (264 if iki else 190)
 	var ust := 36.0
@@ -141,7 +141,9 @@ func _ready() -> void:
 			kol = "{dash}, {asagi}+{jump}"
 		_yazi_sol(TusIpucu.kol_sutunu(kol), Vector2(c_kol, y), Color("ffc868"))
 	# v4.0: the heat (the ladders have their row in the table)
-	if Ayar.isi_sistemi:
+	if Dil.dokunmatik:
+		_yazi("Ateşi tut, zıplamak için sarı oka kaydır." if Ayar.kaydir_ates else "Yön kolu ile hareket et, sarı okla zıpla.", Vector2(ORTA, 186), Color("ffc890"))
+	elif Ayar.isi_sistemi:
 		_yazi("ISI: silah kızınca sert vurur. Kilitlenince YEŞİLDE ATEŞ: dalga!", Vector2(ORTA, 186), Color("ffc890"))
 	else:
 		_yazi("Merdivene yukarı basarak tutun, zıplayınca bırakırsın.", Vector2(ORTA, 186), Color("bfe8c8"))

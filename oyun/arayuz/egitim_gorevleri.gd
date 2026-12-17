@@ -20,6 +20,11 @@ const GOREVLER := [
 	["sogut", "ISINAN SİLAHI SOĞUT", "KİLİTLENİNCE YEŞİLDE ATEŞ"],
 ]
 const PUAN := 100
+const DOKUN_IPUCU := {
+	"ilerle": "KOLU SAĞA İT", "zipla": "SARI OKA DOKUN", "ates": "KIRMIZI ŞİMŞEK",
+	"atil": "MAVİ ÇİFT OK", "yat": "KOLU AŞAĞI ÇEK", "yukari": "KOL YUKARI + ŞİMŞEK",
+	"silah": "SANDIĞA ATEŞ ET", "sogut": "YEŞİLDE ŞİMŞEĞE DOKUN"
+}
 
 var dunya
 var yapildi := {}
@@ -72,6 +77,7 @@ func _sonraki() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if dunya == null or dunya.duraklatildi or dunya.tamam:
+		visible = false
 		return
 	dunya.hud.not_y = 88.0 if simdi >= 0 else 52.0   # notes go under the panel
 	t += 1
@@ -126,7 +132,7 @@ func _bak() -> void:
 			_yap("silah")
 		if p.tabanca.bosaltti:
 			_yap("sogut")
-		if g.yeni_basildi(Girdi.ATES) and g.basili(Girdi.YUKARI):
+		if g.basili(Girdi.YUKARI) and (g.yeni_basildi(Girdi.ATES) or (Ayar.otomatik_ates and g.basili(Girdi.ATES))):
 			_yap("yukari")
 		# v5.62: dokunmatikte joystick'i tam aşağı tutmak zor (hafif yana kayınca yatay girdi "yat"ı
 		# bozuyordu, görev hiç bitmiyordu): ASAĞI yerdeyken 12 kare basılı tutmak yeter.
@@ -154,6 +160,7 @@ func _yap(id: String) -> void:
 
 
 func _guncelle() -> void:
+	visible = not dunya.duraklatildi and dunya.patron == null
 	var gorunur := simdi >= 0
 	_yazi.visible = gorunur
 	_tus.visible = gorunur
@@ -162,7 +169,16 @@ func _guncelle() -> void:
 		return
 	var g: Array = GOREVLER[simdi]
 	_yazi.text = g[1]
-	_tus.text = g[2]
+	_tus.text = DOKUN_IPUCU.get(g[0], g[2]) if Dil.dokunmatik else g[2]
+	if Dil.dokunmatik:
+		# Başlık ile aynı anda üç panel açma. Görevler ilk kareden itibaren sayılır.
+		visible = t >= 82 and dunya.patron == null and not dunya.duraklatildi
+		_ilerleme.visible = false
+		_yazi.position = Vector2(12, 40)
+		_tus.position = Vector2(12, 53)
+		_yazi.color = Color("98ffd6") if tik > 0 else Color("f3f6ff")
+		_tus.color = Color("ffcc75")
+		return
 	_ilerleme.text = "EĞİTİM %d/%d" % [yapildi.size(), GOREVLER.size()]
 	var y := _y0()
 	_ilerleme.position = Vector2(10, y + 2)
@@ -180,7 +196,21 @@ func _draw() -> void:
 	if simdi < 0:
 		return
 	var y := _y0()
-	var w := 34.0 + maxf(Yazi.width_of(GOREVLER[simdi][1]), Yazi.width_of(GOREVLER[simdi][2]))
+	var w := 34.0 + maxf(Yazi.width_of(_yazi.text), Yazi.width_of(_tus.text))
+	if Dil.dokunmatik:
+		var gen := maxf(100.0, w - 15.0)
+		var c := Color("77e7e4") if tik > 0 else Color("ffbd63")
+		draw_rect(Rect2(4, 37, gen, 31), Color(0.024, 0.039, 0.094, 0.80))
+		draw_rect(Rect2(4, 37, 2, 31), c)
+		var toplam := GOREVLER.size() - 1
+		var adim := floorf((gen - 12) / toplam)
+		var j := 0
+		for e in GOREVLER:
+			if e[0] == "turbo":
+				continue
+			draw_rect(Rect2(12 + adim * j, 65, adim - 2, 2), Color("62e4cd") if yapildi.has(e[0]) else Color("47516c"))
+			j += 1
+		return
 	w = maxf(w, 176.0)
 	# panel: dark, a warm stripe on the left
 	draw_rect(Rect2(4, y, w, 44), Color(0.02, 0.01, 0.06, 0.7))

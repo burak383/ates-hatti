@@ -24,7 +24,7 @@ const HILE_DEGERLI := ["silah", "seviye", "yedek", "dron", "karakter", "karakter
 	"gecis", "meydan", "sahne", "hikaye-test", "hemen-bitir", "otopilot", "beceri", "input", "ekran",
 	"vur-kare", "ol-kare", "magaza-goruntu", "magaza-ad", "magaza-kare"]
 ## Args that mean "this is a test run": nothing is written to disk.
-const TEST := ["test-botu", "input", "god", "dusme-test", "otopilot", "hemen-bitir", "tum-kilitler-acik",
+const TEST := ["satin-sahte", "satin-test", "baslik-sayfa", "pencere-resmi", "dokunmatik-sim", "test-botu", "input", "god", "dusme-test", "otopilot", "hemen-bitir", "tum-kilitler-acik",
 	"silah", "bolum", "karakter", "gecis", "meydan", "frames", "shots", "sahne", "hikaye-test", "magaza-goruntu"]
 
 
@@ -83,7 +83,7 @@ static func _oku_ham(yol: String) -> String:
 
 ## Atomic write. tur: "cfg" | "json" | "" (validator for the previous file).
 static func yaz(yol: String, metin: String, tur := "") -> bool:
-	if yazma_kapali():
+	if yazma_kapali() or not _gecerli(metin,tur):
 		return false
 	var tmp := yol + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -97,7 +97,10 @@ static func yaz(yol: String, metin: String, tur := "") -> bool:
 		return false
 	# keep the previous file as .bak only if it was good (never overwrite a good .bak with garbage)
 	if FileAccess.file_exists(yol) and _gecerli(_oku_ham(yol), tur):
-		DirAccess.copy_absolute(yol, yol + ".bak")
+		# Asıl kayıt sağlamken yedek yazımı başarısızsa aslına dokunma.
+		if DirAccess.copy_absolute(yol, yol + ".bak") != OK or _oku_ham(yol+".bak") != _oku_ham(yol):
+			DirAccess.remove_absolute(tmp)
+			return false
 	# Godot removes the target first on Windows, so rename is not atomic there; .bak covers that gap.
 	if DirAccess.rename_absolute(tmp, yol) != OK:
 		DirAccess.remove_absolute(tmp)

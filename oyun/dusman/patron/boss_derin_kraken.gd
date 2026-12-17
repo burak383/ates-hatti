@@ -31,3 +31,10 @@ func _kur() -> void:
 	yagmur_attrs = 3
 	saldiri_1 = ["bomba", "ates", "yagmur", "yelpaze", "cagir"]
 	saldiri_2 = ["yelpaze", "lazer", "yagmur", "bomba", "ates", "cagir"]
+	if Ayar.zorluk == Ayar.ZOR:
+		ayar.lazer.merge({"uyari": 74, "sure": 19}, true)
+		saldiri_2 = ["yelpaze", "lazer", "bomba", "ates", "yagmur"]
+	else:
+		ayar.lazer.merge({"uyari": 64, "sure": 21}, true)
+		ayar.bomba.sayi = 2
+		saldiri_2 = ["yelpaze", "lazer", "yagmur", "bomba", "ates"]

@@ -73,12 +73,16 @@ func davran(_delta: float) -> void:
 			_evre = NISAN
 			_t = 10 + randi() % 12
 		NISAN:
+			if not dunya.ates_sirasi(self):
+				_evre = IN
+				_t = INIS
+				return
 			_evre = ATES
 			_atis = 0
 			_t = 0
 			_ates()
 		ATES:
-			if _atis < 2:
+			if _atis < 2 and dunya.ates_sirasi(self):
 				_ates()
 			else:
 				_evre = IN

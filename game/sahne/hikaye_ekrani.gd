@@ -59,7 +59,7 @@ func _ready() -> void:
 	ad = _yazi(Vector2(YAZI_X, KUTU.position.y + 5))
 	yazi = _yazi(Vector2(YAZI_X, KUTU.position.y + 19))
 	ok = _yazi(Vector2(KUTU.end.x - 12, KUTU.end.y - 14))
-	ok.text = "▼"
+	ok.text = ">"
 	ok.color = Color("ffc868")
 	var ipucu := _yazi(Vector2(KUTU.end.x - 22, KUTU.end.y - 14))  # v5.45: kayıp ipucu geri geldi
 	ipucu.hiza = Yazi.Hiza.SAG

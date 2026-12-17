@@ -59,6 +59,7 @@ static var yengec_kapali := false
 ## Aynı yengeçe en çok bu kadar kare eğilip ateş eder (vurulamayan yengeçte takılmasın).
 const YENGEC_BEKLE := 400
 var _yengec_sure := {}
+var _gecit_sayisi := 0
 
 
 func _init(seed_value := 1) -> void:
@@ -100,6 +101,16 @@ func _karar(d) -> int:
 		return START if t % 30 < 2 else 0
 	if d != dunya:
 		_yeni_bolum(d)
+	if d.gecit_sayisi != _gecit_sayisi:
+		# Açılan tek yönlü yollar eski inişleri değiştirebilir.
+		_gecit_sayisi = d.gecit_sayisi
+		# Denetçi önceki sıçramaların düğüm kimliğini bölüm sonuna kadar kullanır.
+		for dugum in harita.dugumler.values():
+			dugum.kenar = null
+		harita.ceza.clear()
+		plan = []
+		yapilan = null
+		_pencere_bakildi.clear()
 	var p = _oyuncu(d)
 	if not p.canli():
 		yapilan = null
@@ -126,7 +137,13 @@ func _karar(d) -> int:
 			var yid: int = yg.get_instance_id()
 			_yengec_sure[yid] = int(_yengec_sure.get(yid, 0)) + 1
 			son_ilerleme = t
-			return (RIGHT if yg.global_position.x > p.global_position.x else LEFT) | DOWN | B
+			# Yön + aşağı çapraz koşudur. Önce dön, sonra gerçekten çömel.
+			var solda: bool = yg.global_position.x < p.global_position.x
+			if p.sola != solda:
+				return LEFT if solda else RIGHT
+			return DOWN | (B if t & 2 else 0)
+	if t - son_ilerleme > 360 and t % 15 == 0 and yapilan == null and not _onceki_a and p.is_on_floor():
+		_alternatif_sicra(p)
 	var bits := _yuru(d, p)
 	bits = _savas(d, p, bits)
 	if yapilan != null and yapilan.e.tip == "tirman":
@@ -203,6 +220,12 @@ func _yuru(d, p) -> int:
 	if plan.is_empty():
 		if harita.dugumler[k].x >= harita.hedef_x:
 			return pilot.karar(d)
+		# Hücre merkezinin altında boşluk varken oyuncunun bir ayağı hâlâ
+		# kenara basabilir. Gerçek konumdan fizik ile doğrulanmış inişi dene.
+		if not _onceki_a:
+			_alternatif_sicra(p)
+			if yapilan != null:
+				return _hamle_devam(d, p)
 		return _yol_yok(d, p)
 	var e: Dictionary = plan[0]
 	match e.tip:
@@ -230,14 +253,14 @@ func _yuru(d, p) -> int:
 					yapilan = {"e": e, "k": 0, "bas": k, "iz": iz}
 					_bekle = 0
 					return _hamle_devam(d, p)
-			if absf(dx) > 0.5:
+			if absf(dx) > Oyuncu.kosu_hizi() / 120.0:
 				var yon := RIGHT if dx > 0 else LEFT
 				if not _kenardan_duser(p, yon):
 					return yon
 			if _onceki_a:
 				return 0
 			_bekle += 1
-			if _bekle > 200:
+			if _bekle > 55:
 				_bekle = 0
 				_ceza(k, e.to, 400.0)
 				plan = []
@@ -272,6 +295,44 @@ func _kenardan_duser(p, yon: int) -> bool:
 	var sonuc := not f.yerde() or f.olum != ""
 	harita.birak()
 	return sonuc
+
+
+# Düğümler arasında kararsız kalındığında gerçek konumdan güvenli bir
+# iniş ara. Oyuncuya yalnızca tuş gönder, takılma sayacına dokunma.
+func _alternatif_sicra(p) -> void:
+	# Bazı merdivenlerde bir hücre sağa savrulmak yolu kapatabiliyor.
+	# Tekrar merkeze yürü ve normal tırmanma komutunu kullan.
+	var ayak: Vector2 = p.global_position
+	var hucre := Vector2i(floori(ayak.x / 16.0), floori((ayak.y - 7.0) / 16.0))
+	for kayma in [0, -1, 1, -2, 2]:
+		var aday := hucre + Vector2i(kayma, 0)
+		if not dunya.fizik.merdiven.has(aday):
+			continue
+		var x := 16.0 * aday.x + 8.0
+		if absf(ayak.x - x) > 6.0:
+			if x > dunya.cam.x + 12.0:
+				var yon := LEFT if x < ayak.x else RIGHT
+				plan = []
+				yapilan = {"e": {"tip": "merdivene_git", "yon": yon, "x": x}, "k": 0, "bas": -1}
+				return
+			continue
+		var ust := aday.y
+		while dunya.fizik.merdiven.has(Vector2i(aday.x, ust)):
+			ust -= 1
+		plan = []
+		yapilan = {"e": {"tip": "tirman", "yon": UP, "plan": [[0, UP]],
+				"to": harita.dugum(x, ust * 16.0 + FizikKurucu.YUZEY)}, "k": 0, "bas": -1}
+		return
+	for pl in [[[0, RIGHT | A], [1, RIGHT]], [[0, RIGHT | A], [1, RIGHT], [14, RIGHT | DASH], [15, RIGHT]],
+			[[0, A], [8, RIGHT]], [[0, RIGHT | A], [1, RIGHT], [24, 0]]]:
+		var f := harita.oyuncudan(p)
+		var n := f.oyna(pl, 220)
+		var pos := f.global_position
+		harita.birak()
+		if n > 0 and pos.x > p.global_position.x + 16 and pos.y < p.global_position.y + 70:
+			plan = []
+			yapilan = {"e": {"tip": "kurtar", "plan": pl, "to": harita.dugum(pos.x, pos.y)}, "k": 0, "bas": -1}
+			return
 
 
 func _havada(d, p) -> int:
@@ -332,6 +393,12 @@ func _hamle_devam(d, p) -> int:
 	var y: Dictionary = yapilan
 	var e: Dictionary = y.e
 	var bits := 0
+	if e.tip == "merdivene_git":
+		y.k += 1
+		if y.k > 40 or absf(p.global_position.x - e.x) < 1.0:
+			yapilan = null
+			return 0
+		return e.yon
 	if e.tip == "yuru":
 		yapilan = null
 		return e.yon

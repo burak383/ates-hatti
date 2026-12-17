@@ -48,11 +48,13 @@ var _test := false
 
 
 func _ready() -> void:
-	var args := OS.get_cmdline_user_args()
+	if OS.has_feature("onizleme"):
+		return
+	var args := OS.get_cmdline_user_args() if OS.has_feature("editor") else PackedStringArray()
 	_test = args.has("--satin-test")
 	_sahte = args.has("--satin-sahte")
-	var c := ConfigFile.new()
-	if not (_sahte or _test) and c.load(KAYIT) == OK:
+	if not (_sahte or _test):
+		var c := Kayit.cfg_yukle(KAYIT)
 		if bool(c.get_value("satin", "acik", false)):
 			sahip[TAM] = true
 		for id in Array(c.get_value("satin", "sahip", [])):
@@ -61,6 +63,8 @@ func _ready() -> void:
 	if _sahte:
 		for id in URUNLER:
 			fiyat[id] = str(URUNLER[id].varsayilan)
+	if _sahte or _test:
+		return
 	if Engine.has_singleton("AtesHattiOdeme"):
 		_eklenti = Engine.get_singleton("AtesHattiOdeme")
 		_eklenti.connect("fiyat", _fiyat_geldi)
@@ -103,10 +107,11 @@ func _ios_olay(e: Dictionary) -> void:
 				if tur == "restore":
 					_ios_geri_bulunan += 1
 				if URUNLER.get(id, {}).get("tur", "") == "tuketim":
-					_tuketim(id, "ios-" + str(e.get("transaction_id", id)))
+					var islem := str(e.get("transaction_id", ""))
+					_tuketim(id, "ios-" + islem if not islem.is_empty() else "")
 				else:
-					_sahip(id, true)
-					_ios.finish_transaction(id)
+					if _sahip(id, true):
+						_ios.finish_transaction(id)
 			elif sonuc_ == "completed":
 				_ios_geri_yukleniyor = false
 				mesgul = false
@@ -135,7 +140,7 @@ func _baglan() -> void:
 
 ## Satın almalar bu cihazda geçerli mi (Android; testte masaüstü de).
 func gerekli() -> bool:
-	if OS.get_cmdline_user_args().has("--test-botu"):
+	if OS.has_feature("onizleme") or (OS.has_feature("editor") and OS.get_cmdline_user_args().has("--test-botu")):
 		return false
 	return OS.get_name() in ["Android", "iOS"] or _test or _sahte
 
@@ -157,7 +162,7 @@ func karakterler_acik() -> bool:
 func fiyat_yazisi(id: String = TAM) -> String:
 	var f: String = fiyat.get(id, "")
 	if f == "":
-		return str(URUNLER.get(id, {}).get("varsayilan", ""))
+		return "..."
 	f = f.replace(" ", " ")
 	for sem in [["₺", "TL"], ["€", "EUR"], ["£", "GBP"]]:
 		if sem[0] in f:
@@ -168,6 +173,12 @@ func fiyat_yazisi(id: String = TAM) -> String:
 func satin_al(id: String = TAM) -> void:
 	if URUNLER.get(id, {}).get("tur", "") == "kalici" and sahip_mi(id):
 		sonuc.emit("acildi", id)
+		return
+	if mesgul or not URUNLER.has(id):
+		return
+	if not _sahte and str(fiyat.get(id, "")).is_empty():
+		durum = MAGAZA_YOK if _eklenti == null and _ios == null else "YÜKLENİYOR..."
+		degisti.emit()
 		return
 	durum = ""
 	if _sahte:
@@ -217,14 +228,16 @@ func geri_yukle() -> void:
 	_baglan()
 
 
-func _kaydet() -> void:
-	if _sahte or _test or Kayit.yazma_kapali():
-		return    # test koşuları oyuncunun kaydına dokunmaz
+func _kaydet() -> bool:
+	if _sahte or _test:
+		return true
+	if Kayit.yazma_kapali():
+		return false
 	var c := ConfigFile.new()
 	c.set_value("satin", "acik", acik)
 	c.set_value("satin", "sahip", sahip.keys())
 	c.set_value("satin", "verilen", _verilen)
-	c.save(KAYIT)
+	return Kayit.cfg_kaydet(c, KAYIT)
 
 
 func _fiyat_geldi(id: String, f: String) -> void:
@@ -232,15 +245,23 @@ func _fiyat_geldi(id: String, f: String) -> void:
 	degisti.emit()
 
 
-func _sahip(id: String, var_mi: bool) -> void:
+func _sahip(id: String, var_mi: bool) -> bool:
 	mesgul = false
+	if URUNLER.get(id, {}).get("tur", "") != "kalici":
+		_hata(-102, "Kalıcı ürün kimliği tanınmıyor")
+		return false
 	var onceki := sahip_mi(id)
 	if var_mi:
 		sahip[id] = true
 	else:
 		sahip.erase(id)
-	if onceki != var_mi:
-		_kaydet()
+	if onceki != var_mi and not _kaydet():
+		if onceki:
+			sahip[id] = true
+		else:
+			sahip.erase(id)
+		_hata(-103, "Ürün kaydedilemedi, işlem sonlandırılmadı")
+		return false
 	if var_mi:
 		if not onceki:
 			durum = ""
@@ -248,20 +269,29 @@ func _sahip(id: String, var_mi: bool) -> void:
 	elif durum == "KONTROL EDİLİYOR...":
 		durum = "SATIN ALIM BULUNAMADI"
 	degisti.emit()
+	return true
 
 
 ## Ödenmiş kredi paketi: krediyi ver, kaydet, sonra Google'da tüket.
 func _tuketim(id: String, token: String) -> void:
 	mesgul = false
-	if not token in _verilen:
-		var k := int(URUNLER.get(id, {}).get("kredi", 0))
+	var k := int(URUNLER.get(id, {}).get("kredi", 0))
+	if token.is_empty() or k <= 0:
+		_hata(-102, "Ürün veya işlem kimliği eksik")
+		return
+	# Eski sürümün teslimatlarını koru. Yeni işlem kimliği ve bakiye birlikte
+	# saklanır. Yeniden bildirim gelirse ikinci kez kredi ekleme.
+	if not token in _verilen and not token in Ayar.kredi_islemleri:
 		Ayar.kredi += k
-		if not (_sahte or _test):
-			Ayar.kaydet()
-		_verilen.append(token)
-		if _verilen.size() > 100:
-			_verilen = _verilen.slice(-100)
-		_kaydet()
+		if _sahte or _test:
+			_verilen.append(token)
+		else:
+			Ayar.kredi_islemleri.append(token)
+			if not Ayar.kaydet():
+				Ayar.kredi_islemleri.pop_back()
+				Ayar.kredi -= k
+				_hata(-103, "Kredi kaydedilemedi, işlem sonlandırılmadı")
+				return
 		durum = ""
 		sonuc.emit("kredi", id)
 	degisti.emit()

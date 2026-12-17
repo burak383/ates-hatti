@@ -30,8 +30,8 @@ const DEGER := [
 	{"can": 3, "zirh": 2, "silah_kalir": false, "mermi_hiz": 1.0, "ates_arasi": 1.1, "ilk_ates": 0,
 		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 0.7, "dusman_can": 0.55,
 		"devam": 3, "ekstra_can": 30000},
-	{"can": 3, "zirh": 1, "silah_kalir": false, "mermi_hiz": 1.2, "ates_arasi": 0.8, "ilk_ates": 0,
-		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 1.05, "dusman_can": 0.8,
+	{"can": 3, "zirh": 2, "silah_kalir": false, "mermi_hiz": 1.12, "ates_arasi": 0.96, "ilk_ates": 0,
+		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 0.80, "dusman_can": 0.68,
 		"devam": 1, "ekstra_can": 50000},
 ]
 const PATH := "user://ayarlar.cfg"
@@ -44,6 +44,7 @@ var bolum_rekorlari := {} # v5.33: level number -> highest score collected in th
 var madalyalar := { }
 # v5.22: mağaza parası; bölüm sonlarında kazanılır (Magaza.bolum_kredisi)
 var kredi := 0
+var kredi_islemleri: Array = []  # Bakiye ile aynı dosyada, tek yazma işlemi.
 # v5.26: alınmış Zihin Parçalarının bölüm numaraları (beşi de varsa gizli son)
 var parcalar: Array = []
 # v5.23: ÖZEL MODLAR > TEK VURUŞ: her zorlukta tek kalp, kredi x1,5
@@ -64,15 +65,44 @@ var dil := "tr" if OS.get_locale_language() == "tr" else "en"
 ## Settings menu (v1.5). Defaults come from kontroller.cfg; what is changed
 ## in the game's AYARLAR menu is saved to user://ayarlar.cfg and wins.
 var ses_muzik := 7        # 0 (off) .. 10
+var telsiz_sesi := false
 var ses_efekt := 9
 var mermi_parlak := true  # glowing bullets (false: the old small ones)
-var otomatik_ates := false # v2.0: holding fire keeps firing (like holding TURBO)
+var otomatik_ates := OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--dokunmatik-test") # v2.0: holding fire keeps firing (like holding TURBO)
 var olcek_tam := false    # whole-number screen scaling only
 var grafik_hd := true     # v3.0: HD-2D picture (lights, glow, depth); false: classic pixels only
 var tam_ekran := true
 ## v5.52: mobil (iOS) - dokunmatik düğmeler (AYARLAR > GÖRÜNTÜ VE SES, yalnız dokunmatik cihazda)
-var dokunmatik_boyut := 100     # % (60-160)
-var dokunmatik_alfa := 40       # % (15-80)
+var solak := false
+var dugme_yerleri: Dictionary = {}
+var dokunmatik_boyut := 100     # % (60-130)
+# Hareket hızı fizik kare hızından bağımsızdır.
+var seri_kosu := true
+var sabit_kol := false
+var hassasiyet := 1
+var kaydir_ates := true
+var oto_kos := false
+var yardim := 1
+var yari_cap := [100,100,100]
+
+func profil_uyuyor() -> bool:
+	var i := hedefleme
+	return hassasiyet==[1,2,1][i] and yardim==i and kaydir_ates==(i!=0) and oto_kos==(i==1) and hedef_ates==(i==2) and yari_cap==[[100,100,100],[95,105,105],[105,100,95]][i]
+
+func profil_sec(i:int) -> void:
+	# Solak modu ve kullanıcının taşıdığı merkezler profilden bağımsız.
+	hassasiyet = [1,2,1][i]
+	hedefleme = [0,1,2][i]
+	yardim = [0,1,2][i]
+	kaydir_ates = i!=0
+	oto_kos = i==1
+	hedef_ates = i==2
+	yari_cap = [[100,100,100],[95,105,105],[105,100,95]][i].duplicate()
+
+var hedef_ates := false
+var uyarlanir := OS.has_feature("android")
+var hedefleme := 1 # klasik, serbest, destekli
+var dokunmatik_alfa := 58       # % (15-80)
 ## v5.61: GÖRÜNTÜ KALİTESİ: 0 DÜŞÜK (ışık / bloom kapalı, 1x çözünürlük; zayıf telefon),
 ## 1 ORTA (HD iç çözünürlük en çok 3x, ışık açık, bloom kapalı; mobil varsayılanı),
 ## 2 YÜKSEK (ekrana en yakın tam kat iç çözünürlük, ışık + bloom; masaüstü varsayılanı).
@@ -155,7 +185,10 @@ func _ready() -> void:
 			for k in cfg.get_section_keys("derece"):
 				dereceler[int(k)] = str(cfg.get_value("derece", k))
 		# v5.21-v5.26 kayıtları (mağaza, madalya, parça); eski dosyada yoksa varsayılan
-		kredi = int(cfg.get_value("magaza", "kredi", 0))
+		kredi = maxi(0, int(cfg.get_value("magaza", "kredi", 0)))
+		var odemeler = cfg.get_value("magaza", "islemler", [])
+		if odemeler is Array:
+			kredi_islemleri = odemeler
 		tek_vurus = bool(cfg.get_value("ayar", "tek_vurus", false))
 		parcalar = Array(cfg.get_value("oyun", "parcalar", []))
 		yetenek_alinan = Array(cfg.get_value("magaza", "alinan", []))
@@ -184,12 +217,27 @@ func _ready() -> void:
 			break
 	if cfg.has_section("ayar"):
 		ses_muzik = clampi(int(cfg.get_value("ayar", "muzik", ses_muzik)), 0, 10)
+		telsiz_sesi = bool(cfg.get_value("ayar","telsiz_sesi",false))
 		ses_efekt = clampi(int(cfg.get_value("ayar", "efekt", ses_efekt)), 0, 10)
 		mermi_parlak = bool(cfg.get_value("ayar", "mermi_parlak", mermi_parlak))
 		olcek_tam = bool(cfg.get_value("ayar", "olcek_tam", olcek_tam))
 		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
-		dokunmatik_boyut = clampi(int(cfg.get_value("ayar", "dokunmatik_boyut", dokunmatik_boyut)), 60, 160)
+		solak = bool(cfg.get_value("ayar", "solak", false))
+		var konumlar = cfg.get_value("ayar", "dugme_yerleri", {})
+		dugme_yerleri = konumlar if konumlar is Dictionary else {}
+		dokunmatik_boyut = clampi(int(cfg.get_value("ayar", "dokunmatik_boyut", dokunmatik_boyut)), 60, 130)
 		dokunmatik_alfa = clampi(int(cfg.get_value("ayar", "dokunmatik_alfa", dokunmatik_alfa)), 15, 80)
+		seri_kosu = bool(cfg.get_value("ayar", "seri_kosu", true))
+		sabit_kol = bool(cfg.get_value("ayar", "sabit_kol", false))
+		hassasiyet = clampi(int(cfg.get_value("ayar", "hassasiyet", 1)), 0, 2)
+		oto_kos = bool(cfg.get_value("ayar","oto_kos",false))
+		yardim = clampi(int(cfg.get_value("ayar","yardim",1)),0,2)
+		for i in 3:
+			yari_cap[i] = clampi(int(cfg.get_value("ayar","cap%d"%i,100)),75,105)
+		hedef_ates = bool(cfg.get_value("ayar","hedef_ates",false))
+		uyarlanir = bool(cfg.get_value("ayar","uyarlanir",uyarlanir))
+		hedefleme = clampi(int(cfg.get_value("ayar","hedefleme",1)),0,2)
+		kaydir_ates = bool(cfg.get_value("ayar", "kaydir_ates", true))
 		if cfg.has_section_key("ayar", "kalite"):
 			kalite = clampi(int(cfg.get_value("ayar", "kalite", kalite)), 0, 2)
 		elif cfg.has_section_key("ayar", "mobil_dusuk"):
@@ -230,6 +278,8 @@ func _ready() -> void:
 		fps_goster = bool(cfg.get_value("ayar", "fps_goster", fps_goster))
 	# test options: --zorluk kolay|normal|zor, --karakter 0|1|2 (not saved)
 	var a := Kayit.arglar()      # v5.53: release'te hile bayrakları ayıklanır
+	if a.has("--klasik-tempo"):
+		seri_kosu = false
 	var ki := a.find("--karakter")
 	if ki >= 0 and ki + 1 < a.size():
 		if a[ki + 1].is_valid_int():
@@ -309,7 +359,7 @@ func ad() -> String:
 	return ADLAR[zorluk]
 
 
-func kaydet() -> void:
+func kaydet() -> bool:
 	var cfg := ConfigFile.new()
 	cfg.set_value("oyun", "zorluk", zorluk)
 	cfg.set_value("oyun", "acik_bolum", acik_bolum)
@@ -321,17 +371,32 @@ func kaydet() -> void:
 	for n in bolum_rekorlari:
 		cfg.set_value("bolum_rekor", str(n), bolum_rekorlari[n])
 	cfg.set_value("magaza", "kredi", kredi)
+	cfg.set_value("magaza", "islemler", kredi_islemleri)
 	cfg.set_value("ayar", "tek_vurus", tek_vurus)
 	cfg.set_value("oyun", "parcalar", parcalar)
 	cfg.set_value("magaza", "alinan", yetenek_alinan)
 	cfg.set_value("magaza", "takili", yetenek_takili)
 	cfg.set_value("ayar", "muzik", ses_muzik)
+	cfg.set_value("ayar","telsiz_sesi",telsiz_sesi)
 	cfg.set_value("ayar", "efekt", ses_efekt)
 	cfg.set_value("ayar", "mermi_parlak", mermi_parlak)
 	cfg.set_value("ayar", "olcek_tam", olcek_tam)
 	cfg.set_value("ayar", "tam_ekran", tam_ekran)
+	cfg.set_value("ayar", "solak", solak)
+	cfg.set_value("ayar", "dugme_yerleri", dugme_yerleri)
 	cfg.set_value("ayar", "dokunmatik_boyut", dokunmatik_boyut)
 	cfg.set_value("ayar", "dokunmatik_alfa", dokunmatik_alfa)
+	cfg.set_value("ayar", "seri_kosu", seri_kosu)
+	cfg.set_value("ayar", "sabit_kol", sabit_kol)
+	cfg.set_value("ayar", "hassasiyet", hassasiyet)
+	cfg.set_value("ayar","oto_kos",oto_kos)
+	cfg.set_value("ayar","yardim",yardim)
+	for i in 3:
+		cfg.set_value("ayar","cap%d"%i,yari_cap[i])
+	cfg.set_value("ayar","hedef_ates",hedef_ates)
+	cfg.set_value("ayar","uyarlanir",uyarlanir)
+	cfg.set_value("ayar","hedefleme",hedefleme)
+	cfg.set_value("ayar", "kaydir_ates", kaydir_ates)
 	cfg.set_value("ayar", "kalite", kalite)
 	cfg.set_value("ayar", "karakter", karakter)
 	cfg.set_value("ayar", "oyuncu_sayisi", oyuncu_sayisi)
@@ -358,7 +423,7 @@ func kaydet() -> void:
 	cfg.set_value("gorunum", "secim1", gorunum_kayit[0])
 	cfg.set_value("gorunum", "secim2", gorunum_kayit[1])
 	cfg.set_value("gorunum", "acik", gorunum_acik)
-	Kayit.cfg_kaydet(cfg, PATH)
+	return Kayit.cfg_kaydet(cfg, PATH)
 
 
 ## v5.53: eski kayit_surumu -> güncel. v1 (sürüm alanı yok) biçimi aynen okunur; yeni biçim

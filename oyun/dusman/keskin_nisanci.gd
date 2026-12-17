@@ -37,7 +37,16 @@ var _ates_seti := false  # v5.39: ateş / nişan karesi dizisi var (c, k, m, o, 
 var _ates_t := 0         # v5.39: atıştan beri geçen kare (0: atış animasyonu yok)
 var _bas_x := 0.0        # doğduğu x; yer değiştirmenin merkezi
 var _hedef_x := INF      # INF: yürümüyor
+var _sarjor := 0
 var _yuru_t := 0         # yürümenin kalan karesi (en çok 70)
+
+
+func govde_pozu() -> float:
+	if _tepme > 0:
+		return -0.07
+	if _hedef_x != INF:
+		return 0.045
+	return 0.04 if _bekle < 12 else 0.0
 
 
 func kur() -> void:
@@ -57,6 +66,9 @@ func kur() -> void:
 
 
 func davran(delta: float) -> void:
+	if _sarjor > 0:
+		_sarjor -= 1
+		queue_redraw()
 	if _ates_t > 0:
 		_ates_t += 1
 		if _ates_t > ATES_SURE:
@@ -90,6 +102,9 @@ func davran(delta: float) -> void:
 	_bekle -= 1
 	if _bekle > 0:
 		return
+	if not dunya.ates_sirasi(self):
+		_bekle = 6
+		return
 	var n: Vector2 = (ATES_NAMLU_SET.get(dunya.dusman_seti, ATES_NAMLU) if _ates_seti else HD_NAMLU) if _hd else NAMLU[f]
 	if _nisan_poz >= 0:
 		n = NISAN_NAMLU_SET[dunya.dusman_seti][_nisan_poz]
@@ -104,20 +119,43 @@ func davran(delta: float) -> void:
 	if _kalan <= 0:
 		_kalan = _seri
 		_bekle = ates_arasi(0x60)
+		_sarjor = mini(34,_bekle)
 		# Seri bitti: HD sette %60 ihtimalle (oyuncu 40 px'ten uzaktaysa) birkaç adım at.
-		if _hd and randf() < 0.6 and (o == null or absf(o.global_position.x - global_position.x) > 40.0):
+		# Şarjör değiştirirken yaklaşan oyuncudan uzaklaş, köşeye sıkışma.
+		# En yakın engelin gerisine çekil. Kenar, duvar ve dost denetimi _yuru içinde.
+		var saklan := INF
+		if _hd and o != null:
+			var yon := -1.0 if sol else 1.0
+			for metre in [12,24,36]:
+				var aday: float = global_position.x-yon*metre
+				if absf(aday-_bas_x)<=MENZIL and dunya.fizik.kod_px(Vector2(aday-yon*12,global_position.y-3))==1:
+					saklan = aday
+					break
+		if saklan!=INF:
+			_hedef_x = saklan
+			_yuru_t = 48
+		elif _hd and o != null and absf(o.global_position.x-global_position.x)<60:
+			_hedef_x = _bas_x + (MENZIL if sol else -MENZIL)
+			_yuru_t = 42
+		elif _hd and randf() < 0.6 and (o == null or absf(o.global_position.x - global_position.x) > 40.0):
 			_hedef_x = _bas_x + randf_range(-MENZIL, MENZIL)
 			_yuru_t = 70
 
 
 # Hedef x'e yürür; vardıysa, süre bittiyse ya da yol tıkandıysa durup en az
 # 18 kare bekler.
+func _draw() -> void:
+	if _sarjor>0 and not olu:
+		draw_rect(Rect2(-6,-24,12,3),Color("101828"))
+		draw_rect(Rect2(-5,-23,10*(1-_sarjor/34.0),1),Color("ffe586"))
+
+
 func _yuru(delta: float) -> void:
 	var dx := _hedef_x - global_position.x
 	_yuru_t -= 1
 	_bekle -= 1
 	var yon := signf(dx)
-	if absf(dx) < 1.5 or _yuru_t <= 0 or not yuru(yon, ADIM_HIZ, delta):
+	if absf(dx) < 1.5 or _yuru_t <= 0 or dunya.yol_dolu(self,yon,38) or not yuru(yon, ADIM_HIZ, delta):
 		_hedef_x = INF
 		velocity.x = 0.0
 		_bekle = maxi(_bekle, 18)

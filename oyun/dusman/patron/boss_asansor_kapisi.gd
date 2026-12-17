@@ -20,13 +20,35 @@ func _kur() -> void:
 	var ust: PatronParcasi
 	var alt: PatronParcasi
 	var iris: PatronParcasi
-	ust = parca("ÜST TARET", 40, Rect2(172, 77, 35, 18), Vector2(206, 85))
-	alt = parca("ALT TARET", 40, Rect2(172, 151, 35, 18), Vector2(206, 159))
-	iris = parca("İRİS", 60, Rect2(89, 79, 34, 34), Vector2(106, 96))
+	var zorlu := Ayar.zorluk == Ayar.ZOR
+	ust = parca("ÜST TARET", 32 if zorlu else 29, Rect2(172, 77, 35, 18), Vector2(206, 85))
+	alt = parca("ALT TARET", 32 if zorlu else 29, Rect2(172, 151, 35, 18), Vector2(206, 159))
+	iris = parca("İRİS", 50 if zorlu else 44, Rect2(89, 79, 34, 34), Vector2(106, 96))
 	kilit = {iris: [ust, alt]}
 	gerek = {"ates": ust, "bomba": alt, "lazer": iris, "yelpaze": iris}
 	ayar = {"ates": {"sayi": 5, "ara": 8, "hiz": 2}, "bomba": {"sayi": 3}, "lazer": {"alcak": true},
 		"yelpaze": {"adet": 8, "aci": 0.18, "v": 1.5, "tekrar": 2}}
 	yagmur_attrs = 2
-	saldiri_1 = ["ates", "bomba", "cagir", "yagmur", "lazer"]
-	saldiri_2 = ["ates", "lazer", "bomba", "yelpaze", "cagir", "lazer"]
+	saldiri_1 = ["ates", "bomba", "yagmur", "lazer"]
+	saldiri_2 = ["ates", "lazer", "bomba", "yelpaze"]
+	if zorlu:
+		# Salvolar arasında iki taretin ortasından geçilebilsin.
+		ayar.ates.merge({"sayi": 2, "ara": 18}, true)
+		ayar.bomba["sayi"] = 2
+		saldiri_1 = ["ates", "lazer", "yagmur", "bomba"]
+		ayar.yelpaze.merge({"adet": 5, "tekrar": 1}, true)
+		ayar.lazer.merge({"uyari": 56, "sure": 24}, true)
+	else:
+		# İris açıldığında çağrılan spor ile ışın aynı kaçış yolunu kapatmasın.
+		ayar.ates.merge({"sayi": 4, "ara": 12}, true)
+		ayar.bomba["sayi"] = 2
+		ayar.lazer.merge({"uyari": 70, "sure": 20}, true)
+		ayar.yelpaze["adet"] = 6
+	# İki gövdeye kaçış aralığı bırak. Düşen yükleri izleyen salvo kısalır.
+	if dunya.oyuncular.size()>1:
+		# İki kişi aynı güvenli alanı paylaşırken tavandan ek yük düşmesin.
+		saldiri_1 = ["ates","bomba","lazer"]
+		ayar.bomba["sayi"] = 1
+		ayar.lazer.merge({"uyari":82,"sure":18},true)
+		ayar.ates.merge({"sayi":2,"ara":18},true)
+		ayar.yelpaze.merge({"adet":5,"tekrar":1},true)

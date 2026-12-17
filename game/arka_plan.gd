@@ -85,7 +85,8 @@ func _process(_delta: float) -> void:
 		var kay: float = c.get_meta("kayma", 0.0) * (float(level.frame) + oran)
 		var rx: float = cam.x * hiz.x + kay
 		c.region_rect.position.x = rx if ince else floorf(rx)
-		c.position.y = floorf(base.y + (bottom - cam.y) * hiz.y)
+		var ry: float = base.y + (bottom - cam.y) * hiz.y
+		c.position.y = ry if ince else floorf(ry)
 
 
 ## How much of part `name` shows when the middle of the screen is at x.

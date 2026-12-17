@@ -30,6 +30,13 @@ const K_KARE := 8
 const K_SURE := [2, 2, 2, 2, 3, 3, 3, 3]
 
 
+func _draw() -> void:
+	if not buyuk or _t >= 16 or Erisim.sakin() or Erisim.yumusak():
+		return
+	for i in range(4):
+		draw_circle(Vector2.ZERO, 16+i*7+_t, Color(1,0.56,0.18,0.065*(1.0-_t/16.0)))
+
+
 func _ready() -> void:
 	_sprite = Sprites.make_sprite()
 	add_child(_sprite)
@@ -55,6 +62,8 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	_t += 1
+	if buyuk and _t <= 16 and not Erisim.sakin() and not Erisim.yumusak():
+		queue_redraw()
 	if kucuk:
 		if _t > 6:
 			queue_free()

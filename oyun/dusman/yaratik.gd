@@ -30,16 +30,15 @@ var _bas := Vector2()
 var _cocuklar: Array = []
 # v5.40: yengeç kare animasyonları (kullanıcının sprite'ları: yürüme 8, saldırı 8, ölüm 10 kare)
 const YENGEC_ADIM := 2.75           # px: yürüme karesi başına yol (8 kare = 22 px; ayak kaymasın)
-const YENGEC_TELGRAF := 16          # fizik karesi (~0,27 sn): atılmadan önce kıskaç kaldırma uyarısı
-const YENGEC_ATILMA := 16           # saldırı kareleri 4-7 (atılma + toparlanma)
-const YENGEC_TELGRAF_ARA := 150     # fizik karesi: iki uyarı arası en az süre
+const YENGEC_TELGRAF := 25          # fizik karesi (~0,42 sn): atılmadan önce kıskaç kaldırma uyarısı
+const YENGEC_ATILMA := 23           # saldırı kareleri 4-7 (atılma + toparlanma)
+const YENGEC_TELGRAF_ARA := 48     # fizik karesi: iki uyarı arası en az süre
 const YENGEC_OLUM := [5, 5, 5, 5, 4, 4, 4, 4, 3, 3]   # ölüm karelerinin süresi (42 kare = 0,7 sn)
 var _yk_f := 0.0                    # yürüme fazı (px cinsinden birikmiş yol)
 var _yk_x := 0.0
 var _yk_tel := 0
 var _yk_sald := 0
 var _yk_ara := 0
-var _yk_yakin := false
 var _yk_olum := -1                  # >= 0: ölüm animasyonu oynuyor
 # v5.43: sıçrayan yaratık kareleri (kullanıcının sayfası: sicrayan_bekle_0..5, _ziplama_0..7, _isir_0..5, _olum_0..8).
 # Davranış / hasar / kutu aynı; yalnız çizim.
@@ -91,6 +90,10 @@ func kur() -> void:
 	can.kur(CAN[cins])
 	kutular(0, KUTU[cins], KUTU[cins])
 	govde_kutu.set_meta("sebep", AD[cins])
+	if cins == YENGEC:
+		# Kabuğun kenarı ve kalkık kıskaçlar dahil tüm çizim hedef kalır.
+		Kutular.boyutla(govde_kutu, Rect2(-10, -8, 20, 22))
+		govde_kutu.monitorable = false
 	_t = randi() % 40
 	if cins in [YENGEC, SICRAYAN, SALYANGOZ, SOLUCAN, KURBAGA, YUMURTA]:
 		govde_kur(15.0, 6.0, 18.0)
@@ -128,26 +131,30 @@ func davran(delta: float) -> void:
 	match cins:
 		YENGEC:
 			if not _ucus(delta):
-				if o:
-					sola = op.x < global_position.x
-				var yakin: bool = o != null and absf(op.x - global_position.x) < 48
-				var hiz := 87.0 if yakin else 48.0
-				# v5.40: yaklaşınca hızlanmadan önce kıskaçlar kalkar (telgraf, adalet): uyarı sürerken
-				# yengeç eski yavaş hızla yürür; hız, hasar ve çarpışma kutusu aynı.
-				if _yk_ara > 0:
-					_yk_ara -= 1
-				if yakin and not _yk_yakin and _yk_ara <= 0 and Sprites.has("yengec_saldiri_0"):
-					_yk_tel = YENGEC_TELGRAF
-					_yk_ara = YENGEC_TELGRAF_ARA
-					_yk_sald = 0
-				_yk_yakin = yakin
-				if _yk_tel > 0:
+				# Yön uyarının başında kilitlenir. Arkaya geçmek ve sıçramak güvenli.
+				var hiz := 0.0
+				if _yk_sald > 0:
+					_yk_sald -= 1
+					hiz = 132.0
+					if _yk_sald == 0:
+						govde_kutu.monitorable = false
+						_yk_ara = YENGEC_TELGRAF_ARA
+				elif _yk_tel > 0:
 					_yk_tel -= 1
-					hiz = 48.0
 					if _yk_tel == 0:
 						_yk_sald = YENGEC_ATILMA
-				elif _yk_sald > 0:
-					_yk_sald -= 1
+						govde_kutu.monitorable = true
+				elif _yk_ara > 0:
+					_yk_ara -= 1
+					if _yk_ara < 36 and o and absf(op.x - global_position.x) < 36:
+						sola = op.x > global_position.x
+						hiz = 56.0
+				elif o:
+					sola = op.x < global_position.x
+					if absf(op.x - global_position.x) <= 56 and absf(op.y - global_position.y) < 34:
+						_yk_tel = YENGEC_TELGRAF
+					else:
+						hiz = 48.0
 				yuru(-1.0 if sola else 1.0, hiz, delta, 15.0, G)
 		SICRAYAN:
 			_sc_uzak = (op - global_position).length() if o else 9999.0
@@ -221,7 +228,8 @@ func davran(delta: float) -> void:
 		SPOR:
 			if o:
 				var d: Vector2 = op - global_position
-				global_position += d.normalized() * 0.45
+				var hedef: Vector2 = dunya.spor_rotasi(global_position,op)
+				global_position += global_position.direction_to(hedef) * 0.45
 				if d.length() < 26:
 					_spor_patla()
 					return

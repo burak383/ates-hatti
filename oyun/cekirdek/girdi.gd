@@ -28,6 +28,10 @@ var onceki := 0
 ## v5.35: küresel donma (hit-stop) sırasında basılan tuşlar için tampon: donma
 ## bitince ilk karede "yeni basıldı" olarak görünür (kısa dokunuşlar kaybolmaz).
 var _yakalanan := 0
+# Aynı fizik karesi arasında basılıp bırakılan dokunuşu da bir kez işle.
+# Tampon dünya/oyuncu ile birlikte silinir, sonraki sahneye taşınmaz.
+var dokunus := 0
+var hedef: Vector2 = Vector2.ZERO
 
 
 func _init(oyuncu_no := 1, k: Callable = Callable()) -> void:
@@ -35,16 +39,20 @@ func _init(oyuncu_no := 1, k: Callable = Callable()) -> void:
 	kaynak = k
 
 
-## v5.35: donma karesi. Oyuncular bu karede girdiyi okumaz (dünya donuk); `simdi` /
-## `onceki` dokunulmaz, yalnız o an basılı tuşlar tampona yazılır. Botun kaynağı
-## (Callable) çağrılmaz: bot donmada zaten devre dışıdır.
+## Dunya donmayı botta kapatır. İnsan oyuncu da Main üzerinden Callable kullanır.
 func yakala() -> void:
 	if kaynak.is_valid():
+		_yakalanan |= int(kaynak.call()) & (ZIPLA | ATIL | ATES | SELECT | START)
 		return
 	var ek := "" if no == 1 else "2"
 	for e in EYLEMLER:
 		if InputMap.has_action(e + ek) and Input.is_action_pressed(e + ek):
 			_yakalanan |= EYLEMLER[e]
+
+
+func iptal_et(maske: int = -1) -> void:
+	dokunus &= ~maske
+	_yakalanan &= ~maske
 
 
 func guncelle() -> void:
@@ -61,6 +69,10 @@ func guncelle() -> void:
 		# donma sırasında basılıp bırakılmış olsa bile bu karede bir kez "basılı" görünsün
 		simdi |= _yakalanan
 		_yakalanan = 0
+	if dokunus:
+		simdi |= dokunus
+		onceki &= ~dokunus
+		dokunus = 0
 	# karşıt yönler birbirini siler
 	if simdi & SAG and simdi & SOL:
 		simdi &= ~(SAG | SOL)

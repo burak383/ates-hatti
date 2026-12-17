@@ -1,12 +1,12 @@
 ## v5.42: kullanıcının mavi altıgen kalkan baloncuğu (efekt sayfası, satır 4: balon_0..5).
 ## Oyuncunun çevresinde, kalkan kutusu (B) ya da doğuş / vurulma koruması sürerken görünür;
-## süre biterken yanıp söner (Erisim: YUMUŞAK'ta yavaş nabız). Davranışa dokunmaz: yalnız çizim.
+## süre biterken yavaşça söner. Davranışa dokunmaz: yalnız çizim.
 class_name KalkanBalonu
 extends Sprite2D
 
-const MERKEZ := Vector2(0, -17)
+const MERKEZ := Vector2(0, -22)
 const KARE_SURE := 5
-const ALFA := 0.62
+const ALFA := 0.34
 
 var oyuncu
 var _t := 0
@@ -30,8 +30,8 @@ func _physics_process(_delta: float) -> void:
 		visible = false
 		return
 	Sprites.show(self, "balon_%d" % ((_t / KARE_SURE) % 6))
-	position = MERKEZ
+	position = Vector2(0, -11) if o.suda or o.yatiyor() else MERKEZ
 	var a := ALFA
-	if kalan < 0.9:    # biterken: sert yanıp sönme (YUMUŞAK'ta nabız)
-		a *= Erisim.alfa(_t, 2, 0.25)
+	if kalan < 0.9:
+		a *= smoothstep(0.0, 0.9, kalan)
 	modulate = Color(1, 1, 1, a)

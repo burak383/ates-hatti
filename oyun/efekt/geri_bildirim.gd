@@ -134,6 +134,8 @@ static func titret(o, zayif: float, guclu: float, sure: float) -> void:
 	var d = o.dunya
 	if d == null or d.denetci != null or d.duraklatildi or DisplayServer.get_name() == "headless":
 		return
+	if OS.has_feature("mobile") and o.no == 1:
+		Input.vibrate_handheld(clampi(roundi(sure*500), 8, 70), clampf(maxf(zayif,guclu),0.12,1.0))
 	var pads: Array = Input.get_connected_joypads()
 	if pads.is_empty():
 		return

@@ -132,6 +132,7 @@ class Ust extends Node2D:
 	var yedek := -1          # v5.22: ikinci silah yuvasındaki silahın numarası (-1: boş)
 	var dron := false
 	# v4.0 heat: 0..1, locked, the marker and the vent window while locked
+	var ustalik := 0
 	var isi := 0.0
 	var isi_acik := true
 	var isi_kilit := false
@@ -175,6 +176,10 @@ class Ust extends Node2D:
 				draw_rect(Rect2(0, y, Dunya.VIEW.x, 1), Color(0.02, 0.01, 0.06, a))
 		var W := Dunya.VIEW.x
 		if gorunur or disarida:
+			# Tek parça koyu zemin, açık gökte kalplerin ve sayının kontrastını korur.
+			var taban_x := W - 134 if sag else 0.0
+			draw_rect(Rect2(taban_x, 0, 134, 27), Color(0.022, 0.033, 0.085, 0.58))
+			draw_rect(Rect2(taban_x + 30, 26, 74, 1), Color("6793bc", 0.56))
 			# x of something `w` wide that sits `x` from this cluster's edge
 			var X := func(x: float, w: float) -> float: return (W - x - w) if sag else x
 			if yeni:
@@ -243,6 +248,13 @@ class Ust extends Node2D:
 					_isi_cubugu_kit(bw + 14.0, Vector2(X.call(ex - 7.0, bw + 14.0), 28))
 				elif isi_acik:
 					_isi_cubugu(bw + 8.0, Vector2(X.call(ex - 4.0, bw + 8.0), 27))
+				if isi_acik:
+					var n := 3 if ustalik > 0 and ustalik % 3 == 0 else ustalik % 3
+					for k in 3:
+						var px: float = X.call(ex + bw + (9 if yeni else 6) + 6*k, 4.0)
+						var py := 31 if yeni else 29
+						draw_rect(Rect2(px-1,py-1,6,4), KOYU)
+						draw_rect(Rect2(px,py,4,2), Color("60f6d1") if k < n else Color("525877"))
 				var ix: float = X.call(ex + bw + (12.0 if yeni else 8.0), 4.0)
 				if hizli:
 					Mini.yaz(self, "+", Vector2(ix, 5), Color("ffe060"))
@@ -317,6 +329,8 @@ class Ust extends Node2D:
 		var tex: Texture2D = portre.get(pre + ("_2" if no == 2 else ""), portre["pg"])
 		if pre == "pg":
 			tex = Gorunum.portre(no)
+			var bant := Gorunum.isik_rengi(no)
+			draw_rect(Rect2(p.x+4,p.y+20,18,1),bant)
 		if tex:
 			draw_texture_rect_region(tex, Rect2(p.x + 4, p.y + 4, 18, 16), Rect2(0, 0, 18, 16),
 				Color(1, 1, 1, 0.35) if disarida else Color.WHITE)
@@ -652,8 +666,8 @@ func _ready() -> void:
 	kurdele2.visible = false
 	add_child(kurdele2)
 	durak = BaslikEkrani.Kutu.new()
-	durak.boyut = Vector2(230, 58)
-	durak.position = Vector2(ORTA - 115, 92)
+	durak.boyut = Vector2(288, 58)
+	durak.position = Vector2(ORTA - 144, 92)
 	durak.visible = false
 	add_child(durak)
 	center = Yazi.new()
@@ -710,6 +724,7 @@ func _ust_doldur(u: Ust, p) -> void:
 	u.hizli = p.hizli
 	u.yedek = p.yedek_silah
 	u.dron = p.get("dron") != null and is_instance_valid(p.get("dron"))
+	u.ustalik = p.dunya.ustalik
 	u.isi_acik = Ayar.isi_sistemi
 	u.isi = p.tabanca.isi / 100.0
 	u.isi_kilit = p.tabanca.kilit > 0.0
@@ -742,7 +757,7 @@ func refresh() -> void:
 			_mesaj_bitti()
 	if warn_timer > 0:
 		warn_timer -= 1
-		center.visible = Erisim.bit(warn_timer, 3) == 0
+		center.visible = true
 		kurdele.visible = center.visible
 		if warn_timer == 0:
 			center.visible = true
@@ -839,7 +854,7 @@ func show_title(title: String, subtitle := "") -> void:
 	sub.text = subtitle
 	_kurdele(kurdele, title, Yazi.BUYUK, 88)
 	_kurdele(kurdele2, subtitle, Yazi.KUCUK, 114, Color("ffc868"))
-	title_timer = 150
+	title_timer = 80
 
 
 func flash_lives() -> void:
@@ -885,6 +900,7 @@ func warning() -> void:
 	sub.text = ""
 	_kurdele(kurdele, "DİKKAT!", Yazi.BUYUK, 104, Color("ff5a4a"))
 	kurdele2.visible = false
+	title_timer = 0
 	warn_timer = 120
 
 
@@ -895,7 +911,9 @@ func show_clear() -> void:
 	center.position = Vector2(ORTA, 84)
 	center.text = "BÖLÜM TAMAM!"
 	sub.position = Vector2(ORTA, 112)
-	sub.text = "PUAN %d" % dunya.puan
+	var oran := mini(100,roundi(100.0*dunya.isabet/maxi(1,dunya.atis)))
+	var derece := "S" if dunya.vurulma==0 else ("A" if dunya.vurulma<=3 else ("B" if dunya.vurulma<=7 else "C"))
+	sub.text = "%s   %d   •   %d%%   •   %02d:%02d" % [derece,dunya.puan,oran,dunya.frame/3600,(dunya.frame/60)%60]
 	_kurdele(kurdele, center.text, Yazi.BUYUK, 84, Color("ffe080"))
 	_kurdele(kurdele2, sub.text, Yazi.KUCUK, 112, Color("ffc868"))
 	warn_timer = 0
@@ -906,7 +924,8 @@ func show_clear() -> void:
 var kart: Node2D
 var kart_t := 0
 var _kart_satir: Array[Yazi] = []
-const KART_SURE := 300
+const KART_SURE := 132
+var _kart_patron
 
 
 ## Shows boss `b`'s intelligence card (game/sahne/dosya.gd) under its bars.
@@ -942,6 +961,7 @@ func dosya_goster(b) -> void:
 	zemin.position = Vector2(floorf(ORTA - w / 2.0), 46)
 	zemin.boyut = Vector2(w, 48 if h != "" else 34)
 	zemin.queue_redraw()
+	_kart_patron = b
 	kart_t = KART_SURE
 	kart.visible = true
 
@@ -950,6 +970,10 @@ func _physics_process(_delta: float) -> void:
 	if kart == null or kart_t <= 0:
 		return
 	if dunya and dunya.duraklatildi:
+		return
+	if not is_instance_valid(_kart_patron) or _kart_patron.evre != 0:
+		kart.visible = false
+		kart_t = 0
 		return
 	kart_t -= 1
 	var giris := clampf(float(KART_SURE - kart_t) / 12.0, 0.0, 1.0)

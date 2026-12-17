@@ -78,6 +78,8 @@ func kur() -> void:
 	puan = 20000
 	yere_otur(-3.0)
 	var k := float(Ayar.d("patron_can"))
+	if Ayar.zorluk != Ayar.ZOR:
+		k *= 0.84
 	p_roket = PatronParcasi.new("ROKET", maxi(4, roundi(ROKET_HP * k)))
 	p_cek = PatronParcasi.new("ÇEKİRDEK", maxi(5, roundi(CEKIRDEK_HP * k)))
 	p_ejder = PatronParcasi.new("EJDER", maxi(5, roundi(EJDER_HP * k)))
@@ -177,7 +179,12 @@ func davran(_delta: float) -> void:
 	_parca_isle()
 
 
+var _son_isabet := 0
+var _destek := false
+
 func _savas() -> void:
+	_son_isabet += 1
+	_destek = Ayar.zorluk == Ayar.KOLAY and _son_isabet >= 720
 	if warn_t > 0:
 		warn_t -= 1
 	if not ofkeli and ofke():
@@ -219,7 +226,16 @@ func _sonraki() -> void:
 		queue = queue.filter(_var_mi)
 		if queue.is_empty():
 			queue = ["kapak"]
+	# Uzayan kolay dövüşte pistonu tekrarlamak yerine canlı bir parçayı aç.
+	if _destek:
+		if p_cek.canli() and last_act != "kapak":
+			queue.push_front("kapak")
+		elif p_ejder.canli():
+			queue.push_front("isir")
+		elif p_roket.canli():
+			queue.push_front("roket")
 	act = queue.pop_front()
+	last_act = act
 	act_no += 1
 	adim = 0
 	t = 0
@@ -339,7 +355,7 @@ func _isir() -> void:
 			px = clampf(px, lock - pos.x + 24, HAVUZ_X - 70)
 			hedef = Vector2(px, -12)
 			_isaret(0, pos.x + px)
-			t = _uyar(40)
+			t = _uyar(62 if ofkeli else 56)
 			adim = 1
 		1:
 			isaretler[0].modulate.a = 1.0 if Erisim.bit(t, 2) else 0.35
@@ -354,7 +370,7 @@ func _isir() -> void:
 				dunya.ses("dive")
 				adim = 2
 		2:
-			bas_s += 6.5 if ofkeli else 5.5
+			bas_s += 5.9 if ofkeli else 5.3
 			agiz = 1
 			if bas_s >= _yol_sonu():
 				bas_s = _yol_sonu()
@@ -394,7 +410,7 @@ func _tukur() -> void:
 			agiz = 0
 			if bas_s >= _yol_sonu():
 				bas_s = _yol_sonu()
-				tukur_say = 3 if not ofkeli else 4
+				tukur_say = 2 if not ofkeli else 3
 				t = 18
 				adim = 3
 		3:
@@ -410,10 +426,10 @@ func _tukur() -> void:
 				var target: Vector2 = op(p) if p else from + Vector2(-120, 80)
 				var base := (Dunya.nisanli_hiz(from, target, 1) / 60.0)
 				for k in [-1, 0, 1]:
-					var b = dunya.dusman_mermisi(from, (base.rotated(deg_to_rad(k * 14))) * 60.0, tur)
+					var b = dunya.dusman_mermisi(from, (base.rotated(deg_to_rad(k * 21))) * 60.0, tur)
 				dunya.ses("fire_4")
 				tukur_say -= 1
-				t = 22
+				t = 30
 		4:
 			agiz = 0
 			t -= 1
@@ -444,7 +460,7 @@ func _kapak() -> void:
 			t -= 1
 			if t <= 0:
 				if tukur_say <= 0:
-					t = 80
+					t = 132 if _destek else 80
 					adim = 4
 					return
 				var from := pos + CORE
@@ -542,14 +558,14 @@ func vur(miktar: int, b = null) -> bool:
 		return false
 	var rel: Vector2 = b.global_position - pos
 	var h: PatronParcasi = null
-	if _kafa_gorunur() and KAFA_KUTU.has_point(rel - _yol_nokta(bas_s)):
+	if _kafa_gorunur() and KAFA_KUTU.grow(10.0 if _destek else (4.0 if Ayar.zorluk == Ayar.KOLAY else 0.0)).has_point(rel - _yol_nokta(bas_s)):
 		h = p_ejder
 	elif _govde_vurdu(rel, 11.0):
 		Isabet.sekme(dunya)
 		return true
-	elif p_roket.canli() and BAT_KUTU.has_point(rel - BAT):
+	elif p_roket.canli() and BAT_KUTU.grow(10.0 if _destek else (5.0 if Ayar.zorluk == Ayar.KOLAY else 0.0)).has_point(rel - BAT):
 		h = p_roket
-	elif p_cek.canli() and acik > 0.5 and CORE_KUTU.has_point(rel):
+	elif p_cek.canli() and acik > 0.5 and CORE_KUTU.grow(10.0 if _destek else (4.0 if Ayar.zorluk == Ayar.KOLAY else 0.0)).has_point(rel):
 		h = p_cek
 	elif rel.x >= 4 and rel.y > -240 and rel.y < 6:
 		Isabet.sekme(dunya)          # the wall, the shutters
@@ -559,6 +575,7 @@ func vur(miktar: int, b = null) -> bool:
 	if evre != 1:
 		Isabet.sekme(dunya)
 		return true
+	_son_isabet = 0
 	dunya.ses("part_hit")
 	if h.vur(1):
 		_parca_patladi(h)

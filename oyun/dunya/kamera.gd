@@ -153,6 +153,7 @@ func guncelle(delta: float) -> void:
 		if kilit_y >= 0:
 			cam.y = move_toward(cam.y, kilit_y, 120.0 * delta)
 		else:
+			var onceki_y := cam.y
 			var ust_y: float = o.global_position.y
 			for p in dunya.oyuncular:
 				if p.canli() and p.global_position.y < ust_y:
@@ -162,6 +163,13 @@ func guncelle(delta: float) -> void:
 				cam.y = maxf(ust_y - 18.0 - UST, cam.y - YETISME_Y)
 			elif s.y - 18.0 > ALT and dunya.allow_scroll_down:
 				cam.y = minf(minf(o.global_position.y - 18.0 - ALT, ust_y - 18.0 - 32.0), cam.y + YETISME_Y)
+			# Dikey tırmanışta alttaki ortağa da kamera payı bırak.
+			# Her iki oyuncu ekrana sığdığı sürece üsttekinin başı kesilmez.
+			if cam.y < onceki_y and dunya.oyuncular.size() > 1:
+				for p in dunya.oyuncular:
+					if p.canli() and p.global_position.y > ust_y:
+						var alt: float = p.global_position.y - Dunya.VIEW.y + 18.0
+						cam.y = maxf(cam.y, minf(minf(alt, onceki_y), ust_y - 48.0))
 	dunya.cam = _sinirla(cam)
 	var off := _sarsinti_ofset(delta)
 	sarsinti_ofset = off
@@ -172,7 +180,7 @@ func guncelle(delta: float) -> void:
 	position = (dunya.cam if Ekran.ic > 1 else dunya.cam.floor()) + off
 
 
-const DONUS_HIZ := 9.0     # px/kare: aşağıda kalan kameranın yukarı dönüş hızı (v5.20)
+const DONUS_HIZ := 6.0     # px/kare: aşağıda kalan kameranın yukarı dönüş hızı (v5.20)
 var _donus_y := -1.0       # >= 0 iken kamera bu yüksekliğe doğru kayıyor
 
 
@@ -181,7 +189,7 @@ var _donus_y := -1.0       # >= 0 iken kamera bu yüksekliğe doğru kayıyor
 ## doğuşunu kamera dönüşü bitene dek bekletir, bkz. donuyor()); küçükse tek karede.
 func dogus_oncesi() -> bool:
 	if dunya.allow_scroll_down and guvenli_y >= 0 and dunya.cam.y > guvenli_y:
-		if dunya.cam.y - guvenli_y > 12.0:
+		if dunya.cam.y - guvenli_y > DONUS_HIZ:
 			_donus_y = guvenli_y
 			return true
 		dunya.cam.y = guvenli_y

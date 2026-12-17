@@ -163,6 +163,10 @@ func _physics_process(_delta: float) -> void:
 	_t += 1
 	# helikopter: 0, +1, 0, -1 ... yavaş (≈5 sn'de bir tur); SAKİN açıkken sabit
 	if _heli != null:
+		if not Erisim.sakin():
+			var oran := smoothstep(0,240,_t)
+			_heli.position.x = roundf(HELI_YER.x-(1-oran)*95)
+			_heli.rotation = (1-oran)*0.055
 		_heli.position.y = HELI_YER.y + (0.0 if Erisim.sakin() else roundf(sin(_t * 0.02)))
 	var inp: int = input_source.call() if input_source.is_valid() else 0
 	var basildi := inp & ~_onceki

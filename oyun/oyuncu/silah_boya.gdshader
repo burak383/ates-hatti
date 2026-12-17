@@ -12,6 +12,7 @@ uniform vec2 b = vec2(0.0);          // silahın arkası
 uniform float kalinlik = 3.5;
 uniform vec4 renk : source_color = vec4(1.0);
 uniform float guc = 0.0;             // 0 = boyama yok
+uniform bool atil_izi = false;
 uniform bool ikinci = false;
 // v5.41: görünüm paleti (Kamuflaj, Mor Muhafız): kaynak renk -> hedef renk (tam eşleşme).
 // Gri silah pikselleri paletten etkilenmez; silah boyası paletten ÖNCE, özgün renge bakar.
@@ -104,9 +105,21 @@ void fragment() {
 		}
 		col = rgb(h);
 	}
+	// Omuz ve baş üstünde soğuk kenar ışığı. Alt konturu koru.
+	if (!siluet && !boyandi && c.a > 0.5) {
+		float ust = 1.0 - texture(TEXTURE, UV - vec2(0.0, TEXTURE_PIXEL_SIZE.y)).a;
+		float k = smoothstep(0.08, 0.35, max(col.r, max(col.g, col.b)));
+		col += (vec3(1.0) - col) * vec3(0.20, 0.29, 0.38) * ust * k;
+	}
 	if (siluet) {
 		float ll = (col.r + col.g + col.b) / 3.0;
 		col = vec3(0.10 + 0.32 * ll) * vec3(0.92, 0.92, 1.08);
+	}
+	// Atlama izinin düz kesilen mavi-beyaz kenarını piksel şeritlere ayır.
+	if (atil_izi && UV.x < 0.32 && c.b > 0.68 && c.g > 0.51 && c.r > 0.33) {
+		float satir = floor(UV.y / TEXTURE_PIXEL_SIZE.y);
+		float pay = mod(satir * 5.0, 7.0) / 36.0;
+		c.a *= smoothstep(pay, 0.31, UV.x);
 	}
 	COLOR = vec4(col, c.a) * tonu;
 }

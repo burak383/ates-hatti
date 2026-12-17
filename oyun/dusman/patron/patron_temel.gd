@@ -209,6 +209,202 @@ func davran(_delta: float) -> void:
 		anim_i += 1
 
 
+var _sahne: ArenaKatmani
+var _kilit: Node2D
+
+# Girişte açılan çelik çeneler, faz rengi ve kırılan zırh plakasının balistiği.
+class ArenaKatmani extends Node2D:
+	var patron
+	var t := 0
+	var evre := -1
+	var plakalar := []
+	var renk := Color("6fffee")
+	var pil := Vector2.INF
+	var pil_t := 0
+	var kademe := 0
+	var bolge := Vector2.INF
+	var pencere := 0
+	var tut := [0,0]
+
+	static func asama(canli:int, toplam:int) -> int:
+		if canli<=0 or toplam<=0:
+			return 0
+		return 3 if canli*10<=toplam*3 else (2 if canli*2<=toplam else 1)
+
+	func _istasyon(d) -> void:
+		var yeni := asama(patron.hp,patron.max_hp)
+		if evre!=1 or yeni==0:
+			pencere = 0
+			return
+		if yeni>kademe:
+			kademe = yeni
+			pencere = 270 if yeni<3 else 210
+			tut = [0,0]
+			bolge = Vector2.INF
+			var sira := [92,185,132] if d.bolum_no%2==0 else [155,68,199]
+			# Kaf Kapısı taretlerinin ortak ateş hattının dışında kal.
+			if d.bolum_no==19:
+				sira = [52,102,64]
+			for ek in [0,-32,32,-56,56]:
+				var x: float = d.cam.x+clampi(sira[kademe-1]+ek,42,256)
+				var y: float = d.fizik.zemin_y(x,d.cam.y+70)
+				if is_finite(y) and y>d.cam.y+78 and y<d.cam.y+231 and d.fizik.kod_px(Vector2(x,y-24))==0:
+					bolge = Vector2(x,y)
+					break
+			if bolge.is_finite():
+				d.yazi(["","SOĞUT","KALKAN","GÜÇ"][kademe],bolge-Vector2(0,39),renk)
+			else:
+				pencere = 0
+		if pencere<=0:
+			return
+		pencere -= 1
+		for o in d.oyuncular:
+			var i:int = o.no-1
+			if not o.canli() or absf(o.global_position.x-bolge.x)>23 or absf(o.global_position.y-bolge.y)>22:
+				tut[i] = 0
+				continue
+			tut[i] += 1
+			if tut[i]>=20:
+				for dost in d.oyuncular:
+					if not dost.canli():
+						continue
+					match kademe:
+						1:
+							dost.tabanca.isi = 0
+							dost.tabanca.kilit = 0
+							dost.atil_bekleme = 0
+						2: dost.kalkan = maxf(1.15,dost.kalkan)
+						3: dost.tabanca.asiri_guc(1.25)
+				pencere = 0
+				d.ses("weapon")
+				break
+
+	func kir(p: Vector2) -> void:
+		for i in 6:
+			plakalar.append([p,Vector2(-2.2+0.55*i,-1.5-0.65*(i%3)),i])
+		pil = p
+		pil_t = 210
+
+	func adim() -> void:
+		var d = patron.dunya
+		if evre!=patron.evre:
+			evre = patron.evre
+			t = 0
+		t += 1
+		_istasyon(d)
+		for i in range(plakalar.size()-1,-1,-1):
+			var a: Array = plakalar[i]
+			a[0] += a[1]
+			a[1].y += 0.105
+			if a[0].y>d.cam.y+245:
+				plakalar.remove_at(i)
+		if pil_t>0 and evre==1:
+			pil_t -= 1
+			# Zırhı kırınca pil karşı kanada kayar. Yaklaşmak riskli, almak isteğe bağlı.
+			var hedef := Vector2(d.cam.x+72+(d.bolum_no%3)*35,d.cam.y+145)
+			var y: float = d.fizik.zemin_y(hedef.x,d.cam.y+94)
+			if y<d.cam.y+235:
+				hedef.y = y-15
+			pil = pil.move_toward(hedef,3.0)
+			for o in d.oyuncular:
+				if o.canli() and (o.global_position-Vector2(0,15)).distance_to(pil)<17:
+					o.koruma = maxf(o.koruma,0.95)
+					d.yazi("+250",pil,renk)
+					d.puan_ekle(250)
+					d.ses("weapon")
+					pil_t = 0
+					break
+		position = d.cam.round()
+		if t%2==0 or evre==2:
+			queue_redraw()
+
+	func _draw() -> void:
+		var c := Color("ff9061") if patron._ofke_muzik else renk
+		if evre==0 and not Erisim.sakin():
+			var w := maxi(0,38-t)
+			for x in [0,426-w]:
+				draw_rect(Rect2(x,0,w,240),Color("081225b0"))
+				for j in 8:
+					draw_rect(Rect2(x,j*31,w,1),c)
+		if evre==1:
+			if pencere>0:
+				var alt := (bolge-position).round()
+				var ton:Color = [renk,Color("74eaf8"),Color("87feab"),Color("ffc151")][kademe]
+				draw_rect(Rect2(alt-Vector2(23,26),Vector2(46,26)),Color(ton,0.12))
+				draw_rect(Rect2(alt-Vector2(23,3),Vector2(46,3)),Color("142239"))
+				draw_rect(Rect2(alt-Vector2(23,3),Vector2(46*maxi(tut[0],tut[1])/20.0,3)),ton)
+				for dx in [-23,22]:
+					draw_rect(Rect2(alt+Vector2(dx,-15),Vector2(2,15)),ton)
+				draw_rect(Rect2(alt-Vector2(23,26),Vector2(46.0*pencere/(210 if kademe==3 else 270),1)),ton)
+			for k in 5:
+				for x in [2,421]:
+					draw_rect(Rect2(x,98+k*10,3,6),c if k<=int(4*patron.hp/maxi(1,patron.max_hp)) else Color("303749"))
+			if pil_t>0:
+				var u := (pil-position).round()
+				draw_rect(Rect2(u-Vector2(5,5),Vector2(10,10)),Color("102537"))
+				draw_rect(Rect2(u-Vector2(4,1),Vector2(8,2)),renk)
+				draw_rect(Rect2(u-Vector2(1,4),Vector2(2,8)),renk)
+		if evre==2 and t<38 and not Erisim.sakin():
+			var merkez: Vector2 = patron.pos+patron.govde.get_center()-position
+			draw_arc(merkez,t*3.5,0,TAU,36,Color(c,0.48*(1-t/38.0)),2)
+		if not Erisim.sakin():
+			for a in plakalar:
+				var m: Vector2 = a[0]-position
+				draw_set_transform(m,(t+a[2])*0.11)
+				draw_rect(Rect2(-4,-2,8,5),Color("2c3450"))
+				draw_rect(Rect2(-4,-2,8,1),c)
+				draw_rect(Rect2(-3,0,2,1),Color("9babb7"))
+			draw_set_transform(Vector2.ZERO)
+
+var _evre_once := -1
+var _ipucu := 0
+
+class HedefHalkasi extends Node2D:
+	func _draw() -> void:
+		for x in [-1,1]:
+			for y in [-1,1]:
+				var u := Vector2(10*x,9*y)
+				for d in [Vector2(-4*x,0),Vector2(0,-4*y)]:
+					draw_line(u,u+d,Color("151833"),3)
+					draw_line(u,u+d,Color("ffe58b"),1)
+
+
+func _savasi_goster() -> void:
+	if _sahne==null:
+		_sahne = ArenaKatmani.new()
+		_sahne.patron = self
+		_sahne.top_level = true
+		_sahne.z_index = 4
+		_sahne.renk = Color.from_hsv(fposmod(dunya.bolum_no*0.173,1.0),0.48,1.0)
+		add_child(_sahne)
+	_sahne.adim()
+	if evre != _evre_once:
+		_evre_once = evre
+		if evre == 1:
+			_ipucu = 80
+			dunya.ses("vent")
+		elif evre == 2:
+			Parcacik.kor(pos + govde.get_center(), 14)
+	if _kilit:
+		_kilit.visible = false
+	if evre != 1:
+		return
+	if _ofke_muzik and dunya.frame % 47 == 0 and not Erisim.sakin():
+		Parcacik.duman(pos + govde.get_center(), 1)
+	if _ipucu > 0:
+		_ipucu -= 1
+		if has_method("hedef_nokta"):
+			var yer: Vector2 = call("hedef_nokta")
+			if yer.is_finite() and dunya.ekranda(yer,0.0):
+				if not _kilit:
+					_kilit = HedefHalkasi.new()
+					add_child(_kilit)
+					_kilit.z_index = 3
+				_kilit.visible = true
+				_kilit.global_position = yer.round()
+				_kilit.modulate.a = minf(1.0,_ipucu/15.0)
+
+
 func _physics_process(delta: float) -> void:
 	if is_queued_for_deletion():
 		return
@@ -217,11 +413,13 @@ func _physics_process(delta: float) -> void:
 	if evre == 1 and not _ofke_muzik and ofke_evresi():
 		_ofke_muzik = true
 		Ses.ofke_gecisi()
+		_ipucu = 55
 	davran(delta)
 	if is_queued_for_deletion():
 		return
 	_kutulari_guncelle()
 	_telegraf_adim()
+	_savasi_goster()
 	_ciz_patron()
 	_ciz()
 	if evre == 1 or eski_tip:

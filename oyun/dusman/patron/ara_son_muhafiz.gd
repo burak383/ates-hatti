@@ -14,11 +14,18 @@ func _kur() -> void:
 	add_child(serit)
 	govde = Rect2(-40, -128, 80, 128)
 	hiz = 1.7
-	var goz: PatronParcasi = parca("GÖZ", 46, Rect2(61, 29, 20, 18), Vector2(71, 38))
-	var cek: PatronParcasi = parca("ÇEKİRDEK", 58, Rect2(61, 57, 20, 18), Vector2(71, 66))
+	var zor := Ayar.zorluk == Ayar.ZOR
+	var goz: PatronParcasi = parca("GÖZ", 46 if zor else 39, Rect2(61, 29, 20, 18), Vector2(71, 38))
+	var cek: PatronParcasi = parca("ÇEKİRDEK", 58 if zor else 48, Rect2(61, 57, 20, 18), Vector2(71, 66))
 	gerek = {"ates": cek, "fuze": goz, "yagmur": goz}
 	ayar = {"ates": {"sayi": 7, "ara": 7, "hiz": 2}, "fuze": {"sayi": 3}}
 	yagmur_attrs = 2
 	saldiri_1 = ["ates", "sicra", "fuze", "hucum", "yagmur"]
 	saldiri_2 = ["ates", "sicra", "hucum", "fuze", "sicra", "yagmur"]
 	temas = {"hucum": [2], "sicra": [2]}
+	if not zor:
+		ayar.ates.merge({"sayi": 5, "ara": 10}, true)
+		ayar.fuze.merge({"sayi": 2, "bosluk": 84.0, "uyari": 56}, true)
+		ayar["sicra"] = {"uyari": 46}
+		ayar["hucum"] = {"uyari": 52}
+		saldiri_2 = ["ates", "sicra", "fuze", "hucum", "yagmur"]

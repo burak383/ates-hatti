@@ -14,10 +14,10 @@ uniform float olcek = 1.0;                  // screen pixels per texel
 uniform float efekt = 0.0;                  // 0 classic .. 1 HD-2D
 uniform float bloom_ac = 1.0;               // v5.61: 0 = no bloom taps (ORTA quality), 1 = bloom
 uniform float bloom_guc = 0.38;
-uniform float bloom_esik = 0.8;
-uniform float vinyet = 0.28;
+uniform float bloom_esik = 0.86;
+uniform float vinyet = 0.21;
 uniform float doygunluk = 1.08;
-uniform float kontrast = 1.05;
+uniform float kontrast = 1.025;
 
 const vec2 YON0[8] = vec2[8](vec2(1.0000, 0.0000), vec2(0.7071, 0.7071), vec2(0.0000, 1.0000), vec2(-0.7071, 0.7071), vec2(-1.0000, 0.0000), vec2(-0.7071, -0.7071), vec2(-0.0000, -1.0000), vec2(0.7071, -0.7071));
 const vec2 YON1[8] = vec2[8](vec2(0.9249, 0.3802), vec2(0.3852, 0.9228), vec2(-0.3802, 0.9249), vec2(-0.9228, 0.3852), vec2(-0.9249, -0.3802), vec2(-0.3852, -0.9228), vec2(0.3802, -0.9249), vec2(0.9228, -0.3852));
@@ -48,7 +48,7 @@ void fragment() {
 				b += parlak_kisim(texture(TEXTURE, UV + YON0[i] * 7.0 * gp).rgb) * 0.4;
 			}
 			b /= top;
-			c += b * bloom_guc * 2.2 * efekt;
+			c += b * bloom_guc * 1.30 * efekt * (vec3(1.0) - 0.55 * c);
 		}
 		// grade
 		float l = dot(c, vec3(0.299, 0.587, 0.114));

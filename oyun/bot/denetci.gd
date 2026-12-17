@@ -460,7 +460,7 @@ func _dar_ziplamalar() -> void:
 		if c2 - c1 < 600.0:
 			continue   # another way is about as good
 		b.bulgular.append({"tur": "DAR ZIPLAMA", "ciddiyet": UYARI,
-			"aciklama": "Buradaki zıplamada kalkış yeri sadece %d piksel (yaklaşık %.2f saniyelik koşu), ıskalayan ölüyor ve başka yol yok. Boşluğu daraltmak ya da bir basamak eklemek iyi olabilir." % [d.w, d.w / 60.0],
+			"aciklama": "Buradaki zıplamada kalkış yeri sadece %d piksel (yaklaşık %.2f saniyelik koşu), ıskalayan ölüyor ve başka yol yok. Boşluğu daraltmak ya da bir basamak eklemek iyi olabilir." % [d.w, d.w / Oyuncu.kosu_hizi()],
 			"x": d.e.kalkis, "y": d.y, "kare": d.kare, "resim": d.resim})
 
 

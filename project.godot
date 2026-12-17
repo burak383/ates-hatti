@@ -6,13 +6,15 @@ config_version=5
 config/quit_on_go_back=false
 
 config/name="Ateş Hattı"
-config/version="5.63"
+config/version="7.90"
 config/description="Ateş Hattı - yandan kaydırmalı aksiyon oyunu"
 run/main_scene="res://game/ekran.tscn"
-config/features=PackedStringArray("4.7")
+config/features=PackedStringArray("4.8")
 config/icon="res://icon.png"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="AtesHatti"
+config/custom_user_dir_name.editor="AtesHatti_563_Test"
+config/custom_user_dir_name.onizleme="AtesHatti_563_Test"
 
 [autoload]
 
@@ -22,8 +24,11 @@ Ses="*res://game/ses.gd"
 Skor="*res://oyun/skor/skor.gd"
 Satin="*res://game/satin_alma.gd"
 
-[display]
+[audio]
 
+general/text_to_speech=true
+
+[display]
 window/size/viewport_width=1278
 window/size/viewport_height=720
 window/handheld/orientation=4

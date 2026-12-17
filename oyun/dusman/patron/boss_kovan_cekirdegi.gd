@@ -27,17 +27,33 @@ func _kur() -> void:
 	var kalp: PatronParcasi
 	# kale kareleri (200x200, çapa 100,188): kol omuz / pençe ışık küreleri = düğümler (resimdeki sağ kol
 	# ekranda SOL: patron oyuncuya dönük, resim aynalanır), kubbenin camı = kalp; namlular küre / kalp merkezi
-	sol = parca("SOL DÜĞÜM", 44, Rect2(158, 138, 36, 34), Vector2(185, 157))
-	sag = parca("SAĞ DÜĞÜM", 44, Rect2(6, 138, 36, 34), Vector2(16, 158))
-	kalp = parca("KALP", 70, Rect2(76, 112, 50, 42), Vector2(101, 134))
+	# Kolayda uzun son evreyi kısalt, düğüm sırası ve saldırı işaretleri aynı.
+	var kolay := Ayar.zorluk == Ayar.KOLAY
+	var zor := Ayar.zorluk == Ayar.ZOR
+	sol = parca("SOL DÜĞÜM", 44 if zor else (27 if kolay else 32), Rect2(158, 138, 36, 34), Vector2(185, 157))
+	sag = parca("SAĞ DÜĞÜM", 44 if zor else (27 if kolay else 32), Rect2(6, 138, 36, 34), Vector2(16, 158))
+	kalp = parca("KALP", 70 if zor else (40 if kolay else 48), Rect2(76, 112, 50, 42), Vector2(101, 134))
 	kilit = {kalp: [sol, sag]}
 	gerek = {"ates": sol, "fuze": sag, "yelpaze": kalp, "lazer": kalp}
-	ayar = {"ates": {"sayi": 5, "ara": 9, "hiz": 2}, "fuze": {"sayi": 3},
+	ayar = {"ates": {"sayi": 5, "ara": 9, "hiz": 2}, "fuze": {"sayi": 2 if kolay else 3},
 		"yelpaze": {"adet": 8, "aci": 0.18, "v": 1.5, "tekrar": 3}, "lazer": {"alcak": false}}
 	yagmur_attrs = 3
 	saldiri_1 = ["ates", "fuze", "yagmur", "cagir", "yelpaze"]
 	saldiri_2 = ["yelpaze", "lazer", "fuze", "yagmur", "ates", "lazer", "cagir"]
 
+	# İki kol arası 152 px. Öndeki kol söndüğünde dış kabuk, aynı
+	# doğrultudaki açık arka düğümü kapatmamalı. Kalp kilidi korunur.
+	isabet_derinligi = gorunur_kutu.size.x
+	if not zor:
+		# Düğümler kapanınca yön değiştirecek boşluk bırak.
+		ayar.fuze.merge({"sayi": 2, "bosluk": 96.0, "uyari": 60}, true)
+		ayar.yelpaze.merge({"adet": 6, "tekrar": 2}, true)
+		ayar.lazer.merge({"uyari": 68, "sure": 20}, true)
+		if kolay:
+			ayar.yelpaze.tekrar = 1
+			ayar.ates.merge({"sayi": 3, "ara": 13}, true)
+		saldiri_1 = ["ates", "yagmur", "fuze", "yelpaze"]
+		saldiri_2 = ["yelpaze", "lazer", "yagmur", "ates", "fuze"]
 
 ## v5.43: saldırı -> şerit eşlemesi (yalnız kale karelerinde). Kol darbesi YAĞMUR'a bağlı: kollar kalkar
 ## (telegraf: yerde kırmızı işaretler, "!"), darbe karesi (5) tam düşüş anına gelir (speed 10 x 5 = 50 kare),

@@ -90,7 +90,31 @@ const BULASIK_GOLGE := preload("res://oyun/dusman/bulasik.gdshader")
 var bulasik := false    # bu düşman Kovan tarafından sarılmış mı
 
 
+class ZirhiKopan extends Node2D:
+	var an := 0
+	var yon := 1
+	func _draw() -> void:
+		for i in 3:
+			var t := an*0.11
+			var u := Vector2(yon*(4+(4+i)*t),-7-(8+i*2)*t+4*t*t).round()
+			draw_rect(Rect2(u,Vector2(4,3)),Color("171c31"))
+			draw_rect(Rect2(u,Vector2(3,2)),Color("736857"))
+			draw_rect(Rect2(u,Vector2(2,1)),Color("d8c18d"))
+	func _physics_process(_delta: float) -> void:
+		an += 1
+		if an >= 28:
+			queue_free()
+		else:
+			queue_redraw()
+
+var _temas: Polygon2D
+
 func _ready() -> void:
+	if tur in ASKER_TUR:
+		_temas = Polygon2D.new()
+		_temas.polygon = PackedVector2Array([Vector2(-10,0),Vector2(-5,-1),Vector2(6,-1),Vector2(10,0),Vector2(6,2),Vector2(-6,2)])
+		_temas.color = Color("08112977")
+		add_child(_temas)
 	var _t_olcum := Olcum.basla()    # v5.19: kurulumu yavaş türler --olcum ile bulunur
 	collision_layer = 0
 	collision_mask = 0
@@ -151,7 +175,12 @@ func kutular(sinif := 0, hedef := Rect2(), govde := Rect2()) -> void:
 		Kutular.boyutla(govde_kutu, govde)
 
 
+var savrul := 0.0
+
 func _physics_process(delta: float) -> void:
+	if savrul != 0 and not olu:
+		move_and_collide(Vector2(savrul*delta,0))
+		savrul = move_toward(savrul,0,delta*880)
 	if _dusus_t >= 0.0:
 		_dusus_adim(delta)
 		if is_queued_for_deletion():
@@ -172,7 +201,38 @@ func _ekran_disi() -> bool:
 	return s.x < 6.0 or s.x > Dunya.VIEW.x + 48.0 or s.y >= 248.0 or s.y < -64.0
 
 
+var _darbe_kare := 0
+var _once_yon := -1
+var _donus_kare := 0
+
+func govde_pozu() -> float:
+	return 0.0
+
+
 func _ciz() -> void:
+	if tur in ASKER_TUR:
+		if _temas:
+			_temas.visible = not olu and (tur != "soldier" or is_on_floor())
+		sprite.skew = 0.0
+		if not olu and not Erisim.sakin():
+			var taraf := kod_attr & 64
+			if _once_yon >= 0 and taraf != _once_yon:
+				_donus_kare = 4
+			_once_yon = taraf
+			var egim := govde_pozu()
+			if _donus_kare > 0:
+				egim += [-0.01, 0.035, 0.09, 0.04][_donus_kare-1]
+				_donus_kare -= 1
+			sprite.skew = egim * (-1 if taraf else 1)
+			if _darbe_kare > 0:
+				sprite.skew += _vurus_yonu.x * minf(1.6,_vurus_guc) * [0.0,-0.035,0.045,0.10,0.14][_darbe_kare-1]
+				_darbe_kare -= 1
+	if _olum_on != "" and not Erisim.sakin():
+		var yon := signf(_vurus_yonu.x)
+		if _yer_n < 0:
+			sprite.skew = yon * clampf(-velocity.y/950.0,-0.14,0.14)
+		elif _yer_n < 6:
+			sprite.skew = yon * [0.10,0.065,0.02,-0.04,-0.015,0.0][_yer_n]
 	if _olum_on != "":
 		Sprites.show(sprite, _olum_kare(), kod_attr & 0x40 != 0, kod_attr & 0x80 != 0)
 	elif anahtar != "":
@@ -237,6 +297,7 @@ func vur(miktar: int, _kaynak = null) -> bool:
 		_son_vuran = _kaynak.sahip.no    # v5.33: öldürmeyi kim aldı (2 oyunculu karne)
 	if _kaynak is Mermi:
 		_vurus_kaydet(_kaynak)
+		_darbe_kare = 5 if _vurus_guc >= 1.0 else 3
 	if can.zirhli:
 		Isabet.sekme(dunya)
 		if not (_kaynak is Mermi):    # mermi kendi yönlü kıvılcımını çıkarır
@@ -284,6 +345,8 @@ func _can_bitti() -> void:
 	if tur != "flying_capsule":
 		dunya.oldurulen += 1
 		dunya.oyuncu_say(_son_vuran, "oldurulen")
+		if puan > 0 and _son_vuran > 0 and _son_vuran <= dunya.oyuncular.size():
+			dunya.oyuncular[_son_vuran-1].tabanca.seri_ekle()
 		# v5.21 ARCADE: her öldürme puan çarpanını yükseltir (vurulunca x1'e döner).
 		dunya.carpan =minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
 		Skor.olay("dusman")
@@ -410,6 +473,11 @@ func dusus_baslat(k: int) -> void:
 	var ds: String = dunya.dusman_seti
 	if tur in ASKER_TUR and ds != "" and Sprites.has(ds + "_olum_0"):
 		_olum_on = ds + "_olum_"
+		if not Erisim.sakin():
+			var zirh := ZirhiKopan.new()
+			zirh.position = global_position
+			zirh.yon = -1 if yon_x < 0 else 1
+			dunya.efektler.add_child(zirh)
 		_olum_n = 0
 		_yer_n = -1
 		_donme = 0.0
@@ -566,6 +634,8 @@ func yuru(yon: float, hiz: float, delta: float, ayak := 15.0, g := 720.0) -> boo
 		var on := global_position + Vector2(yon * 14.0, ayak + 5.0)
 		if dunya.fizik.kod_px(on) == 0 or is_on_wall() and get_wall_normal().x * yon < 0.0:
 			ilerle = false
+	if ilerle and hiz > 0 and tur in ["yaratik", "uzayli", "orumcek_bot"] and dunya.yol_dolu(self,yon,32):
+		ilerle = false
 	velocity.x = yon * hiz if ilerle else 0.0
 	velocity.y = minf(velocity.y + g * delta, 300.0)
 	move_and_slide()

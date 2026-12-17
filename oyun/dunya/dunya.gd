@@ -63,6 +63,25 @@ var start_lives := 3
 var camera_autoscroll := PackedVector2Array()
 var camera_stops := PackedVector2Array()
 var bolum_no := 0
+var ustalik := 0
+var gecit_sayisi := 0
+
+# Aynı bölümde iki oyuncu da katkı verir. Yeni dünyada sayaç sıfırdan başlar.
+func sogutma_basardi(o) -> void:
+	if not Ayar.isi_sistemi or tamam:
+		return
+	ustalik += 1
+	if ustalik % 3 != 0:
+		yazi("SOĞUTMA %d/3" % (ustalik % 3), o.global_position + Vector2(0,-56), Color("8ae0ff"))
+		return
+	o.koruma = maxf(2.0, o.koruma)
+	puan_ekle(300)
+	if ustalik == 3 and meydan.is_empty():
+		gecit_sayisi = preload("res://oyun/dunya/ust_gecit.gd").kur(self)
+	if hud != null:
+		hud.not_goster("ÜST GEÇİT AÇILDI  +300" if ustalik == 3 and gecit_sayisi > 0 else "USTALIK KALKANI  +300")
+
+
 var tekne_tanim := ""               # v5.3: "tekne: 42 120:54 dur:262" (nehir bölümü)
 var tekne: Tekne = null             # nehirde binilen tekne
 var nehir: Nehir = null             # nehrin suyu (çizim + düşme sınırı)
@@ -136,6 +155,7 @@ const ZEMIN_V554 := {2: "sanayi", 9: "sanayi", 11: "sanayi", 13: "organik", 15: 
 const SIPER_ONUNE := ["turret", "lazer_taret", "sandbag_sniper", "sniper"]
 const SIPER_UZAK := 76.0
 const SIPER_ARA := 110.0
+var _ayrilan := []
 var _siper_adaylari: Array = []
 
 # v5.26: ZİHİN PARÇASI. Bölüm no -> parçanın bölümün genişliğindeki konum
@@ -146,7 +166,7 @@ const PARCA_YUKSEK := 76.0
 
 # v5.28: ZIRHLI ARAÇ. Bölüm no -> aracın konum oranı (_arac_yerlestir, düz bir
 # zemin arar). arac_etkin test botu için kapatılır.
-const ARAC_BOLUM := { 6: 0.1, 13: 0.12, 17: 0.08, 18: 0.1 }
+const ARAC_BOLUM := { 2: 0.14, 6: 0.1, 9: 0.22, 13: 0.12, 17: 0.08, 18: 0.1, 20: 0.18 }
 static var arac_etkin := true
 
 # v5.29: ARKA PLAN HEDEFİ (ArkaTopcu). Bölüm no -> kulelerin konum oranları.
@@ -313,6 +333,9 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 				_bayrak_ekle(m.position)
 			else:
 				_yerler.append({"tur": t, "attrs": int(m.get("attrs")), "pos": m.position, "oldu": false})
+	# İkmal kutusunun havadaki işareti yerine düşeceği zeminde yer ayır.
+	var plan := preload("res://oyun/dunya/dusman_yerlesimi.gd").kur(fizik, _yerler)
+	_ayrilan = plan.ayrilan
 	# Siper adayları: sabit nişancıların yerleri (siperler _ready'de konur).
 	_siper_adaylari = []
 	for y in _yerler:
@@ -410,9 +433,20 @@ func _ready() -> void:
 		oyuncular.append(o)
 	# Oyunun kendi seçtiği yerleşimler (bölüm dosyaları değişmedi).
 	_siperleri_yerlestir()
+	var ufuk = preload("res://oyun/dunya/ufuk.gd").new()
+	ufuk.name = "Ufuk"
+	ufuk.d = self
+	ufuk.z_index = -2
+	add_child(ufuk)
 	_parca_yerlestir()
 	_arac_yerlestir()
 	_arka_hedef_yerlestir()
+	if meydan.is_empty() and bolum_no>=1 and bolum_no<=21:
+		var takip = preload("res://oyun/dunya/takip.gd").new()
+		takip.d = self
+		takip.name = "Takip"
+		aktorler.add_child(takip)
+		takip.planla(_yerler)
 	# HD-2D ışıklar, parçacıklar, merdivenler, köprü direkleri, hava
 	HDIsik.aktif = null
 	Parcacik.aktif = null
@@ -542,6 +576,8 @@ func _donuk_ayarla(acik: bool) -> void:
 func _physics_process(delta: float) -> void:
 	# v5.19: fizik ara değerlemesi için bu karenin başındaki kamera konumu
 	# saklanır (ArkaPlan ve Kamera önceki-şimdiki arasını çizer).
+	if not tamam and not duraklatildi and not Ses.muted:
+		Ses.vurgu(is_instance_valid(patron) or get_tree().get_node_count_in_group("dusman_mermisi")>=4)
 	if kamera:
 		kamera.cam_onceki = cam
 		kamera.onceki = kamera.position
@@ -591,6 +627,8 @@ func _physics_process(delta: float) -> void:
 	kamera.guncelle(delta)
 	_dusmanlari_dogur()
 	_bayraklari_isle()
+	if frame == 320 and bolum_no == 1 and hud and Ayar.isi_sistemi and ustalik < 3:
+		hud.not_goster("YEŞİLDE ATEŞ ET  •  3 SOĞUTMA İLE ÜST GEÇİT")
 	if frame == 170 and ipucu != "" and hud:
 		hud.not_goster(ipucu)
 	if not _merdiven_ipucu and not tirmanma.is_empty() and frame % 10 == 0:
@@ -714,6 +752,14 @@ func _siperleri_yerlestir() -> void:
 			continue
 		if fizik.zemin_y(x - 16.0, hp.y - 24.0) != y or fizik.zemin_y(x + 16.0, hp.y - 24.0) != y:
 			continue
+		var dolu := false
+		for m in _ayrilan:
+			var aralik := 80.0 if m.t in ["grenade_thrower","flying_capsule"] else 48.0
+			if absf(m.p.x - x) < aralik and absf(m.p.y - y) < 40:
+				dolu = true
+				break
+		if dolu:
+			continue
 		var sp := KirilirSiper.new()
 		sp.dunya = self
 		sp.position = Vector2(x, y)
@@ -734,7 +780,10 @@ func _meydan_adim() -> bool:
 		neden = "VURULDUN"
 	elif meydan.get("atessiz", false) and atis > 0:
 		neden = "ATEŞ ETTİN"
-	elif frame > int(meydan.sure[2]) * 60:
+	elif meydan.id=="diren" and frame>=2700:
+		meydan_bitir(true)
+		return true
+	elif frame+int(meydan.get("gecen",0)) > int(meydan.sure[2]) * 60:
 		neden = "SÜRE DOLDU"
 	if neden != "":
 		meydan_bitir(false, neden)
@@ -888,6 +937,100 @@ func _can_odunc(o) -> void:
 
 
 # ------------------------------------------------------- düşmanlar ----
+
+# Hareket sırasında da iniş alanları ve kara birimleri hesaba katılır.
+# Grup dizisini her askerde yeniden oluşturma.
+var _sira_kare := -1
+var _sira := []
+
+func _sirayi_guncelle() -> void:
+	if frame != _sira_kare:
+		_sira_kare = frame
+		_sira.clear()
+		for e in get_tree().get_nodes_in_group("dusman"):
+			if e is Dusman and e.dunya == self and (e.tur == "flying_capsule" or preload("res://oyun/dunya/dusman_yerlesimi.gd").kara(e.tur,e.attrs)):
+				_sira.append(e)
+
+
+# Süzülen spor ikmal kutusunun çevresinden dolaşır.
+func spor_rotasi(p: Vector2, hedef: Vector2) -> Vector2:
+	_sirayi_guncelle()
+	for e in _sira:
+		if not is_instance_valid(e) or e.tur != "flying_capsule" or e.olu:
+			continue
+		var merkez: Vector2 = e.global_position - Vector2(0,10)
+		var fark := p - merkez
+		if absf(fark.x) >= 52 or absf(fark.y) >= 42:
+			continue
+		var yon := signf(hedef.x-p.x)
+		if fark.x*yon < 22 and absf(fark.y) < 40:
+			var yan := -1.0 if fark.y < 0.0 else 1.0
+			return merkez + Vector2(yon * 18,yan * 65)
+	return hedef
+
+
+# Birbirine yakın askerler sırayla ateş eder. Aynı askerin seri atışını bölme.
+var _salvo: Array = []
+var _bomba_an := -120
+var _kayip_an := -600
+var _kayip_say := 0
+
+# Müttefik ateşinin önünden geçen birliği tara. Atışı beklet, mermiyi dostun
+# gövdesinin içinden geçirme. Geçiş bitince atış sırası yeniden istenir.
+func cephe_kapali(kim, hedef: Vector2) -> bool:
+	_sirayi_guncelle()
+	var bas: Vector2 = kim.global_position-Vector2(0,10)
+	for e in _sira:
+		if not is_instance_valid(e) or e == kim or e.olu or e.tur not in Dusman.ASKER_TUR:
+			continue
+		var orta: Vector2 = e.global_position-Vector2(0,5)
+		var kes := Geometry2D.get_closest_point_to_segment(orta,bas,hedef)
+		if kes.distance_squared_to(orta)<144 and bas.distance_squared_to(kes)>100 and kes.distance_squared_to(hedef)>144:
+			return true
+	return false
+
+func ates_sirasi(kim, bomba := false) -> bool:
+	if not bomba and kim is Dusman:
+		var rakip = kim.en_yakin_oyuncu()
+		if rakip and cephe_kapali(kim,kim.hedef_noktasi(rakip)):
+			return false
+	if _kayip_say != olum:
+		_kayip_say = olum
+		_kayip_an = frame
+	var nefes := frame-_kayip_an < 240 or (atis >= 25 and isabet*5 < atis)
+	if bomba and frame - _bomba_an < (65 if nefes else 41):
+		return false
+	for i in range(_salvo.size()-1,-1,-1):
+		var s: Dictionary = _salvo[i]
+		var fark: int = frame-s.an
+		if fark >= 36:
+			_salvo.remove_at(i)
+			continue
+		if s.kim == kim.get_instance_id() or kim.global_position.distance_squared_to(s.yer) > 160*160:
+			continue
+		var ara := (21 if bomba or s.bomba else 10) + (7 if nefes else 0) + bolum_no%4*2
+		if fark < ara:
+			return false
+	_salvo.append({"kim":kim.get_instance_id(),"an":frame,"yer":kim.global_position,"bomba":bomba})
+	if bomba:
+		_bomba_an = frame
+	return true
+
+
+func yol_dolu(kim, yon: float, uzaklik: float) -> bool:
+	_sirayi_guncelle()
+	var p: Vector2 = kim.global_position
+	for e in _sira:
+		if not is_instance_valid(e) or e == kim or e.olu or e.is_queued_for_deletion():
+			continue
+		var dx: float = (e.global_position.x - p.x) * yon
+		if dx < 0 or dx > uzaklik:
+			continue
+		var y: float = e._y0 - 15.0 if e.tur == "flying_capsule" else e.global_position.y
+		if absf(p.y-y) < 28.0:
+			return true
+	return false
+
 
 func _dusmanlari_dogur() -> void:
 	for s in _yerler:
@@ -1120,6 +1263,10 @@ func ara_patron_bitti(b) -> void:
 ## v5.54: `arac` true ise büyük patlama yeni kare dizisi (fx_bpat: araç / taret / robot ölümü); patronlar
 ## kullanıcının 16 karelik patlama_b'sini (v5.39) kullanır.
 func patlama(p: Vector2, buyuk := false, arac := false) -> void:
+	if buyuk and has_node("Ufuk"):
+		get_node("Ufuk").sars(p)
+		for yol in get_tree().get_nodes_in_group("ust_gecit"):
+			yol.darbe(p)
 	var e := Patlama.new()
 	e.position = p
 	e.buyuk = buyuk

@@ -31,9 +31,42 @@ var arayuz: TextureRect
 var mat_ui: ShaderMaterial
 ## v5.52: dokunmatik düğmeler (oyun/arayuz/dokunmatik.gd), pencerenin üstünde
 var dokunmatik: Dokunmatik
+var _cerceve := Cerceve.new()
+
+# Geniş ekranın boş kenarlarına sabit piksel paneller. Oyun ve kontrollerin
+# koordinatları aynı kalır. Boyut değişmedikçe çizim komutları yeniden kurulmaz.
+class Cerceve extends Node2D:
+	var resim: Rect2
+
+	func _draw() -> void:
+		var tam := get_viewport_rect().size
+		var birim := maxf(1, roundf(resim.size.y / 240.0))
+		for sag in [false, true]:
+			var x := resim.end.x if sag else resim.position.x
+			var bos := tam.x - x if sag else x
+			if bos < 8.0 * birim:
+				continue
+			draw_set_transform(Vector2(x, 0), 0.0, Vector2(birim if sag else -birim, birim))
+			var w := ceilf(bos / birim)
+			var h := ceilf(tam.y / birim)
+			draw_rect(Rect2(0, 0, w, h), Color("090e19"))
+			for i in range(-int(h), int(w), 6):
+				var kenar := maxf(0, -i)
+				var son := minf(h, w - i)
+				draw_line(Vector2(i + kenar, kenar), Vector2(i + son, son), Color("0f1623"), 2.0)
+			draw_rect(Rect2(0, 0, 7, h), Color("070a11"))
+			draw_rect(Rect2(1, 0, 4, h), Color("202b3d"))
+			draw_rect(Rect2(1, 0, 1, h), Color("394052"))
+			for y in [0.0, h - 20]:
+				draw_rect(Rect2(1, y, 9, 20), Color("151f2d"))
+				draw_rect(Rect2(1, y + 1, 1, 18), Color("475167"))
+				for j in 3:
+					draw_rect(Rect2(3, y + 5 + j * 4, 4, 2), Color("ae6841"))
+		draw_set_transform(Vector2.ZERO)
 
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	_ayar_oku()
 	# v5.62 test: --pencere WxH (başsız koşuda 64x64 yerine telefon boyutu; dokunmatik testleri için)
 	var pa := OS.get_cmdline_user_args()
@@ -48,6 +81,7 @@ func _ready() -> void:
 	siyah.set_anchors_preset(Control.PRESET_FULL_RECT)
 	siyah.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(siyah)
+	add_child(_cerceve)
 	vp = SubViewport.new()
 	vp.name = "Oyun"
 	vp.size = OYUN
@@ -143,13 +177,13 @@ func _parlaklik_olc(path: String, n: int) -> void:
 				top += 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
 		f.store_line("%d,%.5f" % [k, top / (48.0 * 27.0)])
 	f.close()
-	get_tree().quit()
+	Ses.guvenli_cikis()
 
 
 func _magaza_goruntusu(klasor: String, ad: String, kare: int) -> void:
 	DirAccess.make_dir_recursive_absolute(klasor)
 	await _pencere_resmi(klasor.path_join(ad + ".png"), kare)
-	get_tree().quit()
+	Ses.guvenli_cikis()
 
 
 func _pencere_resmi(path: String, at_frame: int) -> void:
@@ -191,6 +225,8 @@ func _yerlestir() -> void:
 	var boyut := (Vector2(OYUN) * k).round()
 	resim.size = boyut
 	resim.position = (alan.position + (pencere - boyut) / 2.0).floor()
+	_cerceve.resim = Rect2(resim.position, boyut)
+	_cerceve.queue_redraw()
 	# HD-2D: render at the biggest whole multiple that fits, up to the quality
 	# tier's cap (v5.61: DÜŞÜK 1x, ORTA 3x, YÜKSEK 6x). What is left over
 	# (kalan) is a small non-integer step that the shader smooths "sharp bilinear".
@@ -245,6 +281,11 @@ func oyun_noktasi(p: Vector2) -> Vector2:
 
 ## v5.57: Android geri tuşu ve arka plana geçiş
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree():
+		Ses.guvenli_cikis()
+		return
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		_liste_parmak = -1
 	var oyun: Node = vp.get_child(0) if vp and vp.get_child_count() > 0 else null
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if oyun and oyun.has_method("geri"):
@@ -254,10 +295,56 @@ func _notification(what: int) -> void:
 			oyun.arka_plana_gecti()
 
 
+# Uzun listelerde parmak kalkana kadar seçimi beklet. Kaydırmak ayar değiştirmez.
+var _liste_parmak := -1
+var _liste_bas := Vector2.ZERO
+var _liste_ekran: BaslikEkrani
+var _liste_sayfa := ""
+var _suruklendi := false
+
+
+func _liste_girdisi(e: InputEvent) -> bool:
+	if not (e is InputEventScreenTouch or e is InputEventScreenDrag):
+		return false
+	var sc = vp.get_child(0).get("screen") if vp.get_child_count() else null
+	if e is InputEventScreenTouch and e.pressed:
+		if not sc is BaslikEkrani or not sc.kaydirilabilir():
+			return false
+		if _liste_parmak >= 0:
+			return true
+		_liste_parmak = e.index
+		_liste_bas = oyun_noktasi(e.position)
+		_liste_ekran = sc
+		_liste_sayfa = sc.sayfa
+		_suruklendi = false
+		return true
+	if e.index != _liste_parmak:
+		return false
+	if not is_instance_valid(_liste_ekran) or sc != _liste_ekran or sc.sayfa != _liste_sayfa:
+		_liste_parmak = -1
+		return true
+	var p := oyun_noktasi(e.position)
+	var dy := _liste_bas.y - p.y
+	if absf(dy) > 9.0:
+		_suruklendi = true
+	if absf(dy) >= 17.0:
+		var adim := int(dy / 17.0)
+		_liste_ekran.kaydir(adim)
+		_liste_bas.y -= adim * 17.0
+	if e is InputEventScreenTouch:
+		_liste_parmak = -1
+		if not _suruklendi and not e.canceled and p.distance_to(_liste_bas) < 12.0:
+			_liste_ekran.tikla(p)
+	return true
+
+
 func _input(event: InputEvent) -> void:
 	# v5.52: dokunma (ve fare) -> önce dokunmatik düğmeler, sonra menü satırları
 	var dokun := event is InputEventScreenTouch or event is InputEventScreenDrag
 	if dokun and dokunmatik and dokunmatik.girdi(event):
+		get_viewport().set_input_as_handled()
+		return
+	if dokun and _liste_girdisi(event):
 		get_viewport().set_input_as_handled()
 		return
 	var p := Vector2.ZERO
@@ -287,4 +374,4 @@ func _unhandled_input(event: InputEvent) -> void:
 		if oyun and oyun.has_method("esc") and oyun.esc():
 			get_viewport().set_input_as_handled()
 		elif not OS.has_feature("editor") and not OS.has_feature("mobile"):
-			get_tree().quit()
+			Ses.guvenli_cikis()

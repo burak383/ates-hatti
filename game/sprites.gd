@@ -65,6 +65,8 @@ func _ust_yukle() -> void:
 			var yol: String = dizin.path_join(k + ".png")
 			if ResourceLoader.exists(yol):
 				ust[k] = [load(yol), float(c[k][0]), float(c[k][1])]
+	preload("res://oyun/dusman/asker_sicrama.gd").new().kaydet(ust)
+	preload("res://oyun/oyuncu/kizil_kareler.gd").new().kaydet(ust)
 	if not OyuncuGorunum.ESKI_MAVI_V545:
 		_mavi_yukle()
 

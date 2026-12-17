@@ -1,15 +1,27 @@
-# Ateş Hattı — quick index (read this first)
+# Ateş Hattı 7.00 • Claude başlangıç rehberi
 
-Godot 4.7.2 Contra-style run-and-gun. Windows exe, played on a TV with a gamepad. Replies to the user are in Turkish.
-Full history: DEGISIKLIKLER.txt (newest on top, read only the top part). Internal plans/reports: docs/.
+Godot 4.8 stable, Android ve iOS yapı 51. Güncel kaynak [v7.00](https://github.com/vturkman/ates-hatti/tree/v7.00) dalında. Yanıt dili Türkçe. 6.00 devir notları tarihsel bağlamdır. Önce docs/DEVIR_700.md ile DEGISIKLIKLER.txt başına bak. Gerçek telefonda ergonomi ve performans öncelikli. Kullanıcı, yeni çizim değişikliklerinden önce kendisine sorulmasını istiyor.
 
-## Commands
-- Backup before every step: `/home/claude/yedekle.sh "açıklama"`
-- After merging new PNGs: `godot --headless --path . --import` (otherwise sprites.gd:139 null error)
-- Bot: `godot --headless --fixed-fps 60 --path . -- --test-botu --bolumler 1,2 --hiz 16 --rapor DIR --acma` → `grep "SCRIPT ERROR" DIR/*/ozet.txt`
-- Package: `bash /home/claude/paketle.sh vX.Y` → /home/claude/release_ates/vX.Y/
-- Bundle: `git bundle create /mnt/user-data/outputs/AtesHatti_gecmis_v5.18-vX.bundle 6646388..master`
-- Version: `SURUM` in game/main.gd + `config/version` in project.godot
+## Başlatma
+
+Godot 4.8 yürütülebilir dosyasını PATH'e godot adıyla eklediysen proje kökünde çalıştır.
+
+```sh
+godot --headless --path . --import
+godot --path . -- --bolum 1 --dokunmatik-test --dil tr
+godot --headless --path . res://testler/dusman_kareleri.tscn -- --sessiz
+```
+
+Windows'ta tam test için Python 3.10+, PowerShell 7 ve Godot 4.8 konsol sürümü gerekir. Motor yolunu kendi bilgisayarına göre değiştir.
+
+```powershell
+python docs/tam_test.py "C:/Godot/Godot_v4.8-stable_win64_console.exe"
+```
+
+Sürüm değişirse `project.godot`, `game/main.gd`, `export_presets.cfg` içindeki sürüm adı ve yapı numarası ile `DEGISIKLIKLER.txt` başını birlikte güncelle. Eski Claude ortamının /home/claude betikleri bu pakette yok.
+
+## Teknik referans • önceki sürümlerden
+
 - Test args: --bolum N, --karakter mavi|kamuflaj|mor|oncu07|kizil, --tum-kilitler-acik, --silah H|Y|L|A|G|R, --dil tr|en,
   --dokunmatik-test (+ --dokunmatik-sim "kare:d|s|b:parmak:x:y;..." , --guvenli-alan x,y,w,h), --ekran son, --dusme-test, --gecis N, --meydan ID, --arcade, --dusmansiz, --kutu-goster, --iskeletsiz. `--x` = camera left edge; spawn shield covers ~300 frames.
 
@@ -49,8 +61,8 @@ Full history: DEGISIKLIKLER.txt (newest on top, read only the top part). Interna
 v5.53 P3 removed the enemy/mechanic ones (ORUMCEK, ISKELET, SANDIK, ARAC, SIPER, SICRAYAN, ASKER, CEKIRDEK); old files are in araclar/arsiv_eski/ (.gdignore; mekanik, v2, v35, v57_patron/{kovan_cekirdegi,tirpan,kaya}). Remaining:
 ESKI_ONCU07 (Gorunum; Öncü-07 = Mavi palet varyantı, true = eski o7_* çizimi), ESKI_DRON, ESKI_GECIS, ESKI_OYUNCU_EK, ESKI_MAVI_V545 (OyuncuGorunum; yeni Mavi Komando: Sprites harita.json, KosFaz, Tabanca.KOMANDO_NAMLU_V545, portre_pgn).
 
-## Rules
-- Agents: Sonnet in worktrees, max 2 at once; Opus reviews, merges, writes DEGISIKLIKLER.txt, packages. Remove merged worktrees.
-- DEGISIKLIKLER.txt merge conflicts: keep both blocks.
-- No blood (sparks/green fluid). No new flashing; respect Erisim.
-- Disk is limited: clean scratch, `git worktree remove -f -f`.
+## Tasarım tercihleri
+
+- Kan yerine kıvılcım ve stilize efektler kullan. Erisim seçeneklerini koru.
+- Özgün çizimleri değiştirmeden önce kullanıcıya sor. Zıplama boyunca asker boyu ve ayak hizası tutarlı kalmalı.
+- Değişiklik geçmişini koru. Çakışmada iki sürümün notlarını da sakla.

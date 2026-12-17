@@ -17,9 +17,9 @@ workflows:
       groups:
         - ios_imza
       vars:
-        GODOT_VERSION: "4.7.2"
+        GODOT_VERSION: "4.8"
         # godot-ios-plugins (InAppStore / StoreKit) sabit sürüm
-        IOS_PLUGINS_COMMIT: "master"
+        IOS_PLUGINS_COMMIT: "caafb2c7fbfb5c72a64f163c76449274fa49abaa"
       xcode: latest
     cache:
       cache_paths:
@@ -28,8 +28,8 @@ workflows:
       - name: Godot ve iOS şablonu
         script: |
           set -e
-          mkdir -p "$HOME/godot_cache"
-          cd "$HOME/godot_cache"
+          mkdir -p "$HOME/godot_cache/$GODOT_VERSION"
+          cd "$HOME/godot_cache/$GODOT_VERSION"
           if [ ! -d "Godot.app" ]; then
             curl -fsSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
             unzip -q g.zip && rm g.zip
@@ -41,12 +41,12 @@ workflows:
           T="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
           mkdir -p "$T"
           cp templates/ios.zip templates/version.txt "$T/"
-          "$HOME/godot_cache/Godot.app/Contents/MacOS/Godot" --version
+          "$HOME/godot_cache/$GODOT_VERSION/Godot.app/Contents/MacOS/Godot" --version
 
       - name: InAppStore eklentisi (StoreKit)
         script: |
           set -e
-          C="$HOME/godot_cache/inappstore-${GODOT_VERSION}"
+          C="$HOME/godot_cache/inappstore-${GODOT_VERSION}-${IOS_PLUGINS_COMMIT}"
           if [ ! -d "$C/inappstore.release.xcframework" ]; then
             brew list scons >/dev/null 2>&1 || brew install scons
             rm -rf "$HOME/ios-plugins"
@@ -73,12 +73,12 @@ workflows:
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          G="$HOME/godot_cache/Godot.app/Contents/MacOS/Godot"
+          G="$HOME/godot_cache/$GODOT_VERSION/Godot.app/Contents/MacOS/Godot"
           TEAM="${APPLE_TEAM_ID:-AAAAAAAAAA}"
           sed -i '' "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"$TEAM\"/" export_presets.cfg
           sed -i '' "s/^application\/version=.*/application\/version=\"$BUILD_NUMBER\"/" export_presets.cfg
           grep -n "bundle_identifier\|short_version\|application/version\|plugins/" export_presets.cfg
-          "$G" --headless --path . --import || true
+          "$G" --headless --path . --import
           mkdir -p build/ios
           "$G" --headless --path . --export-release "iOS" build/ios/AtesHatti.ipa
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" build/ios/AtesHatti/AtesHatti-Info.plist || true

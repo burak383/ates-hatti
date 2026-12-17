@@ -224,9 +224,9 @@ func adim(tuslar: int) -> void:
 			velocity.y = Oyuncu.KISA_ZIPLA
 		if yon != 0.0:
 			_hava_yon = yon
-		velocity.x = _hava_yon * Oyuncu.YURU
+		velocity.x = _hava_yon * Oyuncu.hava_hizi()
 	else:
-		var hedef := yon * Oyuncu.YURU
+		var hedef := yon * Oyuncu.kosu_hizi()
 		if dunya.buzda(global_position) and not (yuzey >= 6 and yuzey <= 11):
 			velocity.x = move_toward(velocity.x, hedef, (Oyuncu.BUZ_IVME if hedef != 0.0 else Oyuncu.BUZ_SURTUNME) * DT)
 		else:
@@ -305,7 +305,7 @@ func _platformda() -> bool:
 		return true
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
-		if c.get_normal().y < -0.5 and (c.get_collider() is HareketliZemin or c.get_collider() is TitrekPlatform):
+		if c.get_normal().y < -0.5 and (c.get_collider() is HareketliZemin or c.get_collider() is TitrekPlatform or c.get_collider().is_in_group("ust_gecit")):
 			return true
 	return false
 

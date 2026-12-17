@@ -24,3 +24,10 @@ func _kur() -> void:
 	yardimci = "drone"
 	saldiri_1 = ["yelpaze", "fuze", "dalis", "bomba", "cagir"]
 	saldiri_2 = ["yelpaze", "fuze", "dalis", "yelpaze", "bomba", "dalis"]
+	if Ayar.zorluk == Ayar.ZOR:
+		ayar.dalis.merge({"alt_sinir": 66.0, "uyari": 44}, true)
+		ayar.yelpaze.tekrar = 2
+	else:
+		ayar.dalis.merge({"uyari": 48, "alt_sinir": 70.0}, true)
+		ayar.fuze.sayi = 2
+		ayar.yelpaze.tekrar = 2

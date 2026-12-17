@@ -22,6 +22,7 @@ var gh := 0
 var lav := PackedByteArray()
 var buz := PackedByteArray()
 var merdiven := {}                 # Vector2i -> 0 merdiven, 1 ip
+var sandiklar: Array[Vector2] = []
 var titrek := {}                   # Vector2i -> true (yanıp sönen platform hücreleri)
 
 
@@ -42,6 +43,7 @@ func kati_mi(cx: int, cy: int) -> bool:
 
 ## Izgarayı karo katmanından okur.
 func oku(karolar: TileMapLayer, lav_katmani: TileMapLayer, tirmanma: Array) -> void:
+	sandiklar.clear()
 	var used := karolar.get_used_rect()
 	gw = maxi(used.end.x, 1)
 	gh = maxi(used.end.y, 1)
@@ -61,6 +63,8 @@ func oku(karolar: TileMapLayer, lav_katmani: TileMapLayer, tirmanma: Array) -> v
 		var ad := str(td.get_custom_data("ad"))
 		if ad.begins_with("buz"):
 			buz[c.y * gw + c.x] = 1
+		elif ad == "sandik_us":
+			sandiklar.append(Vector2(c) * H + Vector2(H, 2*H + YUZEY))
 		elif ad == "titrek":
 			titrek[c] = true
 	if lav_katmani:

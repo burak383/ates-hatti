@@ -35,7 +35,41 @@ const LISTE := [
 		"hasarsiz": true, "aciklama": "Şahmeran'ı hiç vurulmadan yen." },
 	{ "id": "kalp", "ad": "SON NEFES", "bolum": 21, "bas": "patron", "hedef": "patron", "sure": [45, 80, 200],
 		"aciklama": "Kovan Zihni'ni süreye karşı yen." },
+	{"id":"gun","ad":"GÜNLÜK","bolum":1,"bas":0,"hedef":90,"sure":[34,48,80],"aciklama":"Günün silahıyla 90. sütuna koş."},
+	{"id":"hafta","ad":"HAFTALIK","bolum":1,"bas":"patron","hedef":"patron","sure":[42,80,160],"aciklama":"Haftanın silahıyla tankı yen."},
+	{"id":"seri","ad":"PATRON SERİSİ","bolum":1,"bas":"patron","hedef":"patron","sure":[120,240,480],"aciklama":"İlk üç patronu art arda yen.","adet":3,"silah":"Y","seviye":2},
+	{"id":"diren","ad":"HAYATTA KAL","bolum":1,"bas":"patron","hedef":"patron","sure":[45,48,55],"aciklama":"Tankı yen veya 45 sn hayatta kal."},
+	{"id":"sprint","ad":"SÜRE YARIŞI","bolum":2,"bas":0,"hedef":88,"sure":[24,34,48],"aciklama":"Fabrikada 88. sütuna koş."},
+	{"id":"usta","ad":"USTALIK","bolum":1,"bas":0,"hedef":75,"sure":[27,42,65],"aciklama":"Vurulmadan, ateşsiz 75. sütuna geç.","hasarsiz":true,"atessiz":true},
+	{"id":"arti","ad":"YENİ OYUN +","bolum":1,"bas":0,"hedef":"patron","sure":[2100,3000,5400],"aciklama":"21 bölüm, her etapta yeni silah ve süre sınırı.","adet":21,"seviye":2}
 ]
+
+static func hazirla(g:Dictionary,gun:int) -> Dictionary:
+	var sonuc := g.duplicate(true)
+	var hafta := floori((gun+3)/7.0)
+	var silahlar := ["Y","L","R"]
+	if g.id in ["gun","hafta"]:
+		var n := gun if g.id=="gun" else hafta
+		sonuc.id = "%s_%d"%[g.id,n]
+		sonuc.silah = silahlar[posmod(n,3)]
+		sonuc.seviye = 1+posmod(n/3,3)
+		if g.id=="gun":
+			sonuc.hedef = 72+posmod(n*7,25)
+			sonuc.aciklama = "%s • %d. sütuna koş."%[sonuc.silah,sonuc.hedef]
+		else:
+			sonuc.aciklama = "%s • Tankı yen."%sonuc.silah
+	if g.id=="arti":
+		sonuc.silah = "Y"
+	return sonuc
+
+static func sec(i:int) -> Dictionary:
+	return hazirla(LISTE[i],floori(Time.get_unix_time_from_system()/86400.0))
+
+static func kilit(g:Dictionary) -> int:
+	if g.id=="arti" and not "mor" in Ayar.gorunum_acik:
+		return 22
+	return maxi(g.bolum,g.get("adet",1))
+
 # Madalya harfleri: A altın, G gümüş, B bronz.
 const MADALYA_AD := { "A": "ALTIN", "G": "GÜMÜŞ", "B": "BRONZ" }
 const MADALYA_RENK := { "A": Color("ffd24a"), "G": Color("d8dce8"), "B": Color("d08a50") }
@@ -55,6 +89,12 @@ static func sure_yazi(kare: int) -> String:
 
 # Görev başında gösterilen kural yazısı.
 static func kural_yazi(g: Dictionary) -> String:
+	if g.id=="diren":
+		return "45 SN DAYAN"
+	if g.id=="usta":
+		return "ATEŞ ETME • VURULMA"
+	if g.has("adet"):
+		return "%d / %d"%[g.bolum,g.adet]
 	if g.get("hasarsiz", false):
 		return "VURULMA"
 	if g.get("atessiz", false):

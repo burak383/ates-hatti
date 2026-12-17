@@ -5,7 +5,7 @@ iOS uygulaması yalnızca Mac'te derlenebildiği için derlemeyi **Codemagic**'i
 
 Uygulama bilgileri:
 - Paket kimliği (Bundle ID): `com.burak383.ateshatti`
-- Sürüm: 5.63 (yapı numarasını Codemagic her derlemede kendisi artırır)
+- Sürüm: 7.00 (yapı numarasını Codemagic her derlemede kendisi artırır)
 - Satın almalar Android'dekiyle aynı (oyun kodu `game/satin_alma.gd`, iOS'ta StoreKit)
 
 ---
@@ -61,16 +61,9 @@ git push -u origin main
 2. **Teams → (takımın) → Integrations → Developer Portal → Connect / Manage keys → Add key**:
    - Name: `AtesHatti ASC` (yaml'daki adla aynı olmalı)
    - Issuer ID, Key ID ve indirdiğin `.p8` dosyası
-3. **İmza anahtarı** (bir kez): Komut İstemi'nde
-   `ssh-keygen -t rsa -b 2048 -m PEM -f %USERPROFILE%\ios_imza_anahtari -q -N ""`
-   çalıştır, oluşan `ios_imza_anahtari` dosyasını Not Defteri ile aç, içeriğin tamamını kopyala.
-   Codemagic → uygulama → **Environment variables** → Add: Name `CERTIFICATE_PRIVATE_KEY`,
-   Value: kopyaladığın metin, Group: `ios_imza`, **Secret** işaretli → Add.
-   Bu anahtarla Codemagic, Apple dağıtım sertifikasını ve App Store profilini kendisi oluşturur.
-   API anahtarının erişimi **Admin** ya da sertifika yetkili **App Manager** olmalı.
-4. (İsteğe bağlı) Aynı yerde `APPLE_TEAM_ID` = 10 haneli takım kimliğin (developer.apple.com →
-   Membership details). Yazmazsan imzalama sırasında otomatik doldurulur.
-5. **Start new build** → iş akışı: **Ateş Hattı iOS -> TestFlight** → Start.
+3. (İsteğe bağlı) Uygulama → **Environment variables**: `APPLE_TEAM_ID` = 10 haneli takım kimliğin
+   (developer.apple.com → Membership details). Yazmazsan imzalama sırasında otomatik doldurulur.
+4. **Start new build** → iş akışı: **Ateş Hattı iOS -> TestFlight** → Start.
 
 İlk derleme uzun sürer (60-90 dk): StoreKit eklentisi için Godot motoru bir kez derlenir ve önbelleğe
 alınır. Sonraki derlemeler yaklaşık 15 dk.
@@ -84,7 +77,7 @@ Satın almaları **Sandbox** hesabıyla dene (Ayarlar → App Store → Sandbox 
 ## Sorun çıkarsa
 
 Codemagic derleme sayfasındaki kırmızı adımın günlüğünü (log) kopyalayıp Claude'a gönder.
-- "InAppStore eklentisi" adımı hata verirse: godot-ios-plugins sürümü Godot 4.7 ile uyumsuz olabilir;
+- "InAppStore eklentisi" adımı hata verirse: godot-ios-plugins sürümü Godot 4.8 ile uyumsuz olabilir;
   `IOS_PLUGINS_COMMIT` değişkeni sabitlenir.
 - "İmza ve IPA" adımı hata verirse: Bundle ID / API anahtarı / anlaşmalar kontrol edilir.
 

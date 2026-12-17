@@ -178,6 +178,20 @@ class Cizim extends Node2D:
 			_isaret(Y[n], Color("8ad06a"), 2)
 		# the target
 		var hp: Vector2 = Y[h]
+		# Aktif bölge için kaç etap kaldığını gösteren bölümlü gösterge.
+		for i in range(bas,12 if bas==1 else 22):
+			var cx := 213+(i-bas-5)*9
+			var c := Color("62e2ce") if i<h else (Color("ffcb57") if i==h else Color("404660"))
+			draw_rect(Rect2(cx-1,33,9,5),Color("0e1020"))
+			draw_rect(Rect2(cx,34,6,3),c)
+		if not Erisim.sakin():
+			var aci := t*0.032
+			for i in 5:
+				var v := Vector2.from_angle(aci-i*0.08)
+				draw_line(hp+v*10,hp+v*24,Color(0.36,1,0.85,0.65-i*0.11))
+			draw_arc(hp,24,0,TAU,40,Color("70ffe84c"),1)
+			var uc := hp + Vector2.from_angle(aci)*24
+			draw_rect(Rect2(uc.round()-Vector2.ONE,Vector2(3,3)),Color("acffec"))
 		if ekran.ilerleme() >= 1.0 or h == bas:
 			var c := Color("ff3a2a") if son else Color("ffd66e")
 			if yeni:

@@ -224,6 +224,60 @@ func _muzik_gecisi() -> void:
 	_sonen = t
 
 
+var _ritim: AudioStreamPlayer
+var _bas: AudioStreamWAV
+var _zil: AudioStreamWAV
+var _son_vurgu := -1
+var _yogun := 0.0
+
+func _vurmali(zil:bool) -> AudioStreamWAV:
+	var wav := AudioStreamWAV.new()
+	wav.mix_rate = 22050
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	var dizi := PackedByteArray()
+	var adet := 1850 if zil else 4500
+	dizi.resize(adet*2)
+	var faz := 0.0
+	for i in adet:
+		var t := i/22050.0
+		faz += TAU*(51.0+104*exp(-t*42))/22050.0
+		var dalga := sin(faz)
+		if zil:
+			dalga = (sin(t*26701)+sin(t*29451)+sin(t*16218))*0.24
+		dizi.encode_s16(i*2,roundi(dalga*exp(-t*(75 if zil else 24))*22400))
+	wav.data = dizi
+	return wav
+
+func vurgu(aktif:bool) -> void:
+	if muted or not music.playing or music.stream_paused or not loops.has(current):
+		return
+	if _ritim==null:
+		_ritim = AudioStreamPlayer.new()
+		add_child(_ritim)
+		_bas = _vurmali(false)
+		_zil = _vurmali(true)
+	_yogun = move_toward(_yogun,1.0 if aktif else 0.0,0.03 if aktif else 0.012)
+	var bilgi: Dictionary = loops[current]
+	if bilgi.get("dongu_basi")==null:
+		return
+	var baslangic := float(bilgi.dongu_basi)
+	var olcu := float(bilgi.get("olcu",baslangic/2.0))
+	if olcu<=0 or music.get_playback_position()<baslangic:
+		return
+	var sira := int(fposmod(music.get_playback_position()-baslangic,olcu)*8.0/olcu)
+	if _son_vurgu==sira:
+		return
+	_son_vurgu = sira
+	if _yogun<0.15 or (sira%2==1 and _yogun<0.8):
+		return
+	# Tehlike yükselirken senkoplu bas ve açık/kapalı zil ayrımı.
+	var guclu := sira%4==0 or (_yogun>0.82 and sira in [3,6])
+	_ritim.pitch_scale = (0.87 if sira==6 else 1.0) if guclu else (1.18 if sira%2 else 0.94)
+	_ritim.stream = _bas if guclu else _zil
+	_ritim.volume_db = music_volume_db - 20 + 11*_yogun
+	_ritim.play()
+
+
 func _process(delta: float) -> void:
 	if _sonen != null and _sonen.playing:
 		_sonen.volume_db -= 50.0 * delta / MUZIK_SONME
@@ -329,9 +383,37 @@ func ara_bitir(sarki: String) -> void:
 
 func pause_song(on: bool) -> void:
 	music.stream_paused = on
+	if _ritim:
+		_ritim.stream_paused = on
+
+
+var kapaniyor := false
+
+func guvenli_cikis() -> void:
+	if kapaniyor:
+		return
+	kapaniyor = true
+	var sessiz := muted
+	muted = true
+	set_process(false)
+	for kanal in get_children():
+		if kanal is AudioStreamPlayer:
+			kanal.stream_paused = false
+			kanal.stop()
+			kanal.stream = null
+	if not sessiz:
+		get_tree().paused = true
+		# --fixed-fps fizik saatini hızlandırsa da ses sürücüsü gerçek zamanda kapanır.
+		var bitis := Time.get_ticks_msec()+420
+		while Time.get_ticks_msec()<bitis:
+			await get_tree().process_frame
+	get_tree().quit()
 
 
 func stop_song() -> void:
+	if _ritim:
+		_ritim.stop()
+	_yogun = 0.0
 	current = ""
 	_muzik_gecisi()
 	music.stop()

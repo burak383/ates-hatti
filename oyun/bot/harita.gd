@@ -27,6 +27,7 @@ var ceza := {}
 var hedef_x := 0.0
 var yasak: Array = []
 var sim_sayisi := 0
+var ayrintili := false
 var _havuz: Array = []
 var _kullanilan := 0
 
@@ -145,7 +146,7 @@ func kenarlar(k: int) -> Array:
 	var ilginc := _ilginc(d)
 	for i in kalkislar.size():
 		var t: Array = kalkislar[i]
-		if i == 0 and not ilginc and not su0:
+		if i == 0 and not ilginc and not su0 and not ayrintili:
 			continue
 		for plan in _ziplama_planlari(i > 0):
 			var f := _fz(t[0], t[1])
@@ -223,7 +224,7 @@ func _ziplama_planlari(kenardan: bool) -> Array:
 		var ters := LEFT if yon == RIGHT else RIGHT
 		out.append([[0, A | yon]])
 		out.append([[0, A | yon], [1, yon]])
-		for g in [8, 18, 28]:
+		for g in ([4, 8, 12, 18, 22, 28, 34, 40, 48] if ayrintili else [8, 18, 28]):
 			out.append([[0, A], [g, A | yon]])
 		for g in [12, 24]:
 			out.append([[0, A | yon], [g, A | ters]])
@@ -321,10 +322,22 @@ func _titrek_geri(eski: Array) -> void:
 # ----------------------------------------------------------------- arama --
 
 func _h(k: int) -> float:
-	return maxf(0.0, hedef_x - dugumler[k].x)
+	return maxf(0.0, hedef_x - dugumler[k].x) * 60.0 / Oyuncu.kosu_hizi()
 
 
 func yol(bas: int, en_cok := 40000) -> Array:
+	var rota := _ara(bas, en_cok)
+	# Hızlı koşuda dar platforma farklı bir kalkış açısı gerekebilir.
+	# İkinci denemede ilave hamleleri de aynı fizik motoruyla doğrula.
+	if rota.is_empty() and not ayrintili and dugumler[bas].x < hedef_x:
+		ayrintili = true
+		for d in dugumler.values():
+			d.kenar = null
+		rota = _ara(bas, en_cok)
+	return rota
+
+
+func _ara(bas: int, en_cok: int) -> Array:
 	if dugumler[bas].x >= hedef_x:
 		return []
 	var g := {bas: 0.0}

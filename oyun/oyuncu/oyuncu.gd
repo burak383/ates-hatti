@@ -21,7 +21,8 @@
 class_name Oyuncu
 extends CharacterBody2D
 
-const YURU := 60.0                  # px/s
+const YURU := 60.0
+const SERI := 88.0
 const YERCEKIMI := 500.0            # px/s²
 const ZIPLA := -246.0               # px/s
 const SU_ZIPLA := -180.0
@@ -32,10 +33,10 @@ const COYOTE := 0.1                 # s: kenardan düşünce hâlâ zıplanabili
 const TAMPON := 0.12                # s: yere inmeden basılan zıplama sayılır
 const BUZ_IVME := 162.0             # px/s²: buzda hızlanma
 const BUZ_SURTUNME := 79.0          # px/s²: buzda yavaşlama
-const ATIL_HIZ := 210.0
+const ATIL_HIZ := 250.0
 const ATIL_SURE := 0.267
 const ATIL_KORUMA := 0.367
-const ATIL_BEKLEME := 0.467
+const ATIL_BEKLEME := 0.35
 const TIRMAN_HIZ := 60.0
 const KENAR := 20.0                 # ekran kenarından en az bu kadar içeride
 const GOVDE_YARICAP := 6.0
@@ -52,6 +53,12 @@ var gorunum: OyuncuGorunum
 var hasar_kutusu: Area2D
 
 var canlar := 3
+const YARDIM_SURE := 4.0
+const KALDIR_SURE := 0.60
+var kurtarildi := false
+var _yardim := false
+var _kaldir := 0.0
+var _kuyu := false
 var silah_no := Silahlar.NORMAL
 var silah_seviye := 1               # v5.4: aynı silahı yeniden alınca 2, 3
 var hizli := false
@@ -62,9 +69,15 @@ var yuzey := 0                      # ayağın altındaki karonun kodu (0 havada
 var zipliyor := false               # zıplayarak havalandı (düşmedi)
 var koruma := 0.0                   # s: yeni can / vurulma koruması (yanıp söner)
 var kalkan := 0.0                   # s: kalkan kutusu (B): renk değiştirir
+var _iz_yon := Vector2.ZERO
+var taktik_son := -360
+var ikinci_atil := false
 var atil_koruma := 0.0
 var atil_bekleme := 0.0
 var havada_atildi := false
+var kayiyor := false
+var _kenar_kullanildi := false
+var _tutun := 0.0
 var _atil_yon := 1.0
 var _hava_yon := 0.0                # havada süren yatay yön (eski oyundaki gibi)
 var _coyote := 0.0
@@ -91,6 +104,14 @@ const YUKLEME_BASILI := 26
 const SEKTIRME_PENCERE := 0.15
 const SEKTIRME_HASAR := 6
 const SEKTIRME_PUAN := 200
+var kombo := 0
+var kombo_an := -100
+var bomba_son := -300
+var dipcik_son := -60
+var izli_fisek := 0
+var aktif_son := -720
+var _ozel_tusu := false
+var takim_son := -720
 var _select_kare := 0            # SELECT kaç karedir basılı
 var _yukleme_ipucu := false      # "SELECT BASILI TUT" ipucu bir kez gösterilir
 var _ust_merdiven := false
@@ -118,6 +139,8 @@ func _ready() -> void:
 	add_child(can)
 	can.kur(_kalp_sayisi())
 	gorunum = OyuncuGorunum.new()
+	# Arenada gövdenin arkasına gizlenmesin. Mermiler ve tehlikeler üstte.
+	gorunum.z_index = 2
 	gorunum.oyuncu = self
 	add_child(gorunum)
 	# v5.5: silahın seviyesi (2: enerji halkası, 3: altın) oyuncunun üstünde görünür
@@ -175,6 +198,13 @@ func _physics_process(delta: float) -> void:
 		koruma -= delta
 	if kalkan > 0.0:
 		kalkan -= delta
+	if _iz_yon != girdi.hedef or _iz_yon != Vector2.ZERO:
+		_iz_yon = girdi.hedef
+		queue_redraw()
+	if dunya.frame-dipcik_son<=9:
+		queue_redraw()
+	if (dunya.frame-taktik_son <= 303 or dunya.frame-aktif_son<=723) and dunya.frame%3==0:
+		queue_redraw()
 	if atil_koruma > 0.0:
 		atil_koruma -= delta
 	if atil_bekleme > 0.0:
@@ -185,13 +215,26 @@ func _physics_process(delta: float) -> void:
 			set_collision_mask_value(Katman.PLATFORM, true)
 	dm.fizik(delta)
 	if OS.has_environment("V5IZ") and dunya.frame % 10 == 0 and dunya.frame > int(OS.get_environment("V5IZ")): print("IZ ", dunya.frame, " ", global_position.round(), " ", dm.ad, " f=", is_on_floor(), " w=", is_on_wall(), " v=", velocity.round())
-	tabanca.isle(delta, canli() and not dalgin() and dm.ad != "arac")
+	var ikincil := girdi.basili(Girdi.SELECT) and girdi.basili(Girdi.ATES)
+	tabanca.isle(delta, canli() and not dalgin() and dm.ad != "arac" and not ikincil)
 	# SELECT: kısa basış silah değiştirir (bırakılınca), YUKLEME_BASILI kare
 	# basılı tutuş aşırı yüklemeyi başlatır. Tutarken silah renginde kıvılcım
 	# çıkar (ipucu). Araçtayken (araç kendi silahını kullanır) ve ekran
 	# durmuşken sayılmaz.
 	if canli() and dm.ad != "arac" and not dunya.tamam and not dunya.duraklatildi:
-		if girdi.basili(Girdi.SELECT):
+		# SELECT tutulurken atılma tuşu özel salvoya dönüşür.
+		if girdi.basili(Girdi.SELECT) and girdi.yeni_basildi(Girdi.ATIL) and _select_kare<YUKLEME_BASILI:
+			_ozel_tusu = true
+			_select_kare = 0
+			aktif_saldiri(Gorunum.secili(no))
+		elif ikincil and girdi.yeni_basildi(Girdi.ATES) and _select_kare<YUKLEME_BASILI and dm.ad=="oyun" and not dalgin():
+			_select_kare = 0
+			_ozel_tusu = true
+			yakin_destek()
+		elif _ozel_tusu:
+			if not girdi.basili(Girdi.SELECT):
+				_ozel_tusu = false
+		elif girdi.basili(Girdi.SELECT):
 			_select_kare += 1
 			if _select_kare == YUKLEME_BASILI:
 				asiri_yukle()
@@ -305,7 +348,13 @@ func _dogus_yap() -> void:
 			var yan := -18.0 if no == 2 else 18.0
 			var ox: float = o.global_position.x
 			var hedef := clampf(ox + yan, cam.x + 24.0, cam.x + Dunya.VIEW.x - 32.0)
-			x = hedef if _bos_mu(hedef, o.global_position.y - 4.0) else ox
+			# Ortağın yanındaki boşluk lav ya da uçurum olabilir.
+			var inis: float = o.global_position.y - 4.0
+			var yuva := Vector2(hedef, inis + 8)
+			var f: FizikKurucu = dunya.fizik
+			var hucre := floori(yuva.y / 16.0) * f.gw + floori(yuva.x / 16.0)
+			var saglam := f.kod_px(yuva) in [1,2,3] and f.lav[hucre] == 0
+			x = hedef if saglam and _bos_mu(hedef, inis) else ox
 			y = o.global_position.y - 4.0
 			koruma += 1.0
 	# v5.3: nehirde tekne yoldaysa güvertenin üstüne iner
@@ -316,12 +365,20 @@ func _dogus_yap() -> void:
 		_teknede = true
 	global_position = Vector2(x, y)
 	reset_physics_interpolation()    # v5.19: yeni yerde eski konumdan süzülmesin
+	var yeni_can := not _cukur_kurtar
 	if _cukur_kurtar:
 		_cukur_kurtar = false
 	else:
 		canlar -= 1
 		can.kur(_kalp_sayisi())
 	koruma = float(Ayar.d("dogus_koruma")) / 60.0 + (koruma if koruma > 0.0 else 0.0)
+	# Arena ortasında doğan oyuncu, sürmekte olan saldırının bitişini görebilsin.
+	if is_instance_valid(dunya.patron) and dunya.meydan.is_empty():
+		koruma += 1.25
+		if not Ayar.tek_vurus and yeni_can:
+			# Arena kaybından sonra normal ve zorda bir ek karşı hamle.
+			if Ayar.zorluk in [Ayar.NORMAL, Ayar.ZOR]:
+				can.kur(_kalp_sayisi()+1)
 	_konum_tazele()
 	gorunum.dogus_efekti()
 	dunya.ses("dogus")
@@ -372,6 +429,14 @@ func _inis_x(x: float, y: float) -> float:
 	return x
 
 
+# Botun ileri simülasyonu ve animasyon da bu hızı kullanır.
+static func hava_hizi() -> float:
+	return 82.0 if Ayar.seri_kosu else YURU
+
+static func kosu_hizi() -> float:
+	return SERI if Ayar.seri_kosu else YURU
+
+
 # -------------------------------------------------------- oyun durumu ----
 
 func _oyun_fizik(delta: float) -> void:
@@ -384,6 +449,8 @@ func _oyun_fizik(delta: float) -> void:
 	if yerde and yuzey == 0:
 		yuzey = dunya.fizik.kod_px(global_position + Vector2(0, 12 - FizikKurucu.YUZEY))
 	if yerde:
+		_kenar_kullanildi = false
+		_tutun = 0
 		_coyote = COYOTE
 		havada_atildi = false
 		if zipliyor or _hava_yon != 0.0:
@@ -401,12 +468,30 @@ func _oyun_fizik(delta: float) -> void:
 	elif _tampon > 0.0:
 		_tampon -= delta
 	# hızlı kaçış
-	if girdi.yeni_basildi(Girdi.ATIL) and _atilabilir():
+	if girdi.yeni_basildi(Girdi.ATIL) and not girdi.basili(Girdi.SELECT) and _atilabilir():
 		dm.gec("atil")
 		return
 	var yon := girdi.yatay()
 	if dalgin():
 		yon = 0.0
+	# Yalnız üstünde boşluk olan bir çıkıntıda, yukarı tutulurken kısa tutuş.
+	if not yerde and is_on_wall() and yon != 0 and velocity.y >= 0 and girdi.basili(Girdi.YUKARI) and not girdi.basili(Girdi.ASAGI) and not _kenar_kullanildi:
+		var kenar := global_position + Vector2(yon * 10,-16)
+		if dunya.fizik.kod_px(kenar) in [1,2,3] and dunya.fizik.kod_px(kenar+Vector2.UP*16)==0:
+			_tutun = 0.22
+			_kenar_kullanildi = true
+	if _tutun>0:
+		if yerde or yon==0 or not girdi.basili(Girdi.YUKARI) or not is_on_wall():
+			_tutun = 0
+		else:
+			_tutun -= delta
+			_coyote = delta
+			if _tampon>0:
+				_tutun = 0
+			else:
+				velocity = Vector2(yon*8,0)
+				move_and_slide()
+				return
 	# zıplama (ya da aşağı + zıplama: platformdan in / atıl)
 	if _tampon > 0.0 and _coyote > 0.0:
 		var sadece_asagi := girdi.basili(Girdi.ASAGI) and yon == 0.0 and not girdi.basili(Girdi.YUKARI)
@@ -433,13 +518,13 @@ func _oyun_fizik(delta: float) -> void:
 		var k: float = dunya.yercekimi_k(global_position.x)
 		velocity.y = minf(velocity.y + YERCEKIMI * k * delta, EN_HIZLI_DUSUS * (1.0 if k >= 1.0 else 0.7))
 		# değişken zıplama yüksekliği
-		if zipliyor and velocity.y < KISA_ZIPLA and not girdi.basili(Girdi.ZIPLA) and _zipla_sure >= KISA_SURE:
+		if zipliyor and velocity.y < KISA_ZIPLA and not girdi.basili(Girdi.ZIPLA) and _zipla_sure >= (0.075 if Dil.dokunmatik else KISA_SURE):
 			velocity.y = KISA_ZIPLA
 		if yon != 0.0:
 			_hava_yon = yon
-		velocity.x = _hava_yon * YURU
+		velocity.x = _hava_yon * hava_hizi()
 	else:
-		var hedef := yon * YURU
+		var hedef := yon * kosu_hizi()
 		if dunya.buzda(global_position) and not egimde():
 			velocity.x = move_toward(velocity.x, hedef, (BUZ_IVME if hedef != 0.0 else BUZ_SURTUNME) * delta)
 		else:
@@ -461,7 +546,16 @@ func _oyun_fizik(delta: float) -> void:
 	if r != 0.0:
 		velocity.x = 0.0 if (is_on_wall() or velocity.x == 0.0) else vx
 	_ekrana_sikistir()
-	nisan = nisan_hesapla(girdi.simdi, sola, not is_on_floor(), egimde())
+	var tus := girdi.simdi
+	if girdi.hedef != Vector2.ZERO and girdi.basili(Girdi.ATES):
+		var h := girdi.hedef
+		tus = 0
+		if absf(h.x) > 0.3827:
+			sola = h.x < 0
+			tus |= Girdi.SOL if sola else Girdi.SAG
+		if absf(h.y) > 0.3827:
+			tus |= Girdi.ASAGI if h.y > 0 else Girdi.YUKARI
+	nisan = nisan_hesapla(tus, sola, not is_on_floor(), egimde())
 	if _merdivene_tutun():
 		dm.gec("merdiven")
 
@@ -494,7 +588,7 @@ func _platformda() -> bool:
 		return true
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
-		if c.get_normal().y < -0.5 and (c.get_collider() is HareketliZemin or c.get_collider() is TitrekPlatform):
+		if c.get_normal().y < -0.5 and (c.get_collider() is HareketliZemin or c.get_collider() is TitrekPlatform or c.get_collider().is_in_group("ust_gecit")):
 			return true
 	return false
 
@@ -540,6 +634,8 @@ func _atil_gir() -> void:
 	var yon := girdi.yatay()
 	_atil_yon = yon if yon != 0.0 else (-1.0 if sola else 1.0)
 	sola = _atil_yon < 0.0
+	_tutun = 0
+	kayiyor = is_on_floor() and not suda and girdi.basili(Girdi.ASAGI)
 	atil_koruma = ATIL_KORUMA
 	if not is_on_floor():
 		havada_atildi = true
@@ -553,14 +649,20 @@ func _atil_gir() -> void:
 
 
 func _atil_fizik(_delta: float) -> void:
-	velocity = Vector2(_atil_yon * ATIL_HIZ + _tasima(is_on_floor()), 0.0)
+	var oran := clampf(dm.sure / ATIL_SURE,0,1)
+	var kayma_hizi := lerpf(1.20,0.68,oran) if kayiyor else 1.0
+	velocity = Vector2(_atil_yon * ATIL_HIZ * kayma_hizi + _tasima(is_on_floor()), 55.0 if kayiyor else 0.0)
 	_ekran_siniri()
 	move_and_slide()
 	_ekrana_sikistir()
 	if dm.kare % 3 == 0:
 		gorunum.hayalet()
-	if dm.sure >= ATIL_SURE:
-		atil_bekleme = ATIL_BEKLEME
+	if dm.sure >= ATIL_SURE or (kayiyor and (is_on_wall() or not is_on_floor())):
+		kayiyor = false
+		atil_bekleme = 0.0 if ikinci_atil else ATIL_BEKLEME * (0.75 if Gorunum.secili(no) == "hayalet" else 1.0)
+		if ikinci_atil:
+			havada_atildi = false
+			ikinci_atil = false
 		velocity.x = 0.0
 		_hava_yon = girdi.yatay()
 		dm.gec("oyun")
@@ -670,6 +772,9 @@ func _merdiven_fizik(_delta: float) -> void:
 
 func _isabetleri_denetle() -> void:
 	for a in hasar_kutusu.get_overlapping_areas():
+		# Fizik sunucusu kapatılan temas alanını bir sonraki adımda düşürür.
+		if not a.monitorable:
+			continue
 		if a.has_meta("toplanir"):
 			var t = a.get_meta("toplanir")
 			if is_instance_valid(t):
@@ -718,6 +823,7 @@ func vur(sebep: String, oldurur := false) -> bool:
 	dunya.oyuncu_say(no, "vurulma")
 	if olumcul:
 		dunya.oyuncu_say(no, "olum")
+	tabanca.seri = 0
 	dunya.oyuncu_vuruldu(self, sebep, olumcul)
 	if not olumcul:
 		can.vur(1)
@@ -735,11 +841,18 @@ func vur(sebep: String, oldurur := false) -> bool:
 			_cukur_kurtar = true
 			dm.gec("dogus")
 		return true
+	# Aynı alan saldırısı iki oyuncuyu peş peşe düşürmesin. Çukurlar,
+	# lav ve zor modun kuralları korunur.
+	if not cukur and Ayar.zorluk != Ayar.ZOR and dunya.meydan.is_empty():
+		for ortak in dunya.oyuncular:
+			if ortak != self and ortak.canli() and ortak.global_position.distance_to(global_position) < 100.0:
+				ortak.koruma = maxf(ortak.koruma,1.25)
 	if dunya.god_mode:
 		canlar += 1
 		_silah_kaybet()
 		dm.gec("dogus")
 		return true
+	_kuyu = cukur
 	dunya.ses("player_death")
 	dm.gec("vuruldu")
 	return true
@@ -757,6 +870,143 @@ func _kalp_sayisi() -> int:
 # (1,5 kat hızlı, SEKTIRME_HASAR) bir oyuncu mermisi olarak geri gider: ekrandaki
 # en yakın düşmana, yoksa geldiği yöne. Bonus puan, "SEKTİ!" yazısı ve
 # 0,14 sn'lik ağır çekim verir.
+func zincir_artir() -> void:
+	if dunya.frame==kombo_an:
+		return
+	kombo = mini(30,kombo+1) if dunya.frame-kombo_an<=60 else 1
+	kombo_an = dunya.frame
+	if kombo in [5,10,20] or (kombo==30 and dunya.frame%45==0):
+		dunya.yazi("x%d"%kombo,global_position-Vector2(0,52),Color("ffe588"))
+	if kombo>=5:
+		dunya.puan_ekle(kombo)
+
+
+func yakin_destek() -> bool:
+	var yon := Vector2.LEFT if sola else Vector2.RIGHT
+	var bas := global_position-Vector2(0,17)
+	var yakin = null
+	var mesafe := 34.0
+	for e in dunya.alan_icindeki_hedefler(bas,22):
+		var fark: Vector2 = e.global_position-bas
+		if fark.dot(yon)<0 or fark.length()>=mesafe:
+			continue
+		var sorgu := PhysicsRayQueryParameters2D.create(bas,e.global_position,Katman.bit(Katman.ZEMIN))
+		if get_world_2d().direct_space_state.intersect_ray(sorgu).is_empty():
+			yakin = e
+			mesafe = fark.length()
+	if yakin:
+		if dunya.frame-dipcik_son<27:
+			return false
+		dipcik_son = dunya.frame
+		dunya.ses("punch")
+		var v := Mermi.new()
+		v.kur(dunya,self,Silahlar.al(Silahlar.NORMAL),yon,false)
+		dunya.aktorler.add_child(v)
+		v.global_position = bas
+		yakin.vur(3,v)
+		v.queue_free()
+		izli_fisek = 3
+		Parcacik.kivilcim(bas+yon*14,-yon,5,Color("ffd471"))
+		queue_redraw()
+		return true
+	if dunya.frame-bomba_son<300:
+		dunya.yazi("%d s"%ceili((300-dunya.frame+bomba_son)/60.0),bas+Vector2.UP*24,Color("ffb24f"))
+		return false
+	bomba_son = dunya.frame
+	var m := Mermi.new()
+	m.position = bas
+	m.kur(dunya,self,Silahlar.al(Silahlar.SEKME),yon,false)
+	m.zincirli = true
+	dunya.aktorler.add_child(m)
+	dunya.atis += 1
+	dunya.oyuncu_say(no,"atis")
+	dunya.ses(Silahlar.al(Silahlar.SEKME).ses)
+	return true
+
+
+func _salvo(kod:int, adet:int, yay:float, tam:bool=false) -> void:
+	var yon := PI if sola else 0.0
+	if girdi.hedef!=Vector2.ZERO:
+		yon = girdi.hedef.angle()
+	for i in adet:
+		var m := Mermi.new()
+		m.position = global_position-Vector2(0,19)
+		var aci := yon + (TAU*i/adet if tam else (i-(adet-1)*0.5)*yay)
+		m.kur(dunya,self,Silahlar.al(kod),Vector2.from_angle(aci),true)
+		m.asiri = true
+		dunya.aktorler.add_child(m)
+		dunya.atis += 1
+		dunya.oyuncu_say(no,"atis")
+	dunya.ses(Silahlar.al(kod).ses)
+
+
+func aktif_saldiri(id:String) -> bool:
+	if not canli():
+		return false
+	var kalan: int = 720-(dunya.frame-aktif_son)
+	if kalan>0:
+		dunya.yazi("%d s"%ceili(kalan/60.0),global_position-Vector2(0,38),Color("ffc676"))
+		return false
+	aktif_son = dunya.frame
+	match id:
+		"komando": _salvo(Silahlar.LAZER,5,0.075)
+		"hayalet": _salvo(Silahlar.GUDUMLU,3,0.21)
+		"muhendis": _salvo(Silahlar.ROKET,4,0.18)
+		"kamuflaj": _salvo(Silahlar.GUDUMLU,4,0.34)
+		"mor": _salvo(Silahlar.SIMSEK,8,0,true)
+		"oncu07": _salvo(Silahlar.ROKET,3,0.24)
+		"kizil": _salvo(Silahlar.ALEV,10,0,true)
+		_: _salvo(Silahlar.LAZER,7,0.115)
+	for dost in dunya.oyuncular:
+		if dost==self or not dost.canli() or dunya.frame-dost.aktif_son>90:
+			continue
+		takim_son = dunya.frame
+		dost.takim_son = dunya.frame
+		_salvo(Silahlar.GUDUMLU,8,0,true)
+		for kisi in [self,dost]:
+			kisi.koruma = maxf(kisi.koruma,1.5)
+		dunya.yazi("ÇİFTE ATEŞ",global_position-Vector2(0,54),Color("80f8ff"))
+		break
+	gorunum.silah_parla(Gorunum.isik_rengi(no))
+	return true
+
+
+func taktik(id: String) -> bool:
+	if dunya.frame-taktik_son < 300:
+		return false
+	taktik_son = dunya.frame
+	match id:
+		"komando":
+			tabanca.asiri_guc(2.0)
+		"hayalet":
+			atil_bekleme = 0.0
+			havada_atildi = false
+		"muhendis":
+			for dost in dunya.oyuncular:
+				if dost.canli():
+					dost.kalkan = maxf(dost.kalkan,2.0)
+		"kamuflaj":
+			koruma = maxf(koruma,3.25)
+		"mor":
+			for dost in dunya.oyuncular:
+				if dost.canli():
+					dost.kalkan = maxf(dost.kalkan,2.25)
+		"oncu07":
+			ikinci_atil = true
+			havada_atildi = false
+			atil_bekleme = 0
+		"kizil":
+			tabanca.asiri_guc(3.6)
+		_:
+			tabanca.isi = 0
+			tabanca.kilit = 0
+			atil_bekleme = 0.0
+			havada_atildi = false
+	gorunum.silah_parla(Gorunum.isik_rengi(no))
+	queue_redraw()
+	return true
+
+
 func _sektir(dm_: DusmanMermisi) -> void:
 	var p: Vector2 = dm_.global_position
 	var yon: Vector2 = -dm_.hiz.normalized() if dm_.hiz.length() > 1.0 else Vector2(-1.0 if sola else 1.0, 0.0)
@@ -783,6 +1033,7 @@ func _sektir(dm_: DusmanMermisi) -> void:
 	HDIsik.parla(p, Color(0.6, 0.9, 1.0), 1.6, 26, 0.5)
 	gorunum.silah_parla(Color(0.6, 0.9, 1.0))
 	Skor.olay("sektirme")
+	taktik(Gorunum.secili(no))
 	# Kısa ağır çekim; başka bir ağır çekim sürerken üst üste binmez.
 	if is_equal_approx(Engine.time_scale, 1.0):
 		Engine.time_scale = 0.35
@@ -878,6 +1129,7 @@ func silah_degistir() -> void:
 	silah_seviye = yedek_seviye
 	yedek_silah = s
 	yedek_seviye = sv
+	tabanca.birlestir(s,silah_no)
 	gorunum.silah_parla(Silahlar.al(silah_no).renk)
 	dunya.ses("weapon")
 
@@ -886,6 +1138,11 @@ func silah_degistir() -> void:
 # varsa kaybedilen yerine o ele gelir (v5.22).
 func _silah_kaybet() -> void:
 	if Magaza.var_mi("miras"):
+		return
+	if silah_no != Silahlar.NORMAL and silah_seviye > 1:
+		silah_seviye -= 1
+		if not Ayar.d("silah_kalir"):
+			dron_kaybet()
 		return
 	if not Ayar.d("silah_kalir"):
 		if yedek_silah >= 0:
@@ -934,11 +1191,82 @@ func _vuruldu_fizik(delta: float) -> void:
 		dm.gec("yerde_olu")
 
 
+func _yardimci():
+	if not Rect2(dunya.cam, Dunya.VIEW).has_point(global_position):
+		return null
+	for o in dunya.oyuncular:
+		if o != self and o.canli() and o.dm.ad != "arac":
+			return o
+	return null
+
+
 func _yerde_olu_gir() -> void:
 	velocity = Vector2.ZERO
+	_kaldir = 0
+	_yardim = not kurtarildi and not _kuyu and is_on_floor() and not suda and _yardimci() != null
+	if _yardim and dunya.hud:
+		dunya.hud.not_goster("YAKLAŞ VE AŞAĞIYI BASILI TUT")
 
 
-func _yerde_olu_fizik(_delta: float) -> void:
+func _draw() -> void:
+	if dunya and canli():
+		for i in izli_fisek:
+			draw_rect(Rect2(-5+4*i,-45,2,3),Color("ffce61"))
+		var sure: int = dunya.frame-dipcik_son
+		if sure<8 and not Erisim.sakin():
+			var aci := PI if sola else 0.0
+			draw_arc(Vector2(0,-17),16+sure,aci-0.82,aci+0.82,9,Color("ffdc87"),2)
+	var hazir: int = dunya.frame-taktik_son if dunya else 300
+	if dunya and dunya.frame-aktif_son<720 and canli():
+		draw_rect(Rect2(-8,-42,16,2),Color("152134"))
+		draw_rect(Rect2(-8,-42,16*(dunya.frame-aktif_son)/720.0,1),Color("ffb659"))
+	if hazir < 300 and canli():
+		draw_rect(Rect2(-8,-39,16,2),Color("101c36"))
+		draw_rect(Rect2(-8,-39,16*clampf(hazir/300.0,0,1),1),Gorunum.isik_rengi(no))
+	if _iz_yon != Vector2.ZERO and dm.ad == "oyun":
+		var uc := Tabanca.namlu_konum(nisan,egimde(),tabanca.durum(),no)
+		for i in 3:
+			var v := (uc+_iz_yon*(8+i*8)).round()
+			draw_rect(Rect2(v-Vector2.ONE,Vector2(3,3)), Color("08143299"))
+			draw_rect(Rect2(v,Vector2.ONE), Color("8bfaff") if Ayar.hedefleme==2 else Color("ffed97"))
+	if tabanca.guc > 0 and canli():
+		draw_arc(Vector2(0,-14),19,-PI/2,-PI/2+TAU*minf(1,tabanca.guc/2.5),24,Color("79fff4b0"),1.5)
+	if not _yardim:
+		return
+	var merkez := Vector2(0,-28)
+	if Dil.dokunmatik:
+		var nokta: Vector2 = global_position - dunya.cam
+		merkez = Vector2(clampf(nokta.x, 100, Dunya.VIEW.x - 100), clampf(nokta.y - 36, 66, 139)) - nokta
+		draw_line(Vector2(0,-12), merkez, Color("62eaca"), 1.0)
+	draw_set_transform(merkez + Vector2(0,28))
+	# Üstteki sarı çubuk kalan süre, alttaki yeşil çubuk yardım ilerlemesi.
+	draw_rect(Rect2(-17,-36,34,21),Color("091023ed"))
+	draw_rect(Rect2(-2,-34,4,10),Color("66efbd"))
+	draw_rect(Rect2(-5,-31,10,4),Color("66efbd"))
+	draw_rect(Rect2(-15,-23,30*maxf(0,1-dm.sure/YARDIM_SURE),2),Color("ffd277"))
+	draw_rect(Rect2(-15,-20,30,3),Color("303b55"))
+	draw_rect(Rect2(-15,-20,30*minf(1,_kaldir/KALDIR_SURE),3),Color("66efbd"))
+
+
+func _yerde_olu_fizik(delta: float) -> void:
+	if _yardim:
+		var o = _yardimci()
+		queue_redraw()
+		if o == null or dm.sure >= YARDIM_SURE or girdi.yeni_basildi(Girdi.ZIPLA):
+			_yardim = false
+		else:
+			var yakin: bool = global_position.distance_to(o.global_position) <= 42.0
+			var tut: bool = o.dm.ad == "oyun" and o.yerde_mi() and not o.suda and o.girdi.basili(Girdi.ASAGI)
+			_kaldir = _kaldir + delta if yakin and tut else 0.0
+			if _kaldir >= KALDIR_SURE:
+				kurtarildi = true
+				_yardim = false
+				# Doğuş rutini bir can eksiltir. İki yedek havuzu da değişmez.
+				canlar += 1
+				dm.gec("dogus")
+				dunya.ses("extra_life")
+				dunya.yazi("KURTARILDI", global_position + Vector2(0,-48), Color("66efbd"))
+			return
 	if dm.sure < 1.6:
 		return
 	if canlar <= 0:

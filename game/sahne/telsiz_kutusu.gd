@@ -15,7 +15,7 @@ extends Node2D
 signal bitti
 
 const SOL := 6.0
-const ALT := 227.0
+const ALT := 234.0
 const YUKSEK := 46.0
 const PORTRE := Vector2(18, 16)
 const SATIR_ADIM := 12.0
@@ -149,10 +149,26 @@ static func _ham_sure(s: Dictionary) -> int:
 	return 90 + int(1.5 * str(s.metin).length())
 
 
+var _konusuyor := false
+func _ses_kes() -> void:
+	if _konusuyor:
+		DisplayServer.tts_stop()
+		_konusuyor = false
+
+func _exit_tree() -> void:
+	_ses_kes()
+
 func _satiri_ac() -> void:
 	var s: Dictionary = liste[_i]
 	_t = 0
 	_sure = maxi(60, int(_ham_sure(s) * _k))
+	_ses_kes()
+	if Ayar.telsiz_sesi and not Ses.muted and Ayar.ses_efekt>0 and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+		var sesler := DisplayServer.tts_get_voices_for_language("en" if Dil.ingilizce() else "tr")
+		if not sesler.is_empty():
+			DisplayServer.tts_speak(str(s.metin),sesler[0],Ayar.ses_efekt*9,1.0,1.13)
+			_konusuyor = true
+			_sure = maxi(_sure,mini(420,str(s.metin).length()*4))
 	_portre = s.portre
 	_yerles()
 	var ic := _gen - 16.0 - (PORTRE.x + 8.0 if _portre != null else 0.0)
@@ -199,9 +215,12 @@ static func _sar(s: String, genis: int) -> Array:
 
 func _physics_process(_delta: float) -> void:
 	if is_queued_for_deletion() or (dunya != null and (not is_instance_valid(dunya) or dunya.is_queued_for_deletion())):
-		return    # v5.63: bölüm kapanıyor (menüye dönüş): atla_cb'yi çağırma
-	if dunya != null and is_instance_valid(dunya) and dunya.duraklatildi:
 		return
+	if dunya != null and is_instance_valid(dunya):
+		visible = _basladi and not dunya.duraklatildi
+		if dunya.duraklatildi:
+			_ses_kes()
+			return
 	var atla := atla_cb.is_valid() and bool(atla_cb.call()) and _basladi
 	adim(atla)
 
@@ -272,6 +291,7 @@ func _metin_x() -> float:
 func _bitir() -> void:
 	if _bitti:
 		return
+	_ses_kes()
 	_bitti = true
 	visible = false
 	bitti.emit()
@@ -284,8 +304,13 @@ func _draw() -> void:
 		return
 	var yuk := _kutu_yuk()
 	var r := Rect2(_sol, ALT - yuk, _gen, yuk)
-	draw_rect(r, Color(0.02, 0.03, 0.08, 0.78))
-	draw_rect(r, Color(0.45, 0.55, 0.8, 0.7), false, 1.0)
+	var vurgu: Color = _ad_y.color
+	draw_rect(r, Color(0.02, 0.04, 0.09, 0.88))
+	draw_rect(r, Color("5e7398", 0.8), false, 1.0)
+	draw_rect(Rect2(r.position, Vector2(2, yuk)), vurgu)
+	draw_rect(Rect2(r.position, Vector2(26, 1)), vurgu)
+	for j in 4:
+		draw_rect(Rect2(r.end.x - 17 + j * 3, r.position.y + 10 - j * 2, 2, 2 + 2 * j), vurgu)
 	if _portre != null:
 		var p := Vector2(_sol + 6.0, r.position.y + 5.0)
 		draw_rect(Rect2(p - Vector2(1, 1), PORTRE + Vector2(2, 2)), Color(0.45, 0.55, 0.8, 0.9))

@@ -25,6 +25,7 @@ func kur(d, v: Vector2, k: String) -> void:
 	sh.radius = 2.5
 	cs.shape = sh
 	add_child(cs)
+	z_index = 3
 	_sprite = Sprites.make_sprite()
 	add_child(_sprite)
 	_parlak = Parlak.sprite()
@@ -32,7 +33,21 @@ func kur(d, v: Vector2, k: String) -> void:
 	body_entered.connect(func(_b): queue_free())
 
 
+var _kenar := Vector2.INF
+func _draw() -> void:
+	if _kenar.is_finite():
+		var yon := signf(hiz.x)
+		for k in 4:
+			draw_rect(Rect2(_kenar+Vector2(-yon*k,-k),Vector2(2,2*k+1)),Color("ffba54"))
+
 func _physics_process(delta: float) -> void:
+	var yer: Vector2 = global_position-dunya.cam
+	var yeni := Vector2.INF
+	if (yer.x < 0 and hiz.x>0) or (yer.x>Dunya.VIEW.x and hiz.x<0):
+		yeni = Vector2(clampf(yer.x,7,Dunya.VIEW.x-7),clampf(yer.y,32,231))-yer
+	if yeni!=_kenar:
+		_kenar = yeni
+		queue_redraw()
 	_t += 1
 	if _t > 4:
 		position += hiz * delta

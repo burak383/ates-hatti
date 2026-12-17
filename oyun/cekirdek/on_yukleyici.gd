@@ -30,6 +30,7 @@ var _isit: Node2D
 var _isit_kare := 0
 
 static var bitti := false
+var _aktif_dokular := {}
 static var ornek: OnYukleyici = null
 var _bekleyen: Array[String] = []    # yüklemesi süren yollar
 var tutulan: Array = []              # bölüme özgü yüklenmiş dokular (birak() boşaltır)
@@ -41,8 +42,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	ornek = self
 	var yollar: Array[String] = []
+	# 4.8: birbirini preload eden GDScript'leri eşzamanlı ayrıştırma.
+	# Sadece medya dosyaları arka planda yüklenir. Yinelenen yolları tekilleştir.
+	var betikler := {}
 	for y in DusmanKatalogu.YOLLAR.values():
-		yollar.append(y)
+		if not betikler.has(y):
+			betikler[y] = true
+			kalici.append(load(y))
 	for k in KLASORLER:
 		_tara(k, yollar)
 	# Isıtma: her gölgelendiriciyle 2x2'lik, neredeyse saydam bir sprite çizilir.
@@ -98,7 +104,7 @@ func _process(_delta: float) -> void:
 			var r = ResourceLoader.load_threaded_get(y)
 			if _kalici_yollar.has(y):
 				kalici.append(r)
-			else:
+			elif _aktif_dokular.has(y):
 				tutulan.append(r)
 		_bekleyen.remove_at(i)
 	if _bekleyen.is_empty():
@@ -126,7 +132,16 @@ static func birak() -> void:
 		Serit._cache.clear()
 
 
+func _exit_tree() -> void:
+	for y in _bekleyen:
+		ResourceLoader.load_threaded_get(y)
+	_bekleyen.clear()
+	ornek = null
+	bitti = false
+
+
 func _birak() -> void:
+	_aktif_dokular.clear()
 	tutulan.clear()
 	Serit._cache.clear()
 
@@ -147,6 +162,9 @@ func _bolum_yukle(turler: Array) -> void:
 	for k in klasorler:
 		_tara(k, yollar, ["png"])
 	for y in yollar:
+		_aktif_dokular[y] = true
+		if y in _bekleyen:
+			continue
 		if ResourceLoader.has_cached(y) or not ResourceLoader.exists(y):
 			# önbellekte olan (başka yerden tutulan) kaynak yine de bu bölümde tutulsun
 			if ResourceLoader.has_cached(y):

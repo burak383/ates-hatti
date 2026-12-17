@@ -31,6 +31,11 @@ func davran(_delta: float) -> void:
 		if not dunya.kalabalik_izni():
 			_bekle = 1
 			return
+		# Işın indikten sonra da kontrol et. Araya devriye girmiş olabilir.
+		if dunya.yol_dolu(self,1.0,36) or dunya.yol_dolu(self,-1.0,36):
+			_isinlandi = false
+			_bekle = 12
+			return
 		# Kapı görünür alandaysa (kenardan 20 px içeride) önce ışın indir,
 		# 16 kare sonra asker çıksın.
 		if not _isinlandi and dunya.ekranda(global_position, -20.0):

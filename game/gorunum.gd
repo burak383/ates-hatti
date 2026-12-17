@@ -13,6 +13,9 @@ extends RefCounted
 const ESKI_ONCU07 := false
 
 const LISTE := [
+	{"id": "komando", "ad": "KOMANDO", "onek": "pg", "palet": "komando", "kilit": "acik"},
+	{"id": "hayalet", "ad": "HAYALET", "onek": "pg", "palet": "hayalet", "kilit": "acik"},
+	{"id": "muhendis", "ad": "MÜHENDİS", "onek": "pg", "palet": "muhendis", "kilit": "acik"},
 	{"id": "mavi", "ad": "MAVİ KOMANDO", "onek": "pg", "palet": "", "kilit": "acik"},
 	{"id": "kamuflaj", "ad": "KAMUFLAJ", "onek": "pg", "palet": "kamuflaj", "kilit": "magaza", "fiyat": 600},
 	{"id": "mor", "ad": "MOR MUHAFIZ", "onek": "pg", "palet": "mor", "kilit": "bitir"},
@@ -22,6 +25,9 @@ const LISTE := [
 
 ## Doğuş ışık sütunu ve atılma hayaletlerinin rengi: [ışık, hayalet] ("ikinci": iki oyuncu aynı MAVİ'deyse P2).
 const ISIK := {
+	"komando": [Color("499aff"), Color("499aff")],
+	"hayalet": [Color("26ffdf"), Color("26ffdf")],
+	"muhendis": [Color("ffbb32"), Color("ffbb32")],
 	"mavi": [Color(0.55, 0.85, 1.0), Color(0.45, 0.95, 1.6)],
 	"ikinci": [Color(0.6, 1.0, 0.6), Color(0.6, 1.5, 0.6)],
 	"kamuflaj": [Color(0.65, 1.0, 0.55), Color(0.7, 1.4, 0.6)],
@@ -34,6 +40,57 @@ const ISIK := {
 ## renkleri aynen kalır. Hedefler kullanıcının renk örneği GIF'lerinden (renk_kamuflaj.gif,
 ## renk_mor.gif) seçildi: yeşil + bej + turuncu; mor + sarı + camgöbeği.
 const PALETLER := {
+	"komando": [
+		[[21, 42, 98], [16, 30, 83]],
+		[[28, 89, 140], [24, 57, 112]],
+		[[42, 100, 198], [25, 77, 167]],
+		[[61, 130, 233], [36, 120, 222]],
+		[[121, 155, 244], [86, 164, 255]],
+		[[149, 175, 247], [146, 204, 255]],
+		[[211, 245, 255], [213, 247, 255]],
+		[[79, 6, 11], [103, 12, 34]],
+		[[182, 7, 17], [180, 8, 36]],
+		[[225, 36, 15], [243, 33, 38]],
+		[[239, 90, 90], [255, 117, 71]],
+		[[230, 122, 93], [223, 120, 70]],
+		[[255, 180, 150], [255, 193, 138]],
+		[[7, 194, 208], [91, 186, 250]],
+		[[73, 231, 244], [195, 235, 255]],
+	],
+	"hayalet": [
+		[[21, 42, 98], [16, 21, 42]],
+		[[28, 89, 140], [24, 38, 54]],
+		[[42, 100, 198], [40, 52, 73]],
+		[[61, 130, 233], [57, 78, 104]],
+		[[121, 155, 244], [82, 117, 146]],
+		[[149, 175, 247], [136, 181, 192]],
+		[[211, 245, 255], [200, 255, 255]],
+		[[79, 6, 11], [5, 57, 69]],
+		[[182, 7, 17], [0, 131, 131]],
+		[[225, 36, 15], [18, 222, 202]],
+		[[239, 90, 90], [138, 255, 236]],
+		[[230, 122, 93], [32, 54, 70]],
+		[[255, 180, 150], [73, 102, 118]],
+		[[7, 194, 208], [24, 237, 223]],
+		[[73, 231, 244], [201, 255, 251]],
+	],
+	"muhendis": [
+		[[21, 42, 98], [69, 37, 31]],
+		[[28, 89, 140], [120, 65, 34]],
+		[[42, 100, 198], [185, 96, 16]],
+		[[61, 130, 233], [244, 153, 21]],
+		[[121, 155, 244], [255, 192, 54]],
+		[[149, 175, 247], [255, 229, 118]],
+		[[211, 245, 255], [255, 245, 188]],
+		[[79, 6, 11], [35, 24, 49]],
+		[[182, 7, 17], [57, 39, 55]],
+		[[225, 36, 15], [85, 52, 66]],
+		[[239, 90, 90], [148, 96, 78]],
+		[[230, 122, 93], [209, 118, 80]],
+		[[255, 180, 150], [255, 182, 129]],
+		[[7, 194, 208], [229, 134, 19]],
+		[[73, 231, 244], [255, 229, 113]],
+	],
 	"kamuflaj": [
 		[[121, 155, 244], [59, 97, 54]], [[28, 89, 140], [34, 55, 32]], [[149, 175, 247], [221, 175, 98]],
 		[[211, 245, 255], [238, 205, 140]], [[118, 179, 200], [86, 140, 80]],
@@ -79,14 +136,14 @@ static func bul(id: String) -> Dictionary:
 	for g in LISTE:
 		if g.id == id:
 			return g
-	return LISTE[0]
+	return LISTE[sira("mavi")]
 
 
 static func sira(id: String) -> int:
 	for i in LISTE.size():
 		if LISTE[i].id == id:
 			return i
-	return 0
+	return 3
 
 
 static func acik_mi(id: String) -> bool:

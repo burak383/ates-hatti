@@ -74,8 +74,8 @@ const ISI_KIZGIN := 65.0           # bunun üstünde atışlar daha sert vurur
 const ISI_SOGUMA := 33.0           # %/s, silah biraz dinlenince
 const ISI_ATISTA := 6.0            # %/s, ateş sürerken
 const ISI_DINLEN := 0.27           # s, son atıştan sonra hızlı soğumaya geçiş
-const ISI_KILIT := 1.6             # s, aşırı ısınınca kilit
-const ISI_CEZA := 0.5              # s, ıska kilidi bu kadar uzatır
+const ISI_KILIT := 0.9             # s, aşırı ısınınca kilit
+const ISI_CEZA := 0.18              # s, ıska kilidi bu kadar uzatır
 const ISI_DALGA := 60.0            # boşaltma dalgasının menzili (px)
 
 var oyuncu
@@ -90,6 +90,25 @@ var denendi := false
 var bosaltti := false
 var _son_atis := 99.0
 var _oto := 0.0
+var guc := 0.0
+var seri := 0
+var seri_son := -1000
+
+func seri_ekle() -> void:
+	if not oyuncu.canli():
+		return
+	var an: int = oyuncu.dunya.frame
+	seri = seri + 1 if an - seri_son <= 135 else 1
+	seri_son = an
+	if seri >= 5:
+		seri = 0
+		asiri_guc(2.5)
+
+func asiri_guc(sure: float) -> void:
+	if guc <= 0:
+		oyuncu.dunya.yazi("AŞIRI GÜÇ", oyuncu.global_position + Vector2(0,-42), Color("69fff3"))
+	guc = maxf(guc,sure)
+	oyuncu.queue_redraw()
 
 
 func _init(o) -> void:
@@ -113,14 +132,84 @@ func isaret() -> float:
 
 
 func sifirla() -> void:
+	birlesim = 0
+	seri = 0
+	guc = 0.0
+	oyuncu.queue_redraw()
 	isi = 0.0
 	kilit = 0.0
 	geri_tepme = 0.0
 
 
+# Silah değişimi ile kurulan tek atımlık iki ayrı birleşim.
+var birlesim := 0
+var birlesim_son := -240
+var birlesim_bitis := -1
+
+func birlestir(eski: int,yeni: int) -> void:
+	var an: int = oyuncu.dunya.frame
+	if an-birlesim_son < 180 or eski==yeni:
+		return
+	birlesim_son = an
+	birlesim_bitis = an+78
+	birlesim = 1 if eski in [Silahlar.LAZER,Silahlar.SIMSEK,Silahlar.ALEV] or yeni in [Silahlar.LAZER,Silahlar.SIMSEK,Silahlar.ALEV] else 2
+	oyuncu.dunya.yazi("ÇİFT SARMAL" if birlesim==1 else "KIRICI",oyuncu.global_position-Vector2(0,42),veri().renk)
+
+
+func _birlesim_at(p:Vector2,aci:float) -> void:
+	if birlesim==0 or oyuncu.dunya.frame>birlesim_bitis:
+		birlesim = 0
+		return
+	var enerji := birlesim==1
+	var v: SilahVerisi = Silahlar.al(Silahlar.LAZER if enerji else Silahlar.ROKET).duplicate()
+	v.hasar = 2 if enerji else 4
+	v.hiz = 310 if enerji else 250
+	v.alan = 37 if not enerji else 0
+	v.delici = enerji
+	v.olcek *= 1.16
+	for i in (2 if enerji else 1):
+		var m := Mermi.new()
+		m.position = p
+		m.kur(oyuncu.dunya,oyuncu,v,Vector2.from_angle(deg_to_rad(aci)),false)
+		if enerji:
+			m.sarmal = 1 if i==0 else -1
+		oyuncu.dunya.aktorler.add_child(m)
+		oyuncu.dunya.atis += 1
+		oyuncu.dunya.oyuncu_say(oyuncu.no,"atis")
+	oyuncu.dunya.ses(v.ses)
+	birlesim = 0
+
+
+var _goruldu := false
+var _tarama := -1
+
+func _hatta() -> bool:
+	if not Ayar.hedef_ates or not Dil.dokunmatik or oyuncu.no != 1 or oyuncu.dm.ad != "oyun":
+		return false
+	if oyuncu.dunya.frame < _tarama:
+		return _goruldu
+	_tarama = oyuncu.dunya.frame + 4
+	_goruldu = false
+	var bak := Vector2.from_angle(deg_to_rad(aci_derece(oyuncu.nisan,oyuncu.egimde())))
+	var bas: Vector2 = oyuncu.global_position + namlu_konum(oyuncu.nisan,oyuncu.egimde(),durum(),oyuncu.no)
+	for e in oyuncu.get_tree().get_nodes_in_group("hedef"):
+		if not e.vurulabilir() or not oyuncu.dunya.ekranda(e.global_position,0):
+			continue
+		var fark: Vector2 = e.global_position-bas
+		if fark.dot(bak)>0 and fark.length()<195 and absf(fark.cross(bak))<16:
+			var q := PhysicsRayQueryParameters2D.create(bas,e.global_position,Katman.bit(Katman.ZEMIN))
+			if oyuncu.get_world_2d().direct_space_state.intersect_ray(q).is_empty():
+				_goruldu = true
+				break
+	return _goruldu
+
+
 func isle(delta: float, atabilir: bool) -> void:
 	if geri_tepme > 0.0:
 		geri_tepme -= delta
+	if guc > 0:
+		guc = maxf(0.0,guc-delta)
+		oyuncu.queue_redraw()
 	_isi_adim(delta)
 	if not atabilir:
 		return
@@ -129,17 +218,18 @@ func isle(delta: float, atabilir: bool) -> void:
 		if g.yeni_basildi(Girdi.ATES):
 			_bosalt_dene()
 		return
+	var otomatik := not g.basili(Girdi.ATES) and _hatta()
 	var v := veri()
 	if v.tur == "lazer":
 		# lazer: yeni basış eskisini siler; basılı tutarken o bitince yenisi
 		if g.yeni_basildi(Girdi.ATES):
 			_mermileri_sil()
 			ates()
-		elif g.basili(Girdi.ATES) and _mermi_sayisi() == 0:
+		elif (otomatik or g.basili(Girdi.ATES)) and _mermi_sayisi() == 0:
 			ates()
 		return
 	if v.surekli:
-		if g.basili(Girdi.ATES):
+		if otomatik or g.basili(Girdi.ATES):
 			_oto -= delta
 			if _oto <= 0.0:
 				_oto = v.aralik
@@ -150,7 +240,7 @@ func isle(delta: float, atabilir: bool) -> void:
 	if g.yeni_basildi(Girdi.ATES):
 		_oto = v.aralik
 		ates()
-	elif (Ayar.otomatik_ates or g.basili(Girdi.TURBO)) and g.basili(Girdi.ATES):
+	elif otomatik or ((Ayar.otomatik_ates or g.basili(Girdi.TURBO)) and g.basili(Girdi.ATES)):
 		_oto -= delta
 		if _oto <= 0.0:
 			_oto = v.aralik
@@ -164,7 +254,25 @@ func ates() -> void:
 	var egimde: bool = v.yayilim == 0.0 and o.egimde()
 	var aci := aci_derece(o.nisan, egimde)
 	var namlu: Vector2 = o.global_position + namlu_konum(o.nisan, egimde, durum(), o.no)
-	var kiz := kizgin()
+	if o.girdi.hedef != Vector2.ZERO:
+		var dogru: float = o.girdi.hedef.angle()
+		if Ayar.hedefleme == 2:
+			var sinir: float = [0.08,0.14,0.19][Ayar.yardim]
+			var sapma := 0.0
+			for e in o.get_tree().get_nodes_in_group("hedef"):
+				var fark: Vector2 = e.global_position - namlu
+				if fark.length() > 170 or not e.vurulabilir() or not o.dunya.ekranda(e.global_position,0.0):
+					continue
+				var hata := angle_difference(dogru,fark.angle())
+				if absf(hata) < sinir:
+					var engel := PhysicsRayQueryParameters2D.create(namlu,e.global_position,Katman.bit(Katman.ZEMIN))
+					if not o.get_world_2d().direct_space_state.intersect_ray(engel).is_empty():
+						continue
+					sinir = absf(hata)
+					sapma = hata
+			dogru += sapma*float([0.42,0.70,0.88][Ayar.yardim])
+		aci = rad_to_deg(dogru)
+	var kiz := kizgin() or guc > 0
 
 
 	var bos:= v.sinir - _mermi_sayisi()
@@ -182,13 +290,24 @@ func ates() -> void:
 		m.position = namlu
 		var gecikme := (1.0 + i * 2.0) / 60.0 if v.tur == "lazer" else 0.0
 		m.kur(o.dunya, o, v, Vector2.from_angle(deg_to_rad(a)), kiz, gecikme)
+		if o.izli_fisek>0:
+			o.izli_fisek -= 1
+			o.queue_redraw()
+			m.hasar += 1
+			m.asiri = true
+		if guc > 0:
+			m.asiri = true
+			m.hiz *= 1.15
 		if o.hizli and v.tur == "duz":
 			m.hiz *= HIZLI_CARPAN
 		m.add_to_group("oyuncu_mermisi_%d" % o.no)
 		o.dunya.aktorler.add_child(m)
 		o.dunya.atis += 1
 		o.dunya.oyuncu_say(o.no, "atis")
-	o.dunya.ses(v.ses)
+	if birlesim!=0:
+		_birlesim_at(namlu,aci)
+	var perde := float({"normal":1.00,"hizli":1.12,"yayilim":0.91,"lazer":1.06,"alev":0.94,"gudumlu":1.03,"roket":0.84,"simsek":1.17,"sekme":0.88}.get(v.kimlik,1.0))
+	Ses.play(v.ses,perde-0.025*(v.seviye-1))
 	GeriBildirim.ates_titresim(o, v.kimlik)    # v5.32: gamepad (silaha göre çok hafif)
 	# v5.35: namlu alevi (piksel + HD ışığı), kovan ve silaha göre geri tepme
 	var yon_v := Vector2.from_angle(deg_to_rad(aci))
@@ -198,6 +317,9 @@ func ates() -> void:
 	var tp: Array = TEPME.get(v.kimlik, [1, 2])
 	tepme_px = int(tp[0]) + (1 if v.seviye >= 3 and v.kimlik in ["yayilim", "roket"] else 0)
 	tepme_kare = int(tp[1])
+	if v.kimlik in ["roket","yayilim"]:
+		tepme_px += 1
+		tepme_kare += 1
 	if o.dron and is_instance_valid(o.dron):
 		o.dron.ates(Vector2.from_angle(deg_to_rad(aci)))
 	_isi_ekle(v)
@@ -289,14 +411,14 @@ func _isi_ekle(v: SilahVerisi) -> void:
 	if not isi_acik():
 		return
 	_son_atis = 0.0
-	isi += v.isi * (0.67 if Magaza.var_mi("sogutucu") else 1.0)
+	isi += (0.55 if guc > 0 else 1.0) * v.isi * (0.67 if Magaza.var_mi("sogutucu") else 1.0)
 	if isi >= 100.0:
 		isi = 100.0
 		kilit = ISI_KILIT
 		kilit_bas = ISI_KILIT
 		denendi = false
 		var a := randf_range(0.32, 0.62)
-		pencere = Vector2(a, a + 0.16)
+		pencere = Vector2(a, a + 0.24)
 		oyuncu.dunya.ses("overheat")
 		oyuncu.dunya.yazi("AŞIRI ISINDI!", oyuncu.global_position + Vector2(0, -56), Color("ff8a50"))
 
@@ -311,8 +433,10 @@ func _bosalt_dene() -> void:
 		kilit = 0.0
 		_son_atis = 99.0
 		bosaltti = true
+		asiri_guc(2.0)
 		_dalga()
-		oyuncu.dunya.yazi("SOĞUTMA DALGASI!", oyuncu.global_position + Vector2(0, -56), Color("8ae0ff"))
+		oyuncu.dunya.sogutma_basardi(oyuncu)
+		oyuncu.taktik(Gorunum.secili(oyuncu.no))
 		Skor.olay("sogutma")
 	else:
 		kilit += ISI_CEZA

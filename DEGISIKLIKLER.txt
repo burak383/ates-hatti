@@ -1,6 +1,69 @@
-v5.63: DUZELTME (iOS cokmesi, TestFlight 5.62 (7) geri bildirimi "Durdurup menuye tiklayinca coktu"): bolum girisi telsiz konusmasi surerken DURAKLAT -> SELECT (menu) ile cikinca Main.dunya null olurken TelsizKutusu ayni karede atla_cb'yi cagiriyordu (dunya.oyuncular; masaustunde SCRIPT ERROR, iOS yayin derlemesinde EXC_BAD_ACCESS Array::is_empty). atla_cb ve TelsizKutusu._physics_process silinmekte olan dunyayi denetler; Main._bolumu_kapat dunya'yi queue_free'den once PROCESS_MODE_DISABLED yapar. Yeniden uretim: --bolum 1 --input (60 START, 70 SELECT). Android kod 31, surum 5.63.
+v7.90 (Burak birlestirme): Volkan'in v7.90'i alindi. Ustune: Tek Vurus aciklamasindaki 'Contra' yine kaldirildi (magaza incelemesi); codemagic.yaml'da imzalama yine fetch-signing-files + CERTIFICATE_PRIVATE_KEY (ios_imza grubu) ve XCODE HATALARI dokumu (Godot 4.8, sabit InAppStore commit'i ve onbellek yollari Volkan'dan). Satin alma / bolum kilidi degismedi.
 
-v5.62 (birlestirme): Volkan'in v5.62'si + v5.60 sonrasi iOS duzeltmeleri geri eklendi: codemagic.yaml (fetch-signing-files + CERTIFICATE_PRIVATE_KEY, ios_imza grubu; arsiv hatasinda XCODE HATALARI dokumu), export_presets iOS min surum 15.0 (Xcode 27 alt siniri) ve push bildirimi "Disabled" (Godot 4.7'de false -> aps-environment ekleniyordu, profil reddediyordu). Satin alma / bolum kilidi (Satin, SatinEkrani, AtesHattiOdeme) degismedi.
+v7.90 • Piksel portreler, harita ilerlemesi, dinamik ritim ve cihaz sesli telsiz
+
+v7.80 • Günlük ve haftalık hedefler, patron serisi, hayatta kalma, süre, ustalık ve Yeni Oyun +
+
+v7.70 • Üç patron evresi, konum değiştiren destek istasyonu ve takım ödülü
+
+v7.60 • Kalkan, sağlıkçı, komutan, halat ve kanat manevrası
+
+v7.50 • 21 bölüme özel kargo rotaları, yedi manevra ve süre bonusu
+
+v7.40 • Dipçik, izli fişek ve zincirleme el bombası
+
+v7.30 • Mobil hazır ayarlar, ateşte koşu, bağımsız düğme çapları ve nişan desteği
+
+v7.20 • 16 bileşik koşu fazı, yönlü kayma ve çıkıntıya tutunma
+
+v7.10 • Komando, Hayalet ve Mühendis • üç ücretsiz kahraman, özel saldırılar ve takım koruması
+
+v7.00 • Düşük kalite optimizasyonu, kayıt yedeği, ses kapanışı, son denetimler ve mağaza hazırlığı
+
+v6.90 • Çatışmaya uyumlu ritim, menü çerçevesi, canlı rota, performans özeti ve final uçuşu
+
+v6.80 • Aktif yetenekler, takım salvosu, isabet kombosu, siper darbesi ve arena görünürlüğü
+
+v6.70 • Patron girişleri, kopan zırh, toplanabilir pil, değişen arena ve saldırı aralıkları
+
+v6.60 • 21 bölümde kargo takibi, tren, motosiklet, helikopter, zırhlı araç ve gizli ikmal odası
+
+v6.50 • Silah değişiminde Çift Sarmal ve Kırıcı, yüzey etkileri, ses ve seviye ayrıntıları
+
+v6.40 • Atış hattı denetimi, bomba tahmini, şarjör işareti, siper seçimi ve ekran kenarı uyarısı
+
+v6.30 • 21 renk düzeni, rüzgârlı ufuk katmanları, çevre yıkımı ve çatlayan kısa köprüler
+
+v6.20 • Hedef hattında otomatik ateş, hassas yön, kısa sıçrama ve uyarlanır Android kalitesi
+
+v6.10 • Bağımsız bacak ve gövde, hareketli kumaş, silah tutuşları ve zırh parçaları
+
+v6.00 • Dokunmatik nişan izi, yön kararlılığı, iki dilde ipuçları ve bölüm sonu dengesi
+
+v5.72 • Sektirme ve soğutmayla açılan beş karakter yeteneği ve bekleme göstergesi
+
+v5.71 • Savaşta kapanan istihbarat kartı, hedef işareti, evre efektleri ve Giga Drake dengesi
+
+v5.70 • Dönüşümlü salvo, yakın mesafede bomba engeli ve taktik geri çekilme
+
+v5.69 • Siper kilitleri, açılır köprüler, çevre detayları, patlama ışığı ve temas gölgeleri
+
+v5.68 • Koşuda ağırlık aktarımı, omuz tepkisi, iniş, dönüş ve düşman atış pozları
+
+v5.67 • Aşırı güç, kontrollü soğutma, silah seviyeleri ve patlama etkileri
+
+v5.66 • Seri koşu, serbest nişan, destekli ateş ve dokunmatik geri bildirim
+
+v5.65 • Godot 4.8
+11 asker kostümüne özel sıçrama, zor mod dengesi, 4. ve 8. bölüm zeminleri. NOTLAR_5_65.md dosyasına bakın.
+
+v5.64 • Godot 4.8
+Solak düzeni ve tuş değişikliği, üst geçitler, ortak kurtarma, Kızıl Muhafız kareleri ve bölüm dengelemesi. NOTLAR_5_64.md dosyasına bakın.
+
+v5.63 • Godot 4.8 deneme sürümü
+Mobilde yeni yön kolu, ateşten kaydırma, hassasiyet ve boyut ayarları, kısa dokunma tamponu, sade eğitim, Türkçe ve İngilizce menü güncellemeleri. Seri ve Klasik koşu seçimleri. Koşu ve atılma animasyonu, kalkan, gölge, kamera, kenar panelleri ve arka plan düzenlendi. 3, 15 ve 21. bölüm platformları genişletildi. 20. bölümün kolay zorluktaki son karşılaşması kısaltıldı. Kayıt hatası ve işlem tekrarı denetimleri eklendi. Deneme ve mağaza ayarları ayrıldı. Ayrıntı ve testler NOTLAR_5_63.md içinde.
+
+v5.63 • Bölüm girişi telsizi sırasında menüye dönüşte oluşabilen iOS çökmesi için koruma eklendi.
 
 v5.62: AKICILIK (120 Hz iPhone). (1) Hizli tek dokunusta takilma: neden kisa donma (hit-stop) idi: her siradan dusman olumunde dunya 2 kare donuyordu (art arda olumler arasi en az 10 kare => "her 9-10 karede 1-2 kare donma"); basili tutma (otomatik ates kapali) olduren mermi atmadigi icin sorun gostermiyordu. Telefonda / dokunmatikte siradan olum donmasi kalkti (patron olumu, oyuncu vurulmasi ayni). Ek: mermi sekilleri paylasimli, ilk atista ses / mermi dokusu yuklemesi bolum basinda onyukleniyor (Isitma), dokunmatik dugmelerin basili dokulari onceden uretiliyor. (2) EKRAN HIZI (AYARLAR > GORUNTU VE SES): OTOMATIK / 60 / 90 / 120, vsync acik, Engine.max_fps; oyun mantigi 60 fizik, ara degerleme ile akici. Kamera artik floor() ile tam piksele kirpilmiyor (adim adim kayma bitti; iki-ic cozunurluk kafesine oturur). iOS: CADisableMinimumFrameDurationOnPhone (export_presets additional_plist_content). (3) Hareket: kamera sagi bakinca 12 px one dogru yumusakca acar (geri donmez); ucus: COYOTE / TAMPON degismedi. (4) Dokunmatik egitim "YERE YAT": joystick asagi bolgesi 35 dereceye genisledi, ASAGI yerde 12 kare yeterli, takilirsa 25 sn sonra geciliyor. (5) FPS GOSTER (ayar ya da --fps-goster), --kare-log DOSYA [--kare-csv DOSYA --kare-hedef N], --pencere WxH (baslik testlerinde). Olcum: /mnt/user-data/outputs/akicilik_olcum.txt. Test: bot 1,2,12,20 SCRIPT ERROR 0, 4/4 bitti.
 
