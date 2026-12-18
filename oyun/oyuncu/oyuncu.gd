@@ -518,7 +518,7 @@ func _oyun_fizik(delta: float) -> void:
 		var k: float = dunya.yercekimi_k(global_position.x)
 		velocity.y = minf(velocity.y + YERCEKIMI * k * delta, EN_HIZLI_DUSUS * (1.0 if k >= 1.0 else 0.7))
 		# değişken zıplama yüksekliği
-		if zipliyor and velocity.y < KISA_ZIPLA and not girdi.basili(Girdi.ZIPLA) and _zipla_sure >= (0.075 if Dil.dokunmatik else KISA_SURE):
+		if zipliyor and velocity.y < KISA_ZIPLA and not girdi.basili(Girdi.ZIPLA) and _zipla_sure >= (0.075 if Dil.dokunmatik or Kayit.ag_aktif else KISA_SURE):
 			velocity.y = KISA_ZIPLA
 		if yon != 0.0:
 			_hava_yon = yon

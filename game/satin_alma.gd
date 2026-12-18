@@ -276,7 +276,7 @@ func _sahip(id: String, var_mi: bool) -> bool:
 func _tuketim(id: String, token: String) -> void:
 	mesgul = false
 	var k := int(URUNLER.get(id, {}).get("kredi", 0))
-	if token.is_empty() or k <= 0:
+	if token.strip_edges().is_empty() or k <= 0:
 		_hata(-102, "Ürün veya işlem kimliği eksik")
 		return
 	# Eski sürümün teslimatlarını koru. Yeni işlem kimliği ve bakiye birlikte

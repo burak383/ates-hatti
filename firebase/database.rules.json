@@ -1,0 +1,127 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "players": {
+      "$u": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid == $u",
+        ".validate": "newData.hasChildren(['name','at'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 16 && newData.val().length > 0"
+        },
+        "at": {
+          ".validate": "newData.val() == now"
+        },
+        "$etc": {
+          ".validate": false
+        },
+        "code": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-F0-9]{8}$/) && root.child('codes').child(newData.val()).val() == auth.uid"
+        },
+        "avatar": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+        },
+        "game": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "links": {
+      "$u": {
+        ".read": "auth != null && auth.uid == $u",
+        "$v": {
+          ".read": "auth != null && auth.uid == $v",
+          ".write": "($u != $v && ((auth != null && auth.uid == $u && root.child('players').child($v).exists()) || (auth != null && auth.uid == $v && !newData.exists()))) && (!newData.exists() || (!root.child('blocks').child($u).child($v).exists() && !root.child('blocks').child($v).child($u).exists()))",
+          ".validate": "newData.val() == true"
+        }
+      }
+    },
+    "requests": {
+      "$u": {
+        ".read": "auth != null && auth.uid == $u",
+        "$v": {
+          ".write": "((auth != null && auth.uid == $u && !newData.exists()) || (auth != null && auth.uid == $v && root.child('links').child($v).child($u).val() == true)) && (!newData.exists() || (!root.child('blocks').child($u).child($v).exists() && !root.child('blocks').child($v).child($u).exists()))",
+          ".validate": "newData.val() == now"
+        }
+      }
+    },
+    "invites": {
+      "$u": {
+        ".read": "auth != null && auth.uid == $u",
+        "$v": {
+          ".write": "((auth != null && auth.uid == $v && !newData.exists()) || (auth != null && auth.uid == $u && !newData.exists()) || (auth != null && auth.uid == $v && root.child('links').child($u).child($v).val() == true && root.child('links').child($v).child($u).val() == true && root.child('rooms').child(newData.val()).child('host').val() == auth.uid && root.child('rooms').child(newData.val()).child('at').val() > now - 300000)) && (!newData.exists() || (!root.child('blocks').child($u).child($v).exists() && !root.child('blocks').child($v).child($u).exists()))",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{6}$/)"
+        }
+      }
+    },
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && (data.child('host').val() == auth.uid || data.child('guest').val() == auth.uid)",
+        ".write": "auth != null && $code.matches(/^[0-9]{6}$/) && ((!newData.exists() && data.child('host').val() == auth.uid) || ((!data.exists() || (data.child('at').val() <= now - 300000 && (!data.hasChild('ticket') || data.child('at').val() <= now - 7200000))) && newData.child('host').val() == auth.uid && newData.child('at').val() == now && !newData.hasChild('guest') && !newData.hasChild('offer') && !newData.hasChild('answer') && !newData.hasChild('ticket')))",
+        ".validate": "newData.hasChildren(['host','at'])",
+        "host": {
+          ".validate": "newData.isString()"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "guest": {
+          ".write": "auth != null && data.parent().child('at').val() > now - 300000 && !data.exists() && newData.val() == auth.uid && data.parent().child('host').val() != auth.uid && !root.child('blocks').child(data.parent().child('host').val()).child(auth.uid).exists() && !root.child('blocks').child(auth.uid).child(data.parent().child('host').val()).exists()"
+        },
+        "offer": {
+          ".write": "auth != null && data.parent().child('at').val() > now - 300000 && data.parent().child('host').val() == auth.uid && data.parent().hasChild('guest') && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length <= 24000"
+        },
+        "answer": {
+          ".write": "auth != null && data.parent().child('at').val() > now - 300000 && data.parent().child('guest').val() == auth.uid && data.parent().hasChild('offer') && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length <= 24000"
+        },
+        "$etc": {
+          ".validate": false
+        },
+        "ticket": {
+          ".write": "auth != null && data.parent().child('at').val() > now - 300000 && data.parent().child('host').val() == auth.uid && data.parent().hasChild('guest') && !data.exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{64}$/)"
+        }
+      }
+    },
+    "blocks": {
+      "$u": {
+        ".read": "auth != null && auth.uid == $u",
+        "$v": {
+          ".write": "auth != null && auth.uid == $u && $v != $u",
+          ".validate": "newData.val() == true"
+        }
+      }
+    },
+    "codes": {
+      "$key": {
+        ".read": "auth != null",
+        ".write": "auth != null && $key.matches(/^[A-F0-9]{8}$/) && ((!data.exists() && newData.val() == auth.uid && !root.child('players').child(auth.uid).hasChild('code')) || (!newData.exists() && data.val() == auth.uid))"
+      }
+    },
+    "public": {
+      ".read": "auth != null && query.orderByChild == 'at' && query.limitToLast != null && query.limitToLast <= 30",
+      ".indexOn": [
+        "at"
+      ],
+      "$code": {
+        ".write": "auth != null && root.child('rooms').child($code).child('host').val() == auth.uid",
+        ".validate": "newData.hasChildren(['at','name','level']) && newData.child('at').val() == now && !root.child('rooms').child($code).hasChild('guest')",
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 16 && newData.val().length > 0"
+        },
+        "level": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 21"
+        },
+        "$etc": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

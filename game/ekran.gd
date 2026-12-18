@@ -18,6 +18,7 @@ extends Node
 
 const OYUN := Vector2i(426, 240)
 
+var yerel
 var vp: SubViewport
 var resim: TextureRect
 var mat: ShaderMaterial
@@ -90,7 +91,9 @@ func _ready() -> void:
 	vp.disable_3d = true
 	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	vp.snap_2d_transforms_to_pixel = true
-	vp.snap_2d_vertices_to_pixel = true
+	# Dünya dönüşümünü tek kez hizala. Ölçekli ve dönen parçaların köşelerini
+	# ayrı ayrı yuvarlamak genişliklerini bir piksel ileri geri oynatır.
+	vp.snap_2d_vertices_to_pixel = false
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(vp)
 	resim = TextureRect.new()
@@ -137,9 +140,22 @@ func _ready() -> void:
 	dokunmatik.ana = ana
 	dokunmatik.ekran = self
 	kat.add_child(dokunmatik)
+	yerel = preload("res://game/yerel.gd").new()
+	yerel.ekran = self
+	yerel.ana = ana
+	ana.yerel = yerel
+	add_child(yerel)
 	var olcer := KareOlcer.new()      # v5.62: FPS göstergesi / --kare-log
 	add_child(olcer)
 	EkranHizi.uygula()
+	# Pil tasarrufu ve ekran modu değiştiğinde fizik hızı sabit kalır.
+	if OS.has_feature("mobile"):
+		var denetim := Timer.new()
+		denetim.wait_time = 3.0
+		denetim.ignore_time_scale = true
+		add_child(denetim)
+		denetim.timeout.connect(_otomatik_hiz)
+		denetim.start()
 	get_viewport().size_changed.connect(_yerlestir)
 	_yerlestir()
 	# test option: --pencere-resmi FILE FRAME saves the whole window once
@@ -280,7 +296,14 @@ func oyun_noktasi(p: Vector2) -> Vector2:
 
 
 ## v5.57: Android geri tuşu ve arka plana geçiş
+func _otomatik_hiz() -> void:
+	if Ayar.ekran_hizi == 0 and Engine.max_fps != EkranHizi.hedef_hz():
+		EkranHizi.uygula()
+
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready():
+		_otomatik_hiz()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree():
 		Ses.guvenli_cikis()
 		return
@@ -288,6 +311,9 @@ func _notification(what: int) -> void:
 		_liste_parmak = -1
 	var oyun: Node = vp.get_child(0) if vp and vp.get_child_count() > 0 else null
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if yerel and yerel.acik:
+			yerel.geri()
+			return
 		if oyun and oyun.has_method("geri"):
 			oyun.geri()
 	elif OS.has_feature("mobile") and (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT):
@@ -339,6 +365,11 @@ func _liste_girdisi(e: InputEvent) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if yerel and yerel.acik:
+		if yerel.girdi(event):
+			get_viewport().set_input_as_handled()
+		if yerel.panel.visible or yerel.konuk() or get_viewport().is_input_handled():
+			return
 	# v5.52: dokunma (ve fare) -> önce dokunmatik düğmeler, sonra menü satırları
 	var dokun := event is InputEventScreenTouch or event is InputEventScreenDrag
 	if dokun and dokunmatik and dokunmatik.girdi(event):

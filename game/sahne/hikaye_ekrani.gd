@@ -56,6 +56,12 @@ func _ready() -> void:
 	portre.position = Vector2(KUTU.position.x + 3, KUTU.position.y + 3)
 	portre.scale = Vector2.ONE * 71.0 / 72.0
 	add_child(portre)
+	if Ayar.evren != 16:
+		var ton := ShaderMaterial.new()
+		ton.shader = preload("res://game/portre_evren.gdshader")
+		ton.set_shader_parameter("arsiv", Ayar.evren == 8)
+		for resim in [portre,eski,yeni]:
+			resim.material = ton
 	ad = _yazi(Vector2(YAZI_X, KUTU.position.y + 5))
 	yazi = _yazi(Vector2(YAZI_X, KUTU.position.y + 19))
 	ok = _yazi(Vector2(KUTU.end.x - 12, KUTU.end.y - 14))

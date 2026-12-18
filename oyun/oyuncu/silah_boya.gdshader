@@ -25,6 +25,7 @@ uniform float kenar = 0.0;
 uniform float ton_kaydir = 0.0;
 // v5.41: KARAKTER SEÇ'te kilitli görünümün gri silüeti
 uniform bool siluet = false;
+uniform int evren = 16;
 
 varying vec2 yerel;
 varying vec4 tonu;
@@ -106,10 +107,58 @@ void fragment() {
 		col = rgb(h);
 	}
 	// Omuz ve baş üstünde soğuk kenar ışığı. Alt konturu koru.
-	if (!siluet && !boyandi && c.a > 0.5) {
+	if (evren == 16 && !siluet && !boyandi && c.a > 0.5) {
 		float ust = 1.0 - texture(TEXTURE, UV - vec2(0.0, TEXTURE_PIXEL_SIZE.y)).a;
 		float k = smoothstep(0.08, 0.35, max(col.r, max(col.g, col.b)));
 		col += (vec3(1.0) - col) * vec3(0.20, 0.29, 0.38) * ust * k;
+	}
+	// Palet ve takım tonu belirlendikten sonra uygula. Alfa, silah boyası,
+	// yön ve ayak çapası değişmez. Kameraya veya ekran hızına bağlı örnek yok.
+	if (evren == 8 && !siluet && !boyandi && c.a > 0.5) {
+		// Mürekkep, gölge, ana renk, ışık. Ana renkteki küçük ton
+		// geçişlerini tek basamakta birleştir; vizörün rengini koru.
+		// İç yüzeyleri ikişer piksellik kümelerde topla. Dış çizgi, silah
+		// ve vizörü koru. Örnek daima aynı karenin içindeki komşudur.
+		vec2 offset8 = vec2(1.) - mod(floor(UV/TEXTURE_PIXEL_SIZE), 2.) * 2.;
+		vec4 mate = texture(TEXTURE, UV + offset8*TEXTURE_PIXEL_SIZE);
+		float komsu = max(mate.r,max(mate.g,mate.b));
+		if (mate.a > .5 && mx > .24 && mx < .92 && komsu > .24 && komsu < .92
+				&& palet_n == 0 && !ikinci && ton_kaydir == 0.) {
+			col = mix(col, mate.rgb, .5);
+		}
+		vec3 h8 = hsv(col);
+		h8.x = floor(h8.x * 12.0 + 0.5) / 12.0;
+		float v8 = h8.z;
+		h8.y = h8.y < 0.18 ? 0.0 : (h8.y < 0.54 ? 0.42 : 0.88);
+		h8.z = v8 < 0.51 ? 0.38 : (v8 < 0.81 ? 0.72 : 1.0);
+		col = v8 < 0.23 ? vec3(0.07, 0.055, 0.135) : rgb(h8);
+		if(v8>.84 && h8.y<.5)col=vec3(1.,.95,.78);
+		if(v8>.28 && v8<.68 && h8.y<.48)col=vec3(.24,.25,.44);
+	}
+	if (evren == 32 && !siluet && c.a > 0.5) {
+		// Zırh plakalarında üst kenar ışığı, alt kenarda ortam gölgesi.
+		// Her pikselin yüzey eğimini özgün karenin komşularından çıkar.
+		vec2 dy = vec2(0.0, TEXTURE_PIXEL_SIZE.y);
+		vec2 dx = vec2(TEXTURE_PIXEL_SIZE.x, 0.0);
+		vec4 north = texture(TEXTURE, UV - dy);
+		vec4 south = texture(TEXTURE, UV + dy);
+		vec4 west = texture(TEXTURE, UV - dx);
+		vec4 east = texture(TEXTURE, UV + dx);
+		vec3 lum = vec3(0.299, 0.587, 0.114);
+		float y0 = dot(c.rgb, lum);
+		float up_edge = y0 - dot(north.rgb, lum) * north.a;
+		float down_edge = y0 - dot(south.rgb, lum) * south.a;
+		float side = abs(dot(east.rgb * east.a - west.rgb * west.a, lum));
+		float lit_edge = smoothstep(0.05, 0.56, up_edge);
+		float shade = smoothstep(0.05, 0.60, down_edge);
+		float rim = 1.0 - north.a;
+		float glint = lit_edge * smoothstep(0.12, 0.48, side);
+		vec2 levha = floor(yerel);
+		float bant = step(5.,mod(levha.x+levha.y,8.))*lit_edge;
+		col += vec3(.03,.14,.21)*bant;
+		vec3 cool = vec3(0.52, 0.81, 1.0);
+		col *= vec3(1.0) - vec3(0.21, 0.16, 0.10) * shade;
+		col += (vec3(1.0) - col) * (cool * (0.22 * lit_edge + 0.30 * rim) + vec3(0.34 * glint));
 	}
 	if (siluet) {
 		float ll = (col.r + col.g + col.b) / 3.0;

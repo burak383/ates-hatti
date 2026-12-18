@@ -182,17 +182,20 @@ class Kopuk extends Node2D:
 	var tekne: Tekne
 	var _p: Array = []      # [x, y, vx, vy, ömür] (teknenin yerine göre)
 
-	func _process(delta: float) -> void:
+	# 60 Hz fizik adımı başına en fazla bir damla. Görsel rastgelelik oyunu etkilemez.
+	var _rng := RandomNumberGenerator.new()
+
+	func _physics_process(delta: float) -> void:
 		var d = tekne.dunya
 		if d == null or d.duraklatildi:
 			return
 		var v: float = tekne.hiz(d.frame)
 		if v > 1.0 and _p.size() < 60:
-			var r := randf()
+			var r := _rng.randf()
 			if r < 0.6:
-				_p.append([-8.0 + randf() * 4.0, 13.0, -v * 0.6 - randf() * 20.0, -randf() * 30.0, 0.5])
+				_p.append([-8.0 + _rng.randf() * 4.0, 13.0, -v * 0.6 - _rng.randf() * 20.0, -_rng.randf() * 30.0, 0.5])
 			else:
-				_p.append([GENIS + 10.0 + randf() * 6.0, 10.0, randf() * 20.0, -20.0 - randf() * 30.0, 0.35])
+				_p.append([GENIS + 10.0 + _rng.randf() * 6.0, 10.0, _rng.randf() * 20.0, -20.0 - _rng.randf() * 30.0, 0.35])
 		for p in _p:
 			p[0] += p[2] * delta - v * delta
 			p[1] += p[3] * delta

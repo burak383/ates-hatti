@@ -55,7 +55,11 @@ static func ayikla(a: PackedStringArray) -> PackedStringArray:
 
 
 ## True in test/bot runs: saves must not touch the player's files.
+static var ag_aktif := false
+
 static func yazma_kapali() -> bool:
+	if ag_aktif:
+		return true
 	var a := arglar()
 	for k in TEST:
 		if a.has("--" + k):

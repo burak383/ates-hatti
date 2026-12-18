@@ -143,7 +143,7 @@ static func sira(id: String) -> int:
 	for i in LISTE.size():
 		if LISTE[i].id == id:
 			return i
-	return 3
+	return sira("mavi") if id!="mavi" else 0
 
 
 static func acik_mi(id: String) -> bool:
@@ -168,7 +168,7 @@ static func kilit_yazisi(id: String) -> String:
 ## Oyuncu `no` (1 / 2) için etkin görünüm: seçili kimlik (kilitliyse MAVİ).
 static func secili(no: int) -> String:
 	var id := str(Ayar.gorunum[clampi(no - 1, 0, 1)])
-	return id if acik_mi(id) else "mavi"
+	return id if ISIK.has(id) and id!="ikinci" and acik_mi(id) else "mavi"
 
 
 ## {id, onek, palet, ikinci, ton}: iki oyuncu aynı görünümdeyse ikincisinin tonu otomatik farklıdır
@@ -190,7 +190,7 @@ static func cozum(no: int) -> Dictionary:
 static func onek(no: int) -> String:
 	if Ayar.karakter_onek() != "pg":
 		return Ayar.karakter_onek()
-	return str(cozum(no).onek)
+	return str(bul(secili(no)).onek)
 
 
 ## Kendi kareleri olan görünüm (palet değil): "o7" / "km".
@@ -199,8 +199,9 @@ static func ozel(no: int) -> bool:
 
 
 static func isik_rengi(no: int, hayalet := false) -> Color:
-	var c := cozum(no)
-	var k: String = "ikinci" if c.ikinci else str(c.id)
+	var k := secili(no)
+	if no==2 and k=="mavi" and secili(1)=="mavi":
+		k = "ikinci"
 	return ISIK[k][1 if hayalet else 0]
 
 
@@ -212,6 +213,7 @@ static func boya_uygula(m: ShaderMaterial, no: int) -> void:
 
 ## Verilen görünüm kimliğinin paletini yazar (KARAKTER SEÇ önizlemesi için de).
 static func boya_id(m: ShaderMaterial, id: String, ton := 0.0, ikinci := false, palet_acik := true) -> void:
+	m.set_shader_parameter("evren", Ayar.evren)
 	m.set_shader_parameter("ikinci", ikinci)
 	m.set_shader_parameter("ton_kaydir", ton)
 	var tablo: Array = PALETLER.get(str(bul(id).palet), [])

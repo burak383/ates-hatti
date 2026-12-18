@@ -303,6 +303,12 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 		_sahipsiz(c)
 		add_child(c)
 	tiles = get_node("Tiles")
+	# Çim ve yokuş kenarlarında komşu atlas hücresinden renk taşmasın.
+	# Son ekran ölçeklemesinden önce her yüzeyi aynı örnekleme ile çiz.
+	for yuzey in [tiles, get_node_or_null("Arka"), get_node_or_null("Lav")]:
+		if yuzey is TileMapLayer:
+			yuzey.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			yuzey.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
 	_zemin_v554_uygula()
 	var arka := get_node_or_null("Arka") as CanvasItem
 	if arka:

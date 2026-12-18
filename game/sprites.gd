@@ -163,7 +163,23 @@ func has(key: String) -> bool:
 
 ## Shows frame `key` on `s` (mirrored around the origin when flipped);
 ## hides the sprite if there is no such frame.
+var _doku := {}
+func _stil(s:Sprite2D, key:String)->void:
+	if s.material != null and not _doku.values().has(s.material):
+		return
+	if Ayar.evren == 16 or key.begins_with("hud_"):
+		s.material = null
+		return
+	if not _doku.has(Ayar.evren):
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://game/evren_figuru.gdshader")
+		m.set_shader_parameter("arsiv",Ayar.evren==8)
+		_doku[Ayar.evren]=m
+	s.material = _doku[Ayar.evren]
+
 func show(s: Sprite2D, key: String, flip_h := false, flip_v := false) -> void:
+	if Ayar.evren!=16 or not _doku.is_empty():
+		_stil(s,key)
 	var u = ust.get(key)
 	if u != null:
 		var t: Texture2D = u[0]

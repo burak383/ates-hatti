@@ -230,7 +230,7 @@ class Ust extends Node2D:
 					if seviye >= 3:
 						var kw := int(bw) + 3 + 2 * int(ra - 2.0)
 						var kh := 23 + 2 * int(ra - 2.0)
-						var u := int(Engine.get_process_frames() / 2) % (2 * (kw + kh))
+						var u := int(kare / 2) % (2 * (kw + kh))
 						var pp: Vector2
 						if u < kw: pp = cr.position + Vector2(u, 0)
 						elif u < kw + kh: pp = cr.position + Vector2(kw, u - kw)
@@ -846,6 +846,10 @@ func _boss_bar() -> void:
 
 
 func show_title(title: String, subtitle := "") -> void:
+	if dunya and dunya.bolum_no in [12,16,19] and Ayar.evren_modu == 0 and subtitle != "":
+		var kod := {12:"ARŞİV",16:"DÖNÜŞ",19:"GELECEK"}
+		var etiket := Dil.cevir(str(kod[dunya.bolum_no]))
+		subtitle = "%s  /  %s" % [etiket, Dil.cevir(subtitle)]
 	center.text = title
 	center.boyut = Yazi.BUYUK
 	center.color = Color.WHITE

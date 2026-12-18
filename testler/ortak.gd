@@ -40,6 +40,10 @@ func _denetle() -> void:
 	var hafta := Meydan.LISTE[-6]
 	dene(Meydan.hazirla(gun,4).id!=Meydan.hazirla(gun,5).id and gun.id=="gun","günlük geçiş")
 	dene(Meydan.hazirla(hafta,4).id==Meydan.hazirla(hafta,10).id and Meydan.hazirla(hafta,11).id!=Meydan.hazirla(hafta,10).id,"pazartesi geçişi")
+	var kayitli = Ayar.gorunum[0]
+	Ayar.gorunum[0] = "bilinmeyen"
+	dene(Gorunum.secili(1)=="mavi" and Gorunum.isik_rengi(1)==Gorunum.ISIK.mavi[0],"bozuk görünümden kurtarma")
+	Ayar.gorunum[0] = kayitli
 	var sahneler := {}
 	var takip = preload("res://oyun/dunya/takip.gd").new()
 	for i in 21:

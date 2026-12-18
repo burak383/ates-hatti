@@ -352,6 +352,8 @@ func _zincir(ilk) -> void:
 class ZincirIz extends Node2D:
 	var noktalar: Array = []
 	var _t := 0.18
+	var _yenileme := 0.0
+	var _rng := RandomNumberGenerator.new()
 	var _cizgiler: Array = []
 
 	func _ready() -> void:
@@ -366,7 +368,7 @@ class ZincirIz extends Node2D:
 			var n := maxi(3, int(a.distance_to(b) / 9.0))
 			var dik := (b - a).orthogonal().normalized()
 			for k in range(1, n):
-				pts.append(a.lerp(b, float(k) / n) + dik * randf_range(-5.0, 5.0))
+				pts.append(a.lerp(b, float(k) / n) + dik * _rng.randf_range(-5.0, 5.0))
 			pts.append(b)
 			_cizgiler.append(pts)
 
@@ -375,7 +377,10 @@ class ZincirIz extends Node2D:
 		if _t <= 0.0:
 			queue_free()
 			return
-		if Engine.get_process_frames() % 3 == 0:
+		# Her üç fizik adımında bir, ekranın tazelemesinden bağımsız 20 Hz.
+		_yenileme += delta
+		if _yenileme >= 0.05:
+			_yenileme = fmod(_yenileme, 0.05)
 			_yeniden()
 		queue_redraw()
 
@@ -410,7 +415,8 @@ class MermiIzi extends Node2D:
 	func birak() -> void:
 		_sonuyor = 0.12
 
-	func _process(delta: float) -> void:
+	# Noktalar fizik adımında eklenir ve aynı hızda geri çekilir.
+	func _physics_process(delta: float) -> void:
 		if _sonuyor >= 0.0:
 			_sonuyor -= delta
 			if _p.size() > 1:

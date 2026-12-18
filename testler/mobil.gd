@@ -103,12 +103,24 @@ func _denetle() -> void:
 	pad._bas(1,ates)
 	pad._surukle(1,ates+Vector2.LEFT*pad._kontrol.ates[1]*0.55)
 	dene(g.hedef.x < -0.95, "bağımsız nişan")
+	pad._surukle(1,zipla)
+	dene(g.hedef.x < -0.95 and Input.is_action_pressed("jump"),"zıplarken nişanı koru")
+	pad._surukle(1,ates)
+	dene(g.hedef==Vector2.ZERO,"ateşe dönüş")
+	pad._surukle(1,ates+Vector2.LEFT*pad._kontrol.ates[1]*0.55)
 	pad._surukle(1,ates+Vector2.LEFT*pad._kontrol.ates[1]*0.25)
 	dene(g.hedef.x < -0.95,"parmak titremesinde yönü tut")
 	pad._surukle(1,ates+Vector2.LEFT*pad._kontrol.ates[1]*0.10)
 	dene(g.hedef==Vector2.ZERO,"merkeze dönünce bırak")
 	pad._birak(1)
 	dene(g.hedef == Vector2.ZERO, "nişanı bırak")
+	Ayar.oto_kos = true
+	pad._bas(0,m)
+	pad._bas(1,ates)
+	pad._birak(0,true)
+	dene(not Input.is_action_pressed("right"),"iptalde otomatik koşma")
+	pad._birak(1)
+	Ayar.oto_kos = false
 	dene(is_equal_approx(Oyuncu.kosu_hizi(), 88.0) and Oyuncu.hava_hizi()==82.0, "seri")
 	Ayar.seri_kosu = false
 	dene(is_equal_approx(Oyuncu.kosu_hizi(), 60.0), "klasik")
@@ -202,6 +214,8 @@ func _denetle() -> void:
 		var once := Satin.acik
 		dene(not Satin._sahip("tam_surum", not once) and Satin.acik == once, "kalıcı üründe yazma engeli")
 		Satin._sahte = true
+		Satin._tuketim("kredi_500","  ")
+		dene(Ayar.kredi==bakiye,"boş işlem kimliği reddedildi")
 		Satin._tuketim("kredi_500", "yerel-test")
 		Satin._tuketim("kredi_500", "yerel-test")
 		dene(Ayar.kredi == bakiye + 500, "tekrarlanan kimlik tek teslimat")

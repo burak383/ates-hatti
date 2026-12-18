@@ -66,7 +66,7 @@ You did it! Every machine unit is shutting down. IRON MIND IS DESTROYED!
 Commander... just before the core died, it sent a signal into space.
 The screen goes dark for a moment. A single signal drifts away from Earth's orbit. On the distance gauge, an unknown reply appears.
 Iron Mind's last signal has been answered. A massive object has entered the atmosphere.
-Another machine army?
+Square tracks in an eight-bit forest. I can follow those.
 No. This thing is alive.
 Seed Hive destroyed. But thousands of spores were scattered.
 The wind is carrying them to the city. Quarantine has been ordered.
@@ -97,21 +97,21 @@ Arcura has vanished. The forest is calming down.
 Traces of the spores lead to ancient ruins. The Hive is looking for something there.
 We can't determine the age of these structures. The Hive spores have seeped into the stone itself.
 Tepegoz has been reported moving.
-It's strange to be settling the fairy tales we grew up with using guns.
+I hear two short taps from the third ring.
 Ancient Guardian has fallen. The ruins are silent.
 We've detected the Hive taking over a structure reaching into space. You're heading for the orbital elevator.
 The Hive has infected the elevator's defenses. The gate blocks the way to orbit.
-Is this what they call the Gate of Qaf?
+We are in the future. The Kaf Gate still stands.
 Whatever its name, we're opening it.
 The Gate of Qaf is broken. Heading to orbit.
 The Hive's mothership is in view. Its power source is far bigger than we estimated.
 You're aboard the mothership. Contact with the outside may drop at any moment.
-I can hear a pulse inside the corridors.
+The Hive is copying our signal. Do not answer.
 We're closing in on the ship's heart.
 Hive Core destroyed. But the ship is still alive.
 Because the real mind isn't in the core. It's deeper.
 This is the final operation. If the Hive Mind is destroyed, the entire infection network collapses.
-For everything we left behind...
+If you hear one tap, run for the gate!
 We end this war here.
 The Hive Mind has fallen silent. Commander, do you copy?
 I copy, soldier. All Hive signals on Earth have been cut. Come home.

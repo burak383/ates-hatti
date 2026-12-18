@@ -12,13 +12,21 @@ def run(cmd,fn,limit=300):
   result=subprocess.run([str(motor),'--headless','--path',str(src)]+cmd,stdout=f,stderr=subprocess.STDOUT,timeout=limit,creationflags=subprocess.CREATE_NO_WINDOW)
  data=(root/(fn+'.log')).read_text('utf8',errors='replace')
  errors=[l for l in data.splitlines() if 'ERROR:' in l or 'SCRIPT ERROR' in l or 'BASARISIZ' in l]
+ if fn=='kayit':
+  # Bozuk JSON iki kez bilerek sunulur. İki hata da yalnız doğrulayıcıdan gelmeli.
+  assert 'KAYIT [true, true, true, true, true]' in data
+  if len(errors)==2 and data.count('_gecerli (res://game/kayit.gd:')==2 and all(l.startswith('ERROR: Parse JSON failed.') for l in errors):
+   errors=[]
  if result.returncode or errors:raise RuntimeError((fn,result.returncode,errors[:3]))
  return data
 def check():
  run(['--import'],'import')
+ print(run(['--script','res://testler/kayit_700.gd'],'kayit').splitlines()[-1],flush=True)
  print(run(['--script','res://testler/yerlesim.gd','--',str(root/'konum.csv')],'yerlesim').splitlines()[-1],flush=True)
  print(run(['res://testler/dusman_kareleri.tscn','--','--sessiz'],'kare').splitlines()[-1],flush=True)
 def other():
+ mods=run(['--fixed-fps','60','--quit-after','2600','res://testler/modlar.tscn','--','--bolum','1','--sessiz','--god'],'modlar')
+ assert 'MODLAR 9/9' in mods,mods[-300:]
  out=run(['--fixed-fps','60','--quit-after','1400','res://testler/ortak.tscn','--','--bolum','1','--iki-oyuncu','--dusmansiz','--sessiz','--dokunmatik-test','--pencere','1280x592','--guvenli-alan','48,0,1184,564','--tohum','42','--karakter','kizil'],'ortak')
  assert 'ORTAK' in out and 'hata=0' in out,out[-500:]
  print(out.splitlines()[-1],flush=True)
@@ -33,7 +41,8 @@ def group(arg):
  fn=root/(lab+'.jsonl')
  if fn.exists():raise ValueError(lab)
  args=['--fixed-fps','60','--','--test-botu','--bolumler',','.join(map(str,ls)),'--hiz','16','--tohum','84','--sessiz','--zorluk','normal' if mode=='ikili' else mode,'--rapor',str(root/lab),'--acma','--denge-rapor',str(fn),'--dusman-denet',str(root/(lab+'.csv'))]
- if mode=='ikili':args+=['--iki-oyuncu']
+ args+=['--karakter',['komando','hayalet','muhendis'][slot-1]]
+ if mode=='ikili':args+=['--iki-oyuncu','--karakter2',['hayalet','muhendis','komando'][slot-1]]
  run(args,lab,420)
  summary=next((root/lab).glob('*/ozet.txt')).read_text('utf8')
  a,b,e,w,f=map(int,re.findall(r'\d+',summary.splitlines()[2]))
@@ -57,4 +66,4 @@ if __name__=='__main__':
  print(totals,round(time.time()-start),flush=True)
  (root/'sonuc.json').write_text(json.dumps(totals,indent=2),'utf8')
 
- if any(v[0]!=21 or v[1] or v[4] for v in totals.values()):sys.exit(1)
+ if any(v[0]!=21 or v[1] or v[2] or v[4] for v in totals.values()):sys.exit(1)

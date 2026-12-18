@@ -108,7 +108,7 @@ PERDE II — İSTİLA
 12 Düşüş Bölgesi
 GİRİŞ
 KOMUTAN: Demir Zihin'in son sinyaline cevap geldi. Atmosfere büyük bir cisim girdi.
-MAVİ: Başka bir makine ordusu mu?
+MAVİ: Sekiz bitlik ormanda izler kare kare. Takip edebilirim.
 KIZIL: Hayır. Bu şey canlı.
 ÇIKIŞ
 KIZIL: Tohum Kovanı yok edildi. Ama etrafa binlerce spor saçıldı.
@@ -163,7 +163,7 @@ KOMUTAN: Sporların izleri kadim kalıntılara uzanıyor. Kovan orada bir şey a
 GİRİŞ
 KOMUTAN: Bu yapıların yaşı belirlenemedi. Kovan sporları taşların içine kadar işlemiş.
 KIZIL: Tepegöz'ün hareket ettiği bildiriliyor.
-MAVİ: Çocukken dinlediğimiz masalların silahlarla çözülmesi tuhaf.
+MAVİ: Üçüncü halkadan ses geliyor. İki kısa vuruş.
 ÇIKIŞ
 KIZIL: Kadim Bekçi düştü. Kalıntılar sessiz.
 KOMUTAN: Kovan'ın uzaya uzanan bir yapıyı ele geçirdiğini tespit ettik. Yörünge asansörüne gidiyorsunuz.
@@ -171,7 +171,7 @@ KOMUTAN: Kovan'ın uzaya uzanan bir yapıyı ele geçirdiğini tespit ettik. Yö
 19 Yörünge Asansörü
 GİRİŞ
 KOMUTAN: Kovan asansörün savunma sistemlerini enfekte etmiş. Kapı, yörüngeye geçişi engelliyor.
-MAVİ: Kaf Kapısı dedikleri bu mu?
+MAVİ: Gelecekteyiz. Kaf Kapısı hâlâ ayakta.
 KIZIL: Adı ne olursa olsun, açacağız.
 ÇIKIŞ
 KIZIL: Kaf Kapısı kırıldı. Yörüngeye çıkıyoruz.
@@ -180,7 +180,7 @@ KOMUTAN: Kovan'ın ana gemisi görüş alanına girdi. Enerji kaynağı tahmin e
 20 Ana Gemi
 GİRİŞ
 KOMUTAN: Ana gemiye girdiniz. Dışarıyla bağlantı her an kesilebilir.
-MAVİ: Koridorların içinde nabız sesi duyuyorum.
+MAVİ: Kovan işaretimizi taklit ediyor. Cevap verme.
 KIZIL: Geminin kalbine yaklaşıyoruz.
 ÇIKIŞ
 KIZIL: Kovan Çekirdeği yok edildi. Ama gemi hâlâ canlı.
@@ -189,7 +189,7 @@ KOMUTAN: Çünkü asıl zihin çekirdekte değil. Daha derinde.
 21 Kızıl Kalp
 GİRİŞ
 KOMUTAN: Bu son operasyon. Kovan Zihni yok edilirse bütün enfeksiyon ağı çökecek.
-MAVİ: Arkada bıraktığımız her şey için...
+MAVİ: Tek vuruşu duyan herkes kapıya koşsun!
 KIZIL: Bu savaşı burada bitiriyoruz.
 ÇIKIŞ (normal son)
 KIZIL: Kovan Zihni sustu. Komutan, duyuyor musun?

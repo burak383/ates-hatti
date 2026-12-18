@@ -1,6 +1,6 @@
-# Ateş Hattı 7.00 • Claude başlangıç rehberi
+# Ateş Hattı 10.10 • Claude başlangıç rehberi
 
-Godot 4.8 stable, Android ve iOS yapı 51. Güncel kaynak [v7.00](https://github.com/vturkman/ates-hatti/tree/v7.00) dalında. Yanıt dili Türkçe. 6.00 devir notları tarihsel bağlamdır. Önce docs/DEVIR_700.md ile DEGISIKLIKLER.txt başına bak. Gerçek telefonda ergonomi ve performans öncelikli. Kullanıcı, yeni çizim değişikliklerinden önce kendisine sorulmasını istiyor.
+Godot 4.8 stable, mobil yapı 70. [Ana dal](https://github.com/vturkman/ates-hatti/tree/master) ve v10.10 etiketi. Türkçe yanıt ver. Önce docs/EVREN_1000.md, docs/AG_840.md, docs/AG_830.md, docs/AG_820.md, docs/DEVIR_800.md ile DEGISIKLIKLER.txt başına bak. Kullanıcı yeni karakter çizimlerini onaylamadan görselleri değiştirme. Ana dalı geçmişi koruyarak güncelle.
 
 ## Başlatma
 

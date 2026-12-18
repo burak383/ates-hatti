@@ -259,7 +259,9 @@ var _parla_renk := Color.WHITE
 # kodla üretilen ayrı bir gölgelendirici vardı; ikisi tek dosyada birleşti.
 const SILAH_BOYA := preload("res://oyun/oyuncu/silah_boya.gdshader")
 var _boya: ShaderMaterial
-var _gor_imza := ""                 # v5.41: görünüm seçimi değişince malzeme yenilenir
+var _eski_bir := ""
+var _eski_iki := ""
+var _eski_tip := -1                 # v5.41: görünüm seçimi değişince malzeme yenilenir
 var _vurul_parla := false           # v5.41: o7 / km vurulma beyaz parlaması
 var _bekle_ozel_t := 0              # v5.41: o7 / km nefes sayacı
 
@@ -299,7 +301,7 @@ func _ready() -> void:
 	_boya = ShaderMaterial.new()
 	_boya.shader = SILAH_BOYA
 	Gorunum.boya_uygula(_boya, oyuncu.no)       # v5.41: seçili görünümün paleti / tonu
-	_gor_imza = _gorunum_imza()
+	_secimi_sakla()
 	sprite.material = _boya
 	alt_govde.material = _boya
 	for g in _hayaletler:
@@ -356,15 +358,17 @@ func silah_parla(renk: Color) -> void:
 	_parla_t = 28
 
 
-func _gorunum_imza() -> String:
-	return "%s|%s|%s" % [Ayar.gorunum[0], Ayar.gorunum[1], Ayar.karakter]
+func _secimi_sakla() -> void:
+	_eski_bir = Ayar.gorunum[0]
+	_eski_iki = Ayar.gorunum[1]
+	_eski_tip = Ayar.karakter
 
 
 func guncelle(_delta: float) -> void:
 	_hayaletleri_isle()
 	var o = oyuncu
-	if _gorunum_imza() != _gor_imza:
-		_gor_imza = _gorunum_imza()
+	if _eski_bir!=Ayar.gorunum[0] or _eski_iki!=Ayar.gorunum[1] or _eski_tip!=Ayar.karakter:
+		_secimi_sakla()
 		Gorunum.boya_uygula(_boya, o.no)
 	var h: float = 32.0 + (Oyuncu.BAS_PAYI_PG if Ayar.karakter_onek() == "pg" else 0.0)
 	_kos_dx = 0
@@ -477,8 +481,11 @@ func guncelle(_delta: float) -> void:
 			_imza.modulate = sprite.modulate
 			var bag := Ekipman.bag(son_anahtar)
 			_imza.position = Vector2(sprite.position.x+bag.x*_imza.scale.x,bag.y+sprite.position.y+AYAK)
-			_imza.faz = 0 if Erisim.sakin() else (o.dunya.frame / (4 if alt_govde.visible else 10)) % 8
-			_imza.queue_redraw()
+			var yeni_faz:int = 0 if Erisim.sakin() else (o.dunya.frame / (4 if alt_govde.visible else 10)) % 8
+			if _imza.faz!=yeni_faz or _imza.get_meta("once","")!=_imza.kim:
+				_imza.faz = yeni_faz
+				_imza.set_meta("once",_imza.kim)
+				_imza.queue_redraw()
 
 
 # Yüklenmiş tek kareyi kemerde iki bölgeye ayır. Doku ve çarpışma sabit kalır.

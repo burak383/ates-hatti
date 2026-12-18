@@ -24,6 +24,7 @@ var tur := "kar"
 var simsek := false             # yağmurda şimşek ve gök gürültüsü
 var araliklar: Array = []      # [x0, x1] in pixels; empty = everywhere
 var parca: Array = []           # [x, y, vx, vy, phase, size, colour index]
+var _damla_payi := 0.0
 var sicrama: Array = []         # yağmur: [world x, world y, age, size]
 var rng := RandomNumberGenerator.new()
 var cizim: Node2D
@@ -200,7 +201,10 @@ func _sicramalar(k: float, delta: float) -> void:
 	var f = level.get("fizik")
 	if f == null:
 		return
-	var n := int(round(3.0 * guc() * k))
+	# Her çizimde yuvarlamak 120 Hz ekranda 180 yerine 240 damla üretirdi.
+	_damla_payi += 3.0 * guc() * k
+	var n := floori(_damla_payi)
+	_damla_payi -= n
 	for i in n:
 		var wx: float = level.cam.x + rng.randf_range(0.0, Level.VIEW.x)
 		var wy: float = f.zemin_y(wx, level.cam.y + rng.randf_range(0.0, 40.0))

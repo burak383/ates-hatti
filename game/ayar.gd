@@ -70,6 +70,24 @@ var ses_efekt := 9
 var mermi_parlak := true  # glowing bullets (false: the old small ones)
 var otomatik_ates := OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--dokunmatik-test") # v2.0: holding fire keeps firing (like holding TURBO)
 var olcek_tam := false    # whole-number screen scaling only
+# Görsel tercih fizik veya ağ paketlerini etkilemez.
+const EVRENLER := [0,8,16,32]
+var evren_modu := 0
+var evren := 16
+
+func evren_sec(n: int) -> void:
+	# Görüntü karşılaştırmaları için kayıtlı tercihi değiştirmeyen test seçimi.
+	if OS.has_feature("editor"):
+		var a := OS.get_cmdline_user_args()
+		var i := a.find("--evren")
+		if i >= 0 and i+1 < a.size() and a[i+1] in ["8","16","32"]:
+			evren = int(a[i+1])
+			return
+	if evren_modu in [8,16,32]:
+		evren = evren_modu
+		return
+	evren = 8 if n in [12,13,14,15] else (32 if n in [19,20,21] else 16)
+
 var grafik_hd := true     # v3.0: HD-2D picture (lights, glow, depth); false: classic pixels only
 var tam_ekran := true
 ## v5.52: mobil (iOS) - dokunmatik düğmeler (AYARLAR > GÖRÜNTÜ VE SES, yalnız dokunmatik cihazda)
@@ -123,8 +141,8 @@ const KARAKTER_ONEK := ["p", "pg"]
 ## v5.41: KOMANDO ailesinin görünümleri (bkz. Gorunum): oyuncu başına seçili kimlik. `gorunum`
 ## etkin değerdir (test bayrağı --karakter ID dosyaya yazılmaz); `gorunum_kayit` dosyadaki değerdir.
 ## `gorunum_acik`: mağazadan alınan ya da koşuluyla açılan görünümler.
-var gorunum: Array = ["mavi", "mavi"]
-var gorunum_kayit: Array = ["mavi", "mavi"]
+var gorunum: Array = ["komando", "hayalet"]
+var gorunum_kayit: Array = ["komando", "hayalet"]
 var gorunum_acik: Array = []
 ## v1.9.1: enemy bullet speed (AYARLAR > DÜŞMAN MERMİSİ), on top of the
 ## difficulty's mermi_hiz: YAVAŞ, NORMAL (the default, slower than before
@@ -197,7 +215,7 @@ func _ready() -> void:
 			for k in cfg.get_section_keys("meydan"):
 				madalyalar[k] = cfg.get_value("meydan", k)
 		# v5.41: görünüm seçimi ve açılan görünümler
-		gorunum_kayit = [str(cfg.get_value("gorunum", "secim1", "mavi")), str(cfg.get_value("gorunum", "secim2", "mavi"))]
+		gorunum_kayit = [str(cfg.get_value("gorunum", "secim1", "komando")), str(cfg.get_value("gorunum", "secim2", "hayalet"))]
 		gorunum = gorunum_kayit.duplicate()
 		gorunum_acik = Array(cfg.get_value("gorunum", "acik", []))
 		# v5.3: 8. sıraya tekne bölümü girdi; eski kayıtta 8 ve sonrası bir kayar
@@ -263,6 +281,10 @@ func _ready() -> void:
 			karakter = 1
 		mermi_hizi = clampi(int(cfg.get_value("ayar", "mermi_hizi", mermi_hizi)), 0, 2)
 		otomatik_ates = bool(cfg.get_value("ayar", "otomatik_ates", otomatik_ates))
+		evren_modu = int(cfg.get_value("ayar", "evren", 0))
+		if not evren_modu in EVRENLER:
+			evren_modu = 0
+		evren_sec(1)
 		grafik_hd = bool(cfg.get_value("ayar", "grafik_hd", grafik_hd))
 		sarsinti = clampi(int(cfg.get_value("ayar", "sarsinti", sarsinti)), 0, 100)
 		# v5.32: eski kayıtta bool (true = AZALTILMIŞ), yenisinde 0-2
@@ -409,6 +431,7 @@ func kaydet() -> bool:
 	cfg.set_value("ayar", "dil", dil)
 	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
 	cfg.set_value("ayar", "otomatik_ates", otomatik_ates)
+	cfg.set_value("ayar", "evren", evren_modu)
 	cfg.set_value("ayar", "grafik_hd", grafik_hd)
 	cfg.set_value("ayar", "sarsinti", sarsinti)
 	cfg.set_value("ayar", "flas_azalt", flas_azalt)

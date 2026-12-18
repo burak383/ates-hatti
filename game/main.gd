@@ -38,9 +38,10 @@ const ACTIONS := {
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v7.90"
+const SURUM := "v10.11"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
+var yerel
 var ilk_baslik := true        # v3.6: the START page only on the first title screen
 const W := Level.VIEW.x
 const ORTA := Level.VIEW.x / 2
@@ -287,13 +288,14 @@ func _yeni_motor() -> void:
 		_message_screen("BÖLÜM %d OKUNAMADI" % d.n, "bolum dosyasini kontrol et")
 		return
 	# Mağaza yetenekleri ve zırhlı araç meydan okumada / test botunda kapalıdır.
-	Magaza.etkin = oyun_modu != "meydan" and bot == null
+	Magaza.etkin = oyun_modu != "meydan" and bot == null and not (yerel and yerel.acik)
 	Dunya.arac_etkin = bot == null
 	DusenEsya.etkin = bot == null          # v5.43: test botunda eşya düşmez (bot bozulmasın)
 	DusenEsya.test_modu = args.has("dusme-test")
 	DusenEsya.sim_modu = bot != null and args.has("dusme-sim")    # v5.53: yalnız say, doğurma
 	Bot.yengec_kapali = args.has("yengec-kapali")
 	DusenEsya.sim_say = {"kredi": 0, "saglik": 0, "kask": 0}
+	Ayar.evren_sec(d.n)
 	dunya = Dunya.new()
 	dunya.bolum_no = d.n
 	dunya.tasinan = carry
@@ -335,7 +337,7 @@ func _yeni_motor() -> void:
 		elif d.n == 3:
 			dunya.ipucu = "LAZER IŞINI: YERE YAT, ALTINDAN GEÇER"
 	# Arcade ve meydan okumada eğitim görevleri ve ipuçları gösterilmez.
-	if oyun_modu != "hikaye" or args.has("magaza-goruntu"):
+	if oyun_modu != "hikaye" or args.has("magaza-goruntu") or (yerel and yerel.acik):
 		dunya.egitim = false
 		dunya.ipucu = ""
 	dunya.bitti.connect(_on_finished)
@@ -349,6 +351,34 @@ func _yeni_motor() -> void:
 		dunya.god_mode = not bot_gercek
 		dunya.ipucu = ""
 	add_child(dunya)
+	if Ayar.evren != 16 and DisplayServer.get_name() != "headless":
+		var renk_kati := CanvasLayer.new()
+		renk_kati.layer = 3
+		renk_kati.name = "Evren"
+		var kopya := BackBufferCopy.new()
+		kopya.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+		renk_kati.add_child(kopya)
+		var perde := ColorRect.new()
+		perde.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		perde.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var palet := ShaderMaterial.new()
+		palet.shader = preload("res://game/evren.gdshader")
+		palet.set_shader_parameter("arsiv", Ayar.evren == 8)
+		perde.material = palet
+		renk_kati.add_child(perde)
+		dunya.add_child(renk_kati)
+	if DisplayServer.get_name() != "headless":
+		var uzak := CanvasLayer.new()
+		uzak.layer = -8
+		var iz := preload("res://game/evren_derinlik.gd").new()
+		iz.d = dunya
+		uzak.add_child(iz)
+		dunya.add_child(uzak)
+	if d.n in [12,16,19] and Ayar.evren_modu == 0 and not OS.get_cmdline_user_args().has("--evren") and not Erisim.sakin() and not bot:
+		var gecit := CanvasLayer.new()
+		gecit.layer = 4
+		dunya.add_child(gecit)
+		gecit.add_child(preload("res://game/evren_gecit.gd").new())
 	_mod_yazi = null
 	# REFAKATÇİ DRON (mağaza): her bölüme dronla başla.
 	if Magaza.var_mi("dron"):
@@ -436,6 +466,9 @@ func _bolumu_kapat() -> void:
 
 
 func _on_finished(result: String) -> void:
+	if yerel and (yerel.evde() or yerel.konuk()):
+		yerel.call_deferred("sonuc",result)
+		return
 	if bot:
 		_bot_bolum_bitti(result)
 		return
@@ -564,6 +597,7 @@ func _bolume_git(i: int) -> void:
 		_show_title()
 		return
 	if not _sahnesiz():
+		Ayar.evren_sec(n)
 		await _hikaye_goster(Hikaye.brifing(n))
 		# v5.33: sinematik hedefi zaten gösterdi; harita yalnız menüden / devamdan gelince
 		if not _gecis_oynandi:
@@ -660,6 +694,8 @@ func _sahne_testi(s: String) -> void:
 	var p := s.split(":")
 	match p[0]:
 		"hikaye":
+			if p[1].begins_with("brifing_"):
+				Ayar.evren_sec(int(p[1].trim_prefix("brifing_")))
 			await _hikaye_goster(Hikaye.SAHNE.get(p[1], []))
 		"harita":
 			await _harita_goster(int(p[1]))
@@ -794,6 +830,9 @@ func _test_kosusu() -> bool:
 
 
 func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
+	if ne=="lan" and yerel:
+		yerel.ac()
+		return
 	if ne == "cikis":
 		Ses.guvenli_cikis()
 		return
@@ -1227,6 +1266,8 @@ func _telsiz_acik() -> bool:
 
 
 func _iki_oyuncu() -> bool:
+	if yerel and (yerel.evde() or yerel.konuk()):
+		return true
 	if bot:
 		return bot2 != null
 	return Ayar.oyuncu_sayisi == 2 or args.has("iki-oyuncu")
@@ -1285,6 +1326,10 @@ func _oyuncu_tuslari(i: int) -> int:
 
 
 func _read_input2() -> int:
+	if yerel and (yerel.evde() or yerel.konuk()):
+		if dunya and dunya.girdiler.size()>1:
+			dunya.girdiler[1].hedef = yerel.nisan
+		return yerel.tuslar
 	if bot2:
 		return bot2.input(_aktif_bolum())
 	if bot or pilot or not script_steps.is_empty():
@@ -1293,6 +1338,8 @@ func _read_input2() -> int:
 
 
 func _read_input() -> int:
+	if yerel and (yerel.evde() or yerel.konuk()):
+		return yerel.bir
 	if bot:
 		return bot.input(_aktif_bolum())
 	if pilot:

@@ -45,6 +45,7 @@ const VOICES := 8
 var players: Array[AudioStreamPlayer] = []
 var started: Array[int] = []
 var music: AudioStreamPlayer
+signal yerel_efekt(ad:String)
 var current := ""
 var cache := {}
 var muted := false
@@ -98,6 +99,7 @@ func _stream(path: String) -> AudioStream:
 ## Plays a game event's effect (see EFEKT) or an effect file by name.
 ## `perde` > 0: sabit perde çarpanı (ör. kısa "madeni para" tınısı için görev sesi yükseltilir).
 func play(event: String, perde := 0.0) -> void:
+	yerel_efekt.emit(event)
 	if muted:
 		return
 	var file: String = EFEKT.get(event, event)

@@ -74,6 +74,8 @@ const SAHNE := {
 		{"resim": "ikili", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Anlaşıldı Albayım."],
 			["MAVİ", "Ateş Hattı göreve başlıyor."],
+			["MAVİ", "Kaybolursak telsize iki kez vur. Çocukken duvara vurduğun gibi."],
+			["KIZIL", "İki kısa. Buradayım demek."],
 		]},
 	],
 	"brifing_2": [
@@ -101,6 +103,7 @@ const SAHNE := {
 		{"resim": "sehir_harita", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Demir Zihin şehri ele geçirdi. Sinyal Neon Şehir'deki kuleden yayılıyor."],
 			["ALBAY AKSOY", "Kuleyi alın. Hava desteği yok, kendi başınızasınız."],
+			["MAVİ", "O tabelada yarının tarihi var. Bir anlığına bütün cadde değişti."],
 		]},
 	],
 	"brifing_5": [
@@ -165,6 +168,7 @@ const SAHNE := {
 		{"resim": "yorunge", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Hedefi Yörünge İstasyonu. Oradaki lazer uydularıyla şehirleri vurabilir."],
 			["ALBAY AKSOY", "Son mekiği hazırladım. Yukarı çıkın, istasyonu susturun."],
+			["KIZIL", "Haritada üç Dünya var. Üçünde de karakol aynı yerde."],
 		]},
 	],
 	"brifing_11": [
@@ -178,6 +182,7 @@ const SAHNE := {
 		{"resim": "cekirdek_harita", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Asıl çekirdeği buldum. Her şeyin başladığı yerde: sınır karakolunun altında!"],
 			["KIZIL", "Ateş Hattı... son görev."],
+			["DEMİR ZİHİN", "BİR DÜNYADA KAYBEDERSEM ÖTEKİNDE YENİDEN BAŞLARIM."],
 		]},
 	],
 	"son": [
@@ -204,6 +209,8 @@ const SAHNE := {
 		{"resim": "meteor_yagmuru", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Göktaşı değil bunlar. Tohum."],
 			["ALBAY AKSOY", "Ormana ilk düşeni yok edin. Ateş Hattı, yeniden göreve."],
+			["MAVİ", "Eldivenimdeki dikişler yok. Ağaçların bile köşeleri var."],
+			["ALBAY AKSOY", "Çekirdek parçalanınca ilk deneme evrenine düştünüz. Sekiz bitlik bir arşiv."],
 		]},
 	],
 	"brifing_13": [
@@ -215,6 +222,7 @@ const SAHNE := {
 			["ALBAY AKSOY", "Bir de gece sokaklarda kıllı bir dev görülmüş. Yaşlılar Karakoncolos diyor."],
 			["KIZIL", "Masal bu, albayım."],
 			["ALBAY AKSOY", "Masallar şimdi ateş ediyor. Yürüteci de, onu da durdurun."],
+			["KIZIL", "Bu sokakta bizim ev vardı. Pencerede iki kez ışık yandı."],
 		]},
 	],
 	"brifing_14": [
@@ -222,6 +230,7 @@ const SAHNE := {
 			["KIZIL", "Kovan şehrin altına iniyor. Kanallar yumurta dolu."],
 			["MAVİ", "Eski hamamların altında bir şey uyanmış. Ninem anlatırdı: yılanların şahı..."],
 			["MAVİ", "Şahmeran."],
+			["MAVİ", "Borulara kulağını daya. İki vuruş. Aşağıda biri var."],
 		]},
 	],
 	"brifing_15": [
@@ -229,6 +238,7 @@ const SAHNE := {
 			["ALBAY AKSOY", "Kanallar denize açılıyor. Deniz üssünden son mesaj: suyun içinde bir kadın sesi."],
 			["KIZIL", "Su Anası. Denizcilerin adını anmaktan korktuğu."],
 			["ALBAY AKSOY", "Sporlar onu da uyandırmış. Üsü geri alın."],
+			["ALBAY AKSOY", "Batık üssün kapısını açın. Sizi kendi dünyamıza çekebilirim."],
 		]},
 	],
 	"brifing_16": [
@@ -236,6 +246,7 @@ const SAHNE := {
 			["MAVİ", "İzler dağın altına gidiyor. Mağaralara."],
 			["KOVAN", "...UYUYANLARI UYANDIRDIK... HEPSİ ARTIK BİZİM..."],
 			["KIZIL", "Kafamın içinde konuşuyor."],
+			["KIZIL", "Dikişler geri geldi. O iki vuruş hâlâ kafamda."],
 		]},
 	],
 	"brifing_17": [
@@ -251,6 +262,8 @@ const SAHNE := {
 			["KIZIL", "Daha önce de gelmişler. Masallar o savaştan kalma: Tepegöz, Şahmeran... hepsi."],
 			["ALBAY AKSOY", "Eski kahramanlar onları yenip uyutmuş. Nasıl yaptıklarını öğrenin."],
 			["MAVİ", "Kulelerin bekçisi hâlâ burada. Tek gözlü."],
+			["MAVİ", "Taşta üç halka var. Sonuncusunda ikimizin de adı yazıyor."],
+			["KIZIL", "Öte taraftan bizi çağıranları almadan dönmüyoruz."],
 		]},
 	],
 	"brifing_19": [
@@ -258,12 +271,16 @@ const SAHNE := {
 			["ALBAY AKSOY", "Kalıntıdaki yazı: kovan zihnini yok edersen uyananlar yeniden uyur. Zihin ana gemide."],
 			["ALBAY AKSOY", "Ekvatordaki uzay asansörü hâlâ çalışıyor. Yukarı çıkın."],
 			["KIZIL", "Yazıda asansörün adı da var: Kaf Dağı. Kapısında Zümrüdüanka bekler."],
+			["MAVİ", "Camdaki yansımam benden önce hareket etti."],
+			["ALBAY AKSOY", "Otuz iki bitlik gelecek modeli. Kovan burada savaşı çoktan kazanmış."],
 		]},
 	],
 	"brifing_20": [
 		{"resim": "ana_gemi", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Gemi değil bu. Canlı."],
 			["KOVAN", "...SİZİ ÇAĞIRAN BİZ DEĞİLDİK... SİZİN YAPTIĞINIZ ZİHİNDİ..."],
+			["KOVAN", "İKİ VURUŞ. KAPIYI BANA SİZ AÇTINIZ."],
+			["KIZIL", "Biz iki kez vururduk. Cevap hep tekti."],
 		]},
 	],
 	"brifing_21": [
@@ -271,6 +288,8 @@ const SAHNE := {
 			["DEMİR ZİHİN", "Beni kapattığınızı sandınız. Kendimi kovana yükledim."],
 			["DEMİR ZİHİN", "Artık bir orduya değil, bir türe hükmediyorum."],
 			["MAVİ", "Ateş Hattı... gerçekten son görev."],
+			["MAVİ", "Duydun mu? Tek vuruş. İçeride hâlâ birileri var."],
+			["KIZIL", "Kalbi sustur. Kapıyı son kişi geçene kadar ben tutarım."],
 		]},
 	],
 	"son2": [
@@ -282,6 +301,7 @@ const SAHNE := {
 			["ALBAY AKSOY", "Gökyüzü yanıyor... ama bu kez bizim için."],
 			["KIZIL", "Eve dönelim."],
 			["MAVİ", "Sınır hattı güvende. Bu sefer gerçekten."],
+			["", "Karakolun duvarından iki vuruş geldi. Bu kez yüzlerce el birden karşılık verdi."],
 		]},
 	],
 

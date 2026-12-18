@@ -1,4 +1,39 @@
-v7.90 (Burak birlestirme): Volkan'in v7.90'i alindi. Ustune: Tek Vurus aciklamasindaki 'Contra' yine kaldirildi (magaza incelemesi); codemagic.yaml'da imzalama yine fetch-signing-files + CERTIFICATE_PRIVATE_KEY (ios_imza grubu) ve XCODE HATALARI dokumu (Godot 4.8, sabit InAppStore commit'i ve onbellek yollari Volkan'dan). Satin alma / bolum kilidi degismedi.
+v10.11 (Burak): Uygulama icinden cevrimici profil silme (App Store 5.1.1(v) / Google Play hesap silme kurali).
+Cevrimici > PROFIL > PROFILI SIL > onay ekrani > EVET, KALICI OLARAK SIL. Bulut830.profili_sil(): arkadas baglari, istekler,
+davetler (iki yonlu), engeller, arkadas kodu (codes/<kod>), players/<uid> silinir; Firebase anonim hesap accounts:delete ile
+kapatilir; user://ag830.json silinir. firebase/database.rules.json: codes/<kod> sahibi tarafindan silinebilir
+(kural Firebase'e yeniden yuklenmezse kod kaydi kalir, artik var olmayan bir kimligi gosterir). Hikaye, kredi ve satin almalar
+etkilenmez. Android kod 71, surum 10.11.
+
+v10.10 (Burak birlestirme): Volkan'in v10.10'u alindi. Ustune yine: Tek Vurus aciklamasindan 'Contra' kaldirildi; codemagic.yaml Burak'in calisan hali (fetch-signing-files + ios_imza, Godot 4.8 macOS arm64 indirme, XCODE HATALARI dokumu).
+
+v10.10 Arşiv zırhları, gelecek ışıkları ve evrenlere özgü sahne katmanları
+Mobil yapı 70.
+
+v10.00 Evren geçişleri, portreler, yenileme hızından bağımsız efektler ve zemin düzeltmeleri
+Mobil yapı 69. Kaf Kapısı'nın tek oyuncu taretleri kolay ve normalde daha geniş kaçış aralığı bırakır.
+
+v9.50 Hikâyeye bağlı veya sabit 8, 16, 32 bit görünüm seçimi
+Mobil yapı 68.
+
+v9.00 Arşiv ve gelecek evrenleri, karakter paletleri ve yönlü ışık
+Mobil yapı 67.
+
+v8.50 Üç evren, iki vuruş ve yeni telsiz konuşmaları
+Mobil yapı 66.
+
+v8.40 Çevrimiçi oda, hazır ekranı, sosyal profil, ağ ölçümü ve bağlantı kurtarma
+Mobil yapı 65. WebRTC ve Cloudflare Workers aktarımı.
+
+v8.30 Firebase arkadaşlık, özel oda, davet ve doğrudan WebRTC oyun bağlantısı
+Mobil yapı 64. Yerel ağ, VPN ve doğrudan IP seçenekleri korunur.
+
+v8.20 Ağ oyunu, VPN ve doğrudan IPv4 daveti ve iki cihazda yerel simülasyon
+JPEG aktarımı kaldırıldı. Girdi, nişan ve durum denetimi. İnternet odaları ayrı ve imzalı. Mobil yapı 63.
+
+v8.10 • Yerel ağ odaları, şifreli giriş, davet kodu ve nişan koruma
+
+v8.00 • Yayın adayı • karakter önbelleği, kayıt uyumu, işlem doğrulaması ve Claude devir rehberi
 
 v7.90 • Piksel portreler, harita ilerlemesi, dinamik ritim ve cihaz sesli telsiz
 

@@ -932,7 +932,7 @@ func _sayfa_kur(ad: String) -> void:
 	match ad:
 		"ana":
 			# v5.43 (2. tur): 5 satır; TEK OYUNCU | İKİ OYUNCU yan yana yarım plakalar (sol / sağ seçer)
-			satirlar = [["basla", "TEK OYUNCU"], ["modlar", "ÖZEL MODLAR"], ["ayarlar", "AYARLAR"],
+			satirlar = [["basla", "TEK OYUNCU"], ["lan","AĞ OYUNU"], ["modlar", "ÖZEL MODLAR"], ["ayarlar", "AYARLAR"],
 				["diger", "DİĞER"]]
 			# v5.59: Google Play MAĞAZASI (Android): tam sürüm, kredi, karakterler
 			if Satin.gerekli():
@@ -971,7 +971,7 @@ func _sayfa_kur(ad: String) -> void:
 				["hedefleme", "NİŞAN"], ["otohedef","HEDEFTE ATEŞ"], ["solak", "SOLAK MODU"], ["dboyut", "DÜĞME BOYUTU"], ["dalfa", "GÖRÜNÜRLÜK"], ["geri", "GERİ"]]
 		"ayar2":
 			genislik = 258.0
-			satirlar = [["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["telses","TELSİZ SESİ"], ["mermi", "MERMİLER"], ["grafik", "GRAFİK"], ["kalite", "GÖRÜNTÜ KALİTESİ"], ["ekranhizi", "EKRAN HIZI"],
+			satirlar = [["evren", "EVREN"], ["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["telses","TELSİZ SESİ"], ["mermi", "MERMİLER"], ["grafik", "GRAFİK"], ["kalite", "GÖRÜNTÜ KALİTESİ"], ["ekranhizi", "EKRAN HIZI"],
 				["olcek", "GÖRÜNTÜ"], ["tamekran", "TAM EKRAN"], ["titresim", "TİTREŞİM"], ["donma", "KISA DONMA"], ["fpsgoster", "FPS GÖSTER"], ["geri", "GERİ"]]
 			if MOBIL:
 				satirlar = satirlar.filter(func(r: Array) -> bool: return r[0] != "tamekran")
@@ -1471,6 +1471,8 @@ func _deger(id: String) -> String:
 			return "< AÇIK >" if Ayar.otomatik_ates else "< KAPALI >"
 		"olcek":
 			return "< TAM KAT >" if Ayar.olcek_tam else "< KESKİN >"
+		"evren":
+			return "< %s >" % Dil.cevir("HİKÂYE" if Ayar.evren_modu == 0 else "%d BİT" % Ayar.evren_modu)
 		"grafik":
 			return "< HD-2D >" if Ayar.grafik_hd else "< KLASİK >"
 		"tamekran":
@@ -1619,6 +1621,8 @@ func _aciklama(id: String) -> String:
 			return "Hikâye bölümlerinin başında ve sonunda telsiz konuşmaları."
 		"jenerik":
 			return "Oyunda kullanılan çizim, müzik ve yazı tiplerinin\nsahipleri ve lisansları."
+		"lan":
+			return "Wi-Fi veya internet üzerinden birlikte oyna."
 		"modlar":
 			return "Arcade, meydan okuma görevleri ve test botu."
 		"arcade":
@@ -1647,6 +1651,8 @@ func _aciklama(id: String) -> String:
 			return "PARLAK: yeni parlayan mermiler\nKLASİK: eski küçük mermiler"
 		"otoates":
 			return "AÇIK: ateş tuşunu basılı tut, silah\nkendi hızında sürekli ateş etsin"
+		"evren":
+			return "Hikâye bölüme uyar. Diğerleri sabittir."
 		"grafik":
 			return "HD-2D: ışık, parlama, derinlik, HD efektler\nKLASİK: sadece pikseller, efektsiz"
 		"olcek":
@@ -1889,7 +1895,7 @@ func tikla(p: Vector2) -> bool:
 			satir = i
 			Ses.play("menu")
 			_guncelle()
-			if id in ["basla", "baslat", "ayarlar", "ayar2", "dokun", "ince", "modlar", "diger", "kontrol", "isik", "enler", "geri", "jenerik", "magaza"]:
+			if id in ["lan","basla", "baslat", "ayarlar", "ayar2", "dokun", "ince", "modlar", "diger", "kontrol", "isik", "enler", "geri", "jenerik", "magaza"]:
 				dokunma_hit |= Girdi.START
 				return true
 			if not (degerli and (q.x < rc.position.x + 26.0 or q.x > rc.end.x - 26.0)):
@@ -1961,6 +1967,11 @@ func _degistir(id: String, step: int) -> void:
 			Ayar.ayar_degisti()
 		"olcek":
 			Ayar.olcek_tam = not Ayar.olcek_tam
+			Ayar.ayar_degisti()
+		"evren":
+			var secim := wrapi(Ayar.EVRENLER.find(Ayar.evren_modu) + (step if step != 0 else 1),0,4)
+			Ayar.evren_modu = Ayar.EVRENLER[secim]
+			Ayar.evren_sec(1)
 			Ayar.ayar_degisti()
 		"grafik":
 			Ayar.grafik_hd = not Ayar.grafik_hd
@@ -2086,6 +2097,9 @@ func _degistir(id: String, step: int) -> void:
 
 
 func _sec(id: String) -> void:
+	if id=="lan":
+		secim.emit("lan")
+		return
 	# Mağaza: satın al / tak / çıkar; sonuca göre ses ve alımda ekran parlaması.
 	if id.begins_with("g_"):
 		var gn := Gorunum.satin_al(id.substr(2))

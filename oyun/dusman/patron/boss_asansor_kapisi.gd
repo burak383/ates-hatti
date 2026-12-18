@@ -1,4 +1,4 @@
-## Boss of level 18, "ASANSÖR KAPISI" (drawn in patronlar_v35.py): the gate at
+## Boss of level 19, "ASANSÖR KAPISI" (drawn in patronlar_v35.py): the gate at
 ## the top of the space elevator, overgrown by the hive. Two turrets guard it;
 ## the iris in the middle is a living door. UPPER and LOWER TURRETS, then the IRIS.
 extends VeriPatronu
@@ -40,8 +40,10 @@ func _kur() -> void:
 		ayar.lazer.merge({"uyari": 56, "sure": 24}, true)
 	else:
 		# İris açıldığında çağrılan spor ile ışın aynı kaçış yolunu kapatmasın.
-		ayar.ates.merge({"sayi": 4, "ara": 12}, true)
-		ayar.bomba["sayi"] = 2
+		# Alçak yerçekiminde dönüşe zaman bırak. Üst taretin dördüncü
+		# atışı ile alttan gelen ikinci bomba iniş alanını kapatıyordu.
+		ayar.ates.merge({"sayi": 3, "ara": 16}, true)
+		ayar.bomba["sayi"] = 1
 		ayar.lazer.merge({"uyari": 70, "sure": 20}, true)
 		ayar.yelpaze["adet"] = 6
 	# İki gövdeye kaçış aralığı bırak. Düşen yükleri izleyen salvo kısalır.

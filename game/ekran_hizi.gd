@@ -20,12 +20,14 @@ static func hedef_hz() -> int:
 
 
 static func uygula() -> void:
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
 	if DisplayServer.get_name() == "headless":
 		return
-	var hz := hedef_hz()
 	# test / bot koşusunda (hızlı, sınırsız) sınırlama yok
 	var a := OS.get_cmdline_args()
 	if a.has("--fixed-fps") or a.has("--disable-vsync"):
 		return
-	Engine.max_fps = hz
+	if DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_ENABLED:
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
+	var hz := hedef_hz()
+	if Engine.max_fps != hz:
+		Engine.max_fps = hz

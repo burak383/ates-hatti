@@ -219,6 +219,8 @@ func _dinlenme_merkezi() -> Vector2:
 # ------------------------------------------------------------- kipler ----
 
 func _menu_modu() -> bool:
+	if ekran and ekran.yerel and ekran.yerel.konuk():
+		return false
 	if ana == null:
 		return false
 	# v5.58: TAM SÜRÜM ekranı da menü gibi: düğmeler gizli, dokunmalar satırlara
@@ -444,12 +446,14 @@ func _surukle(idx: int, p: Vector2) -> bool:
 		_esitle()
 		queue_redraw()
 	elif d.ilk in EYLEMLER and Ayar.kaydir_ates:
-		d.fark = Vector2.ZERO
 		# Hedefin içine girmeden değiştirme. Sınırda titreme, menüye kaçış yok.
 		for id in EYLEMLER:
 			var c: Array = _kontrol[id]
 			if id != d.id and p.distance_to(c[0]) < float(c[1]) * 0.96:
 				d.id = id
+				if id=="ates":
+					d.fark = Vector2.ZERO
+					d.baslangic = p
 				_esitle()
 				queue_redraw()
 				break
@@ -469,6 +473,9 @@ func _birak(idx: int, iptal := false) -> bool:
 		return false
 	var d: Dictionary = _dokunus[idx]
 	_dokunus.erase(idx)
+	if iptal and d.tip=="stick":
+		for temas in _dokunus.values():
+			temas["kosma"] = true
 	var eski := bitler
 	_esitle()
 	if iptal:
@@ -498,6 +505,8 @@ func _yon(v: Vector2) -> int:
 
 
 func _oyuncu_girdisi() -> Girdi:
+	if ekran and ekran.yerel and ekran.yerel.konuk():
+		return ekran.yerel.sanal
 	var d = ana.get("dunya") if ana else null
 	if is_instance_valid(d) and not d.tamam and not d.girdiler.is_empty():
 		return d.girdiler[0]
@@ -520,7 +529,7 @@ func _esitle() -> void:
 		else:
 			if d.ilk == "ates" and Ayar.kaydir_ates:
 				olmali["fire"] = true
-			if hedef_g and not _duzen and d.id=="ates" and d.ilk=="ates" and d.fark.length() > _kontrol.ates[1]*(0.20 if d.get("kilitli",false) else 0.33):
+			if hedef_g and not _duzen and (d.id=="ates" or Ayar.kaydir_ates) and d.ilk=="ates" and d.fark.length() > _kontrol.ates[1]*(0.20 if d.get("kilitli",false) else 0.33):
 				hedef_g.hedef = d.fark.normalized()
 				d.kilitli = true
 			else:
@@ -534,7 +543,7 @@ func _esitle() -> void:
 	if Ayar.oto_kos and hedef_g and not _duzen and olmali.has("fire") and not olmali.has("select") and not olmali.has("start"):
 		var elle := false
 		for d in _dokunus.values():
-			if d.tip=="stick":
+			if d.tip=="stick" or d.get("kosma",false):
 				elle = true
 		if not elle:
 			olmali["right"] = true
