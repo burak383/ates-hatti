@@ -16,7 +16,7 @@ static func hedef_hz() -> int:
 	var r := DisplayServer.screen_get_refresh_rate()
 	if r <= 1.0:
 		return 60
-	return clampi(roundi(r), 30, 240)
+	return clampi(roundi(r), 30, 60 if Ayar.pil else 240)
 
 
 static func uygula() -> void:

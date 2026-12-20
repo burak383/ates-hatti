@@ -76,6 +76,7 @@ const SAHNE := {
 			["MAVİ", "Ateş Hattı göreve başlıyor."],
 			["MAVİ", "Kaybolursak telsize iki kez vur. Çocukken duvara vurduğun gibi."],
 			["KIZIL", "İki kısa. Buradayım demek."],
+			["MAVİ", "Telsiz kapalı, Kızıl. Peki o iki vuruş nereden geldi?"],
 		]},
 	],
 	"brifing_2": [
@@ -104,6 +105,7 @@ const SAHNE := {
 			["ALBAY AKSOY", "Demir Zihin şehri ele geçirdi. Sinyal Neon Şehir'deki kuleden yayılıyor."],
 			["ALBAY AKSOY", "Kuleyi alın. Hava desteği yok, kendi başınızasınız."],
 			["MAVİ", "O tabelada yarının tarihi var. Bir anlığına bütün cadde değişti."],
+			["KIZIL", "İki kısa vuruş duydum. Sonra sokak geri geldi. Biri bize yol gösteriyor."],
 		]},
 	],
 	"brifing_5": [
@@ -209,8 +211,8 @@ const SAHNE := {
 		{"resim": "meteor_yagmuru", "kaydir": Vector2(0, 0), "satirlar": [
 			["KIZIL", "Göktaşı değil bunlar. Tohum."],
 			["ALBAY AKSOY", "Ormana ilk düşeni yok edin. Ateş Hattı, yeniden göreve."],
-			["MAVİ", "Eldivenimdeki dikişler yok. Ağaçların bile köşeleri var."],
-			["ALBAY AKSOY", "Çekirdek parçalanınca ilk deneme evrenine düştünüz. Sekiz bitlik bir arşiv."],
+			["MAVİ", "Bir anlığına ağaçlar kare kare oldu. Sonra her şey geri geldi."],
+			["ALBAY AKSOY", "Sekiz bitlik arşivden bir kesit. Geçit kapanınca dünya düzeliyor. Basamak bir süre kalır."],
 		]},
 	],
 	"brifing_13": [
@@ -238,7 +240,7 @@ const SAHNE := {
 			["ALBAY AKSOY", "Kanallar denize açılıyor. Deniz üssünden son mesaj: suyun içinde bir kadın sesi."],
 			["KIZIL", "Su Anası. Denizcilerin adını anmaktan korktuğu."],
 			["ALBAY AKSOY", "Sporlar onu da uyandırmış. Üsü geri alın."],
-			["ALBAY AKSOY", "Batık üssün kapısını açın. Sizi kendi dünyamıza çekebilirim."],
+			["ALBAY AKSOY", "Kapıyı açın. On altı bitlik sinyali yakalarsanız silahlar soğur."],
 		]},
 	],
 	"brifing_16": [
@@ -246,7 +248,7 @@ const SAHNE := {
 			["MAVİ", "İzler dağın altına gidiyor. Mağaralara."],
 			["KOVAN", "...UYUYANLARI UYANDIRDIK... HEPSİ ARTIK BİZİM..."],
 			["KIZIL", "Kafamın içinde konuşuyor."],
-			["KIZIL", "Dikişler geri geldi. O iki vuruş hâlâ kafamda."],
+			["KIZIL", "Geçit kapandı. Namlum buz gibi. Ama o iki vuruş hâlâ kafamda."],
 		]},
 	],
 	"brifing_17": [
@@ -272,7 +274,7 @@ const SAHNE := {
 			["ALBAY AKSOY", "Ekvatordaki uzay asansörü hâlâ çalışıyor. Yukarı çıkın."],
 			["KIZIL", "Yazıda asansörün adı da var: Kaf Dağı. Kapısında Zümrüdüanka bekler."],
 			["MAVİ", "Camdaki yansımam benden önce hareket etti."],
-			["ALBAY AKSOY", "Otuz iki bitlik gelecek modeli. Kovan burada savaşı çoktan kazanmış."],
+			["ALBAY AKSOY", "Otuz iki bitlik bir gelecek gördün. Olası bir yenilgi. Plazmayı geçit kapanmadan çek!"],
 		]},
 	],
 	"brifing_20": [
@@ -289,7 +291,7 @@ const SAHNE := {
 			["DEMİR ZİHİN", "Artık bir orduya değil, bir türe hükmediyorum."],
 			["MAVİ", "Ateş Hattı... gerçekten son görev."],
 			["MAVİ", "Duydun mu? Tek vuruş. İçeride hâlâ birileri var."],
-			["KIZIL", "Kalbi sustur. Kapıyı son kişi geçene kadar ben tutarım."],
+			["KIZIL", "Üç sinyal de bizde. Kalbi sustur. Son kişi geçene kadar kapıyı ben tutarım."],
 		]},
 	],
 	"son2": [

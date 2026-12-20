@@ -66,7 +66,7 @@ const KOVANLI := ["normal", "hizli", "yayilim"]
 ## v5.35: silah kimliğine göre ateş itişi: [piksel, kare]. Oyuncunun görünümü bakılan
 ## yönün tersine bu kadar kayar (OyuncuGorunum). Lazer, alev ve şimşekte yok.
 const TEPME := {
-	"normal": [1, 2], "hizli": [1, 1], "yayilim": [2, 3], "lazer": [0, 0], "alev": [0, 0],
+	"normal": [1, 2], "hizli": [1, 2], "yayilim": [2, 3], "lazer": [0, 0], "alev": [0, 0],
 	"gudumlu": [1, 2], "roket": [3, 4], "simsek": [0, 0], "sekme": [2, 3],
 }
 
@@ -79,6 +79,7 @@ const ISI_CEZA := 0.18              # s, ıska kilidi bu kadar uzatır
 const ISI_DALGA := 60.0            # boşaltma dalgasının menzili (px)
 
 var oyuncu
+var son_namlu_kare := -1000  # HD pozunun başlangıcı, ısı ve silah türünden bağımsız
 var geri_tepme := 0.0              # s: ateş pozu bu kadar sürer
 var tepme_px := 1                  # v5.35: son atışın itişi (piksel) ve süresi (kare)
 var tepme_kare := 2
@@ -250,6 +251,7 @@ func isle(delta: float, atabilir: bool) -> void:
 func ates() -> void:
 	var v := veri()
 	var o = oyuncu
+	son_namlu_kare = o.dunya.frame
 	geri_tepme = 0.28 if o.suda or o.girdi.yatay() != 0.0 else 0.08
 	var egimde: bool = v.yayilim == 0.0 and o.egimde()
 	var aci := aci_derece(o.nisan, egimde)

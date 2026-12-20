@@ -469,7 +469,7 @@ func _kapak() -> void:
 				for i in n:
 					var a := PI * (0.5 + (i + off) / n)
 					var b = dunya.dusman_mermisi(from, (Vector2(cos(a), sin(a)) * 1.3) * 60.0, tur)
-				dunya.ses("enemy_fire")
+				dunya.yonlu_ses("enemy_fire",global_position.x)
 				dunya.salla(3 / 60.0)
 				tukur_say -= 1
 				t = 34

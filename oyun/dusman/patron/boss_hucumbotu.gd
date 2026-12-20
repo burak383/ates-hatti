@@ -39,6 +39,7 @@ func _kur() -> void:
 	ayar = {"yelpaze": {"adet": 5, "aci": 0.2, "tekrar": 3}, "bomba": {"sayi": 3},
 		"fuze": {"sayi": 3}, "ates": {"sayi": 6, "ara": 8}}
 	yardimci = "drone"
+	zincir = {"yelpaze": "hucum"}
 	saldiri_1 = ["yelpaze", "fuze", "bomba", "ates", "hucum"]
 	saldiri_2 = ["yelpaze", "hucum", "fuze", "cagir", "ates", "bomba"]
 	# sit on the river, not on a floor below

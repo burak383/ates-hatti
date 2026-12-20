@@ -141,7 +141,7 @@ func davran(_delta: float) -> void:
 			var nm := _namlu()
 			var m = dunya.dusman_mermisi(global_position + nm, d * 120.0, tur, true)
 			if m:
-				dunya.ses("turret")
+				dunya.yonlu_ses("turret",global_position.x)
 				TaretEfekt.alev(dunya, global_position + nm, d)
 				_tepme = 0
 				_tepme_yon = d

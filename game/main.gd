@@ -37,8 +37,10 @@ const ACTIONS := {
 ## Default gamepad buttons (SDL / Xbox layout): A or Y jump, X fire, B turbo
 ## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
 const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
+const Sefer := preload("res://oyun/dunya/sefer.gd")
+const YanHat := preload("res://oyun/dunya/yan_hat.gd")
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v10.11"
+const SURUM := "v12.12"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var yerel
@@ -157,6 +159,15 @@ func _ready() -> void:
 		_ending()
 	elif args.has("meydan"):
 		# Test: --meydan ID görevin bölümünü açıp görevi başlatır.
+		if str(args.meydan) in ["tur","savun"]:
+			oyun_modu = "meydan"
+			meydan_g = Sefer.gorev(str(args.meydan))
+			level_i = 0
+		for i in YanHat.HATLAR.size():
+			if YanHat.HATLAR[i].id==str(args.meydan):
+				oyun_modu = "meydan"
+				meydan_g = YanHat.gorev(i)
+				level_i = 0
 		for g in Meydan.LISTE:
 			if g.id == str(args.meydan):
 				oyun_modu = "meydan"
@@ -252,6 +263,10 @@ func _find_levels() -> void:
 
 
 func _make_level() -> Node:
+	if oyun_modu=="meydan" and meydan_g.get("id")=="savun":
+		return Sefer.arena()
+	if oyun_modu=="meydan" and meydan_g.has("hat"):
+		return YanHat.bolum(meydan_g.hat)
 	var d: Dictionary = levels[level_i]
 	if d.has("txt"):
 		var b = BuilderScript.new()
@@ -351,10 +366,11 @@ func _yeni_motor() -> void:
 		dunya.god_mode = not bot_gercek
 		dunya.ipucu = ""
 	add_child(dunya)
-	if Ayar.evren != 16 and DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless":
 		var renk_kati := CanvasLayer.new()
 		renk_kati.layer = 3
 		renk_kati.name = "Evren"
+		renk_kati.visible = Ayar.evren != 16
 		var kopya := BackBufferCopy.new()
 		kopya.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 		renk_kati.add_child(kopya)
@@ -372,13 +388,17 @@ func _yeni_motor() -> void:
 		uzak.layer = -8
 		var iz := preload("res://game/evren_derinlik.gd").new()
 		iz.d = dunya
+		iz.palet = dunya.get_node("Evren").get_child(1).material
 		uzak.add_child(iz)
 		dunya.add_child(uzak)
-	if d.n in [12,16,19] and Ayar.evren_modu == 0 and not OS.get_cmdline_user_args().has("--evren") and not Erisim.sakin() and not bot:
+	if d.n in [12,16,19] and Ayar.evren_modu in [0,64] and not OS.get_cmdline_user_args().has("--evren") and not Erisim.sakin() and not bot:
 		var gecit := CanvasLayer.new()
 		gecit.layer = 4
 		dunya.add_child(gecit)
 		gecit.add_child(preload("res://game/evren_gecit.gd").new())
+	if not bot:
+		dunya.gecitler = preload("res://game/evren_savas.gd").new()
+		dunya.gecitler.kur(dunya)
 	_mod_yazi = null
 	# REFAKATÇİ DRON (mağaza): her bölüme dronla başla.
 	if Magaza.var_mi("dron"):
@@ -486,7 +506,7 @@ func _on_finished(result: String) -> void:
 				_show_title()
 				return
 			meydan_g.bolum = sira
-			if meydan_g.id=="arti":
+			if meydan_g.id in ["arti","tur"]:
 				meydan_g.silah = ["Y","L","R"][(sira-1)%3]
 			for k in levels.size():
 				if levels[k].n==sira:
@@ -520,6 +540,7 @@ func _on_finished(result: String) -> void:
 	if result == "clear":
 		var n: int = levels[level_i].n
 		var ist: Dictionary = dunya.istatistik()
+		var ucuncu_hat: bool = n == 21 and SonFrekans.kilit_acik(dunya)
 		carry = dunya.sonraki_icin()
 		# v5.4: the grade's bonus goes into the score; the best grade is kept
 		# v5.22: bölümde toplanan puanın binde ikisi kadar kredi verilir (v5.37: eskiden yüzde biri).
@@ -559,7 +580,7 @@ func _on_finished(result: String) -> void:
 			if n == 11:
 				await _hikaye_goster(Hikaye.SAHNE.get("son", []))
 			elif n == 21:
-				await _hikaye_goster(Hikaye.SAHNE.get("son2", []))
+				await _final_sec(ucuncu_hat,true)
 		level_i += 1
 		if level_i >= levels.size():
 			# v5.5: oyun bitti: başarımlar, sonra (rekorsa) ad girişi
@@ -618,6 +639,21 @@ func _sahne_ekle(node: Node) -> void:
 	add_child(cl)
 	perde.ac()    # yeni sahne siyahtan açılır
 
+
+const SonFrekans := preload("res://game/sahne/son_frekans.gd")
+
+func _final_sec(kopru: bool, sakla: bool) -> void:
+	await _karart()
+	var secici := SonFrekans.new()
+	secici.kopru = kopru
+	secici.input_source = _read_input
+	_sahne_ekle(secici)
+	await secici.bitti
+	var son_no := secici.secim
+	await _hikaye_goster(SonFrekans.son(son_no))
+	if sakla:
+		Ayar.finaller |= 1 << son_no
+		Ayar.kaydet()
 
 func _hikaye_goster(sahne: Array) -> void:
 	if sahne.is_empty():
@@ -693,6 +729,11 @@ func _gecis_testi(n: int) -> void:
 func _sahne_testi(s: String) -> void:
 	var p := s.split(":")
 	match p[0]:
+		"final":
+			if p.size() > 1:
+				await _hikaye_goster(SonFrekans.son(clampi(int(p[1]),0,2)))
+			else:
+				await _final_sec(true,false)
 		"hikaye":
 			if p[1].begins_with("brifing_"):
 				Ayar.evren_sec(int(p[1].trim_prefix("brifing_")))
@@ -829,7 +870,36 @@ func _test_kosusu() -> bool:
 	return false
 
 
+const Gunluk1160 := preload("res://game/gunluk.gd")
+
+func _gunluk_sayfa() -> void:
+	_show_title("modlar")
+	if screen is BaslikEkrani:
+		screen.gunluk_ac()
+
 func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
+	if ne=="gunluk" and not b.gunluk_secim.is_empty():
+		oyun_modu = "meydan"
+		seri_kare = 0
+		meydan_g = b.gunluk_secim.duplicate(true)
+		level_i = 0
+		if not await _kilit_ac(1):
+			_show_title("modlar")
+			return
+		carry = {}
+		Ayar.kaydet()
+		await _kontrol_goster()
+		await _karart()
+		_start_level()
+		return
+	if ne=="konvoy":
+		_clear_screen()
+		var filo := preload("res://game/konvoy.gd").new()
+		filo.ana = self
+		filo.don.connect(_show_title.bind("modlar"))
+		screen = filo
+		add_child(filo)
+		return
 	if ne=="lan" and yerel:
 		yerel.ac()
 		return
@@ -858,10 +928,13 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 		await _karart()
 		_start_level()
 		return
-	if ne == "meydan":
+	if ne in ["hat","meydan","tur","savun"]:
 		oyun_modu = "meydan"
 		seri_kare = 0
-		meydan_g = Meydan.sec(b.meydan_i)
+		if ne in ["tur","savun"]:
+			meydan_g = Sefer.gorev(ne)
+		else:
+			meydan_g = YanHat.gorev(b.hat_i) if ne=="hat" else Meydan.sec(b.meydan_i)
 		Ayar.kaydet()
 		for i in levels.size():
 			if levels[i].n == int(meydan_g.bolum):
@@ -930,19 +1003,33 @@ func _kontrol_goster() -> void:
 
 ## Esc from ekran.gd: menus use it as "back". True when handled.
 func esc() -> bool:
+	if is_instance_valid(screen) and screen.has_meta("konvoy_menu"):
+		return screen.call("esc")
 	if bot:
 		_bot_durdur()
 		return true
-	if screen is BaslikEkrani:
-		return screen.esc()
-	if _satin_ekrani and is_instance_valid(_satin_ekrani):
-		return _satin_ekrani.geri()
-	return false
+	return geri()
+
+
+func mola_tusu(tus: int) -> bool:
+	if not is_instance_valid(dunya) or not dunya.duraklatildi or dunya.tamam or not dunya.hud:
+		return false
+	var menu = dunya.hud.durak
+	if tus in [KEY_UP,KEY_DOWN]:
+		menu.sec(1-menu.satir)
+	else:
+		# Enter aynı zamanda START. Menü seçimini sonraki fizik adımında tekrar işleme.
+		for g in dunya.girdiler:
+			g.simdi |= Girdi.START
+		dunya.mola_bitir(menu.satir==1)
+	return true
 
 
 ## v5.57: Android geri tuşu. Bölümde duraklat / devam, menülerde geri. Hep true:
 ## geri tuşu uygulamayı kapatmaz (project.godot: quit_on_go_back=false).
 func geri() -> bool:
+	if is_instance_valid(screen) and screen.has_meta("konvoy_menu"):
+		return screen.call("esc")
 	if bot:
 		return true
 	if screen is BaslikEkrani:
@@ -957,6 +1044,9 @@ func geri() -> bool:
 
 ## v5.57: uygulama arka plana geçince (telefon) bölüm kendiliğinden duraklar.
 func arka_plana_gecti() -> void:
+	if is_instance_valid(screen) and screen.has_meta("konvoy_menu"):
+		screen.call("mola")
+		return
 	if bot or dunya == null or not is_instance_valid(dunya):
 		return
 	if not dunya.tamam and not dunya.duraklatildi:
@@ -965,6 +1055,13 @@ func arka_plana_gecti() -> void:
 
 ## v5.52: dokunma / fare tıklaması (oyun resmi koordinatında) -> açık ekran (başlık menüsü).
 func menu_tikla(p: Vector2) -> bool:
+	if is_instance_valid(dunya) and dunya.duraklatildi and not dunya.tamam and dunya.hud:
+		var secilen: int = dunya.hud.durak.bul(p)
+		if secilen>=0:
+			dunya.mola_bitir(secilen==1)
+		return true
+	if is_instance_valid(screen) and screen.has_meta("konvoy_menu"):
+		return screen.call("tikla",p)
 	if bot:
 		return false
 	if screen is BaslikEkrani:
@@ -1118,8 +1215,11 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 	dim.color.a = 0.93
 	_text(root, str(meydan_g.ad), Vector2(ORTA, 62), Color("d6cdee"))
 	if basari:
+		if meydan_g.has("yerel_gun"):
+			var sonuc_gun := Gunluk1160.kaydet(meydan_g,kare,dunya.puan,dunya.vurulma)
+			_text(root,sonuc_gun,Vector2(ORTA,35),Color("77e6ec"))
 		var harf := Meydan.madalya(meydan_g, kare)
-		var tekrar := Ayar.madalyalar.has(meydan_g.id) and (str(meydan_g.id).begins_with("gun_") or str(meydan_g.id).begins_with("hafta_"))
+		var tekrar := Ayar.madalyalar.has(meydan_g.id) and (meydan_g.has("yerel_gun") or str(meydan_g.id).begins_with("gun_") or str(meydan_g.id).begins_with("hafta_"))
 		var yeni := Ayar.madalya_kaydet(str(meydan_g.id), harf, kare)
 		Skor.olay("madalya")
 		_text(root, "GÖREV TAMAM", Vector2(ORTA, 78), Color("8cf0a0"), true)
@@ -1148,6 +1248,9 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 		var now := _read_input()
 		if _pressed_start():
 			await _karart()
+			if meydan_g.has("yerel_gun") and meydan_g.yerel_gun!=Gunluk1160.bugun():
+				_gunluk_sayfa()
+				return
 			if str(meydan_g.id).begins_with("gun_") or str(meydan_g.id).begins_with("hafta_"):
 				meydan_g = Meydan.sec(Meydan.LISTE.size()-(7 if str(meydan_g.id).begins_with("gun_") else 6))
 			if meydan_g.has("adet"):
@@ -1159,7 +1262,10 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 			return
 		if now & Girdi.SELECT:
 			await _karart()
-			_show_title()
+			if meydan_g.has("yerel_gun"):
+				_gunluk_sayfa()
+			else:
+				_show_title()
 			return
 
 
@@ -1570,10 +1676,15 @@ func _physics_process(_delta: float) -> void:
 		if oyun_modu == "arcade":
 			_mod_yazi.text = "x%.1f" % dunya.carpan
 			_mod_yazi.color = Color("fff2a0").lerp(Color("ff7040"), (dunya.carpan - 1.0) / 4.0)
+		elif not dunya.tamam and dunya.mevzi:
+			_mod_yazi.text = dunya.mevzi.durum()
+			_mod_yazi.color = Color("a6ffea") if dunya.mevzi.mola>0 else Color("ffdb82")
 		elif not dunya.tamam:
 			var kalan: int = int(meydan_g.sure[2]) * 60 - dunya.frame - seri_kare
 			var m := Meydan.madalya(meydan_g, dunya.frame+seri_kare)
 			_mod_yazi.text = "%s  %s" % [Meydan.sure_yazi(dunya.frame+seri_kare), Dil.cevir(Meydan.MADALYA_AD[m])]
+			if meydan_g.id=="tur":
+				_mod_yazi.text = "%d/21   "%meydan_g.bolum + _mod_yazi.text
 			_mod_yazi.color = Color("ff6a5a") if kalan < 600 and Erisim.bit(frame, 3) else Meydan.MADALYA_RENK[m]
 	prev_input = _read_input() if frame > 0 else 0
 	while script_next < script_steps.size() and script_steps[script_next][0] <= frame:
@@ -1616,18 +1727,9 @@ func _boss_ozet(b) -> String:
 	return out
 
 
-var _yavas := 0.0
-var _isinma := 0.0
+var _butce1180 := preload("res://game/goruntu_butcesi.gd").new()
 func _process(_delta: float) -> void:
-	if OS.has_feature("android") and Ayar.uyarlanir and Ayar.kalite>0 and is_instance_valid(dunya) and not dunya.duraklatildi:
-		_isinma += _delta
-		if _isinma > 6:
-			_yavas = clampf(_yavas+(_delta if Engine.get_frames_per_second()<49 else -2*_delta),0,4)
-			if _yavas >= 4:
-				Ayar.kalite -= 1
-				Ayar.degisti.emit()
-				_isinma = 0
-				_yavas = 0
+	_butce1180.izle(is_instance_valid(dunya) and not dunya.duraklatildi and not dunya.tamam and not bot)
 	if shot_dir != "" and shot_every > 0 and frame - _son_shot >= shot_every and frame > 0:
 		# v5.20: görüntü adına bölüm numarası eklenir; pencerenin tamamı (gösterge dahil) çekilir.
 		_son_shot = frame

@@ -217,7 +217,7 @@ func davran(delta: float) -> void:
 					var v := Dunya.nisanli_hiz(from, op, 1)
 					for a in [-0.25, 0.0, 0.25]:
 						dunya.dusman_mermisi(from, v.rotated(a), "salyangoz")
-					dunya.ses("enemy_fire")
+					dunya.yonlu_ses("enemy_fire",global_position.x)
 			elif o and _t > 100 and absf(op.x - global_position.x) < 200:
 				_evre = 40
 				_t = 0
@@ -495,7 +495,7 @@ func _kurbaga_tukur(o, op: Vector2, delta: float) -> void:
 		if e == KURBAGA_TUK_ATIS:
 			var v := Dunya.nisanli_hiz(_agiz(), op, 2) * Ayar.mermi_carpani() if o else Vector2(-60.0 if sola else 60.0, 0.0)
 			_tuk_blob.birak(v)
-			dunya.ses("enemy_fire")
+			dunya.yonlu_ses("enemy_fire",global_position.x)
 	if _tuk == 0:
 		_tuk_bekle = ates_arasi(KURBAGA_TUK_ARA)
 		_t = 0

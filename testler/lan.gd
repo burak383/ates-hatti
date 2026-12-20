@@ -91,6 +91,17 @@ func _ready() -> void:
 	if not await bekle(rol,75):
 		return
 	print("JOIN ",rol)
+	if args.has("--evren-dene"):
+		await get_tree().create_timer(0.65).timeout
+		var g = l.ana.dunya.gecitler
+		var eski = g.cag.duplicate()
+		g.tus(0)
+		await get_tree().create_timer(1.12).timeout
+		if g.cag[0]==eski[0] or g.cag[1]==eski[1] or g.gecis_sayi!=[1,1]:
+			print("GECIS HATA ",rol," ",g.cag," ",g.gecis_sayi)
+			get_tree().quit(1)
+			return
+		print("GECIS OK ",rol," ",g.cag)
 	if args.has("--kurtar-dene"):
 		await get_tree().create_timer(1.1).timeout
 		var kare:int = l.ana.dunya.frame

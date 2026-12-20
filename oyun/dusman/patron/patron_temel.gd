@@ -210,6 +210,7 @@ func davran(_delta: float) -> void:
 
 
 var _sahne: ArenaKatmani
+var _muhur
 var _kilit: Node2D
 
 # Girişte açılan çelik çeneler, faz rengi ve kırılan zırh plakasının balistiği.
@@ -377,7 +378,14 @@ func _savasi_goster() -> void:
 		_sahne.z_index = 4
 		_sahne.renk = Color.from_hsv(fposmod(dunya.bolum_no*0.173,1.0),0.48,1.0)
 		add_child(_sahne)
+		if tur.begins_with("boss_"):
+			_muhur = preload("res://oyun/dusman/patron/muhur.gd").new()
+			_muhur.kur(self)
+			_sahne.add_child(_muhur)
+			_sahne.renk = _muhur.ton
 	_sahne.adim()
+	if _muhur:
+		_muhur.adim()
 	if evre != _evre_once:
 		_evre_once = evre
 		if evre == 1:
@@ -751,7 +759,7 @@ func _telegraf_g() -> float:
 func _telegraf_adim() -> void:
 	var g := _telegraf_g()
 	if warn_t == TELEGRAF_SES and evre == 1:
-		dunya.ses("turret")
+		dunya.yonlu_ses("turret",global_position.x)
 	if serit:
 		var o := Vector2.ZERO
 		if g > 0.4 and GeriBildirim.sarsinti_carpani() > 0.0 and not Erisim.yumusak():

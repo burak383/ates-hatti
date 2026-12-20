@@ -94,3 +94,13 @@ func davran(delta: float) -> void:
 
 func oldu() -> void:
 	patla(true)
+
+
+func _hd_goster() -> void:
+	var n := (_t / 4) % 4
+	if _evre == 2:
+		if _bekle > 20:
+			n = 4 if _bekle > 43 else (6 if _pike_yon.y > 0.65 else 5)
+		elif _bekle > 14:
+			n = 7
+	_hd_poz(true,n,Vector2.ZERO)

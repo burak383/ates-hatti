@@ -28,5 +28,6 @@ func _kur() -> void:
 	gerek = {"bomba": top, "lazer": kule, "fuze": fuze}
 	ayar = {"lazer": {"alcak": true}, "bomba": {"sayi": 3}, "fuze": {"sayi": 3}}
 	yardimci = "drone"
+	zincir = {"bomba": "lazer"}
 	saldiri_1 = ["bomba", "fuze", "lazer", "bomba"]
 	saldiri_2 = ["bomba", "fuze", "lazer", "cagir", "lazer"]

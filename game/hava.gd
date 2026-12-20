@@ -24,6 +24,27 @@ var tur := "kar"
 var simsek := false             # yağmurda şimşek ve gök gürültüsü
 var araliklar: Array = []      # [x0, x1] in pixels; empty = everywhere
 var parca: Array = []           # [x, y, vx, vy, phase, size, colour index]
+var hamle := 0.0
+var savrulma := 0.0
+
+# Aynı görev karesi iki oyuncuda da aynı hava cephesini verir.
+# Görsel rüzgâr, hareket fiziğinin tipi_guc değerini değiştirmez.
+static func cephe(kare: float, faz: float) -> float:
+	var t := kare/60.0 + faz
+	return smoothstep(-0.48,0.82,0.72*sin(t*0.66)+0.28*sin(t*1.73+0.7))
+
+func _hava11() -> void:
+	hamle = 0.0
+	savrulma = 0.0
+	if Ayar.evren != 64 or Erisim.sakin() or tur in ["tipi","firtina"]:
+		return
+	var an := float(level.frame)
+	if ProjectSettings.get_setting("physics/common/physics_interpolation",false):
+		an += Engine.get_physics_interpolation_fraction()
+	hamle = cephe(an,0.17*float(tur.length()))
+	var hiz := 2.4 if tur == "yagmur" else (1.7 if tur == "kum" else 0.87)
+	savrulma = -hiz*hamle
+
 var _damla_payi := 0.0
 var sicrama: Array = []         # yağmur: [world x, world y, age, size]
 var rng := RandomNumberGenerator.new()
@@ -141,14 +162,20 @@ func guc() -> float:
 	return g
 
 
+func _seyrek() -> float:
+	return 1.0-hamle if Ayar.evren == 64 and not Erisim.sakin() else 0.0
+
+
 func _process(delta: float) -> void:
 	if level == null or not is_instance_valid(level):
 		return
 	var duruyor: bool = level.get("duraklatildi") == true
+	if not duruyor:
+		_hava11()
 	if tur == "yagmur":
 		# yağmurun sesi, ne kadarı görünüyorsa o kadar (duraklatınca kısık)
 		var g := guc() * (0.35 if duruyor else 1.0)
-		Ses.ortam_duzey("yagmur", linear_to_db(maxf(g, 0.001)) - 2.0)
+		Ses.ortam_duzey("yagmur", linear_to_db(maxf(g, 0.001)) - 2.0 - 4.0*_seyrek())
 	var esinti := tipi_esinti()
 	if tur == "tipi" or tur == "firtina":
 		# bölgede hafif bir uğultu, eserken yüksek
@@ -175,7 +202,7 @@ func _process(delta: float) -> void:
 			dk *= [1.0, 0.8, 0.55][p[6]]     # arkadaki damlalar daha az kayar
 		else:
 			p[4] += 0.05 * k
-		p[0] += (p[2] + sin(p[4]) * (0.35 if tur == "kar" or tur == "yaprak" else 0.0)) * k - dk.x
+		p[0] += (p[2] + savrulma*(1.0-0.16*p[6]) + sin(p[4]) * (0.35 if tur == "kar" or tur == "yaprak" else 0.0)) * k - dk.x
 		p[1] += p[3] * k - dk.y
 		if (tur == "kar" or tur == "kum") and esinti > 0.0:
 			# tipide kar da yana savrulur
@@ -202,7 +229,7 @@ func _sicramalar(k: float, delta: float) -> void:
 	if f == null:
 		return
 	# Her çizimde yuvarlamak 120 Hz ekranda 180 yerine 240 damla üretirdi.
-	_damla_payi += 3.0 * guc() * k
+	_damla_payi += 3.0 * guc() * k * (1.0 - 0.55*_seyrek())
 	var n := floori(_damla_payi)
 	_damla_payi -= n
 	for i in n:
@@ -256,6 +283,9 @@ class Cizim extends Node2D:
 		var a := hava.guc()
 		if a <= 0.0:
 			return
+		if hava.hamle>0.0 and Ayar.evren==64 and not Erisim.sakin():
+			_sis(a*hava.hamle)
+		a *= 1.0 - 0.39*hava._seyrek()
 		var renk: Array = Hava.RENK.get(hava.tur, Hava.RENK.kar)
 		if hava.tur == "yagmur":
 			_yagmur(a, renk)
@@ -293,6 +323,24 @@ class Cizim extends Node2D:
 			else:
 				draw_rect(Rect2(floorf(p[0]), floorf(p[1]), s, s), c)
 
+	# Sürüklenen ince sis katmanları. Saydam üst sınırın altında, HUD'dan önce çizilir.
+	func _sis(guc: float) -> void:
+		if Ayar.etkin_kalite()==0 or hava.tur=="kivilcim":
+			return
+		var ton := Color("ffe0a0") if hava.tur=="kum" else Color("c0ddfa")
+		var zaman := float(hava.level.frame)/60.0
+		for i in 3:
+			var x := fposmod(227.0*i-zaman*(18.0+i*7.0)-hava.level.cam.x*0.12,Level.VIEW.x+380.0)-190.0
+			var y := Level.VIEW.y*(0.25+i*0.29)+sin(zaman+i)*8.0
+			var merkez := Vector2(x,y)
+			var uc := Vector2(185,0)
+			var kalin := Vector2(0,14+i*4)
+			var soluk := Color(ton,0.0)
+			var dolu := Color(ton,guc*(0.13 if hava.tur=="kum" else 0.09))
+			for yan in [-1.0,1.0]:
+				draw_polygon(PackedVector2Array([merkez-uc,merkez+kalin*float(yan),merkez]),PackedColorArray([soluk,soluk,dolu]))
+				draw_polygon(PackedVector2Array([merkez+uc,merkez+kalin*float(yan),merkez]),PackedColorArray([soluk,soluk,dolu]))
+
 	func _yagmur(a: float, renk: Array) -> void:
 		var perde := Hava.YAGMUR_PERDE
 		perde.a *= a
@@ -306,7 +354,7 @@ class Cizim extends Node2D:
 				var c: Color = renk[katman]
 				c.a *= a
 				var q := Vector2(p[0], p[1])
-				var yon := Vector2(p[2], p[3]).normalized() * float(p[5])
+				var yon := Vector2(p[2]+hava.savrulma*(1.0-0.16*katman), p[3]).normalized() * float(p[5])
 				if hd:
 					draw_line(q, q + yon, c, 0.7 if katman == 0 else 0.5)
 				else:

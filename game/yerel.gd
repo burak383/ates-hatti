@@ -51,6 +51,7 @@ var hiz_sira := 0
 var hiz_kabul := 0
 var tampon := []
 var donuyor := false
+var vekil_son := 0
 var son_ping := 0
 var ping := 0
 var sapma := 0
@@ -564,6 +565,10 @@ func _paket(id:int,p:PackedByteArray,an:int) -> void:
 				ping = roundi(lerpf(ping,dt,0.35)) if ping>0 else dt
 				beklenen_ping = 0
 			return
+		if evde() and id==misafir and p.size()==2 and p[0]==86:
+			if is_instance_valid(ana.dunya) and ana.dunya.girdiler.size()==2:
+				ana.dunya.girdiler[1].dokunus |= 1024
+			return
 		if evde() and p.size()==5 and p[0]==82:
 			var basla := p.decode_u32(1)
 			if basla<=giden and giden-basla<=tampon.size():
@@ -781,7 +786,10 @@ func _durum(p:PackedByteArray,d,yaz:bool) -> void:
 				o.canlar = mini(p[j+11],99)
 
 func _physics_process(_dt:float) -> void:
-	if donuyor or bitis_bekle or not (evde() or konuk()) or not ag or not is_instance_valid(ana.dunya):
+	var vekil:bool = donuyor and evde() and giden<vekil_son and is_instance_valid(ana.dunya) and not ana.dunya.duraklatildi
+	if donuyor and not vekil:
+		ana.process_mode=Node.PROCESS_MODE_DISABLED
+	if (not vekil and (donuyor or not ag)) or bitis_bekle or not (evde() or konuk()) or not is_instance_valid(ana.dunya):
 		return
 	var d = ana.dunya
 	if d.tamam or d.girdiler.size()!=2:
@@ -789,7 +797,19 @@ func _physics_process(_dt:float) -> void:
 	var g:Girdi = d.girdiler[0]
 	var h:Girdi = d.girdiler[1]
 	if evde():
-		if not misafir or onay<0 or giden-onay>=24:
+		if vekil:
+			var a = d.oyuncular[0]
+			var b = d.oyuncular[1]
+			var fark:float = a.global_position.x-b.global_position.x
+			tuslar=Girdi.ATES
+			nisan=Vector2.ZERO
+			if absf(fark)>64 and b.canli():
+				tuslar |= Girdi.SAG if fark>0 else Girdi.SOL
+				if b.is_on_floor() and b.is_on_wall():
+					tuslar |= Girdi.ZIPLA
+			elif a._yardim:
+				tuslar=Girdi.ASAGI
+		elif not misafir or onay<0 or giden-onay>=24:
 			ana.process_mode = Node.PROCESS_MODE_DISABLED
 			return
 		ana.process_mode = Node.PROCESS_MODE_INHERIT
@@ -799,7 +819,7 @@ func _physics_process(_dt:float) -> void:
 		veri[0] = 70
 		veri.encode_u32(1,giden)
 		bir = ana._oyuncu_tuslari(0) | g.dokunus
-		veri.encode_u16(5,bir | ((g.dokunus & 1008)<<6))
+		veri.encode_u16(5,(bir & 1023) | ((g.dokunus & 1008)<<6))
 		veri.encode_u16(7,tuslar | ((h.dokunus & 1008)<<6))
 		veri.encode_s16(9,roundi(g.hedef.x*32000))
 		veri.encode_s16(11,roundi(g.hedef.y*32000))
@@ -807,10 +827,13 @@ func _physics_process(_dt:float) -> void:
 		veri.encode_s16(15,roundi(nisan.y*32000))
 		if giden%6==1:
 			_durum(veri,d,true)
+		# Skor 27 bit. İki üst bit aynı fizik adımında verilen evren komutları.
+		veri[20] |= (64 if g.dokunus & 1024 else 0) | (128 if h.dokunus & 1024 else 0)
 		tampon.append(veri)
-		if tampon.size()>40:
+		if tampon.size()>96:
 			tampon.pop_front()
-		_yolla(misafir,veri)
+		if not vekil:
+			_yolla(misafir,veri)
 	else:
 		var hedef := clampi(1+int(sapma/18.0),1,4)
 		if kuyruk.is_empty():
@@ -822,6 +845,11 @@ func _physics_process(_dt:float) -> void:
 		ilk_dolum = false
 		var p:PackedByteArray = kuyruk.pop_front()
 		gelen += 1
+		if p[20]&64:
+			g.dokunus |= 1024
+		if p[20]&128:
+			h.dokunus |= 1024
+		p[20] &= 63
 		if p.size()>21:
 			_durum(p,d,false)
 		bir = p.decode_u16(5)&1023
@@ -1060,8 +1088,10 @@ func ag_koptu() -> void:
 		bitir("Bağlantı kesildi.",false)
 		return
 	donuyor = true
+	# Konuğun kopuşunda kısa süreli koruma ateşi. Kurtarma tamponunu aşmadan bekle.
+	vekil_son = giden + 42 if evde() and onay>=0 and giden>0 and giden-onay<25 else giden
 	ana.process_mode = Node.PROCESS_MODE_DISABLED
-	kalite.text = "Yeniden bağlanıyor…"
+	kalite.text = "Destek ateşi • Yeniden bağlanıyor…" if vekil_son>giden else "Yeniden bağlanıyor…"
 	kalite.modulate = ALTIN
 	ekran.dokunmatik._hepsini_birak()
 	ag.close()
@@ -1070,6 +1100,7 @@ func ag_koptu() -> void:
 	lobi.kurtar(lobi.oturum)
 
 func devam_et() -> void:
+	ana.process_mode=Node.PROCESS_MODE_DISABLED
 	donuyor = false
 	son = Time.get_ticks_msec()
 	onceki_ag = ag_adi()

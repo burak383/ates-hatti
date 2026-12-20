@@ -32,7 +32,7 @@
         ".read": "auth != null && auth.uid == $u",
         "$v": {
           ".read": "auth != null && auth.uid == $v",
-          ".write": "($u != $v && ((auth != null && auth.uid == $u && root.child('players').child($v).exists()) || (auth != null && auth.uid == $v && !newData.exists()))) && (!newData.exists() || (!root.child('blocks').child($u).child($v).exists() && !root.child('blocks').child($v).child($u).exists()))",
+          ".write": "(($u != $v && ((auth != null && auth.uid == $u && root.child('players').child($v).exists()) || (auth != null && auth.uid == $v && !newData.exists()))) && (!newData.exists() || (!root.child('blocks').child($u).child($v).exists() && !root.child('blocks').child($v).child($u).exists()))) || (auth != null && !newData.exists() && (auth.uid == $u || auth.uid == $v))",
           ".validate": "newData.val() == true"
         }
       }
@@ -41,7 +41,7 @@
       "$u": {
         ".read": "auth != null && auth.uid == $u",
         "$v": {
-          ".write": "((auth != null && auth.uid == $u && !newData.exists()) || (auth != null && auth.uid == $v && root.child('links').child($v).child($u).val() == true)) && (!newData.exists() || (!root.child('blocks').child($u).child($v).exists() && !root.child('blocks').child($v).child($u).exists()))",
+          ".write": "(((auth != null && auth.uid == $u && !newData.exists()) || (auth != null && auth.uid == $v && root.child('links').child($v).child($u).val() == true)) && (!newData.exists() || (!root.child('blocks').child($u).child($v).exists() && !root.child('blocks').child($v).child($u).exists()))) || (auth != null && !newData.exists() && (auth.uid == $u || auth.uid == $v))",
           ".validate": "newData.val() == now"
         }
       }
@@ -50,7 +50,7 @@
       "$u": {
         ".read": "auth != null && auth.uid == $u",
         "$v": {
-          ".write": "((auth != null && auth.uid == $v && !newData.exists()) || (auth != null && auth.uid == $u && !newData.exists()) || (auth != null && auth.uid == $v && root.child('links').child($u).child($v).val() == true && root.child('links').child($v).child($u).val() == true && root.child('rooms').child(newData.val()).child('host').val() == auth.uid && root.child('rooms').child(newData.val()).child('at').val() > now - 300000)) && (!newData.exists() || (!root.child('blocks').child($u).child($v).exists() && !root.child('blocks').child($v).child($u).exists()))",
+          ".write": "(((auth != null && auth.uid == $v && !newData.exists()) || (auth != null && auth.uid == $u && !newData.exists()) || (auth != null && auth.uid == $v && root.child('links').child($u).child($v).val() == true && root.child('links').child($v).child($u).val() == true && root.child('rooms').child(newData.val()).child('host').val() == auth.uid && root.child('rooms').child(newData.val()).child('at').val() > now - 300000)) && (!newData.exists() || (!root.child('blocks').child($u).child($v).exists() && !root.child('blocks').child($v).child($u).exists()))) || (auth != null && !newData.exists() && (auth.uid == $u || auth.uid == $v))",
           ".validate": "newData.isString() && newData.val().matches(/^[0-9]{6}$/)"
         }
       }
@@ -58,7 +58,7 @@
     "rooms": {
       "$code": {
         ".read": "auth != null && (data.child('host').val() == auth.uid || data.child('guest').val() == auth.uid)",
-        ".write": "auth != null && $code.matches(/^[0-9]{6}$/) && ((!newData.exists() && data.child('host').val() == auth.uid) || ((!data.exists() || (data.child('at').val() <= now - 300000 && (!data.hasChild('ticket') || data.child('at').val() <= now - 7200000))) && newData.child('host').val() == auth.uid && newData.child('at').val() == now && !newData.hasChild('guest') && !newData.hasChild('offer') && !newData.hasChild('answer') && !newData.hasChild('ticket')))",
+        ".write": "(auth != null && $code.matches(/^[0-9]{6}$/) && ((!newData.exists() && data.child('host').val() == auth.uid) || ((!data.exists() || (data.child('at').val() <= now - 300000 && (!data.hasChild('ticket') || data.child('at').val() <= now - 7200000))) && newData.child('host').val() == auth.uid && newData.child('at').val() == now && !newData.hasChild('guest') && !newData.hasChild('offer') && !newData.hasChild('answer') && !newData.hasChild('ticket')))) || (auth != null && !newData.exists() && (data.child('guest').val() == auth.uid))",
         ".validate": "newData.hasChildren(['host','at'])",
         "host": {
           ".validate": "newData.isString()"
@@ -84,7 +84,12 @@
           ".write": "auth != null && data.parent().child('at').val() > now - 300000 && data.parent().child('host').val() == auth.uid && data.parent().hasChild('guest') && !data.exists()",
           ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{64}$/)"
         }
-      }
+      },
+      ".indexOn": [
+        "host",
+        "guest"
+      ],
+      ".read": "auth != null && query.equalTo == auth.uid && (query.orderByChild == 'host' || query.orderByChild == 'guest')"
     },
     "blocks": {
       "$u": {
@@ -98,8 +103,12 @@
     "codes": {
       "$key": {
         ".read": "auth != null",
-        ".write": "auth != null && $key.matches(/^[A-F0-9]{8}$/) && ((!data.exists() && newData.val() == auth.uid && !root.child('players').child(auth.uid).hasChild('code')) || (!newData.exists() && data.val() == auth.uid))"
-      }
+        ".write": "(auth != null && $key.matches(/^[A-F0-9]{8}$/) && !data.exists() && newData.val() == auth.uid && !root.child('players').child(auth.uid).hasChild('code')) || (auth != null && !newData.exists() && (data.val() == auth.uid))"
+      },
+      ".indexOn": [
+        ".value"
+      ],
+      ".read": "auth != null && query.equalTo == auth.uid && (query.orderByValue == true)"
     },
     "public": {
       ".read": "auth != null && query.orderByChild == 'at' && query.limitToLast != null && query.limitToLast <= 30",
@@ -107,7 +116,7 @@
         "at"
       ],
       "$code": {
-        ".write": "auth != null && root.child('rooms').child($code).child('host').val() == auth.uid",
+        ".write": "(auth != null && root.child('rooms').child($code).child('host').val() == auth.uid) || (auth != null && !newData.exists() && (root.child('rooms').child($code).child('guest').val() == auth.uid))",
         ".validate": "newData.hasChildren(['at','name','level']) && newData.child('at').val() == now && !root.child('rooms').child($code).hasChild('guest')",
         "at": {
           ".validate": "newData.isNumber()"

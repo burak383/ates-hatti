@@ -89,6 +89,10 @@ static func sure_yazi(kare: int) -> String:
 
 # Görev başında gösterilen kural yazısı.
 static func kural_yazi(g: Dictionary) -> String:
+	if g.id=="savun":
+		return "SURVIVE 8 WAVES" if Dil.ingilizce() else "8 DALGAYA DAYAN"
+	if g.has("hat"):
+		return "3 ERA LOCKS" if Dil.ingilizce() else "ÜSTTE ÜÇ ÇAĞ KİLİDİ"
 	if g.id=="diren":
 		return "45 SN DAYAN"
 	if g.id=="usta":

@@ -129,6 +129,7 @@ func _denetle() -> void:
 	var kareler := {}
 	var pozlar := {}
 	var ayrik := 0
+	var hd_kare := {}
 	var kayip := 0
 	var havada := false
 	var atildi := false
@@ -148,7 +149,12 @@ func _denetle() -> void:
 			var u: Sprite2D = p.gorunum.sprite
 			if a.texture != u.texture or u.region_rect.end.y != a.region_rect.position.y or a.region_rect.end.y != a.texture.get_height():
 				kayip += 1
-		if not p.gorunum.sprite.visible or p.gorunum.sprite.texture == null:
+		if Ayar.evren==64 and p.gorunum.hd and p.gorunum.hd.visible:
+			var fig:Sprite2D=p.gorunum.hd
+			if fig.texture==null or not Rect2(Vector2.ZERO,fig.texture.get_size()).encloses(fig.region_rect) or fig.modulate.a<.9:
+				kayip+=1
+			hd_kare[fig.region_rect]=true
+		elif not p.gorunum.sprite.visible or p.gorunum.sprite.texture == null:
 			kayip += 1
 		if p.dm.ad == "atil":
 			atildi = true
@@ -159,7 +165,10 @@ func _denetle() -> void:
 	dene(p.global_position.x > x + 30.0, "konum değişti")
 	dene(pozlar.size() == 5, "beş atılma pozu")
 	dene(havada and atildi and p.sola, "zıplama, atılma ve dönüş")
-	dene(ayrik>0,"bağımsız gövde ve bacak")
+	if Ayar.evren==64:
+		dene(hd_kare.size()>=6,"HD atlasında altı farklı görünür poz")
+	else:
+		dene(ayrik>0,"bağımsız gövde ve bacak")
 	dene(kareler.size() >= 6 and kayip == 0 and Sprites.eksik.is_empty(), "görünür animasyon")
 	if OS.get_cmdline_user_args().has("kizil"):
 		dene(pozlar.keys().all(func(k): return k.begins_with("km_atil_")), "özgün Kızıl atılma kareleri")

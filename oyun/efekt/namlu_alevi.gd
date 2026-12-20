@@ -9,6 +9,7 @@ class_name NamluAlevi
 extends Node2D
 
 ## Silah kimliği -> [ışık boyu, ışık gücü, ışık süresi (kare)] (HD, HDIsik.parla)
+const BOY_HD := {"normal":17.0,"hizli":14.0,"yayilim":23.0,"alev":34.0,"dusman":13.0,"sekme":16.0}
 const ISIK := {
 	"normal": [0.5, 0.9, 4], "hizli": [0.4, 0.7, 3], "yayilim": [0.8, 1.1, 5], "lazer": [0.5, 0.8, 4],
 	"alev": [0.6, 0.9, 5], "gudumlu": [0.45, 0.8, 4], "roket": [0.9, 1.2, 6], "simsek": [0.6, 1.0, 4],
@@ -103,6 +104,18 @@ func _physics_process(_delta: float) -> void:
 func _draw() -> void:
 	for a in _aktif:
 		var kare: int = int(a[6]) - int(a[5])        # 0 = ilk kare
+		if Ayar.evren == 64 and BOY_HD.has(a[2]):
+			var hucre := _atlas06().get_size() / 4.0
+			var alev: bool = a[2] == "alev"
+			var asama := mini(3,roundi(3.0 * kare / maxi(1,int(a[6]) - 1)))
+			var boy := float(BOY_HD[a[2]]) * (1.0 + 0.08 * (int(a[4]) - 1))
+			var kaynak := Rect2(Vector2(asama,3 if alev else 2) * hucre + Vector2.ONE,hucre - Vector2.ONE * 2.0)
+			var hedef := Rect2(-boy * (0.035 if alev else 0.12),-boy * (0.56 if alev else 0.51),boy,boy)
+			var guc := 0.38 + 0.62 * Erisim.flas_carpan()
+			draw_set_transform(a[0],float(a[1]))
+			draw_texture_rect_region(_atlas06(),hedef,kaynak,Color(guc,guc,guc,1.0 - 0.09 * asama))
+			draw_set_transform(Vector2.ZERO)
+			continue
 		_cizim(a[0], float(a[1]), String(a[2]), a[3], int(a[4]), kare, int(a[6]))
 
 
@@ -208,3 +221,10 @@ func _cizim(m: Vector2, ea: float, kimlik: String, renk: Color, sev: int, kare: 
 			var r := 1.0 + float(kare)
 			for q in 8:
 				_nokta(c + Vector2.from_angle(q * TAU / 8.0) * r, DUMAN if q % 2 == 0 else DUMAN_KOYU)
+
+static var _doku06: Texture2D
+
+static func _atlas06() -> Texture2D:
+	if not _doku06:
+		_doku06 = load("res://assets/hd/efekt06.png")
+	return _doku06

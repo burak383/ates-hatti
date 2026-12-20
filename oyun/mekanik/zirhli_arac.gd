@@ -51,6 +51,38 @@ var _yakin := false                  # binebilecek biri yanında mı (ok işaret
 var _t := 0
 var _alan: Area2D
 var _govde: Sprite2D
+var _palet_hd: Node2D
+var _ates_fazi := -1
+
+func _palet_ciz() -> void:
+	if _olu:
+		_kirilma_ciz()
+		return
+	var pivot := Vector2(-PIVOT.x if sola else PIVOT.x, PIVOT.y)
+	_palet_hd.draw_set_transform(pivot,_namlu)
+	var uc := NAMLU_BOY - _tepme
+	_palet_hd.draw_rect(Rect2(-3,-2.6,uc+3,5.2),Color("101720"))
+	_palet_hd.draw_rect(Rect2(-2,-1.8,uc+2,3.6),Color("587484"))
+	_palet_hd.draw_rect(Rect2(-2,-1.4,uc+2,0.8),Color("b7d2dd"))
+	_palet_hd.draw_rect(Rect2(uc-4,-3,4,6),Color("233745"))
+	_palet_hd.draw_rect(Rect2(uc-3,-2.5,1,5),Color("6ae4fa"))
+	if _ates_fazi >= 0:
+		var atlas := NamluAlevi._atlas06()
+		var hucre := atlas.get_size()/4.0
+		var kaynak := Rect2(Vector2(_ates_fazi,2)*hucre,hucre).grow(-1)
+		var g := 0.38 + 0.62*Erisim.flas_carpan()
+		_palet_hd.draw_texture_rect_region(atlas,Rect2(uc-3,-13,26,26),kaynak,Color(g,g,g))
+	_palet_hd.draw_set_transform(Vector2.ZERO)
+	# Hareket yönü ve açısal hız eski palet mesafesinden alınır.
+	var isaret := -1.0 if sola else 1.0
+	for uzaklik in [-15.6,-2.2,11.5]:
+		var merkez := Vector2(uzaklik*isaret,-7.7)
+		for i in 4:
+			var a := _palet*0.85*isaret+i*PI*0.5
+			var v := Vector2.from_angle(a)
+			_palet_hd.draw_line(merkez+v*1.9,merkez+v*3.6,Color("d2e1ebac"),0.65)
+	if can<=CAN/3:
+		_palet_hd.draw_circle(Vector2(2.5*isaret,-26),1.5,Color("ff6231") if Erisim.sakin() or _t%30<16 else Color("aa3311"))
 var _kule: Sprite2D
 var _namlu_s: Sprite2D
 var _alev_s: Sprite2D
@@ -74,6 +106,9 @@ func _ready() -> void:
 	_govde.centered = false
 	_govde.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_govde)
+	_palet_hd = Node2D.new()
+	_palet_hd.draw.connect(_palet_ciz)
+	add_child(_palet_hd)
 	_namlu_s = Sprite2D.new()
 	_namlu_s.centered = false
 	_namlu_s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -335,8 +370,52 @@ func _dustu() -> void:
 
 # ------------------------------------------------------------ çizim ----
 ## v5.42: yeni katmanlar: gövde / kule / namlu / alev (ya da patlama + enkaz tek parça).
+func _hd_govde() -> void:
+	_govde.texture = _atlas06()
+	_govde.material = null
+	_govde.visible = true
+	_govde.region_enabled = true
+	_govde.region_filter_clip_enabled = true
+	_govde.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	# Enkazda kule üstteki 76 satırdan ayrılır. Palet temas çizgisi değişmez.
+	var kes := 76 if _olu and _enkaz>=0 else 0
+	_govde.region_rect = Rect2(616,53+kes,394,242-kes)
+	_govde.offset = Vector2(-197,-237+kes)
+	_govde.scale = Vector2(0.133,0.13)
+	_govde.flip_h = sola
+	_govde.flip_v = false
+	_palet_hd.queue_redraw()
+
+
+func _kirilma_ciz() -> void:
+	var yon := -1.0 if sola else 1.0
+	if _enkaz>=0:
+		var t := minf(1.0,_enkaz/26.0)
+		var yuk := 0.0 if Erisim.sakin() else 36.0*t*(1.0-t)
+		_palet_hd.draw_set_transform(Vector2(-6*t*yon,-26-yuk+4*t),-0.32*t*yon,Vector2(yon,1))
+		_palet_hd.draw_texture_rect_region(_atlas06(),Rect2(-26.2,-4.8,52.4,9.9),Rect2(616,53,394,76),Color.WHITE.darkened(t*0.52))
+		_palet_hd.draw_set_transform(Vector2.ZERO)
+		if not Erisim.sakin() and _enkaz<26:
+			for i in 7:
+				var q := Vector2((i-3)*13*t,-17-((i*13)%18+10)*4*t*(1.0-t)+15*t)
+				_palet_hd.draw_rect(Rect2(q,Vector2(3,2)),Color("764638") if i%2==0 else Color("f7a844"))
+	var evre := clampf(1.0-float(_patla_t)/PATLAMA_SURE,0.0,1.0)
+	var a := PackedVector2Array([Vector2(-7,-20),Vector2(-3,-16),Vector2(-4,-14),Vector2(3,-12),Vector2(5,-8)])
+	var sicak := Color("ffbc50").lerp(Color("682619"),clampf(_enkaz/82.0,0,1))
+	for j in mini(4,ceili(evre*4)):
+		_palet_hd.draw_line(a[j],a[j+1],Color("1d1417"),2.5)
+		_palet_hd.draw_line(a[j],a[j+1],sicak,0.9)
+
+
 func _yeni_cizim(renk: Color) -> void:
 	_govde.position = Vector2.ZERO
+	_palet_hd.visible = Ayar.evren==64
+	if _palet_hd.visible:
+		_hd_govde()
+	else:
+		_govde.region_filter_clip_enabled = false
+		_govde.scale = Vector2.ONE
+		_govde.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_kule.position = Vector2.ZERO
 	if _olu:
 		_kule.visible = false
@@ -349,16 +428,34 @@ func _yeni_cizim(renk: Color) -> void:
 		else:
 			k = 2 + (0 if _enkaz < 6 else (1 if _enkaz < 14 else (2 if _enkaz < 26 else (3 if _enkaz < 40 else (4 if _enkaz < 62 else 5)))))
 			sol_a = clampf(float(ENKAZ_SURE - _enkaz) / 20.0, 0.0, 1.0)
+		if _palet_hd.visible:
+			var yanik := clampf(float(_enkaz)/ENKAZ_SURE,0,1)
+			var ton := renk if _enkaz<0 else Color("87574a").lerp(Color("282532"),yanik)
+			_govde.modulate = Color(ton,sol_a)
+			_palet_hd.modulate = Color(1,1,1,sol_a)
+			return
 		Sprites.show(_govde, "arac_yik_%d" % k, sola)
 		_govde.modulate = Color(renk, sol_a)
 		return
 	_kule.visible = true
 	var i := posmod(int(floor(_palet)), 6)
-	Sprites.show(_govde, "arac_h_%d" % i, sola)
-	if can <= CAN / 3 and Sprites.has("arac_hasar_kule_0"):
+	if _palet_hd.visible:
+		_kule.visible = false
+	else:
+		Sprites.show(_govde, "arac_h_%d" % i, sola)
+	if _palet_hd.visible:
+		_palet_hd.modulate = renk
+	elif can <= CAN / 3 and Sprites.has("arac_hasar_kule_0"):
 		Sprites.show(_kule, "arac_hasar_kule_%d" % ((_t >> 4) % 4), sola)
 	else:
 		Sprites.show(_kule, "arac_kule_%d" % i, sola)
+	if _palet_hd.visible:
+		_namlu_s.hide()
+		_alev_s.hide()
+		_ates_fazi = clampi((ALEV_KARE-_alev_t)/3,0,3) if _alev_t > 0 else -1
+		_alev_t = maxi(0,_alev_t-1)
+		_govde.modulate = renk
+		return
 	# namlu: kökte döner (sola bakınca dikey çevrilir ki baş aşağı olmasın), top atışında geri teper
 	Sprites.show(_namlu_s, "arac_namlu", false, sola)
 	_namlu_s.visible = true
@@ -407,3 +504,10 @@ func _draw() -> void:
 		var y := -50.0 + float((_t >> 4) & 1)
 		draw_colored_polygon(PackedVector2Array([Vector2(-5, y), Vector2(5, y), Vector2(0, y + 6)]), Color(0.06, 0.06, 0.1))
 		draw_colored_polygon(PackedVector2Array([Vector2(-3, y + 1), Vector2(3, y + 1), Vector2(0, y + 4)]), Color(1.0, 0.9, 0.4))
+
+static var _doku06: Texture2D
+
+static func _atlas06() -> Texture2D:
+	if not _doku06:
+		_doku06 = load("res://assets/hd/arac06.png")
+	return _doku06

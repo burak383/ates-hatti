@@ -141,10 +141,70 @@ func oku(yol:String):
 	var r := await istek(yol)
 	return r.data if r.ok else null
 
+var siliniyor := false
+
+func hesap_sil() -> bool:
+	if siliniyor or uid=="" or not await oturum():
+		return false
+	siliniyor=true
+	var ok := await _hesabi_kaldir()
+	siliniyor=false
+	return ok
+
+func _hesabi_kaldir() -> bool:
+	var kim := uid
+	var silinecek := {"players/"+kim:null}
+	var esler := {}
+	var kok := ".json?"+("ns=demo-ates830-default-rtdb&" if test else "")+"auth="+token.uri_encode()
+	for dal in ["links","requests","invites","blocks"]:
+		var sonuc := await istek(dal+"/"+kim)
+		if not sonuc.ok:
+			return false
+		if sonuc.data is Dictionary:
+			for es in sonuc.data:
+				silinecek[dal+"/"+kim+"/"+es]=null
+				esler[es]=true
+	for es in esler:
+		for dal in ["links","requests","invites"]:
+			silinecek[dal+"/"+es+"/"+kim]=null
+	for alan in ["host","guest",".value"]:
+		var yol := "codes" if alan==".value" else "rooms"
+		var sorgu := "&orderBy="+JSON.stringify("$value" if alan==".value" else alan).uri_encode()+"&equalTo="+JSON.stringify(kim).uri_encode()
+		var cevap := await _http(taban+"/"+yol+kok+sorgu,HTTPClient.METHOD_GET,"")
+		if not cevap.ok:
+			return false
+		if cevap.data is Dictionary:
+			for kod in cevap.data:
+				silinecek[yol+"/"+kod]=null
+				if yol=="rooms":
+					silinecek["public/"+kod]=null
+	var kayitlar := await _http(taban+"/"+kok,HTTPClient.METHOD_PATCH,JSON.stringify(silinecek))
+	if not kayitlar.ok:
+		return false
+	kodum=""
+	son_esler.clear()
+	sakla()
+	var hesap := await _http(auth.replace(":signUp",":delete")+"?key="+anahtar,HTTPClient.METHOD_POST,JSON.stringify({"idToken":token}))
+	if not hesap.ok:
+		return false
+	if dosya!="" and FileAccess.file_exists(dosya):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(dosya))
+	uid=""
+	ad=""
+	avatar=0
+	token=""
+	yenileme=""
+	bitis=0
+	return dosya=="" or not FileAccess.file_exists(dosya)
+
 func nabiz() -> bool:
+	if siliniyor:
+		return false
 	if not await oturum():
 		return false
 	await kisa_kod()
+	if siliniyor or uid=="":
+		return false
 	var p := {"name":ad,"avatar":avatar,"game":oyunda,"at":{".sv":"timestamp"}}
 	if kodum!="":
 		p.code = kodum
@@ -179,51 +239,3 @@ func oda() -> String:
 		if await yaz("rooms/"+kod,{"host":uid,"at":{".sv":"timestamp"}}):
 			return kod
 	return ""
-
-# v10.11: Çevrimiçi profili kalıcı olarak sil (mağaza kuralı: hesap silme uygulama içinde).
-# Kurallar izin verdiği ölçüde bu oyuncuya ait her kaydı siler, sonra Firebase anonim hesabını
-# kapatır ve cihazdaki oturum dosyasını temizler. Sonuç: hata yoksa true.
-func profili_sil() -> bool:
-	if not await oturum():
-		return false
-	var ben := uid
-	var basarili := true
-	var esler := {}
-	for t in ["links","requests","invites"]:
-		var d = await oku(t+"/"+ben)
-		if d is Dictionary:
-			for k in d.keys():
-				esler[str(k)] = true
-	for k in esler.keys():
-		# Karşı taraftaki kayıtlar önce: requests/k/ben silme izni bağ varken geçerli.
-		await sil("requests/"+k+"/"+ben)
-		await sil("invites/"+k+"/"+ben)
-		await sil("links/"+k+"/"+ben)
-		await sil("links/"+ben+"/"+k)
-		await sil("requests/"+ben+"/"+k)
-		await sil("invites/"+ben+"/"+k)
-	await sil("blocks/"+ben)
-	if kodum!="":
-		await sil("codes/"+kodum)   # kural güncellenmemişse sessizce kalır; kod artık boş bir kimliği gösterir
-	if not await sil("players/"+ben):
-		basarili = false
-	var r := await _http("https://identitytoolkit.googleapis.com/v1/accounts:delete?key="+anahtar if not test else auth.replace("accounts:signUp","accounts:delete")+"?key="+anahtar,
-		HTTPClient.METHOD_POST,JSON.stringify({"idToken":token}))
-	if not r.ok:
-		basarili = false
-	# Cihazdaki oturumu her durumda unut: bir sonraki çevrimiçi girişte yeni, boş bir profil açılır.
-	uid = ""
-	token = ""
-	yenileme = ""
-	bitis = 0
-	ad = ""
-	avatar = 0
-	kodum = ""
-	son_esler = {}
-	oyunda = false
-	if dosya!="" and FileAccess.file_exists(dosya):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(dosya))
-	if not basarili:
-		hata = "Profil silinirken bağlantı sorunu oldu. Bu cihazdaki profil silindi; sunucudaki kayıt için gizlilik sayfasındaki adrese yaz."
-	return basarili
-

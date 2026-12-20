@@ -152,7 +152,7 @@ static func _ham_sure(s: Dictionary) -> int:
 var _konusuyor := false
 func _ses_kes() -> void:
 	if _konusuyor:
-		DisplayServer.tts_stop()
+		Ses.studyo.kes(get_instance_id())
 		_konusuyor = false
 
 func _exit_tree() -> void:
@@ -163,12 +163,9 @@ func _satiri_ac() -> void:
 	_t = 0
 	_sure = maxi(60, int(_ham_sure(s) * _k))
 	_ses_kes()
-	if Ayar.telsiz_sesi and not Ses.muted and Ayar.ses_efekt>0 and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
-		var sesler := DisplayServer.tts_get_voices_for_language("en" if Dil.ingilizce() else "tr")
-		if not sesler.is_empty():
-			DisplayServer.tts_speak(str(s.metin),sesler[0],Ayar.ses_efekt*9,1.0,1.13)
-			_konusuyor = true
-			_sure = maxi(_sure,mini(420,str(s.metin).length()*4))
+	if not Ses.muted and Ses.studyo.oku(get_instance_id(),str(s.kim),str(s.metin)):
+		_konusuyor = true
+		_sure = maxi(_sure,mini(420,str(s.metin).length()*4))
 	_portre = s.portre
 	_yerles()
 	var ic := _gen - 16.0 - (PORTRE.x + 8.0 if _portre != null else 0.0)

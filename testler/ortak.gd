@@ -179,6 +179,7 @@ func _denetle() -> void:
 	p.aktif_son = d.frame
 	dene(q.aktif_saldiri("mor") and q.takim_son==d.frame and p.takim_son==d.frame,"takım salvosu")
 	q.koruma = 0
+	q.kalkan = 0
 	q.can.kalan = 1
 	q.canlar = 0
 	q.vur("zaman")
@@ -200,9 +201,16 @@ func _denetle() -> void:
 	p.tabanca.birlestir(Silahlar.ROKET,Silahlar.HIZLI)
 	dene(p.tabanca.birlesim==2,"kırıcı kuruldu")
 	p.tabanca._birlesim_at(p.global_position,0.0)
+	p.izli_fisek = 0
+	p.tabanca.isi = 95.0
+	p.tabanca.kilit = 0.5
+	p.atil_bekleme = 1.0
 	for kod in ["komando","hayalet","muhendis","kamuflaj","mor","oncu07","kizil","mavi"]:
 		p.aktif_son = d.frame-720
 		dene(p.aktif_saldiri(kod) and not p.aktif_saldiri(kod),"aktif saldırı "+kod)
+	dene(p.izli_fisek >= 3 and p.atil_bekleme == 0.0 and p.ikinci_atil,"uzmanlık: izli, yenileme ve çift atılma")
+	dene(p.tabanca.isi <= 45 and p.tabanca.kilit == 0.0 and p.tabanca.guc >= 2.0,"uzmanlık: ısı ve güç")
+	dene(p.koruma >= 1 and p.kalkan >= 1,"uzmanlık: koruma ve kalkan")
 	dene(not q.aktif_saldiri("mor"),"seyirci özel atış yapamaz")
 	for kahraman in ["komando","hayalet","muhendis"]:
 		dene(Gorunum.acik_mi(kahraman) and Gorunum.bul(kahraman).id==kahraman and Gorunum.PALETLER[kahraman].size()<=24,"seçim "+kahraman)
@@ -218,11 +226,37 @@ func _denetle() -> void:
 	await bekle(2)
 	p.bomba_son = d.frame-300
 	dene(p.yakin_destek() and not p.yakin_destek(),"bomba ve tekrar kilidi")
+	const Yan := preload("res://oyun/silah/ikincil.gd")
+	dene(Yan.veri(false,1).delici and Yan.veri(false,3).hasar > Yan.veri(false,1).hasar,"keskin nişancı seviyeleri")
+	dene(Yan.veri(true,1).alan > 0 and Yan.veri(true,3).alan > Yan.veri(true,1).alan,"plazma alan yükseltmesi")
+	var ilk_atis: int = d.atis
+	p.ikincil_son = d.frame - 180
+	tus[0] = Girdi.SELECT | Girdi.ATES | Girdi.YUKARI
+	await bekle(3)
+	dene(d.atis == ilk_atis + 1 and not Yan.at(p,true),"keskin atış ve ikincil kilidi")
+	tus[0] = 0
+	await bekle(2)
+	p.ikincil_son = d.frame - 180
+	tus[0] = Girdi.SELECT | Girdi.ATES | Girdi.ASAGI
+	await bekle(3)
+	dene(d.atis == ilk_atis + 2 and d.frame - p.ikincil_son < 8,"plazma tuşu")
+	tus[0] = 0
 	var kalan: int = p.canlar
 	d._can_odunc(q)
 	dene(q.canli() and p.canlar==kalan-1, "mevcut can paylaşımı")
 	oyun._bolumu_kapat()
 	await bekle(3)
 	dene(oyun.dunya==null,"bölümü güvenle kapat")
+	var ayar_test := preload("res://game/goruntu_butcesi.gd").new()
+	for hz in [60,90,120]:
+		ayar_test.sifirla()
+		ayar_test.geri = 12
+		for i in 2:
+			dene(ayar_test.karar(hz * 0.7,hz,1,1)==1,"kısa düşüş yok sayılır")
+		dene(ayar_test.karar(hz * 0.7,hz,1,1)==0,"yükte kalite kısılır")
+		for i in 11:
+			ayar_test.karar(hz,hz,0,1)
+		dene(ayar_test.karar(hz,hz,0,1)==1,"kararlı hızda kalite döner")
+	dene(Engine.physics_ticks_per_second == 60,"fizik 60 Hz")
 	print("ORTAK ",say-hata,"/",say," hata=",hata)
 	get_tree().quit(1 if hata else 0)

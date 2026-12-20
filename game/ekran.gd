@@ -6,7 +6,7 @@
 ##     stay crisp and evenly sized, only their edges get a 1-px blend.
 ## kontroller.cfg [ekran] olcek="tam" uses only whole-number scaling (black
 ## borders on 1080p), olcek="keskin" (default) fills the screen.
-## F11 / Alt+Enter toggles fullscreen, Esc quits (outside the editor).
+## F11 / Alt+Enter toggles fullscreen, Esc pauses or goes back.
 ## v3.0 HD-2D: the game's 426x240 picture is rendered at a whole multiple of
 ## its size, as close to the screen as possible (720p 3x, 1080p 4x, 1440p
 ## 6x, 4K 9x): pixel art stays pixel art, but turned / scaled things,
@@ -227,7 +227,14 @@ func _ayar_degisti() -> void:
 
 
 ## Fits the game picture into the window, centred, keeping 16:9.
+var _gelecek_hd := false
+
+func _process(_delta:float)->void:
+	if _gelecek_hd != ((Ayar.evren in [32,64] or Ayar.evren_modu in [0,64]) and Ayar.hd_etkin()):
+		_yerlestir()
+
 func _yerlestir() -> void:
+	_gelecek_hd = (Ayar.evren in [32,64] or Ayar.evren_modu in [0,64]) and Ayar.hd_etkin()
 	var pencere_tam := get_viewport().get_visible_rect().size
 	# v5.52: çentik / ana ekran çubuğu olan telefonlarda resim güvenli alana sığdırılır
 	# (HUD de resmin içinde olduğundan çentiğin altında kalmaz); artan yer siyah bant.
@@ -247,6 +254,9 @@ func _yerlestir() -> void:
 	# tier's cap (v5.61: DÜŞÜK 1x, ORTA 3x, YÜKSEK 6x). What is left over
 	# (kalan) is a small non-integer step that the shader smooths "sharp bilinear".
 	var yeni := clampi(int(floorf(k + 0.01)), 1, Ayar.ic_azami()) if Ayar.hd_etkin() else 1
+	# HD tamponu. Mantıksal koordinatlar, güvenli alan ve fizik değişmez.
+	if _gelecek_hd:
+		yeni=clampi(ceili(k-.01),3,Ayar.ic_azami())
 	if yeni != ic or vp.size != OYUN * yeni:
 		ic = yeni
 		vp.size = OYUN * ic
@@ -365,10 +375,20 @@ func _liste_girdisi(e: InputEvent) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if yerel and is_instance_valid(yerel.ana) and is_instance_valid(yerel.ana.dunya):
+		var gecit = yerel.ana.dunya.gecitler
+		if gecit!=null and gecit.girdi(event,self):
+			get_viewport().set_input_as_handled()
+			return
 	if yerel and yerel.acik:
 		if yerel.girdi(event):
 			get_viewport().set_input_as_handled()
 		if yerel.panel.visible or yerel.konuk() or get_viewport().is_input_handled():
+			return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_UP,KEY_DOWN,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] and not event.alt_pressed:
+		var ana = vp.get_child(0) if vp.get_child_count() else null
+		if ana and ana.has_method("mola_tusu") and ana.mola_tusu(event.keycode):
+			get_viewport().set_input_as_handled()
 			return
 	# v5.52: dokunma (ve fare) -> önce dokunmatik düğmeler, sonra menü satırları
 	var dokun := event is InputEventScreenTouch or event is InputEventScreenDrag
@@ -400,9 +420,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Ayar.kaydet()
 		get_viewport().set_input_as_handled()
 	elif event.keycode == KEY_ESCAPE:
-		# menus use Esc as "back"; elsewhere it quits (outside the editor)
+		# Esc hiçbir ekranda masaüstü uygulamasını kapatmamalı.
 		var oyun: Node = vp.get_child(0) if vp.get_child_count() > 0 else null
-		if oyun and oyun.has_method("esc") and oyun.esc():
-			get_viewport().set_input_as_handled()
-		elif not OS.has_feature("editor") and not OS.has_feature("mobile"):
-			Ses.guvenli_cikis()
+		if oyun and oyun.has_method("esc"):
+			oyun.esc()
+		get_viewport().set_input_as_handled()

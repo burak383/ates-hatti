@@ -8,6 +8,13 @@ var _sola := true
 var _havada := false
 
 
+var _hazir := 0
+
+func _draw() -> void:
+	if not olu and _hazir>0:
+		preload("res://oyun/dusman/takim.gd").hamle_isareti(self,-1.0 if _sola else 1.0,_hazir)
+
+
 func kur() -> void:
 	puan = 500
 	can.kur(4)
@@ -30,18 +37,27 @@ func davran(delta: float) -> void:
 		anahtar = "uzayli_zipla"
 		kod_attr = 0x40 if _sola else 0
 		return
+	if _hazir>0:
+		_hazir -= 1
+		queue_redraw()
+		yuru(0.,0.,delta,15.,G)
+		if _hazir==0 and is_on_floor():
+			_havada = true
+			velocity = Vector2((-1.0 if _sola else 1.0) * 120.0, -216.0)
+			dunya.ses("creature_jump")
+		return
 	if o:
 		_sola = o.global_position.x < global_position.x
 	yuru(-1.0 if _sola else 1.0, 45.0, delta, 15.0, G)
 	if o and _t > 70 and is_on_floor():
 		var d: float = absf(o.global_position.x - global_position.x)
 		if d < 110 and d > 30:
-			_havada = true
-			velocity = Vector2((-1.0 if _sola else 1.0) * 120.0, -216.0)
-			dunya.ses("creature_jump")
+			_hazir = 12
+			queue_redraw()
 	anahtar = "uzayli_yuru_%d" % ((_t >> 3) % 6)
 	kod_attr = 0x40 if _sola else 0
 
 
 func oldu() -> void:
+	queue_redraw()
 	patla()

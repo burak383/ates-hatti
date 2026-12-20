@@ -106,3 +106,21 @@ func _ciz() -> void:
 				dunya.kivilcim(p)
 		_olum_t += 1
 	super._ciz()
+
+
+func _hd_goster() -> void:
+	if _olum_t >= 0:
+		_hd_poz(true,12,Vector2.ZERO)
+		var toplam := 0
+		for sure in OLUM_SURE:
+			toplam += sure
+		var t := clampf(float(_olum_t - 1) / (toplam - 1),0.0,1.0)
+		_hd_birim.scale.y *= 1.0-0.58*t
+		_hd_birim.modulate = Color(1.0,1.0-t*0.55,1.0-t*0.7,1.0-t*t)
+		return
+	var n := 8 + (int(_yol / YURU_ADIM) % 4)
+	if _duruyor > 0:
+		n = 12 if _duruyor > 24 else (13 if _duruyor > 14 else 15)
+		if _duruyor in [14,13] and Erisim.flas_kademe() == Erisim.FLAS_NORMAL:
+			n = 14
+	_hd_poz(true,n,Vector2.ZERO)

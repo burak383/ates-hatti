@@ -1,11 +1,97 @@
-v10.11 (Burak): Uygulama icinden cevrimici profil silme (App Store 5.1.1(v) / Google Play hesap silme kurali).
-Cevrimici > PROFIL > PROFILI SIL > onay ekrani > EVET, KALICI OLARAK SIL. Bulut830.profili_sil(): arkadas baglari, istekler,
-davetler (iki yonlu), engeller, arkadas kodu (codes/<kod>), players/<uid> silinir; Firebase anonim hesap accounts:delete ile
-kapatilir; user://ag830.json silinir. firebase/database.rules.json: codes/<kod> sahibi tarafindan silinebilir
-(kural Firebase'e yeniden yuklenmezse kod kaydi kalir, artik var olmayan bir kimligi gosterir). Hikaye, kredi ve satin almalar
-etkilenmez. Android kod 71, surum 10.11.
+v12.12 (Burak birlestirme): Volkan'in v12.12'si alindi (kendi hesap silme ozelligi dahil). Ustune yine: Tek Vurus aciklamasindan 'Contra' kaldirildi; codemagic.yaml Burak'in calisan hali (fetch-signing-files + ios_imza, Godot 4.8 macOS arm64 indirme, XCODE HATALARI dokumu).
 
-v10.10 (Burak birlestirme): Volkan'in v10.10'u alindi. Ustune yine: Tek Vurus aciklamasindan 'Contra' kaldirildi; codemagic.yaml Burak'in calisan hali (fetch-signing-files + ios_imza, Godot 4.8 macOS arm64 indirme, XCODE HATALARI dokumu).
+v12.12 HD ana menü, Esc duraklatma, özel yetenek ve saldırı zincirleri
+Mobil yapı 101.
+
+v12.11 Patron saldırıları, parçalanabilir dekor, hava ve silah efektleri
+Mobil yapı 100.
+
+v12.10 HD karakter hareketleri, çevre ışığı ve patlamalar
+Mobil yapı 99.
+
+v12.09 On iki yeni HD patron ve hareketli çevre
+Mobil yapı 98.
+
+v12.08 HD sahne ve animasyon geçişleri
+Mobil yapı 97.
+
+v12.07 Organik patronlar ve ikmal çizimleri HD
+Mobil yapı 96.
+
+v12.06 HD araçlar, mekanik patronlar ve ateş efektleri
+Mobil yapı 95.
+
+v12.05 Demir Komiser, Kar Mekaniği ve Son Muhafız için HD zırh ve kırılma
+Mobil yapı 94.
+
+v12.04 HD dron, bombacı, nişancı ve örümcek robot
+Mobil yapı 93.
+
+v12.03 HD piyade ve patron istihbarat kartları
+Mobil yapı 92.
+
+v12.02 HD ana evren ve geçici zaman kırılmaları
+Mobil yapı 91.
+
+v12.01 32 bit • Işık, atmosfer ve yüzeyler
+Mobil yapı 90.
+
+v12.00 Üç Evren
+Mobil yapı 89.
+
+v11.90 Denge ve cihaz kontrolleri
+Mobil yapı 88.
+
+v11.80 Mobil verim ve pil
+Mobil yapı 87.
+
+v11.70 Alternatif sonlar
+Mobil yapı 86.
+
+v11.60 Günlük görevler ve sıralama
+Mobil yapı 85.
+
+v11.50 Menü ve bölüm haritası
+Mobil yapı 84.
+
+v11.40 Patron serisi ve hayatta kalma
+Mobil yapı 83.
+
+v11.30 Gizli operasyonlar ve yollar
+Mobil yapı 82.
+
+v11.20 Silah geliştirmeleri ve alternatif ateş
+Mobil yapı 81.
+
+v11.10 Kahraman yetenekleri ve kişilikleri
+Mobil yapı 80.
+
+v11.00 Savaşta evren değiştirme ve eşli oyun
+Mobil yapı 79.
+
+v10.90 Dinamik ses ve müzik
+Mobil yapı 78.
+
+v10.80 Sekiz araç görevi
+Mobil yapı 77.
+
+v10.70 Patron sunumu ve zırh evreleri
+Mobil yapı 76.
+
+v10.60 Düşmanların birlikte hareket etmesi ve saldırı işaretleri
+Mobil yapı 75.
+
+v10.50 Arcade, modern ve akıllı mobil kontrol profilleri
+Mobil yapı 74.
+
+v10.40 Eğimler, bitki örtüsü ve yaşayan çevre
+Mobil yapı 73.
+
+v10.30 Silah geri bildirimi, yüzeyler ve titreşim
+Mobil yapı 72.
+
+v10.20 Karakterin ağırlık aktarımı, silah tutuşu, iniş ve tepki pozları
+Mobil yapı 71.
 
 v10.10 Arşiv zırhları, gelecek ışıkları ve evrenlere özgü sahne katmanları
 Mobil yapı 70.

@@ -31,5 +31,6 @@ func _kur() -> void:
 	ayar = {"yelpaze": {"adet": 7, "aci": 0.18, "v": 1.6, "tekrar": 2}, "lazer": {"alcak": false}}
 	yagmur_attrs = 2
 	yardimci = "drone"
+	zincir = {"lazer": "yelpaze"}
 	saldiri_1 = ["lazer", "yagmur", "yelpaze", "lazer", "cagir"]
 	saldiri_2 = ["lazer", "yagmur", "lazer", "yelpaze", "cagir", "lazer"]

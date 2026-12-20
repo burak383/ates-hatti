@@ -154,6 +154,17 @@ class Ust extends Node2D:
 	var hazir := false
 
 	func _ready() -> void:
+		_hd_yuz = Sprite2D.new()
+		_hd_yuz.hide()
+		_hd_yuz.centered = false
+		_hd_yuz.region_enabled = true
+		_hd_yuz.region_rect = Rect2(109,630,99,95)
+		_hd_yuz.scale = Vector2(22.0/99.0,20.0/95.0)
+		_hd_yuz.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://oyun/oyuncu/hd_komando.gdshader")
+		_hd_yuz.material = mat
+		add_child(_hd_yuz)
 		for p in Ayar.KARAKTER_ONEK:
 			portre[p] = load("res://assets/v36/hud/portre_%s.png" % p)
 			portre[p + "_2"] = load("res://assets/v36/hud/portre_%s_2.png" % p)
@@ -169,6 +180,7 @@ class Ust extends Node2D:
 	var kx := 33.0 if not Gosterge.ESKI_HUD_V554 else 30.0    # etiket / kalp sütununun soldan yeri
 
 	func _draw() -> void:
+		_hd_yuz.hide()
 		# a soft shade along the top (no boxes over the game)
 		if golge:
 			for y in 30:
@@ -209,7 +221,7 @@ class Ust extends Node2D:
 							_pip(Vector2(X.call(30.0 + i * 7, 5.0), 14) + sk, j < hp, j)
 				var ex := kx + maxf(30.0, hp_max * (12.0 if yeni else 7.0) if hp_max > 1 else 0.0) + (9.0 if yeni else 6.0)
 				var ikon_ad: String = SilahIkon.SILAH[silah] if silah < SilahIkon.SILAH.size() else "normal"
-				var bw: float = 34.0 if SilahIkon.resim_var(ikon_ad) else 20.0     # v5.42: resimli silah geniş çerçeve
+				var bw: float = 34.0 if Ayar.evren == 64 or SilahIkon.resim_var(ikon_ad) else 20.0     # v5.42: resimli silah geniş çerçeve
 				_amblem(Vector2(X.call(ex, bw), 4), renkler[silah], harfler[silah], ikon_ad, bw)
 				# v5.19: yeni silahta rozet beyaz parlar ve silah renginde bir halka
 				# dışarı doğru genişleyip söner.
@@ -321,7 +333,27 @@ class Ust extends Node2D:
 		draw_rect(Rect2(r.position.x + 1, r.position.y + 1, r.size.x - 2, 1), Color(1, 1, 1, 0.12))
 
 	## v5.54: kit çerçeveli portre: p = çerçevenin sol üstü (26x25), iç alan 20x17 (x 3, y 4).
+	var _hd_yuz: Sprite2D
+	var _hd_kim := ""
+
 	func _portre_kit(p: Vector2) -> void:
+		if Ayar.evren == 64:
+			if not _hd_yuz.texture:
+				_hd_yuz.texture = load("res://assets/hd/komando.png")
+			var kim := Gorunum.secili(no)
+			if _hd_kim != kim:
+				_hd_kim = kim
+				var ton := Color(preload("res://oyun/oyuncu/hd_komando.gd").COLOURS.get(kim,"ff392b"))
+				_hd_yuz.material.set_shader_parameter("ton",ton)
+				_hd_yuz.material.set_shader_parameter("ozgun",kim == "kizil")
+			_hd_yuz.modulate = Color(1,1,1,0.4) if disarida else Color.WHITE
+			_hd_yuz.position = p + Vector2(2,2)
+			_hd_yuz.show()
+			var vurgu := Gorunum.isik_rengi(no)
+			draw_rect(Rect2(p,Vector2(26,25)),Color("101927"))
+			draw_rect(Rect2(p+Vector2.ONE,Vector2(24,23)),vurgu,false,0.8)
+			draw_rect(Rect2(p+Vector2(3,22),Vector2(20,1)),vurgu)
+			return
 		var ic := Rect2(p + Vector2(3, 4), Vector2(20, 17))
 		for y in int(ic.size.y):
 			draw_rect(Rect2(ic.position.x, ic.position.y + y, ic.size.x, 1),
@@ -467,6 +499,12 @@ class Ust extends Node2D:
 			_amblem_kit(p, renk, harf, ikon, bw)
 			return
 		var r := Rect2(p, Vector2(bw, 20))
+		if Ayar.evren == 64 and ikon in SilahIkon.SILAH:
+			draw_rect(r.grow(2),Color("0a1320"))
+			draw_rect(r.grow(1),renk.lightened(0.2),false,0.8)
+			draw_rect(r,Color("15263a").lerp(renk,0.1))
+			SilahIkon.hd_ciz(self,ikon,r.grow(-0.5))
+			return
 		# wings behind the slot
 		for y in AMBLEM.size():
 			var row: String = AMBLEM[y]
@@ -503,6 +541,12 @@ class Ust extends Node2D:
 	## v5.54: kit çerçeveli silah yuvası: p = iç alanın sol üstü (bw x 20), çerçeve dışarı taşar (9 dilim).
 	func _amblem_kit(p: Vector2, renk: Color, harf: String, ikon: String, bw: float) -> void:
 		var r := Rect2(p, Vector2(bw, 20))
+		if Ayar.evren == 64 and ikon in SilahIkon.SILAH:
+			draw_rect(r.grow(2),Color("0a1320"))
+			draw_rect(r.grow(1),renk.lightened(0.2),false,0.8)
+			draw_rect(r,Color("15263a").lerp(renk,0.1))
+			SilahIkon.hd_ciz(self,ikon,r.grow(-0.5))
+			return
 		for y in 20:
 			draw_rect(Rect2(p.x, p.y + y, bw, 1), renk.darkened(0.55).lerp(renk.darkened(0.8), y / 20.0))
 		draw_rect(Rect2(p.x, p.y, bw, 1), renk.darkened(0.2))
@@ -558,6 +602,11 @@ class Cubuklar extends Node2D:
 				c = Color("ffa030")
 			var ts := tx.get_size()
 			draw_texture_rect_region(tx, Rect2(ix, iy, px, ih), Rect2(0, 0, ts.x * f, ts.y), c)
+		if Ayar.evren == 64:
+			draw_rect(Rect2(ix, iy, px, 1), Color(1,1,1,0.42))
+			for bolme in range(1, 10 if tek else 4):
+				var sinir := ix + roundf(iw * bolme / (10.0 if tek else 4.0))
+				draw_rect(Rect2(sinir,iy,0.75,ih),Color(0.04,0.02,0.09,0.75))
 		if tek:
 			draw_texture(fr, Vector2(fx, fy))
 		else:
@@ -620,7 +669,7 @@ var lives_flash := 0
 var title_timer := 0
 var warn_timer := 0
 var perde: ColorRect     # dims the game while paused
-var durak: Node2D
+var durak: Mola12
 var cubuk_ciz: Cubuklar
 var bar_name: Yazi
 var chip_tek := 1.0
@@ -665,9 +714,9 @@ func _ready() -> void:
 	kurdele2 = Kurdele.new()
 	kurdele2.visible = false
 	add_child(kurdele2)
-	durak = BaslikEkrani.Kutu.new()
-	durak.boyut = Vector2(288, 58)
-	durak.position = Vector2(ORTA - 144, 92)
+	durak = Mola12.new()
+	durak.position = Vector2(ORTA - 112, 56)
+	durak.z_index = 100
 	durak.visible = false
 	add_child(durak)
 	center = Yazi.new()
@@ -887,12 +936,38 @@ func set_paused(on: bool) -> void:
 	durak.visible = on
 	kurdele.visible = false
 	kurdele2.visible = false
-	center.boyut = Yazi.BUYUK if on else Yazi.KUCUK
-	center.position = Vector2(ORTA, 99)
-	center.text = "DURAKLATILDI" if on else ""
-	center.color = Color("fff2a0") if on else Color.WHITE
-	sub.position = Vector2(ORTA, 127)
-	sub.text = "START: DEVAM     SELECT: ANA MENÜ" if on else ""
+	center.text = ""
+	sub.text = ""
+	if on:
+		durak.sec(0)
+
+
+class Mola12 extends Node2D:
+	var satir := 0
+	func _ready() -> void:
+		for i in 4:
+			var y := Yazi.new()
+			y.hiza = Yazi.Hiza.ORTA
+			y.position = Vector2(112,[12,44,78,111][i])
+			y.text = ["DURAKLATILDI","DEVAM","ANA MENÜ","ESC / START"][i]
+			y.color = Color("ffcf7b") if i==0 else (Color("a9c6d4") if i==3 else Color.WHITE)
+			add_child(y)
+	func alan(i:int) -> Rect2:
+		return Rect2(15,35+i*34,194,28)
+	func bul(p:Vector2) -> int:
+		for i in 2:
+			if alan(i).has_point(p-position):
+				return i
+		return -1
+	func sec(i:int) -> void:
+		satir=i
+		queue_redraw()
+	func _draw() -> void:
+		draw_rect(Rect2(0,0,224,132),Color("091525f9"))
+		draw_rect(Rect2(0,0,224,132),Color("60869b"),false,1.0)
+		draw_rect(Rect2(70,0,84,2),Color("ff953e"))
+		for i in 2:
+			BaslikEkrani._dovme(self,alan(i),false,i==satir,0.0)
 
 
 func warning() -> void:
@@ -930,6 +1005,8 @@ var kart_t := 0
 var _kart_satir: Array[Yazi] = []
 const KART_SURE := 132
 var _kart_patron
+var _arma: Sprite2D
+const ARMALAR := ["MAKİNE","ORDU","DENEY","KOVAN","ELE GEÇMİŞ","EFSANE"]
 
 
 ## Shows boss `b`'s intelligence card (game/sahne/dosya.gd) under its bars.
@@ -965,6 +1042,22 @@ func dosya_goster(b) -> void:
 	zemin.position = Vector2(floorf(ORTA - w / 2.0), 46)
 	zemin.boyut = Vector2(w, 48 if h != "" else 34)
 	zemin.queue_redraw()
+	if _arma:
+		_arma.hide()
+	var grup := ARMALAR.find(taraf)
+	if Ayar.evren == 64 and grup >= 0 and w + 80 <= W - 8:
+		if not _arma:
+			_arma = Sprite2D.new()
+			_arma.texture = load("res://assets/hd/armalar.png")
+			_arma.region_enabled = true
+			_arma.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			kart.add_child(_arma)
+		_arma.region_rect = Rect2(grup % 3 * 512, floori(grup / 3.0) * 512, 512, 512)
+		_arma.scale = Vector2.ONE * (zemin.boyut.y - 4) / 512.0
+		zemin.position.x -= 40
+		zemin.boyut.x += 40
+		_arma.position = zemin.position + Vector2(22,zemin.boyut.y / 2)
+		_arma.show()
 	_kart_patron = b
 	kart_t = KART_SURE
 	kart.visible = true

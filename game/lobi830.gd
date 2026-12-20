@@ -364,29 +364,31 @@ func profil() -> void:
 		l._dugme(SEMBOL[i],Rect2(26+135*i,190,124,55),avatar_sec.bind(i),i==f.avatar)
 	l._dugme("SON OYNANANLAR",Rect2(26,270,390,52),liste.bind("son",0))
 	l._dugme("ENGELLENENLER",Rect2(435,270,395,52),liste.bind("blocks",0))
-	l._dugme("MENÜ",Rect2(26,335,500,46),menu)
-	l._dugme("PROFİLİ SİL",Rect2(540,335,290,46),profil_sil_sor)
+	l._dugme("MENÜ",Rect2(26,335,390,46),menu)
+	l._dugme("HESABI SİL",Rect2(435,335,395,46),sil_onay)
 
-# v10.11: uygulama içinden çevrimiçi profili silme (App Store / Google Play kuralı)
-func profil_sil_sor() -> void:
-	oturum += 1
-	ekran("PROFİLİ SİL")
-	l._yazi("Çevrimiçi profilin (oyuncu adın, avatarın, arkadaş kodun), arkadaş listen,\nistekler, davetler ve engellediklerin kalıcı olarak silinecek.\nHikâye ilerlemen, kredin ve satın aldıkların bu cihazda kalır.",Rect2(26,115,804,110),17)
-	l._dugme("VAZGEÇ",Rect2(26,250,390,56),profil)
-	l._dugme("EVET, KALICI OLARAK SİL",Rect2(435,250,395,56),profil_sil,true)
-	l.bilgi.text = "Bu işlem geri alınamaz."
+func sil_onay() -> void:
+	ekran("ÇEVRİMİÇİ HESABI SİL")
+	l._yazi("Profil, arkadaş kodu, ilişkiler ve odalar silinecek.",Rect2(26,123,800,42),19)
+	l._yazi("Bu işlem geri alınamaz. Yerel ilerlemen korunur.",Rect2(26,174,800,42),19)
+	l._dugme("VAZGEÇ",Rect2(26,274,380,54),profil,true)
+	l._dugme("KALICI OLARAK SİL",Rect2(425,274,405,54),sil_baslat)
+	l.bilgi.text="Yeniden çevrimiçi olursan yeni bir kimlik oluşturulur."
 
-func profil_sil() -> void:
-	oturum += 1
-	var n := oturum
-	ekran("PROFİLİ SİL")
-	l.bilgi.text = "Siliniyor…"
-	var ok := await f.profili_sil()
+func sil_baslat() -> void:
+	oturum+=1
+	var n:=oturum
+	ekran("HESAP SİLİNİYOR")
+	l.bilgi.text="Lütfen bekle…"
+	var ok:=await f.hesap_sil()
 	if n!=oturum:
 		return
-	iptal()
-	l._kapat()
-	l._sayfa("Çevrimiçi profilin silindi." if ok else f.hata)
+	if ok:
+		l.geri()
+		l.bilgi.text="Çevrimiçi hesabın silindi."
+	else:
+		sil_onay()
+		l.bilgi.text="Silme tamamlanamadı. Bağlantını kontrol edip tekrar dene."
 
 func avatar_sec(i:int) -> void:
 	var ad := alan.text

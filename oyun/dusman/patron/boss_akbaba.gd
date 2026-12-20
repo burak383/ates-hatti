@@ -304,7 +304,7 @@ func _makineli() -> void:
 					_end_act()
 					return
 				nisanla_ates(_nokta(NAMLU), 2)
-				dunya.ses("turret")
+				dunya.yonlu_ses("turret",global_position.x)
 				shots -= 1
 				t = 7
 

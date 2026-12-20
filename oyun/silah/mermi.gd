@@ -36,6 +36,7 @@ var _parlak: Sprite2D
 var _bitti := false
 var _sekis := 0
 var _iz: MermiIzi
+const Temas := preload("res://oyun/efekt/temas_izi.gd")
 var _delinen := []
 var _yuzey := Isabet.METAL           # v5.32: patla() kıvılcımının yüzeyi (isabette belirlenir)
 
@@ -83,12 +84,23 @@ func _yuzeye(_b: Node) -> void:
 	if _bitti:
 		return
 	var yer := global_position + hiz.normalized()*3
+	if dunya.cevre_izleri!=null and dunya.fizik.kod_px(yer)!=4:
+		dunya.cevre_izleri.duvar(yer)
 	var geri := -hiz.normalized()
+	# Yansımayı yüzeyin katı eksenine göre çiz. Mermi yönü ve hasarı değişmez.
+	if veri.tur == "lazer":
+		var enine: bool = dunya.fizik.kod_px(global_position + Vector2(-geri.x * 4.0,0)) in [2,3]
+		var normal := Vector2.RIGHT if enine else Vector2.UP
+		Temas.birak(dunya,yer,(-geri).bounce(normal),"yansima",veri.renk,0.095)
+	if veri.tur == "alev" and dunya.fizik.kod_px(yer) != 4:
+		Temas.birak(dunya,yer,-geri,"yanik",veri.renk,1.15)
 	if dunya.fizik.kod_px(yer)==4:
 		Parcacik.kivilcim(yer,Vector2.UP,4,Color("89deff"))
 	elif dunya.tema in ["orman","yaban","tren"] or dunya.bolum_no==1:
+		Temas.birak(dunya,yer,-geri,"tahta",Color("c58b47"),0.27)
 		Parcacik.kivilcim(yer,geri,3,Color("ce995b"))
 	elif dunya.tema in ["col","kalinti","magara","buzul"]:
+		Temas.birak(dunya,yer,-geri,"tas",Color("b7adb1"),0.21)
 		Parcacik.duman(yer,2,Color("aea3969c"))
 	else:
 		Parcacik.kivilcim(yer,geri,4,Color("ffde8c"))
@@ -105,6 +117,9 @@ func _physics_process(delta: float) -> void:
 			monitoring = true
 		return
 	omur += delta
+	if veri.kimlik == "plazma" and omur >= 0.72:
+		patla()
+		return
 	match veri.tur:
 		"gudumlu":
 			_gudum(delta)
@@ -120,6 +135,8 @@ func _physics_process(delta: float) -> void:
 	if sarmal!=0:
 		position += hiz.orthogonal().normalized()*sarmal*10.0*(sin(omur*24)-sin((omur-delta)*24))
 	position += hiz * delta
+	if dunya.cevre_izleri!=null:
+		dunya.cevre_izleri.mermi(global_position)
 	# bir alana girip de henüz vurmadıysa (patronun kaba kutusu) her kare yeniden dene
 	for a in get_overlapping_areas():
 		_alana_degdi(a)
@@ -156,7 +173,12 @@ func _physics_process(delta: float) -> void:
 			dunya.efektler.add_child(_iz)
 		_iz.ekle(global_position)
 	_kimlik_dumani()
+	if veri.kimlik == "plazma":
+		_parlak.scale *= 1.0 + 0.22 * sin(omur * 18.0)
+		_parlak.modulate = Color(0.50,1.28,1.48)
 	if veri.tur == "alev":
+		if dunya.frame % 3 == 0:
+			Temas.birak(dunya,global_position,hiz,"ates",veri.renk,0.17)
 		_parlak.scale = Vector2.ONE * veri.olcek * (1.0 + 0.15 * sin(omur * 48.0))
 	elif veri.tur == "simsek":
 		_parlak.modulate = Color(0.7, 1.0, 1.0) * (1.2 + 0.4 * sin(omur * 90.0))
@@ -184,7 +206,17 @@ func _alana_degdi(a: Area2D) -> void:
 		# v5.32: yüzeye göre renkli, mermi yönünün tersine saçılan kıvılcım
 		_yuzey = Isabet.KALKAN if Isabet.sekme_bayragi else Isabet.yuzey(hk)
 		Isabet.sekme_bayragi = false
-		if veri.delici and hk.get("patron") != true:
+		if _yuzey == Isabet.KALKAN or (_yuzey == Isabet.METAL and hk.get("patron") == true):
+			Temas.birak(dunya,global_position,hiz,"zirh",Color("9aaabb"),0.26)
+		elif _yuzey == Isabet.ORGANIK:
+			Temas.birak(dunya,global_position,hiz,"organik",Color("d68663"),0.16)
+		if veri.kimlik == "yayilim" and _yuzey != Isabet.KALKAN:
+			Temas.birak(dunya,global_position,hiz,"yayilim",Color("ffd994"),0.14)
+		if veri.kimlik == "plazma":
+			_delinen.append(hk)
+		var durdur: bool = veri.kimlik == "keskin" and (_yuzey == Isabet.KALKAN or _delinen.size() >= veri.seviye)
+		if veri.delici and hk.get("patron") != true and not durdur:
+			Temas.birak(dunya,global_position,hiz,"delici",Color("bcffff"),0.135)
 			# lazer 3: delip geçer
 			_delinen.append(hk)
 			_vurus_efekti()
@@ -200,7 +232,21 @@ func patla() -> void:
 	if _bitti:
 		return
 	_bitti = true
-	if veri.tur == "roket":
+	if veri.kimlik == "plazma":
+		# İlk hedef doğrudan hasarı aldı. Aynı hedefi iki kere vurma;
+		# duvarın arkasına geçen bir alan hasarı üretme.
+		var merkez_p := global_position - hiz.normalized() * 4.0
+		Temas.birak(dunya,global_position,hiz,"basinc",veri.renk,0.18)
+		_vurus_efekti()
+		for aday in dunya.alan_icindeki_hedefler(merkez_p,veri.alan):
+			if aday in _delinen or merkez_p.distance_to(aday.global_position) > veri.alan:
+				continue
+			var isin := PhysicsRayQueryParameters2D.create(merkez_p,aday.global_position,Katman.bit(Katman.ZEMIN))
+			isin.hit_from_inside = true
+			if get_world_2d().direct_space_state.intersect_ray(isin).is_empty():
+				aday.vur(1 if veri.seviye < 3 else 2,self)
+	elif veri.tur == "roket":
+		Temas.birak(dunya,global_position,hiz,"basinc",Color("ffbd70"),0.21)
 		dunya.patlama(global_position, true)
 		_vurus_efekti()
 		for a in dunya.alan_icindeki_hedefler(global_position, veri.alan if veri.alan > 0.0 else ROKET_ALAN):
@@ -272,6 +318,9 @@ func _kimlik_dumani() -> void:
 ## v5.32: isabet / zemin kıvılcımı: silaha ve seviyeye göre parça sayısı,
 ## mermi yönünün tersine saçılma (Isabet, Parcacik.vurus).
 func _vurus_efekti() -> void:
+	if Ayar.evren == 64 and not Erisim.sakin() and not Erisim.yumusak():
+		var sure := 0.21 if veri.kimlik in ["roket","plazma","alev","sekme"] else 0.14
+		Temas.birak(dunya,global_position,hiz,"hd_"+veri.kimlik,veri.renk,sure)
 	if veri.tur == "lazer":
 		Parcacik.kivilcim(global_position,-hiz.normalized(),3,veri.renk)
 	if veri.tur == "roket":
@@ -338,6 +387,7 @@ func _zincir(ilk) -> void:
 		if sahip != null:
 			dunya.oyuncu_say(sahip.no, "isabet")
 		vurulan.append(best)
+		Temas.birak(dunya,best.global_position,hiz,"zincir",veri.renk,0.15)
 		noktalar.append(best.global_position)
 		son = best
 	var ef := ZincirIz.new()

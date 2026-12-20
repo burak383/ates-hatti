@@ -25,6 +25,7 @@ func _kur() -> void:
 	ayar = {"ates": {"sayi": 4, "ara": 9, "hiz": 2}, "bomba": {"sayi": 3},
 		"yelpaze": {"adet": 6, "aci": 0.24, "v": 1.5, "tekrar": 2}}
 	yagmur_attrs = 1
+	zincir = {"hucum": "sicra"}
 	saldiri_1 = ["hucum", "ates", "yagmur", "sicra", "bomba"]
 	saldiri_2 = ["hucum", "sicra", "yelpaze", "yagmur", "ates", "hucum"]
 	temas = {"hucum": [2], "sicra": [2]}

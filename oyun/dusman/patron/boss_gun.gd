@@ -54,7 +54,7 @@ func davran(_delta: float) -> void:
 		var from := pos + Vector2(cos(a), -sin(a)) * 17.0
 		if p:
 			nisanla_ates(from, 1)
-			dunya.ses("turret")
+			dunya.yonlu_ses("turret",global_position.x)
 		firing_delay = ates_arasi(200)
 
 

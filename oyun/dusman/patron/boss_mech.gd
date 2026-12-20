@@ -230,7 +230,7 @@ func _cannon() -> void:
 		return
 	var muzzle := pos + Vector2(-64, -44 - 40 + 14)
 	nisanla_ates(muzzle, 2)
-	dunya.ses("turret")
+	dunya.yonlu_ses("turret",global_position.x)
 	shots_left -= 1
 	delay = 22
 	if shots_left <= 0:
@@ -310,7 +310,7 @@ func _plasma() -> void:
 	for i in n:
 		var v := base.rotated(deg_to_rad((i - (n - 1) / 2.0) * 16.0))
 		var b = dunya.dusman_mermisi(from, (v) * 60.0, tur)
-	dunya.ses("enemy_fire")
+	dunya.yonlu_ses("enemy_fire",global_position.x)
 	dunya.salla(3 / 60.0)
 	delay = ates_arasi(46)
 	evre = 1

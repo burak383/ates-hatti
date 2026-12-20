@@ -27,6 +27,8 @@ func _kur() -> void:
 	saldiri_1 = ["yelpaze", "fuze", "dalis", "bomba", "cagir"]
 	saldiri_2 = ["yelpaze", "dalis", "fuze", "bomba", "dalis", "yelpaze"]
 	if Ayar.zorluk == Ayar.ZOR:
+		# Dron ve füze saldırıları arasında kaçış alanı bırak.
+		saldiri_1 = ["yelpaze", "fuze", "dalis", "bomba"]
 		ayar.dalis.merge({"alt_sinir": 68.0, "uyari": 45}, true)
 		ayar.fuze.merge({"bosluk": 78.0, "uyari": 46}, true)
 		saldiri_2 = ["yelpaze", "dalis", "fuze", "bomba", "yelpaze"]

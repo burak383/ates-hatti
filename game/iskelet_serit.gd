@@ -76,6 +76,7 @@ var _haz_poz := "hazirla"
 var _sald_t := 99.0             # saldırı başlayalı beri süre
 var _sald_tut := 0.0
 var _isabet_h := 0.0
+var _isabet_artik := 0.0
 var _isabet_v := 0.0
 var _son_parla := 0
 var _olum_t := 0.0
@@ -220,9 +221,32 @@ func _pozlari_derle() -> void:
 		_poz[ad] = liste
 
 
+const ZIRH := preload("res://game/zirh05.gd")
+var _zirh: Node2D
+var _zirh_no := -1
+var _hd08 := false
+var _kabartma: ShaderMaterial
+
 ## Geçerli klasörün Idle karesinden örgüyü ve kemik ağırlıklarını kurar.
 func _yukle(k: String) -> void:
 	_klasor_son = k
+	var once := _zirh_no
+	_zirh_no = ZIRH.tip(k)
+	if _zirh_no >= 0:
+		if not _zirh:
+			_zirh = ZIRH.new()
+			_ic.add_child(_zirh)
+		_zirh.kur(_poli,_zirh_no)
+	elif once >= 0:
+		_zirh.kapat()
+		_poli.material = null
+	_hd08 = Ayar.evren == 64
+	if _zirh_no < 0:
+		if _hd08 and not _kabartma:
+			_kabartma = ShaderMaterial.new()
+			_kabartma.shader = preload("res://game/kabartma08.gdshader")
+		_poli.material = _kabartma if _hd08 else null
+	_poli.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if _hd08 or _veri.get("filtre", "dogrusal") == "dogrusal" else CanvasItem.TEXTURE_FILTER_NEAREST
 	anim = ""
 	var o := _orgu(k)
 	if o.is_empty():
@@ -245,6 +269,8 @@ func _isik_donat(p: Polygon2D) -> void:
 	var o := _orgu(klasor)
 	if o.is_empty():
 		return
+	p.texture_filter = _poli.texture_filter
+	p.material.set_shader_parameter("zirh_no",_zirh_no)
 	p.texture = o["tex"]
 	p.polygon = o["pts"]
 	p.uv = o["uv"]
@@ -255,8 +281,18 @@ func _isik_donat(p: Polygon2D) -> void:
 
 
 func _orgu(k: String) -> Dictionary:
-	if _orgu_onbellek.has(k):
-		return _orgu_onbellek[k]
+	var tip := ZIRH.tip(k)
+	var anahtar := k + "#hd" if tip >= 0 else k
+	if tip >= 0 and not _orgu_onbellek.has(anahtar):
+		var dosya := "patron06" if tip >= 4 else "zirh05"
+		if tip >= 17:
+			dosya = ["doga09","arac09","zihin09"][(tip-17)/4]
+		elif tip >= 8:
+			dosya = "kovan07" if tip >= 12 and tip < 16 else "organik07"
+		var atlas: Texture2D = load("res://assets/hd/%s.png" % dosya)
+		_orgu_onbellek[anahtar] = _orgu_uret(Image.create_empty(kare,kare,false,Image.FORMAT_RGBA8),atlas,true)
+	if _orgu_onbellek.has(anahtar):
+		return _orgu_onbellek[anahtar]
 	var t0 := Olcum.basla()
 	var sonuc := {}
 	var tex := Serit.doku(k, _veri.get("kare_ad", "Idle"))
@@ -275,7 +311,7 @@ func _orgu(k: String) -> Dictionary:
 	return sonuc
 
 
-func _orgu_uret(img: Image, tex: ImageTexture) -> Dictionary:
+func _orgu_uret(img: Image, tex: Texture2D, tam := false) -> Dictionary:
 	var g := int(_veri.get("izgara", 8))
 	var w := img.get_width()
 	var h := img.get_height()
@@ -288,7 +324,7 @@ func _orgu_uret(img: Image, tex: ImageTexture) -> Dictionary:
 	var polys: Array = []
 	for cy in ny:
 		for cx in nx:
-			if not _hucre_dolu(img, cx * g, cy * g, g):
+			if not tam and not _hucre_dolu(img, cx * g, cy * g, g):
 				continue
 			var koseler := [Vector2i(cx, cy), Vector2i(cx + 1, cy), Vector2i(cx, cy + 1), Vector2i(cx + 1, cy + 1)]
 			var v: Array = []
@@ -336,7 +372,7 @@ func goster(ad: String, _i: int) -> void:
 	if not _hazir:
 		visible = false
 		return
-	if klasor != _klasor_son:
+	if klasor != _klasor_son or _hd08 != (Ayar.evren == 64):
 		_yukle(klasor)
 	if _poli.texture == null:
 		visible = false
@@ -401,11 +437,18 @@ func _physics_process(_delta: float) -> void:
 	if parla > _son_parla and _durum != "Death":
 		_isabet_v = clampf(_isabet_v + float(_veri.get("isabet_itis", 30.0)), -50.0, 50.0)
 	_son_parla = parla
+	if _zirh_no >= 0 and parcalar is Array and parcalar.size() >= 2:
+		_zirh.guncelle(parcalar, _durum == "Death")
 
 
 func _process(delta: float) -> void:
 	if not _hazir or not visible:
 		return
+	# Sabit pozda goster() tekrar çağrılmadan da evren değişebilir.
+	if _hd08 != (Ayar.evren == 64):
+		var eski_anim := anim
+		_yukle(klasor)
+		anim = eski_anim
 	delta = minf(delta, 0.05)
 	_t += delta
 	var p := get_parent()
@@ -432,12 +475,21 @@ func _process(delta: float) -> void:
 	# --- saldırı skaleri: geriye yaslan, öne it, sönümlü dön
 	_sald_t += delta
 	var a := _saldiri_degeri(delta)
+	if _zirh_no >= 0:
+		# Görsel katman kemik / vuruş kutusu hesabına karışmaz.
+		_zirh.hamle11(_durum, a, maxf(_w_hazir, _w_yuru2), _t)
 
 	# --- isabet yayı
 	var kn := float(_veri.get("isabet_yay", 900.0))
 	var sn := float(_veri.get("isabet_sonum", 18.0))
-	_isabet_v += (-kn * _isabet_h - sn * _isabet_v) * delta
-	_isabet_h += _isabet_v * delta
+	# 60 Hz referans adımını koru. Ara görüntülerde yalnız kalan süreyi örnekle.
+	_isabet_artik += delta
+	const ADIM := 1.0 / 60.0
+	while _isabet_artik >= ADIM - 0.00000001:
+		_isabet_v += (-kn * _isabet_h - sn * _isabet_v) * ADIM
+		_isabet_h += _isabet_v * ADIM
+		_isabet_artik = maxf(0.0, _isabet_artik - ADIM)
+	var darbe := _isabet_h + _isabet_artik * (_isabet_v - (kn*_isabet_h + sn*_isabet_v)*ADIM)
 
 	# --- ölüm ilerlemesi
 	var ol_sure := maxf(0.2, float(_veri.get("olum_sure", 1.5)))
@@ -463,7 +515,7 @@ func _process(delta: float) -> void:
 		else:
 			_ekle(_poz[_sald_poz], -_w_hazir * diri, c, u)
 	_ekle(_poz.get("yuru2", []), _w_yuru2 * diri, c, u)
-	_ekle(_poz["isabet"], clampf(_isabet_h, -1.5, 1.5) * diri, c, u)
+	_ekle(_poz["isabet"], clampf(darbe, -1.5, 1.5) * diri, c, u)
 	_ekle(_poz["olum"], _w_olum, c, u)
 	for i in _kemikler.size():
 		var b := _kemikler[i]

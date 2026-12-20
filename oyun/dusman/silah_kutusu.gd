@@ -87,7 +87,7 @@ func _draw() -> void:
 	draw_circle(o, 13.0 + sin(f * 0.15), Color(renk, 0.12))
 	# v5.43: kalkan kutusu (tür 5) kullanıcının mavi kalkan küresi (4 kareli parıltı döngüsü; yavaş,
 	# parlak kare yalnız döngünün bir bölümünde: saniyede 3 flaştan az)
-	if t == 5 and Sprites.has("esya_kalkan_0"):
+	if Ayar.evren != 64 and t == 5 and Sprites.has("esya_kalkan_0"):
 		var kk := (int(f) / KALKAN_ADIM) % 4
 		Sprites.ust_ciz(self, "esya_kalkan_%d" % kk, o)
 		return

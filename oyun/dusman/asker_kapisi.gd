@@ -16,6 +16,14 @@ func kur() -> void:
 	global_position.x -= 4.0
 
 
+# Komutan yalnız hazır bir dalgayı öne alır. Doğuş ışını atlanmaz.
+func cagir() -> bool:
+	if not _acik or _isinlandi or _bekle<=32 or dunya.patron!=null:
+		return false
+	_bekle = 24
+	return true
+
+
 func davran(_delta: float) -> void:
 	if not _acik:
 		if global_position.x - dunya.cam.x < Dunya.VIEW.x - 24.0:
@@ -26,7 +34,7 @@ func davran(_delta: float) -> void:
 		return
 	var o = en_yakin_oyuncu()
 	var saga: bool = o != null and o.global_position.x > global_position.x
-	if o == null or absf(o.global_position.x - global_position.x) >= 24.0:
+	if o == null or absf(o.global_position.x - global_position.x) >= 42.0:
 		# Ekran kalabalıksa sırayı beklet (her karede yeniden dene).
 		if not dunya.kalabalik_izni():
 			_bekle = 1
@@ -50,7 +58,7 @@ func davran(_delta: float) -> void:
 			return
 		_isinlandi = false
 		# 129 = 0x81: kapıdan çıktı (bit 7) + sağa koşar (bit 0).
-		if dunya.dogur("soldier", global_position, 129 if saga else 0):
+		if dunya.dogur("soldier", global_position, 129 if saga else 128):
 			dunya.kalabalik_dogdu()
 	_bekle = 0x20
 	_tur_kalan -= 1

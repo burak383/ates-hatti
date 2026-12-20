@@ -152,6 +152,7 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if _acilis >= 0 and not is_queued_for_deletion():
 		_acilis_isle()
+		queue_redraw()
 
 
 func oldu() -> void:
@@ -164,7 +165,41 @@ func oldu() -> void:
 	queue_redraw()
 
 
+func _ciz() -> void:
+	super._ciz()
+	if Ayar.evren == 64:
+		sprite.hide()
+
+
+func _sandik_hd() -> void:
+	if _faz == 0:
+		var sallan := 0.0 if Erisim.sakin() else 2.5 * sin(_faz_t * 0.11)
+		var merkez := Vector2(sallan, -30)
+		for i in [-1,1]:
+			draw_line(Vector2(i*11,-14),merkez+Vector2(i*17,0),Color("ead8bb"),0.8,true)
+			draw_line(Vector2(i*8,-14),merkez+Vector2(i*6,0),Color("ead8bb"),0.6,true)
+		for i in 12:
+			var a := PI + i * PI / 12.0
+			var b := a + PI / 12.0
+			var sol := merkez + Vector2.from_angle(a)*Vector2(18,12)
+			var sag := merkez + Vector2.from_angle(b)*Vector2(18,12)
+			draw_colored_polygon(PackedVector2Array([merkez,sol,sag]),Color("ffb74d") if i%3 else Color("ff683d"))
+			draw_line(sol,sag,Color("ffe898"),0.8,true)
+	if _faz == 1 and not Erisim.sakin():
+		var t := _faz_t / float(INIS_ADIM*4)
+		for i in [-1,1]:
+			draw_circle(Vector2(i*(10+11*t),-3*t),2+2*t,Color(0.9,0.8,0.65,0.45*(1-t)))
+	var acik: bool = _acilis >= AC_ADIM[0]
+	var yuk := 22.0 if acik else 15.4
+	if _faz == 1 and not Erisim.sakin():
+		yuk -= 1.5 * maxf(0.0,1.0-_faz_t/8.0)
+	var kaynak := Rect2(262,37,228,184) if acik else Rect2(11,94,228,127)
+	SilahKapsul.parca(self,Rect2(-14,-yuk,28,yuk),kaynak,Color(1,1,1,sprite.modulate.a))
+
+
 func _draw() -> void:
+	if Ayar.evren == 64:
+		_sandik_hd()
 	var bilgi: Array = SilahIkon.KUTU.get(tur_no, ["normal", Color.WHITE])
 	var renk: Color = bilgi[1]
 	if _durus == "balon":
@@ -181,7 +216,7 @@ func _draw() -> void:
 	if not _kilitli or Erisim.bit(_t, 3) == 0:
 		draw_rect(Rect2(-2, -14, 4, 2), isik)
 	# içindeki modülün hologramı (titreyerek)
-	if (_t >> 2) % 7 != 0:
+	if Ayar.evren == 64 or (_t >> 2) % 7 != 0:
 		var hy := -30.0 + sin(_t * 0.09) * 1.5
 		draw_colored_polygon(PackedVector2Array([Vector2(-3, -15), Vector2(3, -15), Vector2(10, hy + 6), Vector2(-10, hy + 6)]),
 			Color(renk, 0.22))

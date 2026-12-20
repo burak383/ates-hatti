@@ -12,12 +12,12 @@ const SARSINTI_ORTA := 50.0
 const ATES_TITRESIM := {
 	"normal": [0.14, 0.0, 0.03, 0],
 	"hizli": [0.10, 0.0, 0.025, 170],      # makineli: sürekli vızıltı değil, seyrek vuruş
-	"yayilim": [0.22, 0.12, 0.05, 0],
+	"yayilim": [0.28, 0.34, 0.065, 110],
 	"lazer": [0.14, 0.08, 0.04, 0],
 	"alev": [0.10, 0.0, 0.03, 160],
-	"gudumlu": [0.14, 0.0, 0.03, 0],
+	"gudumlu": [0.16, 0.18, 0.045, 110],
 	"roket": [0.15, 0.45, 0.09, 0],
-	"simsek": [0.16, 0.10, 0.04, 0],
+	"simsek": [0.25, 0.10, 0.043, 125],
 	"sekme": [0.14, 0.30, 0.07, 0],
 }
 
@@ -134,13 +134,26 @@ static func titret(o, zayif: float, guclu: float, sure: float) -> void:
 	var d = o.dunya
 	if d == null or d.denetci != null or d.duraklatildi or DisplayServer.get_name() == "headless":
 		return
-	if OS.has_feature("mobile") and o.no == 1:
-		Input.vibrate_handheld(clampi(roundi(sure*500), 8, 70), clampf(maxf(zayif,guclu),0.12,1.0))
+	# Ağda her cihaz yalnız kendi oyuncusunun vuruşlarını hissetsin.
+	var ana = d.get_parent()
+	var ag = ana.get("yerel") if ana != null else null
+	var bagli: bool = ag != null and (ag.konuk() or ag.evde())
+	var yerli := 2 if bagli and ag.konuk() else 1
+	if bagli and o.no != yerli:
+		return
+	if OS.has_feature("mobile") and o.no == yerli:
+		var an := Time.get_ticks_msec()
+		var sure_ms := clampi(roundi(sure * 500.0), 8, 70)
+		var siddet := clampf(maxf(zayif,guclu),0.12,1.0)
+		var once: Array = _titresim.get(-1, [0,0.0])
+		if an >= int(once[0]) or siddet > float(once[1]):
+			Input.vibrate_handheld(sure_ms, siddet)
+			_titresim[-1] = [an + sure_ms + 22,siddet]
 	var pads: Array = Input.get_connected_joypads()
 	if pads.is_empty():
 		return
 	var cihazlar: Array = pads
-	if d.oyuncular.size() > 1:
+	if d.oyuncular.size() > 1 and not bagli:
 		cihazlar = [pads[o.no - 1]] if o.no - 1 < pads.size() else []
 	var simdi := Time.get_ticks_msec()
 	var guc := maxf(zayif, guclu)

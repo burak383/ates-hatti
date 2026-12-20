@@ -29,6 +29,44 @@ var _resim: Sprite2D
 var _resim_kayma := Vector2.ZERO
 var _kopuk: Node2D
 var _motor_ses := false
+var _evren := -1
+
+func _gorunum_sec() -> void:
+	_evren = Ayar.evren
+	_resim.material = null
+	_resim.region_enabled = false
+	_resim.region_filter_clip_enabled = false
+	_resim.region_rect = Rect2()
+	_resim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_resim.scale = Vector2.ONE
+	_resim_kayma = RESIM_KAYMA
+	# v5.6: Blender'da render edilmiş tekne (araclar/grafik/blender/tekne_3d.py);
+	# tekne.json resimdeki güverte çizgisinin yerini söyler
+	var j = JSON.parse_string(FileAccess.get_file_as_string("res://assets/v56/tekne.json")) \
+			if FileAccess.file_exists("res://assets/v56/tekne.json") else null
+	if Ayar.evren==64:
+		# Fiziksel güverte atlasın 178. satırında, yatayda 132 px.
+		_resim.texture = _atlas06()
+		_resim.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_resim.region_enabled = true
+		_resim.region_filter_clip_enabled = true
+		_resim.region_rect = Rect2(12,148,575,116)
+		_resim.scale = Vector2(0.275,0.275)
+		_resim_kayma = Vector2(-12,-8.25)
+	elif j is Dictionary and ResourceLoader.exists("res://assets/v56/tekne.png"):
+		_resim.texture = load("res://assets/v56/tekne.png")
+		_resim_kayma = -Vector2(roundf(j.capa[0]), roundf(j.capa[1]))
+	else:
+		_resim.texture = load("res://assets/v53/tekne.png")
+	if _evren in [8,32]:
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://game/evren_figuru.gdshader")
+		m.set_shader_parameter("arsiv",_evren==8)
+		_resim.material = m
+	_resim.position = _resim_kayma
+	if _resim.is_inside_tree():
+		_resim.reset_physics_interpolation()
+
 
 
 func kur(d, tanim: String, x: float, y: float) -> void:
@@ -54,17 +92,7 @@ func kur(d, tanim: String, x: float, y: float) -> void:
 	add_child(_sekil)
 	_resim = Sprite2D.new()
 	_resim.centered = false
-	_resim_kayma = RESIM_KAYMA
-	# v5.6: Blender'da render edilmiş tekne (araclar/grafik/blender/tekne_3d.py);
-	# tekne.json resimdeki güverte çizgisinin yerini söyler
-	var j = JSON.parse_string(FileAccess.get_file_as_string("res://assets/v56/tekne.json")) \
-			if FileAccess.file_exists("res://assets/v56/tekne.json") else null
-	if j is Dictionary and ResourceLoader.exists("res://assets/v56/tekne.png"):
-		_resim.texture = load("res://assets/v56/tekne.png")
-		_resim_kayma = -Vector2(roundf(j.capa[0]), roundf(j.capa[1]))
-	else:
-		_resim.texture = load("res://assets/v53/tekne.png")
-	_resim.position = _resim_kayma
+	_gorunum_sec()
 	add_child(_resim)
 	_kopuk = Kopuk.new()
 	_kopuk.tekne = self
@@ -76,6 +104,11 @@ func kur(d, tanim: String, x: float, y: float) -> void:
 func _yolu_hesapla() -> void:
 	konumlar.clear()
 	var x := bas_x
+	# Maraton doğrudan iskelede başlar. Burada kalkış beklemesi oyuncuyu
+	# kıyı yerine ekran dışında kalan güverteye ışınlamasın.
+	if is_finite(dur_x) and is_equal_approx(x+GENIS,dur_x):
+		konumlar.append(x)
+		return
 	var v := 0.0
 	var dt := 1.0 / 60.0
 	for k in BEKLE:
@@ -132,6 +165,8 @@ func yanasti(kare: int) -> bool:
 
 ## Dünya her karenin başında çağırır (oyuncular yürümeden önce).
 func adim(kare: int) -> void:
+	if _evren!=Ayar.evren:
+		_gorunum_sec()
 	_yerlestir(kare)
 	var g := gidiyor(kare) and kare >= BEKLE
 	if g and not _motor_ses:
@@ -143,7 +178,10 @@ func adim(kare: int) -> void:
 	if _motor_ses:
 		Ses.ortam_duzey("motor", -8.0 if not dunya.duraklatildi else -30.0)
 	# hafif sallantı (yalnız resim; güverte düz kalır ki ayaklar oynamasın)
-	_resim.position.y = _resim_kayma.y + (1.0 if (kare / 24) % 2 == 0 and g else 0.0)
+	if _resim.region_enabled:
+		_resim.position.y = _resim_kayma.y + (sin(kare*TAU/48.0)*0.33 if g and not Erisim.sakin() else 0.0)
+	else:
+		_resim.position.y = _resim_kayma.y + (1.0 if (kare / 24) % 2 == 0 and g else 0.0)
 
 
 ## Hayalet ileriyi denerken teknenin o karedeki yerine koyar.
@@ -208,3 +246,10 @@ class Kopuk extends Node2D:
 		for p in _p:
 			var a: float = clampf(p[4] * 2.0, 0.0, 1.0)
 			draw_rect(Rect2(floorf(p[0]), floorf(p[1]), 2, 1), Color(0.9, 0.97, 1.0, 0.8 * a))
+
+static var _doku06: Texture2D
+
+static func _atlas06() -> Texture2D:
+	if not _doku06:
+		_doku06 = load("res://assets/hd/arac06.png")
+	return _doku06

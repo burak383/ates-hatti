@@ -6,7 +6,7 @@ var sure := 68
 
 func _ready() -> void:
 	dunya = get_parent().get_parent()
-	ton = {8:Color("ffb760"),16:Color("6ce6ae"),32:Color("81d9ff")}[Ayar.evren]
+	ton = {8:Color("ffb760"),16:Color("6ce6ae"),32:Color("81d9ff")}[{12:8,16:16,19:32}.get(dunya.bolum_no,16)]
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 func _process(_delta: float) -> void:

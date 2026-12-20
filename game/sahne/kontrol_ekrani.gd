@@ -147,6 +147,9 @@ func _ready() -> void:
 		_yazi("ISI: silah kızınca sert vurur. Kilitlenince YEŞİLDE ATEŞ: dalga!", Vector2(ORTA, 186), Color("ffc890"))
 	else:
 		_yazi("Merdivene yukarı basarak tutun, zıplayınca bırakırsın.", Vector2(ORTA, 186), Color("bfe8c8"))
+	var degis := ("WEAPON" if Dil.ingilizce() else "SİLAH") if Dil.dokunmatik else "SELECT"
+	var komut := "%s + FIRE: UP SNIPER / DOWN PLASMA" if Dil.ingilizce() else "%s + ATEŞ: YUKARI KESKİN / AŞAĞI PLAZMA"
+	_yazi(komut % degis,Vector2(ORTA,197),Color("83f0ed"))
 	_cubuk = Cubuk.new()
 	_cubuk.position = Vector2(ORTA - 110, 208)
 	add_child(_cubuk)

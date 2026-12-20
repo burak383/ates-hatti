@@ -1,6 +1,44 @@
-# Ateş Hattı 10.10 • Claude başlangıç rehberi
+# 12.12 · Masaüstü mola menüsü ve HD başlık
 
-Godot 4.8 stable, mobil yapı 70. [Ana dal](https://github.com/vturkman/ates-hatti/tree/master) ve v10.10 etiketi. Türkçe yanıt ver. Önce docs/EVREN_1000.md, docs/AG_840.md, docs/AG_830.md, docs/AG_820.md, docs/DEVIR_800.md ile DEGISIKLIKLER.txt başına bak. Kullanıcı yeni karakter çizimlerini onaylamadan görselleri değiştirme. Ana dalı geçmişi koruyarak güncelle.
+Esc, ekran.gd üzerinden main.gd geri akışını kullanır. Dunya.mola_bitir devam ve ana menü işlemlerini birleştirir. HD menü ufuk1 ve kosu10 atlaslarını kullanır. Siper yön kontrolü, patron zincirleri ve karakter yetenekleri testler/hd12.tscn içinde sınanır.
+
+# 12.11 · Savaş ve hava efektleri
+
+HD rüzgâr, sis ve yağmur yoğunluğunu game/hava.gd bölüm saatinden hesaplar. Silah vuruşları, patronlar ve kırılabilen dekorlar görseldir. testler/hd11.tscn sürüm kontrollerini içerir.
+
+# 12.10 · HD hareket, ışık ve patlamalar
+
+kosu10 ve olum10 atlasları HD ara pozları içerir. testler/hd10.tscn iki yönü, düşüşleri, evren geçişlerini ve patlama sürelerini kontrol eder. ortam10.gdshaderinc çevre ışığını zeminle bitkilere uygular.
+
+# 12.09 · HD patronlar ve çevre
+
+17–28 numaralı patronlar doga09, arac09 ve zihin09 atlaslarını kullanır. Parça merkezleri game/zirh05.gd içinde, doku sınırları game/zirh05.gdshaderinc içindedir. testler/hd09.tscn geçiş ve hasarı sınar. HD dekorlar oyun/dunya/cevre64.gd içinde.
+
+# 12.08 · HD geçişleri
+
+Atlası olmayan iskeletli patronlarda kabartma08.gdshader yüzey ışığını hesaplar. Retro modlarda bu malzeme kapatılır. testler/hd08.tscn sabit pozda ve hareketli geçişlerde görünümü denetler.
+
+# 12.07 · Organik patronlar ve ikmal
+
+HD modunda organik07 ve kovan07 atlaslarını game/iskelet_serit.gd seçer. game/zirh05.gd ve shader dosyaları parça hasarını gösterir. Albastı ayrı renklendirme kullanır. İkmal sandıkları ve kapsüller ikmal07 atlasındadır. testler/hd07.tscn dokuz patronun evren geçişlerini denetler.
+
+# 12.06 · HD araç, efekt ve patron kontrolleri
+
+Tekne ve tank oyun/mekanik, özel görev araçları game/konvoy.gd, patlamalar ve namlu ışığı oyun/efekt içinde. Görsel değişim fizik kutularını etkilememeli. Dört yeni patron için testler/zirh05.tscn sahnesini -- --zirh06 ile, önceki patronlar için seçenek vermeden çalıştır. Atlaslar assets/hd altında. HD ve retro geçişleri için testler/hd06.tscn kullan.
+
+## 12.05 · HD animasyon sürekliliği ve mekanik patronlar
+
+HD modda doğuş, su, merdiven, eğim ve düşüşte eski sprite katmanını açma. Özgün kareler hâlâ fizik ve siper ölçümleri için gerekli. Ek komando pozları assets/hd/tirman05.png, düşman düşüşleri dusme05.png, üç zırhlı patron zirh05.png dosyasında. İskeletin dinlenme koordinatlarından atlas UV dönüşümü game/zirh05.gdshaderinc içinde. Vuruş ve çizim aynı eşlemeyi kullanmalı. testler/zirh05.tscn geçişleri ve ek pozları denetler.
+
+Dron, örümcek robot, bombacı, ayakta ve siperde nişancı için oyun/dusman/hd_birim.gd kullanılır. Pozları ilgili düşmanın _hd_goster metodu seçer. Çizimden önce _ciz çalışmalı, özellikle siper.gd hedef kutusunu özgün kareden hesaplar. Mekanik ve nöbet atlasları assets/hd içinde. Normal pozlar, siper kesimi ve geçişler için testler/hd_birim.tscn çalıştır. Görsel kontrol için pencereyle açarken -- --sessiz DOSYA.png eklenebilir.
+
+HD piyade katmanı oyun/dusman/asker.gd içinde. assets/hd/piyade.png atlasında ölçek sabit, ayak çapaları EKSEN ve TABAN dizilerinde. Çarpışma kapsülünü çizime göre büyütme. Eski ölüm kareleri retro geçitler için korunuyor. Patron istihbarat armaları ve oyuncu portresi oyun/arayuz/gosterge.gd içinde. testler/hd_piyade.tscn dosyasını --headless ile çalıştır. Demir Komiser, Kar Mekaniği ve Son Muhafız HD iskelet kaplaması kullanıyor. 12.12 sürümünde İki Ayaklı, Ağır Muhafız, Kovan Muhafızı ve Avcı Gemisi de yenilendi. Kalan patronlar eski gövdeleri kullanıyor.
+
+Godot 4.8. Ana giriş game/main.gd, simülasyon oyun/dunya/dunya.gd. Savaş içi geçiş game/evren_savas.gd ve game/yerel.gd üzerinden yürür. Fizik 60 Hz kalmalı. Kayıt veya ağ kurallarını değiştirirken docs/MAGAZA_1190.md dosyasını oku. Test botunu kolay modda 1–21 tek oturumda da çalıştır. Bölümleri gruplamak silah devrini değiştirir. Denetim eşiklerini koru.
+
+# Ateş Hattı 12.12 • Claude başlangıç rehberi
+
+Godot 4.8 stable, mobil yapı 101. [Ana dal](https://github.com/vturkman/ates-hatti/tree/master) ve v12.12 etiketi. Türkçe yanıt ver. Önce docs/UC_EVREN.md, docs/EVREN_1000.md, docs/AG_840.md, docs/AG_830.md, docs/AG_820.md, docs/DEVIR_800.md ile DEGISIKLIKLER.txt başına bak. Kullanıcı yeni karakter çizimlerini onaylamadan görselleri değiştirme. Ana dalı geçmişi koruyarak güncelle.
 
 ## Başlatma
 

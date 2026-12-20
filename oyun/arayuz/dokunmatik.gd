@@ -219,6 +219,8 @@ func _dinlenme_merkezi() -> Vector2:
 # ------------------------------------------------------------- kipler ----
 
 func _menu_modu() -> bool:
+	if ana and is_instance_valid(ana.get("screen")) and ana.get("screen").has_meta("konvoy_menu"):
+		return bool(ana.get("screen").get_meta("konvoy_menu"))
 	if ekran and ekran.yerel and ekran.yerel.konuk():
 		return false
 	if ana == null:
@@ -274,6 +276,7 @@ func _stick_acik() -> bool:
 
 
 var _isi_ciz := false
+var _yakin_tehdit := false
 var _tehlike := {}
 var _tarama_kare := -1
 func _process(_d: float) -> void:
@@ -284,8 +287,13 @@ func _process(_d: float) -> void:
 		_tarama_kare = fizik
 	if tara and gorunur_mu() and not _dunya_yok() and not _duzen and not _duraklatildi():
 		var yakin := {}
+		_yakin_tehdit = false
+		var no := 1 if ekran and ekran.yerel and ekran.yerel.konuk() else 0
+		var o = ana.dunya.oyuncular[no] if ana.dunya.oyuncular.size()>no else null
 		for grup in ["dusman","dusman_mermisi"]:
 			for e in get_tree().get_nodes_in_group(grup):
+				if o != null and o.global_position.distance_squared_to(e.global_position) < 4900.0:
+					_yakin_tehdit = true
 				var nokta: Vector2 = (e.global_position - ana.dunya.cam) / Vector2(Dunya.VIEW) * ekran.resim.size + ekran.resim.position
 				for id in EYLEMLER:
 					if _kontrol.has(id) and nokta.distance_to(_kontrol[id][0]) < _kontrol[id][1]*1.35:
@@ -395,6 +403,8 @@ func _bas(idx: int, p: Vector2) -> bool:
 		queue_redraw()
 		return true
 	# boş yere dokunma: menü dışı sahnelerde (hikâye, jenerik...) "A" (ZIPLA) darbesi
+	if ana and is_instance_valid(ana.get("screen")) and ana.get("screen").has_meta("konvoy_menu"):
+		return false
 	if not _menu_modu() and (_dunya_yok() or _gecis_sahnesi()):
 		_darbe("jump")
 		return true
@@ -493,6 +503,9 @@ func _birak(idx: int, iptal := false) -> bool:
 # çömelme, merdiven veya çapraz nişan sayılmaz.
 func _yon(v: Vector2) -> int:
 	var esik: float = ESIK[Ayar.hassasiyet] * _stick_r
+	# İlk kaçış hareketi daha çabuk başlar. Basılı kolun yönü kendiliğinden değişmez.
+	if _yakin_tehdit and Ayar.hedefleme == 2 and _kol_yonu == 0:
+		esik *= 0.78
 	if v.length() < esik * (0.64 if _kol_yonu != 0 else 1.0):
 		return 0
 	var ax := absf(v.x)
@@ -530,7 +543,13 @@ func _esitle() -> void:
 			if d.ilk == "ates" and Ayar.kaydir_ates:
 				olmali["fire"] = true
 			if hedef_g and not _duzen and (d.id=="ates" or Ayar.kaydir_ates) and d.ilk=="ates" and d.fark.length() > _kontrol.ates[1]*(0.20 if d.get("kilitli",false) else 0.33):
-				hedef_g.hedef = d.fark.normalized()
+				var yeni: Vector2 = d.fark.normalized()
+				var eski: Vector2 = d.get("son_yon",Vector2.ZERO)
+				# Küçük parmak salınımında nişan açısını koru, ters çevirmede gecikme ekleme.
+				if d.get("kilitli",false) and yeni.dot(eski) > (0.996 if Ayar.hedefleme==2 else 0.999):
+					yeni = eski
+				d.son_yon = yeni
+				hedef_g.hedef = yeni
 				d.kilitli = true
 			else:
 				d.kilitli = false
@@ -711,6 +730,10 @@ func _draw() -> void:
 		_yuz(c[0], r, renk, alfa*0.24 if soluk else alfa, bas and not soluk)
 		var girdi := _oyuncu_girdisi()
 		if id=="ates" and girdi and girdi.hedef != Vector2.ZERO:
+			var uc: Vector2 = c[0]+girdi.hedef*r*1.23
+			var yan: Vector2 = girdi.hedef.orthogonal()*r*.11
+			var dip: Vector2 = uc-girdi.hedef*r*.21
+			draw_colored_polygon(PackedVector2Array([uc,dip+yan,dip-yan]),Color("bcfff6"))
 			draw_line(c[0]+girdi.hedef*r*0.64,c[0]+girdi.hedef*r*1.12,Color("8affed"),r*0.09,true)
 		var ton := Color.WHITE if bas else renk.lightened(0.25)
 		ton.a = 0.38 if soluk else minf(1.0, alfa + 0.36)

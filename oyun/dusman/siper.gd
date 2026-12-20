@@ -30,6 +30,7 @@ const INIS := 6
 var _evre := GIZLI
 var _t := 0               # evrenin kalan karesi
 var _atis := 0
+var _nisan_sol := false
 var _alev := 0            # ağız alevi karesi
 var _hd := false
 var _ates_seti := false   # v5.39
@@ -58,8 +59,28 @@ func kur() -> void:
 	_evre = GIZLI
 
 
+# Nişan verilen tarafa sadık kal. Yakına giren oyuncunun arkasından
+# dönüp ateş etmek yerine torbaya in, sonraki kalkışta yeniden yönel.
+static func salvo_uygun(dx: float, sol: bool, ikinci: bool, kolay: bool) -> bool:
+	var mesafe := -dx if sol else dx
+	var sinir := 48.0 if kolay else 36.0
+	if ikinci:
+		sinir += 40.0 if kolay else 22.0
+	return mesafe >= sinir
+
+
+func _hat_acik(ikinci: bool) -> bool:
+	var o = en_yakin_oyuncu()
+	if o == null:
+		return false
+	var dx: float = o.global_position.x - global_position.x
+	return salvo_uygun(dx, _nisan_sol, ikinci, Ayar.zorluk == Ayar.KOLAY)
+
+
 func davran(_delta: float) -> void:
-	kod_attr = 0x01 | (0x40 if oyuncu_solda() else 0)
+	if _evre == GIZLI or _evre == KALK:
+		_nisan_sol = oyuncu_solda()
+	kod_attr = 0x01 | (0x40 if _nisan_sol else 0)
 	if _alev > 0:
 		_alev -= 1
 	_t -= 1
@@ -73,7 +94,7 @@ func davran(_delta: float) -> void:
 			_evre = NISAN
 			_t = 10 + randi() % 12
 		NISAN:
-			if not dunya.ates_sirasi(self):
+			if not _hat_acik(false) or not dunya.ates_sirasi(self):
 				_evre = IN
 				_t = INIS
 				return
@@ -82,7 +103,7 @@ func davran(_delta: float) -> void:
 			_t = 0
 			_ates()
 		ATES:
-			if _atis < 2 and dunya.ates_sirasi(self):
+			if _atis < 2 and _hat_acik(true) and dunya.ates_sirasi(self):
 				_ates()
 			else:
 				_evre = IN
@@ -95,8 +116,8 @@ func davran(_delta: float) -> void:
 func _ates() -> void:
 	var sol := kod_attr & 64 != 0
 	var n: Vector2 = (ATES_NAMLU_SET.get(dunya.dusman_seti, ATES_NAMLU) if _ates_seti else HD_NAMLU) if _hd else TEK_NAMLU
-	nisanla_ates(global_position + Vector2(-n.x if sol else n.x, n.y), 2)
-	_alev = 5
+	var m := nisanla_ates(global_position + Vector2(-n.x if sol else n.x, n.y), 2)
+	_alev = 5 if m else 0
 	_atis += 1
 	_t = 16 if _atis < 2 else 14
 
@@ -173,3 +194,13 @@ func oldu() -> void:
 		_torba.global_position = g
 		_torba.reset_physics_interpolation()
 	dusus_baslat(36 if _hd else 38)
+
+
+func _hd_goster() -> void:
+	if not _torba:
+		_hd_poz(false,11,Vector2(0,15))
+		_hd_birim.tepme(_alev)
+		return
+	var n := 13 if _alev >= 4 and Erisim.flas_kademe() == Erisim.FLAS_NORMAL else 11
+	_hd_poz(false,n,sprite.position + Vector2(0,15),_kesim)
+	_hd_birim.tepme(_alev)

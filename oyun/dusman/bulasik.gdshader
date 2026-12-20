@@ -2,6 +2,8 @@
 // mor et lekeleri ve yeşilimsi kenarları (sprite'ın yerel pikselinde,
 // kare kare; düşmanla birlikte hareket eder).
 shader_type canvas_item;
+#include "res://oyun/dusman/kabuk.gdshaderinc"
+uniform bool hd_kabuk = false;
 
 uniform float tohum = 0.0;
 
@@ -41,6 +43,9 @@ void fragment() {
 				col = mix(col, vec3(0.55, 0.95, 0.35) * nabiz, 0.6);
 			}
 		}
+	}
+	if (hd_kabuk && c.a > 0.05) {
+		col = kapla(texture(TEXTURE,UV-vec2(0.,TEXTURE_PIXEL_SIZE.y)),texture(TEXTURE,UV+vec2(0.,TEXTURE_PIXEL_SIZE.y)),texture(TEXTURE,UV+vec2(TEXTURE_PIXEL_SIZE.x,0.)),texture(TEXTURE,UV-vec2(TEXTURE_PIXEL_SIZE.x,0.)),UV,TEXTURE_PIXEL_SIZE,col);
 	}
 	COLOR = vec4(col, c.a) * tonu;
 }

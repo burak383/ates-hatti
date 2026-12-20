@@ -30,6 +30,7 @@ const FLIGHT := 52.0
 var p_tufek: PatronParcasi
 var p_siren: PatronParcasi
 var siren: Sprite2D
+var tufek_kirik_kare := -1
 var siren_yer := Vector2.ZERO   # the siren drone (world position)
 var mark: ColorRect
 var target_x := 0.0
@@ -123,6 +124,16 @@ func _siren_kutu() -> Rect2:
 ## Where the siren drone wants to hover: above his front shoulder, bobbing.
 func _siren_hedef() -> Vector2:
 	var front := -1.0 if facing_left else 1.0
+	if tufek_kirik_kare >= 0 and evre == 1:
+		# Siren her turda omuzdan ayrılır. Hedef kutusu çizimle birlikte iner.
+		var kolay:bool = Ayar.zorluk == Ayar.KOLAY
+		var sure:int = (dunya.frame - tufek_kirik_kare) % (330 if kolay else 450)
+		if sure >= 80 and sure < (235 if kolay else 177):
+			var p = en_yakin_oyuncu()
+			if p:
+				front = -1.0 if op(p).x < pos.x else 1.0
+			var x:float = clampf(pos.x + front * 74.0, dunya.cam.x + 19.0, dunya.cam.x + Dunya.VIEW.x - 19.0)
+			return Vector2(x, floor_y - 27.0)
 	return pos + Vector2(front * 24.0, -132.0 + sin(dunya.frame * 0.07) * 5.0)
 
 
@@ -150,7 +161,7 @@ func _ates() -> void:
 					_end_act()
 					return
 				nisanla_ates(pos + _yer(NAMLU), 2)
-				dunya.ses("turret")
+				dunya.yonlu_ses("turret",global_position.x)
 				shots -= 1
 				t = 11
 
@@ -293,6 +304,8 @@ func _parca_patladi(pp: PatronParcasi) -> void:
 		_start_death()
 		return
 	dunya.hud.not_goster("%s PATLADI!" % pp.ad)
+	if pp == p_tufek:
+		tufek_kirik_kare = dunya.frame
 	if pp == p_tufek and act == "ates":
 		serit.position.x = 0
 		_end_act()

@@ -196,7 +196,7 @@ func davran(_delta: float) -> void:
 				_takip()
 			elif not _kilit:
 				_kilit = true
-				dunya.ses("turret")           # kilitlenme: kısa uyarı sesi
+				dunya.yonlu_ses("turret",global_position.x)           # kilitlenme: kısa uyarı sesi
 			if _t <= 0:
 				_evre = 2
 				_t = ATES

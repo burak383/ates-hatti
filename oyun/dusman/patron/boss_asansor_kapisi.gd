@@ -4,6 +4,10 @@
 extends VeriPatronu
 
 
+func plaka_tutar(p:Vector2) -> bool:
+	return _muhur!=null and _muhur.tutar(p)
+
+
 func _kur() -> void:
 	boss_adi = "KAF KAPISI"        # v4.0: Mount Kaf's gate, the Zümrüdüanka on it
 	son = true
@@ -33,10 +37,10 @@ func _kur() -> void:
 	saldiri_2 = ["ates", "lazer", "bomba", "yelpaze"]
 	if zorlu:
 		# Salvolar arasında iki taretin ortasından geçilebilsin.
-		ayar.ates.merge({"sayi": 2, "ara": 18}, true)
-		ayar.bomba["sayi"] = 2
+		ayar.ates.merge({"sayi": 1, "ara": 24}, true)
+		ayar.bomba["sayi"] = 1
 		saldiri_1 = ["ates", "lazer", "yagmur", "bomba"]
-		ayar.yelpaze.merge({"adet": 5, "tekrar": 1}, true)
+		ayar.yelpaze.merge({"adet": 4, "tekrar": 1}, true)
 		ayar.lazer.merge({"uyari": 56, "sure": 24}, true)
 	else:
 		# İris açıldığında çağrılan spor ile ışın aynı kaçış yolunu kapatmasın.

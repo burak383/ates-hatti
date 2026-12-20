@@ -150,6 +150,9 @@ const KUTU := {
 
 ## `ad` simgesini `p` (sol üst) noktasına, `olcek` piksel büyüklüğünde çizer.
 static func ciz(ci: CanvasItem, ad: String, p: Vector2, renk: Color, olcek := 1.0, golge := true) -> void:
+	if Ayar.evren == 64 and ad in SILAH:
+		hd_ciz(ci,ad,Rect2(p,Vector2.ONE*9.0*olcek))
+		return
 	var d: Array = DESEN.get(ad, DESEN.normal)
 	var parlak := renk.lightened(0.55)
 	if golge:
@@ -183,3 +186,19 @@ static func resim(ad: String) -> Texture2D:
 		var yol := RESIM_DIR + ad + ".png"
 		_resim[ad] = load(yol) if ResourceLoader.exists(yol) else null
 	return _resim[ad]
+
+static var _atlas_hd: Texture2D
+
+static func hd_ciz(ci: CanvasItem, ad: String, alan: Rect2) -> void:
+	var i := SILAH.find(ad)
+	if i < 0:
+		return
+	if not _atlas_hd:
+		_atlas_hd = load("res://assets/hd/efekt06_silah.png")
+	var hucre := _atlas_hd.get_size()/3.0
+	var kaynak := Rect2(Vector2(i%3,i/3)*hucre,hucre)
+	kaynak.position.y += hucre.y*0.13
+	kaynak.size.y *= 0.78
+	kaynak = kaynak.grow(-1.0)
+	var boy := kaynak.size * minf(alan.size.x/kaynak.size.x,alan.size.y/kaynak.size.y)
+	ci.draw_texture_rect_region(_atlas_hd,Rect2(alan.get_center()-boy*0.5,boy),kaynak)

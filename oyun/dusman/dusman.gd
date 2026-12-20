@@ -135,6 +135,7 @@ func _ready() -> void:
 			add_child(BulasikDallar.new())
 	if not patron and can.en_cok > 1 and not can.zirhli:
 		can.kur(maxi(1, ceili(can.en_cok * float(Ayar.d("dusman_can")))))
+	_kabuk_yenile()
 	Olcum.bitir("dusman _ready " + tur, _t_olcum, 0.5)
 
 
@@ -175,9 +176,27 @@ func kutular(sinif := 0, hedef := Rect2(), govde := Rect2()) -> void:
 		Kutular.boyutla(govde_kutu, govde)
 
 
+const Kabuk := preload("res://oyun/dusman/kabuk.gd")
+var _kabuk_tip := -1
+
+func _kabuk_yenile() -> void:
+	if Ayar.evren != 64 and _kabuk_tip < 0:
+		return
+	var tip := -1
+	if Ayar.evren == 64:
+		tip = int(yuzey_turu() == Isabet.ORGANIK) + 2 * int(patron) + 4 * int(Ayar.etkin_kalite() > 0)
+	if tip != _kabuk_tip:
+		_kabuk_tip = tip
+		Kabuk.uygula(self,tip,_kabuk_ekle)
+
+func _kabuk_ekle(n: Node) -> void:
+	if _kabuk_tip >= 0:
+		Kabuk.uygula(n,_kabuk_tip,_kabuk_ekle)
+
 var savrul := 0.0
 
 func _physics_process(delta: float) -> void:
+	_kabuk_yenile()
 	if savrul != 0 and not olu:
 		move_and_collide(Vector2(savrul*delta,0))
 		savrul = move_toward(savrul,0,delta*880)
@@ -193,6 +212,42 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	_ciz()
+	if _hd_birim:
+		_hd_birim.hide()
+	if Ayar.evren == 64 and sprite.visible:
+		if _dusus_t >= 0.0 and tur in ASKER_TUR:
+			_hd_dusus()
+		elif not olu and _dusus_t < 0.0:
+			_hd_goster()
+		elif olu and tur == "orumcek_bot":
+			_hd_goster()
+
+func _hd_dusus() -> void:
+	if not _hd_birim:
+		_hd_poz(false,0,Vector2.ZERO)
+	_hd_birim.dus(tur,_olum_n,_yer_n,_dusus_t,(kod_attr & 64) != 0)
+	sprite.hide()
+
+
+
+var _hd_birim: Sprite2D
+
+func _hd_goster() -> void:
+	pass
+
+
+func _hd_poz(mekanik: bool, kare: int, konum: Vector2, kesim := INF) -> void:
+	if not _hd_birim:
+		_hd_birim = preload("res://oyun/dusman/hd_birim.gd").new()
+		_hd_birim.z_index = sprite.z_index
+		_hd_birim.texture = load("res://assets/hd/mekanik.png" if mekanik else "res://assets/hd/nobet.png")
+		if bulasik:
+			_hd_birim.material = sprite.material
+		add_child(_hd_birim)
+		move_child(_hd_birim, sprite.get_index()+1)
+	_hd_birim.poz(mekanik,kare,konum,(kod_attr & 64) != 0,kesim)
+	_hd_birim.skew = sprite.skew
+	sprite.hide()
 
 
 ## Alt sınıflar değiştirebilir (ekranın dışında da yaşayanlar).
@@ -670,7 +725,7 @@ func nisanla_ates(from: Vector2, sinif := 2) -> DusmanMermisi:
 	var hedef: Vector2 = hedef_noktasi(o) if o else dunya.cam + Vector2(Dunya.VIEW.x / 2.0, 255.0)
 	var m: DusmanMermisi = dunya.dusman_mermisi(from, Dunya.nisanli_hiz(from, hedef, sinif), tur)
 	if m:
-		dunya.ses("enemy_fire")
+		dunya.yonlu_ses("enemy_fire",global_position.x)
 	return m
 
 

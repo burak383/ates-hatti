@@ -95,7 +95,7 @@ func _physics_process(_dt: float) -> void:
 	var yuk := 46+sin(saat*0.048)*16 if tur==1 else (15.0 if tur==0 else 21.0)
 	hedef.y = move_toward(hedef.y,taban-yuk-hareket.y,1.65)
 	position = hedef.round()
-	if saat%(4 if Ayar.kalite==0 else 2)==0:
+	if saat%(4 if Ayar.etkin_kalite()==0 else 2)==0:
 		queue_redraw()
 	if ara>0 or not d.ekranda(position,0):
 		return

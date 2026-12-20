@@ -51,6 +51,9 @@ func _physics_process(delta: float) -> void:
 	_t += 1
 	if _t > 4:
 		position += hiz * delta
+		if kaynak=="boss_asansor_kapisi" and is_instance_valid(dunya.patron) and dunya.patron.has_method("plaka_tutar") and dunya.patron.plaka_tutar(global_position):
+			queue_free()
+			return
 	if not dunya.ekranda(global_position, 16.0):
 		queue_free()
 		return

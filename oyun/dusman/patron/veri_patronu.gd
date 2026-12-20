@@ -36,6 +36,9 @@ var kutu := {}
 var namlu := {}
 var gerek := {}
 var ayar := {}
+# İlk hamle -> devam hamlesi. İkisi de turda zaten bulunmalıdır.
+var zincir: Dictionary = {}
+var _devam := ""
 var saldiri_1: Array = []
 var saldiri_2: Array = []
 var yardimci := "drone"
@@ -168,8 +171,34 @@ func _play(name: String, speed := 6, loop := true) -> void:
 
 # Her yeni saldırıda biçim sayacı sıfırlanır.
 func _next_act() -> void:
+	var ikinci: bool = not _devam.is_empty() and not queue.is_empty() and queue[0] == _devam
+	_devam = ""
+	if warn:
+		warn.text = "!"
 	super._next_act()
 	_tekrar = 0
+	if ikinci:
+		# Devam hamlesinde hızlandırılmış varyant ve ek mermi yok.
+		varyant = 0
+	elif Ayar.zorluk != Ayar.KOLAY:
+		_devam = zincir.get(act, "")
+
+
+func _end_act() -> void:
+	super._end_act()
+	if _devam.is_empty():
+		return
+	var i := queue.find(_devam)
+	if i < 0 or not _var_mi(_devam):
+		_devam = ""
+		return
+	# Toplam salvo sayısı aynı. İkinci hamlenin kendi uyarısı da korunur.
+	queue.remove_at(i)
+	queue.push_front(_devam)
+	t = 30 if Ayar.zorluk == Ayar.ZOR else 42
+	if warn:
+		warn.text = "!!"
+		warn_t = t
 
 
 func _sira(p2: bool) -> Array:
@@ -245,6 +274,21 @@ func _bekle() -> void:
 		_end_act()
 
 
+# Birlikte oynarken, açık alanda standardın ikinci mermisi diğer oyuncuya gider.
+# Yeni mermi yaratılmaz. Kalkan ve mermi sayısı aynı kalır. Oyuncular yakınsa
+# ve dar bir alanda kaçıyorsa standart nişan korunur.
+func capraz_hedef():
+	if not son or evre!=1 or act!="ates" or varyant!=0 or dunya.oyuncular.size()!=2:
+		return null
+	if adim!=2 or _tekrar-_kalan!=1:
+		return null
+	var a = dunya.oyuncular[0]
+	var b = dunya.oyuncular[1]
+	if not a.canli() or not b.canli() or absf(a.global_position.x-b.global_position.x)<76:
+		return null
+	return b if en_yakin_oyuncu()==a else a
+
+
 func _ates() -> void:
 	var pp: PatronParcasi = gerek.get("ates", parcalar[0])
 	match adim:
@@ -275,7 +319,7 @@ func _ates() -> void:
 						var a := lerpf(-0.55, 0.35, k)
 						var yon := Vector2(-1.0 if facing_left else 1.0, 0).rotated(a if not facing_left else -a)
 						dunya.dusman_mermisi(from, yon * 1.7 * Ayar.mermi_ayari() * 60.0, tur)
-						dunya.ses("enemy_fire")
+						dunya.yonlu_ses("enemy_fire",global_position.x)
 					2:
 						# ÇİFT ATIŞ: nişanlı mermi ve yanında 0,14 rad sapmış bir
 						# eşi gider; aralar iki kat uzundur (aşağıda).
@@ -283,7 +327,14 @@ func _ates() -> void:
 						if m:
 							dunya.dusman_mermisi(from, m.hiz.rotated(0.14) / maxf(Ayar.mermi_carpani(), 0.01), tur)
 					_:
-						nisanla_ates(from, int(_a("ates", "hiz", 1)))
+						var hedef = capraz_hedef()
+						var sinif := int(_a("ates","hiz",1))
+						if hedef:
+							var yon := Dunya.nisanli_hiz(from,hedef_noktasi(hedef),sinif)
+							dunya.dusman_mermisi(from,yon,tur)
+							dunya.yonlu_ses("enemy_fire",global_position.x)
+						else:
+							nisanla_ates(from,sinif)
 				_kalan -= 1
 				t = int(_a("ates", "ara", 9)) * (2 if varyant == 2 else 1)
 				if varyant == 1:
@@ -324,7 +375,7 @@ func _yelpaze() -> void:
 				for i in n:
 					var a: float = ana + (i - (n - 1) / 2.0) * aci + kay
 					dunya.dusman_mermisi(from, Vector2.from_angle(a) * v, tur)
-				dunya.ses("enemy_fire")
+				dunya.yonlu_ses("enemy_fire",global_position.x)
 				_kalan -= 1
 				t = 34 if not phase2() else 26
 				if varyant == 2:
@@ -639,8 +690,14 @@ func _yagmur() -> void:
 			else:
 				for i in 3 + (1 if phase2() else 0):
 					_hedefler.append(clampf(px + (i - 1) * 52.0 + randf_range(-10, 10), dunya.cam.x + 16, dunya.cam.x + Dunya.VIEW.x - 16))
+			# Kaf Kapısında alçak yerçekimi yüzünden oyuncu ilk sahanlığa
+			# yavaş iner. Bu sahanlığı taretlerle aynı anda hedefleme.
+			if tur=="boss_asansor_kapisi":
+				_hedefler = _hedefler.filter(func(x):return x>dunya.cam.x+182.0)
+				if _hedefler.is_empty():
+					_hedefler.append(dunya.cam.x+200.0)
 			_isaret_goster(_hedefler)
-			_tekrar = 1 if varyant == 2 else 0
+			_tekrar = 1 if varyant == 2 and tur!="boss_asansor_kapisi" else 0
 			adim = 1
 			t = 50
 		1:
@@ -774,6 +831,8 @@ func _hp_topla() -> void:
 func _parca_patladi(pp: PatronParcasi) -> void:
 	if _sahne and kutu.has(pp):
 		_sahne.kir(kutu_dunya(kutu[pp]).get_center())
+		if tur=="boss_asansor_kapisi" and _muhur and pp==gerek.get("ates"):
+			_muhur.plaka_dus(kutu_dunya(kutu[pp]).get_center())
 		_ipucu = 65
 	dunya.donma(4, "parca_yikim")    # v5.35: 4 karelik donma
 	dunya.puan_ekle(2500)

@@ -47,6 +47,7 @@ var kredi := 0
 var kredi_islemleri: Array = []  # Bakiye ile aynı dosyada, tek yazma işlemi.
 # v5.26: alınmış Zihin Parçalarının bölüm numaraları (beşi de varsa gizli son)
 var parcalar: Array = []
+var finaller := 0
 # v5.23: ÖZEL MODLAR > TEK VURUŞ: her zorlukta tek kalp, kredi x1,5
 var tek_vurus := false
 # v5.22: mağazadan alınan ve şu an takılı yetenek kimlikleri (takılı en çok 2)
@@ -66,27 +67,33 @@ var dil := "tr" if OS.get_locale_language() == "tr" else "en"
 ## in the game's AYARLAR menu is saved to user://ayarlar.cfg and wins.
 var ses_muzik := 7        # 0 (off) .. 10
 var telsiz_sesi := false
+var telsiz_swap := false
 var ses_efekt := 9
 var mermi_parlak := true  # glowing bullets (false: the old small ones)
 var otomatik_ates := OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--dokunmatik-test") # v2.0: holding fire keeps firing (like holding TURBO)
 var olcek_tam := false    # whole-number screen scaling only
 # Görsel tercih fizik veya ağ paketlerini etkilemez.
-const EVRENLER := [0,8,16,32]
-var evren_modu := 0
-var evren := 16
+# 64 dahili HD tanımlayıcısıdır. 0 önceki hikâye kaydıdır.
+const EVRENLER := [64,8,16,32]
+var evren_modu := 64
+var evren := 64
+
+static func evren_tercihi(cfg: ConfigFile) -> int:
+	var secim = cfg.get_value("ayar","evren",64)
+	return int(secim) if secim is int and secim in EVRENLER else 64
 
 func evren_sec(n: int) -> void:
 	# Görüntü karşılaştırmaları için kayıtlı tercihi değiştirmeyen test seçimi.
 	if OS.has_feature("editor"):
 		var a := OS.get_cmdline_user_args()
 		var i := a.find("--evren")
-		if i >= 0 and i+1 < a.size() and a[i+1] in ["8","16","32"]:
-			evren = int(a[i+1])
+		if i >= 0 and i+1 < a.size() and a[i+1] in ["8","16","32","64","hd","HD"]:
+			evren = 64 if a[i+1].to_lower()=="hd" else int(a[i+1])
 			return
-	if evren_modu in [8,16,32]:
+	if evren_modu in [8,16,32,64]:
 		evren = evren_modu
 		return
-	evren = 8 if n in [12,13,14,15] else (32 if n in [19,20,21] else 16)
+	evren = 64 # Geçişin dışında tüm hikâye HD.
 
 var grafik_hd := true     # v3.0: HD-2D picture (lights, glow, depth); false: classic pixels only
 var tam_ekran := true
@@ -118,7 +125,9 @@ func profil_sec(i:int) -> void:
 	yari_cap = [[100,100,100],[95,105,105],[105,100,95]][i].duplicate()
 
 var hedef_ates := false
-var uyarlanir := OS.has_feature("android")
+var uyarlanir := OS.has_feature("mobile")
+var pil := false
+var anlik_kalite := -1
 var hedefleme := 1 # klasik, serbest, destekli
 var dokunmatik_alfa := 58       # % (15-80)
 ## v5.61: GÖRÜNTÜ KALİTESİ: 0 DÜŞÜK (ışık / bloom kapalı, 1x çözünürlük; zayıf telefon),
@@ -209,6 +218,7 @@ func _ready() -> void:
 			kredi_islemleri = odemeler
 		tek_vurus = bool(cfg.get_value("ayar", "tek_vurus", false))
 		parcalar = Array(cfg.get_value("oyun", "parcalar", []))
+		finaller = int(cfg.get_value("oyun","finaller",0)) & 7
 		yetenek_alinan = Array(cfg.get_value("magaza", "alinan", []))
 		yetenek_takili = Array(cfg.get_value("magaza", "takili", []))
 		if cfg.has_section("meydan"):
@@ -236,6 +246,7 @@ func _ready() -> void:
 	if cfg.has_section("ayar"):
 		ses_muzik = clampi(int(cfg.get_value("ayar", "muzik", ses_muzik)), 0, 10)
 		telsiz_sesi = bool(cfg.get_value("ayar","telsiz_sesi",false))
+		telsiz_swap = bool(cfg.get_value("ayar","telsiz_swap",false))
 		ses_efekt = clampi(int(cfg.get_value("ayar", "efekt", ses_efekt)), 0, 10)
 		mermi_parlak = bool(cfg.get_value("ayar", "mermi_parlak", mermi_parlak))
 		olcek_tam = bool(cfg.get_value("ayar", "olcek_tam", olcek_tam))
@@ -254,6 +265,7 @@ func _ready() -> void:
 			yari_cap[i] = clampi(int(cfg.get_value("ayar","cap%d"%i,100)),75,105)
 		hedef_ates = bool(cfg.get_value("ayar","hedef_ates",false))
 		uyarlanir = bool(cfg.get_value("ayar","uyarlanir",uyarlanir))
+		pil = bool(cfg.get_value("ayar","pil",false))
 		hedefleme = clampi(int(cfg.get_value("ayar","hedefleme",1)),0,2)
 		kaydir_ates = bool(cfg.get_value("ayar", "kaydir_ates", true))
 		if cfg.has_section_key("ayar", "kalite"):
@@ -281,10 +293,7 @@ func _ready() -> void:
 			karakter = 1
 		mermi_hizi = clampi(int(cfg.get_value("ayar", "mermi_hizi", mermi_hizi)), 0, 2)
 		otomatik_ates = bool(cfg.get_value("ayar", "otomatik_ates", otomatik_ates))
-		evren_modu = int(cfg.get_value("ayar", "evren", 0))
-		if not evren_modu in EVRENLER:
-			evren_modu = 0
-		evren_sec(1)
+		evren_modu = evren_tercihi(cfg)
 		grafik_hd = bool(cfg.get_value("ayar", "grafik_hd", grafik_hd))
 		sarsinti = clampi(int(cfg.get_value("ayar", "sarsinti", sarsinti)), 0, 100)
 		# v5.32: eski kayıtta bool (true = AZALTILMIŞ), yenisinde 0-2
@@ -334,6 +343,8 @@ func _ready() -> void:
 	# --kalite dusuk|orta|yuksek (test, kaydedilmez)
 	var qi := a.find("--kalite")
 	if qi >= 0 and qi + 1 < a.size():
+		pil = a[qi + 1] == "pil"
+		uyarlanir = a[qi + 1] == "oto"
 		var qa: String = a[qi + 1].to_lower().replace("ü", "u").replace("ö", "o")
 		kalite = {"dusuk": 0, "orta": 1, "yuksek": 2}.get(qa, kalite)
 	# --grafik hd|klasik (test, not saved)
@@ -346,6 +357,7 @@ func _ready() -> void:
 		if z >= 0:
 			zorluk = z
 
+	evren_sec(1)
 
 ## Sprite key prefix of the chosen look.
 func karakter_onek() -> String:
@@ -396,10 +408,12 @@ func kaydet() -> bool:
 	cfg.set_value("magaza", "islemler", kredi_islemleri)
 	cfg.set_value("ayar", "tek_vurus", tek_vurus)
 	cfg.set_value("oyun", "parcalar", parcalar)
+	cfg.set_value("oyun","finaller",finaller)
 	cfg.set_value("magaza", "alinan", yetenek_alinan)
 	cfg.set_value("magaza", "takili", yetenek_takili)
 	cfg.set_value("ayar", "muzik", ses_muzik)
 	cfg.set_value("ayar","telsiz_sesi",telsiz_sesi)
+	cfg.set_value("ayar","telsiz_swap",telsiz_swap)
 	cfg.set_value("ayar", "efekt", ses_efekt)
 	cfg.set_value("ayar", "mermi_parlak", mermi_parlak)
 	cfg.set_value("ayar", "olcek_tam", olcek_tam)
@@ -417,6 +431,7 @@ func kaydet() -> bool:
 		cfg.set_value("ayar","cap%d"%i,yari_cap[i])
 	cfg.set_value("ayar","hedef_ates",hedef_ates)
 	cfg.set_value("ayar","uyarlanir",uyarlanir)
+	cfg.set_value("ayar","pil",pil)
 	cfg.set_value("ayar","hedefleme",hedefleme)
 	cfg.set_value("ayar", "kaydir_ates", kaydir_ates)
 	cfg.set_value("ayar", "kalite", kalite)
@@ -465,18 +480,25 @@ func _notification(what: int) -> void:
 
 
 ## v5.52: HD-2D resmi (ışık, bloom, yüksek iç çözünürlük) gerçekten açık mı?
+func etkin_kalite() -> int:
+	if pil:
+		return 0
+	if uyarlanir and anlik_kalite >= 0:
+		return anlik_kalite
+	return kalite
+
 func hd_etkin() -> bool:
-	return grafik_hd and kalite >= 1
+	return grafik_hd and etkin_kalite() >= 1
 
 
 ## v5.61: ağır parlama (bloom, 25 örnekli) yalnız YÜKSEK'te.
 func bloom_etkin() -> bool:
-	return hd_etkin() and kalite >= 2
+	return hd_etkin() and etkin_kalite() >= 2
 
 
 ## v5.61: iç çözünürlüğün en büyük katı (Ekran.ic üst sınırı).
 func ic_azami() -> int:
-	return KALITE_IC_AZAMI[clampi(kalite, 0, 2)]
+	return KALITE_IC_AZAMI[clampi(etkin_kalite(), 0, 2)]
 
 
 ## A setting was changed in the menu: apply it and save.

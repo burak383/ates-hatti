@@ -47,6 +47,8 @@ var started: Array[int] = []
 var music: AudioStreamPlayer
 signal yerel_efekt(ad:String)
 var current := ""
+var studyo := preload("res://game/studyo.gd").new()
+var patron_evre := 0
 var cache := {}
 var muted := false
 var sfx_volume_db := -4.0
@@ -81,6 +83,8 @@ func _ready() -> void:
 	add_child(music)
 	_sonen = AudioStreamPlayer.new()    # v5.20: şarkı geçişinde sönen oynatıcı
 	add_child(_sonen)
+	if not muted:
+		studyo.kur(self,music,_sonen)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
@@ -98,7 +102,7 @@ func _stream(path: String) -> AudioStream:
 
 ## Plays a game event's effect (see EFEKT) or an effect file by name.
 ## `perde` > 0: sabit perde çarpanı (ör. kısa "madeni para" tınısı için görev sesi yükseltilir).
-func play(event: String, perde := 0.0) -> void:
+func play(event: String, perde := 0.0, yon := 0) -> void:
 	yerel_efekt.emit(event)
 	if muted:
 		return
@@ -111,10 +115,11 @@ func play(event: String, perde := 0.0) -> void:
 	if s == null:
 		return
 	var now := Time.get_ticks_msec()
+	var kanal := studyo.kanal(event,yon)
 	# the same effect restarts on its own voice instead of piling up
 	var pick := -1
 	for i in VOICES:
-		if players[i].playing and players[i].stream == s:
+		if players[i].playing and players[i].stream == s and players[i].bus == kanal:
 			if now - started[i] < 30:
 				return
 			pick = i
@@ -129,6 +134,7 @@ func play(event: String, perde := 0.0) -> void:
 				oldest = i
 		if pick < 0:
 			pick = oldest
+	players[pick].bus = kanal
 	players[pick].stream = s
 	if file in SABIT:
 		players[pick].pitch_scale = 1.0
@@ -137,7 +143,7 @@ func play(event: String, perde := 0.0) -> void:
 		players[pick].pitch_scale = _perde_sec(file)
 		players[pick].volume_db = sfx_volume_db + _rng.randf_range(-DUZEY_SAPMA, DUZEY_SAPMA)
 	if perde > 0.0:
-		players[pick].pitch_scale = perde
+		players[pick].pitch_scale = perde * (_rng.randf_range(0.977,1.023) if event.begins_with("fire_") else 1.0)
 	players[pick].play()
 	started[pick] = now
 
@@ -186,6 +192,8 @@ func song(name: String, loop := true, from_pos := 0.0) -> void:
 	if muted or name == current and music.playing:
 		return
 	current = name
+	_son_vurgu = -1
+	patron_evre = 0
 	_ofke_bekle = false
 	_gir_sure = 0.0
 	print("V5 SES sarki %s konum=%.2f" % [name, from_pos])     # v5.33: test izi
@@ -256,6 +264,8 @@ func vurgu(aktif:bool) -> void:
 	if _ritim==null:
 		_ritim = AudioStreamPlayer.new()
 		add_child(_ritim)
+		if studyo.hazir:
+			_ritim.bus = studyo.MUZIK
 		_bas = _vurmali(false)
 		_zil = _vurmali(true)
 	_yogun = move_toward(_yogun,1.0 if aktif else 0.0,0.03 if aktif else 0.012)
@@ -270,6 +280,7 @@ func vurgu(aktif:bool) -> void:
 	if _son_vurgu==sira:
 		return
 	_son_vurgu = sira
+	studyo.vurus(sira,_yogun,patron_evre,music_volume_db)
 	if _yogun<0.15 or (sira%2==1 and _yogun<0.8):
 		return
 	# Tehlike yükselirken senkoplu bas ve açık/kapalı zil ayrımı.
@@ -281,6 +292,7 @@ func vurgu(aktif:bool) -> void:
 
 
 func _process(delta: float) -> void:
+	studyo.guncelle(delta)
 	if _sonen != null and _sonen.playing:
 		_sonen.volume_db -= 50.0 * delta / MUZIK_SONME
 		if _sonen.volume_db < music_volume_db - 50.0:
@@ -385,6 +397,10 @@ func ara_bitir(sarki: String) -> void:
 
 func pause_song(on: bool) -> void:
 	music.stream_paused = on
+	_sonen.stream_paused = on
+	if studyo.hazir:
+		studyo.vurucu.stream_paused = on
+		studyo.ikaz.stream_paused = on
 	if _ritim:
 		_ritim.stream_paused = on
 
@@ -395,6 +411,7 @@ func guvenli_cikis() -> void:
 	if kapaniyor:
 		return
 	kapaniyor = true
+	studyo.kes(studyo.okuyan)
 	var sessiz := muted
 	muted = true
 	set_process(false)
@@ -413,6 +430,8 @@ func guvenli_cikis() -> void:
 
 
 func stop_song() -> void:
+	if studyo.hazir:
+		studyo.vurucu.stop()
 	if _ritim:
 		_ritim.stop()
 	_yogun = 0.0
@@ -429,6 +448,16 @@ func song_playing() -> bool:
 func ayarla() -> void:
 	sfx_volume_db = Ayar.db(Ayar.ses_efekt)
 	music_volume_db = Ayar.db(Ayar.ses_muzik)
+	if studyo.hazir:
+		if Ayar.ses_efekt == 0:
+			studyo.ikaz.stop()
+		if Ayar.ses_muzik == 0:
+			studyo.vurucu.stop()
+			_sonen.stop()
+			if _ritim:
+				_ritim.stop()
+	if not Ayar.telsiz_sesi or Ayar.ses_efekt == 0:
+		studyo.kes(studyo.okuyan)
 	for p in players:
 		p.volume_db = sfx_volume_db
 	music.volume_db = music_volume_db

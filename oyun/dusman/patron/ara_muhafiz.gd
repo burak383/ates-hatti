@@ -117,7 +117,7 @@ func _ates() -> void:
 					return
 				var m := dunya_kutu(Rect2(94, -84, 2, 2)).position
 				nisanla_ates(m, 2)
-				dunya.ses("turret")
+				dunya.yonlu_ses("turret",global_position.x)
 				shots -= 1
 				t = 12
 

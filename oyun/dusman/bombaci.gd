@@ -53,7 +53,8 @@ func davran(_delta: float) -> void:
 	if yeni:
 		if _bomba_t < 0:
 			_bomba_t = 0
-			_bomba_yon = (128 if kod_attr & 64 else 0) | 1     # yön, atış başladığı andaki bakışa göre
+			_bomba_yon = (128 if kod_attr & 64 else 0) | 1
+			_planla(hedef,_bomba_yon)     # yön, atış başladığı andaki bakışa göre
 		else:
 			return                                             # önceki atış sürüyor: bu kare atma
 	elif _firlat((128 if kod_attr & 64 else 0) | 1):
@@ -66,21 +67,60 @@ func davran(_delta: float) -> void:
 
 
 ## v5.43: atış karesi (bekleme = bomba_0; atış 6 kare; bomba BOMBA_BIRAK. karede doğar).
+# Hedefi kol kalkarken sabitle. Rakip izden kaçarsa el bombası havada dönmez.
+var _plan := Vector2.ZERO
+var _iz := PackedVector2Array()
+
+func _planla(o, yon:int) -> void:
+	_iz.clear()
+	var fark: Vector2 = o.global_position-global_position
+	var isaret := -1.0 if yon & 128 else 1.0
+	var bilgi: float = float(BOMBA_BIRAK_SET.get(dunya.dusman_seti,BOMBA_BIRAK)*BOMBA_KARE_SURE)/60.
+	var sure := clampf((60.0+sqrt(maxf(0,3600+576*(fark.y+21))))/288,0.42,1.18)
+	var ileri := clampf(o.velocity.x*(bilgi+sure)*0.55,-23,23)
+	_plan = Vector2(isaret*clampf((fark.x+ileri)*isaret/sure,67,112),-60)
+	# Bomba.gd ile aynı 60 Hz ayrık balistik. İlk duvar/zeminde sonlanır.
+	var p := Vector2(0,-21)
+	var v := _plan
+	for i in 94:
+		p += v/60.
+		v.y += 4.8
+		if dunya.fizik.kod_px(global_position+p)!=0 and global_position.y+p.y-dunya.cam.y>16:
+			if absf(p.x)<28:
+				_plan = Vector2.ZERO
+				_iz.clear()
+			else:
+				_iz.append(p)
+			break
+		if i%4==0:
+			_iz.append(p)
+	queue_redraw()
+
+func _draw() -> void:
+	if olu or _iz.is_empty() or _bomba_t<0:
+		return
+	for p in _iz:
+		draw_rect(Rect2(p,Vector2(1,1)),Color("ffda95"))
+	var q := _iz[-1]
+	for taraf in [-1,1]:
+		draw_line(q+Vector2(2*taraf,-2),q+Vector2(7*taraf,-2),Color("ff7835"),2.)
+
 func _firlat(yon: int) -> bool:
 	var hedef = en_yakin_oyuncu()
 	if hedef == null:
 		return false
 	var uzak: Vector2 = hedef.global_position - global_position
 	var isaret := -1.0 if yon & 128 else 1.0
-	# Atış anına kadar oyuncu yön değiştirdiyse bombayı kendi ayağına düşürme.
-	if uzak.x*isaret < 48 and absf(uzak.y)<40:
+	if _bomba_t<0:
+		_planla(hedef,yon)
+	_iz.clear()
+	queue_redraw()
+	if _plan==Vector2.ZERO or (uzak.x*isaret < 48 and absf(uzak.y)<40):
 		return false
 	var b = dunya.dogur("grenade",global_position+Vector2(0,-21),yon)
 	if b == null:
 		return false
-	var ileri := clampf(hedef.velocity.x*0.20,-18,18)
-	var sure := clampf((60.0+sqrt(maxf(0,3600+576*(uzak.y+21))))/288,0.42,1.18)
-	b.velocity = Vector2(isaret*clampf((uzak.x+ileri)*isaret/sure,67,112),-60)
+	b.velocity = _plan
 	return true
 
 
@@ -98,4 +138,19 @@ func _bomba_ciz() -> void:
 
 
 func oldu() -> void:
+	queue_redraw()
 	dusus_baslat(0x27)
+
+
+func _hd_goster() -> void:
+	var n := 0
+	if _bomba_t > 0:
+		var t := _bomba_t - 1
+		var birak: int = BOMBA_BIRAK_SET.get(dunya.dusman_seti,BOMBA_BIRAK) * BOMBA_KARE_SURE
+		if t < birak:
+			n = mini(5, floori(6.0*t / birak))
+		else:
+			n = 6 if t < birak+2 else 7
+	elif _bomba_t < 0 and _atis > 0 and anahtar.is_empty():
+		n = 7
+	_hd_poz(false,n,Vector2(0,15))

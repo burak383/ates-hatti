@@ -28,7 +28,7 @@ func _kur() -> void:
 	var cek: PatronParcasi
 	sol = parca("SOL GÖZ", 54, Rect2(82, 77, 21, 18), Vector2(95, 88))
 	sag = parca("SAĞ GÖZ", 54, Rect2(105, 77, 21, 18), Vector2(115, 88))
-	cek = parca("ÇEKİRDEK", 100 if Ayar.zorluk == Ayar.ZOR else 78, Rect2(85, 118, 38, 20), Vector2(104, 129))
+	cek = parca("ÇEKİRDEK", 92 if Ayar.zorluk == Ayar.ZOR else 78, Rect2(85, 118, 38, 20), Vector2(104, 129))
 	kilit = {cek: [sol, sag]}
 	gerek = {"lazer": sol, "yelpaze": sag, "fuze": cek, "bomba": cek}
 	ayar = {"yelpaze": {"adet": 7, "aci": 0.2, "v": 1.6, "tekrar": 3}, "fuze": {"sayi": 4},
@@ -38,8 +38,11 @@ func _kur() -> void:
 	saldiri_1 = ["lazer", "yelpaze", "yagmur", "cagir", "lazer", "yelpaze"]
 	saldiri_2 = ["fuze", "bomba", "yagmur", "cagir", "fuze", "bomba"]
 	if Ayar.zorluk == Ayar.ZOR:
-		saldiri_2 = ["fuze", "yagmur", "bomba"]
-		ayar.bomba.sayi = 3
+		# Gözlerden çekirdeğe geçerken dronlarla füzeler üst üste binmesin.
+		saldiri_1 = ["lazer", "yelpaze", "yagmur", "lazer", "yelpaze"]
+		ayar.fuze.merge({"sayi": 2, "bosluk": 88.0, "uyari": 52}, true)
+		saldiri_2 = ["yagmur", "fuze", "bomba"]
+		ayar.bomba.sayi = 2
 	else:
 		# Çekirdek açıldığında göz evresinden kalan dronlara yenisini ekleme.
 		saldiri_2 = ["fuze", "yagmur", "bomba"]

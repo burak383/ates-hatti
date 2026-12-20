@@ -30,7 +30,8 @@ func _draw() -> void:
 	var o = oyuncu
 	if o == null or not o.canli() or not o.visible:
 		return
-	if o.dalgin() or not o.gorunum.sprite.visible:
+	var hd_aktif: bool = o.gorunum.hd != null and o.gorunum.hd.visible
+	if o.dalgin() or not (hd_aktif or o.gorunum.sprite.visible):
 		return
 	var v: SilahVerisi = o.tabanca.veri()
 	var renk: Color = v.renk
@@ -41,7 +42,14 @@ func _draw() -> void:
 	var yon := Vector2.from_angle(aci)
 	# Merdivende silah çekilmiş durmaz; kit çizilmez.
 	if o.dm.ad != "merdiven":
-		_kit(v.kimlik, namlu - yon * 2.0, yon, renk)
+		if not hd_aktif:
+			_kit(v.kimlik, namlu - yon * 2.0, yon, renk)
+		if o.tabanca.guc > 0.0 and not Erisim.sakin():
+			# Aşırı güçte plazma odasındaki yük namluya toplanır.
+			for j in 3:
+				var faz := fposmod(_t * 2.0 + float(j) / 3.0, 1.0)
+				var nokta := namlu - yon * (11.0 - faz * 10.0) + yon.orthogonal() * sin(faz * TAU) * (3.0 - faz * 2.0)
+				draw_circle(nokta, 1.0 + faz, Color(0.31,0.97,0.91,0.64 * Erisim.isabet_carpan()))
 	if s < 2:
 		return
 	var nabiz := 0.5 + 0.5 * sin(_t * 9.0)

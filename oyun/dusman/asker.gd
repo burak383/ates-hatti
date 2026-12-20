@@ -20,37 +20,104 @@ var _halat := 0
 var _emir := 0
 var _yas := 0
 
+const Takim := preload("res://oyun/dusman/takim.gd")
+var _tut := 0
+var _siper := false
+var _saglik_hedefi
+var _atlama := 0
+var _uyardi := false
+var _uyari := 0
+var _telsiz := 0
+
 func _birlik() -> void:
 	_yas += 1
 	_emir = maxi(0,_emir-1)
-	if _kullandi or _havada or not is_on_floor() or _yas%12!=0:
+	_telsiz = maxi(0,_telsiz-1)
+	_uyari = maxi(0,_uyari-1)
+	if _havada or not is_on_floor():
+		_tut = 0
+		_atlama = 0
 		return
-	if rol==Rol.SAGLIK or rol==Rol.KOMUTAN:
-		for e in get_tree().get_nodes_in_group("dusman"):
-			if e==self or not e is Dusman or e.olu or e.patron or e.tur not in ["soldier","sniper","sandbag_sniper","bombaci"]:
-				continue
-			if e.global_position.distance_to(global_position)>100 or absf(e.global_position.y-global_position.y)>38:
-				continue
-			if rol==Rol.SAGLIK and e.can.kalan>0 and e.can.kalan<e.can.en_cok:
+	if _atlama>0:
+		_atlama -= 1
+		if _atlama==0:
+			# Atılmayı önceden belli et. Önü kapandıysa atlamadan ilerle.
+			if not dunya.yol_dolu(self,1.0 if _sag() else -1.0,37) and not test_move(global_transform,Vector2.UP*52):
+				attrs |= 2
+				_zipla(DUVAR)
+		return
+	if _tut>0:
+		_tut -= 1
+		if rol==Rol.KALKAN and _kullandi:
+			_tut = 0
+		if _tut==0 and rol==Rol.SAGLIK and is_instance_valid(_saglik_hedefi):
+			var e = _saglik_hedefi
+			if not e.olu and not e.has_meta("ilk_yardim") and e.can.kalan>0 and e.can.kalan<e.can.en_cok and e.global_position.distance_to(global_position)<112 and Takim.goruyor(self,e.global_position):
 				e.can.kalan += 1
+				e.set_meta("ilk_yardim",true)
 				dunya.yazi("+1",e.global_position-Vector2(0,18),Color("63ffb0"))
-			elif rol==Rol.KOMUTAN and e.tur=="soldier" and "_emir" in e:
-				e._emir = 60
-				dunya.yazi("!",e.global_position-Vector2(0,18),Color("ffbf60"))
-			else:
-				continue
-			_kullandi = true
-			break
-	elif rol==Rol.KANAT:
-		var o = en_yakin_oyuncu()
-		if o and absf(o.global_position.x-global_position.x)<84 and absf(o.global_position.y-global_position.y)<24:
-			if dunya.yol_dolu(self,1.0 if _sag() else -1.0,37):
+				_kullandi = true
+			_saglik_hedefi = null
+		return
+	if _yas%6!=0:
+		return
+	var o = en_yakin_oyuncu()
+	if not o:
+		return
+	var yon := 1.0 if _sag() else -1.0
+	var dx:float = yon*(o.global_position.x-global_position.x)
+	var dy := absf(o.global_position.y-global_position.y)
+	if not _uyardi and dx>18 and dx<62 and dy<34:
+		_uyardi = true
+		_uyari = 16
+	if _kullandi:
+		return
+	match rol:
+		Rol.KALKAN:
+			if not _siper and dx>52 and dx<205 and dy<36 and Takim.dost(self,false,yon)!=null:
+				_siper = true
+				_tut = 30
+		Rol.SAGLIK:
+			_saglik_hedefi = Takim.dost(self,true)
+			if _saglik_hedefi:
+				_tut = 15
+		Rol.KOMUTAN:
+			if _yas%12==0 and Takim.takviye(self):
+				_telsiz = 28
+				_kullandi = true
 				return
-			if test_move(global_transform,Vector2.UP*52):
+			for e in get_tree().get_nodes_in_group("dusman"):
+				if e!=self and e is Dusman and e.dunya==dunya and e.tur=="soldier" and not e.olu and e.global_position.distance_to(global_position)<108:
+					e._emir = 60
+					_telsiz = 28
+					_kullandi = true
+					break
+		Rol.KANAT:
+			# Bu yayda yatay mesafe 54 px. Oyuncunun arkasına inebiliyorsa kullan.
+			if dx<19 or dx>50 or dy>28 or test_move(global_transform,Vector2.UP*52):
 				return
-			_kullandi = true
-			attrs |= 2
-			_zipla(DUVAR)
+			var zemin: float = dunya.fizik.zemin_y(global_position.x+yon*54,global_position.y-20)
+			if absf(zemin-global_position.y-15)<9 and not dunya.yol_dolu(self,yon,74):
+				_kullandi = true
+				_atlama = 10
+				_uyari = 0
+
+func _isaret() -> void:
+	var yon := 1.0 if _sag() else -1.0
+	if _uyari>0 or _atlama>0:
+		Takim.hamle_isareti(self,yon,maxi(_uyari,_atlama))
+	if _telsiz>0:
+		for i in 3:
+			var p := Vector2(yon*5,-21)
+			var yaricap := float(4+i*3)
+			var aci := 0. if yon>0 else PI
+			draw_arc(p,yaricap,aci-0.74,aci+0.74,6,Color("ffce74"),1.5)
+	if _tut>0 and rol==Rol.SAGLIK and is_instance_valid(_saglik_hedefi):
+		var son := to_local(_saglik_hedefi.global_position)+Vector2(0,-13)
+		var nokta := Vector2(0,-10).lerp(son,1.-float(_tut)/15.)
+		draw_rect(Rect2(nokta-Vector2(2,0),Vector2(5,1)),Color("75ffcb"))
+		draw_rect(Rect2(nokta-Vector2(0,2),Vector2(1,5)),Color("75ffcb"))
+
 
 func vur(miktar:int,kaynak=null) -> bool:
 	if rol==Rol.KALKAN and not _kullandi and not olu and kaynak is Mermi and kaynak.hiz.x*(1 if _sag() else -1)<0 and kaynak.veri.tur=="duz":
@@ -63,7 +130,10 @@ func vur(miktar:int,kaynak=null) -> bool:
 	return super.vur(miktar,kaynak)
 
 func _draw() -> void:
-	if olu or rol==Rol.PIYADE:
+	if olu:
+		return
+	_isaret()
+	if rol==Rol.PIYADE and _emir==0:
 		return
 	var yon := 1 if _sag() else -1
 	if _halat>0:
@@ -113,6 +183,10 @@ func kare_anahtari(k: int, a: int) -> String:
 
 
 func govde_pozu() -> float:
+	if _atlama>0:
+		return 0.16
+	if _tut>0:
+		return -0.06
 	if _inis > 0:
 		return [-0.02, 0.02, 0.10, 0.075][_inis-1]
 	if _havada:
@@ -163,15 +237,21 @@ func _yuz() -> void:
 
 
 func davran(delta: float) -> void:
-	if rol!=Rol.PIYADE or _emir>0:
+	var son_isaret := _uyari>0 or _emir>0
+	if _halat>0:
 		queue_redraw()
-		if _halat>0:
-			_halat -= 1
-			kod = 0x20
-			if move_and_collide(Vector2.DOWN*2):
-				_halat = 0
-			return
-		_birlik()
+		_halat -= 1
+		kod = 0x20
+		if move_and_collide(Vector2.DOWN*2):
+			_halat = 0
+		return
+	_birlik()
+	if rol!=Rol.PIYADE or son_isaret or _uyari>0:
+		queue_redraw()
+	if _tut>0 or _atlama>0:
+		kod = 0x1c
+		yuru(0,0,delta)
+		return
 	_inis = maxi(0,_inis-1)
 	var yon := 1.0 if _sag() else -1.0
 	if _havada:
@@ -259,3 +339,48 @@ func oldu() -> void:
 	queue_redraw()
 	velocity = Vector2.ZERO
 	dusus_baslat(0x1c)
+
+# Gövde eksenleri ve tabanlar atlas koordinatlarında. Tüm pozlarda ölçek sabit.
+const EKSEN := [140,448,770,1090,146,459,778,1091,133,455,764,1083,136,428,727,1060]
+const TABAN := [302,302,302,301,613,611,613,613,932,925,886,914,1240,1240,1240,1240]
+const ADIM := [0,4,6,7,2,1,3,5]
+var _piyade: Sprite2D
+
+func _ciz() -> void:
+	super._ciz()
+	if _piyade:
+		_piyade.hide()
+	if Ayar.evren != 64 or olu or not sprite.visible or _dusus_t >= 0.0:
+		return
+	if _piyade == null:
+		_piyade = Sprite2D.new()
+		_piyade.texture = load("res://assets/hd/piyade.png")
+		_piyade.centered = false
+		_piyade.region_enabled = true
+		_piyade.region_filter_clip_enabled = true
+		_piyade.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if bulasik:
+			_piyade.material = sprite.material
+		add_child(_piyade)
+	var n: int = ADIM[(int(dunya.frame * 2 / 11) + int(get_instance_id() % 8)) % 8]
+	if _inis > 0:
+		n = 12
+	elif _havada or _halat > 0:
+		var vy := velocity.y / _ilk_hiz
+		n = 8 if vy < -0.60 else (9 if vy < -0.20 else (10 if vy < 0.20 else 11))
+	elif _tut > 0 or _atlama > 0:
+		n = 13
+	elif _darbe_kare > 0:
+		n = 15
+	var x := floori(n % 4 * 313.5)
+	var y := floori(floori(n / 4.0) * 313.5)
+	_piyade.region_rect = Rect2(x, y, 313, 313)
+	_piyade.offset = Vector2(x - EKSEN[n], y - TABAN[n])
+	_piyade.position = Vector2(0, 15)
+	var ters_dondu := (_piyade.scale.x > 0) != _sag()
+	_piyade.scale = Vector2(0.12 if _sag() else -0.12, 0.12)
+	if ters_dondu and _piyade.is_inside_tree():
+		_piyade.reset_physics_interpolation()
+	_piyade.skew = sprite.skew
+	_piyade.show()
+	sprite.hide()

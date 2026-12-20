@@ -34,18 +34,19 @@ func _yenile() -> void:
 	queue_redraw()
 
 func _process(_dt: float) -> void:
+	visible = Ayar.evren != 64
 	if d.duraklatildi or not visible:
 		return
 	var cam: Vector2 = d.cam
 	if is_instance_valid(d.kamera) and ProjectSettings.get_setting("physics/common/physics_interpolation",false):
 		cam = d.kamera.cam_onceki.lerp(cam,Engine.get_physics_interpolation_fraction())
 	position = cam if Ekran.ic > 1 else cam.round()
-	var an := int(d.frame / (8 if Ayar.kalite==0 else 3))
+	var an := int(d.frame / (8 if Ayar.etkin_kalite()==0 else 3))
 	if an != t or absf(cam.x-merkez)>64.0:
 		t = an
 		_yenile()
 	for j in 2:
-		duzlem[j].visible = j==1 or Ayar.kalite>0
+		duzlem[j].visible = j==1 or Ayar.etkin_kalite()>0
 		duzlem[j].position.x = roundf(merkez*float(HIZ[j]))-cam.x*float(HIZ[j])
 
 func sars(yer: Vector2) -> void:
@@ -57,7 +58,7 @@ func sars(yer: Vector2) -> void:
 func _draw() -> void:
 	var an := 0 if Erisim.sakin() else t
 	draw_rect(Rect2(0,0,426,240),Color(renk,0.052))
-	if Ayar.kalite==0:
+	if Ayar.etkin_kalite()==0:
 		return
 	for k in 9:
 		var u := posmod(k*83-an- int(d.cam.x*0.32),530)-80

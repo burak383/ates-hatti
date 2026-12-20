@@ -1,0 +1,115 @@
+## Hikâye kontrollerini devralır. Dokunma ile seçenek değişir, START onaylar.
+## Seçim sırasında giriş olaylarını ana ekrana geçirme.
+extends HikayeEkrani
+
+var secim := 0
+var kopru := false
+var satirlar: Array[Yazi] = []
+var aciklama: Yazi
+var sayac: Yazi
+var vurgu: ColorRect
+
+const ADLAR := [
+	["KAPIYI MÜHÜRLE","SEAL THE GATE"],
+	["TELSİZİ AÇIK BIRAK","LEAVE THE RADIO ON"],
+	["ÜÇ HATTI BAĞLA","LINK THE THREE WORLDS"]
+]
+const NOTLAR := [
+	["Son kişi geçince kapı sonsuza dek kapanacak.","The door closes forever after the last crossing."],
+	["Kapı kapanacak. Bir kişi nöbette kalacak.","The gate closes. One of you stays on watch."],
+	["Üç Dünya arasında bir kurtarma hattı kur.","Open a rescue channel between all three Earths."]
+]
+
+static func kilit_acik(d) -> bool:
+	if Ayar.parcalar.size() >= Dunya.PARCA_BOLUM.size():
+		return true
+	var g = d.get("gecitler") if is_instance_valid(d) else null
+	if g == null:
+		return false
+	return int(g.ortak) > 0 or int(g.takas) > 0 or true in g.degisim
+
+static func son(i: int) -> Array:
+	var s: Array = Hikaye.SAHNE["son2"].duplicate(true)
+	if i == 0:
+		return s
+	var en := int(Dil.ingilizce())
+	var yazilar: Array
+	if i == 1:
+		yazilar = [
+			["MAVİ",["Kapı kapandı. Telsiz hâlâ sıcak.","Gate sealed. The radio is still warm."][en]],
+			["KIZIL",["Sen git. Bu gece nöbet bende.","Go on. I'll take the first watch."][en]],
+			["",["Sabaha karşı iki kısa vuruş duyuldu.","Just before dawn, two taps broke the silence."][en]],
+			["MAVİ",["Kahveni nasıl alırsın?","How do you take your coffee?"][en]],
+			["",["Mavi kapının önünden hiç ayrılmamıştı.","Blue had never left the doorstep."][en]]
+		]
+	else:
+		yazilar = [
+			["ALBAY AKSOY",["Aynı çağrı, üç ayrı yıldan geliyor.","Same distress call, three different years."][en]],
+			["MAVİ",["Üçünü de bağla. Birbirlerini duysunlar.","Patch them through. Let them hear each other."][en]],
+			["KIZIL",["Ateş Hattı dinlemede. Kaç kişisiniz?","Fireline here. How many of you are there?"][en]],
+			["",["Önce bir çocuk konuştu. Sonra yaşlı bir adam. İkisinin de adı aynıydı.","A child spoke first. Then an old man. Both gave the same name."][en]],
+			["",["O sabah karakol, üç dünyanın ilk ortak kurtarma istasyonu oldu.","That morning the outpost became the first rescue station shared by three worlds."][en]]
+		]
+	s[1]["satirlar"] = yazilar
+	s[1]["resim"] = "giris_gece" if i == 1 else "son2_safak"
+	return s
+
+func _satir(y: float, met: String, renk: Color) -> Yazi:
+	var etiket := _yazi(Vector2(W / 2.0,y))
+	etiket.hiza = Yazi.Hiza.ORTA
+	etiket.text = met
+	etiket.color = renk
+	return etiket
+
+func _ready() -> void:
+	var en := int(Dil.ingilizce())
+	var fon := ColorRect.new()
+	fon.color = Color("090e20")
+	fon.size = Vector2(426,240)
+	add_child(fon)
+	var res := _kare_sprite()
+	res.texture = preload("res://assets/hikaye/k_son2_safak.png")
+	res.region_rect = Rect2(0,35,406,50)
+	res.modulate = Color(0.54,0.48,0.64)
+	_satir(26,["SON FREKANS","LAST FREQUENCY"][en],Color("ffda76")).boyut = Yazi.BUYUK
+	vurgu = ColorRect.new()
+	vurgu.size = Vector2(314,25)
+	vurgu.color = Color("204261")
+	add_child(vurgu)
+	for i in 3:
+		var yaz := str(ADLAR[i][en])
+		if i == 2 and not kopru:
+			yaz = ["KİLİTLİ  /  ÜÇÜNCÜ HAT","LOCKED  /  THIRD CHANNEL"][en]
+		elif (Ayar.finaller & (1 << i)) != 0:
+			yaz += ["  + İZLENDİ","  + SEEN"][en]
+		satirlar.append(_satir(74 + i * 30,yaz,Color.WHITE))
+	aciklama = _satir(165,"",Color("94dfee"))
+	if not kopru:
+		_satir(183,["Geçiş yap veya 5 zihin parçasını topla.","Shift worlds or find 5 mind fragments."][en],Color("af97c5"))
+	sayac = _satir(212,["DOKUN: SEÇ   START: ONAYLA","TAP: SELECT   START: CONFIRM"][en] if Dil.dokunmatik else ["YÖN: SEÇ   START: ONAYLA","MOVE: SELECT   START: CONFIRM"][en],Color("ffc067"))
+	_yenile()
+
+func _yenile() -> void:
+	vurgu.position = Vector2(56,66 + secim * 30)
+	for i in 3:
+		satirlar[i].color = Color("ffe58b") if secim == i else (Color("706a86") if i == 2 and not kopru else Color("c6d4ef"))
+	aciklama.text = NOTLAR[secim][int(Dil.ingilizce())]
+
+func _physics_process(_delta: float) -> void:
+	if _bitti:
+		return
+	_t += 1
+	var inp: int = input_source.call() if input_source.is_valid() else 0
+	var yeni_tus := inp & ~_onceki
+	_onceki = inp
+	if _t < 15:
+		return
+	if yeni_tus & Girdi.START:
+		Ses.play("start")
+		_bitir()
+		return
+	if yeni_tus & (Girdi.YUKARI | Girdi.ASAGI | Girdi.SOL | Girdi.SAG | Girdi.ATES | Girdi.ZIPLA):
+		var adim := -1 if yeni_tus & (Girdi.YUKARI | Girdi.SOL) else 1
+		secim = wrapi(secim + adim,0,3 if kopru else 2)
+		Ses.play("menu")
+		_yenile()

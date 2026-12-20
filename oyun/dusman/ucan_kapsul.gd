@@ -35,9 +35,11 @@ func kur() -> void:
 
 func davran(delta: float) -> void:
 	# v5.42: yeni kapsül çizimi (silah simgesi SilahIkon'dan); sprite yoksa eski atlas karesi
-	if Sprites.has("kapsul_0"):
+	if Ayar.evren == 64 or Sprites.has("esya_kapsul_0") or Sprites.has("kapsul_0"):
 		anahtar = "-"
-		queue_redraw()
+	else:
+		anahtar = ""
+	queue_redraw()
 	var d := global_position.y - _taban.y
 	if d != 0.0:
 		velocity.y -= signf(d) * SALINIM * delta
@@ -54,5 +56,5 @@ func oldu() -> void:
 
 
 func _draw() -> void:
-	if Sprites.has("kapsul_0"):
+	if Ayar.evren == 64 or Sprites.has("esya_kapsul_0") or Sprites.has("kapsul_0"):
 		SilahKapsul.ciz(self, attrs & 0x0f, Vector2.ZERO, float(dunya.frame) if dunya else 0.0)

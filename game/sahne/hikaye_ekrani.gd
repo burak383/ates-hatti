@@ -127,9 +127,15 @@ func _bolge(u: float) -> void:
 	yeni.region_rect = Rect2(p.floor(), KARE.size.min(boy))
 
 
+func _exit_tree() -> void:
+	Ses.studyo.kes(get_instance_id())
+
 func _satir_kur() -> void:
 	var s: Array = sahne[kare_i].satirlar[satir_i]
 	var kisi: String = s[0]
+	Ses.studyo.kes(get_instance_id())
+	if not Ses.muted:
+		Ses.studyo.oku(get_instance_id(),kisi,Dil.cevir(s[1]))
 	var bilgi: Array = Hikaye.KISI.get(kisi, ["", "ffffff"])
 	ad.text = kisi
 	ad.color = Color(bilgi[1])

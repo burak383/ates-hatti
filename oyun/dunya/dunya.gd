@@ -97,11 +97,13 @@ var gh := 0
 
 # ------------------------------------------------------------- durum ----
 var fizik := FizikKurucu.new()
+var cevre_izleri
 var kamera: Kamera
 var aktorler: Node2D
 var efektler: Node2D
 var hud
 var oyuncular: Array = []
+var gecitler
 var girdiler: Array = []            # Girdi, oyuncu sırasıyla
 var patron = null
 var puan := 0
@@ -184,6 +186,9 @@ const CARPAN_SINIR := 5.0
 # koyar). meydan_neden: görev başarısız olunca ekranda yazan sebep.
 var meydan := { }
 var meydan_neden := ""
+var yan_hat
+var mevzi
+var _maraton_iskele := INF
 
 
 ## v5.54: ZEMIN_V554'te adı geçen bölümde zemin atlasının dokusunu yeni aileyle değiştirir
@@ -364,6 +369,16 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 		for y in _yerler:
 			if y.tur.begins_with(on_ek):
 				test_x = maxf(0.0, y.pos.x - VIEW.x - 24.0)
+				if meydan.id=="tur":
+					test_x = maxf(0.0,y.pos.x-VIEW.x+50.)
+					# Nehirde tekne iskelede bekler, iki oyuncu da kıyıda doğar.
+					for kisim in tekne_tanim.split(" ",false):
+						if kisim.begins_with("dur:"):
+							_maraton_iskele = float(kisim.get_slice(":",1))*16.
+							test_x = maxf(test_x,_maraton_iskele-32.)
+					for diger in _yerler:
+						if not diger.tur.begins_with("boss_") and diger.tur not in MEKANIK:
+							diger.oldu = true
 				break
 	elif not meydan.is_empty() and int(meydan.bas) > 0:
 		test_x = int(meydan.bas) * 16.0
@@ -415,7 +430,8 @@ func _ready() -> void:
 	if tekne_tanim != "":
 		_nehir_kur(bas)
 		bas.y = tekne.global_position.y - 18.0 - 2.0
-		kamera.baslat(Vector2(tekne.global_position.x - Kamera.TEKNE_SOL, bas.y - 96.0))
+		var sol:float = test_x if is_finite(_maraton_iskele) else tekne.global_position.x-Kamera.TEKNE_SOL
+		kamera.baslat(Vector2(sol,bas.y-96.0))
 	else:
 		kamera.baslat(Vector2(bas.x - 72.0, bas.y - 96.0))
 	kamera.make_current()
@@ -439,12 +455,24 @@ func _ready() -> void:
 		oyuncular.append(o)
 	# Oyunun kendi seçtiği yerleşimler (bölüm dosyaları değişmedi).
 	_siperleri_yerlestir()
+	preload("res://oyun/dunya/cevre64.gd").new().kur(self)
 	var ufuk = preload("res://oyun/dunya/ufuk.gd").new()
 	ufuk.name = "Ufuk"
 	ufuk.d = self
 	ufuk.z_index = -2
 	add_child(ufuk)
+	if DisplayServer.get_name()!="headless":
+		cevre_izleri = preload("res://oyun/dunya/izler.gd").new()
+		cevre_izleri.kur(self)
 	_parca_yerlestir()
+	if meydan.has("hat"):
+		yan_hat = preload("res://oyun/dunya/yan_hat.gd").new()
+		add_child(yan_hat)
+		yan_hat.kur(self)
+	elif meydan.get("id")=="savun":
+		mevzi = preload("res://oyun/dunya/sefer.gd").new()
+		add_child(mevzi)
+		mevzi.kur(self)
 	_arac_yerlestir()
 	_arka_hedef_yerlestir()
 	if meydan.is_empty() and bolum_no>=1 and bolum_no<=21:
@@ -493,11 +521,14 @@ func _ready() -> void:
 		var eg := EgitimGorevleri.new()
 		hud.add_child(eg)
 		eg.kur(self)
+	Ses.studyo.ortam(bolum_no,Ayar.evren)
 	Ses.song(muzik)
 	Isitma.yap(self)       # v5.62: ilk kullanımda takılma yapan ses / doku / ışık yüklemeleri bölüm başında
 
 
 func _exit_tree() -> void:
+	if aktif == self:
+		Ses.studyo.ortam(0,16)
 	if donma_log:
 		donma_log.store_line("#toplam,%d,%d" % [donma_sayisi, donma_toplam])
 		donma_log.flush()
@@ -583,6 +614,10 @@ func _physics_process(delta: float) -> void:
 	# v5.19: fizik ara değerlemesi için bu karenin başındaki kamera konumu
 	# saklanır (ArkaPlan ve Kamera önceki-şimdiki arasını çizer).
 	if not tamam and not duraklatildi and not Ses.muted:
+		Ses.patron_evre = 0
+		if is_instance_valid(patron) and patron is PatronTemel:
+			var saglik := float(patron.hp) / maxf(1.0,float(patron.max_hp))
+			Ses.patron_evre = 3 if saglik <= 0.30 else (2 if saglik <= 0.60 else 1)
 		Ses.vurgu(is_instance_valid(patron) or get_tree().get_node_count_in_group("dusman_mermisi")>=4)
 	if kamera:
 		kamera.cam_onceki = cam
@@ -619,13 +654,13 @@ func _physics_process(delta: float) -> void:
 			elif not duraklatildi and not oyuncular[i].oyunda():
 				_can_odunc(oyuncular[i])
 		elif duraklatildi and g.yeni_basildi(Girdi.SELECT):
-			duraklat(false)
-			tamam = true
-			bitti.emit("menu")
+			mola_bitir(true)
 			return
 	if duraklatildi:
 		return
 	frame += 1
+	if gecitler!=null:
+		gecitler.adim()
 	if Olcum.bellek_dosya != "":
 		_bellek_olc()
 	if tekne:
@@ -633,7 +668,7 @@ func _physics_process(delta: float) -> void:
 	kamera.guncelle(delta)
 	_dusmanlari_dogur()
 	_bayraklari_isle()
-	if frame == 320 and bolum_no == 1 and hud and Ayar.isi_sistemi and ustalik < 3:
+	if frame == 320 and meydan.is_empty() and bolum_no == 1 and hud and Ayar.isi_sistemi and ustalik < 3:
 		hud.not_goster("YEŞİLDE ATEŞ ET  •  3 SOĞUTMA İLE ÜST GEÇİT")
 	if frame == 170 and ipucu != "" and hud:
 		hud.not_goster(ipucu)
@@ -794,6 +829,10 @@ func _meydan_adim() -> bool:
 	if neden != "":
 		meydan_bitir(false, neden)
 		return true
+	if mevzi:
+		return mevzi.adim()
+	if yan_hat and yan_hat.adim():
+		return true
 	if not meydan.hedef is String:
 		for o in oyuncular:
 			if o.canli() and o.global_position.x >= int(meydan.hedef) * 16.0:
@@ -844,6 +883,15 @@ func isinla(nokta: Vector2, o = null) -> void:
 	kamera.baslat(Vector2(nokta.x - Kamera.TAKIP_X, nokta.y - 18.0 - Kamera.UST))
 
 
+func mola_bitir(menuye: bool) -> void:
+	if tamam or not duraklatildi:
+		return
+	duraklat(false)
+	if menuye:
+		tamam = true
+		bitti.emit("menu")
+
+
 func duraklat(acik: bool) -> void:
 	duraklatildi = acik
 	if acik:
@@ -880,6 +928,8 @@ func bolum_bitti() -> void:
 	Ses.song("bolum_sonu", false)
 	if hud and meydan.is_empty():
 		hud.bolum_tamam()
+	if gecitler:
+		gecitler.ozet()
 	bitti.emit("clear")
 
 
@@ -1269,6 +1319,8 @@ func ara_patron_bitti(b) -> void:
 ## v5.54: `arac` true ise büyük patlama yeni kare dizisi (fx_bpat: araç / taret / robot ölümü); patronlar
 ## kullanıcının 16 karelik patlama_b'sini (v5.39) kullanır.
 func patlama(p: Vector2, buyuk := false, arac := false) -> void:
+	if cevre_izleri!=null:
+		cevre_izleri.patla(p,buyuk)
 	if buyuk and has_node("Ufuk"):
 		get_node("Ufuk").sars(p)
 		for yol in get_tree().get_nodes_in_group("ust_gecit"):
@@ -1358,6 +1410,10 @@ func tuzak_kutulari() -> Array[Rect2]:
 func ses(ad: String) -> void:
 	Ses.play(ad)
 
+func yonlu_ses(ad: String, x: float) -> void:
+	var yon := (x - cam.x) / float(VIEW.x)
+	Ses.play(ad,0.0,-1 if yon < 0.33 else (1 if yon > 0.67 else 0))
+
 
 func salla(sure := 0.3) -> void:
 	kamera.salla(sure)
@@ -1414,7 +1470,8 @@ func _nehir_kur(bas: Vector2) -> void:
 			selale = float(p.get_slice(":", 1)) * 16.0
 	var guverte := satir * 16.0 + FizikKurucu.YUZEY
 	tekne = Tekne.new()
-	tekne.kur(self, tekne_tanim, bas.x - 50.0, guverte)
+	var sol := _maraton_iskele-Tekne.GENIS if is_finite(_maraton_iskele) else bas.x-50.
+	tekne.kur(self,tekne_tanim,sol,guverte)
 	aktorler.add_child(tekne)
 	nehir = Nehir.new()
 	nehir.kur(self, guverte + 10.0, selale, false)

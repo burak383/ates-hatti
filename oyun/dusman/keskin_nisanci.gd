@@ -38,6 +38,8 @@ var _ates_t := 0         # v5.39: atıştan beri geçen kare (0: atış animasyo
 var _bas_x := 0.0        # doğduğu x; yer değiştirmenin merkezi
 var _hedef_x := INF      # INF: yürümüyor
 var _sarjor := 0
+const Takim := preload("res://oyun/dusman/takim.gd")
+var _geri_adim := 0
 var _yuru_t := 0         # yürümenin kalan karesi (en çok 70)
 
 
@@ -77,6 +79,16 @@ func davran(delta: float) -> void:
 	if _hd and _hedef_x < INF:
 		_yuru(delta)
 		return
+	_geri_adim = maxi(0,_geri_adim-1)
+	if _hd and _geri_adim==0 and _tepme==0 and is_on_floor() and dunya.frame%6==0:
+		var geri := Takim.tehdit(self)
+		var aday_x := global_position.x+geri*14
+		if absf(aday_x-_bas_x)<=MENZIL and Takim.guvenli(self,geri,14):
+			_geri_adim = 120
+			_hedef_x = aday_x
+			_yuru_t = 32
+			_yuru(delta)
+			return
 	var sol: bool = o == null or o.global_position.x < global_position.x
 	kod_attr = (attrs & 0x20) | 0x01 | (0x40 if sol else 0)
 	if _tepme > 0:
@@ -194,3 +206,19 @@ func _ciz() -> void:
 
 func oldu() -> void:
 	dusus_baslat(36 if _hd else 35)
+
+
+func _hd_goster() -> void:
+	var n := 11
+	if _hedef_x != INF or kod == 28:
+		n = 14 + ((dunya.frame / 6) % 2)
+	elif _nisan_poz >= 0:
+		n = 8 + _nisan_poz
+	elif kod == 35:
+		n = 10
+	elif kod == 37:
+		n = 12
+	elif _tepme >= 3 and Erisim.flas_kademe() == Erisim.FLAS_NORMAL:
+		n = 13
+	_hd_poz(false,n,Vector2(0,15))
+	_hd_birim.tepme(_tepme)

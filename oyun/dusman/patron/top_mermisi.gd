@@ -37,6 +37,9 @@ func davran(delta: float) -> void:
 		return
 	velocity.y += G * delta
 	position += velocity * delta
+	if dunya.bolum_no==19 and is_instance_valid(dunya.patron) and dunya.patron.has_method("plaka_tutar") and dunya.patron.plaka_tutar(global_position):
+		queue_free()
+		return
 	if velocity.y > 0 and dunya.fizik.kod_px(global_position + Vector2(0, 4)) != 0:
 		_patlama = 0
 		Kutular.boyutla(govde_kutu, Rect2(-12, -20, 24, 22))
