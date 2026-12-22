@@ -88,14 +88,7 @@ func yeni_basildi(b: int) -> bool:
 	return simdi & b != 0 and onceki & b == 0
 
 
-func birakildi(b: int) -> bool:
-	return simdi & b == 0 and onceki & b != 0
-
-
 ## Yatay yön: -1, 0, 1.
 func yatay() -> float:
 	return (1.0 if simdi & SAG else 0.0) - (1.0 if simdi & SOL else 0.0)
 
-
-func dikey() -> float:
-	return (1.0 if simdi & ASAGI else 0.0) - (1.0 if simdi & YUKARI else 0.0)

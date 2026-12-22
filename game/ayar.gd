@@ -76,7 +76,12 @@ var olcek_tam := false    # whole-number screen scaling only
 # 64 dahili HD tanımlayıcısıdır. 0 önceki hikâye kaydıdır.
 const EVRENLER := [64,8,16,32]
 var evren_modu := 64
-var evren := 64
+signal evren_gorunumu_degisti
+var evren := 64:
+	set(yeni):
+		if evren != yeni:
+			evren = yeni
+			evren_gorunumu_degisti.emit()
 
 static func evren_tercihi(cfg: ConfigFile) -> int:
 	var secim = cfg.get_value("ayar","evren",64)
@@ -93,7 +98,7 @@ func evren_sec(n: int) -> void:
 	if evren_modu in [8,16,32,64]:
 		evren = evren_modu
 		return
-	evren = 64 # Geçişin dışında tüm hikâye HD.
+	evren = 64 # Varsayılan menü tercihi HD.
 
 var grafik_hd := true     # v3.0: HD-2D picture (lights, glow, depth); false: classic pixels only
 var tam_ekran := true
@@ -135,7 +140,11 @@ var dokunmatik_alfa := 58       # % (15-80)
 ## 2 YÜKSEK (ekrana en yakın tam kat iç çözünürlük, ışık + bloom; masaüstü varsayılanı).
 ## Eski `mobil_dusuk` (v5.52-v5.60) kayıtları yüklenirken buna çevrilir.
 const KALITE_ADLARI := ["DÜŞÜK", "ORTA", "YÜKSEK"]
-const KALITE_IC_AZAMI := [1, 3, 6]
+const KALITE_IC_AZAMI := [1, 3, 9]      # 9 kat = 3834x2160
+const COZUNURLUK := [0, 720, 1080, 1440, 2160]     # 0: ekranın kendi çözünürlüğü
+const COZUNURLUK_ADLARI := ["OTOMATİK", "720P", "1080P", "2K", "4K"]
+var cozunurluk := 0
+var oran_1610 := false                  # pencere biçimi 16:10
 var kalite := 1 if OS.has_feature("mobile") else 2
 ## v1.8: the player's look: 0 classic hero, 1 red soldier, 2 blue soldier
 ## (araclar/grafik/oyuncu_asker.py)
@@ -251,6 +260,8 @@ func _ready() -> void:
 		mermi_parlak = bool(cfg.get_value("ayar", "mermi_parlak", mermi_parlak))
 		olcek_tam = bool(cfg.get_value("ayar", "olcek_tam", olcek_tam))
 		tam_ekran = bool(cfg.get_value("ayar", "tam_ekran", tam_ekran))
+		cozunurluk = clampi(int(cfg.get_value("ayar", "cozunurluk", 0)), 0, COZUNURLUK.size() - 1)
+		oran_1610 = bool(cfg.get_value("ayar", "oran_1610", false))
 		solak = bool(cfg.get_value("ayar", "solak", false))
 		var konumlar = cfg.get_value("ayar", "dugme_yerleri", {})
 		dugme_yerleri = konumlar if konumlar is Dictionary else {}
@@ -347,6 +358,10 @@ func _ready() -> void:
 		uyarlanir = a[qi + 1] == "oto"
 		var qa: String = a[qi + 1].to_lower().replace("ü", "u").replace("ö", "o")
 		kalite = {"dusuk": 0, "orta": 1, "yuksek": 2}.get(qa, kalite)
+	# --cozunurluk 720p|1080p|2k|4k (test, kaydedilmez)
+	var ci := a.find("--cozunurluk")
+	if ci >= 0 and ci + 1 < a.size():
+		cozunurluk = maxi(0, COZUNURLUK_ADLARI.find(a[ci + 1].to_upper()))
 	# --grafik hd|klasik (test, not saved)
 	var gi := a.find("--grafik")
 	if gi >= 0 and gi + 1 < a.size():
@@ -362,12 +377,6 @@ func _ready() -> void:
 ## Sprite key prefix of the chosen look.
 func karakter_onek() -> String:
 	return KARAKTER_ONEK[karakter]
-
-
-## v3.7: how much taller than the old heroes the chosen look is, in px: the
-## KOMANDO's helmet stands 4 px higher, so hits on it count too.
-func bas_payi() -> float:
-	return 4.0 if karakter_onek() == "pg" else 0.0
 
 
 func d(key: String):
@@ -418,6 +427,8 @@ func kaydet() -> bool:
 	cfg.set_value("ayar", "mermi_parlak", mermi_parlak)
 	cfg.set_value("ayar", "olcek_tam", olcek_tam)
 	cfg.set_value("ayar", "tam_ekran", tam_ekran)
+	cfg.set_value("ayar", "cozunurluk", cozunurluk)
+	cfg.set_value("ayar", "oran_1610", oran_1610)
 	cfg.set_value("ayar", "solak", solak)
 	cfg.set_value("ayar", "dugme_yerleri", dugme_yerleri)
 	cfg.set_value("ayar", "dokunmatik_boyut", dokunmatik_boyut)
@@ -498,7 +509,7 @@ func bloom_etkin() -> bool:
 
 ## v5.61: iç çözünürlüğün en büyük katı (Ekran.ic üst sınırı).
 func ic_azami() -> int:
-	return KALITE_IC_AZAMI[clampi(etkin_kalite(), 0, 2)]
+	return mini(KALITE_IC_AZAMI[clampi(etkin_kalite(), 0, 2)], 6 if OS.has_feature("mobile") else 9)
 
 
 ## A setting was changed in the menu: apply it and save.

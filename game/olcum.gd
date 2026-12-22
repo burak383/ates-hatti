@@ -9,6 +9,7 @@ extends RefCounted
 
 static var acik := false
 static var olaylar: Array = []
+static var bolum := 0   # KareOlcer için
 static var kare := 0    # Main her karede günceller; olaya hangi karede olduğu yazılsın
 
 

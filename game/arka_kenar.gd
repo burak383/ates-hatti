@@ -43,6 +43,8 @@ static func uygula(arka: TileMapLayer, kap: Image = null, org: Vector2i = Vector
 			gruplar.append([x, x])
 	var n := 0
 	for g in gruplar:
+		if g[0] == g[1]:
+			continue
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 5370 + int(g[0]) * 31 + int(g[1])
 		for sol in [true, false]:

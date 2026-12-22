@@ -14,6 +14,7 @@ func kur() -> void:
 	yere_otur(0)
 	global_position.y = floorf((global_position.y + 15.0) / 16.0) * 16.0
 	_t = 40 + attrs * 30
+	sprite.position.y = -10.0      # zemin çizgisi
 
 
 func _ekran_disi() -> bool:

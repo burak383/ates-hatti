@@ -21,6 +21,11 @@ def run(cmd,fn,limit=300):
  return data
 def check():
  run(['--import'],'import')
+ print(run(['--script','res://testler/hd_kaya.gd'],'hd_kaya').splitlines()[-1],flush=True)
+ print(run(['--script','res://testler/hd_sandik.gd'],'hd_sandik').splitlines()[-1],flush=True)
+ print(run(['--script','res://testler/hd16_gecis.gd'],'hd16_gecis').splitlines()[-1],flush=True)
+ print(run(['res://testler/gecit.tscn','--','--bolum','1','--iki-oyuncu','--sessiz'],'evren_paylasim').splitlines()[-1],flush=True)
+ print(run(['res://testler/hatlar.tscn','--','--bolum','1','--sessiz'],'hatlar').splitlines()[-1],flush=True)
  print(run(['--script','res://testler/kayit_700.gd'],'kayit').splitlines()[-1],flush=True)
  print(run(['--script','res://testler/yerlesim.gd','--',str(root/'konum.csv')],'yerlesim').splitlines()[-1],flush=True)
  print(run(['res://testler/dusman_kareleri.tscn','--','--sessiz'],'kare').splitlines()[-1],flush=True)

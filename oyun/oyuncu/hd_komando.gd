@@ -1,10 +1,10 @@
 extends Sprite2D
 # Her karenin sınırı ve ayak çapası. Animasyon fazı fizik saatinden gelir.
 const RECTS := [
-	[1,8,308,292,173,294],[321,15,308,286,471,295],[640,8,298,290,796,295],[954,15,300,289,1108,287],
-	[8,323,305,293,166,608],[325,321,304,292,474,609],[644,321,303,288,780,604],[953,321,298,288,1108,600],
-	[20,624,266,311,156,925],[332,623,260,311,471,925],[654,618,221,316,777,925],[951,688,290,244,1098,923],
-	[7,941,289,248,139,1176],[321,946,271,286,470,1224],[597,1042,349,150,787,1174],[949,1050,304,159,1102,1184]]
+	[2,16,616,584,346,588],[642,30,616,572,942,590],[1280,16,596,580,1592,590],[1908,30,600,578,2216,574],
+	[16,646,610,586,332,1216],[650,642,608,584,948,1218],[1288,642,606,576,1560,1208],[1906,642,596,576,2216,1200],
+	[40,1248,532,622,312,1850],[664,1246,520,622,942,1850],[1308,1236,442,632,1554,1850],[1902,1376,580,488,2196,1846],
+	[14,1882,578,496,278,2352],[642,1892,542,572,940,2448],[1194,2084,698,300,1574,2348],[1898,2100,608,318,2204,2368]]
 const COLOURS := {"kizil":"fa252a","mavi":"187eff","komando":"2c81d5","hayalet":"27dddf","muhendis":"ffa92c","kamuflaj":"76ab38","mor":"a85ef6","oncu07":"f66c1e"}
 var kim:=""
 
@@ -16,6 +16,7 @@ const ARA := [
 	[35,668,520,546,320,1209,46.0,531],
 	[652,668,559,546,945,1209,46.0,531]]
 var ana: Texture2D
+var nisan: Texture2D
 var ek: Texture2D
 const AYAKLAR := [Vector2(64,123),Vector2(187,123),Vector2(314,123),Vector2(438,123),
 	Vector2(64,248),Vector2(187,248),Vector2(314,248),Vector2(438,248),
@@ -67,12 +68,31 @@ func _ek_poz(n: int, sol: bool) -> void:
 	position = Vector2.ZERO
 	show()
 
+# Koşarken ve zıplarken yukarı ya da aşağı nişan: araclar/grafik/hd_oto/nisan.py üretir (600 piksellik hücre, 10 piksel/birim).
+func _nisan_poz(n: int, sol: bool) -> void:
+	if not nisan:
+		nisan = load("res://assets/hd/nisan12.png")
+	texture = nisan
+	region_rect = Rect2(n % 5 * 600, floori(n / 5.0) * 600, 600, 600)
+	offset = Vector2(-300, -560)
+	scale = Vector2.ONE * 0.1
+	position = Vector2.ZERO
+	_yon(sol)
+	show()
+
+
 func su(yuzey: float, ust: float, dal: bool) -> void:
 	# Su çizgisi ve dalış derinliği fizik katmanından gelir.
 	var tepe: float = [275,281,288,275][floori(region_rect.position.x / (texture.get_width()/4.0))]
 	var bas := (tepe - 346.0)*0.39
 	position.y = (ust if dal else minf(ust,yuzey-12.0)) - bas
 	var r := region_rect
+	if position.y < yuzey + 1.0:
+		# Suya girerken bel henüz yüzeyin üstünde: tam boy düşüş karesi kullan, yüzeyin altını kes.
+		position.y += bas + 40.7
+		texture = ana
+		_kare(13, flip_h)
+		r = region_rect
 	r.size.y = clampf((yuzey-position.y)/scale.y-offset.y,1,r.size.y)
 	region_rect = r
 
@@ -93,7 +113,10 @@ func pose(o,anahtar:String,kos:bool,faz:int,renk:Color,adim:int = -1)->void:
 		kim=id
 		material.set_shader_parameter("ton",Color(COLOURS.get(id,"ff392b")))
 		material.set_shader_parameter("ozgun",id=="kizil")
-	modulate = Color(renk,1.0)
+	# Kalkan ve silah efekti eski paletin renk çarpanlarını taşır.
+	# HD zırhın portre tonunu koru, yalnız parlaklığı değiştir.
+	var parlak := clampf(renk.v, 1.0, 1.18)
+	modulate = Color(parlak, parlak, parlak, 1.0)
 	rotation = 0.0
 	if o.dm.ad in ["vuruldu","yerde_olu"]:
 		# Savrulmanın tepesini fizik hızından bul. Zemine değince son poza otur.
@@ -126,12 +149,24 @@ func pose(o,anahtar:String,kos:bool,faz:int,renk:Color,adim:int = -1)->void:
 		n=10
 	elif o.nisan in [1,11]:
 		n=9
+	elif o.nisan in [3,9]:
+		n=18
+	elif o.nisan == 6 and not o.is_on_floor():
+		n=19
 	elif not o.is_on_floor():
 		n=12 if o.velocity.y<0. else 13
 	elif kos or absf(o.velocity.x)>12.:
 		n=faz%8
 	elif o.girdi.basili(Girdi.ASAGI):
 		n=11
+	var kosuyor: bool = o.is_on_floor() and (kos or absf(o.velocity.x) > 12.0)
+	if n in [9,10,18,19] and not o.is_on_floor():
+		_nisan_poz({9: 8, 10: 10, 18: 20, 19: 22}[n] + (0 if o.velocity.y < 0.0 else 1),o.sola)
+		return
+	if n == 18 or n == 9 and kosuyor:
+		var kare: int = [0,1,1,2,3,4,5,6,6,7][posmod(adim,KosFaz.DONGU)*10/KosFaz.DONGU] if adim >= 0 else faz%8
+		_nisan_poz(kare + (12 if n == 18 else 0),o.sola)
+		return
 	# 30 piksellik eski ayak ve ses döngüsünü değiştirmeden ara pozları seç.
 	if n<8 and adim>=0:
 		var an := posmod(adim,KosFaz.DONGU)*10/KosFaz.DONGU
@@ -144,13 +179,16 @@ func pose(o,anahtar:String,kos:bool,faz:int,renk:Color,adim:int = -1)->void:
 		if gecen>=0 and gecen<5:
 			_ara_poz(2 if gecen<2 else 3,o.sola)
 			return
+	_kare(n,o.sola)
+	if o.yatiyor() and o.egimde():      # eğimde yatan gövde yokuşa uyar
+		rotation = (o.get_floor_normal().angle() + PI/2)*0.75
+	position=Vector2(0,-1 if n==3 or n==7 else 0)
+	show()
+
+
+func _kare(n: int, sol: bool) -> void:
 	var r:Array=RECTS[n]
 	region_rect=Rect2(r[0],r[1],r[2],r[3])
 	offset=Vector2(r[0]-r[4],r[1]-r[5])
-	var k:=.172 if n<8 else .16
-	if n==14 or n==15:k=.143
-	scale=Vector2.ONE*k
-	_yon(o.sola)
-	position=Vector2(0,-1 if n==3 or n==7 else 0)
-	modulate=Color(renk,1.0)
-	show()
+	scale=Vector2.ONE*(.086 if n<8 else (.0715 if n>=14 else .08))
+	_yon(sol)

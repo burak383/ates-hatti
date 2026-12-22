@@ -41,9 +41,7 @@ func _process(_dt:float) -> void:
 func iptal() -> void:
 	oturum += 1
 	ekip = false
-	yeniden = false
 	rakip = ""
-	acik_oda = false
 	if ev and oda!="":
 		oda_kapat(oda)
 		if beklenen!="":
@@ -215,7 +213,6 @@ func kur(kim:String,herkes:=false) -> void:
 	ev = true
 	oda = kod
 	beklenen = kim
-	acik_oda = herkes
 	if herkes:
 		var yayinda := await f.yaz("public/"+kod,{"at":{".sv":"timestamp"},"name":f.ad,"level":l.bolum})
 		if n!=oturum:
@@ -297,7 +294,6 @@ const SEMBOL := ["★","◆","▲","☀","✚","●"]
 const Aktar = preload("res://game/aktar840.gd")
 const DAVET := "https://ates-hatti.ateshatti-58578.workers.dev/join/"
 var rakip := ""
-var acik_oda := false
 var yeni_davet := 0
 var bak := 0
 var son_link := 0
@@ -312,7 +308,6 @@ var son_girdi := 0
 var son_bildirim := 0
 var tur := 0
 var kazanildi := false
-var yeniden := false
 var aktarim := false
 var otomatik := false
 var hazir_etiket:Label

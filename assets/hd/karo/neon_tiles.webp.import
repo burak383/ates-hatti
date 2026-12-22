@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://12kd0wbpim0f"
+path="res://.godot/imported/neon_tiles.webp-ece1dfa7d2556937705bc4d1c36d4c6f.image"
+
+[deps]
+
+source_file="res://assets/hd/karo/neon_tiles.webp"
+dest_files=["res://.godot/imported/neon_tiles.webp-ece1dfa7d2556937705bc4d1c36d4c6f.image"]
+
+[params]
+

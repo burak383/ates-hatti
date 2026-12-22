@@ -115,8 +115,8 @@ func _isaret() -> void:
 	if _tut>0 and rol==Rol.SAGLIK and is_instance_valid(_saglik_hedefi):
 		var son := to_local(_saglik_hedefi.global_position)+Vector2(0,-13)
 		var nokta := Vector2(0,-10).lerp(son,1.-float(_tut)/15.)
-		draw_rect(Rect2(nokta-Vector2(2,0),Vector2(5,1)),Color("75ffcb"))
-		draw_rect(Rect2(nokta-Vector2(0,2),Vector2(1,5)),Color("75ffcb"))
+		CizHD.blok(self,Rect2(nokta-Vector2(2,0),Vector2(5,1)),Color("75ffcb"))
+		CizHD.blok(self,Rect2(nokta-Vector2(0,2),Vector2(1,5)),Color("75ffcb"))
 
 
 func vur(miktar:int,kaynak=null) -> bool:
@@ -139,22 +139,21 @@ func _draw() -> void:
 	if _halat>0:
 		draw_line(Vector2(0,-6),Vector2(0,-80),Color("b19b76"),2)
 	if rol==Rol.KALKAN and not _kullandi:
-		draw_rect(Rect2(yon*11-2,-9,4,19),Color("223653"))
-		draw_rect(Rect2(yon*12,-8,1,16),Color("72ddff"))
+		CizHD.blok(self,Rect2(yon*11-2,-9,4,19),Color("223653"))
+		CizHD.blok(self,Rect2(yon*12,-8,1,16),Color("72ddff"))
 	elif rol==Rol.SAGLIK and not _kullandi:
-		draw_rect(Rect2(-4,-18,8,2),Color("62ffc0"))
-		draw_rect(Rect2(-1,-21,2,8),Color("62ffc0"))
+		CizHD.blok(self,Rect2(-4,-18,8,2),Color("62ffc0"))
+		CizHD.blok(self,Rect2(-1,-21,2,8),Color("62ffc0"))
 	elif rol==Rol.KOMUTAN or _emir>0:
 		for i in 2:
 			draw_line(Vector2(-4,-18-i*3),Vector2(0,-16-i*3),Color("ffbe51"),2)
 			draw_line(Vector2(0,-16-i*3),Vector2(4,-18-i*3),Color("ffbe51"),2)
 	elif rol==Rol.KANAT:
-		draw_rect(Rect2(-5,-13,9,2),Color("ee5555"))
+		CizHD.blok(self,Rect2(-5,-13,9,2),Color("ee5555"))
 
 var _kapidan := false
 var _donus := 3
 var _havada := false
-var _bekle := 0.0
 var _kare := 0
 var _kare_t := 0
 var _engel_atlama := false
@@ -340,7 +339,9 @@ func oldu() -> void:
 	velocity = Vector2.ZERO
 	dusus_baslat(0x1c)
 
-# Gövde eksenleri ve tabanlar atlas koordinatlarında. Tüm pozlarda ölçek sabit.
+# Zırhlı asker atlası; ölüm kareleriyle (dusme05, olum10) aynı karakter. Gövde eksenleri ve
+# tabanlar atlas koordinatlarında, tüm pozlarda ölçek sabit.
+const HD_PIYADE := preload("res://assets/hd/piyade.png")
 const EKSEN := [140,448,770,1090,146,459,778,1091,133,455,764,1083,136,428,727,1060]
 const TABAN := [302,302,302,301,613,611,613,613,932,925,886,914,1240,1240,1240,1240]
 const ADIM := [0,4,6,7,2,1,3,5]
@@ -354,7 +355,7 @@ func _ciz() -> void:
 		return
 	if _piyade == null:
 		_piyade = Sprite2D.new()
-		_piyade.texture = load("res://assets/hd/piyade.png")
+		_piyade.texture = HD_PIYADE
 		_piyade.centered = false
 		_piyade.region_enabled = true
 		_piyade.region_filter_clip_enabled = true
@@ -368,10 +369,10 @@ func _ciz() -> void:
 	elif _havada or _halat > 0:
 		var vy := velocity.y / _ilk_hiz
 		n = 8 if vy < -0.60 else (9 if vy < -0.20 else (10 if vy < 0.20 else 11))
-	elif _tut > 0 or _atlama > 0:
-		n = 13
 	elif _darbe_kare > 0:
 		n = 15
+	elif _tut > 0 or _atlama > 0 or absf(velocity.x) < 5.0:
+		n = 13
 	var x := floori(n % 4 * 313.5)
 	var y := floori(floori(n / 4.0) * 313.5)
 	_piyade.region_rect = Rect2(x, y, 313, 313)

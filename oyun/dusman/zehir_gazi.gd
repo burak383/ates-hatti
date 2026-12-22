@@ -24,9 +24,9 @@ var _alan: Area2D
 func kur() -> void:
 	can.zirhli = true
 	_serit = Serit.new("tank", 96, 2.0, CAPA)
-	_serit.z_index = -1
 	var m:= ShaderMaterial.new()
 	m.shader = preload("res://oyun/dusman/gaz.gdshader")
+	m.set_shader_parameter("hd", Ayar.evren == 64)
 	_serit.material = m
 	add_child(_serit)
 	_dip = float(attrs) - 16.0 - 46.0
@@ -49,9 +49,10 @@ func davran(_delta: float) -> void:
 	else:
 		queue_free()
 		return
-	if global_position.y < _dip:
-		global_position.y = minf(global_position.y + 0.5, _dip)
+	# Tankın attığı bulut çöker, bacadan çıkan yükselir; ikisi de altından yatarak geçilecek boyda durur.
+	global_position.y = move_toward(global_position.y, _dip, 0.5 if global_position.y < _dip else 1.5)
 	_serit.goster(_anim, _kare)
+	_serit.material.set_shader_parameter("adet", _serit.hframes)
 	var a := 0.62
 	if _anim == "Gas_End":
 		a *= 1.0 - _kare / 9.0

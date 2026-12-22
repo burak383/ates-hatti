@@ -11,7 +11,7 @@ uniform float guc = 1.0;
 void fragment() {
 
 	vec2 px = UV * vec2(textureSize(TEXTURE, 0));
-	vec4 c = texture(TEXTURE, zirh_no >= 0 ? zirh_uv(px) : UV);
+	vec4 c = zirh_no >= 0 ? textureGrad(TEXTURE, zirh_uv(px), dFdx(px) * .0035, dFdy(px) * .0035) : texture(TEXTURE, UV);
 	vec2 q = (px - bolge.xy) / bolge.zw;
 	float kenar = smoothstep(0.0, 0.3, q.x) * smoothstep(0.0, 0.3, 1.0 - q.x)
 		* smoothstep(0.0, 0.3, q.y) * smoothstep(0.0, 0.3, 1.0 - q.y);

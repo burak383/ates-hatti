@@ -54,6 +54,7 @@ func _alan() -> void:
 
 func _zemin() -> void:
 	yaprak.clear()
+	var hd: bool = Ayar.evren==64
 	var f: FizikKurucu = d.fizik
 	var kok := merkez*4
 	for x in range(maxi(kok.x-2,0),mini(kok.x+33,f.gw)):
@@ -77,7 +78,7 @@ func _zemin() -> void:
 			var koyu: Color = KAR[1] if buz else renk.darkened(0.44)
 			var aralik := 2 if egim else 16
 			var tohum := x*37+y*17
-			for i in range(0,16,aralik):
+			for i in range(0,0 if hd else 16,aralik):
 				# Yüzeyin merkezinden örnekle. Çıkış ve iniş yarım karo
 				# farklarının tümü FizikKurucu ile aynı eşikten hesaplanır.
 				var px := x*16+i
@@ -173,7 +174,60 @@ func _sac(p: Vector2,n: int,palet: Array) -> void:
 		var yon := Vector2.from_angle(-2.9+2.6*float(i)/maxi(n-1,1))
 		kirinti.append([p,yon*(1.0+posmod(vakit+i*7,10)*0.17),palet[i%3],vakit+20+i])
 
+func _hd_canli() -> void:
+	for l in yaprak:
+		var p := Vector2(l.x,l.y)
+		var eg := ruzgar+sin(l.x*0.11)*0.65
+		for o in d.oyuncular:
+			if is_instance_valid(o) and absf(o.global_position.y-p.y)<5:
+				var fark: float = p.x-o.global_position.x
+				eg += signf(fark)*maxf(0.0,4.0-absf(fark)*0.42)
+		if basinc_sonu>vakit and darbe.distance_squared_to(p)<3600:
+			eg += signf(p.x-darbe.x)*(basinc_sonu-vakit)*0.28
+		var son := p+Vector2(eg,-maxf(1.0,l.z+0.8-absf(eg)*0.7))
+		dip.draw_polygon(PackedVector2Array([p-Vector2(0.55,0),p+Vector2(0.55,0),son]),PackedColorArray([renk.darkened(0.5),renk.darkened(0.4),renk.lightened(0.15)]))
+	for h in esya:
+		var q: Vector2 = esya[h]
+		if q==Vector2.INF or not d.ekranda(q,24):
+			continue
+		CizHD.levha(dip,Rect2(q.x-1.1,q.y-13,2.6,13),Color("b98457"),Color("583a30"),0.6)
+		CizHD.cokgen(dip,PackedVector2Array([q+Vector2(-7,-14),q+Vector2(6,-14),q+Vector2(9.5,-10),q+Vector2(6,-6),q+Vector2(-7,-6)]),Color("c98d5c"),Color("7c4b35"),Color("2a1a26"),0.8)
+		dip.draw_line(q+Vector2(-6,-11.6),q+Vector2(6.5,-11.8),Color("8a5a3e",0.7),0.4,true)
+		dip.draw_line(q+Vector2(-6,-8),q+Vector2(6.2,-7.8),Color("5e3b30",0.7),0.4,true)
+		dip.draw_line(q+Vector2(-4.4,-10),q+Vector2(4.4,-10),Color("ffe9b8"),1.1,true)
+		dip.draw_polyline(PackedVector2Array([q+Vector2(2.2,-12),q+Vector2(4.6,-10),q+Vector2(2.2,-8)]),Color("ffe9b8"),1.1,true)
+		CizHD.pul(dip,q+Vector2(-5.6,-12.6),0.5,Color("d9c9a4"))
+	for a in iz:
+		var p: Vector2 = a[0]
+		var k := float(a[1]-vakit)/float(a[3])
+		match a[2]:
+			1:
+				for j in [-1,1]:
+					var q := p+Vector2(j*(1-k)*13,0.5)
+					dip.draw_line(q-Vector2(3,0),q+Vector2(3,0),Color(0.8,0.98,1.0,k),0.8,true)
+			2:
+				for j in [0.0,4.0]:
+					dip.draw_set_transform(p+Vector2(j,0.7),0.0,Vector2(1.0,0.36))
+					dip.draw_circle(Vector2.ZERO,2.3,Color(0.16,0.30,0.52,0.6*k),true,-1.0,true)
+				dip.draw_set_transform(Vector2.ZERO)
+			_:
+				for j in 3:
+					dip.draw_circle(p+Vector2((j-1)*6,-(3+j)*(1-k)),1.2+1.4*(1-k),Color(0.85,0.67,0.46,k*0.4),true,-1.0,true)
+	for a in kirinti:
+		var q: Vector2 = a[0]
+		var u := Vector2.from_angle(float(a[3]-vakit)*0.35)*1.7
+		dip.draw_colored_polygon(PackedVector2Array([q-u,q+u.orthogonal()*0.45,q+u,q-u.orthogonal()*0.4]),a[2])
+	for a in cizik:
+		var p: Vector2 = a[0]
+		var g := clampf((a[1]-vakit)/100.0,0.0,1.0)
+		dip.draw_circle(p,1.9,Color(0.06,0.05,0.10,0.28*g),true,-1.0,true)
+		dip.draw_circle(p,0.9,Color(0.03,0.02,0.06,0.7*g),true,-1.0,true)
+
+
 func _canli() -> void:
+	if Ayar.evren==64:
+		_hd_canli()
+		return
 	for l in yaprak:
 		var p := Vector2(l.x,l.y)
 		var eg := ruzgar+sin(l.x*0.11)*0.65

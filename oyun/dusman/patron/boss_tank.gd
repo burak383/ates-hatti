@@ -50,7 +50,6 @@ const GOVDE_Y := -58.0                         # hull top: below it shots bounce
 const TOP_DUMAN := Vector2(-48, -76)
 const GAZ_DUMAN := Vector2(40, -104)
 const FUZE_DUMAN := Vector2(-6, -108)
-const KUTU_YOK := Rect2()
 
 # (temelde) var boss_adi := "ZEHİR TANKI"
 # (temelde) var serit: Serit
@@ -537,8 +536,9 @@ func _start_death() -> void:
 	_olum_hissi()                      # v5.35: donma + flaş
 	# v5.54: the user's 10 death frames play over the explosion chain (~1.75 s) and hold on the wreck
 	_baslat("Death", 10)
+	dunya.mermileri_sil()
 	for e in get_tree().get_nodes_in_group("dusman"):
-		if e is DusmanMermisi or e.tur in ["zehir_gazi", "tank_mermisi", "grenade", "akbaba_fuze"]:
+		if e.tur in ["zehir_gazi", "tank_mermisi", "grenade", "akbaba_fuze"]:
 			e.queue_free()
 
 
@@ -554,6 +554,8 @@ func _die() -> void:
 	explosions_left -= 1
 	if explosions_left <= 0:
 		_son_patlama(pos + Vector2(0, -50))    # v5.35: son büyük patlama
+		if Ayar.evren == 64:
+			TaretEfekt.duman_tuttur(self, Vector2(0, -36), 200)
 		evre = 3
 		delay = 90
 

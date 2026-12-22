@@ -100,7 +100,7 @@ func _draw() -> void:
 	if olu or _iz.is_empty() or _bomba_t<0:
 		return
 	for p in _iz:
-		draw_rect(Rect2(p,Vector2(1,1)),Color("ffda95"))
+		CizHD.blok(self,Rect2(p,Vector2(1,1)),Color("ffda95"))
 	var q := _iz[-1]
 	for taraf in [-1,1]:
 		draw_line(q+Vector2(2*taraf,-2),q+Vector2(7*taraf,-2),Color("ff7835"),2.)

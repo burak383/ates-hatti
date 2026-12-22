@@ -21,7 +21,6 @@ const SINIF := {
 	3: [Rect2(-19, -19, 38, 38), Rect2(-12, -12, 24, 24)],     # büyük yuvarlaklar
 	4: [Rect2(-16, -5, 32, 19), Rect2(-10, -2, 20, 12)],       # kum torbası ardında
 }
-const DUSUS_HIZ := Vector2(22.5, -210.0)
 const DUSUS_YERCEKIMI := 684.0
 const DUSUS_SURE := 0.27
 # v5.35: ÖLÜM SAVRULMASI. Düşman mermi yönünde (silah gücüne göre) yay çizerek savrulur,
@@ -97,6 +96,11 @@ class ZirhiKopan extends Node2D:
 		for i in 3:
 			var t := an*0.11
 			var u := Vector2(yon*(4+(4+i)*t),-7-(8+i*2)*t+4*t*t).round()
+			if Ayar.evren == 64:
+				var a := Vector2.from_angle(t*(2.0+i))*2.2
+				var b := a.orthogonal()
+				CizHD.cokgen(self,PackedVector2Array([u-a,u+b*0.7,u+a*0.8,u+a*0.2-b*0.8]),Color("d8c18d"),Color("4a4238"),Color("171c31"),0.4)
+				continue
 			draw_rect(Rect2(u,Vector2(4,3)),Color("171c31"))
 			draw_rect(Rect2(u,Vector2(3,2)),Color("736857"))
 			draw_rect(Rect2(u,Vector2(2,1)),Color("d8c18d"))
@@ -481,11 +485,20 @@ class BulasikDallar extends Node2D:
 
 	func _physics_process(delta: float) -> void:
 		_t += delta
+		visible = not get_parent().olu
 		queue_redraw()
 
 	func _draw() -> void:
 		for i in KOK.size():
 			var boy := 6 + i * 2
+			if Ayar.evren == 64:
+				var dal := PackedVector2Array()
+				for k in boy:
+					dal.append(KOK[i] + Vector2(sin(_t * 3.0 + i * 2.1 + k * 0.55) * (k * 0.35), -k))
+				draw_polyline(dal, Color("43103a"), 2.2, true)
+				draw_polyline(dal, Color("d94db3"), 1.2, true)
+				CizHD.pul(self, dal[-1], 1.2, Color("b3ff73"))
+				continue
 			for k in boy:
 				var s := sin(_t * 3.0 + i * 2.1 + k * 0.55) * (k * 0.35)
 				var c := Color(0.85, 0.3, 0.7) if k < boy - 1 else Color(0.7, 1.0, 0.45)
@@ -594,6 +607,10 @@ func _olum_adim(delta: float) -> void:
 			var ayak := global_position.y + DUSUS_AYAK
 			var zy: float = dunya.fizik.zemin_y(global_position.x, onceki_y + DUSUS_AYAK - 4.0)
 			if zy < INF and ayak >= zy and ayak - zy < 24.0:
+				if dunya.fizik.kod_px(Vector2(global_position.x, zy + 2.0)) == 4:     # suya / asite düştü
+					Parcacik.kivilcim(Vector2(global_position.x, zy), Vector2.UP, 8, Color(0.6, 0.85, 1.0))
+					queue_free()
+					return
 				global_position.y = zy - DUSUS_AYAK
 				_yer_n = 0
 				velocity = Vector2(velocity.x * 0.6, 0.0)

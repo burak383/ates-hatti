@@ -74,8 +74,7 @@ static func uygula(arka: TileMapLayer, tema: String) -> bool:
 		kap.blit_rect(doku, Rect2i(sx, sy, KARO, KARO), (c - r.position) * KARO)
 	var org := r.position * KARO
 	# kırık kenar (cekirdek): kenar sütunları doku renkleriyle çizilir ve katmandan silinir
-	if tema == "cekirdek":
-		ArkaKenar.uygula(arka, kap, org)
+	ArkaKenar.uygula(arka, kap, org)
 	# kalan duvar hücreleri doku ile örtülür
 	var kalan: Array[Vector2i] = []
 	for c in hucreler:

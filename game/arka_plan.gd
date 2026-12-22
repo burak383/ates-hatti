@@ -52,6 +52,9 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint() or level == null or not ("cam" in level):
 		return
+	visible = not Ayar.evren in [32, 64]    # opak ufuk (evren_derinlik) her şeyi kapatır; boşuna çizilmesin
+	if not visible:
+		return
 	var cam: Vector2 = level.cam
 	# Ara değerleme açıksa kamera, önceki fizik karesi ile bugünkü arasında
 	# çizim anının oranına göre yerleştirilir; kapalıysa oran 0 sayılır.

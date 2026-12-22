@@ -25,11 +25,11 @@ func _ready() -> void:
 				d.frame = i
 				asker._havada = i >= 44 and i < 49
 				asker._inis = int(i == 49)
-				asker.velocity.y = (i-46)*95
+				asker.velocity = Vector2(60,(i-46)*95)
 				asker._ciz()
 				var p: Sprite2D = asker._piyade
 				if mod == 64:
-					if not p or not p.visible or asker.sprite.visible or not is_equal_approx(absf(p.scale.x),0.12) or (p.scale.x > 0) != bool(yon) or not Rect2(Vector2.ZERO,p.texture.get_size()).encloses(p.region_rect):
+					if not p or not p.visible or asker.sprite.visible or not is_equal_approx(absf(p.scale.x),0.12) or (p.scale.x > 0) != bool(yon) or p.texture.get_size() != Vector2(1254,1254) or p.region_rect.size != Vector2(313,313) or not Rect2(Vector2.ZERO,p.texture.get_size()).encloses(p.region_rect):
 						hata += 1
 					else:
 						poz[p.region_rect] = true

@@ -16,10 +16,7 @@ func _ready()->void:
 	gok.set_shader_parameter("bolum",d.bolum_no)
 	atlas=ShaderMaterial.new()
 	atlas.shader=preload("res://game/hd_manzara.gdshader")
-	var no:=clampi(d.bolum_no-1,0,20)
-	atlas.set_shader_parameter("manzara",load("res://assets/hd/ufuk%d.png"%(1+floori(no/6.))))
-	atlas.set_shader_parameter("hucre",Vector2(no%2,floori((no%6)/2.)))
-	fon.material=atlas if Ayar.evren==64 else gok
+	fon.material=gok
 	add_child(fon)
 	fon.show_behind_parent=true
 	fon.visible=Ayar.evren in [32,64]
@@ -31,6 +28,8 @@ func _isik()->void:
 	if Ayar.evren==64:
 		if fon.material!=atlas:
 			fon.material=atlas
+			if atlas.get_shader_parameter("manzara")==null:
+				atlas.set_shader_parameter("manzara",CizHD.ufuk(clampi(d.bolum_no,1,21)))
 		atlas.set_shader_parameter("an",an)
 		atlas.set_shader_parameter("kay",d.cam.x/maxf(1.,float(d.gw)*16.-426.))
 	elif fon.material!=gok:

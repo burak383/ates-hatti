@@ -121,8 +121,63 @@ func _physics_process(_dt: float) -> void:
 func kutu(x:int,y:int,w:int,h:int,c:Color) -> void:
 	draw_rect(Rect2(x,y,w,h),c)
 
+const SU := [8,15]
+const UZAY := [10,20]
+static var _atlas: Texture2D
+
+func _hd_ciz() -> void:
+	if _atlas==null:
+		_atlas = load("res://assets/hd/arac06.png")
+	var isik := SARI if ara>0 else renk
+	var ton := Color(1.5,1.35,1.1) if ara>0 else Color.WHITE
+	if not Erisim.sakin():
+		for i in 5:
+			var iz := (saat*2+i*8)%40
+			draw_line(Vector2(-20-iz,2+(i%3)*4),Vector2(-14-iz,2+(i%3)*4),Color(renk,0.7*(1.0-iz/40.0)),0.9,true)
+	if tur!=0 and d.bolum_no in UZAY:
+		for j in [-1,1]:
+			CizHD.isik(self,Vector2(-22,j*3.6),Vector2(-29-saat%4,j*3.6),Color("a070ff"),1.6)
+		draw_texture_rect_region(_atlas,Rect2(-24,-14,48,29),Rect2(2092,1378,966,578),ton)
+	elif d.bolum_no in SU:
+		for i in 4:
+			var yas := (saat+i*9)%36
+			draw_circle(Vector2(-22-yas*0.5,-yas*0.3),1.2,Color(0.6,0.93,1.0,0.8*(1.0-yas/36.0)),true,-1.0,true)
+		draw_texture_rect_region(_atlas,Rect2(-21,-14,42,28),Rect2(2150,708,816,554),ton)
+	elif tur==1:
+		draw_texture_rect_region(_atlas,Rect2(-30,-12,58,26.7),Rect2(10,1414,1070,492),ton)
+		var r := 25.0 if Erisim.sakin() else 25.0*absf(cos(saat*0.9))
+		draw_line(Vector2(5.6-r,-12),Vector2(5.6+r,-12),Color(0.75,0.86,0.96,0.85),1.0,true)
+		draw_line(Vector2(-20,-12),Vector2(31,-12),Color(0.75,0.86,0.96,0.18),2.0,true)
+	elif tur==2:
+		for j in range(3,-1,-1):
+			if j==0:
+				draw_texture_rect_region(_atlas,Rect2(-20,-13,44,27),Rect2(1244,108,772,476),ton)
+				continue
+			var u := 22.0-j*46.0
+			draw_line(Vector2(u+1,7),Vector2(u+6,7),Color("8a97a8"),1.6,true)
+			CizHD.levha(self,Rect2(u-41,-11,42,21),Color("5c7086"),Color("222d44"),2.0,Color("0a1021"),0.9)
+			CizHD.levha(self,Rect2(u-39,-9.4,38,3),Color("9db4c0"),Color("5a7084"),1.0,Color.TRANSPARENT,0.0)
+			for k in 4:
+				CizHD.levha(self,Rect2(u-37.5+k*9.4,-4.6,7.4,7.2),isik.lightened(0.15),isik.darkened(0.45),1.0)
+				draw_line(Vector2(u-36.3+k*9.4,-3.2),Vector2(u-32.5+k*9.4,-3.2),Color(1,1,1,0.5),0.6,true)
+			CizHD.isik(self,Vector2(u-39,6),Vector2(u-1,6),SARI,0.8)
+			for x in [-33.0,-7.0]:
+				CizHD.pul(self,Vector2(u+x,10.5),4.0,Color("66788c"))
+				draw_circle(Vector2(u+x,10.5),1.3,Color("1a2436"),true,-1.0,true)
+	else:
+		draw_texture_rect_region(_atlas,Rect2(-19,-14.5,40,29.4),Rect2(2200,54,766,562),ton)
+	var g := hedef_sayi*5.0
+	CizHD.levha(self,Rect2(-g*0.5-1.6,-27,g+2.2,8.4),Color("22304c"),Color("0c1428"),1.4)
+	for i in hedef_sayi-darbe:
+		CizHD.levha(self,Rect2(-g*0.5+i*5,-25.6,3.9,3.4),SARI.lightened(0.3),SARI.darkened(0.2),0.9,Color.TRANSPARENT,0.0)
+	draw_line(Vector2(-g*0.5,-20.4),Vector2(-g*0.5+g*(sure-saat)/float(sure),-20.4),renk,0.9,true)
+
+
 func _draw() -> void:
 	if saat<0 or bitti:
+		return
+	if Ayar.evren==64:
+		_hd_ciz()
 		return
 	var isik := SARI if ara>0 else renk
 	if not Erisim.sakin():

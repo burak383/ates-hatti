@@ -12,11 +12,9 @@ const ROKET_SON_HIZ := 336.0
 const ROKET_IVME := 320.0
 const GUDUM_DONUS := 6.6            # rad/s
 const ROKET_ALAN := 36.0
-const ZINCIR_SAYI := 3
 const ZINCIR_MENZIL := 96.0
 const SEKME_YERCEKIMI := 560.0
 const SEKME_ALAN := 34.0
-const SEKME_SAYI := 3
 ## v5.35: seviye 1'de kendi izi olan silah türleri -> iz boyu (düz ve güdümlü zaten izli)
 const IZ_BOY_1 := { "roket": 7, "sekme": 5, "simsek": 3 }
 
@@ -32,6 +30,7 @@ var asiri := false
 var bekle := 0.0                     # lazer parçası: sırası gelene kadar gizli
 var omur := 0.0
 var hedef: Node2D = null
+var kay := Vector2.ZERO              # HD: çizim namludan çıkıp yoluna oturur
 var _parlak: Sprite2D
 var _bitti := false
 var _sekis := 0
@@ -101,7 +100,7 @@ func _yuzeye(_b: Node) -> void:
 		Parcacik.kivilcim(yer,geri,3,Color("ce995b"))
 	elif dunya.tema in ["col","kalinti","magara","buzul"]:
 		Temas.birak(dunya,yer,-geri,"tas",Color("b7adb1"),0.21)
-		Parcacik.duman(yer,2,Color("aea3969c"))
+		Parcacik.duman(yer,1,Color("aea39660"))
 	else:
 		Parcacik.kivilcim(yer,geri,4,Color("ffde8c"))
 	patla()
@@ -146,6 +145,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	Parlak.goster(_parlak, veri.parlak, hiz)
+	_parlak.position = kay * maxf(0.0, 1.0 - omur * 8.0)
 	_parlak.scale = Vector2.ONE * veri.olcek
 	if asiri:
 		_parlak.modulate = Color(0.62,1.65,1.58)
@@ -171,7 +171,7 @@ func _physics_process(delta: float) -> void:
 				_iz.boy = 5 + veri.seviye
 				_iz.kalin = 1.5 + veri.seviye*0.45
 			dunya.efektler.add_child(_iz)
-		_iz.ekle(global_position)
+		_iz.ekle(global_position + _parlak.position)
 	_kimlik_dumani()
 	if veri.kimlik == "plazma":
 		_parlak.scale *= 1.0 + 0.22 * sin(omur * 18.0)
@@ -306,7 +306,7 @@ func _kimlik_dumani() -> void:
 			if f % 2 == 0:
 				Parcacik.kivilcim(global_position + geri * 5.0, geri, 1, veri.renk)
 			if f % 3 == 0:
-				Parcacik.duman(global_position + geri * 6.0, 1)
+				Parcacik.duman(global_position + geri * 6.0, 1, Color(0.45, 0.43, 0.48, 0.35))
 		"sekme":
 			if f % 4 == 0:
 				Parcacik.duman(global_position + geri * 3.0, 1, Color(0.3, 0.28, 0.3, 0.45))
@@ -367,7 +367,7 @@ func _sek(delta: float) -> bool:
 
 ## v5.4 zincir şimşek: vurulan düşmandan en yakın düşmanlara sıçrar.
 func _zincir(ilk) -> void:
-	var noktalar := [global_position, ilk.global_position]
+	var noktalar := [global_position]
 	var vurulan := [ilk]
 	var son = ilk
 	for i in veri.zincir:
@@ -390,12 +390,12 @@ func _zincir(ilk) -> void:
 		Temas.birak(dunya,best.global_position,hiz,"zincir",veri.renk,0.15)
 		noktalar.append(best.global_position)
 		son = best
-	var ef := ZincirIz.new()
-	ef.noktalar = noktalar
-	dunya.efektler.add_child(ef)
-	if noktalar.size() > 2:
+	if noktalar.size() > 1:
+		var ef := ZincirIz.new()
+		ef.noktalar = noktalar
+		dunya.efektler.add_child(ef)
 		dunya.ses("zincir")
-	Skor.olay("zincir", noktalar.size() - 2)
+	Skor.olay("zincir", noktalar.size() - 1)
 
 
 ## Şimşeğin çatallı izi (kısa süre görünür).

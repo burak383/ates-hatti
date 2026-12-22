@@ -104,6 +104,18 @@ static func olustur(folder: String, frame_size: int, scale_by: float, anchor: Ve
 	return IskeletSerit.new(folder, frame_size, scale_by, anchor)
 
 
+## v12.20: bölüm yüklenirken çağrılır; örgü ve ağırlıklar patron doğduğu karede hesaplanmasın.
+static func isit(folder: String, frame_size: int) -> void:
+	if _json_oku(folder).is_empty():
+		return
+	var t := Olcum.basla()
+	var s := IskeletSerit.new(folder, frame_size, 1.0, Vector2.ZERO)
+	s._kur_dugumler()
+	s._orgu(_dizin(folder))
+	s.free()
+	Olcum.bitir("ISIT orgu " + folder.get_file(), t, 0.5)
+
+
 static func _dizin(folder: String) -> String:
 	return folder if folder.begins_with("res://") else "res://assets/craftpix/" + folder
 
@@ -146,7 +158,7 @@ func _kur_dugumler() -> void:
 	_ic.add_child(_iskelet)
 	_kemikleri_kur()
 	_poli = Polygon2D.new()
-	_poli.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if _veri.get("filtre", "dogrusal") == "dogrusal" else CanvasItem.TEXTURE_FILTER_NEAREST
+	_poli.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if _veri.get("filtre", "dogrusal") == "dogrusal" else CanvasItem.TEXTURE_FILTER_NEAREST
 	_ic.add_child(_poli)
 	_poli.skeleton = _poli.get_path_to(_iskelet)
 	_pozlari_derle()
@@ -246,7 +258,7 @@ func _yukle(k: String) -> void:
 			_kabartma = ShaderMaterial.new()
 			_kabartma.shader = preload("res://game/kabartma08.gdshader")
 		_poli.material = _kabartma if _hd08 else null
-	_poli.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if _hd08 or _veri.get("filtre", "dogrusal") == "dogrusal" else CanvasItem.TEXTURE_FILTER_NEAREST
+	_poli.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if _hd08 or _veri.get("filtre", "dogrusal") == "dogrusal" else CanvasItem.TEXTURE_FILTER_NEAREST
 	anim = ""
 	var o := _orgu(k)
 	if o.is_empty():
@@ -280,15 +292,20 @@ func _isik_donat(p: Polygon2D) -> void:
 		p.add_bone(p.get_path_to(_kemikler[i]), o["agirlik"][i])
 
 
+## HD patron atlasının dosya adı (ZIRH.tip sırası).
+static func atlas_adi(tip: int) -> String:
+	if tip >= 17:
+		return ["doga09","arac09","zihin09"][(tip-17)/4]
+	if tip >= 8:
+		return "kovan07" if tip >= 12 and tip < 16 else "organik07"
+	return "patron06" if tip >= 4 else "zirh05"
+
+
 func _orgu(k: String) -> Dictionary:
 	var tip := ZIRH.tip(k)
 	var anahtar := k + "#hd" if tip >= 0 else k
 	if tip >= 0 and not _orgu_onbellek.has(anahtar):
-		var dosya := "patron06" if tip >= 4 else "zirh05"
-		if tip >= 17:
-			dosya = ["doga09","arac09","zihin09"][(tip-17)/4]
-		elif tip >= 8:
-			dosya = "kovan07" if tip >= 12 and tip < 16 else "organik07"
+		var dosya := atlas_adi(tip)
 		var atlas: Texture2D = load("res://assets/hd/%s.png" % dosya)
 		_orgu_onbellek[anahtar] = _orgu_uret(Image.create_empty(kare,kare,false,Image.FORMAT_RGBA8),atlas,true)
 	if _orgu_onbellek.has(anahtar):
@@ -670,32 +687,12 @@ func _skin_hesapla() -> void:
 	_skin_kirli = false
 
 
-## Kemiğin sırası (-1: yok).
-func kemik_sira(ad: String) -> int:
-	return _kemik_ad.find(ad)
-
-
 ## Kemiğin DÜNYA dönüşümü (ekleminin yeri, dönüşü, ölçeği; aynalama dahil).
 func kemik_donusum(ad: String) -> Transform2D:
 	var i := _kemik_ad.find(ad)
 	if i < 0 or not _hazir:
 		return get_global_transform()
 	return _kemikler[i].get_global_transform()
-
-
-## Kemiğin ekleminin DÜNYA konumu.
-func kemik_konum(ad: String) -> Vector2:
-	return kemik_donusum(ad).origin
-
-
-## Sağa bakan kare resmindeki `v` noktası, tek bir kemiğe katı bağlanınca: kare resmi uzayında.
-func kemik_nokta(ad: String, v: Vector2) -> Vector2:
-	var i := _kemik_ad.find(ad)
-	if i < 0 or not _hazir or not kutu_takip:
-		return v
-	if _skin_kirli:
-		_skin_hesapla()
-	return _skin[i] * v
 
 
 ## Sağa bakan kare resmindeki `v` noktası, çizimin yüzeyine bağlanınca: kare resmi uzayında.
@@ -721,13 +718,6 @@ func yuzey_ham(v: Vector2) -> Vector2:
 		if w[i] > 0.0005:
 			r += (_skin[i] * v) * w[i]
 	return r
-
-
-## `yuzey_nokta` sonucu DÜNYA uzayında (bu düğümün ölçeği / aynalaması dahil).
-func yuzey_nokta_dunya(v: Vector2) -> Vector2:
-	if not _hazir:
-		return to_global(Vector2.ZERO)
-	return _iskelet.get_global_transform() * yuzey_nokta(v)
 
 
 ## Bu noktaya en çok etki eden kemiğin adı (denetim / hata ayıklama).

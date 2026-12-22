@@ -79,7 +79,6 @@ const KOS_DURUYOR := 2          # koşu bitti, bacaklar en yakın "ayak yerde" k
 const INIS_K := [1.0, 0.8, 0.5, 0.2, -0.2, -0.08]     # iniş ezilmesi (yaylı dönüş, 6 kare)
 const ZIPLA_K := [1.0, 0.65, 0.3]                     # zıplama başı uzaması (3 kare)
 const ATIL_K := [1.0, 0.6, 0.25]                      # atılma başı / sonu (3 kare)
-const TEPME_KARE := 2           # ateşte ek 1 px itişin süresi
 var _su_y := -AYAK              # çizilen su içi yüksekliği (yumuşatılmış)
 var _kos_durum := KOS_DURGUN
 var _kos_kare := 0              # çizilecek koşu karesi (0..KOS_KARE-1)
@@ -372,8 +371,6 @@ func _ready() -> void:
 # çizgisidir (a: namlu ucu, b: geriye doğru `boy` px; çapraz nişanda daha uzun).
 # "normal" silahta ve atılma / koşu dışı durumlarda boya kapalıdır (guc 0).
 func _silah_boya(o) -> void:
-	if o.dunya.gecitler!=null and o.dunya.gecitler.degisim[o.no-1]:
-		_boya.set_shader_parameter("evren",o.dunya.gecitler.cag[o.no-1])
 	var v: SilahVerisi = o.tabanca.veri()
 	var guc := 0.0 if v.kimlik == "normal" or not o.dm.ad in ["oyun", "atil"] else 0.85
 	_boya.set_shader_parameter("guc", guc)
@@ -429,7 +426,8 @@ func _secimi_sakla() -> void:
 
 
 func guncelle(_delta: float) -> void:
-	if hd:
+	var hd_gorunurdu := hd != null and hd.visible
+	if hd_gorunurdu:
 		hd.hide()
 	_hayaletleri_isle()
 	var o = oyuncu
@@ -567,7 +565,7 @@ func guncelle(_delta: float) -> void:
 		if _belir_t > 0:
 			hd.scale *= Vector2(1.0 - 0.24 * _belir_t / BELIRME,1.0)
 		# Atlas değişince piksel boyu da değişir. Eski ölçeği yeni bölgeye taşıma.
-		if hd.texture != onceki_atlas:
+		if not hd_gorunurdu or hd.texture != onceki_atlas:
 			hd.reset_physics_interpolation()
 		sprite.hide()
 		alt_govde.hide()
@@ -1264,6 +1262,11 @@ class IniszToz extends Node2D:
 
 	func _draw() -> void:
 		var a := 1.0 - float(_t) / OMUR
+		if Ayar.evren == 64:
+			for i in 6:
+				var yon := -1.0 if i % 2 else 1.0
+				CizHD.bulut(self, Vector2(yon * (3.0 + i * 1.6 + _t * 0.7), -1.0 - i % 3 - _t * 0.12), 2.0 + _t * 0.22, Color(0.9, 0.85, 0.75, 0.42 * a))
+			return
 		var c := Color(0.95, 0.9, 0.8, minf(1.0, 1.4 * a))
 		var boy := 2 if _t < 5 else 1
 		for yon: float in [-1.0, 1.0]:
@@ -1285,6 +1288,14 @@ class SuHalkasi extends Node2D:
 
 	func _draw() -> void:
 		var g := 9.0 + sin(_t * 6.0) * 1.0
+		if Ayar.evren == 64:
+			# Yüzeyde yayılan iki halka
+			for i in 2:
+				var h := fmod(_t * 0.9 + i * 0.5, 1.0)
+				draw_set_transform(Vector2(0, 0.5), 0.0, Vector2(1.0, 0.16))
+				draw_arc(Vector2.ZERO, g + h * 9.0, 0.0, TAU, 40, Color(0.85, 0.97, 1.0, 0.6 * (1.0 - h)), 1.6, true)
+			draw_set_transform(Vector2.ZERO)
+			return
 		var ac := Color(0.85, 0.97, 1.0, 0.85)
 		draw_line(Vector2(-g, 0), Vector2(g, 0), ac, 1.0)
 		draw_line(Vector2(-g - 3.0, 1), Vector2(-g + 2.0, 1), Color(0.6, 0.85, 1.0, 0.6), 1.0)
@@ -1317,6 +1328,17 @@ class DogusIsini extends Node2D:
 		var k := _t / SURE
 		var a := 1.0 - k
 		var w := lerpf(13.0, 1.0, k * k)
+		if Ayar.evren == 64:
+			for q in [[1.5, 0.16], [0.8, 0.26], [0.35, 0.5]]:
+				var e: float = w * q[0]
+				var ac := Color(renk.lightened(0.6 - 0.3 * q[0]), q[1] * a)
+				var bos := Color(ac, 0.0)
+				draw_polygon([Vector2(-e, ust), Vector2(0, ust), Vector2(0, 0), Vector2(-e, 0)], [bos, ac, ac, bos])
+				draw_polygon([Vector2(0, ust), Vector2(e, ust), Vector2(e, 0), Vector2(0, 0)], [ac, bos, bos, ac])
+			CizHD.bulut(self, Vector2.ZERO, 6.0 + 16.0 * k, Color(renk.lightened(0.5), 0.6 * a))
+			for i in 5:
+				CizHD.bulut(self, Vector2((i - 2) * 5.0 + sin(i * 2.4) * 2.0, -6.0 - k * (22.0 + i * 7.0)), 1.6, Color(1, 1, 1, a))
+			return
 		draw_rect(Rect2(-w, ust, w * 2.0, -ust), Color(renk, 0.22 * a))
 		draw_rect(Rect2(-w * 0.45, ust, w * 0.9, -ust), Color(renk.lightened(0.6), 0.5 * a))
 

@@ -16,7 +16,7 @@ func kur_mekanik() -> void:
 	_sol = position.x
 	_sag = position.x + n * 16.0
 	var s := Sprite2D.new()
-	s.texture = load("res://assets/v36/mekanik/asansor.png")
+	Sprites.mekanik_ver(s, "asansor")
 	s.centered = false
 	add_child(s)
 

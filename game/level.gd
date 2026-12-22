@@ -52,8 +52,6 @@ extends Node2D
 ## a boat (oyun/mekanik/tekne.gd) that sails right on its own at 42 px/s
 ## (54 from column 120 on) and docks at column 262.
 @export var tekne := ""
-## Player bullets and enemy bullets stop at inclines.
-@export var incline_bullet_collision := true
 ## Lives including the first one (when the level is started on its own).
 @export var start_lives := 3
 ## Vertical auto-scroll: when the camera's X passes x, the camera glides 1 px

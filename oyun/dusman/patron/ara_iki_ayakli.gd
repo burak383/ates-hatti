@@ -16,6 +16,7 @@ func _kur() -> void:
 	govde = Rect2(-34, -70, 68, 70)
 	hiz = 1.5
 	var top: PatronParcasi = parca("TOP", 36, Rect2(66, 47, 20, 18), Vector2(84, 61))
+	kopuk[top] = Vector2(68, 56)
 	var kok: PatronParcasi = parca("KOKPİT", 46, Rect2(30, 47, 24, 18), Vector2(42, 53))
 	gerek = {"ates": top, "yelpaze": kok}
 	ayar = {"ates": {"sayi": 4, "ara": 8, "hiz": 2}, "yelpaze": {"adet": 5, "aci": 0.24, "tekrar": 2}}

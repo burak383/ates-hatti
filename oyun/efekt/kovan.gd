@@ -10,6 +10,7 @@ extends Node2D
 
 const EN_FAZLA := 24
 const YERCEKIMI := 520.0
+const YER := Vector2(0, 6)         # çizilen zemin karo tepesinin 6 piksel altındadır
 const OMUR := 1.0                  # s
 const SONME := 0.3                 # s: ömrün son kısmında saydamlaşır
 const SEKME_SAYISI := 2
@@ -19,7 +20,6 @@ const PIRINC_KOYU := Color("a87420")
 const KIRMIZI := Color("c03a2b")
 
 var _havuz: Array = []             # [konum, hız, açı, dönme, ömür, sekiş, kısa mı (yayılım)]
-var _fizik                         # FizikKurucu
 var _dunya
 var _rng := RandomNumberGenerator.new()
 var _ses_son := -1.0
@@ -71,15 +71,15 @@ func _physics_process(delta: float) -> void:
 		var p: Vector2 = k[0] + hiz * delta
 		k[2] += float(k[3]) * delta
 		if fz != null:
-			if fz.kod_px(p) == 4:
+			if fz.kod_px(p - YER) == 4:
 				_havuz.remove_at(i)          # suya / lava düştü: kaybolur
 				continue
 			if hiz.y > 0.0:
 				var ic := 0
-				while _zemin(fz.kod_px(p)) and ic < 4:
+				while _zemin(fz.kod_px(p - YER)) and ic < 4:
 					p.y -= 1.0               # zemine biraz gömüldüyse yüzeye çıkar
 					ic += 1
-				if ic > 0 or _zemin(fz.kod_px(p + Vector2(0, 1))):
+				if ic > 0 or _zemin(fz.kod_px(p - YER + Vector2(0, 1))):
 					p.y = floorf(p.y)
 					if int(k[5]) < SEKME_SAYISI:
 						k[5] += 1
@@ -117,6 +117,13 @@ func _draw() -> void:
 		var yon := Vector2.from_angle(float(k[2]))
 		var p: Vector2 = (k[0] as Vector2).floor()
 		var gri := Color(1, 1, 1, a)
+		if Ayar.evren == 64:
+			var q: Vector2 = k[0]
+			var u := yon * (1.7 if bool(k[6]) else 1.4)
+			draw_line(q - u, q + u, (KIRMIZI if bool(k[6]) else PIRINC_KOYU) * gri, 1.3, true)
+			draw_line(q - u, q - u * 0.35, PIRINC * gri, 1.3, true)
+			draw_line(q - u + u.orthogonal() * 0.2, q + u * 0.7 + u.orthogonal() * 0.2, Color(1, 0.95, 0.75, a * 0.7), 0.4, true)
+			continue
 		var ucu := (yon).round()
 		if ucu == Vector2.ZERO:
 			ucu = Vector2.RIGHT

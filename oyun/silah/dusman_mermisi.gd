@@ -38,7 +38,7 @@ func _draw() -> void:
 	if _kenar.is_finite():
 		var yon := signf(hiz.x)
 		for k in 4:
-			draw_rect(Rect2(_kenar+Vector2(-yon*k,-k),Vector2(2,2*k+1)),Color("ffba54"))
+			CizHD.blok(self,Rect2(_kenar+Vector2(-yon*k,-k),Vector2(2,2*k+1)),Color("ffba54"))
 
 func _physics_process(delta: float) -> void:
 	var yer: Vector2 = global_position-dunya.cam
@@ -58,8 +58,12 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	if _t <= 4:
-		Sprites.show(_sprite, "e_02_2")
-		_parlak.visible = false
+		if Ayar.evren == 64:      # namluda büyüyen parıltı
+			Parlak.goster(_parlak, "dusman_gumus" if gumus else "dusman")
+			_parlak.scale = Vector2.ONE * (0.5 + 0.25 * _t)
+		else:
+			Sprites.show(_sprite, "e_02_2")
+			_parlak.visible = false
 		return
 	if Parlak.ac():
 		_sprite.visible = false

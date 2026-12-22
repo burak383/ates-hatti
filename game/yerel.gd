@@ -2,7 +2,7 @@ extends CanvasLayer
 # Yerel iki oyunculu tek görev. Ağdan nesne, kaynak veya RPC alınmaz.
 const PORT := 38721
 const BUL := 38722
-const SURUM := "AH840"
+const SURUM := "AH1221"
 const TIPLER := ["komando","hayalet","muhendis"]
 const BOY := Vector2(858,442)
 const TURKUAZ := Color("5ce7ce")
@@ -56,7 +56,6 @@ var son_ping := 0
 var ping := 0
 var sapma := 0
 var kayip := 0
-var deneme := 0
 var olcumler := []
 var beklenen_ping := 0
 var kalite := Label.new()
@@ -78,7 +77,7 @@ var toplam_bayt := 0
 var gecikme := 0
 var beklet := []
 var duzeltme := 0
-const KURALLAR := ["zorluk","hedefleme","mermi_hizi","asagi_zipla_atil","otomatik_ates","donma","tek_vurus","isi_sistemi","seri_kosu","hedef_ates"]
+const KURALLAR := ["zorluk","hedefleme","mermi_hizi","asagi_zipla_atil","otomatik_ates","donma","tek_vurus","isi_sistemi","seri_kosu","hedef_ates","evren_modu"]
 var giden := 0
 var gelen := 0
 var no := 0
@@ -632,7 +631,10 @@ func _paket(id:int,p:PackedByteArray,an:int) -> void:
 		misafir = id
 		var kural := ""
 		for k in KURALLAR:
-			kural += str(int(lobi.zorluk if k=="zorluk" and lobi.oda!="" else Ayar.get(k)))
+			if k=="evren_modu":      # görünüm de ortak: HD'nin namlu uçları ve ölüm süreleri oynanışı etkiler
+				kural += str(maxi(0,Ayar.EVRENLER.find(Ayar.evren_modu)))
+			else:
+				kural += str(int(lobi.zorluk if k=="zorluk" and lobi.oda!="" else Ayar.get(k)))
 		var veri := str(bolum)+"|"+str(secili)+"|"+kural
 		_yolla(id,("K|"+_imza("K"+veri,kayit[0],x[1],kisi)+"|"+veri).to_ascii_buffer())
 		anahtar = _imza("A",kayit[0],x[1],kisi).hex_decode()
@@ -698,6 +700,8 @@ func _basla(ev:bool,kisi:int,baskan:int,kural:String) -> void:
 		eski_ayar[k] = Ayar.get(k)
 		if i<3:
 			Ayar.set(k,clampi(int(kural[i]),0,2))
+		elif k=="evren_modu":
+			Ayar.evren_modu = Ayar.EVRENLER[clampi(int(kural[i]),0,Ayar.EVRENLER.size()-1)]
 		else:
 			Ayar.set(k,kural[i]=="1")
 	Ayar.gorunum = [TIPLER[baskan],TIPLER[kisi]]
@@ -827,7 +831,7 @@ func _physics_process(_dt:float) -> void:
 		veri.encode_s16(15,roundi(nisan.y*32000))
 		if giden%6==1:
 			_durum(veri,d,true)
-		# Skor 27 bit. İki üst bit aynı fizik adımında verilen evren komutları.
+		# Skor 27 bit. İki üst bit eşli oyun paylaşım eylemlerini taşır.
 		veri[20] |= (64 if g.dokunus & 1024 else 0) | (128 if h.dokunus & 1024 else 0)
 		tampon.append(veri)
 		if tampon.size()>96:

@@ -40,7 +40,7 @@ const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "
 const Sefer := preload("res://oyun/dunya/sefer.gd")
 const YanHat := preload("res://oyun/dunya/yan_hat.gd")
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v12.12"
+const SURUM := "v12.23"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var yerel
@@ -193,7 +193,7 @@ func _parse_args() -> Dictionary:
 	while i < a.size():
 		var k := a[i].trim_prefix("--")
 		if k in ["baslik-sayfa", "kontrol-ekrani", "input", "frames", "shots", "shot-every", "trace", "bolum", "meydan", "yedek", "dron", "x", "otopilot", "silah", "seviye", "vurulma-log", "donma-log", "beceri", "pencere-resmi", "ekran", "y", "karakter", "konum",
-				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "hikaye-test", "grafik", "olcum", "bellek-rapor", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor", "satin-ekrani", "satin-magaza", "magaza-goruntu", "magaza-ad", "magaza-kare", "kalite"] and i + 1 < a.size():
+				"vur-kare", "ol-kare", "bolumler", "hiz", "rapor", "bot-sure", "tohum", "zorluk", "sahne", "hikaye-test", "grafik", "olcum", "bellek-rapor", "dusman-denet", "gecis", "hemen-bitir", "denge-rapor", "satin-ekrani", "satin-magaza", "magaza-goruntu", "magaza-ad", "magaza-kare", "kalite", "cozunurluk"] and i + 1 < a.size():
 			out[k] = a[i + 1]
 			i += 1
 		else:
@@ -313,6 +313,7 @@ func _yeni_motor() -> void:
 	Ayar.evren_sec(d.n)
 	dunya = Dunya.new()
 	dunya.bolum_no = d.n
+	Olcum.bolum = d.n
 	dunya.tasinan = carry
 	if oyun_modu == "arcade":
 		# Çarpan bölümler arasında taşınır.
@@ -391,14 +392,9 @@ func _yeni_motor() -> void:
 		iz.palet = dunya.get_node("Evren").get_child(1).material
 		uzak.add_child(iz)
 		dunya.add_child(uzak)
-	if d.n in [12,16,19] and Ayar.evren_modu in [0,64] and not OS.get_cmdline_user_args().has("--evren") and not Erisim.sakin() and not bot:
-		var gecit := CanvasLayer.new()
-		gecit.layer = 4
-		dunya.add_child(gecit)
-		gecit.add_child(preload("res://game/evren_gecit.gd").new())
 	if not bot:
-		dunya.gecitler = preload("res://game/evren_savas.gd").new()
-		dunya.gecitler.kur(dunya)
+		dunya.paylasim = preload("res://game/ortak_paylasim.gd").new()
+		dunya.paylasim.kur(dunya)
 	_mod_yazi = null
 	# REFAKATÇİ DRON (mağaza): her bölüme dronla başla.
 	if Magaza.var_mi("dron"):
@@ -619,6 +615,8 @@ func _bolume_git(i: int) -> void:
 		return
 	if not _sahnesiz():
 		Ayar.evren_sec(n)
+		if Ayar.evren == 64:
+			CizHD.ufuk_hazirla(n)
 		await _hikaye_goster(Hikaye.brifing(n))
 		# v5.33: sinematik hedefi zaten gösterdi; harita yalnız menüden / devamdan gelince
 		if not _gecis_oynandi:
@@ -661,6 +659,7 @@ func _hikaye_goster(sahne: Array) -> void:
 	await _karart()
 	var h := HikayeEkrani.new()
 	h.sahne = sahne
+	h.iki = _iki_oyuncu()
 	h.input_source = _read_input
 	_sahne_ekle(h)
 	await h.bitti
@@ -832,6 +831,7 @@ func _level_adi(i: int, derece := true) -> String:
 
 
 func _show_title(sayfa := "") -> void:
+	Ayar.evren_sec(0) # Menüde seçilen görünüm tercihini uygula.
 	_clear_screen()
 	_bolumu_kapat()
 	carry = {}
@@ -1142,7 +1142,7 @@ func _gizli_son() -> void:
 	for sat in TelsizKutusu.gizli_satirlari(_iki_oyuncu()):
 		var on := ""
 		if str(sat.kim) != "":
-			on = Dil.cevir(str(sat.kim)) + ": "
+			on = Dil.cevir(str(sat.ad)) + ": "
 		var renk: Color = TelsizKutusu.RENK_KONUSAN.get(str(sat.kim), Color("b9b4d6")).lerp(Color.WHITE, 0.35)
 		for r in TelsizKutusu._sar(on + str(sat.metin), 380):
 			var y := _text(root, r, Vector2(ORTA, yy), renk)
@@ -1219,18 +1219,20 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 			var sonuc_gun := Gunluk1160.kaydet(meydan_g,kare,dunya.puan,dunya.vurulma)
 			_text(root,sonuc_gun,Vector2(ORTA,35),Color("77e6ec"))
 		var harf := Meydan.madalya(meydan_g, kare)
-		var tekrar := Ayar.madalyalar.has(meydan_g.id) and (meydan_g.has("yerel_gun") or str(meydan_g.id).begins_with("gun_") or str(meydan_g.id).begins_with("hafta_"))
+		# Kredi yalnız madalya yükselince ve aradaki fark kadar verilir (aynı görevden tekrar tekrar kredi alınamaz).
+		var eski := str(Ayar.madalyalar.get(str(meydan_g.id), {}).get("m", ""))
+		var kr := maxi(0, Magaza.madalya_kredisi(harf) - Magaza.madalya_kredisi(eski))
 		var yeni := Ayar.madalya_kaydet(str(meydan_g.id), harf, kare)
 		Skor.olay("madalya")
 		_text(root, "GÖREV TAMAM", Vector2(ORTA, 78), Color("8cf0a0"), true)
 		_text(root, "%s MADALYA" % Meydan.MADALYA_AD[harf], Vector2(ORTA, 108), Meydan.MADALYA_RENK[harf])
 		_text(root, "SÜRE %s" % Meydan.sure_yazi(kare), Vector2(ORTA, 124), Color("fff2a0"))
-		if yeni and not tekrar:
-			var kr := Magaza.madalya_kredisi(harf)
-			Ayar.kredi += kr
-			Ayar.kaydet()
+		if yeni:
 			_text(root, "YENİ REKOR!", Vector2(ORTA, 138), Color("ffb060"))
-			_text(root, "+%d KREDİ" % kr, Vector2(ORTA, 149), Color("8fe0ff"))
+			if kr > 0:
+				Ayar.kredi += kr
+				Ayar.kaydet()
+				_text(root, "+%d KREDİ" % kr, Vector2(ORTA, 149), Color("8fe0ff"))
 		elif harf != "A":
 			_text(root, "ALTIN İÇİN %s" % Meydan.sure_yazi(int(meydan_g.sure[0]) * 60), Vector2(ORTA, 138), Color("d6cdee"))
 	else:
@@ -1437,7 +1439,10 @@ func _read_input2() -> int:
 			dunya.girdiler[1].hedef = yerel.nisan
 		return yerel.tuslar
 	if bot2:
-		return bot2.input(_aktif_bolum())
+		var t2 := Olcum.basla()
+		var b2: int = bot2.input(_aktif_bolum())
+		Olcum.bitir("BOT girdi", t2, 0.0)
+		return b2
 	if bot or pilot or not script_steps.is_empty():
 		return 0
 	return _oyuncu_tuslari(1)
@@ -1447,7 +1452,10 @@ func _read_input() -> int:
 	if yerel and (yerel.evde() or yerel.konuk()):
 		return yerel.bir
 	if bot:
-		return bot.input(_aktif_bolum())
+		var t1 := Olcum.basla()
+		var b1: int = bot.input(_aktif_bolum())
+		Olcum.bitir("BOT girdi", t1, 0.0)
+		return b1
 	if pilot:
 		return pilot.input(_aktif_bolum())
 	if not script_steps.is_empty():
@@ -1702,7 +1710,9 @@ func _physics_process(_delta: float) -> void:
 	if bot and Input.is_action_just_pressed("select"):
 		_bot_durdur()
 	if bot and dunya and is_instance_valid(dunya) and not dunya.tamam:
+		var t_d := Olcum.basla()
 		denetci.kare(dunya)
+		Olcum.bitir("BOT girdi", t_d, 0.0)
 		if denetci.sure_doldu(dunya):
 			denetci.bulgu(dunya, "BÖLÜM SÜRE İÇİNDE BİTMEDİ", Denetci5.HATA,
 				"Bot bölümü %d dakikada bitiremedi; sıradaki bölüme geçiliyor." % (denetci.sure_siniri / 3600),
@@ -1714,17 +1724,6 @@ func _physics_process(_delta: float) -> void:
 		trace_file.store_line("%d,%.3f,%.3f,%.1f,%.1f,%d,%d,%s" % [frame, p.global_position.x, p.global_position.y,
 			dunya.cam.x, dunya.cam.y, p.yuzey, int(p.is_on_floor()), p.dm.ad])
 	frame += 1
-
-
-## Test output: boss hit points (and each weapon's) and routine.
-func _boss_ozet(b) -> String:
-	if b == null or not is_instance_valid(b):
-		return "-"
-	var out := "%d/r%d" % [b.hp, b.evre]
-	if "parcalar" in b:
-		for pp in b.parcalar:
-			out += ",%s:%d" % [pp.ad, pp.hp]
-	return out
 
 
 var _butce1180 := preload("res://game/goruntu_butcesi.gd").new()

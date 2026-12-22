@@ -85,7 +85,6 @@ var _tampon := 0.0
 var _zipla_sure := 0.0
 var _platformdan_in := 0.0
 var _cukur_kurtar := false
-var _olu_sure := 0.0
 var merdiven_adim := 0
 var dron = null                     # yardımcı dron (D kapsülü)
 
@@ -119,7 +118,6 @@ var _ozel_tusu := false
 var takim_son := -720
 var _select_kare := 0            # SELECT kaç karedir basılı
 var _yukleme_ipucu := false      # "SELECT BASILI TUT" ipucu bir kez gösterilir
-var _ust_merdiven := false
 var _teknede := false               # v5.3: en son teknenin güvertesine bastı
 
 
@@ -221,6 +219,10 @@ func _physics_process(delta: float) -> void:
 		if _platformdan_in <= 0.0:
 			set_collision_mask_value(Katman.PLATFORM, true)
 	dm.fizik(delta)
+	# Zafer pozunda kamera sabit. İki oyuncunun da silah ve pelerini kadrajda kalsın.
+	if dunya.zafer_kadraji and canli() and dm.ad != "arac":
+		var hedef := clampf(global_position.x, dunya.cam.x + 36.0, dunya.cam.x + Dunya.VIEW.x - 36.0)
+		global_position.x = move_toward(global_position.x, hedef, 180.0 * delta)
 	if OS.has_environment("V5IZ") and dunya.frame % 10 == 0 and dunya.frame > int(OS.get_environment("V5IZ")): print("IZ ", dunya.frame, " ", global_position.round(), " ", dm.ad, " f=", is_on_floor(), " w=", is_on_wall(), " v=", velocity.round())
 	if dunya.frame - ikincil_son <= Ikincil.ARA + 1:
 		queue_redraw()
@@ -469,7 +471,7 @@ func _oyun_fizik(delta: float) -> void:
 			if not suda:
 				dunya.ses("land")
 				# v5.54: iniş tozu (yalnız gerçek iniş: havadayken; yeni yanıp sönme yok)
-				EfektKare.oynat(dunya.efektler, global_position + Vector2(0, 14), "fx_toz", 6, 4, 8, false,
+				EfektKare.oynat(dunya.efektler, global_position, "fx_toz", 6, 4, 8, false,
 					Color(1, 1, 1, 0.9), 0.8)
 		zipliyor = false
 		_hava_yon = 0.0
@@ -655,7 +657,7 @@ func _atil_gir() -> void:
 	velocity = Vector2(_atil_yon * ATIL_HIZ, 0.0)
 	dunya.ses("dash")
 	if is_on_floor():
-		EfektKare.oynat(dunya.efektler, global_position + Vector2(-_atil_yon * 8.0, 14), "fx_toz", 6, 3, 8, false,
+		EfektKare.oynat(dunya.efektler, global_position + Vector2(-_atil_yon * 8.0, 0), "fx_toz", 6, 3, 8, false,
 			Color(1, 1, 1, 0.9), 0.7, false, _atil_yon < 0.0)    # v5.54: atılma tozu (geride kalır)
 	Skor.olay("atilma")
 
@@ -1235,10 +1237,10 @@ func _draw() -> void:
 	if dunya and canli():
 		if dunya.frame - ikincil_son < Ikincil.ARA:
 			var dolu := clampf(float(dunya.frame - ikincil_son) / Ikincil.ARA,0.0,1.0)
-			draw_rect(Rect2(-8,-48,16,2),Color("152134"))
-			draw_rect(Rect2(-8,-48,16.0 * dolu,1),Color("7dffdd"))
+			CizHD.blok(self,Rect2(-8,-48,16,2),Color("152134"))
+			CizHD.blok(self,Rect2(-8,-48,16.0 * dolu,1),Color("7dffdd"))
 		for i in izli_fisek:
-			draw_rect(Rect2(-5+4*i,-45,2,3),Color("ffce61"))
+			CizHD.blok(self,Rect2(-5+4*i,-45,2,3),Color("ffce61"))
 		var sure: int = dunya.frame-dipcik_son
 		if sure<8 and not Erisim.sakin():
 			var aci := PI if sola else 0.0
@@ -1246,17 +1248,17 @@ func _draw() -> void:
 	var hazir: int = dunya.frame-taktik_son if dunya else 300
 	if dunya and dunya.frame-aktif_son<720 and canli():
 		Yetenek12.ciz(self,_salvo_kim,dunya.frame-aktif_son,_salvo_sol)
-		draw_rect(Rect2(-8,-42,16,2),Color("152134"))
-		draw_rect(Rect2(-8,-42,16*(dunya.frame-aktif_son)/720.0,1),Color("ffb659"))
+		CizHD.blok(self,Rect2(-8,-42,16,2),Color("152134"))
+		CizHD.blok(self,Rect2(-8,-42,16*(dunya.frame-aktif_son)/720.0,1),Color("ffb659"))
 	if hazir < 300 and canli():
-		draw_rect(Rect2(-8,-39,16,2),Color("101c36"))
-		draw_rect(Rect2(-8,-39,16*clampf(hazir/300.0,0,1),1),Gorunum.isik_rengi(no))
+		CizHD.blok(self,Rect2(-8,-39,16,2),Color("101c36"))
+		CizHD.blok(self,Rect2(-8,-39,16*clampf(hazir/300.0,0,1),1),Gorunum.isik_rengi(no))
 	if _iz_yon != Vector2.ZERO and dm.ad == "oyun":
 		var uc := Tabanca.namlu_konum(nisan,egimde(),tabanca.durum(),no)
 		for i in 3:
 			var v := (uc+_iz_yon*(8+i*8)).round()
-			draw_rect(Rect2(v-Vector2.ONE,Vector2(3,3)), Color("08143299"))
-			draw_rect(Rect2(v,Vector2.ONE), Color("8bfaff") if Ayar.hedefleme==2 else Color("ffed97"))
+			CizHD.blok(self,Rect2(v-Vector2.ONE,Vector2(3,3)), Color("08143299"))
+			CizHD.blok(self,Rect2(v,Vector2.ONE), Color("8bfaff") if Ayar.hedefleme==2 else Color("ffed97"))
 	if tabanca.guc > 0 and canli():
 		draw_arc(Vector2(0,-14),19,-PI/2,-PI/2+TAU*minf(1,tabanca.guc/2.5),24,Color("79fff4b0"),1.5)
 	if not _yardim:
@@ -1268,12 +1270,12 @@ func _draw() -> void:
 		draw_line(Vector2(0,-12), merkez, Color("62eaca"), 1.0)
 	draw_set_transform(merkez + Vector2(0,28))
 	# Üstteki sarı çubuk kalan süre, alttaki yeşil çubuk yardım ilerlemesi.
-	draw_rect(Rect2(-17,-36,34,21),Color("091023ed"))
-	draw_rect(Rect2(-2,-34,4,10),Color("66efbd"))
-	draw_rect(Rect2(-5,-31,10,4),Color("66efbd"))
-	draw_rect(Rect2(-15,-23,30*maxf(0,1-dm.sure/YARDIM_SURE),2),Color("ffd277"))
-	draw_rect(Rect2(-15,-20,30,3),Color("303b55"))
-	draw_rect(Rect2(-15,-20,30*minf(1,_kaldir/KALDIR_SURE),3),Color("66efbd"))
+	CizHD.blok(self,Rect2(-17,-36,34,21),Color("091023ed"))
+	CizHD.blok(self,Rect2(-2,-34,4,10),Color("66efbd"))
+	CizHD.blok(self,Rect2(-5,-31,10,4),Color("66efbd"))
+	CizHD.blok(self,Rect2(-15,-23,30*maxf(0,1-dm.sure/YARDIM_SURE),2),Color("ffd277"))
+	CizHD.blok(self,Rect2(-15,-20,30,3),Color("303b55"))
+	CizHD.blok(self,Rect2(-15,-20,30*minf(1,_kaldir/KALDIR_SURE),3),Color("66efbd"))
 
 
 func _yerde_olu_fizik(delta: float) -> void:

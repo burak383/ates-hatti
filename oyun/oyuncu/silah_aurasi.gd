@@ -70,7 +70,7 @@ func _draw() -> void:
 		for k in 3:
 			var a := _t * 7.0 + k * TAU / 3.0
 			var p := namlu + Vector2(cos(a), sin(a) * 0.6) * (r + 4.0)
-			draw_rect(Rect2(p.round() - Vector2(0.5, 0.5), Vector2(1.5, 1.5)), Color(1.0, 0.95, 0.6))
+			_p(p, Color(1.0, 0.95, 0.6))
 
 
 # Namluya takılı silaha özgü parçalar. b: namlu ucu, yon: nişan yönü,
@@ -145,10 +145,16 @@ func _kit(kimlik: String, b: Vector2, yon: Vector2, renk: Color) -> void:
 
 
 func _p(p: Vector2, c: Color) -> void:
-	draw_rect(Rect2(p.floor(), Vector2.ONE), c)
+	if Ayar.evren == 64:
+		draw_circle(p, 0.75, c, true, -1.0, true)
+	else:
+		draw_rect(Rect2(p.floor(), Vector2.ONE), c)
 
 
 func _cizgi(a: Vector2, b: Vector2, c: Color) -> void:
+	if Ayar.evren == 64:
+		draw_line(a, b, c, 1.1, true)
+		return
 	var n := int(maxf(absf(b.x - a.x), absf(b.y - a.y)))
 	for i in n + 1:
 		_p(a.lerp(b, float(i) / maxf(n, 1)), c)
@@ -158,7 +164,7 @@ func _halka(m: Vector2, r: float, c: Color, bas: float) -> void:
 	# kesik kesik dönen halka: 3 yay
 	for k in 3:
 		var a := bas + k * TAU / 3.0
-		draw_arc(m, r, a, a + 1.4, 6, c, 1.0)
+		draw_arc(m, r, a, a + 1.4, 14 if Ayar.evren == 64 else 6, c, 1.0, Ayar.evren == 64)
 
 
 ## Seviye atlayınca oyuncunun çevresinde genişleyen halkalar.

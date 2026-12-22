@@ -1039,5 +1039,9 @@
 "Düğmeleri ve yön kolunu ayarla.": "Adjust buttons and joystick.",
 "Kayan kol parmağını takip eder.": "The floating stick follows your thumb.",
 "Yüksek ayarda küçük hareketler yeter.": "High needs less thumb movement.",
-"Ateşten zıplama veya atılmaya kaydır.": "Slide from fire to jump or dash."
+"Ateşten zıplama veya atılmaya kaydır.": "Slide from fire to jump or dash.",
+"ÇÖZÜNÜRLÜK": "RESOLUTION",
+"EKRAN ORANI": "ASPECT RATIO",
+"Yüksek değer daha net, ekran kartını daha çok yorar.\nOTOMATİK: ekranının kendi çözünürlüğü.": "Higher is sharper but heavier on the graphics card.\nAUTO: your display's own resolution.",
+"Pencerenin biçimi. Tam ekranda monitörün oranı\ngeçerlidir; görüntü hiç esnetilmez.": "Shape of the window. In full screen your monitor's\nshape applies; the picture is never stretched."
 }

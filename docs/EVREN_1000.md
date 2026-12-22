@@ -18,7 +18,7 @@ Bunlar piksel sanatı tarzlarıdır. Orijinal animasyon kareleri, ayak sabiti, i
 - **8.40** Firebase arkadaşlık, davet ve oda hazırlığı. WebRTC kesilince ücretsiz Cloudflare Worker üzerinden WSS kurtarma. Bağlantı sınırları ve Android şablon kurulumu için [ağ rehberini](AG_840.md) okuyun.
 - **8.50** Kızıl ile Mavi'nin iki vuruşluk işareti, Makine Çekirdeği'nden Kızıl Kalp'e uzanan öykü ve Türkçe/İngilizce telsiz metinleri. Telsiz kaynağı ve üreticisi `araclar/metin` altında tutulur.
 - **9.00** `game/evren.gdshader` ile dünya renkleri ve `oyun/oyuncu/silah_boya.gdshader` ile kahramanların yüzeyleri. Arayüz ayrı işlenir.
-- **9.50** Kalıcı tercih `Ayar.evren_modu`, geçerli bölümdeki sonuç `Ayar.evren`. Ağ simülasyonuna dahil edilmez.
+- **9.50** Kalıcı tercih `Ayar.evren_modu`, geçerli bölümdeki sonuç `Ayar.evren`. 12.21 sürümünden beri çevrimiçi oyunda odayı kuranın seçimi iki tarafta da geçerlidir (Yerel.KURALLAR).
 - **10.00** Ara sahneler ve portrelerde evren paletleri, geçiş işareti, efekt zamanlaması, ufuk katmanları, zemin ve eğim örneklemesi. Mobil otomatik ekran hızı üç saniyede bir ve uygulamaya dönüşte yeniden kontrol edilir. Fizik saniyede 60 adımda kalır.
 
 ## Tekrarlanabilir testler

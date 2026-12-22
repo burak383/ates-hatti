@@ -32,21 +32,60 @@ const ROTA1 := {7: [Vector2(267, 139), Vector2(206, 150)],
 	8: [Vector2(187, 120), Vector2(180, 102), Vector2(229, 97), Vector2(293, 102)]}
 
 
+## HD haritalar (araclar/grafik/hd_oto/v1221/harita1.jpg, harita2.jpg). Kamyon çizilen yolu, tekne suyu izler.
+## 1. perde: 1 sınır çayırı, 2 fabrika, 3 magma, 4 yıkık kule, 5 buzul vadisi, 6 rafineri, 7 bataklık, 8 bataklık nehri,
+## 9 köprü, 10 fırlatma rampası, 11 uzay penceresi.
+const YER1_HD := {1: Vector2(150, 96), 2: Vector2(98, 113), 3: Vector2(112, 190), 4: Vector2(257, 88),
+	5: Vector2(176, 62), 6: Vector2(330, 187), 7: Vector2(305, 128), 8: Vector2(316, 95),
+	9: Vector2(362, 141), 10: Vector2(392, 124), 11: Vector2(400, 30)}
+const ROTA1_HD := {
+	1: [Vector2(140, 91), Vector2(110, 90), Vector2(80, 98), Vector2(57, 107), Vector2(62, 120)],
+	2: [Vector2(118, 130), Vector2(126, 139), Vector2(112, 151), Vector2(119, 161), Vector2(148, 163), Vector2(157, 168),
+		Vector2(150, 176), Vector2(151, 183), Vector2(137, 189)],
+	4: [Vector2(248, 108), Vector2(232, 118), Vector2(218, 124), Vector2(219, 135), Vector2(198, 137), Vector2(184, 131),
+		Vector2(178, 117), Vector2(169, 101), Vector2(166, 86), Vector2(171, 73)],
+	5: [Vector2(171, 73), Vector2(166, 86), Vector2(169, 101), Vector2(178, 117), Vector2(184, 131), Vector2(198, 137),
+		Vector2(222, 138), Vector2(236, 148), Vector2(231, 155), Vector2(250, 163), Vector2(270, 166), Vector2(265, 178),
+		Vector2(282, 187), Vector2(289, 198), Vector2(310, 202)],
+	6: [Vector2(310, 202), Vector2(289, 198), Vector2(282, 187), Vector2(265, 178), Vector2(270, 166), Vector2(292, 160)],
+	7: [Vector2(313, 122), Vector2(324, 118), Vector2(335, 112), Vector2(326, 106), Vector2(315, 101)],
+	8: [Vector2(315, 101), Vector2(326, 106), Vector2(335, 112), Vector2(324, 118), Vector2(315, 123), Vector2(331, 128),
+		Vector2(349, 131)]}
+## 2. perdenin HD haritası: 11 karlı kasaba (dönüş), 12 yanardağ, 13 büyük şehir,
+## 14 nehir kavşağı, 15 boğaz, 16 kayalık kıyı, 17 orman, 18 çöl kalıntısı, 19 liman kalesi, 20 uydu, 21 kızıl gezegen.
+const YER2_HD := {11: Vector2(85, 39), 12: Vector2(62, 109), 13: Vector2(216, 122), 14: Vector2(241, 147),
+	15: Vector2(314, 97), 16: Vector2(331, 67), 17: Vector2(183, 101), 18: Vector2(133, 171),
+	19: Vector2(360, 184), 20: Vector2(405, 20), 21: Vector2(389, 35)}
+const ROTA2_HD := {
+	12: [Vector2(74, 102), Vector2(97, 109), Vector2(106, 120), Vector2(124, 125), Vector2(145, 133), Vector2(165, 131),
+		Vector2(184, 139), Vector2(203, 133)],
+	13: [Vector2(229, 131), Vector2(233, 142)],
+	14: [Vector2(248, 144), Vector2(261, 141), Vector2(266, 132), Vector2(284, 127), Vector2(290, 119), Vector2(304, 108)],
+	15: [Vector2(325, 88), Vector2(332, 77)],
+	17: [Vector2(187, 120), Vector2(184, 139), Vector2(165, 143), Vector2(150, 153), Vector2(140, 164)]}
+
+
 ## Bu hedef için yeni (1. perde) harita mı kullanılır.
 static func yeni_mu(hedef: int) -> bool:
 	return hedef >= 1 and hedef <= 11
 
 
 static func yer_tablosu(yeni: bool) -> Dictionary:
+	if Ayar.evren == 64:
+		return YER1_HD if yeni else YER2_HD
 	return YER1 if yeni else YER
 
 
-## Yeni haritada n -> n+1 yolunun noktaları (başlangıç, ara noktalar, varış); ara nokta yoksa [a, b].
-static func yol(n: int) -> Array:
-	var r: Array = [YER1[n]]
-	r.append_array(ROTA1.get(n, []))
-	r.append(YER1[n + 1])
-	return r
+static func rota(yeni: bool) -> Dictionary:
+	if Ayar.evren == 64:
+		return ROTA1_HD if yeni else ROTA2_HD
+	return ROTA1 if yeni else {}
+
+
+## n -> n+1 yolunun noktaları (başlangıç, ara noktalar, varış); ara nokta yoksa [a, b].
+static func yol(n: int, yeni: bool) -> Array:
+	var y := yer_tablosu(yeni)
+	return [y[n]] + rota(yeni).get(n, []) + [y[n + 1]]
 
 
 static func yol_boy(pts: Array) -> float:
@@ -80,11 +119,19 @@ var ust: Yazi
 var cizim: Node2D
 
 
+## Perdenin haritası; HD görünümde 3200 piksellik çizim (araclar/grafik/hd_oto/harita.py).
+static func doku(ilk_perde: bool) -> Texture2D:
+	if Ayar.evren == 64:
+		return load("res://assets/hd/harita%d.jpg" % (1 if ilk_perde else 2))
+	return load(HARITA_A1 if ilk_perde else "res://assets/hikaye/harita.png")
+
+
 func _ready() -> void:
 	var s := Sprite2D.new()
 	s.centered = false
-	s.texture = load(HARITA_A1 if yeni_mu(hedef) else "res://assets/hikaye/harita.png")
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.texture = doku(yeni_mu(hedef))
+	s.scale = Vector2(426, 240) / s.texture.get_size()
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if Ayar.evren == 64 else CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(s)
 	cizim = Cizim.new()
 	cizim.ekran = self
@@ -148,6 +195,9 @@ class Cizim extends Node2D:
 	var ekran: HaritaEkrani
 
 	func _draw() -> void:
+		if Ayar.evren == 64:
+			_golge(28.0, 0.0)          # yazıların altı koyulaşır
+			_golge(176.0, 240.0)
 		var h := ekran.hedef
 		var t := ekran._t
 		var yeni := HaritaEkrani.yeni_mu(h)
@@ -157,20 +207,16 @@ class Cizim extends Node2D:
 		var son := h == 11 or h == 21
 		# the way so far (v5.46, 1st act: dashed, along the real route)
 		for n in range(bas, h - 1):
-			if yeni:
-				_yol_cizgi(HaritaEkrani.yol(n), 1.0, Color("f2ead8"), true)
-			else:
-				_cizgi(Y[n], Y[n + 1], 1.0, Color("f2ead8"), false)
+			_yol_cizgi(HaritaEkrani.yol(n, yeni), 1.0, Color("f2ead8"), yeni or Ayar.evren == 64)
 		# the new line, growing
 		if h > bas:
 			var renk := Color("ff5a4a") if son else Color("ffd66e")
-			var pts: Array = HaritaEkrani.yol(h - 1) if yeni else [Y[h - 1], Y[h]]
+			var pts: Array = HaritaEkrani.yol(h - 1, yeni)
 			var u := ekran.ilerleme()
 			_yol_cizgi(pts, u, renk, true)
 			if u < 1.0:
 				var p := HaritaEkrani.yol_nokta(pts, HaritaEkrani.yol_boy(pts) * u)
-				draw_rect(Rect2(p - Vector2(2, 2), Vector2(5, 5)), Color("05030a"))
-				draw_rect(Rect2(p - Vector2(1, 1), Vector2(3, 3)), renk)
+				_isaret(p, renk, 1)
 		# places done
 		for n in range(bas, h):
 			if n == 1 and h == 11 and not yeni:
@@ -191,7 +237,10 @@ class Cizim extends Node2D:
 				draw_line(hp+v*10,hp+v*24,Color(0.36,1,0.85,0.65-i*0.11))
 			draw_arc(hp,24,0,TAU,40,Color("70ffe84c"),1)
 			var uc := hp + Vector2.from_angle(aci)*24
-			draw_rect(Rect2(uc.round()-Vector2.ONE,Vector2(3,3)),Color("acffec"))
+			if Ayar.evren == 64:
+				draw_circle(uc, 1.5, Color("acffec"), true, -1.0, true)
+			else:
+				draw_rect(Rect2(uc.round()-Vector2.ONE,Vector2(3,3)),Color("acffec"))
 		if ekran.ilerleme() >= 1.0 or h == bas:
 			var c := Color("ff3a2a") if son else Color("ffd66e")
 			if yeni:
@@ -211,7 +260,15 @@ class Cizim extends Node2D:
 				cc.a = clampf(1.0 - (r - 4.0) / 20.0, 0.0, 1.0)
 				draw_arc(hp, r, 0, TAU, 24, cc, 1.0)
 
+	func _golge(bas: float, son: float) -> void:
+		var koyu := Color(0.02, 0.02, 0.06, 0.8)
+		draw_polygon([Vector2(0, bas), Vector2(426, bas), Vector2(426, son), Vector2(0, son)],
+			[Color(koyu, 0.0), Color(koyu, 0.0), koyu, koyu])
+
 	func _isaret(p: Vector2, c: Color, r: int) -> void:
+		if Ayar.evren == 64:
+			CizHD.pul(self, p, r + 1.6, c)
+			return
 		draw_rect(Rect2(p - Vector2(r + 1, r + 1), Vector2(r * 2 + 3, r * 2 + 3)), Color("05030a"))
 		draw_rect(Rect2(p - Vector2(r, r), Vector2(r * 2 + 1, r * 2 + 1)), c)
 
@@ -219,6 +276,10 @@ class Cizim extends Node2D:
 		var d := HaritaEkrani.yol_boy(pts)
 		var n := int(d * u)
 		for pass_i in 2:
+			if Ayar.evren == 64:
+				for i in range(0, n, 6 if kesik else 3):
+					draw_line(HaritaEkrani.yol_nokta(pts, float(i)), HaritaEkrani.yol_nokta(pts, minf(i + 3.2, d * u)), Color("05030a") if pass_i == 0 else c, 2.6 if pass_i == 0 else 1.2, true)
+				continue
 			for i in n:
 				if kesik and (i / 3) % 2 == 1:
 					continue
@@ -227,6 +288,3 @@ class Cizim extends Node2D:
 					draw_rect(Rect2(p - Vector2(1, 1), Vector2(3, 3)), Color("05030a"))
 				else:
 					draw_rect(Rect2(p, Vector2(1, 1)), c)
-
-	func _cizgi(a: Vector2, b: Vector2, u: float, c: Color, kesik: bool) -> void:
-		_yol_cizgi([a, b], u, c, kesik)

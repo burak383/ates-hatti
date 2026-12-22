@@ -9,6 +9,7 @@ class_name Parcacik
 extends Node2D
 
 static var aktif: Parcacik
+static var rng := RandomNumberGenerator.new()      # oyunun rastgele sırasını bozmaz (eşli oyun)
 const EN_FAZLA := 600
 
 # each particle: [pos, vel, life, max life, colour, kind, size]
@@ -19,9 +20,9 @@ static func kivilcim(p: Vector2, yon: Vector2, n := 6, renk := Color(1.0, 0.9, 0
 	if aktif == null or not is_instance_valid(aktif):
 		return
 	for i in n:
-		var a := yon.angle() + randf_range(-1.1, 1.1) if yon != Vector2.ZERO else randf() * TAU
-		var v := Vector2.from_angle(a) * randf_range(1.2, 3.4)
-		aktif._ekle(p, v, randi_range(8, 18), renk, 0, randf_range(0.35, 0.7))
+		var a := yon.angle() + rng.randf_range(-1.1, 1.1) if yon != Vector2.ZERO else rng.randf() * TAU
+		var v := Vector2.from_angle(a) * rng.randf_range(1.2, 3.4)
+		aktif._ekle(p, v, rng.randi_range(8, 18), renk, 0, rng.randf_range(0.35, 0.7))
 
 
 ## v5.32: bir mermi isabeti. `yon`: mermi yönünün TERSİ (saçılma yönü), `yuzey`:
@@ -45,22 +46,22 @@ static func vurus(p: Vector2, yon: Vector2, yuzey: int, n := 8, olcek := 1.0) ->
 		Isabet.ORGANIK:
 			var koyu: Array = [Color(0.2, 0.3, 0.17), Color(0.3, 0.38, 0.22), Color(0.36, 0.36, 0.32)]
 			for i in n:
-				var v := Vector2.from_angle(a0 + randf_range(-1.0, 1.0)) * randf_range(0.7, 2.3) * hv
-				aktif._ekle(p, v, randi_range(10, 20), koyu[i % 3], 3, randf_range(1.1, 2.0) * hv)
+				var v := Vector2.from_angle(a0 + rng.randf_range(-1.0, 1.0)) * rng.randf_range(0.7, 2.3) * hv
+				aktif._ekle(p, v, rng.randi_range(10, 20), koyu[i % 3], 3, rng.randf_range(1.1, 2.0) * hv)
 			# birkaç sönük, kısa kıvılcım: darbe hissi (kan/et yok)
 			for i in maxi(2, n >> 2):
-				var v2 := Vector2.from_angle(a0 + randf_range(-0.7, 0.7)) * randf_range(1.5, 3.0) * hv
-				aktif._ekle(p, v2, randi_range(5, 9), Color(0.7, 0.75, 0.5), 0, randf_range(0.5, 0.8))
+				var v2 := Vector2.from_angle(a0 + rng.randf_range(-0.7, 0.7)) * rng.randf_range(1.5, 3.0) * hv
+				aktif._ekle(p, v2, rng.randi_range(5, 9), Color(0.7, 0.75, 0.5), 0, rng.randf_range(0.5, 0.8))
 		Isabet.KALKAN:
 			var mavi: Array = [Color(0.75, 0.92, 1.0), Color(1.0, 1.0, 1.0), Color(0.5, 0.78, 1.0)]
 			for i in n:
-				var v := Vector2.from_angle(a0 + randf_range(-0.65, 0.65)) * randf_range(1.8, 4.2) * hv
-				aktif._ekle(p, v, randi_range(6, 13), mavi[i % 3], 0, randf_range(0.6, 1.0))
+				var v := Vector2.from_angle(a0 + rng.randf_range(-0.65, 0.65)) * rng.randf_range(1.8, 4.2) * hv
+				aktif._ekle(p, v, rng.randi_range(6, 13), mavi[i % 3], 0, rng.randf_range(0.6, 1.0))
 		_:
 			var sari: Array = [Color(1.0, 0.95, 0.75), Color(1.0, 0.8, 0.35), Color(1.0, 0.9, 0.6)]
 			for i in n:
-				var v := Vector2.from_angle(a0 + randf_range(-1.0, 1.0)) * randf_range(1.2, 3.4) * hv
-				aktif._ekle(p, v, randi_range(7, 15), sari[i % 3], 0, randf_range(0.5, 0.9))
+				var v := Vector2.from_angle(a0 + rng.randf_range(-1.0, 1.0)) * rng.randf_range(1.2, 3.4) * hv
+				aktif._ekle(p, v, rng.randi_range(7, 15), sari[i % 3], 0, rng.randf_range(0.5, 0.9))
 
 
 ## v5.35: ölüm parçaları (TEMİZ: yalnız metal; kan / et yok). `yon`: saçılma yönü
@@ -88,29 +89,29 @@ static func parca(p: Vector2, yon: Vector2, n := 6, palet := PALET_CELIK, olcek 
 	var renkler: Array = PALETLER[clampi(palet, 0, PALETLER.size() - 1)]
 	var a0 := yon.angle() if yon != Vector2.ZERO else -PI / 2.0
 	for i in n:
-		var a := a0 + randf_range(-0.95, 0.95)
-		var v := Vector2.from_angle(a) * randf_range(1.3, 3.6) * olcek + Vector2(0, -randf_range(0.2, 1.1))
+		var a := a0 + rng.randf_range(-0.95, 0.95)
+		var v := Vector2.from_angle(a) * rng.randf_range(1.3, 3.6) * olcek + Vector2(0, -rng.randf_range(0.2, 1.1))
 		var vida := i % 3 == 0
-		aktif._ekle(p + Vector2(randf_range(-3, 3), randf_range(-4, 3)), v, randi_range(22, 40),
-			renkler[i % renkler.size()], 5 if vida else 4, randf_range(2.6, 3.8) if vida else randf_range(1.4, 2.6))
+		aktif._ekle(p + Vector2(rng.randf_range(-3, 3), rng.randf_range(-4, 3)), v, rng.randi_range(22, 40),
+			renkler[i % renkler.size()], 5 if vida else 4, rng.randf_range(2.6, 3.8) if vida else rng.randf_range(1.4, 2.6))
 
 
 static func kor(p: Vector2, n := 8, renk := Color(1.0, 0.6, 0.2)) -> void:
 	if aktif == null or not is_instance_valid(aktif):
 		return
 	for i in n:
-		var v := Vector2(randf_range(-0.6, 0.6), randf_range(-1.6, -0.3))
-		aktif._ekle(p + Vector2(randf_range(-6, 6), randf_range(-6, 6)), v, randi_range(30, 70), renk, 1,
-			randf_range(0.4, 0.9))
+		var v := Vector2(rng.randf_range(-0.6, 0.6), rng.randf_range(-1.6, -0.3))
+		aktif._ekle(p + Vector2(rng.randf_range(-6, 6), rng.randf_range(-6, 6)), v, rng.randi_range(30, 70), renk, 1,
+			rng.randf_range(0.4, 0.9))
 
 
 static func duman(p: Vector2, n := 4, renk := Color(0.35, 0.33, 0.38, 0.55)) -> void:
 	if aktif == null or not is_instance_valid(aktif):
 		return
 	for i in n:
-		var v := Vector2(randf_range(-0.3, 0.3), randf_range(-0.6, -0.15))
-		aktif._ekle(p + Vector2(randf_range(-5, 5), randf_range(-4, 4)), v, randi_range(40, 80), renk, 2,
-			randf_range(4.0, 8.0))
+		var v := Vector2(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.6, -0.15))
+		aktif._ekle(p + Vector2(rng.randf_range(-5, 5), rng.randf_range(-4, 4)), v, rng.randi_range(40, 80), renk, 2,
+			rng.randf_range(4.0, 8.0))
 
 
 class DumanKat extends Node2D:
@@ -122,13 +123,22 @@ class DumanKat extends Node2D:
 				var c: Color = q[4]
 				var t: float = float(q[2]) / float(q[3])
 				c.a *= t
-				draw_circle(q[0], q[6], c)
+				if Ayar.evren == 64:
+					CizHD.bulut(self, q[0], q[6] * 1.45, c)
+				else:
+					draw_circle(q[0], q[6], c)
 			elif q[5] == 4:
 				# v5.35: kare metal parça
 				var c4: Color = q[4]
 				c4.a = minf(1.0, float(q[2]) / float(q[3]) * 2.2)
 				var b4: float = q[6]
-				draw_rect(Rect2(q[0] - Vector2(b4, b4) * 0.5, Vector2(b4, b4)), c4)
+				if Ayar.evren == 64:
+					var u4 := Vector2.from_angle(float(q[3] - q[2]) * 0.4 + b4 * 5.0) * b4 * 0.72
+					var o4 := u4.orthogonal()
+					draw_polygon(PackedVector2Array([q[0] - u4, q[0] + o4 * 0.6, q[0] + u4 * 0.85, q[0] - o4 * 0.75]),
+						PackedColorArray([c4, Color(c4.lightened(0.35), c4.a), c4, Color(c4.darkened(0.45), c4.a)]))
+				else:
+					draw_rect(Rect2(q[0] - Vector2(b4, b4) * 0.5, Vector2(b4, b4)), c4)
 			elif q[5] == 5:
 				# v5.35: vida: dönen ince çubuk
 				var c5: Color = q[4]
@@ -140,7 +150,7 @@ class DumanKat extends Node2D:
 				var c3: Color = q[4]
 				var t3: float = float(q[2]) / float(q[3])
 				c3.a = minf(1.0, t3 * 1.6)
-				draw_circle(q[0], q[6] * (0.6 + 0.4 * t3), c3)
+				draw_circle(q[0], q[6] * (0.6 + 0.4 * t3), c3, true, -1.0, Ayar.evren == 64)
 
 
 func _ready() -> void:
@@ -172,7 +182,7 @@ func _physics_process(_delta: float) -> void:
 			0:
 				q[1] = q[1] * 0.9 + Vector2(0, 0.12)
 			1:
-				q[1].x += randf_range(-0.05, 0.05)
+				q[1].x += rng.randf_range(-0.05, 0.05)
 				q[1] *= 0.985
 			2:
 				q[1] *= 0.97
@@ -196,7 +206,7 @@ func _draw() -> void:
 				draw_line(q[0], q[0] - q[1] * 1.6, c, q[6])
 			1:
 				c.a = t * 0.9
-				draw_circle(q[0], q[6] * (0.5 + 0.5 * t), c)
+				draw_circle(q[0], q[6] * (0.5 + 0.5 * t), c, true, -1.0, Ayar.evren == 64)
 			2, 3, 4, 5:
 				duman_var = true
 	if duman_var:

@@ -347,30 +347,3 @@ func oyna(plan: Array, en_cok := 200, havada_bitir := false) -> int:
 			return n + 1
 	return -1
 
-
-## Aynı durumdan ikinci bir kopya.
-func kopya() -> Hayalet:
-	var h := Hayalet.new(dunya)
-	dunya.add_child(h)
-	h.global_position = global_position
-	h.velocity = velocity
-	h.zipliyor = zipliyor
-	h.sola = sola
-	h._hava_yon = _hava_yon
-	h._coyote = _coyote
-	h._zipla_sure = _zipla_sure
-	h._atil = _atil
-	h._atil_t = _atil_t
-	h._atil_yon = _atil_yon
-	h._atil_bekleme = _atil_bekleme
-	h._havada_atildi = _havada_atildi
-	h._inis = _inis
-	h.set_collision_mask_value(Katman.PLATFORM, get_collision_mask_value(Katman.PLATFORM))
-	h.ctrl = ctrl
-	h._onceki = _onceki
-	h.kamerali = kamerali
-	h.cam = cam
-	h.zamanli = zamanli
-	h._kare = _kare
-	h._yerlestir()
-	return h

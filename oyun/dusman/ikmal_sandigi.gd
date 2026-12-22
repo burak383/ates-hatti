@@ -214,7 +214,7 @@ func _draw() -> void:
 	# kilit ışığı
 	var isik := Color(1.0, 0.25, 0.2) if _kilitli else Color(0.35, 1.0, 0.45)
 	if not _kilitli or Erisim.bit(_t, 3) == 0:
-		draw_rect(Rect2(-2, -14, 4, 2), isik)
+		CizHD.blok(self,Rect2(-2, -14, 4, 2), isik)
 	# içindeki modülün hologramı (titreyerek)
 	if Ayar.evren == 64 or (_t >> 2) % 7 != 0:
 		var hy := -30.0 + sin(_t * 0.09) * 1.5

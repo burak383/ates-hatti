@@ -49,6 +49,15 @@ const KOMANDO_NAMLU_V545 := {
 	Vector2i(3, 3): Vector2(18.9, -12.1), Vector2i(4, 0): Vector2(29.2, -6.5), Vector2i(5, 0): Vector2(20.5, -9.5),
 	Vector2i(6, 2): Vector2(9.1, -3.6),
 }
+## HD çizimlerdeki namlu uçları. Atış yine yukarıdaki noktadan hesaplanır (isabet her görünümde aynıdır); alev ve kovan
+## çizilen namludan çıkar, merminin çizimi ilk karelerde yoluna oturur.
+const HD64_NAMLU := {
+	Vector2i(0, 0): Vector2(6.4, -48), Vector2i(1, 0): Vector2(14.5, -43.5), Vector2i(2, 0): Vector2(18.5, -33.4),
+	Vector2i(3, 0): Vector2(14, -16), Vector2i(1, 1): Vector2(16.5, -41), Vector2i(2, 1): Vector2(24, -31),
+	Vector2i(3, 1): Vector2(14, -16), Vector2i(0, 2): Vector2(4.2, -42), Vector2i(1, 2): Vector2(13, -37),
+	Vector2i(2, 2): Vector2(20, -27.5), Vector2i(3, 2): Vector2(11.5, -12.5), Vector2i(6, 2): Vector2(2.5, -5),
+	Vector2i(4, 0): Vector2(21.5, -7.3), Vector2i(5, 0): Vector2(21.5, -7.3),
+}
 const YER := 0
 const KOS := 1
 const HAVA := 2
@@ -56,7 +65,6 @@ const SU := 3
 const MERDIVEN := 4
 const EGIM_CAPRAZ := 27.5          # eğimdeki çaprazlar daha yatık
 const EGIM_YUKARI_NAMLU := -29.0
-const YAYILIM := [0.0, -10.0, 10.0, -20.0, 20.0]
 const YAYILIM_GENIS := [0.0, -10.0, 10.0, -20.0, 20.0, -5.0, 5.0, -15.0, 15.0]   # v5.4 seviye 2-3
 const HIZLI_CARPAN := 1.33         # hızlı ateş (R kapsülü): mermiler daha hızlı
 
@@ -275,7 +283,16 @@ func ates() -> void:
 			dogru += sapma*float([0.42,0.70,0.88][Ayar.yardim])
 		aci = rad_to_deg(dogru)
 	var kiz := kizgin() or guc > 0
-
+	var kay := Vector2.ZERO
+	if Ayar.evren == 64:
+		var i: int = o.nisan if o.nisan <= 6 else 12 - o.nisan
+		var uc: Vector2 = HD64_NAMLU.get(Vector2i(i, durum()), Vector2.INF)
+		if uc != Vector2.INF:
+			if o.nisan > 6 or o.nisan == 6 and o.sola:
+				uc.x = -uc.x
+			if i == 4 and o.gorunum.hd:      # eğimde yatarken
+				uc = uc.rotated(o.gorunum.hd.rotation)
+			kay = o.global_position + uc - namlu
 
 	var bos:= v.sinir - _mermi_sayisi()
 	if bos <= 0 or (v.adet > 1 and v.tur != "lazer" and bos < v.adet):
@@ -290,6 +307,7 @@ func ates() -> void:
 			a += (i - (v.adet - 1) / 2.0) * v.yayilim
 		var m := Mermi.new()
 		m.position = namlu
+		m.kay = kay
 		var gecikme := (1.0 + i * 2.0) / 60.0 if v.tur == "lazer" else 0.0
 		m.kur(o.dunya, o, v, Vector2.from_angle(deg_to_rad(a)), kiz, gecikme)
 		if o.izli_fisek>0:
@@ -313,9 +331,9 @@ func ates() -> void:
 	GeriBildirim.ates_titresim(o, v.kimlik)    # v5.32: gamepad (silaha göre çok hafif)
 	# v5.35: namlu alevi (piksel + HD ışığı), kovan ve silaha göre geri tepme
 	var yon_v := Vector2.from_angle(deg_to_rad(aci))
-	NamluAlevi.ver(o.dunya, namlu, yon_v.angle(), v)
+	NamluAlevi.ver(o.dunya, namlu + kay, yon_v.angle(), v)
 	if v.kimlik in KOVANLI:
-		Kovan.at(o.dunya, namlu - yon_v * 7.0 + Vector2(0, -1), -1.0 if o.sola else 1.0, v.kimlik)
+		Kovan.at(o.dunya, namlu + kay - yon_v * 7.0 + Vector2(0, -1), -1.0 if o.sola else 1.0, v.kimlik)
 	var tp: Array = TEPME.get(v.kimlik, [1, 2])
 	tepme_px = int(tp[0]) + (1 if v.seviye >= 3 and v.kimlik in ["yayilim", "roket"] else 0)
 	tepme_kare = int(tp[1])
@@ -398,7 +416,7 @@ func _isi_adim(delta: float) -> void:
 	if kilit > 0.0:
 		kilit -= delta
 		if oyuncu.dunya.frame % 5 == 0:
-			Parcacik.duman(oyuncu.global_position + Vector2(-9.0 if oyuncu.sola else 9.0, -20), 1)
+			Parcacik.duman(oyuncu.global_position + namlu_konum(oyuncu.nisan, oyuncu.egimde(), durum(), oyuncu.no), 1, Color(0.45, 0.43, 0.48, 0.3))
 		if kilit <= 0.0:
 			kilit = 0.0
 			isi = 70.0

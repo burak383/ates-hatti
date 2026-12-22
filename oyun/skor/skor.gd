@@ -166,10 +166,6 @@ func acik_sayisi() -> int:
 	return _acik.size()
 
 
-func acilma_tarihi(id: String) -> int:
-	return int(_acik.get(id, 0))
-
-
 func _ac(id: String) -> void:
 	if _acik.has(id) or not Basarimlar.TANIM.has(id):
 		return

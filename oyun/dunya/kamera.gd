@@ -34,7 +34,6 @@ var _trauma := 0.0
 var _tekme := Vector2.ZERO     # patlama / tepme yönünde kısa itme (px)
 var _zaman := 0.0
 var _gurultu: FastNoiseLite
-var sarsinti_ofset := Vector2.ZERO   # son karede uygulanan kayma (ölçüm için)
 var _oto_sira := 0
 var _oto_hedef := -1.0
 var _bakis := 0.0               # şimdiki bakış önü payı (px)
@@ -172,7 +171,6 @@ func guncelle(delta: float) -> void:
 						cam.y = maxf(cam.y, minf(minf(alt, onceki_y), ust_y - 48.0))
 	dunya.cam = _sinirla(cam)
 	var off := _sarsinti_ofset(delta)
-	sarsinti_ofset = off
 	# v5.62: kamera artık tam piksele KIRPILMAZ: önceden floor() her fizik karesinde 1,2,1,1,2 gibi
 	# düzensiz adımlar atıp (telefonda ~6,7x büyütmede) basamaklanma yapıyordu. Ekranın iç çözünürlüğü
 	# (SubViewport snap_2d_transforms_to_pixel) konumu zaten ekranın kendi piksel ızgarasına oturtur;

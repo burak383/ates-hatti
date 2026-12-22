@@ -11,6 +11,7 @@ func _denetle() -> void:
 	await bekle(90)
 	var oyun = ekran.vp.get_child(0)
 	var oncesi := Ayar.madalyalar.duplicate(true)
+	var evren_oncesi: int = Ayar.evren_modu
 	Ayar.madalyalar = {}
 	dene(Hat.acik(0) and not Hat.acik(1) and not Hat.acik(2),"Gizli hat sırası")
 	if not oyun.screen is BaslikEkrani:
@@ -28,29 +29,30 @@ func _denetle() -> void:
 		oyun.level_i = 0
 		dene(Hat.acik(i),"Hat %d açık"%(i+1))
 		for ust in [false,true]:
-			oyun._start_level()
-			await bekle(85)
-			var d = oyun.dunya
-			var o = d.oyuncular[0]
-			d.bitti.disconnect(oyun._on_finished)
-			dene(d.gw==128 and d.gh==15 and d.tema==Hat.HATLAR[i].tema and o.canli(),"Hat %d harita ve doğuş"%(i+1))
-			if not ust:
-				o.global_position=Vector2(1924,180)
-				dene(d._meydan_adim() and d.tamam and d.yan_hat.say==0,"Hat %d alt çıkış"%(i+1))
-			else:
-				var h = d.yan_hat
-				o.global_position=Hat.KILIT[0]
-				d.gecitler.cag[0]=16
-				dene(not d._meydan_adim() and h.say==0,"Farklı çağda kilit kapalı")
-				for k in 3:
-					var p:Vector2 = Hat.KILIT[k]
-					o.global_position=p
-					d.gecitler.cag[0]=h.sira[k]
-					var tamam:bool = d._meydan_adim()
-					dene(d.fizik.kod(int(p.x/16),8)==1 and h.say==k+1 and tamam==(k==2),"Hat %d üst yol geçidi %d"%[i+1,k+1])
-				dene(d.tamam,"Hat %d kestirme"%(i+1))
+			var tercihler: Array = Ayar.EVRENLER if ust else [evren_oncesi]
+			for tercih in tercihler:
+				Ayar.evren_modu = tercih
+				oyun._start_level()
+				await bekle(85)
+				var d = oyun.dunya
+				var o = d.oyuncular[0]
+				d.bitti.disconnect(oyun._on_finished)
+				dene(d.gw==128 and d.gh==15 and d.tema==Hat.HATLAR[i].tema and o.canli(),"Hat %d harita ve doğuş"%(i+1))
+				if not ust:
+					o.global_position=Vector2(1924,180)
+					dene(d._meydan_adim() and d.tamam and d.yan_hat.say==0,"Hat %d alt çıkış"%(i+1))
+				else:
+					var h = d.yan_hat
+					var secili: int = Ayar.evren
+					for k in 3:
+						var p:Vector2 = Hat.KILIT[k]
+						o.global_position=p
+						var tamam:bool = d._meydan_adim()
+						dene(d.fizik.kod(int(p.x/16),8)==1 and h.say==k+1 and tamam==(k==2),"Hat %d sabit evrende üst işaret %d"%[i+1,k+1])
+					dene(d.tamam and Ayar.evren==secili,"Hat %d görünüm %d boyunca sabit"%[i+1,tercih])
 		Ayar.madalyalar[oyun.meydan_g.id] = {"m":"B","sure":1800}
 	Ayar.madalyalar = oncesi
+	Ayar.evren_modu = evren_oncesi
 	oyun._bolumu_kapat()
 	await bekle(3)
 	print("HATLAR ",say-hata,"/",say," hata=",hata)

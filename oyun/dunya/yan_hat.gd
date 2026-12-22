@@ -4,26 +4,24 @@ extends Node2D
 
 const HATLAR := [
 	{"id":"hat1","ad":"SİS KÖPRÜSÜ","en":"FOG BRIDGE","tema":"gunbatimi","muzik":"bolum1",
-	 "sira":[8,32,16],"silah":"Y","sure":[18,28,65],
+	 "silah":"Y","sure":[18,28,65],
 	 "iskele":[[12,10,6],[19,8,13],[34,7,6],[43,8,5],[49,10,6],[56,8,10],[69,9,8],[79,10,5],[85,8,12],[103,10,5]],
 	 "alan":[[9,11,"b"],[13,11,"R"],[20,11,"i"],[25,11,"N"],[34,11,"c"],[37,11,"J"],[40,5,"2"],[47,11,"G"],[55,11,"b"],[61,11,"R"],[72,8,"N"],[79,11,"R"],[87,11,"f"],[91,11,"J"],[97,11,"i"],[101,11,"N"],[105,9,"U"],[110,11,"J"],[115,11,"b"]]},
 	{"id":"hat2","ad":"BUZ DAMARI","en":"ICE VEIN","tema":"buzul","muzik":"bolum5",
-	 "sira":[32,16,8],"silah":"L","sure":[19,31,75],
+	 "silah":"L","sure":[19,31,75],
 	 "iskele":[[9,10,5],[16,9,5],[23,8,9],[36,10,4],[40,8,6],[50,9,5],[57,8,12],[71,7,4],[76,9,5],[82,10,4],[87,8,9],[104,9,7]],
 	 "alan":[[14,11,"J"],[20,8,"N"],[29,11,"R"],[37,11,"B"],[42,6,"3"],[47,11,"R"],[56,11,"N"],[68,11,"G"],[73,6,"J"],[82,11,"N"],[92,11,"J"],[100,11,"N"],[106,8,"U"],[112,11,"B"]]},
 	{"id":"hat3","ad":"TERS AKIM","en":"COUNTERFLOW","tema":"neon","muzik":"bolum4",
-	 "sira":[8,16,32],"silah":"R","sure":[21,33,85],
+	 "silah":"R","sure":[21,33,85],
 	 "iskele":[[11,10,6],[18,8,4],[24,8,9],[34,10,6],[43,8,4],[50,10,4],[56,8,9],[69,9,7],[78,10,5],[85,8,11],[99,9,5],[110,9,6]],
 	 "alan":[[15,11,"R"],[20,7,"N"],[26,11,"R"],[36,11,"G"],[44,7,"J"],[49,11,"N"],[52,6,"9"],[60,11,"J"],[69,11,"B"],[72,6,"U"],[78,11,"G"],[87,11,"N"],[96,11,"J"],[101,8,"N"],[107,11,"G"],[113,8,"U"],[116,11,"J"]]}
 ]
 const KILIT := [Vector2(440,112),Vector2(968,112),Vector2(1464,112)]
-const RENK := preload("res://game/evren_savas.gd").RENK
+const RENK := [Color("65dfff"),Color("ffbc58"),Color("b68bff")]
 const KENAR := Color("16142e")
 var d
-var sira: Array
 var say := 0
 var etiket: Array = []
-var uyari := -1
 
 
 static func gorev(i:int) -> Dictionary:
@@ -43,7 +41,7 @@ static func bilgi(i:int) -> String:
 	var zaman := ""
 	if Ayar.madalyalar.has(g.id):
 		zaman = "   "+Meydan.sure_yazi(Ayar.madalyalar[g.id].sure)
-	return g.ad+zaman+"\n"+("Run below or match eras above for a shortcut." if Dil.ingilizce() else "Alt yoldan koş veya üstte çağları eşleyip kestir.")
+	return g.ad+zaman+"\n"+("Run below or cross all three upper markers for a shortcut." if Dil.ingilizce() else "Alt yoldan koş veya kestirme için üstteki üç işareti sırayla geç.")
 
 
 # Arka plan, dekor ve çarpışma aynı tanımdan üretilir. Eni 27 olan
@@ -91,7 +89,6 @@ static func bolum(i:int) -> Node2D:
 
 func kur(dunya) -> void:
 	d = dunya
-	sira = HATLAR[d.meydan.hat].sira
 	z_index = 1
 	for p in KILIT+[Vector2(1920,176)]:
 		var y := Yazi.new()
@@ -105,10 +102,10 @@ func kur(dunya) -> void:
 func _yaz() -> void:
 	for i in 3:
 		var y = etiket[i]
-		y.color = Color("b8ff8a") if say>i else RENK[sira[i]]
-		y.text = "OK" if say>i else "%d BIT"%sira[i]
+		y.color = Color("b8ff8a") if say>i else RENK[i]
+		y.text = "OK" if say>i else ("SİNYAL %d"%(i+1) if not Dil.ingilizce() else "SIGNAL %d"%(i+1))
 		if i>say:
-			y.text = "%d/3"%int(say) if i==2 else "2 • %d BIT"%sira[i]
+			y.text = "%d/3"%int(say) if i==2 else ("SİNYAL %d"%(i+1) if not Dil.ingilizce() else "SIGNAL %d"%(i+1))
 			y.color = Color("d9d4de")
 	etiket[3].text = "EXIT" if Dil.ingilizce() else "ÇIKIŞ"
 	etiket[3].color = Color("b8ff8a")
@@ -125,19 +122,12 @@ func adim() -> bool:
 		var q:Vector2 = KILIT[say]
 		if absf(p.x-q.x)>26 or p.y>q.y+28 or p.y<q.y-52:
 			continue
-		var bit := 16
-		if "gecitler" in d and d.gecitler and d.gecitler.cag.size()>=o.no:
-			bit = d.gecitler.cag[o.no-1]
-		if bit==sira[say]:
-			say += 1
-			d.ses("vent")
-			_yaz()
-			if say==3:
-				d.meydan_bitir(true)
-				return true
-		elif uyari!=say and d.hud:
-			uyari = say
-			d.hud.not_goster(("SWITCH TO %d BIT" if Dil.ingilizce() else "%d BİT EVRENİNE GEÇ") % sira[say])
+		say += 1
+		d.ses("vent")
+		_yaz()
+		if say==3:
+			d.meydan_bitir(true)
+			return true
 	if d.frame%3==0 and not Erisim.sakin():
 		queue_redraw()
 	return false
@@ -148,7 +138,7 @@ func _draw() -> void:
 		var p:Vector2 = KILIT[i] if i<3 else Vector2(1920,176)
 		if p.x<d.cam.x-40 or p.x>d.cam.x+466:
 			continue
-		var c:Color = Color("b8ff8a") if i==3 or i<say else RENK[sira[i]]
+		var c:Color = Color("b8ff8a") if i==3 or i<say else RENK[i]
 		if i<3 and i>say:
 			c = Color("9a92ae")
 		var an:float = 0.0 if Erisim.sakin() else d.frame/22.0

@@ -278,7 +278,9 @@ func _start_death() -> void:
 func _ciz_patron() -> void:
 	super._ciz_patron()
 	var g := dunya_kutu(TOP_KUTU)
-	p_top.position = Vector2(g.get_center().x, g.get_center().y) - pos
+	p_top.position = g.get_center() - pos
+	if Ayar.evren == 64 and not p_top.canli():
+		p_top.position.x -= -20.0 if facing_left else 20.0      # HD gövdede kalan kesik uç
 	p_cek.position = dunya_kutu(CEKIRDEK).get_center() - pos
 	for pp in parcalar:
 		pp.tick(dunya, pos)

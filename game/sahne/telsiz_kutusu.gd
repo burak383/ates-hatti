@@ -14,6 +14,9 @@ extends Node2D
 
 signal bitti
 
+const Portre = preload("res://game/sahne/portre13.gd")
+var yuz := Sprite2D.new()
+var boy := Vector2(18,16)
 const SOL := 6.0
 const ALT := 234.0
 const YUKSEK := 46.0
@@ -90,6 +93,9 @@ static func _satir(sat: Array, iki: bool) -> Dictionary:
 	var kim := str(sat[0])
 	if kim == "":
 		return _anlatim([sat[1], sat[2] if sat.size() > 2 else sat[1]])
+	if Ayar.evren == 64 and Portre.YUZ.has(kim):
+		var id := Portre.kim(kim,iki)
+		return {"kim":kim, "ad":gorunen_ad(kim) if id.is_empty() else Portre.ad(kim,iki), "metin":_dilli(sat), "portre":Portre.doku(kim), "id":id, "egik":false}
 	return {"kim": kim, "ad": gorunen_ad(kim), "metin": _dilli(sat), "portre": portre_al(kim, iki), "egik": false}
 
 
@@ -142,6 +148,8 @@ func kur(l: Array, sigdir := -1) -> void:
 
 
 func _ready() -> void:
+	add_child(yuz)
+	yuz.hide()
 	set_physics_process(oto)    # (GDScript, _ready'de _physics_process'i kendiliğinden açar)
 
 
@@ -168,10 +176,15 @@ func _satiri_ac() -> void:
 		_sure = maxi(_sure,mini(420,str(s.metin).length()*4))
 	_portre = s.portre
 	_yerles()
-	var ic := _gen - 16.0 - (PORTRE.x + 8.0 if _portre != null else 0.0)
+	boy = Vector2.ONE*24 if s.has("id") and _gen>=170 else PORTRE
+	Portre.goster(yuz,_portre,str(s.get("id","")),boy)
+	var ic := _gen - 16.0 - (boy.x + 8.0 if _portre != null else 0.0)
 	_rows = _sar(str(s.metin), int(ic))
 	_ad_y.text = str(s.ad)
+	_ad_y.scale.x = minf(1.0,ic / maxf(1.0,float(Yazi.width_of(_ad_y.text))))
 	_ad_y.color = RENK_KONUSAN.get(str(s.kim), Color.WHITE)
+	if not str(s.get("id","")).is_empty():
+		_ad_y.color = Color(Portre.HD.COLOURS[s.id]).lightened(0.4)
 	for j in _yaz.size():
 		var y: Yazi = _yaz[j]
 		y.color = Color("c8c2e6") if s.egik else Color("f2f0ff")
@@ -282,7 +295,7 @@ func _kutu_yuk() -> float:
 
 
 func _metin_x() -> float:
-	return _sol + 8.0 + (PORTRE.x + 8.0 if _portre != null else 0.0)
+	return _sol + 8.0 + (boy.x + 8.0 if _portre != null else 0.0)
 
 
 func _bitir() -> void:
@@ -310,5 +323,5 @@ func _draw() -> void:
 		draw_rect(Rect2(r.end.x - 17 + j * 3, r.position.y + 10 - j * 2, 2, 2 + 2 * j), vurgu)
 	if _portre != null:
 		var p := Vector2(_sol + 6.0, r.position.y + 5.0)
-		draw_rect(Rect2(p - Vector2(1, 1), PORTRE + Vector2(2, 2)), Color(0.45, 0.55, 0.8, 0.9))
-		draw_texture(_portre, p)
+		draw_rect(Rect2(p - Vector2(1, 1), boy + Vector2(2, 2)), Color(0.45, 0.55, 0.8, 0.9))
+		yuz.position = p

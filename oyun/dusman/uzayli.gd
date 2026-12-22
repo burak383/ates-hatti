@@ -39,6 +39,8 @@ func davran(delta: float) -> void:
 		return
 	if _hazir>0:
 		_hazir -= 1
+		if Ayar.evren == 64:
+			anahtar = "uzayli_hazir"
 		queue_redraw()
 		yuru(0.,0.,delta,15.,G)
 		if _hazir==0 and is_on_floor():
@@ -48,13 +50,13 @@ func davran(delta: float) -> void:
 		return
 	if o:
 		_sola = o.global_position.x < global_position.x
-	yuru(-1.0 if _sola else 1.0, 45.0, delta, 15.0, G)
+	var yurudu := yuru(-1.0 if _sola else 1.0, 45.0, delta, 15.0, G)
 	if o and _t > 70 and is_on_floor():
 		var d: float = absf(o.global_position.x - global_position.x)
 		if d < 110 and d > 30:
 			_hazir = 12
 			queue_redraw()
-	anahtar = "uzayli_yuru_%d" % ((_t >> 3) % 6)
+	anahtar = "uzayli_yuru_%d" % ((_t >> 3) % 6) if yurudu or not Sprites.has("uzayli_dur_0") else "uzayli_dur_%d" % ((_t >> 3) % 4)
 	kod_attr = 0x40 if _sola else 0
 
 

@@ -45,13 +45,13 @@ func _gorunum_sec() -> void:
 	var j = JSON.parse_string(FileAccess.get_file_as_string("res://assets/v56/tekne.json")) \
 			if FileAccess.file_exists("res://assets/v56/tekne.json") else null
 	if Ayar.evren==64:
-		# Fiziksel güverte atlasın 178. satırında, yatayda 132 px.
+		# Fiziksel güverte atlasın 356. satırında, yatayda 132 px.
 		_resim.texture = _atlas06()
-		_resim.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_resim.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_resim.region_enabled = true
 		_resim.region_filter_clip_enabled = true
-		_resim.region_rect = Rect2(12,148,575,116)
-		_resim.scale = Vector2(0.275,0.275)
+		_resim.region_rect = Rect2(24,296,1150,232)
+		_resim.scale = Vector2(0.1375,0.1375)
 		_resim_kayma = Vector2(-12,-8.25)
 	elif j is Dictionary and ResourceLoader.exists("res://assets/v56/tekne.png"):
 		_resim.texture = load("res://assets/v56/tekne.png")
@@ -157,10 +157,6 @@ func hiz(kare: int) -> float:
 ## Hâlâ yolda mı (iskeleye varmadı)?
 func gidiyor(kare: int) -> bool:
 	return kare < konumlar.size() - 1
-
-
-func yanasti(kare: int) -> bool:
-	return not gidiyor(kare)
 
 
 ## Dünya her karenin başında çağırır (oyuncular yürümeden önce).

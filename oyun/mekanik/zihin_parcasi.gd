@@ -64,6 +64,13 @@ func _draw() -> void:
 	var y0 := roundf(sin(_t * 2.4) * 2.0)
 	var nabiz := 0.5 + 0.5 * sin(_t * 6.0)
 	draw_circle(Vector2(0.5, y0 + 0.5), 9.0, Color(0.4, 0.85, 1.0, 0.1 + 0.08 * nabiz))
+	if Ayar.evren == 64:
+		var o := Vector2(0, y0)
+		CizHD.bulut(self, o, 13.0, Color(0.45, 0.88, 1.0, 0.35 + 0.2 * nabiz))
+		CizHD.cokgen(self, PackedVector2Array([o + Vector2(0, -6), o + Vector2(3.8, -1), o + Vector2(0, 6), o + Vector2(-3.8, -1)]), Color("d2faff"), Color("2f8fd0"), Color("123a6a"), 0.6)
+		draw_colored_polygon(PackedVector2Array([o + Vector2(0, -5), o + Vector2(0, 5), o + Vector2(-2.9, -1)]), Color(1, 1, 1, 0.45))
+		draw_circle(o + Vector2(0, -0.6), 1.1, Color(1, 1, 1, 0.6 + 0.4 * nabiz), true, -1.0, true)
+		return
 	for dy in range(-5, 6):
 		var yari := 3 - int(absf(dy) * 0.6)
 		for dx in range(-yari, yari + 1):

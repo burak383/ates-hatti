@@ -27,6 +27,9 @@ func kur() -> void:
 	add_child(_isaret)
 	_dikme = ColorRect.new()
 	_dikme.color = Color(0.17, 0.18, 0.23)
+	if Ayar.evren == 64:
+		_dikme.color.a = 0.0
+		_dikme.draw.connect(func(): CizHD.levha(_dikme, Rect2(0, -4, 8, _dikme.size.y + 7), Color(0.36, 0.39, 0.48), Color(0.2, 0.22, 0.3), 0.6))
 	_dikme.top_level = true
 	_dikme.visible = false
 	add_child(_dikme)

@@ -177,10 +177,10 @@ position = Vector2(3384, 199)
 script = ExtResource("10_he30i")
 
 [node name="elektrik_zemin_18" type="Marker2D" parent="Enemies" unique_id=1145381652]
-position = Vector2(888, 231)
+position = Vector2(920, 247)
 script = ExtResource("10_he30i")
 enemy_type = "elektrik_zemin"
-attrs = 38
+attrs = 4
 
 [node name="soldier_19" type="Marker2D" parent="Enemies" unique_id=272990775]
 position = Vector2(152, 247)

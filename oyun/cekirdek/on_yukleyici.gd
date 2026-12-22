@@ -17,16 +17,35 @@ extends Node
 
 # Açılışta yüklenenler (küçük). v57/sprite Sprites.ust'ta zaten kalıcı tutulur.
 const KLASORLER := ["res://assets/sfx", "res://assets/mermi"]
-# Bölüme göre yüklenen doku kökleri (klasör adı -> kök).
-const DOKU_KOKLERI := ["res://assets/v57/patron/", "res://assets/craftpix/"]
 const UZANTILAR := ["png", "wav", "ogg", "gd"]
 
 
 # Patron parçası parlaması, gaz bulutu ve silah boyası: ilk görünüşte bir
 # karelik derleme takılması yapıyorlardı (v5.20).
 const ISIT := ["res://oyun/dusman/patron/parca_parlama.gdshader", "res://oyun/dusman/gaz.gdshader",
-	"res://oyun/oyuncu/silah_boya.gdshader"]
+	"res://oyun/oyuncu/silah_boya.gdshader",
+	# v12.20: HD görünümün gölgelendiricileri
+	"res://game/piksel_hd.gdshader", "res://game/piksel_hd_topla.gdshader", "res://game/zirh05.gdshader",
+	"res://game/iskelet_parlama.gdshader", "res://game/kabartma08.gdshader", "res://game/evren_figuru.gdshader",
+	"res://oyun/oyuncu/hd_komando.gdshader", "res://oyun/dusman/kabuk.gdshader", "res://oyun/dusman/bulasik.gdshader",
+	"res://oyun/dusman/patron/kaya_vurus.gdshader", "res://oyun/dunya/maske64.gdshader", "res://oyun/dunya/zemin64.gdshader",
+	"res://oyun/dunya/yaprak64.gdshader", "res://oyun/dunya/lav64.gdshader", "res://oyun/dunya/nehir64.gdshader",
+	"res://game/sahne/zirh13.gdshader", "res://game/sahne/zirh20.gdshader", "res://game/hd_manzara.gdshader"]
+
+## v12.20: her bölümde kullanılan HD atlaslar. İlk ateş / ölüm / patlama karesinde diskten okunup
+## 20-60 ms takılıyordu; açılışta arka planda yüklenip bellekte kalır (yalnız HD görünümde).
+const HD_KALICI := ["komando", "nisan12", "kosu10", "tirman05", "olum10", "dusme05", "efekt06", "efekt06_silah",
+	"ikmal07", "nobet", "mekanik", "piyade", "portre13", "arac06", "armalar"]
+const OTO := "res://assets/hd/oto/"
+const P16 := "res://assets/hd/p16/"
+var _serit_yer := {}            # HD şerit dosyası -> özgün şerit yolu (Serit önbelleği anahtarı)
+var _oto_sira: Array = []       # [anahtar, Image]: karede birkaçı dokuya çevrilir
+var _orgu_sira: Array = []      # [klasör, kare ölçüsü]: karede bir patron örgüsü
+var _p16_ad: Array = []
+var _oto_ad: Array = []
 var _isit: Node2D
+var _sicak: Array[Texture2D] = []    # sürücü dokuyu ekran kartına ilk çizimde aktarır: karede biri 2 pikselde çizilir, patron gelince takılmaz
+var _sicak_s := Sprite2D.new()
 var _isit_kare := 0
 
 static var bitti := false
@@ -66,6 +85,10 @@ func _ready() -> void:
 		sp.material = m
 		_isit.add_child(sp)
 	add_child(_isit)
+	_sicak_s.centered = false
+	_sicak_s.modulate.a = 0.01
+	add_child(_sicak_s)
+	yollar.append_array(_hd_ortak())
 	for y in yollar:
 		if ResourceLoader.has_cached(y) or not ResourceLoader.exists(y):
 			continue
@@ -102,14 +125,39 @@ func _process(_delta: float) -> void:
 			continue
 		if d == ResourceLoader.THREAD_LOAD_LOADED:
 			var r = ResourceLoader.load_threaded_get(y)
-			if _kalici_yollar.has(y):
+			if CizHD.telefon and r is Texture2D and y.begins_with("res://assets/hd/") and (y.begins_with(P16) or _kalici_yollar.has(y)):
+				r = CizHD.yarim(r)
+			if r is Texture2D:
+				_sicak.append(r)
+			if _serit_yer.has(y):
+				_oto_sira.append([_serit_yer[y], r])
+			elif y.begins_with(OTO):
+				_oto_sira.append([y.get_file().get_basename(), r])
+			elif _kalici_yollar.has(y):
 				kalici.append(r)
 			elif _aktif_dokular.has(y):
 				tutulan.append(r)
 		_bekleyen.remove_at(i)
-	if _bekleyen.is_empty():
+	# Görüntüler ekran kartına bölünerek gönderilir (karede en çok ~3 ms).
+	var t0 := Time.get_ticks_usec()
+	while not _oto_sira.is_empty() and Time.get_ticks_usec() - t0 < 3000:
+		var o: Array = _oto_sira.pop_back()
+		if o[0].begins_with("res://"):
+			Serit._cache[o[0]] = Serit.hd_doku(o[1])
+			_sicak.append(Serit._cache[o[0]])
+		else:
+			Sprites.oto_koy(o[0], o[1])
+			if Sprites._oto_doku.has(o[0]):
+				_sicak.append(Sprites._oto_doku[o[0]])
+	if _bekleyen.is_empty() and _oto_sira.is_empty() and not _orgu_sira.is_empty():
+		var g: Array = _orgu_sira.pop_back()
+		IskeletSerit.isit(g[0], g[1])
+	_sicak_s.texture = null if _sicak.is_empty() else _sicak.pop_front()
+	if _sicak_s.texture:
+		_sicak_s.scale = Vector2(2, 2) / _sicak_s.texture.get_size()
+	if _bekleyen.is_empty() and _oto_sira.is_empty() and _orgu_sira.is_empty():
 		bitti = true
-		if _isit == null:
+		if _isit == null and _sicak_s.texture == null:
 			set_process(false)
 
 
@@ -142,8 +190,13 @@ func _exit_tree() -> void:
 
 func _birak() -> void:
 	_aktif_dokular.clear()
+	_sicak.clear()
+	_sicak_s.texture = null
 	tutulan.clear()
+	_oto_sira.clear()
+	_orgu_sira.clear()
 	Serit._cache.clear()
+	Sprites._hd16_doku.clear()
 
 
 func _bolum_yukle(turler: Array) -> void:
@@ -151,18 +204,27 @@ func _bolum_yukle(turler: Array) -> void:
 	var klasorler := {}
 	var gorulen := {}
 	for t in turler:
-		if gorulen.has(t):
-			continue
 		gorulen[t] = true
-		if not DusmanKatalogu.YOLLAR.has(t):
-			continue
-		for k in _betik_klasorleri(DusmanKatalogu.YOLLAR[t]):
+		for k in tablo().turler.get(t, {}).get("klasor", []):
 			klasorler[k] = true
 	var yollar: Array[String] = []
 	for k in klasorler:
-		_tara(k, yollar, ["png"])
+		var hd: Array[String] = []
+		if Ayar.evren == 64:
+			_tara("res://assets/hd/serit/" + k.get_file(), hd, ["webp"])
+		for y in hd:
+			_serit_yer[y] = "%s/%s.png" % [k, y.get_file().get_basename()]
+		if hd.is_empty():
+			_tara(k, hd, ["png"])
+		yollar.append_array(hd)
+	if Ayar.evren == 64:
+		for y in _hd_ortak():
+			_kalici_yollar[y] = true
+			yollar.append(y)
+		yollar.append_array(_hd_bolum(gorulen.keys()))
 	for y in yollar:
-		_aktif_dokular[y] = true
+		if not _kalici_yollar.has(y):
+			_aktif_dokular[y] = true
 		if y in _bekleyen:
 			continue
 		if ResourceLoader.has_cached(y) or not ResourceLoader.exists(y):
@@ -172,43 +234,65 @@ func _bolum_yukle(turler: Array) -> void:
 			continue
 		if ResourceLoader.load_threaded_request(y, "", false) == OK:
 			_bekleyen.append(y)
-	bitti = _bekleyen.is_empty()
-	if not _bekleyen.is_empty():
+	bitti = _bekleyen.is_empty() and _orgu_sira.is_empty()
+	if not bitti:
 		set_process(true)
 
 
-static var _klasor_onbellek := {}
-static var _bilinen_klasorler := {}    # "ad" -> tam klasör yolu (v57/patron ya da craftpix)
+func _hd_ortak() -> Array[String]:
+	var l: Array[String] = []
+	if Ayar.evren == 64:
+		for ad in HD_KALICI:
+			l.append("res://assets/hd/%s.png" % ad)
+	return l
 
 
-# Betik kaynağındaki tırnaklı dizgelerden, bilinen doku klasörü adı olanları (ve
-# _hd / _hasar eşlerini) bulur. Birden çok klasör adı geçen betik fazladan yükler,
-# eksik bırakmaz.
-func _betik_klasorleri(yol: String) -> Array:
-	if _klasor_onbellek.has(yol):
-		return _klasor_onbellek[yol]
-	if _bilinen_klasorler.is_empty():
-		for kok in DOKU_KOKLERI:
-			for ad in ResourceLoader.list_directory(kok):
-				if ad.ends_with("/"):
-					var a := ad.trim_suffix("/")
-					if not _bilinen_klasorler.has(a):
-						_bilinen_klasorler[a] = kok + a
-	var bulunan := []
-	var sc = load(yol)
-	if sc is GDScript:
-		var kaynak: String = sc.source_code
-		var re := RegEx.new()
-		re.compile("\"([A-Za-z0-9_/:.]+)\"")
-		for m in re.search_all(kaynak):
-			var d: String = m.get_string(1)
-			for kok in DOKU_KOKLERI:
-				if d.begins_with(kok):
-					d = d.trim_prefix(kok)
-			d = d.get_slice("/", 0)
-			for ek in ["", "_hd"]:
-				var ad: String = d.trim_suffix("_hd") + ek
-				if _bilinen_klasorler.has(ad) and not bulunan.has(_bilinen_klasorler[ad]):
-					bulunan.append(_bilinen_klasorler[ad])
-	_klasor_onbellek[yol] = bulunan
-	return bulunan
+# Bölümdeki türlerin HD kareleri, patron atlasları ve örgü ısıtma sırası.
+func _hd_bolum(turler: Array) -> Array[String]:
+	if _oto_ad.is_empty():
+		Sprites._hd16_hazirla()
+		_oto_ad = Sprites._oto.keys()
+		for f in ResourceLoader.list_directory(P16):
+			if f.ends_with(".png"):
+				_p16_ad.append(f.get_basename())
+	var l: Array[String] = []
+	var var_olan := {}
+	for a in tablo().aileler:
+		var_olan[a] = a in turler    # yaratıkların cins adı da türlerle birlikte gelir
+	for t in turler:
+		var v: Dictionary = tablo().turler.get(t, {"klasor": [], "aile": []})
+		for a in v.aile:
+			var_olan[a] = true
+		for k in v.klasor:
+			if not v.has("kare") or not FileAccess.file_exists(k + "/iskelet.json"):
+				continue
+			_orgu_sira.append([k, int(v.kare)])
+			var tip: int = IskeletSerit.ZIRH.tip(k)
+			if tip >= 0:
+				l.append("res://assets/hd/%s.png" % IskeletSerit.atlas_adi(tip))
+	var tut := {}
+	for k in _oto_ad:
+		var aile: String = k.get_slice("_", 0)
+		if not var_olan.get(aile, true):
+			continue
+		tut[k] = true
+		if not Sprites._oto_doku.has(k):
+			l.append(OTO + k + ".png")
+	# Bu bölümde geçmeyen yaratıkların dokuları bırakılır (telefon belleği).
+	for k in Sprites._oto_doku.keys():
+		if not tut.has(k):
+			Sprites._oto_doku.erase(k)
+	for k in _p16_ad:
+		if var_olan.get(k.get_slice("_", 0), true):
+			l.append(P16 + k + ".png")
+	return l
+
+
+static var _tablo := {}
+
+## turler: tür -> {klasor, aile, kare}. Yayın paketinde betiklerin kaynak metni bulunmaz; bu yüzden tablo
+## geliştirirken araclar/on_yukleme_uret.py ile üretilir (yeni düşman eklenince yeniden çalıştır).
+static func tablo() -> Dictionary:
+	if _tablo.is_empty():
+		_tablo = JSON.parse_string(FileAccess.get_file_as_string("res://oyun/cekirdek/on_yukleme.json"))
+	return _tablo

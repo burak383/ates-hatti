@@ -10,8 +10,9 @@ var level
 
 func kur(lv) -> void:
 	level = lv
-	merdiven = load("res://assets/v36/mekanik/merdiven.png")
-	ip = load("res://assets/v36/mekanik/ip.png")
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if Ayar.evren == 64 else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	merdiven = Sprites.mekanik("merdiven")
+	ip = Sprites.mekanik("ip")
 	queue_redraw()
 
 

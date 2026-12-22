@@ -13,8 +13,5 @@ func _kur() -> void:
 	on = "sahmeran"
 	cene.ad = "TAÇ"
 	puan = 20000
-
-
-func _ciz_patron() -> void:
-	super._ciz_patron()
-	pass
+	if Ayar.evren == 64:      # boynun kesik yüzünü ilk halka örter
+		kap.move_child(bas, halkalar[0].get_index())

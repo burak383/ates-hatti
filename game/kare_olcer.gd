@@ -3,7 +3,7 @@
 ##    FPS, son kare süresi, son 2 sn'nin en uzun karesi, >20 ms kare sayısı ve ekran hızı.
 ##  * --kare-log DOSYA: koşu boyunca her çizim karesinin gerçek süresini ölçer; çıkışta özet
 ##    (ortalama / en büyük / p99 / >20 ms sayısı / en kötü 12 kare) DOSYA'ya yazılır.
-##    --kare-csv DOSYA: kare kare CSV (kare,ms,surec_ms,fizik_ms,dugum,nesne).
+##    --kare-csv DOSYA: kare kare CSV; ekran kartı süresi, bölüm, bot payı ve Olcum olaylarıyla.
 ##    --kare-hedef N: ilk N kare ısınma sayılır, özet yalnız sonrasını kapsar (varsayılan 60).
 ## Kapalıyken (varsayılan) hiçbir şey yapmaz, _process bile çalışmaz.
 class_name KareOlcer
@@ -34,7 +34,10 @@ func _ready() -> void:
 	if i >= 0 and i + 1 < a.size():
 		_csv = FileAccess.open(a[i + 1], FileAccess.WRITE)
 		if _csv:
-			_csv.store_line("kare,ms,surec_ms,fizik_ms,dugum,nesne")
+			_csv.store_line("kare,ms,surec_ms,fizik_ms,dugum,nesne,bolum,gpu_ms,cizim,bot_ms,olay")
+			Olcum.acik = true
+			for v in _gorunumler():
+				RenderingServer.viewport_set_measure_render_time(v, true)
 	i = a.find("--kare-hedef")
 	if i >= 0 and i + 1 < a.size():
 		_isinma = int(a[i + 1])
@@ -51,6 +54,10 @@ func _ready() -> void:
 	set_process(_goster or _log != "" or _csv != null)
 	Ayar.degisti.connect(_ayar_degisti)
 	_son = Time.get_ticks_usec()
+
+
+func _gorunumler() -> Array:
+	return [get_viewport().get_viewport_rid(), get_parent().vp.get_viewport_rid(), get_parent().arayuz_vp.get_viewport_rid()]
 
 
 func _ayar_degisti() -> void:
@@ -87,7 +94,19 @@ func _process(delta: float) -> void:
 	var nesne := int(Performance.get_monitor(Performance.OBJECT_COUNT))
 	if _log != "" or _csv != null:
 		if _csv:
-			_csv.store_line("%d,%.3f,%.3f,%.3f,%d,%d" % [_toplam_kare, ms, surec, fizik, dugum, nesne])
+			var gpu := 0.0
+			for v in _gorunumler():
+				gpu += RenderingServer.viewport_get_measured_render_time_gpu(v)
+			var bot := 0.0
+			var olay := ""
+			for o in Olcum.olaylar:
+				if o[2] == "BOT girdi":
+					bot += o[1]
+				elif o[2] != "BOT plan":
+					olay += "%s %.1f;" % [o[2], o[1]]
+			Olcum.olaylar.clear()
+			_csv.store_line("%d,%.3f,%.3f,%.3f,%d,%d,%d,%.3f,%d,%.1f,%s" % [_toplam_kare, ms, surec, fizik, dugum, nesne, Olcum.bolum, gpu,
+					int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), bot, olay])
 		if _toplam_kare > _isinma:
 			_kareler.append([_toplam_kare, ms, surec, fizik, dugum, nesne])
 	if _goster:

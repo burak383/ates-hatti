@@ -177,7 +177,7 @@ class TopcuIsareti extends Node2D:
 		var c:= Color(1.0, 0.85, 0.4) if yanip else Color(1.0, 0.28, 0.22, 0.75)
 		var koyu:= Color(0.1, 0.02, 0.02, 0.6)
 		# yere yatık halka (elips) ve köşe çizgileri
-		draw_rect(Rect2(-1, -240, 2, 238), Color(1.0, 0.3, 0.25, 0.1 + 0.12 * k))
+		CizHD.blok(self,Rect2(-1, -240, 2, 238), Color(1.0, 0.3, 0.25, 0.1 + 0.12 * k))
 
 		var n:= 16
 		for i in n:
@@ -190,14 +190,14 @@ class TopcuIsareti extends Node2D:
 			draw_line(p0 + Vector2(0, 1), p1 + Vector2(0, 1), koyu, 2.0)
 			draw_line(p0, p1, c, 2.0)
 
-		draw_rect(Rect2(-5, -2, 10, 2), c)
-		draw_rect(Rect2(-1, -5, 2, 7), c)
+		CizHD.blok(self,Rect2(-5, -2, 10, 2), c)
+		CizHD.blok(self,Rect2(-1, -5, 2, 7), c)
 		for sx in [-1.0, 1.0]:
-			draw_rect(Rect2(sx * (r + 3.0) - (2.0 if sx < 0 else 0.0), -2, 2, 2), c)
+			CizHD.blok(self,Rect2(sx * (r + 3.0) - (2.0 if sx < 0 else 0.0), -2, 2, 2), c)
 		# düşen mermi
 		if _t > SURE - DUSUS:
 			var d := float(_t - (SURE - DUSUS)) / DUSUS
 			var ust := -200.0 * (1.0 - d)
 			draw_line(Vector2(0, ust - 18), Vector2(0, ust), Color(1.0, 0.85, 0.5, 0.5), 3.0)
-			draw_rect(Rect2(-1.5, ust - 3, 3, 5), Color(0.15, 0.13, 0.18))
-			draw_rect(Rect2(-0.5, ust - 3, 1, 4), Color(0.9, 0.7, 0.4))
+			CizHD.blok(self,Rect2(-1.5, ust - 3, 3, 5), Color(0.15, 0.13, 0.18))
+			CizHD.blok(self,Rect2(-0.5, ust - 3, 1, 4), Color(0.9, 0.7, 0.4))

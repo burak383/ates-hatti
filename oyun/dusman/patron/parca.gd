@@ -15,6 +15,7 @@ var max_hp := 1
 var flash := 0
 var flash_ara := 0           # v5.32: parlamanın yeniden tetiklenmesine kalan kare (Isabet)
 var t := 0
+var _son := 0                # HD: patron öleli geçen kare; gövde yanıp erirken alev de söner
 var patlama_kalan := 0       # explosions still to come after destruction
 var duman: Array = []        # [Sprite2D, world pos, velocity, life, max life]
 var alev: Sprite2D
@@ -71,19 +72,23 @@ func tick(dunya, origin: Vector2) -> void:
 	if flash_ara > 0:
 		flash_ara -= 1
 	var here := origin + position
-	if not canli():
+	if Ayar.evren == 64 and get_parent().hp <= 0:
+		_son += 1
+	if _son > 85:
+		alev.hide()
+	elif not canli():
 		if patlama_kalan > 0 and t % 5 == 1:
 			patlama_kalan -= 1
-			dunya.patlama(here + Vector2(randi_range(-8, 8), randi_range(-8, 6)), patlama_kalan % 3 == 0)
+			dunya.patlama(here + Vector2(Parcacik.rng.randi_range(-8, 8), Parcacik.rng.randi_range(-8, 6)), patlama_kalan % 3 == 0)
 		if t % 6 == 0 and duman.size() < 14:
 			var s := Sprites.make_sprite()
 			add_child(s)
-			duman.append([s, here + Vector2(randf_range(-3, 3), -2), Vector2(randf_range(-0.15, 0.15), -0.45), 0, 54])
+			duman.append([s, here + Vector2(Parcacik.rng.randf_range(-3, 3), -2), Vector2(Parcacik.rng.randf_range(-0.15, 0.15), -0.45), 0, 54])
 		# a small fire in the wreck, now and then a spark burst
 		Sprites.show(alev, "alev_%d" % ((t / 4) % 3))
 		alev.position = Vector2(-1, 2)
-		if t > 40 and randi() % 110 == 0:
-			dunya.patlama(here + Vector2(randi_range(-6, 6), randi_range(-6, 4)))
+		if t > 40 and Parcacik.rng.randi() % 110 == 0:
+			dunya.patlama(here + Vector2(Parcacik.rng.randi_range(-6, 6), Parcacik.rng.randi_range(-6, 4)))
 	for i in range(duman.size() - 1, -1, -1):
 		var d: Array = duman[i]
 		d[3] += 1
@@ -91,7 +96,7 @@ func tick(dunya, origin: Vector2) -> void:
 			d[0].queue_free()
 			duman.remove_at(i)
 			continue
-		d[2].x += randf_range(-0.03, 0.03)
+		d[2].x += Parcacik.rng.randf_range(-0.03, 0.03)
 		d[1] += d[2]
 		var k: float = float(d[3]) / d[4]
 		Sprites.show(d[0], "duman_%d" % mini(3, int(k * 5.0)))
@@ -108,13 +113,34 @@ func gizle_parlama() -> void:
 ## origin at `at` (relative to the boss), `r` the part's box relative to
 ## that origin.
 func parlat_atlas(key: String, r: Rect2, at := Vector2.ZERO) -> void:
+	if flash <= 0 or not canli():
+		parlama.visible = false
+		return
+	if Ayar.evren == 64:
+		var hd := Sprites.hd16_bolge(key, r)
+		if not hd.is_empty():
+			var olcek: float = hd[2]
+			parlama.texture = hd[0]
+			parlama.region_enabled = true
+			parlama.region_rect = hd[1]
+			parlama.offset = hd[4] / olcek
+			parlama.position = at
+			parlama.scale = Vector2.ONE * olcek
+			parlama.rotation = hd[3]
+			parlama.flip_h = false
+			parlama.flip_v = false
+			parlama.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			var kg := Isabet.kaplama_gucu(flash)
+			parlama.modulate = Color(kg, kg, kg)
+			parlama.visible = true
+			return
 	var o = Sprites.index.get(key)
 	# v5.12: atlas karesinin yerine ayrı bir resim varsa onun üstünde parla
 	var u = Sprites.ust.get(key)
 	if u != null:
 		var t: Texture2D = u[0]
 		o = [0, 0, t.get_width(), t.get_height(), u[1], u[2]]
-	if flash <= 0 or not canli() or o == null:
+	if o == null:
 		parlama.visible = false
 		return
 	var i := r.intersection(Rect2(-o[4], -o[5], o[2], o[3]))
@@ -127,6 +153,7 @@ func parlat_atlas(key: String, r: Rect2, at := Vector2.ZERO) -> void:
 	parlama.offset = i.position
 	parlama.flip_h = false
 	parlama.scale = Vector2.ONE
+	parlama.rotation = 0.0
 	parlama.position = at
 	var kg := Isabet.kaplama_gucu(flash)
 	parlama.modulate = Color(kg, kg, kg)

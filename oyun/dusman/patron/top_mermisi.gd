@@ -32,7 +32,7 @@ func davran(delta: float) -> void:
 			return
 		_parlak.visible = false
 		sprite.scale = Vector2.ONE
-		kod = Patlama.YUVARLAK[i]
+		kod = Patlama.YUVARLAK[i] if Ayar.evren != 64 else 0      # HD: boyalı patlama başta bir kez doğar
 		kod_attr = 2
 		return
 	velocity.y += G * delta
@@ -40,8 +40,10 @@ func davran(delta: float) -> void:
 	if dunya.bolum_no==19 and is_instance_valid(dunya.patron) and dunya.patron.has_method("plaka_tutar") and dunya.patron.plaka_tutar(global_position):
 		queue_free()
 		return
-	if velocity.y > 0 and dunya.fizik.kod_px(global_position + Vector2(0, 4)) != 0:
+	if velocity.y > 0 and dunya.fizik.kod_px(global_position - Vector2(0, 2)) != 0:
 		_patlama = 0
+		if Ayar.evren == 64:
+			dunya.patlama(global_position + Vector2(0, -6))
 		Kutular.boyutla(govde_kutu, Rect2(-12, -20, 24, 22))
 		dunya.salla(4 / 60.0)
 		dunya.ses("explosion")

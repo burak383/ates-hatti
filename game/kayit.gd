@@ -28,9 +28,9 @@ const TEST := ["satin-sahte", "satin-test", "baslik-sayfa", "pencere-resmi", "do
 	"silah", "bolum", "karakter", "gecis", "meydan", "frames", "shots", "sahne", "hikaye-test", "magaza-goruntu"]
 
 
-## Dev builds: editor, debug template, or env ATES_DEV set.
+## Dev builds: editor or debug template (a release build never honours cheat flags).
 static func gelistirici() -> bool:
-	return OS.is_debug_build() or OS.has_feature("editor") or OS.get_environment("ATES_DEV") != ""
+	return OS.is_debug_build() or OS.has_feature("editor")
 
 
 ## Command-line user args with cheat args removed in release builds.

@@ -350,7 +350,7 @@ func _ciz_patron() -> void:
 		Sprites.show(siren, "siren_x", facing_left)
 	siren.position = (siren_yer - pos).floor()
 	siren.scale = Vector2(KAT, KAT)
-	p_tufek.position = dunya_kutu(_kutu(_tufek_kare())).get_center() - pos
+	p_tufek.position = dunya_kutu(_kutu(_tufek_kare())).get_center() - pos if p_tufek.canli() or Ayar.evren != 64 else _yer(Vector2(71, 45))     # tüfek kopunca alev ellerde
 	p_siren.position = siren_yer - pos
 	for pp in parcalar:
 		pp.tick(dunya, pos)

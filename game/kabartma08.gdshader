@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://game/piksel_hd.gdshaderinc"
 
 // Işık, ekran koordinatı yerine deforme olan yüzeye bağlıdır.
 varying vec4 tint;
@@ -8,7 +9,7 @@ float height_at(vec4 c){
 }
 void fragment(){
 	vec2 d = TEXTURE_PIXEL_SIZE * 0.85;
-	vec4 c = texture(TEXTURE, UV);
+	vec4 c = piksel_hd(TEXTURE,UV,0);
 	vec4 l = texture(TEXTURE, UV-vec2(d.x,0.0));
 	vec4 r = texture(TEXTURE, UV+vec2(d.x,0.0));
 	vec4 t = texture(TEXTURE, UV-vec2(0.0,d.y));

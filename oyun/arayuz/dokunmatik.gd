@@ -20,7 +20,6 @@ static var bitler := 0
 const EYLEM_BIT := {"right": Girdi.SAG, "left": Girdi.SOL, "down": Girdi.ASAGI, "up": Girdi.YUKARI,
 	"jump": Girdi.ZIPLA, "fire": Girdi.ATES, "dash": Girdi.ATIL, "select": Girdi.SELECT, "start": Girdi.START}
 
-const KOYU := Color(0.07, 0.04, 0.12)
 const CERCEVE := {"ates": Color("ff6a5a"), "zipla": Color("ffc060"), "atil": Color("7fd8ff"),
 	"select": Color("c9b6ff"), "start": Color("f2ead8"), "geri": Color("f2ead8")}
 
@@ -32,7 +31,6 @@ const YONLER := [Girdi.SAG, Girdi.SOL, Girdi.ASAGI, Girdi.YUKARI]
 
 var ana: Node                       # Main
 var ekran: Ekran                    # v5.53: resmin yeri (düğme yerleşimi)
-var _ust_yer := 3
 var _gorunur_istek := false         # cihaz dokunmatik mi / test bayrağı
 var _kol_var := false
 var _gizli := false                 # kol takılı: gizle (dokunuşta geri gelir)
@@ -184,7 +182,6 @@ func _ust_dugmeler(s: Rect2, u: float, m: float) -> void:
 			var cy2 := resim.position.y + 33.0 * k + 0.25 * u + r
 			_kontrol["start"] = [Vector2(cs, cy2), r]
 			_kontrol["select"] = [Vector2(cs - 2.3 * r - 0.3 * u, cy2), r]
-	_ust_yer = yer
 	_kontrol["geri"] = [Vector2(s.position.x + m + 0.7 * u, s.position.y + m + 0.7 * u), 0.7 * u]
 
 

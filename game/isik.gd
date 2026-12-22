@@ -116,18 +116,6 @@ static func toplama() -> CanvasItemMaterial:
 	return _toplama
 
 
-## An additive halo sprite of `cap` game pixels (child of a bullet etc.).
-static func hale_sprite(renk: Color, cap: float) -> Sprite2D:
-	var s := Sprite2D.new()
-	s.texture = hale()
-	s.material = toplama()
-	s.modulate = renk
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	s.scale = Vector2.ONE * cap / 64.0
-	s.z_index = -1
-	return s
-
-
 ## A short flash of light at p (explosions, muzzle flashes, impacts).
 static func parla(p: Vector2, renk: Color, boy := 1.0, sure := 12, guc := 1.2) -> void:
 	# v5.32: EKRAN FLAŞLARI açıkken büyük ışık patlamaları (roket, patron) yumuşar

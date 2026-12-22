@@ -1,0 +1,442 @@
+{
+ "aileler": [
+  "ahtapot",
+  "balik",
+  "kurbaga",
+  "mayin",
+  "nehir",
+  "salyangoz",
+  "sicrayan",
+  "solucan",
+  "yengec",
+  "yumurta",
+  "akbaba",
+  "drake",
+  "mech",
+  "uzayli",
+  "taret",
+  "lzr",
+  "ytaret"
+ ],
+ "turler": {
+  "asansor": {
+   "klasor": [],
+   "aile": []
+  },
+  "yatay_platform": {
+   "klasor": [],
+   "aile": []
+  },
+  "bant": {
+   "klasor": [],
+   "aile": []
+  },
+  "pres": {
+   "klasor": [],
+   "aile": []
+  },
+  "soldier": {
+   "klasor": [],
+   "aile": []
+  },
+  "soldier_generator": {
+   "klasor": [],
+   "aile": []
+  },
+  "sniper": {
+   "klasor": [],
+   "aile": []
+  },
+  "sandbag_sniper": {
+   "klasor": [],
+   "aile": []
+  },
+  "turret": {
+   "klasor": [],
+   "aile": [
+    "taret"
+   ]
+  },
+  "drone": {
+   "klasor": [],
+   "aile": []
+  },
+  "flying_capsule": {
+   "klasor": [],
+   "aile": []
+  },
+  "weapon_item": {
+   "klasor": [],
+   "aile": []
+  },
+  "grenade": {
+   "klasor": [],
+   "aile": []
+  },
+  "grenade_thrower": {
+   "klasor": [],
+   "aile": []
+  },
+  "grenade_generator": {
+   "klasor": [],
+   "aile": []
+  },
+  "orumcek_bot": {
+   "klasor": [],
+   "aile": []
+  },
+  "lazer_taret": {
+   "klasor": [],
+   "aile": [
+    "taret",
+    "lzr"
+   ]
+  },
+  "zehir_gazi": {
+   "klasor": [
+    "res://assets/craftpix/tank",
+    "res://assets/craftpix/tank_hd"
+   ],
+   "aile": []
+  },
+  "gaz_bacasi": {
+   "klasor": [],
+   "aile": []
+  },
+  "elektrik_zemin": {
+   "klasor": [],
+   "aile": []
+  },
+  "dusen": {
+   "klasor": [],
+   "aile": []
+  },
+  "kiris": {
+   "klasor": [],
+   "aile": []
+  },
+  "alev_jeti": {
+   "klasor": [],
+   "aile": []
+  },
+  "yumurta_taret": {
+   "klasor": [],
+   "aile": [
+    "yumurta",
+    "taret",
+    "ytaret"
+   ]
+  },
+  "uzayli": {
+   "klasor": [],
+   "aile": [
+    "uzayli"
+   ]
+  },
+  "yaratik": {
+   "klasor": [],
+   "aile": []
+  },
+  "ara_avci_gemisi": {
+   "klasor": [
+    "res://assets/v57/patron/avci_gemisi"
+   ],
+   "aile": [],
+   "kare": 176
+  },
+  "ara_bataklik_yaratigi": {
+   "klasor": [
+    "res://assets/v57/patron/albasti",
+    "res://assets/v57/patron/bataklik_yaratigi"
+   ],
+   "aile": [],
+   "kare": 120
+  },
+  "ara_dev_salyangoz": {
+   "klasor": [
+    "res://assets/v57/patron/dev_salyangoz"
+   ],
+   "aile": [
+    "salyangoz"
+   ],
+   "kare": 136
+  },
+  "ara_ele_gecmis_avci": {
+   "klasor": [
+    "res://assets/v57/patron/ele_gecmis_avci"
+   ],
+   "aile": [],
+   "kare": 212
+  },
+  "ara_iki_ayakli": {
+   "klasor": [
+    "res://assets/v57/patron/iki_ayakli"
+   ],
+   "aile": [],
+   "kare": 96
+  },
+  "ara_kar_mekanigi": {
+   "klasor": [
+    "res://assets/v57/patron/kar_mekanigi"
+   ],
+   "aile": [],
+   "kare": 146
+  },
+  "ara_kaya": {
+   "klasor": [
+    "res://assets/v554/patron/kaya"
+   ],
+   "aile": []
+  },
+  "ara_komiser": {
+   "klasor": [
+    "res://assets/v57/patron/komiser"
+   ],
+   "aile": [],
+   "kare": 128
+  },
+  "ara_kovan_muhafizi": {
+   "klasor": [
+    "res://assets/v57/patron/kovan_muhafizi"
+   ],
+   "aile": [],
+   "kare": 146
+  },
+  "ara_kristal_dev": {
+   "klasor": [
+    "res://assets/v57/patron/karakoncolos"
+   ],
+   "aile": [],
+   "kare": 134
+  },
+  "ara_kurbaga_kral": {
+   "klasor": [
+    "res://assets/v57/patron/kurbaga_kral"
+   ],
+   "aile": [
+    "kurbaga"
+   ],
+   "kare": 110
+  },
+  "ara_muhafiz": {
+   "klasor": [
+    "res://assets/v57/patron/muhafiz"
+   ],
+   "aile": [],
+   "kare": 200
+  },
+  "ara_savas_gemisi": {
+   "klasor": [
+    "res://assets/v57/patron/savas_gemisi"
+   ],
+   "aile": [],
+   "kare": 200
+  },
+  "ara_son_muhafiz": {
+   "klasor": [
+    "res://assets/v57/patron/son_muhafiz"
+   ],
+   "aile": [],
+   "kare": 146
+  },
+  "ara_tirpan": {
+   "klasor": [
+    "res://assets/v554/patron/tirpan"
+   ],
+   "aile": []
+  },
+  "boss_akbaba": {
+   "klasor": [],
+   "aile": [
+    "akbaba"
+   ]
+  },
+  "boss_ana_yengec": {
+   "klasor": [
+    "res://assets/v57/patron/ana_yengec"
+   ],
+   "aile": [
+    "yengec"
+   ],
+   "kare": 192
+  },
+  "boss_asansor_kapisi": {
+   "klasor": [
+    "res://assets/v57/patron/kaf_kapisi"
+   ],
+   "aile": [],
+   "kare": 216
+  },
+  "boss_biyo_cekirdek": {
+   "klasor": [
+    "res://assets/v57/patron/biyo_cekirdek"
+   ],
+   "aile": [],
+   "kare": 192
+  },
+  "boss_buzul_tanki": {
+   "klasor": [
+    "res://assets/v57/patron/buzul_tanki"
+   ],
+   "aile": [],
+   "kare": 240
+  },
+  "boss_demir_zihin": {
+   "klasor": [
+    "res://assets/v57/patron/demir_zihin",
+    "res://assets/v57/patron/demir_zihin_hasar"
+   ],
+   "aile": [],
+   "kare": 208
+  },
+  "boss_derin_kraken": {
+   "klasor": [
+    "res://assets/v57/patron/derin_kraken"
+   ],
+   "aile": [],
+   "kare": 208
+  },
+  "boss_drake": {
+   "klasor": [],
+   "aile": [
+    "drake"
+   ]
+  },
+  "boss_gun": {
+   "klasor": [],
+   "aile": []
+  },
+  "boss_kadim_bekci": {
+   "klasor": [
+    "res://assets/v57/patron/tepegoz"
+   ],
+   "aile": [],
+   "kare": 188
+  },
+  "boss_kanal_yiyici": {
+   "klasor": [],
+   "aile": []
+  },
+  "boss_kovan_cekirdegi": {
+   "klasor": [
+    "res://assets/v543/patron/kale"
+   ],
+   "aile": []
+  },
+  "boss_kovan_zihni": {
+   "klasor": [
+    "res://assets/v57/patron/kovan_zihni",
+    "res://assets/v57/patron/kovan_zihni_hasar"
+   ],
+   "aile": [],
+   "kare": 208
+  },
+  "boss_kum_solucani": {
+   "klasor": [],
+   "aile": [
+    "solucan"
+   ]
+  },
+  "boss_lokomotif": {
+   "klasor": [
+    "res://assets/v57/patron/lokomotif"
+   ],
+   "aile": [],
+   "kare": 220
+  },
+  "boss_mech": {
+   "klasor": [],
+   "aile": [
+    "mech"
+   ]
+  },
+  "boss_orman_ruhu": {
+   "klasor": [
+    "res://assets/v57/patron/arcura"
+   ],
+   "aile": [],
+   "kare": 176
+  },
+  "boss_tank": {
+   "klasor": [
+    "res://assets/v554/patron/zehir_tanki"
+   ],
+   "aile": [
+    "akbaba"
+   ]
+  },
+  "boss_tohum_kovani": {
+   "klasor": [
+    "res://assets/v57/patron/tohum_kovani"
+   ],
+   "aile": [],
+   "kare": 176
+  },
+  "boss_yorunge_lazeri": {
+   "klasor": [
+    "res://assets/v57/patron/yorunge_lazeri"
+   ],
+   "aile": [],
+   "kare": 248
+  },
+  "boss_yuruyen_kovan": {
+   "klasor": [
+    "res://assets/v57/patron/yuruyen_kovan"
+   ],
+   "aile": [],
+   "kare": 154
+  },
+  "kaya_tasi": {
+   "klasor": [
+    "res://assets/craftpix/iri"
+   ],
+   "aile": []
+  },
+  "shockwave": {
+   "klasor": [],
+   "aile": []
+  },
+  "tank_mermisi": {
+   "klasor": [],
+   "aile": []
+  },
+  "akbaba_fuze": {
+   "klasor": [],
+   "aile": [
+    "akbaba"
+   ]
+  },
+  "kutuk": {
+   "klasor": [],
+   "aile": []
+  },
+  "dal": {
+   "klasor": [],
+   "aile": []
+  },
+  "nehir_mayini": {
+   "klasor": [],
+   "aile": [
+    "mayin",
+    "nehir"
+   ]
+  },
+  "dusman_botu": {
+   "klasor": [],
+   "aile": []
+  },
+  "kulube": {
+   "klasor": [],
+   "aile": [
+    "nehir"
+   ]
+  },
+  "boss_hucumbotu": {
+   "klasor": [
+    "res://assets/v57/patron/hucumbotu"
+   ],
+   "aile": [],
+   "kare": 200
+  }
+ }
+}

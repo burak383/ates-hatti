@@ -244,7 +244,7 @@ func davran(delta: float) -> void:
 					_yumurta_dogur(o, op)
 				if _yu_t >= YUMURTA_CATLA + _yumurta_dolma_suresi():
 					_yu_t = -1
-			elif o and _t > 240 and absf(op.x - global_position.x) < 180 and _cocuklar.size() < 2:
+			elif o and _t > 240 and absf(op.x - global_position.x) < 180 and _cocuklar.size() < 2 and get_tree().get_nodes_in_group("dusman").size() < Dunya.DUSMAN_SINIRI:
 				_t = 0
 				if Sprites.has("yumurta_catla_0"):
 					_yu_t = 0
@@ -411,6 +411,8 @@ func _ciz() -> void:
 			Parcacik.kivilcim(global_position + Vector2(0, 2), Vector2.UP, 5, Color(0.55, 1.0, 0.35))
 		kod_attr = 0x40 if sola else 0
 		super._ciz()
+		if Ayar.evren == 64 and i == sure.size() - 1:
+			sprite.self_modulate.a = 1.0 - float(t) / sure[i]      # son karede birden yok olmaz, söner
 		return
 	if _yk_olum >= 0:
 		var t := _yk_olum
@@ -555,6 +557,8 @@ func _goster() -> void:
 				k = "yengec_yuru_%d" % (int(_yk_f / YENGEC_ADIM) % 8)
 			else:
 				k = "yengec_%d" % ((_t >> 2) % 4)
+			if Ayar.evren == 64:      # beklerken nefes alır
+				sprite.scale.y = 1.0 + (0.03 * sin(_t * 0.1) if _yk_x == global_position.x else 0.0)
 			_yk_x = global_position.x
 		SICRAYAN: k = _sc_kare()
 		AHTAPOT:

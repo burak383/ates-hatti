@@ -35,6 +35,3 @@ func fizik(delta: float) -> void:
 	if sahip.has_method(y):
 		sahip.call(y, delta)
 
-
-func bu(a: String) -> bool:
-	return ad == a

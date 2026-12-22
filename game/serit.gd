@@ -41,9 +41,25 @@ static func doku(folder: String, name: String) -> Texture2D:
 	var path := "%s/%s.png" % [dir, name]
 	if not _cache.has(path):
 		var t:= Olcum.basla()
-		_cache[path] = load(path) if ResourceLoader.exists(path) else null
+		_cache[path] = _hd_serit(dir, name) if Ayar.evren == 64 else null
+		if _cache[path] == null and ResourceLoader.exists(path):
+			_cache[path] = load(path)
 		Olcum.bitir("serit yukle " + path.trim_prefix("res://assets/"), t, 0.5)
 	return _cache[path]
+
+
+## v12.21: 6 kat HD şerit (assets/hd/serit, araclar/grafik/hd_oto/buyut.py); oyunda özgün ölçüsünü bildirir.
+static func _hd_serit(dir: String, name: String) -> Texture2D:
+	var yol := "res://assets/hd/serit/%s/%s.webp" % [dir.get_file(), name]
+	if not ResourceLoader.exists(yol):
+		return null
+	return hd_doku(load(yol))
+
+
+static func hd_doku(im: Image) -> Texture2D:
+	var t := CizHD.doku(im)
+	t.set_size_override(im.get_size() / 6)
+	return t
 
 
 ## Shows frame `i` (wraps around) of strip `name`.
@@ -63,6 +79,7 @@ func goster(name: String, i: int) -> void:
 			visible = false
 			return
 		scale = Vector2.ONE * (kat / float(hd))
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if texture is ImageTexture else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 		adet = maxi(1, texture.get_width() / (kare * hd))
 		hframes = adet
 		vframes = maxi(1, texture.get_height() / (kare * hd))
@@ -84,7 +101,7 @@ func uzunluk(name: String) -> int:
 ## least `min_px` of its pixels are opaque), used as a hit mask.
 static func maske(folder: String, name: String, frame_i: int, size := 96, cell := 4, min_px := 4) -> PackedByteArray:
 	var out := PackedByteArray()
-	var t := doku(folder, name)
+	var t: Texture2D = load(folder + "/" + name + ".png")    # isabet kutusu her görünümde özgün kareden
 	if t == null:
 		return out
 	var img := t.get_image()

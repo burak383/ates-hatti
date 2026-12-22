@@ -13,6 +13,9 @@ static func ac() -> bool:
 
 
 static func doku(name: String) -> Texture2D:
+	var hd := Sprites.oto_doku("mermi_" + name) if Ayar.evren == 64 else null
+	if hd != null:
+		return hd
 	var path := "res://assets/mermi/%s.png" % name
 	if not _cache.has(path):
 		_cache[path] = load(path) if ResourceLoader.exists(path) else null

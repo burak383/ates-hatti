@@ -19,7 +19,7 @@
 ##   etrafında +-35 derece döner, sola bakınca ayna), TABAN = lzr_taban (yalnız sabit ayak şeridi), moloz
 ##   lzr_enkaz. Nişan / kilit / şarj halkaları / ışın mantığı DEĞİŞMEDİ (halkalar merceğin üstünde). Namlu alevi
 ##   NamluAlevi, ölüm patlaması fx_bpat (Dunya.patlama büyük + araç) + fx_duman; çizilmiş parça uçuşu (Enkaz) kalktı.
-##   Eski v5.39 katmanlı görünüm (assets/lazer539 kafa_0..4 / taban) dosyada duruyor, kullanılmıyor.
+##   HD görünümde kafa, arkası kaidenin içinde kalsın diye taban (lzr_taban) ile ön kaide (lzr_on) arasında döner.
 extends Dusman
 
 const BEKLE := 110
@@ -28,8 +28,9 @@ const KILIT := 16               # şarjın son bu kadar karesinde nişan kilitli
 const ATES := 34
 const SOGU := 18
 const PIVOT := Vector2(0, -27.6)         # kapsul merkezi: kafanın dönme noktası (taret köküne göre; taret.py meta.json)
-const NAMLU_YEREL := Vector2(27.9, 0.3)  # kafa yerelinde (sağa bakan) namlu ağzı (mercek ön kenarı)
-const CEKIRDEK_YEREL := Vector2(12.4, 1.2)   # mercek merkezi
+const NAMLU_YEREL := Vector2(27.9, -1.8)  # kafa yerelinde (sağa bakan) namlu ağzı (mercek ön kenarı)
+const CEKIRDEK_YEREL := Vector2(20.0, -1.8)   # mercek merkezi
+const CEKIRDEK_HD := Vector2(24.4, -1.8)
 const YAY := 35.0                        # derece, en çok sapma
 const TAKIP := 0.8                       # derece / kare
 const TEPME := 0.105                     # radyan (yaklaşık 6 derece), kafanın geri devrilmesi
@@ -47,6 +48,7 @@ var _isin_alan: Area2D
 var _kafa: Node2D
 var _kafa_spr: Sprite2D
 var _taban_spr: Sprite2D
+var _on_spr: Sprite2D
 var _sap := 0.0                  # nişan sapması (radyan, + aşağı)
 var _kilit := false
 var _arka_say := 0
@@ -64,6 +66,10 @@ class Isin:
 
 	func _draw() -> void:
 		if uzunluk <= 0 or Sprites.atlas == null:
+			return
+		if Ayar.evren == 64:
+			CizHD.isik(self, Vector2.ZERO, Vector2(uzunluk, 0), Color("ff4a30"), 1.6 + 1.5 * kalin)
+			CizHD.bulut(self, Vector2.ZERO, 5.0 + 2.0 * kalin, Color(1.0, 0.7, 0.45, 0.8))
 			return
 		var agiz = Sprites.index.get("lazer_agiz_%d" % kalin)
 		var parca = Sprites.index.get("lazer_isin_%d" % kalin)
@@ -115,6 +121,11 @@ func kur() -> void:
 	_kafa_spr.centered = false
 	Sprites.show(_kafa_spr, "lzr_bekle_0")
 	_kafa.add_child(_kafa_spr)
+	_on_spr = Sprite2D.new()
+	_on_spr.centered = false
+	if Ayar.evren == 64:
+		Sprites.show(_on_spr, "lzr_on")
+	add_child(_on_spr)
 	_isin = Isin.new()
 	add_child(_isin)
 	_isin_alan = tehlike(Rect2(0, -8, 1, 16), "lazer_taret")
@@ -182,6 +193,7 @@ func davran(_delta: float) -> void:
 		if bulasik:      # Kovan sarmasının gölgelendiricisi katmanlara da geçsin
 			_kafa_spr.material = sprite.material
 			_taban_spr.material = sprite.material
+			_on_spr.material = sprite.material
 	_t -= 1
 	match _evre:
 		0:
@@ -225,11 +237,13 @@ func davran(_delta: float) -> void:
 		3:
 			anah = "lzr_bekle_0"
 	Sprites.show(_kafa_spr, anah)
+	_kafa_spr.position.y = 2.2 if anah.begins_with("lzr_ates") else 0.0      # ateş karelerinde mercek 2 piksel yukarıda çizili
 	var geri := clampf(_tepme_degeri() / TEPME, 0.0, 1.0) * 1.5
 	_kafa.position = PIVOT - _isin_yonu() * geri
 	_kafa.rotation = _kafa_donusu()
 	_kafa.scale.x = _yon_isareti()
 	_taban_spr.scale.x = _yon_isareti()
+	_on_spr.scale.x = _yon_isareti()
 	# ışın
 	var acik := _evre == 2
 	var boy := 0.0
@@ -285,6 +299,9 @@ func _isin_boyu() -> float:
 # ------------------------------------------------------- efekt katmanı ----
 
 func _disk(c: Node2D, p: Vector2, r: float, renk: Color) -> void:
+	if Ayar.evren == 64:
+		c.draw_circle(p, r + 0.3, renk, true, -1.0, true)
+		return
 	var q := p.floor()
 	var ri := int(ceil(r))
 	for y in range(-ri, ri + 1):
@@ -294,6 +311,9 @@ func _disk(c: Node2D, p: Vector2, r: float, renk: Color) -> void:
 
 
 func _halka(c: Node2D, p: Vector2, r: float, renk: Color) -> void:
+	if Ayar.evren == 64:
+		c.draw_arc(p, r, 0.0, TAU, 32, renk, 1.0, true)
+		return
 	var q := p.floor()
 	var ri := int(ceil(r)) + 1
 	for y in range(-ri, ri + 1):
@@ -325,7 +345,7 @@ func _nabiz_alfa() -> float:
 
 func _fx_ciz(c: Node2D) -> void:
 	var yx := _yon_isareti()
-	var cekirdek := _kafa_noktasi(CEKIRDEK_YEREL)
+	var cekirdek := _kafa_noktasi(CEKIRDEK_HD if Ayar.evren == 64 else CEKIRDEK_YEREL)
 	var nm := _namlu_yerel()
 	var n_atis := ATES - _t
 	match _evre:
@@ -341,8 +361,8 @@ func _fx_ciz(c: Node2D) -> void:
 				_halka(c, cekirdek, 5.0, Color(1.0, 0.8, 0.45, ka))
 				var q := cekirdek.floor()
 				for u in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-					c.draw_rect(Rect2(q + u * 8.0, Vector2.ONE), Color(1.0, 0.8, 0.45, ka))
-					c.draw_rect(Rect2(q + u * 9.0, Vector2.ONE), Color(1.0, 0.8, 0.45, ka))
+					CizHD.blok(c, Rect2(q + u * 8.0, Vector2.ONE), Color(1.0, 0.8, 0.45, ka))
+					CizHD.blok(c, Rect2(q + u * 9.0, Vector2.ONE), Color(1.0, 0.8, 0.45, ka))
 			# namluda büyüyen küre
 			var r := 0.8 + 4.2 * ilerleme
 			if Erisim.bit(_t, 2) == 1 and not Ayar.yanip_yumusak:
@@ -399,7 +419,8 @@ func oldu() -> void:
 	get_tree().create_timer(8.0 / 60.0, false, true).timeout.connect(func():
 		if is_instance_valid(self):
 			_kafa.visible = false
-			_taban_spr.scale.x = 1.0
+			_on_spr.visible = false
+			_taban_spr.scale = Vector2.ONE
 			Sprites.show(_taban_spr, "lzr_enkaz")
 			renk = Color(0.8, 0.8, 0.85))
 	TaretEfekt.parcala(dunya, kp, _vurus_yonu if _vurus_yonu != Vector2.ZERO else Vector2.UP, 12)

@@ -338,7 +338,11 @@ func _roket_kutu() -> Rect2:
 
 func _core_pos() -> Vector2:
 	var by: float = {"yuru_1": -46, "yuru_3": -46, "ezme": -48, "comel": -34, "zipla": -52}.get(pose, -44)
-	return Vector2(-1, by - 40 + 21)
+	var p := Vector2(-1, by - 40 + 21)
+	if Ayar.evren == 64:
+		p += {"yuru_1": Vector2(-12, -17), "yuru_3": Vector2(-12, -17), "comel": Vector2(-10, -19),
+			"ezme": Vector2(-10, -19), "zipla": Vector2(-10, -30)}.get(pose, Vector2(-10, -17))
+	return p
 
 
 func vur(miktar: int, b = null) -> bool:
@@ -368,18 +372,8 @@ func vur(miktar: int, b = null) -> bool:
 
 ## A weapon was shot to pieces.
 func _parca_patladi(pp: PatronParcasi) -> void:
-	dunya.donma(4, "parca_yikim")    # v5.35: 4 karelik donma
-	dunya.puan_ekle(2500)
-	dunya.salla(10 / 60.0)
-	dunya.ses("big_explosion")
-	var left := 0
-	for q in parcalar:
-		left += q.hp
-	if left <= 0:
-		hp = 0
-		_start_death()
+	if _son_parca_mi(pp):
 		return
-	dunya.hud.not_goster("%s PATLADI!" % pp.ad)
 	# the attack that used it stops
 	if (pp == p_top and evre == 3) or (pp == p_roket and evre == 7) or (pp == p_reaktor and evre == 11):
 		warn_t = 0
@@ -427,8 +421,9 @@ func _start_death() -> void:
 	dunya.puan_ekle(puan)
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	_olum_hissi()                      # v5.35: donma + flaş
+	dunya.mermileri_sil()
 	for e in get_tree().get_nodes_in_group("dusman"):
-		if e is DusmanMermisi or e.tur == "shockwave" or e.tur == "grenade":
+		if e.tur == "shockwave" or e.tur == "grenade":
 			e.queue_free()
 
 

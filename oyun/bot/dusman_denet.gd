@@ -176,6 +176,8 @@ func _ayak_farki(d, e) -> float:
 			img = s.texture.get_image()
 		var u := img.get_used_rect()
 		alt = float(u.position.y + u.size.y)
+		if not s.region_enabled:      # HD dokular oyun ölçüsünden büyüktür
+			alt *= float(s.texture.get_height()) / maxf(1.0, img.get_height())
 		_alt_onbellek[anahtar] = alt
 	var cizim_alt: float = s.global_position.y + s.offset.y + alt
 	var uzay: PhysicsDirectSpaceState2D = d.get_world_2d().direct_space_state

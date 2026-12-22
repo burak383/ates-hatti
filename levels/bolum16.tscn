@@ -285,11 +285,6 @@ script = ExtResource("8_ji43b")
 enemy_type = "yaratik"
 attrs = 8
 
-[node name="dusen_18" type="Marker2D" parent="Enemies" unique_id=501171028]
-position = Vector2(680, 247)
-script = ExtResource("8_ji43b")
-enemy_type = "dusen"
-
 [node name="kontrol_19" type="Marker2D" parent="Enemies" unique_id=993320488]
 position = Vector2(1144, 262)
 script = ExtResource("8_ji43b")
@@ -342,11 +337,6 @@ enemy_type = "yaratik"
 position = Vector2(2408, 262)
 script = ExtResource("8_ji43b")
 enemy_type = "kontrol"
-
-[node name="dusen_29" type="Marker2D" parent="Enemies" unique_id=1046064812]
-position = Vector2(2856, 247)
-script = ExtResource("8_ji43b")
-enemy_type = "dusen"
 
 [node name="yaratik_30" type="Marker2D" parent="Enemies" unique_id=1545508708]
 position = Vector2(2920, 247)

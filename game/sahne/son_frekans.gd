@@ -23,10 +23,10 @@ const NOTLAR := [
 static func kilit_acik(d) -> bool:
 	if Ayar.parcalar.size() >= Dunya.PARCA_BOLUM.size():
 		return true
-	var g = d.get("gecitler") if is_instance_valid(d) else null
+	var g = d.get("paylasim") if is_instance_valid(d) else null
 	if g == null:
 		return false
-	return int(g.ortak) > 0 or int(g.takas) > 0 or true in g.degisim
+	return int(g.takas) > 0
 
 static func son(i: int) -> Array:
 	var s: Array = Hikaye.SAHNE["son2"].duplicate(true)
@@ -68,7 +68,8 @@ func _ready() -> void:
 	fon.size = Vector2(426,240)
 	add_child(fon)
 	var res := _kare_sprite()
-	res.texture = preload("res://assets/hikaye/k_son2_safak.png")
+	res.texture = preload("res://game/sahne/portre13.gd").panel_doku("res://assets/hikaye/k_son2_safak.png")
+	res.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if res.texture is ImageTexture else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	res.region_rect = Rect2(0,35,406,50)
 	res.modulate = Color(0.54,0.48,0.64)
 	_satir(26,["SON FREKANS","LAST FREQUENCY"][en],Color("ffda76")).boyut = Yazi.BUYUK
@@ -85,7 +86,7 @@ func _ready() -> void:
 		satirlar.append(_satir(74 + i * 30,yaz,Color.WHITE))
 	aciklama = _satir(165,"",Color("94dfee"))
 	if not kopru:
-		_satir(183,["Geçiş yap veya 5 zihin parçasını topla.","Shift worlds or find 5 mind fragments."][en],Color("af97c5"))
+		_satir(183,["Paylaşım yap veya 5 zihin parçası topla.","Share a life or weapon, or find 5 mind fragments."][en],Color("af97c5"))
 	sayac = _satir(212,["DOKUN: SEÇ   START: ONAYLA","TAP: SELECT   START: CONFIRM"][en] if Dil.dokunmatik else ["YÖN: SEÇ   START: ONAYLA","MOVE: SELECT   START: CONFIRM"][en],Color("ffc067"))
 	_yenile()
 

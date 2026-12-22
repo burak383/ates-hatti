@@ -40,13 +40,13 @@ class Ag:
 		nokta(a,k,v)
 		nokta(b,k,v)
 		nokta(c,l,w)
-	func dort(x:float,sol:float,sag:float,alt:float,derin:float,tip:float) -> void:
+	func dort(x:float,sol:float,sag:float,alt:float,ds:float,dg:float,tip:float) -> void:
 		var i := p.size()
 		indis.append_array(PackedInt32Array([i,i+1,i+2,i,i+2,i+3]))
-		nokta(Vector2(x,sol),Color.WHITE,derin,tip)
-		nokta(Vector2(x+16,sag),Color.WHITE,derin,tip)
-		nokta(Vector2(x+16,alt),Color.WHITE,derin+alt-sag,tip)
-		nokta(Vector2(x,alt),Color.WHITE,derin+alt-sol,tip)
+		nokta(Vector2(x,sol),Color.WHITE,ds,tip)
+		nokta(Vector2(x+16,sag),Color.WHITE,dg,tip)
+		nokta(Vector2(x+16,alt),Color.WHITE,dg+alt-sag,tip)
+		nokta(Vector2(x,alt),Color.WHITE,ds+alt-sol,tip)
 	func goster(ust:Node,m:ShaderMaterial) -> void:
 		if p.is_empty():
 			return
@@ -221,33 +221,113 @@ var dogal_suslar: Array[Sprite2D] = []
 var eski_suslar := []
 var once := -1
 var fidan :=  []
+var sandik_alt: TileMapLayer
+var alt_gorunur := false
+var kaya_tonu: ShaderMaterial
 var dekor:TileMapLayer
+## v12.14: HD dekor (assets/hd/dekor). Karo adı -> [doku, dünya yüksekliği]. Üst karolar yalnız gizlenir.
+const DEKOR_HD := {"lamba_alt":["lamba",34.],"tabela_alt":["tabela",27.],"cit":["cit",16.],
+	"varil":["varil",19.],"cali_a":["cali",13.],"cali_b":["cali",12.],"cali_c":["cali",14.],"tas":["kaya",13.]}
+const BUZ_KAYA_HD := [preload("res://assets/hd/dekor/buz_kaya_b.png"),preload("res://assets/hd/dekor/buz_kaya_a.png")]
+const MAGARA_KAYA_HD := [preload("res://assets/hd/dekor/magara_kaya.png"),preload("res://assets/hd/dekor/magara_sirt.png")]
+const DEKOR_GIZLE := ["lamba_ust","tabela_ust"]
+const KURU := ["col","dusus","kalinti","magma","tren","kalp"]
 var onceki_dekor: Material
 var dekor_maske: ShaderMaterial
 var eski: Material
 var maske: ShaderMaterial
 var alan: Image
+var lav: TileMapLayer
+var lav_malzeme := ShaderMaterial.new()
 var gorsel: ImageTexture
 
 
 func kur(dunya) -> void:
 	d = dunya
 	name = "CevreHD"
+	# Yanlış temadaki eski çam karolarını retro geçişlerinde de gösterme.
+	var kat := d.get_node_or_null("Dekor") as TileMapLayer
+	if kat and d.tema not in BAHCE and d.tema != "buzul":
+		for c in kat.get_used_cells():
+			var td := kat.get_cell_tile_data(c)
+			if td and td.get_custom_data("ad") in ["cam_alt","cam_ust"]:
+				kat.erase_cell(c)
 	d.add_child(self)
 	d.move_child(self,d.aktorler.get_index())
 	visible = false
 	_process(0.)
 
 
+## Karo katmanının HD sayfası: assets/v554/zemin/x/tiles_y.png -> assets/hd/karo/v554_zemin_x_tiles_y.webp
+var _sayfalar := {}      # Tiles, Arka, Lav ve Dekor aynı sayfayı paylaşır
+func _karo_sayfa(k: TileMapLayer) -> Texture2D:
+	var yol: String = (k.tile_set.get_source(k.tile_set.get_source_id(0)) as TileSetAtlasSource).texture.resource_path
+	if not _sayfalar.has(yol):
+		_sayfalar[yol] = CizHD.doku(load("res://assets/hd/karo/%s.webp" % yol.trim_prefix("res://assets/").get_basename().replace("/", "_")))
+	return _sayfalar[yol]
+
+
+## Sıvının ortalama rengi (derin karodan); satır satır ton atlaması olmasın.
+static func _sivi_tonu(k: TileMapLayer, adlar: Array) -> Color:
+	var kaynak := k.tile_set.get_source(k.tile_set.get_source_id(0)) as TileSetAtlasSource
+	var im := kaynak.texture.get_image()
+	if im.is_compressed():
+		im.decompress()
+	for ad in adlar:
+		for i in kaynak.get_tiles_count():
+			var c := kaynak.get_tile_id(i)
+			if str(kaynak.get_tile_data(c, 0).get_custom_data("ad")) == ad:
+				var p := im.get_region(Rect2i(c * 16 + Vector2i(0, 4), Vector2i(16, 12)))
+				p.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+				return p.get_pixel(0, 0)
+	return Color(0, 0, 0, 0)
+
+
+func _duvar() -> void:
+	var arka := d.get_node_or_null("Arka") as TileMapLayer
+	if arka == null:
+		return
+	var buyuk: Array = ArkaDoku.DUZ.get(d.tema, [])
+	if ArkaDoku.OZEL_KORU.get(d.tema, true) == false:
+		buyuk = buyuk + ArkaDoku.OZEL[d.tema]
+	# Yokuş karosunun üst yarısı artık saydam: arkasındaki duvar boş kalmasın.
+	for c in d.tiles.get_used_cells():
+		var v: TileData = d.tiles.get_cell_tile_data(c)
+		if v and str(v.get_custom_data("ad")).begins_with("rampa") and arka.get_cell_source_id(c) == -1 and arka.get_cell_source_id(c + Vector2i.UP) != -1:
+			arka.set_cell(c, arka.get_cell_source_id(c + Vector2i.UP), arka.get_cell_atlas_coords(c + Vector2i.UP))
+	var im := Image.create(d.gw, d.gh, false, Image.FORMAT_R8)
+	for c in arka.get_used_cells():
+		if Rect2i(0, 0, d.gw, d.gh).has_point(c):
+			var v: TileData = arka.get_cell_tile_data(c)
+			var kapi := v != null and str(v.get_custom_data("ad")).begins_with("kapi")
+			im.set_pixelv(c, Color(0.5, 0, 0) if arka.get_cell_atlas_coords(c) in buyuk else (Color(0.85, 0, 0) if kapi else Color.WHITE))
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://oyun/dunya/duvar64.gdshader")
+	m.set_shader_parameter("hucreler", ImageTexture.create_from_image(im))
+	m.set_shader_parameter("karo", _karo_sayfa(arka))
+	if not buyuk.is_empty():
+		m.set_shader_parameter("doku", ImageTexture.create_from_image(load("res://assets/hd/karo/%s_duvar_doku.webp" % d.tema)))
+	m.set_shader_parameter("kayma", arka.position)
+	arka.material = m
+
+
 func _baslat() -> void:
+	_duvar()
 	eski = d.tiles.material
 	maske = ShaderMaterial.new()
 	maske.shader = preload("res://oyun/dunya/maske64.gdshader")
 	alan = Image.create(d.gw,d.gh,false,Image.FORMAT_R8)
 	gorsel = ImageTexture.create_from_image(alan)
 	maske.set_shader_parameter("yenilenen",gorsel)
+	maske.set_shader_parameter("karo",_karo_sayfa(d.tiles))
+	maske.set_shader_parameter("sivi_tonu",_sivi_tonu(d.tiles,["su_derin","su"]))
 	palet = TON.get(d.tema,["151626","626579","ffba6e","546580"])
 	ot = d.tema in BAHCE
+	lav = d.get_node_or_null("Lav") as TileMapLayer
+	lav_malzeme.shader = preload("res://oyun/dunya/lav64.gdshader")
+	if lav:
+		lav_malzeme.set_shader_parameter("karo",_karo_sayfa(lav))
+		lav_malzeme.set_shader_parameter("sivi_tonu",_sivi_tonu(lav,["lav"]))
 	metal = d.tema in SANAYI
 	zemin.shader = preload("res://oyun/dunya/zemin64.gdshader")
 	yaprak.shader = preload("res://oyun/dunya/yaprak64.gdshader")
@@ -257,17 +337,31 @@ func _baslat() -> void:
 		malzeme.set_shader_parameter("ortam_tonu",Color(palet[2]))
 	zemin.set_shader_parameter("buz",d.tema=="buzul")
 	zemin.set_shader_parameter("ot",ot)
+	sandik_alt = d.get_node_or_null("SandikAlt") as TileMapLayer
+	if sandik_alt:
+		alt_gorunur = sandik_alt.visible
+	for ayak in d.fizik.sandiklar:
+		var kasa := Sandik14.new()
+		kasa.position = ayak - Vector2(16,32)
+		kasa.buz = d.tema == "buzul"
+		add_child(kasa)
 	dekor = d.get_node_or_null("Dekor") as TileMapLayer
 	if dekor:
 		onceki_dekor = dekor.material
 		dekor_maske = ShaderMaterial.new()
 		dekor_maske.shader = maske.shader
+		dekor_maske.set_shader_parameter("karo",_karo_sayfa(dekor))
 		var eski_agac := Image.create(d.gw,d.gh,false,Image.FORMAT_R8)
 		for hucre in dekor.get_used_cells():
 			var td := dekor.get_cell_tile_data(hucre)
 			if not td or hucre.x<0 or hucre.y<0 or hucre.x>=d.gw or hucre.y>=d.gh:
 				continue
 			var tur := str(td.get_custom_data("ad"))
+			# Sanayi karo setlerinde aynı adlar başka çizimlerdir (ör. "tas" vana); yalnız doğa temaları.
+			if _dekor_var(tur) or (tur in DEKOR_GIZLE and _dekor_var(tur.replace("_ust","_alt"))):
+				eski_agac.set_pixelv(hucre,Color.WHITE)
+				if DEKOR_HD.has(tur):
+					_dekor_koy(tur, Vector2(hucre)*16.+dekor.position+Vector2(8,16))
 			if tur in ["cam_alt","cam_ust"]:
 				eski_agac.set_pixelv(hucre,Color.WHITE)
 				if tur=="cam_alt":
@@ -283,8 +377,7 @@ func _baslat() -> void:
 			var kaya := ad.begins_with("buz_kaya") or ad.begins_with("kaya")
 			if kaya or ad.begins_with("cam_") or ad.begins_with("kuru_agac") or ad.begins_with("agav") or ad.begins_with("mercan_"):
 				eski_suslar.append(s)
-				if not (kaya and d.tema == "magara"):
-					dogal_suslar.append(s)
+				dogal_suslar.append(s)
 			elif ad.get_slice("_",0) in ["kaktus","depo","dikey","harf","blok","hayat","kucuk","isik","ekran"]:
 				eski_suslar.append(s)
 				var nesne := Dekor09.new()
@@ -331,8 +424,12 @@ func _process(_dt:float) -> void:
 		for s in eski_suslar:
 			if is_instance_valid(s):
 				s.visible = not etkin and not (kirik_suslar.has(s) and kirik_suslar[s].kirik)
+		if sandik_alt:
+			sandik_alt.visible = alt_gorunur and not etkin
 		d.tiles.material = maske if etkin else eski
-		if dekor and not fidan.is_empty():
+		if lav:
+			lav.material = lav_malzeme if etkin else null
+		if dekor and dekor_maske:
 			dekor.material = dekor_maske if etkin else onceki_dekor
 		visible = etkin
 		once = -1
@@ -360,6 +457,8 @@ func _process(_dt:float) -> void:
 	yaprak.set_shader_parameter("esinti",0. if sakin else 1.)
 	_ortam_isigi(an,sakin)
 	yaprak.set_shader_parameter("an",an/60.)
+	maske.set_shader_parameter("an",0. if sakin else an/60.)
+	lav_malzeme.set_shader_parameter("an",0. if sakin else an/60.)
 
 
 # Unshaded araziye en kuvvetli yakın parlamayı yansıt. Yeni ışık,
@@ -446,21 +545,56 @@ func _cim(a:Ag,p:Vector2,dy:float,k:int) -> void:
 			a.uc(sag,sag+Vector2(1,0),tepe+Vector2(1.65,.55),ton.darkened(.44),ton.lerp(u,.36),h*.095)
 
 
-func _kaya(a:Ag,p:Vector2,b:Vector2,buz:bool) -> void:
-	var koyu := Color("192939") if buz else Color("211d2a")
-	var acik := Color("bde7fb") if buz else Color(palet[2]).lerp(Color("726473"),.67)
-	var merkez := p-Vector2(b.x*.1,b.y*.58)
-	var son := p-Vector2(b.x*.49,0)
-	for j in range(1,13):
-		var t := j*PI/12.
-		var r := _r(int(p.x)*33+j)
-		var q := p-Vector2(cos(t)*b.x*.49,sin(t)*b.y*(.78+.2*r))
-		var renk := koyu.lerp(acik,.04+sin(t)*(.26+r*.21))
-		a.uc(son,q,merkez,renk,koyu.lerp(acik,.18+r*.2))
-		if j in [4,5,6,7,8,9]:
-			a.uc(son,q,q.lerp(merkez,.09+r*.29),acik,renk)
-		son = q
-	a.uc(son,p-Vector2(b.x*.49,0),merkez,koyu,koyu.lerp(acik,.22))
+func _kaya(p:Vector2,b:Vector2,buz:bool) -> void:
+	if d.tema == "buzul" and buz:
+		var secim := posmod(floori(p.x/128.),BUZ_KAYA_HD.size())
+		_kaya_hd(BUZ_KAYA_HD[secim],p,b)
+		return
+	if d.tema == "magara":
+		var secim := posmod(floori(p.x/128.),MAGARA_KAYA_HD.size())
+		_kaya_hd(MAGARA_KAYA_HD[secim],p,b)
+		return
+	if not kaya_tonu:
+		kaya_tonu = ShaderMaterial.new()
+		var shader := Shader.new()
+		shader.code = """
+shader_type canvas_item;
+uniform vec3 dip;
+uniform vec3 tepe;
+void fragment(){
+	float l = dot(COLOR.rgb,vec3(.28,.57,.15));
+	float maske = smoothstep(.03,.95,l);
+	vec3 c = mix(dip,tepe,maske);
+	c += tepe * smoothstep(.64,.96,l) * (1.-UV.y)*.36;
+	COLOR.rgb = c*(1.-.36*smoothstep(.58,1.,UV.y));
+}
+"""
+		kaya_tonu.shader = shader
+		kaya_tonu.set_shader_parameter("dip",Vector3(.05,.12,.23) if buz else Vector3(.09,.06,.16))
+		kaya_tonu.set_shader_parameter("tepe",Vector3(.83,.96,1.) if buz else Vector3(.64,.53,.78))
+	var yon := -1. if int(p.x)%2==0 else 1.
+	for i in 3:
+		var s := Sprite2D.new()
+		s.texture = load("res://assets/hd/dekor/kaya.png" if i==0 else "res://assets/hd/dekor/tas.png")
+		var boy: Vector2 = b * [Vector2(.94,.87), Vector2(.48,.26), Vector2(.36,.19)][i]
+		s.position = p+Vector2(yon*b.x*[0.,-.27,.29][i],-boy.y*.5+2.)
+		s.scale = boy/s.texture.get_size()
+		s.flip_h = (yon<0.) != (i==1)
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		s.material = kaya_tonu
+		add_child(s)
+		move_child(s,0 if i==0 else 1)
+
+
+func _kaya_hd(doku:Texture2D,p:Vector2,b:Vector2) -> void:
+	var s := Sprite2D.new()
+	s.texture = doku
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.position = p+Vector2(0.,-b.y*.5+2.)
+	s.scale = b/doku.get_size()
+	s.flip_h = posmod(floori(p.x/192.),2)==1
+	add_child(s)
+	move_child(s,0)
 
 
 func _bitki(a:Ag,p:Vector2,b:Vector2,agav:bool) -> void:
@@ -519,23 +653,52 @@ func _bol(i:int) -> void:
 			elif ad.begins_with("mercan_"):
 				_mercan(arka,p,b,ad.begins_with("mercan_kirmizi"))
 			else:
-				_kaya(arka,p,b,ad.begins_with("buz_kaya"))
+				_kaya(p,b,ad.begins_with("buz_kaya"))
 	for p in fidan:
 		if floori(p.x/256.)==i:
 			_cam(arka,p,Vector2(17,32),int(p.x),d.tema=="buzul")
 	for x in range(i*16,mini((i+1)*16,d.gw)):
 		var derin := 0.
+		var derin_sag := 0.
 		for y in d.gh:
 			var k:int = f.kod(x,y)
-			if k not in [1,2,3,6,7,8,9,10,11] or f.titrek.has(Vector2i(x,y)):
+			var v0:TileData = d.tiles.get_cell_tile_data(Vector2i(x,y))
+			var ad0 := str(v0.get_custom_data("ad")) if v0 else ""
+			if k==0 and ad0.begins_with("rampa"):
+				# Eğimin üstündeki özgün kenar pikselleri; HD yüzeyi zemin64 çizer.
+				alan.set_pixel(x,y,Color.WHITE)
 				derin = 0.
+				derin_sag = 0.
+				continue
+			if ad0 in ["sandik_us","sandik_ss","sandik_as","sandik_sa"]:
+				alan.set_pixel(x,y,Color.WHITE)
+				derin = 0.
+				derin_sag = 0.
+				continue
+			if _dekor_var(ad0) or (ad0 in DEKOR_GIZLE and _dekor_var(ad0.replace("_ust","_alt"))):
+				# v12.14: ana karodaki dekorlar HD çizimle değişir.
+				alan.set_pixel(x,y,Color.WHITE)
+				if DEKOR_HD.has(ad0):
+					_dekor_koy(ad0,Vector2(x*16.+8.,y*16.+16.)+d.tiles.position)
+				derin = 0.
+				derin_sag = 0.
+				continue
+			if k not in [1,2,3,4,6,7,8,9,10,11] or f.titrek.has(Vector2i(x,y)):
+				derin = 0.
+				derin_sag = 0.
 				continue
 			var veri:TileData = d.tiles.get_cell_tile_data(Vector2i(x,y))
 			if not veri:
 				continue
 			var ad:String = str(veri.get_custom_data("ad"))
-			if ad in ["su","su_derin","lav","lav_ust"] or ad.begins_with("sandik") or ad.begins_with("bant"):
+			if ad in ["su","su_derin"]:
+				alan.set_pixel(x,y,Color(.25 if ad=="su" else .4,0,0))
 				derin = 0.
+				derin_sag = 0.
+				continue
+			if k==4 or ad in ["lav","lav_ust"] or ad.begins_with("sandik") or ad.begins_with("bant"):
+				derin = 0.
+				derin_sag = 0.
 				continue
 			if k!=1:
 				alan.set_pixel(x,y,Color.WHITE)
@@ -544,10 +707,60 @@ func _bol(i:int) -> void:
 			var sol:float = y*16.+FizikKurucu.EGIM_SOL[k-6] if k>=6 else yy
 			var sag:float = sol+(-8. if k<9 else 8.) if k>=6 else yy
 			var dip:float = yy+16. if k!=1 else yy+4.75
-			tas.dort(x*16.,sol,sag,maxf(maxf(sol,sag)+1.,dip),derin,1. if celik else 0.)
+			# Yokuşta üst üste iki karo aynı yüzeyi taşır: kabuk ikisinde de yüzeyden başlar.
+			var ds := 0. if k>=6 else derin
+			var dg := 0. if k>=6 else derin_sag
+			var alt := maxf(maxf(sol,sag)+1.,dip)
+			tas.dort(x*16.,sol,sag,alt,ds,dg,1. if celik else 0.)
 			if derin==0. and ot and not celik and f.kod(x,y-1)!=4:
 				_cim(on,Vector2(x*16.,sol),(sag-sol)/16.,x*271+y*5)
-			derin = derin+16. if k!=1 else 0.
+			derin = ds+alt-sol if k!=1 else 0.
+			derin_sag = dg+alt-sag if k!=1 else 0.
 	arka.goster(self,yaprak)
 	tas.goster(self,zemin)
 	on.goster(self,yaprak)
+
+
+# Sanayi karo setlerinde aynı adlar başka çizimdir (ör. "tas" vana). Kar ve mağara çalıları kendi renginde kalır.
+func _dekor_var(tur:String) -> bool:
+	if not DEKOR_HD.has(tur) or d.tema in SANAYI:
+		return false
+	return not (tur.begins_with("cali") and d.tema in ["buzul","magara"])
+
+
+func _dekor_koy(tur:String, ayak:Vector2) -> void:
+	var ad:String = DEKOR_HD[tur][0]
+	if ad=="varil" and d.tema=="buzul":
+		ad = "varil_kar"
+	elif ad=="cali" and d.tema in KURU:
+		ad = "cali_kuru"
+	elif ad=="kaya" and d.tema not in BAHCE:
+		ad = "tas"
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/hd/dekor/%s.png" % ad)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var olcek:float = DEKOR_HD[tur][1]/s.texture.get_height()
+	if ad=="tas":
+		olcek *= .7
+	if ad=="cit":
+		olcek = 17./s.texture.get_width()
+	s.scale = Vector2.ONE*olcek
+	s.centered = false
+	s.offset = Vector2(-s.texture.get_width()*.5, -s.texture.get_height())
+	s.position = ayak + Vector2(0, 1)
+	# Aynı yerde birden çok karo olsa da tek nesne.
+	s.flip_h = int(ayak.x/16.)%2==1 and ad in ["cali","cali_kuru","kaya","tas"]
+	add_child(s)
+
+# Görsel katman, 2x2 karonun çarpışma ve yerleşim verilerine dokunmaz.
+class Sandik14 extends Node2D:
+	var buz := false
+	var doku: Texture2D = preload("res://assets/hd/dekor/sandik.png")
+
+	func _init() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+	func _draw() -> void:
+		draw_texture_rect(doku, Rect2(0,0,32,32), false)
+		if buz:
+			draw_line(Vector2(3,2),Vector2(29,2),Color("dff8ff",.55),.7,true)

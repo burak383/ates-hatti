@@ -41,7 +41,6 @@ var acik: bool:           ## tam sürüm alındı mı (eski adı)
 var _verilen: Array = []  ## kredisi verilmiş satın alma token'ları
 var _eklenti: Object = null
 var _ios: Object = null           ## v5.60: InAppStore (App Store)
-var _ios_geri_yukleniyor := false
 var _ios_geri_bulunan := 0
 var _sahte := false
 var _test := false
@@ -113,7 +112,6 @@ func _ios_olay(e: Dictionary) -> void:
 					if _sahip(id, true):
 						_ios.finish_transaction(id)
 			elif sonuc_ == "completed":
-				_ios_geri_yukleniyor = false
 				mesgul = false
 				durum = "SATIN ALIMLAR YÜKLENDİ" if _ios_geri_bulunan > 0 else "SATIN ALIM BULUNAMADI"
 				degisti.emit()
@@ -217,7 +215,6 @@ func geri_yukle() -> void:
 		degisti.emit()
 		return
 	if _ios != null:
-		_ios_geri_yukleniyor = true
 		_ios_geri_bulunan = 0
 		_ios.restore_purchases()
 		return

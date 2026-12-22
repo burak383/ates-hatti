@@ -150,7 +150,7 @@ const KUTU := {
 
 ## `ad` simgesini `p` (sol üst) noktasına, `olcek` piksel büyüklüğünde çizer.
 static func ciz(ci: CanvasItem, ad: String, p: Vector2, renk: Color, olcek := 1.0, golge := true) -> void:
-	if Ayar.evren == 64 and ad in SILAH:
+	if Ayar.evren == 64 and (ad in SILAH or ad in HD_BONUS):
 		hd_ciz(ci,ad,Rect2(p,Vector2.ONE*9.0*olcek))
 		return
 	var d: Array = DESEN.get(ad, DESEN.normal)
@@ -187,9 +187,25 @@ static func resim(ad: String) -> Texture2D:
 		_resim[ad] = load(yol) if ResourceLoader.exists(yol) else null
 	return _resim[ad]
 
+const HD_BONUS := ["kalkan", "dron", "sahin", "hizli_ates"]
+static var _bonus_atlas := {}
 static var _atlas_hd: Texture2D
 
 static func hd_ciz(ci: CanvasItem, ad: String, alan: Rect2) -> void:
+	if ad == "kalkan":
+		SilahKapsul.parca(ci, alan, Rect2(275,275,200,200))
+		return
+	if ad in HD_BONUS:
+		var yol := "res://assets/hd/mekanik.png" if ad == "dron" else "res://assets/hd/efekt06.png"
+		if not _bonus_atlas.has(yol):
+			_bonus_atlas[yol] = load(yol)
+		var atlas: Texture2D = _bonus_atlas[yol]
+		var kare := atlas.get_size() / 4.0
+		# Dron, Şahin patlaması ve hızlı ateşin namlu parlaması.
+		var hucre_no := 0 if ad == "dron" else (3 if ad == "sahin" else 10)
+		var r := Rect2(Vector2(hucre_no % 4, hucre_no / 4) * kare, kare)
+		ci.draw_texture_rect_region(atlas, alan, r.grow(-1.0))
+		return
 	var i := SILAH.find(ad)
 	if i < 0:
 		return

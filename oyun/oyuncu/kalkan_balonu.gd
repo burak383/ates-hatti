@@ -30,7 +30,7 @@ func _physics_process(_delta: float) -> void:
 		visible = false
 		return
 	Sprites.show(self, "balon_%d" % ((_t / KARE_SURE) % 6))
-	position = Vector2(0, -11) if o.suda or o.yatiyor() else MERKEZ
+	position = Vector2(0, -11) if o.suda or o.yatiyor() or o.dm.ad == "atil" else MERKEZ
 	var a := ALFA
 	if kalan < 0.9:
 		a *= smoothstep(0.0, 0.9, kalan)

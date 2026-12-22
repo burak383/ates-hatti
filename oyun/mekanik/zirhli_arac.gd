@@ -376,12 +376,12 @@ func _hd_govde() -> void:
 	_govde.visible = true
 	_govde.region_enabled = true
 	_govde.region_filter_clip_enabled = true
-	_govde.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	# Enkazda kule üstteki 76 satırdan ayrılır. Palet temas çizgisi değişmez.
-	var kes := 76 if _olu and _enkaz>=0 else 0
-	_govde.region_rect = Rect2(616,53+kes,394,242-kes)
-	_govde.offset = Vector2(-197,-237+kes)
-	_govde.scale = Vector2(0.133,0.13)
+	_govde.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# Enkazda kule üstteki 152 satırdan ayrılır. Palet temas çizgisi değişmez.
+	var kes := 152 if _olu and _enkaz>=0 else 0
+	_govde.region_rect = Rect2(1232,106+kes,788,484-kes)
+	_govde.offset = Vector2(-394,-474+kes)
+	_govde.scale = Vector2(0.0665,0.065)
 	_govde.flip_h = sola
 	_govde.flip_v = false
 	_palet_hd.queue_redraw()
@@ -393,7 +393,7 @@ func _kirilma_ciz() -> void:
 		var t := minf(1.0,_enkaz/26.0)
 		var yuk := 0.0 if Erisim.sakin() else 36.0*t*(1.0-t)
 		_palet_hd.draw_set_transform(Vector2(-6*t*yon,-26-yuk+4*t),-0.32*t*yon,Vector2(yon,1))
-		_palet_hd.draw_texture_rect_region(_atlas06(),Rect2(-26.2,-4.8,52.4,9.9),Rect2(616,53,394,76),Color.WHITE.darkened(t*0.52))
+		_palet_hd.draw_texture_rect_region(_atlas06(),Rect2(-26.2,-4.8,52.4,9.9),Rect2(1232,106,788,152),Color.WHITE.darkened(t*0.52))
 		_palet_hd.draw_set_transform(Vector2.ZERO)
 		if not Erisim.sakin() and _enkaz<26:
 			for i in 7:

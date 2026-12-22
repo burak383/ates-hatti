@@ -24,6 +24,7 @@ func _kur() -> void:
 	sol = parca("SOL KOL", 38, Rect2(17, 59, 39, 63), Vector2(36, 72))
 	sag = parca("SAĞ KOL", 38, Rect2(152, 59, 39, 63), Vector2(172, 72))
 	goz = parca("GÖZ", 56, Rect2(85, 41, 39, 31), Vector2(105, 57))
+	kopuk = {sol: Vector2(19, 90), sag: Vector2(188, 90)}
 	kilit = {goz: [sol, sag]}
 	gerek = {"bomba": sol, "ates": sag, "yelpaze": goz, "lazer": goz}
 	ayar = {"bomba": {"sayi": 3}, "ates": {"sayi": 4, "ara": 10, "hiz": 1},

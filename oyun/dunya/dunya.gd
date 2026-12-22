@@ -103,7 +103,7 @@ var aktorler: Node2D
 var efektler: Node2D
 var hud
 var oyuncular: Array = []
-var gecitler
+var paylasim
 var girdiler: Array = []            # Girdi, oyuncu sırasıyla
 var patron = null
 var puan := 0
@@ -114,6 +114,7 @@ var oldurulen := 0
 var olum := 0
 var duraklatildi := false
 var tamam := false
+var zafer_kadraji := false
 var god_mode := false
 var dusmansiz := false
 var tasinan := {}                   # önceki bölümden: can, silah, puan
@@ -321,9 +322,8 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 		# v5.37: iç mekân tuğla duvarının sert dikey kenarı kırık kenara çevrilir (yalnız görsel)
 		# v5.38: demir ve cekirdek temalarında duvar karoları SD dokusuyla örtülür (kırık kenar
 		# cekirdek'te doku renkleriyle ArkaDoku içinden çizilir); doku yoksa eski yol
-		if tema in ["demir", "cekirdek"] and ArkaDoku.uygula(arka as TileMapLayer, tema):
-			pass
-		elif tema in ["cekirdek", "karantina", "batik", "kalinti"]:
+		# HD görünümde ikisinin yerini duvar64.gdshader alır (Cevre64._duvar)
+		if Ayar.evren != 64 and not (tema in ["demir", "cekirdek"] and ArkaDoku.uygula(arka as TileMapLayer, tema)):
 			ArkaKenar.uygula(arka as TileMapLayer)
 	fizik.oku(tiles, get_node_or_null("Lav") as TileMapLayer, tir)
 	gw = fizik.gw
@@ -358,7 +358,7 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 	for tur_ in ON_YUKLE:
 		DusmanKatalogu.betik(tur_)
 	# v5.53: bölümün patron / düşman dokuları (yalnız kullanılan türlerin klasörleri).
-	OnYukleyici.bolum_icin(_yerler.map(func(y): return y.tur))
+	OnYukleyici.bolum_icin(_yerler.map(func(y): return y.tur if y.tur != "yaratik" else DusmanKatalogu.betik("yaratik").AD[clampi(int(y.attrs) & 15, 0, 9)]))
 	var patronlu := _yerler.any(func(y): return y.tur.begins_with("boss_"))
 	if end_x <= 0.0 and not patronlu:
 		end_x = level_size.x - 96.0
@@ -659,8 +659,8 @@ func _physics_process(delta: float) -> void:
 	if duraklatildi:
 		return
 	frame += 1
-	if gecitler!=null:
-		gecitler.adim()
+	if paylasim!=null:
+		paylasim.adim()
 	if Olcum.bellek_dosya != "":
 		_bellek_olc()
 	if tekne:
@@ -909,6 +909,7 @@ func bolum_bitti() -> void:
 		return
 	print("V5 BOLUM BITTI %d kare=%d" % [bolum_no, frame])
 	tamam = true
+	zafer_kadraji = true
 	GeriBildirim.durdur()
 	# v5.20: bölüm sonunda eskiden her şey donuyordu. Şimdi düşmanlar durur,
 	# düşman mermileri kıvılcımla söner; oyuncu ve oyuncunun mermileri
@@ -926,10 +927,12 @@ func bolum_bitti() -> void:
 		g.simdi = Girdi.YUKARI
 		g.onceki = Girdi.YUKARI
 	Ses.song("bolum_sonu", false)
+	for y in get_tree().get_nodes_in_group("ucan_yazi"):
+		if y.get_parent() == efektler:
+			y.hide()
+			y.queue_free()
 	if hud and meydan.is_empty():
 		hud.bolum_tamam()
-	if gecitler:
-		gecitler.ozet()
 	bitti.emit("clear")
 
 
@@ -1080,7 +1083,7 @@ func yol_dolu(kim, yon: float, uzaklik: float) -> bool:
 		if not is_instance_valid(e) or e == kim or e.olu or e.is_queued_for_deletion():
 			continue
 		var dx: float = (e.global_position.x - p.x) * yon
-		if dx < 0 or dx > uzaklik:
+		if dx <= 0 or dx > uzaklik or (e.tur == "yaratik" and e.cins == 8):      # yumurtadan çıkan yengeç kabuğa takılmaz
 			continue
 		var y: float = e._y0 - 15.0 if e.tur == "flying_capsule" else e.global_position.y
 		if absf(p.y-y) < 28.0:
@@ -1145,6 +1148,11 @@ func kalabalik_dogdu() -> void:
 
 
 ## Bir düşman yaratır (DusmanKatalogu'nda yoksa sessizce atlar).
+func mermileri_sil() -> void:      # patron ölünce havadaki düşman mermileri
+	for m in get_tree().get_nodes_in_group("dusman_mermisi"):
+		m.queue_free()
+
+
 func dogur(tur: String, p: Vector2, attrs := 0) -> Node:
 	var betik = DusmanKatalogu.betik(tur)
 	if betik == null:
@@ -1370,25 +1378,36 @@ func isabet_efekti(p: Vector2, yon: Vector2, yuzey: int, n := 8, olcek := 1.0) -
 
 
 func yazi(metin: String, p: Vector2, renk := Color.WHITE) -> void:
-	var y := UcanYazi.new()
-	# v5.37: yazı ekran kenarında yarım kalmasın ("VENT BLA" gibi): x görüş alanına sıkıştırılır.
-	var yarim := float(Yazi.width_of(metin)) / 2.0 + 3.0
-	p.x = clampf(p.x, cam.x + yarim, cam.x + VIEW.x - yarim)
-	# v5.37: aynı yerde süzülen başka yazı varsa (ör. "VENT BLAST!" ile
-	# "ROCKET LAUNCHER") yeni yazıyı 10 px yukarı kaydır; üst üste binmesin.
-	for _deneme in 4:
-		var cakisti := false
-		for o in get_tree().get_nodes_in_group("ucan_yazi"):
-			if absf(o.position.y - p.y) < 9.0 and absf(o.position.x - p.x) < 64.0:
-				cakisti = true
-				break
-		if not cakisti:
-			break
-		p.y -= 10.0
+	if tamam:
+		return
+	var aktif: Array[UcanYazi] = []
+	var y: UcanYazi
+	var isi := metin == "AŞIRI ISINDI!" or metin.begins_with("SOĞUTMA ")
+	for eski in get_tree().get_nodes_in_group("ucan_yazi"):
+		if eski.get_parent() != efektler or eski.is_queued_for_deletion():
+			continue
+		var yakin := absf(eski.position.x - p.x) < 80.0
+		if yakin and (eski.metin == metin or (isi and (eski.metin == "AŞIRI ISINDI!" or eski.metin.begins_with("SOĞUTMA ")))):
+			y = eski
+		else:
+			aktif.append(eski)
+	if y:
+		y.tazele(metin, renk)
+	else:
+		if aktif.size() >= 2:
+			var sil: UcanYazi = aktif.pop_front()
+			sil.hide()
+			sil.queue_free()
+		y = UcanYazi.new()
+		y.kur(metin, renk)
+		y.add_to_group("ucan_yazi")
+		efektler.add_child(y)
+	p.x = clampf(p.x, cam.x + y.yarim, cam.x + VIEW.x - y.yarim)
+	p.y = maxf(cam.y + 56.0, p.y - 8.0)
+	for eski in aktif:
+		if absf(eski.position.y - p.y) < 13.0 and absf(eski.position.x - p.x) < y.yarim + eski.yarim:
+			p.y = eski.position.y + (13.0 if eski.position.y < cam.y + 69.0 else -13.0)
 	y.position = p
-	y.kur(metin, renk)
-	y.add_to_group("ucan_yazi")
-	efektler.add_child(y)
 
 
 ## Test botu: girilmemesi gereken sürpriz alanları (tuzak, yanlış yol).

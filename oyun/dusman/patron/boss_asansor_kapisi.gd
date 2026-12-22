@@ -39,8 +39,10 @@ func _kur() -> void:
 		# Salvolar arasında iki taretin ortasından geçilebilsin.
 		ayar.ates.merge({"sayi": 1, "ara": 24}, true)
 		ayar.bomba["sayi"] = 1
-		saldiri_1 = ["ates", "lazer", "yagmur", "bomba"]
-		ayar.yelpaze.merge({"adet": 4, "tekrar": 1}, true)
+		# Üst taret ile alt topun atışları arasına iniş aralığı koy.
+		saldiri_1 = ["ates", "yagmur", "bomba", "lazer"]
+		saldiri_2 = ["yelpaze", "lazer", "bomba", "ates"]
+		ayar.yelpaze.merge({"adet": 3, "tekrar": 1}, true)
 		ayar.lazer.merge({"uyari": 56, "sure": 24}, true)
 	else:
 		# İris açıldığında çağrılan spor ile ışın aynı kaçış yolunu kapatmasın.

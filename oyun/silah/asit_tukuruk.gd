@@ -12,7 +12,6 @@ const ACIK := Color(0.78, 1.0, 0.45)
 var yukleme := 0.0               # 0..1: ağızda şişme (uyarı); 1 = atılmaya hazır
 var yukleniyor := false
 var sahip = null               # yükleme sürerken sahibi ölürse damla söner
-var _kabuk: CollisionShape2D
 
 
 func kur(d, v: Vector2, k: String) -> void:
@@ -21,7 +20,6 @@ func kur(d, v: Vector2, k: String) -> void:
 	_parlak.visible = false
 	for c in get_children():
 		if c is CollisionShape2D:
-			_kabuk = c
 			(c.shape as CircleShape2D).radius = 3.6
 	body_entered.connect(_sicra)
 	z_index = 3

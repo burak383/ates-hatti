@@ -2,6 +2,7 @@
 // mor et lekeleri ve yeşilimsi kenarları (sprite'ın yerel pikselinde,
 // kare kare; düşmanla birlikte hareket eder).
 shader_type canvas_item;
+#include "res://game/piksel_hd.gdshaderinc"
 #include "res://oyun/dusman/kabuk.gdshaderinc"
 uniform bool hd_kabuk = false;
 
@@ -11,7 +12,7 @@ varying vec2 yerel;
 varying vec4 tonu;
 
 void vertex() {
-	yerel = VERTEX;
+	yerel = VERTEX * length(MODEL_MATRIX[0].xy);   // büyük HD doku küçük ölçekle çizilir: leke boyu oyun pikselinde kalsın
 	tonu = COLOR;
 }
 
@@ -28,10 +29,11 @@ float gurultu(vec2 p) {
 }
 
 void fragment() {
-	vec4 c = texture(TEXTURE, UV);
+	bool pik = hd_kabuk && ph_buyuk(TEXTURE,UV);
+	vec4 c = hd_kabuk ? piksel_hd(TEXTURE,UV,0) : texture(TEXTURE, UV);
 	vec3 col = c.rgb;
 	if (c.a > 0.5) {
-		vec2 p = floor(yerel);
+		vec2 p = hd_kabuk ? yerel : floor(yerel);
 		float n = gurultu(p / 4.5 + vec2(0.0, TIME * 0.35));
 		float nabiz = 0.75 + 0.25 * sin(TIME * 5.0 + tohum);
 		float l = dot(c.rgb, vec3(0.33));
@@ -45,7 +47,11 @@ void fragment() {
 		}
 	}
 	if (hd_kabuk && c.a > 0.05) {
-		col = kapla(texture(TEXTURE,UV-vec2(0.,TEXTURE_PIXEL_SIZE.y)),texture(TEXTURE,UV+vec2(0.,TEXTURE_PIXEL_SIZE.y)),texture(TEXTURE,UV+vec2(TEXTURE_PIXEL_SIZE.x,0.)),texture(TEXTURE,UV-vec2(TEXTURE_PIXEL_SIZE.x,0.)),UV,TEXTURE_PIXEL_SIZE,col);
+		if (pik) {
+			col = kapla(ph_yumusak(TEXTURE,UV-vec2(0.,TEXTURE_PIXEL_SIZE.y)),ph_yumusak(TEXTURE,UV+vec2(0.,TEXTURE_PIXEL_SIZE.y)),ph_yumusak(TEXTURE,UV+vec2(TEXTURE_PIXEL_SIZE.x,0.)),ph_yumusak(TEXTURE,UV-vec2(TEXTURE_PIXEL_SIZE.x,0.)),TEXTURE_PIXEL_SIZE*.55,TEXTURE_PIXEL_SIZE,col);
+		} else {
+			col = kapla(texture(TEXTURE,UV-vec2(0.,TEXTURE_PIXEL_SIZE.y)),texture(TEXTURE,UV+vec2(0.,TEXTURE_PIXEL_SIZE.y)),texture(TEXTURE,UV+vec2(TEXTURE_PIXEL_SIZE.x,0.)),texture(TEXTURE,UV-vec2(TEXTURE_PIXEL_SIZE.x,0.)),UV,TEXTURE_PIXEL_SIZE,col);
+		}
 	}
 	COLOR = vec4(col, c.a) * tonu;
 }

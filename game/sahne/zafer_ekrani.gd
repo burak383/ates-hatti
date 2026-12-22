@@ -100,6 +100,7 @@ func _ready() -> void:
 		on = Gorunum.onek(1)
 		asker.material = Gorunum.malzeme(1)
 	Sprites.show(asker, "%s_dur" % on if on in ["o7", "km"] else "%s_02_0" % on)
+	preload("res://game/sahne/vitrin13.gd").goster(asker,Gorunum.secili(1),8)
 	var sure: int = int(ist.get("sure", 0)) / 60
 	var isabet := 0
 	if int(ist.get("atis", 0)) > 0:

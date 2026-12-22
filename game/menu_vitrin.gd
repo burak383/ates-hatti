@@ -46,7 +46,8 @@ func sec(id: String, ad: String, s: int, kac: int) -> void:
 		if not Dil.ingilizce():
 			_y(2,"PERDE I" if acik<=11 else "PERDE II",35,87,Color.WHITE,62)
 	else:
-		resim = load("res://assets/hikaye/k_%s.png"%str(FOTO.get(id,"yorunge")))
+		resim = preload("res://game/sahne/portre13.gd").panel_doku("res://assets/hikaye/k_%s.png"%str(FOTO.get(id,"yorunge")))
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if resim is ImageTexture else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 		_y(0,"%02d / %02d"%[sira+1,toplam],61,8,AC,110)
 		_y(1,ad,61,147,SARI,111)
 		_y(2,"THREE WORLDS" if Dil.ingilizce() else "ÜÇ EVREN",61,171,Color.WHITE,111)

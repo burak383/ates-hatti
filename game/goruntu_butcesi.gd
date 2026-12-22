@@ -48,7 +48,7 @@ func izle(aktif: bool) -> void:
 	pencere += dt
 	if pencere < 1.0:
 		return
-	var hedef := float(EkranHizi.hedef_hz())
+	var hedef := minf(120.0, EkranHizi.hedef_hz() / float(EkranHizi.bolen))    # 144-360 Hz ekranda kalite boşuna düşmesin
 	var fiziksel := DisplayServer.screen_get_refresh_rate()
 	if fiziksel > 1.0:
 		hedef = minf(hedef,fiziksel)

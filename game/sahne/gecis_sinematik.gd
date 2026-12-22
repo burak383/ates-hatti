@@ -78,7 +78,6 @@ const HY := 94.0                # aracın ekran y'si (merkez)
 const GY := 136.0               # aracın altındaki yer noktası (harita)
 const PX := 238.0               # panelin sol kenarı
 const PW := 182.0
-const OKYANUS := Color("0b1d38")
 const YORUNGE := [10, 20, 21]   # bu bölümlere mekikle gidilir (2. perdeden: 20, 21)
 
 var input_source: Callable
@@ -103,7 +102,6 @@ var _perde2 := false
 var _yeni := false              # v5.46: 1. perde haritası (bölüm 1-11'e giden geçişler)
 var _a := Vector2.ZERO          # çıkış yeri (harita pikseli)
 var _b := Vector2.ZERO          # varış yeri
-var _bend := 10.0
 var _zmid := 2.6
 var _z := 3.6
 var _p := Vector2.ZERO          # aracın altındaki harita noktası
@@ -112,13 +110,13 @@ var _rotor := 0.0
 var _satirlar: Array = []       # panel satırları
 var _derece_t := -1
 var _arka_tex: Texture2D        # v5.50: açılış arka planı (null: eski gökyüzü)
+var _gok_serit: ImageTexture
 var _arka_ust := Color.BLACK    # kalkışta üstte açılan boşluğun rengi
 var _panel_tex: Texture2D
 var _madalya: Sprite2D
 var _harf := "C"
 var _bonus := 0
 var _rozet_t0 := 0
-var _tik := 0
 var _parcalar: Array = []       # toz / duman: [pos, vel, ömür, azami, yarıçap, renk]
 var _bulutlar: Array = []       # [x, y, w, h, derinlik]
 var _zemin: Arka
@@ -141,6 +139,39 @@ var _rutbe_y: Yazi
 var _toplam_y: Yazi
 var _basliklar: Array = []
 var _arac_konum := Vector2.ZERO
+var _hd_govde: Node2D
+var _hd_doku: Texture2D
+## v12.14: HD kamyon (assets/hd/kamyon_hd.png, kamyon_on_hd.png): kamyon3 düzeninin 4 kat çözünürlüklü karşılığı.
+const KAMYON_HD_KAT := 8.0
+var _hd_on: Node2D
+var _hd_on_doku: Texture2D
+
+func _hd_gecis_ciz() -> void:
+	var c := _hd_govde
+	match _arac:
+		"heli":
+			c.draw_texture_rect_region(_hd_doku, Rect2(-37,-18,78,36), Rect2(10,1414,1070,492))
+			var r := 14.0 + absf(cos(_rotor*0.8))*26.0
+			c.draw_line(Vector2(13-r,-18),Vector2(13+r,-18),Color("bbcfd6"),1.2)
+		"mekik":
+			c.draw_texture_rect_region(_hd_doku, Rect2(-51,-31,102,60), Rect2(2092,1378,966,578))
+		"tekne":
+			c.draw_texture_rect_region(_hd_doku, Rect2(-88,-12,176,36), Rect2(24,296,1150,232))
+		"kamyon":
+			_kamyon_karesi(c, _hd_doku, _arac_s)
+
+
+func _hd_on_ciz() -> void:
+	_kamyon_karesi(_hd_on, _hd_on_doku, _on_s)
+
+
+# Eski şeridin karesiyle aynı yer ve boy; doku 4 kat çözünürlüklü.
+func _kamyon_karesi(c: Node2D, doku: Texture2D, s: Sprite2D) -> void:
+	var w := doku.get_width() / KAMYON_HD_KAT / s.hframes
+	var h := doku.get_height() / KAMYON_HD_KAT
+	var k := KAMYON_HD_KAT
+	c.draw_texture_rect_region(doku, Rect2(-w / 2.0, -h / 2.0, w, h), Rect2(s.frame * w * k, 0, w * k, h * k))
+
 var _arac_olcek := 1.0
 var _arac_aci := 0.0
 var _arac_gorunur := true
@@ -268,7 +299,6 @@ func _ready() -> void:
 	_a = yer.get(bolum, Vector2(196, 96))
 	_b = yer.get(hedef, yer.get(12, Vector2(228, 112))) if hedef > 0 else yer.get(12, Vector2(228, 112))
 	var mesafe := maxf(_a.distance_to(_b), 40.0)
-	_bend = clampf(mesafe * 0.12, 6.0, 22.0) * (1.0 if bolum % 2 == 0 else -1.0)
 	_zmid = clampf(420.0 / mesafe, 1.9, 2.8)
 	_p = _a
 	_yon = signf(_b.x - _a.x) if absf(_b.x - _a.x) > 0.5 else 1.0
@@ -277,26 +307,44 @@ func _ready() -> void:
 	if not ESKI_GECIS_V550:
 		_panel_tex = load(PANEL_YOL)
 	var ayol := arka_yol(bolum, hedef)
+	if Ayar.evren == 64 and _arac == "mekik" and ayol.is_empty():
+		ayol = ARKA_FIRLATMA
 	if ayol != "":
 		_arka_tex = load(ayol)
 		_arka_ust = _arka_tex.get_image().get_pixel(0, 0)
+		var hd_yol := ayol.replace("res://assets/gecis/", "res://assets/hd/gecis/").replace(".png", ".jpg")
+		if Ayar.evren == 64 and ResourceLoader.exists(hd_yol):
+			var hd_arka := ImageTexture.create_from_image(load(hd_yol))
+			hd_arka.set_size_override(Vector2i(_arka_tex.get_size()))
+			_arka_tex = hd_arka
+		if Ayar.evren == 64:
+			var serit: Image = _arka_tex.get_image()
+			if serit.is_compressed():
+				serit.decompress()
+			serit = serit.get_region(Rect2i(0, 0, serit.get_width(), maxi(2, serit.get_height() / 12)))
+			serit.resize(7, 1, Image.INTERPOLATE_LANCZOS)
+			serit.resize(426, 1, Image.INTERPOLATE_CUBIC)
+			_gok_serit = ImageTexture.create_from_image(serit)
 	_harf = ZaferEkrani.derece_hesap(ist)
 	_bonus = int(ZaferEkrani.BONUS[_harf])
 	# katmanlar (alttan üste)
 	_zemin = Arka.new()
 	_zemin.e = self
 	_zemin.kat = 0
+	if _arka_tex is ImageTexture:
+		_zemin.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_zemin)
 	_harita = Node2D.new()
 	_harita.visible = false
 	var m := Sprite2D.new()
 	m.centered = false
-	m.texture = load(HaritaEkrani.HARITA_A1 if _yeni else "res://assets/hikaye/harita.png")
-	m.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if _yeni:   # v5.46: harita geçişte 2.6-3.6x yakın çekildiği için 3x çözünürlüklü sürüm (bulanık görünmesin)
-		m.texture = load("res://assets/hikaye/harita_a1_hd.png")
-		m.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		m.scale = Vector2.ONE / 3.0
+	m.texture = HaritaEkrani.doku(_yeni)
+	m.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if Ayar.evren == 64 else CanvasItem.TEXTURE_FILTER_NEAREST
+	m.scale = Vector2(426, 240) / m.texture.get_size()
+	m.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR     # kenara yaklaşınca haritanın dışı boş kalmaz
+	m.region_enabled = true
+	m.region_rect = Rect2(m.texture.get_size() * -0.5, m.texture.get_size() * 2.0)
+	m.position = Vector2(-213, -120)
 	_harita.add_child(m)
 	add_child(_harita)
 	_rota = _katman(1)
@@ -322,6 +370,30 @@ func _ready() -> void:
 		_on_s.texture = load(KAMYON_ON_YOL if _arac == "kamyon" else TEKNE_ON_YOL)
 		_on_s.hframes = ON_N
 		add_child(_on_s)
+	if Ayar.evren == 64 and _arac == "kamyon" and _on_s != null:
+		_hd_doku = load("res://assets/hd/kamyon_hd.png")
+		_hd_on_doku = load("res://assets/hd/kamyon_on_hd.png")
+		_hd_govde = Node2D.new()
+		_hd_govde.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_hd_govde.draw.connect(_hd_gecis_ciz)
+		_arac_s.self_modulate = Color.TRANSPARENT
+		_arac_s.add_child(_hd_govde)
+		_hd_on = Node2D.new()
+		_hd_on.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_hd_on.draw.connect(_hd_on_ciz)
+		_on_s.self_modulate = Color.TRANSPARENT
+		_on_s.add_child(_hd_on)
+	elif Ayar.evren == 64 and _arac in ["tekne","mekik","heli"]:
+		_hd_doku = load("res://assets/hd/arac06.png")
+		_hd_govde = Node2D.new()
+		_hd_govde.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_hd_govde.draw.connect(_hd_gecis_ciz)
+		_arac_s.self_modulate = Color.TRANSPARENT
+		if _arac == "tekne":
+			_on_s.self_modulate = Color.TRANSPARENT
+			_on_s.add_child(_hd_govde)
+		else:
+			_arac_s.add_child(_hd_govde)
 	_bulut_on = _katman(3)
 	_cerceve = _katman(4)
 	_bulutlari_dagit()
@@ -353,6 +425,7 @@ func _askerleri_kur() -> void:
 		var s := Sprites.make_sprite()
 		s.material = Gorunum.malzeme(i + 1)       # v5.41: oyuncunun seçtiği görünüm (palet / ton)
 		add_child(s)
+		s.set_meta("oyuncu",i+1)
 		_askerler.append([s, i * (10 if _yerli() else 16), 0])
 	if _yerli():
 		_zamanlari_hesapla()
@@ -720,8 +793,8 @@ static func rota_nokta(bol: int, hed: int, yeni: bool, s: float) -> Vector2:
 	var yer: Dictionary = HaritaEkrani.yer_tablosu(yeni)
 	var a: Vector2 = yer.get(bol, Vector2(196, 96))
 	var b: Vector2 = yer.get(hed, yer.get(12, Vector2(228, 112))) if hed > 0 else yer.get(12, Vector2(228, 112))
-	if yeni and hed == bol + 1 and HaritaEkrani.ROTA1.has(bol):
-		var pts: Array = HaritaEkrani.yol(bol)
+	if hed == bol + 1 and HaritaEkrani.rota(yeni).has(bol):
+		var pts: Array = HaritaEkrani.yol(bol, yeni)
 		return HaritaEkrani.yol_nokta(pts, HaritaEkrani.yol_boy(pts) * s)
 	var bend := clampf(maxf(a.distance_to(b), 40.0) * 0.12, 6.0, 22.0) * (1.0 if bol % 2 == 0 else -1.0)
 	var c := (a + b) * 0.5 + (b - a).orthogonal().normalized() * bend
@@ -768,6 +841,12 @@ func _arac_guncelle() -> void:
 	_arac_s.flip_h = _yon < 0.0 and ucuyor
 	if _yerli():
 		_yerli_katmanlari()
+	if _hd_govde:
+		_hd_govde.scale.x = -1.0 if _arac_s.flip_h else 1.0
+		_hd_govde.queue_redraw()
+	if _hd_on:
+		_hd_on.scale.x = -1.0 if _on_s.flip_h else 1.0
+		_hd_on.queue_redraw()
 	_ip_guncelle()
 
 
@@ -1022,6 +1101,25 @@ func _askerleri_guncelle() -> void:
 
 
 ## Mekik: kapıya koşup sıçrar, içeri girer; hedefte ipten iner.
+func _asker_kare(s: Sprite2D, anahtar: String, ters := false) -> void:
+	var no := int(s.get_meta("oyuncu",1))
+	var n := 8
+	if "_merdiven_" in anahtar:
+		n = 16 + (_t/6)%4
+	elif "_kos" in anahtar or anahtar.ends_with("_02_0"):
+		n = ((_t+no*11)/4)%8
+	elif "_inis" in anahtar or "_23_" in anahtar:
+		n = 11
+	elif "_zipla" in anahtar:
+		n = 12
+	elif "_01_" in anahtar:
+		n = 13
+	if preload("res://game/sahne/vitrin13.gd").goster(s,Gorunum.secili(no),n,ters):
+		s.show()
+	else:
+		Sprites.show(s,anahtar,ters)
+
+
 func _asker_mekik(s: Sprite2D, i: int, gec: int) -> void:
 	var t0 := T_BINIS + gec
 	if _t < t0:
@@ -1031,12 +1129,12 @@ func _asker_mekik(s: Sprite2D, i: int, gec: int) -> void:
 	var x := 30.0 - gec * 0.4 + (_t - t0) * 2.6
 	var son := kapi_x - 4.0
 	if x < son - 16.0:
-		Sprites.show(s, _kare_anahtar(true, i))
+		_asker_kare(s, _kare_anahtar(true, i))
 		s.position = Vector2(x, _zy - 18.0)
 		s.scale = Vector2.ONE
 	elif x < son:
 		var q := (x - (son - 16.0)) / 16.0
-		Sprites.show(s, _kare_anahtar(true, i))
+		_asker_kare(s, _kare_anahtar(true, i))
 		s.position = Vector2(x, _zy - 18.0 - 18.0 * q - 6.0 * sin(PI * q))
 		s.scale = Vector2.ONE
 	elif _t < T_IP + 18 + gec:
@@ -1056,7 +1154,7 @@ func _asker_heli(s: Sprite2D, i: int, gec: int) -> void:
 	var tut := 250.0 - 2.0                 # ipin yerdeki x'i
 	var t_tut := t0 + int((tut - (30.0 - gec * 0.4)) / hiz)
 	if _t < t_tut:
-		Sprites.show(s, _kare_anahtar(true, i))
+		_asker_kare(s, _kare_anahtar(true, i))
 		s.position = Vector2(xr, _zy - 18.0)
 		s.scale = Vector2.ONE
 		return
@@ -1072,7 +1170,7 @@ func _asker_heli(s: Sprite2D, i: int, gec: int) -> void:
 		var k := "pg_merdiven_%d_0" % ((_t / 6) % 4)
 		if Gorunum.onek(i + 1) != "pg" or not Sprites.has(k):
 			k = _kare_anahtar(false, i)
-		Sprites.show(s, k)
+		_asker_kare(s, k)
 		var ol := clampf(_arac_olcek / 2.0, 0.62, 1.0)
 		s.scale = Vector2(ol, ol)
 		s.position = Vector2(p.x, p.y - 12.0 * ol)
@@ -1092,7 +1190,7 @@ func _asker_ip_kay(s: Sprite2D, i: int, gec: int) -> void:
 	var k := "pg_merdiven_%d_0" % ((_t / 6) % 4)
 	if q >= 1.0 or Gorunum.onek(i + 1) != "pg" or not Sprites.has(k):
 		k = _kare_anahtar(false, i)
-	Sprites.show(s, k)
+	_asker_kare(s, k)
 	s.scale = Vector2(0.62, 0.62)
 	s.position = Vector2(p.x + (i * 9.0 - (4.0 if iki else 0.0)) * q, p.y - 18.0 * 0.62)
 
@@ -1100,7 +1198,7 @@ func _asker_ip_kay(s: Sprite2D, i: int, gec: int) -> void:
 ## Komandoyu verilen ayak noktasına, anahtar ve ezilme / uzama çarpanıyla yerleştirir
 ## (ayak yerinde kalır: ölçek ayağın 18 px üstündeki dönme noktasından uygulanır).
 func _poz(s: Sprite2D, ayak: Vector2, anahtar: String, ters: bool, ol: float, sx := 1.0, sy := 1.0) -> void:
-	Sprites.show(s, anahtar, ters)
+	_asker_kare(s, anahtar, ters)
 	s.scale = Vector2(ol * sx, ol * sy)
 	s.position = ayak - Vector2(0.0, 18.0 * ol * sy)
 
@@ -1264,7 +1362,7 @@ func _yazilari_guncelle(ilk: bool) -> void:
 			var g2 := Dil.cevir("DÜNYA GÜVENDE.")
 			_gorev.text = g2.substr(0, mini(g2.length(), int(u * 0.9)))
 	_ipucu.text = ""
-	if _t > ATLA_SON and _t < T_BIT - 40:
+	if _t > ATLA_SON and _t < T_BIT - 40 and not (_telsiz_k != null and _telsiz_k.visible and _telsiz_k.modulate.a > 0.05):      # telsiz kutusunun altında kalmasın
 		_ipucu.text = "ZIPLA / ATEŞ: HIZLANDIR" if _hiz == 1 else "ZIPLA / ATEŞ: GEÇ"
 	# panel
 	var sayiyor := false
@@ -1430,6 +1528,14 @@ class Arka extends Node2D:
 				y -= 12.0
 				draw_rect(Rect2(0, y, W, 12), e._arka_ust.lerp(koyu, clampf((dy - y) / 160.0, 0.0, 1.0)))
 		draw_texture(e._arka_tex, Vector2(0, dy))
+		if dy > 0.0 and e._gok_serit != null:
+			# HD: açılan gökyüzü, resmin üst kenarının yumuşatılmış renkleriyle sürer ve resme erir
+			var ko := Color("120a22") if e._perde2 else Color("2a1e4a")
+			for i in 48:
+				var sy := dy + 34.0 - (i + 1) * (dy + 34.0) / 48.0
+				var ust := clampf((dy - sy) / 160.0, 0.0, 1.0)
+				var alfa := smoothstep(dy + 34.0, dy - 2.0, sy)
+				draw_texture_rect(e._gok_serit, Rect2(0, sy, W, (dy + 34.0) / 48.0), false, Color(Color.WHITE.lerp(ko * 1.6, ust * 0.6), alfa))
 		if e._arac == "tekne":
 			var zy: float = e._zy
 			for k in 10:
@@ -1467,7 +1573,10 @@ class Arka extends Node2D:
 			var c2: Color = q[5]
 			c2.a *= a
 			var r: float = q[4] * (1.0 + (1.0 - a))
-			draw_rect(Rect2((q[0] as Vector2).x - r, (q[0] as Vector2).y - r, r * 2, r * 2), c2)
+			if Ayar.evren == 64:
+				CizHD.bulut(self, q[0], r * 1.7, c2)
+			else:
+				draw_rect(Rect2((q[0] as Vector2).x - r, (q[0] as Vector2).y - r, r * 2, r * 2), c2)
 
 	# ---- uçuş yolu + hedef işareti (ekran uzayında)
 	func _rota() -> void:
@@ -1479,10 +1588,10 @@ class Arka extends Node2D:
 		# şimdiye kadarki yol (kesik çizgi; yeni haritada uçulan gerçek yol)
 		for n in range(bas, e.bolum):
 			if Y.has(n) and Y.has(n + 1):
-				if e._yeni:
+				if e._yeni or Ayar.evren == 64:
 					var o: Vector2 = e.ekran(Y[n])
 					for i in range(1, 25):
-						var q: Vector2 = e.ekran(GecisSinematik.rota_nokta(n, n + 1, true, i / 24.0))
+						var q: Vector2 = e.ekran(GecisSinematik.rota_nokta(n, n + 1, e._yeni, i / 24.0))
 						_nokta_cizgi(o, q, Color(0.95, 0.92, 0.85, 0.7), 6)
 						o = q
 				else:
@@ -1534,12 +1643,22 @@ class Arka extends Node2D:
 			e._puf(self, Vector2(HX + 4, GY + 2), 28.0 * e._arac_olcek, 4.0, g)
 
 	func _isaret(p: Vector2, c: Color, r: int) -> void:
+		if Ayar.evren == 64:
+			CizHD.pul(self, p, r + 1.6, c)
+			return
 		draw_rect(Rect2(p - Vector2(r + 1, r + 1), Vector2(r * 2 + 3, r * 2 + 3)), Color("05030a"))
 		draw_rect(Rect2(p - Vector2(r, r), Vector2(r * 2 + 1, r * 2 + 1)), c)
 
 	func _nokta_cizgi(a: Vector2, b: Vector2, c: Color, adim: int) -> void:
 		var d := a.distance_to(b)
 		var n := int(d / 2.0)
+		if Ayar.evren == 64:
+			for i in range(0, n, 4 if adim > 4 else 2):
+				var p1 := a.lerp(b, i * 2.0 / maxf(d, 1.0))
+				var p2 := a.lerp(b, minf((i + 2) * 2.0 / maxf(d, 1.0), 1.0))
+				draw_line(p1, p2, Color(0.02, 0.01, 0.04, c.a), 3.2, true)
+				draw_line(p1, p2, c, 1.6, true)
+			return
 		for i in n:
 			if (i / 2) % 2 == 1 and adim > 4:
 				continue
@@ -1657,6 +1776,11 @@ class Arka extends Node2D:
 
 ## Yumuşak kenarlı, satır satır çizilen elips (bulut, güneş, gölge, toz).
 func _puf(c: CanvasItem, p: Vector2, w: float, h: float, col: Color) -> void:
+	if Ayar.evren == 64:
+		c.draw_set_transform(p, 0.0, Vector2(1.0, h / maxf(w, 0.1)))
+		CizHD.bulut(c, Vector2.ZERO, w * 1.25, col)
+		c.draw_set_transform(Vector2.ZERO)
+		return
 	var r := int(h)
 	var i := -r
 	while i <= r:

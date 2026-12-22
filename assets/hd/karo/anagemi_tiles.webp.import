@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dj3x2xs8bs8hb"
+path="res://.godot/imported/anagemi_tiles.webp-c5a8b53169ad5924fbb19f0c3c9cf228.image"
+
+[deps]
+
+source_file="res://assets/hd/karo/anagemi_tiles.webp"
+dest_files=["res://.godot/imported/anagemi_tiles.webp-c5a8b53169ad5924fbb19f0c3c9cf228.image"]
+
+[params]
+

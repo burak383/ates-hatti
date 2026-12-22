@@ -46,7 +46,6 @@ var _pencere_bakildi := {}
 var iz_yaz := OS.get_cmdline_user_args().has("--bot-iz")
 var _frame := -1
 var _last := 0
-var lv_oyuncu = null
 var no := 1:
 	set(v):
 		no = v
@@ -203,7 +202,6 @@ func _yuru(d, p) -> int:
 			_dus_basladi(plan[0], plan_bas)
 			return _hamle_devam(d, p)
 		return _havada(d, p)
-	lv_oyuncu = p
 	var k := harita.dugum(p.global_position.x, p.global_position.y)
 	if _hareketli_zeminde(p) and plan.is_empty() and harita.kenarlar(k).is_empty():
 		# asansörde / kayan platformda, buradan hamle yok: binip bekle

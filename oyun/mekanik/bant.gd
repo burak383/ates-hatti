@@ -18,10 +18,9 @@ func kur_mekanik() -> void:
 	# zeminin 1 px üstünde: ayak bantta dursun, alttaki karoda değil
 	position.y -= 1.0
 	constant_linear_velocity = Vector2(_itme, 0)
-	var tex: Texture2D = load("res://assets/v36/mekanik/bant.png")
 	for i in n:
 		var s := Sprite2D.new()
-		s.texture = tex
+		Sprites.mekanik_ver(s, "bant")
 		s.centered = false
 		s.region_enabled = true
 		s.position = Vector2(i * 16, 0)

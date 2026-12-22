@@ -440,10 +440,6 @@ func stop_song() -> void:
 	music.stop()
 
 
-func song_playing() -> bool:
-	return music.playing
-
-
 ## Applies the volumes chosen in the AYARLAR menu.
 func ayarla() -> void:
 	sfx_volume_db = Ayar.db(Ayar.ses_efekt)

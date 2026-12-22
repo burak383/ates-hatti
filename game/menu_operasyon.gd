@@ -43,13 +43,15 @@ func _sec(h: int) -> void:
 	n = wrapi(h,1,22)
 	saat = 0
 	evre = 1 if n<=11 else 2
-	belge = load(HaritaEkrani.HARITA_A1 if evre==1 else "res://assets/hikaye/harita.png")
+	belge = HaritaEkrani.doku(evre==1)
 	var brifing := Hikaye.brifing(n)
 	if not brifing.is_empty():
 		var yol := "res://assets/hikaye/k_%s.png"%str(brifing[0].resim)
 		if Dil.ingilizce() and ResourceLoader.exists(yol.replace(".png","_en.png")):
 			yol = yol.replace(".png","_en.png")
-		mini = load(yol) if ResourceLoader.exists(yol) else belge
+		mini = preload("res://game/sahne/portre13.gd").panel_doku(yol)
+		if mini == null:
+			mini = belge
 	else:
 		mini = belge
 	var renk := RENK if n<=acik else GRI

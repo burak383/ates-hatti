@@ -331,8 +331,18 @@ class ArenaKatmani extends Node2D:
 			if pencere>0:
 				var alt := (bolge-position).round()
 				var ton:Color = [renk,Color("74eaf8"),Color("87feab"),Color("ffc151")][kademe]
-				draw_rect(Rect2(alt-Vector2(23,26),Vector2(46,26)),Color(ton,0.12))
-				draw_rect(Rect2(alt-Vector2(23,3),Vector2(46,3)),Color("142239"))
+				if Ayar.evren == 64:
+					# İstasyon sol kenarda kalır, ortada duran oyuncuyu kapatmaz.
+					var acik := maxi(tut[0],tut[1]) > 0
+					var boy := Vector2(16,12) if acik else Vector2(16,9)
+					var kesit := Rect2(262,37,228,184) if acik else Rect2(11,94,228,127)
+					SilahKapsul.parca(self,Rect2(alt-Vector2(22,3+boy.y),boy),kesit,ton.lightened(0.6))
+					if kademe == 2:
+						SilahIkon.hd_ciz(self,"kalkan",Rect2(alt-Vector2(19,25),Vector2(10,10)))
+				else:
+					draw_rect(Rect2(alt-Vector2(23,26),Vector2(46,26)),Color(ton,0.12))
+				if Ayar.evren != 64 or maxi(tut[0],tut[1]) > 0:
+					draw_rect(Rect2(alt-Vector2(23,3),Vector2(46,3)),Color("142239"))
 				draw_rect(Rect2(alt-Vector2(23,3),Vector2(46*maxi(tut[0],tut[1])/20.0,3)),ton)
 				for dx in [-23,22]:
 					draw_rect(Rect2(alt+Vector2(dx,-15),Vector2(2,15)),ton)
@@ -342,7 +352,10 @@ class ArenaKatmani extends Node2D:
 					draw_rect(Rect2(x,98+k*10,3,6),c if k<=int(4*patron.hp/maxi(1,patron.max_hp)) else Color("303749"))
 			if pil_t>0:
 				var u := (pil-position).round()
-				draw_rect(Rect2(u-Vector2(5,5),Vector2(10,10)),Color("102537"))
+				if Ayar.evren == 64:
+					SilahKapsul.parca(self,Rect2(u-Vector2(12,8),Vector2(24,16)),Rect2(3,296,246,154))
+				else:
+					draw_rect(Rect2(u-Vector2(5,5),Vector2(10,10)),Color("102537"))
 				draw_rect(Rect2(u-Vector2(4,1),Vector2(8,2)),renk)
 				draw_rect(Rect2(u-Vector2(1,4),Vector2(2,8)),renk)
 		if evre==2 and t<38 and not Erisim.sakin():
@@ -452,14 +465,6 @@ func _eski_kur() -> void:
 	kutular(0, Rect2(-1, -1, 2, 2), Rect2(-1, -1, 2, 2))
 	govde_kutu.monitorable = false
 	ekrandan_cikinca_git = false
-
-
-func apply_velocity() -> void:
-	pos += vel
-
-
-func _duvar(x: float, y: float) -> bool:
-	return dunya.fizik.kati_mi(floori(x) >> 4, floori(y) >> 4)
 
 
 ## Ölüm bittikten sonra (son patronlar için VeriPatronu kullanır).
@@ -630,17 +635,6 @@ func dunya_kutu(r: Rect2) -> Rect2:
 		r = Rect2(-r.position.x - r.size.x, r.position.y, r.size.x, r.size.y)
 	r.position += pos
 	return r
-
-
-## Bu kutu (sağa bakarken) bir oyuncuya değiyor mu? Değiyorsa vurur.
-func vur_oyuncu(r: Rect2, sebep: String) -> bool:
-	var k := dunya_kutu(r)
-	var oldu_ := false
-	for o in dunya.oyuncular:
-		if o.canli() and k.intersects(o.govde_rect()):
-			o.vur(sebep)
-			oldu_ = true
-	return oldu_
 
 
 func vurdu_mu(r: Rect2) -> bool:
@@ -829,8 +823,7 @@ func _start_death() -> void:
 	# v5.21 ARCADE puan çarpanı
 	dunya.carpan =minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
 	_play("Death", 7, false)
-	for e in get_tree().get_nodes_in_group("dusman_mermisi"):
-		e.queue_free()
+	dunya.mermileri_sil()
 	for e in get_tree().get_nodes_in_group("dusman"):
 		if e != self and e.tur in ["kaya_tasi", "shockwave", "grenade"]:
 			e.queue_free()
@@ -893,4 +886,23 @@ func _ciz_patron() -> void:
 		serit.sola = facing_left
 		serit.goster(anim, i)
 	warn.visible = warn_t > 0 and Erisim.bit(warn_t, 2) == 0
-	warn.position = Vector2(-8, govde.position.y - 26)
+	# Gövde kutusu alçak bir şerit olan patronlarda da ünlem çizimin üstünde, ekranın içinde dursun.
+	var ust := govde.position.y if gorunur_kutu.size == Vector2.ZERO else minf(govde.position.y, gorunur_kutu.position.y)
+	warn.position = Vector2(-8, maxf(ust - 26, dunya.cam.y + 44 - pos.y))
+
+
+## Bir parça patladı: sarsıntı, puan, ses. Son parçaysa patronu öldürür ve true döner.
+func _son_parca_mi(pp: PatronParcasi) -> bool:
+	dunya.donma(4, "parca_yikim")    # v5.35: 4 karelik donma
+	dunya.puan_ekle(2500)
+	dunya.salla(10 / 60.0)
+	dunya.ses("big_explosion")
+	var kalan := 0
+	for q in parcalar:
+		kalan += q.hp
+	if kalan <= 0:
+		hp = 0
+		_start_death()
+		return true
+	dunya.hud.not_goster("%s PATLADI!" % pp.ad)
+	return false

@@ -14,6 +14,12 @@ varying vec4 ton;
 void vertex() {
 	ton = COLOR;
 }
+float yanik(vec2 p){
+	vec2 i=floor(p),f=fract(p);
+	f=f*f*(3.-2.*f);
+	vec4 h=fract(sin(vec4(dot(i,vec2(12.9,78.2)),dot(i+vec2(1.,0.),vec2(12.9,78.2)),dot(i+vec2(0.,1.),vec2(12.9,78.2)),dot(i+1.,vec2(12.9,78.2))))*43758.5);
+	return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
+}
 void fragment() {
 	vec2 p = UV * vec2(textureSize(TEXTURE,0));
 	// Yerel hareket yalnız doku örneğine uygulanır. Özgün p, hasar
@@ -59,7 +65,8 @@ void fragment() {
 		}
 	}
 	vec2 uv = zirh_uv(q);
-	vec4 c = texture(TEXTURE,uv);
+	// Atlas hücresinin dışında uv sabittir; türev p'den alınır ki sınırda küçük mip seçilip çizgi çıkmasın.
+	vec4 c = textureGrad(TEXTURE,uv,dFdx(p)*.0035,dFdy(p)*.0035);
 	if (zirh_no>=17 && c.a<0.08) {c.a=0.;}
 	if (zirh_no == 16) {
 		float luma = dot(c.rgb,vec3(0.299,0.587,0.114));
@@ -84,20 +91,27 @@ void fragment() {
 	float kirik = (1.0-smoothstep(0.02,0.16,cizgi))*smoothstep(0.25,0.85,hasar);
 	c.rgb *= 1.0-0.60*hasar;
 	c.rgb += (((zirh_no >= 8 && zirh_no <= 20) || zirh_no==27) ? vec3(.25,.88,.41) : vec3(0.9,0.20,0.025))*kirik;
-	if (zirh_no >= 2 && ((kayip.x >= 1.0 && d1 < 7.0) || (kayip.y >= 1.0 && d2 < 7.0) || (motor>=1. && d3<12.))) {
-		c.rgb *= vec3(0.21,0.12,0.10);
+	if (zirh_no >= 2 && (kayip.x >= 1.0 || kayip.y >= 1.0 || motor>=1.)) {
+		// Kopan parçanın yerinde kenarı düzensiz is lekesi
+		float leke = (yanik(p*.31)-.5)*7.;
+		float is = max(max(step(1.,kayip.x)*(1.-smoothstep(3.,10.,d1+leke)),step(1.,kayip.y)*(1.-smoothstep(3.,10.,d2+leke))),step(1.,motor)*(1.-smoothstep(5.,16.,d3+leke)));
+		c.rgb *= mix(vec3(1.),vec3(0.21,0.12,0.10),is);
 	}
 	if (kayip.x>=1. && (zirh_no==4 || zirh_no==5 || zirh_no==7)) {
 		// Yalnızca dışarı taşan namlu parçalanır. Bacaklar yerinde kalır.
 		float kenar = zirh_no==4 ? 70. : (zirh_no==5 ? 146. : 145.);
 		float kopuk = p.x-kenar+sin(p.y*1.38)*1.29;
-		if (zirh_no!=4 || p.y<66.) {
+		if (zirh_no==7 || p.y<(zirh_no==4 ? 66. : 166.)) {
 			c.a *= 1.-smoothstep(-.5,.8,kopuk);
 			c.rgb += vec3(.85,.23,.04)*smoothstep(-2.,-.3,kopuk);
 		}
 	}
-	vec2 karo = floor(p/vec2(9.0,7.0));
-	float sira = fract(sin(dot(karo,vec2(12.93,43.19)))*1543.9);
-	c.a *= 1.0-smoothstep(sira*0.8,sira*0.8+0.2,cokme);
+	if (cokme>0.) {
+		// Gövde düzensiz bir kor çizgisiyle yanarak erir.
+		float k = yanik(p*.075)*.62+yanik(p*.21)*.38-(cokme*1.2-.1);
+		c.rgb = mix(c.rgb,(((zirh_no>=8 && zirh_no<=20) || zirh_no==27) ? vec3(.5,1.,.35) : vec3(1.,.55,.16)),(1.-smoothstep(.02,.1,k))*.9);
+		c.rgb *= mix(1.,.3+.7*smoothstep(.05,.3,k),step(.1,k));
+		c.a *= smoothstep(0.,.03,k);
+	}
 	COLOR = c * ton;
 }

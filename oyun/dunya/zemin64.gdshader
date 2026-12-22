@@ -32,7 +32,7 @@ float yonga(vec2 p){
 void fragment(){
 	vec2 p = konum;
 	float d = UV.x;
-	float granit = dag(floor(p*2.));
+	float granit = yonga(p*3.1);
 	float damar = yonga(p*.38);
 	vec3 c = golge.rgb;
 	float s = 1.-smoothstep(0.,27.,d);

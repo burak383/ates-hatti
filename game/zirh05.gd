@@ -150,8 +150,8 @@ func guncelle(parcalar: Array, son: bool) -> void:
 		olum = 0
 		kaplama.set_shader_parameter("cokme",0.0)
 	if son:
-		olum = mini(olum+1,64)
-		kaplama.set_shader_parameter("cokme",0.0 if Erisim.sakin() else clampf((olum-8)/56.0,0,1))
+		olum = mini(olum+1,150)
+		kaplama.set_shader_parameter("cokme",0.0 if Erisim.sakin() else clampf((olum-24)/126.0,0,1))
 	if not kirinti.is_empty():
 		for j in range(kirinti.size()-1,-1,-1):
 			var k: Array = kirinti[j]

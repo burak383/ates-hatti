@@ -32,7 +32,6 @@ func kur() -> void:
 	_hedef_y = _ev.y
 	_t = randi() % 40
 	_bekle = ilk_ates(90)
-	sprite.z_index = -1
 	_onc = global_position
 	kareli_olum = true
 
@@ -49,7 +48,7 @@ func davran(_delta: float) -> void:
 		_duruyor -= 1
 		if _duruyor == 14 and o:
 			for off in [-6.0, 6.0]:
-				nisanla_ates(global_position + Vector2(off, 8), 1)
+				nisanla_ates(global_position + Vector2(-14 if _sola else 14, -10 + off * 0.5), 1)
 	else:
 		if o and _t % 50 == 0:
 			_hedef_y = clampf(hedef_noktasi(o).y - 40, _ev.y - 90, _ev.y + 60)
@@ -99,6 +98,8 @@ func _ciz() -> void:
 		anahtar = "orumcek_olum_%d%s" % [i, "_s" if soluk else ""]
 		if t == 0 and i == OLUM_PATLAMA:
 			var p := global_position + Vector2(0, 2)
+			if Ayar.evren == 64:
+				dunya.patlama(p, false, true)
 			if Parcacik.aktif != null:
 				Parcacik.parca(p, Vector2.UP, 5, Parcacik.PALET_CELIK, 1.0)
 				Parcacik.kivilcim(p, Vector2.UP, 6, Color(0.55, 1.0, 0.35))

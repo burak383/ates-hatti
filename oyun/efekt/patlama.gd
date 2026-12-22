@@ -112,7 +112,7 @@ func _evren_ayarla(hd: bool) -> void:
 	_sprite.texture = _atlas06() if hd else Sprites.atlas
 	_sprite.region_enabled = true
 	_sprite.region_filter_clip_enabled = hd
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if hd else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if hd else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	_sprite.show()
 
 func _physics_process(_delta: float) -> void:

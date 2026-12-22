@@ -61,34 +61,6 @@ static func bit(t: int, kayma: int) -> int:
 	return (t >> kayma) & 1
 
 
-## bit(t, kayma) == 0 mı (çoğu "göster / gizle" yanıp sönmesi).
-static func yanip(t: int, kayma: int) -> bool:
-	return bit(t, kayma) == 0
-
-
-## Yanıp sönen şeyin alfa'sı: normalde `1.0 if bit else alt` (sert), YUMUŞAK'ta
-## aynı hızda değil, 1,2 saniyelik bir döngüyle `alt` ile 1 arasında sinüs.
-static func alfa(t: int, kayma: int, alt := 0.35) -> float:
-	if not Ayar.yanip_yumusak:
-		return 1.0 if (t >> kayma) & 1 else alt
-	return lerpf(alt, 1.0, 0.5 - 0.5 * cos(float(t) * TAU / 72.0))
-
-
-## Dokunulmazlık gibi "bir süre korunuyorsun" göstergesinin görünürlük alfa'sı.
-## Normalde kareler arası sert yanıp sönme (1 kare görünür, 1 kare gizli, yani 30 Hz:
-## eski oyun gibi); YUMUŞAK'ta sabit yarı saydam, yavaş (yaklaşık 1 Hz) nabızla.
-static func dokunulmaz_alfa(kare: int) -> float:
-	if not Ayar.yanip_yumusak:
-		return 1.0 if kare & 1 == 0 else 0.0
-	return 0.5 + 0.2 * (0.5 - 0.5 * cos(float(kare) * TAU / 60.0))
-
-
-## Sert kızıl-beyaz geçişi sakinleştirir: `c` rengini `taban`a doğru çeker
-## (flaş kademesine göre). KAPALI: tamamen taban.
-static func renk_flas(taban: Color, c: Color) -> Color:
-	return taban.lerp(c, flas_carpan())
-
-
 ## Parça / gövde parlaması için beyaza doğru çarpan renk (Color(2.4,2.4,2.4) gibi).
 static func parlak_renk(c: Color) -> Color:
 	return Color.WHITE.lerp(c, flas_carpan())
@@ -122,11 +94,6 @@ static func kucuk_patlama_rengi(i: int) -> Color:
 			FLAS_KAPALI:
 				return Color(0.75, 0.52, 0.4)
 	return Color.WHITE
-
-
-## ARKA PLAN EFEKTLERİ: SAKİN iken `normal` yerine `sakin` değeri.
-static func arka(normal, sakin_deger):
-	return sakin_deger if Ayar.arka_sakin else normal
 
 
 # ----------------------------------------------------- EPİLEPSİ GÜVENLİ MOD ----

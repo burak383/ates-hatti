@@ -145,7 +145,10 @@ func _isin(m: Vector2, eksen: float, sapma_derece: float, boy: float, renk: Colo
 
 
 func _nokta(p: Vector2, c: Color) -> void:
-	draw_rect(Rect2(p.floor(), Vector2.ONE), c)
+	if Ayar.evren == 64:
+		draw_circle(p, 0.7, c, true, -1.0, true)
+	else:
+		draw_rect(Rect2(p.floor(), Vector2.ONE), c)
 
 
 func _cizim(m: Vector2, ea: float, kimlik: String, renk: Color, sev: int, kare: int, toplam: int) -> void:

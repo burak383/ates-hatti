@@ -16,8 +16,6 @@ const DX_ESKI := [0, 0, -1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
 const IDX_YENI := [0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 7, 7]
 const DX_YENI := [-2, -3, -4, -2, -3, -4, 2, 0, 0, -2, 0, -1, -2, -3, -4, 0, -1, -2, -3, -4, 1, 0, -1, 0, -1, -2, -3, -4, 0, -1]
 const DX_U := [0, -1, -2, 0, -1, -2, 0, 0, -2, -2, 3, 2, 1, 0, -1, 0, -1, -2, -3, -4, 2, 2, 0, 0, -1, -2, -3, -4, -2, -4]
-## Temas başlangıç kareleri ve "iki ayak altta" duruş kareleri (yalnız eski 40 karelik tablo).
-const DURUS := [0, 20]
 
 
 ## v5.53 P7: ayağın yere BASTIĞI kareler (yeni 8 karelik koşuda ayak çıkarılan kareler 3 ve 7: ayak yeni, gövdenin önünde

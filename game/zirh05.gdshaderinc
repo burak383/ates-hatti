@@ -32,7 +32,7 @@ vec2 zirh_uv(vec2 p) {
 	vec2 q;
 	// HD organik gövdeler. Dinlenme karesinde silah, organ ve zemin çapaları.
 	if (zirh_no==8) {
-		q = vec2(550.,300.) + (p-vec2(122.,60.))*vec2(4.22,p.y<60. ? 4.5 : 3.85);
+		q = vec2(550.,300.) + (p-vec2(122.,60.))*vec2(4.22,p.y<60. ? 4.5 : 3.23);   // karın çimene değer: taban 135
 		return hucre06(q,vec4(2.,2.,624.,604.));
 	}
 	if (zirh_no==9) {

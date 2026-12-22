@@ -50,7 +50,7 @@ func davran(delta: float) -> void:
 		else:
 			global_position.x = move_toward(global_position.x, hedef, (tv + 60.0) * delta)
 	global_position.y = NehirOrtak.su_y(dunya, global_position.y) + sin(_t * 0.09) * 1.0
-	_resim.texture = load(_klasor + "/dusman_botu_%d.png" % ((_t >> 4) & 1))
+	NehirOrtak.doku_ver(_resim, _klasor + "/dusman_botu_%d.png" % ((_t >> 4) & 1))
 	# ateş: namlu botun önünde (solda)
 	_ates -= 1
 	var sx: float = global_position.x - dunya.cam.x

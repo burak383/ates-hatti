@@ -23,6 +23,7 @@ func kur() -> void:
 	add_child(_alev)
 	_alan = tehlike(Rect2(-6, -62, 12, 62), "alev_jeti")
 	anahtar = "jet_agiz"
+	sprite.position.y = -10.0      # zemin çizgisi
 
 
 func _ekran_disi() -> bool:
@@ -39,7 +40,7 @@ func davran(_delta: float) -> void:
 				dunya.ses("gas")
 		1:
 			if _t % 6 == 0:
-				dunya.patlama(global_position + Vector2(randf_range(-6, 6), -4 - randf() * 6))
+				dunya.patlama(global_position + Vector2(randf_range(-6, 6), -14 - randf() * 6))
 			if _t <= 0:
 				_evre = 2
 				_t = YAN
@@ -63,4 +64,4 @@ func davran(_delta: float) -> void:
 		Sprites.show(_alev, "jet_alev_%d" % ((dunya.frame >> 2) & 3))
 		var k := clampf(_t / 14.0, 0.2, 1.0) if _t < 14 else minf(1.0, (YAN - _t) / 6.0 + 0.3)
 		_alev.scale = Vector2(1.0, k)
-		_alev.position = Vector2(0, -2)
+		_alev.position = Vector2(0, -12)

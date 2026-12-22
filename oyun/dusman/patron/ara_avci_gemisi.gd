@@ -16,6 +16,7 @@ func _kur() -> void:
 	ucus_y = -96.0
 	hiz = 1.8
 	var top:= parca("TOP", 30, Rect2(145, 90, 14, 14), Vector2(158, 97))
+	kopuk[top] = Vector2(143, 97)
 	var kok:= parca("KOKPİT", 30, Rect2(57, 74, 26, 20), Vector2(69, 76))
 	var motor:= parca("MOTOR", 34, Rect2(21, 88, 24, 22), Vector2(27, 108))
 	gerek = {"ates": top, "fuze": kok, "bomba": motor}

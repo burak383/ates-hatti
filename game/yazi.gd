@@ -68,6 +68,8 @@ var _ham := ""                 # v5.53: çevrilmemiş metin (giriş türü deği
 func _enter_tree() -> void:
 	if not Engine.is_editor_hint():
 		Dil.izle(_girdi_yenile)
+		if not Ayar.evren_gorunumu_degisti.is_connected(queue_redraw):
+			Ayar.evren_gorunumu_degisti.connect(queue_redraw)
 
 
 func _girdi_yenile() -> void:
@@ -133,10 +135,53 @@ static func line_height(b := KUCUK, scale := 1) -> int:
 	return int(_font(b).meta.line) * scale
 
 
-## Height of the capitals.
-static func cap_height(b := KUCUK, scale := 1) -> int:
-	return int(_font(b).meta.cap) * scale
+const HD_FONT: FontFile = preload("res://assets/yazi/BarlowCondensed-Bold.ttf")
 
+# Aynı satır alanı ve tuş yerleşimi, HD için yüksek çözünürlüklü vektör yazı.
+func _hd_satir(meta:Dictionary, satir:String, y:float, s:float) -> void:
+	var w := _line_width(meta,satir,aralik)*s
+	var x := -floorf(w*0.5) if hiza==Hiza.ORTA else (-w if hiza==Hiza.SAG else 0.0)
+	var kapak := false
+	var i := 0
+	var cap := float(meta.cap)
+	var px := 64
+	var sy := cap*s/(px*.70)
+	while i < satir.length():
+		var kod := satir.unicode_at(i)
+		if kod==0xE1F0 or kod==0xE1F1:
+			kapak=kod==0xE1F0
+			if kapak:
+				_kapak_ciz(meta,satir,i,x,y,s)
+			x+=4*s
+			i+=1
+			continue
+		if kod>=TusIpucu.TABAN and TusIpucu.simge_mi(kod):
+			var alan := TusIpucu.simge_alani(kod)
+			var dy := floorf((cap-alan.size.y)*.5)*s
+			draw_texture_rect_region(TusIpucu.texture,Rect2(Vector2(x,y+dy),Vector2(alan.size)*s),Rect2(alan),Color(1,1,1,color.a))
+			x+=(alan.size.x+1+aralik)*s
+			i+=1
+			continue
+		var ilk := i
+		i+=1
+		while i<satir.length() and satir.unicode_at(i)<TusIpucu.TABAN:
+			i+=1
+		var parca := satir.substr(ilk,i-ilk)
+		var alan_w := _line_width(meta,parca,aralik)*s
+		var dogal := HD_FONT.get_string_size(parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+		if dogal>0 and alan_w>0:
+			var sx := minf(alan_w/dogal,sy*1.22)
+			var taban := Vector2(x+(alan_w-sx*dogal)*.5*hiza,y+cap*s)
+			draw_set_transform_matrix(Transform2D(Vector2(sx,0),Vector2(-egik*sy,sy),taban))
+			if cerceve and not kapak:
+				var hat := cerceve_renk
+				hat.a *= color.a
+				if golge:
+					draw_string(HD_FONT,Vector2(s/sx,s/sy)*1.4,parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px,hat)
+				draw_string_outline(HD_FONT,Vector2.ZERO,parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px,4,hat)
+			draw_string(HD_FONT,Vector2.ZERO,parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(.07,.04,.12,color.a) if kapak else color)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
+		x+=alan_w+(1+aralik)*s
 
 func _draw() -> void:
 	var f := _font(boyut)
@@ -147,6 +192,10 @@ func _draw() -> void:
 	var ch_h := int(meta.cell_h)
 	var s := float(olcek)
 	var lines := text.split("\n")
+	if not Engine.is_editor_hint() and Ayar.evren == 64:
+		for li in lines.size():
+			_hd_satir(meta,lines[li],li*float(meta.line)*s,s)
+		return
 	for pass_i in 3:
 		if pass_i == 0 and not golge:
 			continue

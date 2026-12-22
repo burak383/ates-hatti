@@ -1,13 +1,14 @@
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
-uniform sampler2D manzara : source_color, filter_linear, repeat_disable;
-uniform vec2 hucre;
+uniform sampler2D manzara : source_color, filter_linear_mipmap, repeat_disable;
 uniform float kay;
 uniform float an;
 void fragment(){
 	vec2 p=SCREEN_UV;
-	vec2 q=vec2(.025+p.x*.84+.11*clamp(kay,0.,1.),.017+p.y*.966);
-	vec3 c=texture(manzara,(hucre+q)/vec2(2.,3.)).rgb;
+	vec2 boy=vec2(textureSize(manzara,0));
+	float en=1.68*boy.y/boy.x;                  // ekranda görünen pay; geniş resim bölüm boyunca kayar
+	vec2 q=vec2(.025+p.x*en+(.95-en)*clamp(kay,0.,1.),.017+p.y*.966);
+	vec3 c=texture(manzara,q).rgb;
 	float sis=smoothstep(.23,.86,p.y);
 	float l=dot(c,vec3(.299,.587,.114));
 	c=mix(c,vec3(l),.06+sis*.21);

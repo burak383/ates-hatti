@@ -451,6 +451,8 @@ func _make_scene(name: String) -> Node2D:
 				start.position = Vector2(0x48, gy - 176 + 0x60)
 				_add(root, root, start)
 			elif info.dusman.has(ch):
+				if _z(x - 1, y) == "~" and _z(x + 1, y) == "~":
+					_place_ground(ground, x, y, "~")      # sıvıdaki balığın altı boş kalmasın
 				var e: Array = info.dusman[ch]
 				var m := Marker2D.new()
 				m.set_script(spawn_script)

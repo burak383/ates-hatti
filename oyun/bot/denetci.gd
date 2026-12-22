@@ -23,7 +23,6 @@ extends RefCounted
 
 const HATA := 2
 const UYARI := 1
-const BILGI := 0
 const CIDDIYET_ADI := ["BİLGİ", "UYARI", "HATA"]
 const IZ_ARALIK := 12          # frames between two points of the path drawn
 const OLCEK := 3               # map pixels per tile

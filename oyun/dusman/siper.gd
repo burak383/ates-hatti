@@ -19,6 +19,7 @@ const ATES_NAMLU := Vector2(31, -7)
 # v5.54: e / f / n (L1, L2, L4) tüfeği daha kısa: namlu ucu = HD_YER.x + kare namlu ucu (v554/asker.py); torba
 # <set>_26t_1 de bu setlerde HD ölçüsünde (49x20, çapa 16,4).
 const ATES_NAMLU_SET := { "e": Vector2(25, -8), "f": Vector2(26, -8), "n": Vector2(22, -7) }
+const HD64_NAMLU := Vector2(33, -12)     # HD çizimdeki tüfek ucu
 const ATES_SIRA := [0, 7, 6, 5, 5, 4]
 
 # Tek (küçük) setlerde kesim çizgisi tema harfine göre değişir.
@@ -116,6 +117,8 @@ func davran(_delta: float) -> void:
 func _ates() -> void:
 	var sol := kod_attr & 64 != 0
 	var n: Vector2 = (ATES_NAMLU_SET.get(dunya.dusman_seti, ATES_NAMLU) if _ates_seti else HD_NAMLU) if _hd else TEK_NAMLU
+	if _hd and Ayar.evren == 64:
+		n = HD64_NAMLU
 	var m := nisanla_ates(global_position + Vector2(-n.x if sol else n.x, n.y), 2)
 	_alev = 5 if m else 0
 	_atis += 1

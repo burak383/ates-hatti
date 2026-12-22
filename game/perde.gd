@@ -53,10 +53,6 @@ func kapat() -> void:
 		kapandi.emit.call_deferred()
 
 
-func karanlik() -> bool:
-	return _rect.color.a >= 0.999
-
-
 func _process(delta: float) -> void:
 	if _bekle > 0:
 		_bekle -= 1

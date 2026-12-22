@@ -21,6 +21,8 @@ const NISAN_NAMLU_SET := {
 	"f": [Vector2(12, -24), Vector2(15, -16), Vector2(16, 0)],
 	"n": [Vector2(12, -22), Vector2(15, -15), Vector2(14, -1)] }
 const NISAN_ACI := [55.0, 28.0, 9.0]     # yukarı açı (derece) eşikleri: poz 0, 1, 2
+# HD çizimdeki tüfek uçları: yukarı bakan üç poz ve düz atış.
+const HD64_NAMLU := [Vector2(14, -26), Vector2(19.5, -22.5), Vector2(22, -17), Vector2(24, -11)]
 const ATES_SURE := 10                # atıştan sonra ateş karelerinin oynadığı kare sayısı
 const NISAN_DONGU := [0, 1, 2, 3, 2, 1]
 const ADIM_HIZ := 30.0    # px/s, yer değiştirirken
@@ -76,7 +78,7 @@ func davran(delta: float) -> void:
 		if _ates_t > ATES_SURE:
 			_ates_t = 0
 	var o = en_yakin_oyuncu()
-	if _hd and _hedef_x < INF:
+	if _hd and _hedef_x < INF and _tepme == 0:
 		_yuru(delta)
 		return
 	_geri_adim = maxi(0,_geri_adim-1)
@@ -120,6 +122,8 @@ func davran(delta: float) -> void:
 	var n: Vector2 = (ATES_NAMLU_SET.get(dunya.dusman_seti, ATES_NAMLU) if _ates_seti else HD_NAMLU) if _hd else NAMLU[f]
 	if _nisan_poz >= 0:
 		n = NISAN_NAMLU_SET[dunya.dusman_seti][_nisan_poz]
+	if _hd and Ayar.evren == 64:
+		n = HD64_NAMLU[_nisan_poz]
 	if sol:
 		n.x = -n.x
 	var m := nisanla_ates(global_position + n, 3)
@@ -158,8 +162,8 @@ func davran(delta: float) -> void:
 # 18 kare bekler.
 func _draw() -> void:
 	if _sarjor>0 and not olu:
-		draw_rect(Rect2(-6,-24,12,3),Color("101828"))
-		draw_rect(Rect2(-5,-23,10*(1-_sarjor/34.0),1),Color("ffe586"))
+		CizHD.blok(self,Rect2(-6,-24,12,3),Color("101828"))
+		CizHD.blok(self,Rect2(-5,-23,10*(1-_sarjor/34.0),1),Color("ffe586"))
 
 
 func _yuru(delta: float) -> void:
@@ -205,6 +209,7 @@ func _ciz() -> void:
 
 
 func oldu() -> void:
+	queue_redraw()             # şarjör çubuğu kalmasın
 	dusus_baslat(36 if _hd else 35)
 
 

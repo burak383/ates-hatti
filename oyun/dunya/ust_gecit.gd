@@ -117,7 +117,64 @@ func _physics_process(_delta: float) -> void:
 		return
 
 
+func _hd_ciz() -> void:
+	var g := float(genislik)
+	var celik := Color("3c5b78")
+	if kisa:
+		CizHD.levha(self,Rect2(0,-47,g,47),Color(0.10,0.24,0.38,0.78),Color(0.05,0.10,0.20,0.78),1.0,Color("0a1530"),0.8)
+		for i in 4:
+			draw_line(Vector2(12+i*g*0.22,-45),Vector2(2+i*g*0.22,-2),Color(0.6,0.95,1.0,0.07),5.0,true)
+		for x in [0.0,g-5.0]:
+			CizHD.levha(self,Rect2(x,-47,5,47),Color("7d9db0"),Color("24384f"),1.0)
+			draw_line(Vector2(x+1.4,-45),Vector2(x+1.4,-2),Color("a9cbd8",0.7),0.5,true)
+		CizHD.levha(self,Rect2(-1,-49,g+2,4),Color("4a6983"),LACIVERT,1.2)
+		CizHD.isik(self,Vector2(26,-43.6),Vector2(minf(70,g-8),-43.6),TURKUAZ,1.0)
+		for j in 4:
+			CizHD.pul(self,Vector2(12+j*6,-30.5),1.9,Color("ffcc65") if not alindi else Color("3a4660"))
+	for x in range(0,genislik,16):
+		var b := minf(16.0,g-x)
+		CizHD.cokgen(self,PackedVector2Array([Vector2(x+3,6),Vector2(x+13,6),Vector2(x+10.5,10.5),Vector2(x+5.5,10.5)]),Color("2b4760"),Color("0f1f38"))
+		CizHD.isik(self,Vector2(x+5.5,7.6),Vector2(x+10.5,7.6),Color(TURKUAZ,0.75),0.7)
+		CizHD.levha(self,Rect2(x+0.3,1.2,b-0.6,5.8),celik.lightened(0.18),Color("1a2c47"),1.0)
+		draw_line(Vector2(x+2,2.9),Vector2(x+b-2,2.9),Color(0.75,0.93,1.0,0.35),0.5,true)
+		CizHD.pul(self,Vector2(x+2.3,5.0),0.6,Color("9fb8c8"))
+		if x%48==0:
+			var dogal: bool = dunya.bolum_no%3==1
+			var p := PackedVector2Array()
+			for h in 10:
+				p.append(Vector2(x+2+sin(h*0.7+x)*1.2,7+h*1.3))
+			draw_polyline(p,Color("4c8250") if dogal else Color("22324b"),0.9,true)
+			if dogal:
+				for h in [3,6,9]:
+					var y: Vector2 = p[h]
+					var s := -1.0 if h%2 else 1.0
+					draw_colored_polygon(PackedVector2Array([y,y+Vector2(1.6*s,-1.3),y+Vector2(3.6*s,0.3),y+Vector2(1.6*s,1.1)]),Color("7fbd62"))
+			else:
+				CizHD.pul(self,p[9],1.0,Color("ff8a5c"))
+	CizHD.isik(self,Vector2(1,0.9),Vector2(g-1,0.9),TURKUAZ,1.4)
+	if catlak>=0:
+		for x in range(4,genislik,16):
+			var p := PackedVector2Array([Vector2(x,0.5)])
+			for b in range(1+(36-catlak)/5):
+				p.append(Vector2(x+(1.8 if b%2 else -1.2),1.5+b*0.9))
+			draw_polyline(p,Color("060a18"),0.9,true)
+	for x in [10,19]:
+		var ok := PackedVector2Array([Vector2(x-4.5,-1.5),Vector2(x,-6),Vector2(x+4.5,-1.5)])
+		draw_polyline(ok,Color(TURKUAZ,0.25),4.0,true)
+		draw_polyline(ok,TURKUAZ,1.5,true)
+	if not alindi:
+		var m := Vector2(genislik-32,-14)
+		draw_circle(m,10.5,Color(1.0,0.72,0.25,0.13),true,-1.0,true)
+		CizHD.cokgen(self,PackedVector2Array([m+Vector2(0,-7.6),m+Vector2(7.6,0),m+Vector2(0,7.6),m+Vector2(-7.6,0)]),Color("ffdf7c"),Color("e8881e"),LACIVERT,1.2)
+		draw_line(m+Vector2(-5.2,-0.6),m+Vector2(0,-5.8),Color(1,1,0.9,0.7),0.6,true)
+		draw_line(m+Vector2(0,-3.4),m+Vector2(0,3.4),Color.WHITE,1.7,true)
+		draw_line(m+Vector2(-3.4,0),m+Vector2(3.4,0),Color.WHITE,1.7,true)
+
+
 func _draw() -> void:
+	if Ayar.evren==64:
+		_hd_ciz()
+		return
 	if kisa:
 		# Duvar arkasında açılan ikmal odası, giriş alttan tek yönlü.
 		draw_rect(Rect2(0,-47,genislik,47),Color("101630be"))

@@ -63,7 +63,7 @@ func davran(delta: float) -> void:
 				return
 			_ates -= 1
 			if _ates <= 0 and o:
-				nisanla_ates(global_position + Vector2(0, 6), 1)
+				nisanla_ates(global_position + Vector2(-18 if kod_attr & 0x40 else 18, 4), 1)
 				_ates = ates_arasi(110)
 			_pike -= 1
 			if _pike <= 0 and o and absf(op.x - global_position.x) < 120:

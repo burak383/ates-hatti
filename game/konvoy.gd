@@ -63,7 +63,15 @@ var cfg := ConfigFile.new()
 
 func _ready() -> void:
 	if Ayar.evren==64:
-		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_fon = ColorRect.new()
+		_fon.size = Vector2(426,240)
+		_fon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fon.show_behind_parent = true
+		var fm := ShaderMaterial.new()
+		fm.shader = preload("res://game/hd_manzara.gdshader")
+		_fon.material = fm
+		add_child(_fon)
 	cfg.load(KAYIT)
 	for i in 11:
 		var y := Yazi.new()
@@ -349,7 +357,131 @@ func _isle() -> void:
 func _kutu(x: float,y: float,w: float,h: float,c: Color) -> void:
 	draw_rect(Rect2(x,y,w,h),c)
 
+var _fon: ColorRect
+## Her görevin HD ufku: hikâye bölümü (assets/hd/ufuk).
+const UFUK := [4,9,19,15,8,6,10,20]
+var _ufuk := -1
+
+func _hd_ciz() -> void:
+	var a := Color(RENK[bolum])
+	var g := Color(GOK[bolum])
+	var fm: ShaderMaterial = _fon.material
+	if _ufuk!=bolum:      # listede gezerken eski ufuk kalır, yenisi arkada hazırlanır
+		if _ufuk>=0:
+			CizHD.ufuk_hazirla(UFUK[bolum])
+		if _ufuk<0 or CizHD.ufuk_hazir(UFUK[bolum]):
+			fm.set_shader_parameter("manzara",CizHD.ufuk(UFUK[bolum]))
+			_ufuk = bolum
+	fm.set_shader_parameter("an",0.0 if Erisim.sakin() else t/60.0)
+	fm.set_shader_parameter("kay",clampf(ilerleme/float(MESAFE[bolum]),0.0,1.0) if durum!=LISTE else 0.4)
+	var hiz := 0 if Erisim.sakin() else t
+	# hız çizgileri, kabarcıklar, yıldız tozu
+	for i in 22:
+		var kat := 1.0+i%3
+		if bolum==2:
+			var q := Vector2(60+posmod(i*73,306),fposmod(i*53.0+hiz*kat*1.4,250.0)-5.0)
+			draw_line(q,q-Vector2(0,5+kat*3),Color(a,0.10+0.05*kat),0.8,true)
+		elif bolum==3:
+			var q := Vector2(fposmod(i*61.0-hiz*kat*0.6,440.0)-7.0,fposmod(i*47.0-hiz*kat*0.35,240.0))
+			draw_arc(q,0.8+kat*0.5,0,TAU,12,Color(0.7,0.95,1.0,0.35),0.5,true)
+		else:
+			var q := Vector2(fposmod(i*83.0-hiz*kat*2.6,470.0)-20.0,30.0+posmod(i*47,150))
+			draw_line(q,q+Vector2(5+kat*5,0),Color(a.lightened(0.3),0.05+0.04*kat),0.7,true)
+	if bolum==2:
+		for j in [0,374]:
+			CizHD.levha(self,Rect2(j-2,-4,56,248),g.lightened(0.05),g.darkened(0.5),0.0)
+			for i in 10:
+				var y := fposmod(hiz*2.0+i*30.0,300.0)-34.0
+				CizHD.levha(self,Rect2(j+3,y,46,26),g.lightened(0.22),g.darkened(0.15),2.0)
+				for k in [Vector2(6.5,3.5),Vector2(45.5,3.5),Vector2(6.5,22.5),Vector2(45.5,22.5)]:
+					CizHD.pul(self,Vector2(j,y)+k,1.1,a.darkened(0.25))
+				if i%3==0:
+					CizHD.isik(self,Vector2(j+13,y+13),Vector2(j+39,y+13),a,1.2)
+	if _yer():
+		draw_polygon(PackedVector2Array([Vector2(0,191),Vector2(426,191),Vector2(426,240),Vector2(0,240)]),PackedColorArray([g.darkened(0.25),g.darkened(0.25),g.darkened(0.8),g.darkened(0.8)]))
+		for sira in 3:
+			for i in 11:
+				var x := i*48.0-fposmod(hiz*3.0+sira*24.0,48.0)
+				CizHD.levha(self,Rect2(x+0.6,193.4+sira*16,46.8,14.8),g.lightened(0.20-sira*0.08),g.darkened(0.35+sira*0.12),1.6)
+				CizHD.pul(self,Vector2(x+4,197+sira*16),0.8,a.darkened(0.2+sira*0.2))
+				CizHD.pul(self,Vector2(x+44,197+sira*16),0.8,a.darkened(0.2+sira*0.2))
+				if (i+sira)%3==0:
+					for k in 5:
+						draw_line(Vector2(x+16+k*3.4,204+sira*16),Vector2(x+20+k*3.4,197.5+sira*16),Color(0,0,0,0.32),1.0,true)
+		if bolum==1:
+			for i in 9:
+				CizHD.pul(self,Vector2(i*56-fposmod(hiz*3.0,56.0),236),7.0,Color("6b7892"))
+		CizHD.isik(self,Vector2(0,191.6),Vector2(426,191.6),a,1.0)
+	if bolum==7 and durum==OYUN:
+		for j in 15:
+			var w := 27.0+posmod(j*7+t/4,11)
+			var y := 24.0+j*12.0
+			CizHD.cokgen(self,PackedVector2Array([Vector2(-4,y-2),Vector2(w*0.7,y-3),Vector2(w,y+4),Vector2(w*0.8,y+13),Vector2(-4,y+14)]),Color("9c4440"),Color("3b1420"),Color("160810"),0.8)
+			CizHD.bulut(self,Vector2(w+4,y+5),9.0,Color(1.0,0.45,0.25,0.22))
+	if durum==LISTE:
+		draw_rect(Rect2(0,108,426,132),Color(0.03,0.05,0.10,0.88))
+		CizHD.isik(self,Vector2(0,108),Vector2(426,108),a,0.8)
+		for b in [SOL,SAG,TAKIM]:
+			CizHD.levha(self,b,a.darkened(0.62),a.darkened(0.86),4.0,a.darkened(0.2),1.0)
+		CizHD.bulut(self,Vector2(213,75),92.0,Color(a,0.20))
+		draw_set_transform(Vector2(213,75),0.0,Vector2(2.6,2.6))
+		_arac(a)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		for e in hedefler:
+			var q: Vector2 = e[0]
+			if e[4]:
+				CizHD.levha(self,Rect2(q+Vector2(-9.5,-13),Vector2(19,27)),Color("6d7890"),Color("232b41"),2.0)
+				for j in 3:
+					var y := q.y-10.5+j*8
+					CizHD.levha(self,Rect2(q.x-7.8,y,15.6,5.4),KIRMIZI.lightened(0.12),KIRMIZI.darkened(0.45),1.2)
+					for k in 2:
+						draw_colored_polygon(PackedVector2Array([Vector2(q.x-5+k*6,y+5),Vector2(q.x-2.4+k*6,y+0.5),Vector2(q.x+0.4+k*6,y+0.5),Vector2(q.x-2.2+k*6,y+5)]),Color("ffcb55"))
+			else:
+				for j in [-1,1]:
+					var pr := q+Vector2(j*9.5,-6.5)
+					CizHD.levha(self,Rect2(q.x+j*9.5-1.8,q.y-6,3.6,11),Color("7e8aa6"),Color("283148"),1.6)
+					draw_line(pr-Vector2(6*absf(cos(t*0.9)),0),pr+Vector2(6*absf(cos(t*0.9)),0),Color(0.85,0.92,1.0,0.75),0.9,true)
+				CizHD.levha(self,Rect2(q+Vector2(-9,-2.4),Vector2(18,4.4)),Color("56637f"),Color("202940"),1.6)
+				CizHD.levha(self,Rect2(q+Vector2(-6.4,-6.4),Vector2(12.8,13)),KIRMIZI.darkened(0.12),KIRMIZI.darkened(0.68),4.4)
+				CizHD.bulut(self,q,7.5,Color(1.0,0.75,0.35,0.6))
+				CizHD.pul(self,q,2.9,Color("ffd070"))
+		for m in mermi:
+			if m[2]:
+				CizHD.bulut(self,m[0],9.0,Color(KIRMIZI,0.55))
+				CizHD.pul(self,m[0],3.6,Color("ff8a6a"))
+			else:
+				CizHD.isik(self,m[0]-m[1]*1.3,m[0],MUTLU,1.6)
+		for z in parcacik:
+			CizHD.bulut(self,z[0],4.6,Color(z[3],clampf(z[2]/9.0,0.0,1.0)))
+			draw_circle(z[0],0.9,Color(1,1,1,clampf(z[2]/9.0,0.0,1.0)),true,-1.0,true)
+		draw_set_transform(p)
+		_arac(a)
+		if kalkan>0 or koruma>0:
+			var kr := MUTLU if kalkan>0 else KIRMIZI
+			CizHD.bulut(self,Vector2.ZERO,30.0,Color(kr,0.20))
+			draw_arc(Vector2.ZERO,22,0,TAU,48,kr,1.4,true)
+		draw_set_transform(Vector2.ZERO)
+		draw_rect(Rect2(0,0,426,25),Color(0.03,0.05,0.10,0.86))
+		for j in 5:
+			CizHD.levha(self,Rect2(205+13*j,7,11,9),(MUTLU if j<can else g).lightened(0.2),(MUTLU if j<can else g).darkened(0.45),2.0)
+		draw_line(Vector2(205,19.2),Vector2(268,19.2),Color(0.3,0.4,0.6,0.4),1.4,true)
+		draw_line(Vector2(205,19.2),Vector2(205+63*(1-atil/168.0),19.2),Color("6da6eb"),1.4,true)
+		draw_line(Vector2(0,25),Vector2(426,25),Color(a,0.25),1.6,true)
+		CizHD.isik(self,Vector2(0,25),Vector2(426.0*ilerleme/MESAFE[bolum],25),a,1.2)
+		if durum!=OYUN:
+			draw_rect(Rect2(0,0,426,240),Color(0.02,0.04,0.10,0.82))
+	if durum!=OYUN:
+		for b in [GERI,OYNA,ILERI]:
+			if b==ILERI and durum not in [LISTE,ZAFER]:
+				continue
+			CizHD.levha(self,b,a.darkened(0.38 if b==OYNA else 0.66),a.darkened(0.72 if b==OYNA else 0.88),4.0,a if b==OYNA else a.darkened(0.3),1.0)
+
+
 func _draw() -> void:
+	if Ayar.evren==64 and _fon!=null:
+		_hd_ciz()
+		return
 	var a := Color(RENK[bolum])
 	var g := Color(GOK[bolum])
 	_kutu(0,0,426,240,C)
@@ -446,9 +578,9 @@ func _draw() -> void:
 # HD atlası: motosiklet, tren muhafızı, jetpack, denizaltı, helikopter,
 # mekanik zırh, yörünge avcısı. Kaçışta motosiklet hasarlı egzozla döner.
 const KES_HD := [
-	Rect2(1100,27,383,281),Rect2(106,355,335,290),Rect2(681,337,149,290),
-	Rect2(1075,354,408,277),Rect2(5,707,535,246),Rect2(583,651,410,329),
-	Rect2(1046,689,483,289),Rect2(1100,27,383,281)]
+	Rect2(2200,54,766,562),Rect2(212,710,670,580),Rect2(1362,674,298,580),
+	Rect2(2150,708,816,554),Rect2(10,1414,1070,492),Rect2(1166,1302,820,658),
+	Rect2(2092,1378,966,578),Rect2(2200,54,766,562)]
 const KASA_HD := [
 	Rect2(-18,-15,36,27),Rect2(-17,-18,34,30),Rect2(-8,-16,16,31),
 	Rect2(-18,-12,36,24),Rect2(-24,-10,45,21),Rect2(-18,-18,37,30),

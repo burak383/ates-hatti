@@ -642,8 +642,9 @@ func _basla_olum() -> void:
 	_olum_hissi()                      # v5.35: donma + flaş
 	for m in isaretler:
 		m.visible = false
+	dunya.mermileri_sil()
 	for e in get_tree().get_nodes_in_group("dusman"):
-		if e is DusmanMermisi or e.tur in ["tank_mermisi", "shockwave", "grenade"]:
+		if e.tur in ["tank_mermisi", "shockwave", "grenade"]:
 			e.queue_free()
 
 
@@ -716,6 +717,8 @@ func _ciz_patron() -> void:
 		var hh := 4 if p_ejder.flash > 0 else heat
 		Sprites.show(kafa, "drake_bas_%d_%d" % [agiz, hh])
 		kafa.position = _yol_nokta(bas_s).floor()
+		if Ayar.evren == 64:      # lava dalarken önünde kesilmez, eriyerek batar
+			kafa.modulate.a = clampf((2.0 - kafa.position.y) / 24.0, 0.0, 1.0) if absf(kafa.position.x - HAVUZ_X) < 30.0 else 1.0
 	for i in govde_sp.size():
 		var s: Sprite2D = govde_sp[i]
 		var arc := bas_s - (i + 1) * SEG_ARA
@@ -723,6 +726,7 @@ func _ciz_patron() -> void:
 		if not p_ejder.canli() or bas_s <= 0 or q.y >= 2.0:
 			s.visible = false
 			continue
+		var dogdu := not s.visible
 		var ahead := _yol_nokta(arc + 4.0)
 		var ang := rad_to_deg(atan2(-(ahead.y - q.y), ahead.x - q.x))
 		var tail := i == govde_sp.size() - 1
@@ -731,3 +735,5 @@ func _ciz_patron() -> void:
 		var d := posmod(roundi(-ang / 22.5), 16)
 		Sprites.show(s, ("drake_kuyruk_%d_%d" if tail else "drake_govde_%d_%d") % [heat, d])
 		s.position = q.floor()
+		if dogdu:
+			s.reset_physics_interpolation()

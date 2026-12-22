@@ -487,18 +487,8 @@ func vur(miktar: int, b = null) -> bool:
 
 
 func _parca_patladi(pp: PatronParcasi) -> void:
-	dunya.donma(4, "parca_yikim")    # v5.35: 4 karelik donma
-	dunya.puan_ekle(2500)
-	dunya.salla(10 / 60.0)
-	dunya.ses("big_explosion")
-	var left := 0
-	for q in parcalar:
-		left += q.hp
-	if left <= 0:
-		hp = 0
-		_start_death()
+	if _son_parca_mi(pp):
 		return
-	dunya.hud.not_goster("%s PATLADI!" % pp.ad)
 	if (pp == p_top and act == "makineli") or (pp == p_fuze and act == "fuze" and adim < 3) \
 			or (pp == p_isik and act == "isik"):
 		warn_t = 0
@@ -537,8 +527,9 @@ func _start_death() -> void:
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	_olum_hissi()                      # v5.35: donma + flaş
 	vel = Vector2(0.7 * -yon, -0.6)
+	dunya.mermileri_sil()
 	for e in get_tree().get_nodes_in_group("dusman"):
-		if e is DusmanMermisi or e.tur in ["akbaba_fuze", "tank_mermisi"]:
+		if e.tur in ["akbaba_fuze", "tank_mermisi"]:
 			e.queue_free()
 
 
@@ -584,11 +575,20 @@ func _ciz_patron() -> void:
 	var rot := 0.0
 	if evre >= 2:
 		rot = (spin * 0.6 + sin(spin * 3.0) * 0.25) * -yon
-	for sp in [govde_s, pervane, kuyruk, s_top, s_fuze, s_isik]:
-		sp.rotation = rot
-	p_top.position = Vector2(-40 * -yon, 18)
-	p_fuze.position = Vector2(10 * -yon, 14)
-	p_isik.position = Vector2(LAMBA.x * -yon, LAMBA.y)
+	var parcalar := [govde_s, pervane, kuyruk, s_top, s_fuze, s_isik]
+	var anahtarlar := [
+		"akbaba_govde_%d" % ((tt >> 4) & 1),
+		"akbaba_pervane_%d" % (tt % 4),
+		"akbaba_kuyruk_%d" % (tt % 3),
+		"akbaba_top" + ("" if p_top.canli() else "_x"),
+		"akbaba_fuze" + ("" if p_fuze.canli() else "_x"),
+		"akbaba_isik" + ("" if p_isik.canli() else "_x"),
+	]
+	for i in parcalar.size():
+		parcalar[i].rotation = rot + Sprites.hd16_rotation(anahtarlar[i], fl)
+	p_top.position = Vector2(-40 * -yon, 18).rotated(rot)
+	p_fuze.position = Vector2(10 * -yon, 14).rotated(rot)
+	p_isik.position = Vector2(LAMBA.x * -yon, LAMBA.y).rotated(rot)
 	# searchlight beam
 	isik.tepe = Vector2(LAMBA.x * -yon, LAMBA.y)
 	isik.zemin = Vector2(lock_x - pos.x, floor_y - pos.y + 4)

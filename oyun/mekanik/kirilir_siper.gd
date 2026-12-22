@@ -119,6 +119,16 @@ func _ac() -> void:
 
 
 func _draw() -> void:
+	if Ayar.evren == 64:
+		CizHD.bulut(self,Vector2(1,0.5),19,Color("09102255"))
+		if depo > 0:
+			CizHD.levha(self,Rect2(-9,-32,18,12),Color("8fa6bd"),Color("36465f"),2.0)
+			CizHD.levha(self,Rect2(-6.4,-29.4,12.8,7.8),Color("0b2338"),Color("123a50"),1.0,Color("06101c"),0.4)
+			for i in depo:
+				CizHD.levha(self,Rect2(-5+i*4,-28,3,4.6),Color("b4ffe0"),Color("38c890"),0.7,Color("0a4030"),0.3)
+			for x in [-7.6,7.6]:
+				CizHD.pul(self,Vector2(x,-26),0.8,Color("ffd56b"))
+		return
 	draw_rect(Rect2(-19,-1,40,3),Color("09102288"))
 	if depo <= 0:
 		return

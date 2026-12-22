@@ -33,6 +33,7 @@ var mat_ui: ShaderMaterial
 ## v5.52: dokunmatik düğmeler (oyun/arayuz/dokunmatik.gd), pencerenin üstünde
 var dokunmatik: Dokunmatik
 var _cerceve := Cerceve.new()
+var _pencere_secim := Vector2i.ZERO
 
 # Geniş ekranın boş kenarlarına sabit piksel paneller. Oyun ve kontrollerin
 # koordinatları aynı kalır. Boyut değişmedikçe çizim komutları yeniden kurulmaz.
@@ -149,9 +150,11 @@ func _ready() -> void:
 	add_child(olcer)
 	EkranHizi.uygula()
 	# Pil tasarrufu ve ekran modu değiştiğinde fizik hızı sabit kalır.
-	if OS.has_feature("mobile"):
+	if DisplayServer.get_name() != "headless":
+		if not OS.has_feature("mobile"):
+			_pencere_olc()      # kayıtlı çözünürlük ve oran
 		var denetim := Timer.new()
-		denetim.wait_time = 3.0
+		denetim.wait_time = 1.0
 		denetim.ignore_time_scale = true
 		add_child(denetim)
 		denetim.timeout.connect(_otomatik_hiz)
@@ -217,6 +220,7 @@ func _ayar_oku() -> void:
 
 func _ayar_degisti() -> void:
 	sadece_tam = Ayar.olcek_tam
+	EkranHizi.sifirla()
 	EkranHizi.uygula()
 	_yerlestir()
 	if not OS.has_feature("editor") and not OS.has_feature("mobile"):
@@ -224,6 +228,23 @@ func _ayar_degisti() -> void:
 		var want := Window.MODE_FULLSCREEN if Ayar.tam_ekran else Window.MODE_WINDOWED
 		if w.mode != want and (w.mode == Window.MODE_FULLSCREEN or w.mode == Window.MODE_WINDOWED):
 			w.mode = want
+			_pencere_secim = Vector2i(-1, 0)
+		_pencere_olc()
+
+
+## v12.21: pencere modunda seçilen çözünürlük ve biçim; masaüstüne sığmazsa oranı korunarak küçülür.
+func _pencere_olc() -> void:
+	var w := get_window()
+	var secim := Vector2i(Ayar.cozunurluk, int(Ayar.oran_1610))
+	if w.mode != Window.MODE_WINDOWED or secim == _pencere_secim:
+		return
+	_pencere_secim = secim
+	var en := roundi(maxi(720, Ayar.COZUNURLUK[Ayar.cozunurluk]) * 16 / 9.0)
+	var boy := roundi(en * (10 if Ayar.oran_1610 else 9) / 16.0)
+	var alan := DisplayServer.screen_get_usable_rect(w.current_screen)
+	var pay := minf(1.0, minf(alan.size.x / float(en), (alan.size.y - 40) / float(boy)))
+	w.size = Vector2i(Vector2(en, boy) * pay)
+	w.position = alan.position + (alan.size - w.size) / 2
 
 
 ## Fits the game picture into the window, centred, keeping 16:9.
@@ -256,7 +277,11 @@ func _yerlestir() -> void:
 	var yeni := clampi(int(floorf(k + 0.01)), 1, Ayar.ic_azami()) if Ayar.hd_etkin() else 1
 	# HD tamponu. Mantıksal koordinatlar, güvenli alan ve fizik değişmez.
 	if _gelecek_hd:
-		yeni=clampi(ceili(k-.01),3,Ayar.ic_azami())
+		# Masaüstünde YÜKSEK kalite pencereden 1,5 kat büyük çizer: ince dal, çim ve kenarlar basamaksız küçülür.
+		var kat := 1.5 if Ayar.etkin_kalite() == 2 and not OS.has_feature("mobile") else 1.0
+		yeni=clampi(ceili(k*kat-.01),3,Ayar.ic_azami())
+		if Ayar.cozunurluk > 0:    # v12.21: oyuncunun seçtiği çözünürlük
+			yeni = clampi(ceili(Ayar.COZUNURLUK[Ayar.cozunurluk] / 240.0 - .01), 3, 6 if OS.has_feature("mobile") else 9)
 	if yeni != ic or vp.size != OYUN * yeni:
 		ic = yeni
 		vp.size = OYUN * ic
@@ -264,6 +289,7 @@ func _yerlestir() -> void:
 	var kalan := k / float(ic)
 	mat.set_shader_parameter("kaynak", Vector2(OYUN * ic))
 	mat.set_shader_parameter("olcek", maxf(kalan, 1.0))
+	mat.set_shader_parameter("kenar", 1.0 if _gelecek_hd else 0.0)
 	mat.set_shader_parameter("efekt", 1.0 if Ayar.hd_etkin() else 0.0)
 	mat.set_shader_parameter("bloom_ac", 1.0 if Ayar.bloom_etkin() else 0.0)
 	# v5.32: PARLAK IŞIKLAR: KISIK bloom'u da kısar (0,38 -> 0,14)
@@ -274,8 +300,8 @@ func _yerlestir() -> void:
 	mat_ui.set_shader_parameter("olcek", maxf(kalan, 1.0))
 	# whole-number scale (720p, 1440p, 4K): plain nearest pixels, exact
 	var tam := absf(kalan - roundf(kalan)) < 0.01
-	resim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if tam else CanvasItem.TEXTURE_FILTER_LINEAR
-	arayuz.texture_filter = resim.texture_filter
+	arayuz.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if tam else CanvasItem.TEXTURE_FILTER_LINEAR
+	resim.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if _gelecek_hd else arayuz.texture_filter
 	if dokunmatik:
 		dokunmatik._yerlestir()      # v5.53: düğmeler resmin (HUD'un) yerine göre
 
@@ -307,8 +333,8 @@ func oyun_noktasi(p: Vector2) -> Vector2:
 
 ## v5.57: Android geri tuşu ve arka plana geçiş
 func _otomatik_hiz() -> void:
-	if Ayar.ekran_hizi == 0 and Engine.max_fps != EkranHizi.hedef_hz():
-		EkranHizi.uygula()
+	EkranHizi.izle()
+	EkranHizi.uygula()
 
 
 func _notification(what: int) -> void:
@@ -376,8 +402,8 @@ func _liste_girdisi(e: InputEvent) -> bool:
 
 func _input(event: InputEvent) -> void:
 	if yerel and is_instance_valid(yerel.ana) and is_instance_valid(yerel.ana.dunya):
-		var gecit = yerel.ana.dunya.gecitler
-		if gecit!=null and gecit.girdi(event,self):
+		var paylasim = yerel.ana.dunya.paylasim
+		if paylasim!=null and paylasim.girdi(event,self):
 			get_viewport().set_input_as_handled()
 			return
 	if yerel and yerel.acik:
@@ -417,6 +443,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var w := get_window()
 		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 		Ayar.tam_ekran = w.mode == Window.MODE_FULLSCREEN
+		_pencere_secim = Vector2i(-1, 0)
+		_pencere_olc()
 		Ayar.kaydet()
 		get_viewport().set_input_as_handled()
 	elif event.keycode == KEY_ESCAPE:

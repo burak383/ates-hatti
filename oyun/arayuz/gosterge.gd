@@ -16,6 +16,7 @@ const SILAH_RENK := [Color("a8a2b8"), Color("ff9a3a"), Color("ff4a5a"), Color("4
 const W := Dunya.VIEW.x
 const ORTA := Dunya.VIEW.x / 2
 const KOYU := Color(0.03, 0.01, 0.06)
+const HUD_FONT: Font = preload("res://assets/yazi/BarlowCondensed-Bold.ttf")
 
 ## v5.54: kullanıcının HUD kiti (araclar/grafik/v554/hud.py -> assets/v554/hud). true: eski çizimler (geri dönüş).
 const ESKI_HUD_V554 := false
@@ -158,8 +159,8 @@ class Ust extends Node2D:
 		_hd_yuz.hide()
 		_hd_yuz.centered = false
 		_hd_yuz.region_enabled = true
-		_hd_yuz.region_rect = Rect2(109,630,99,95)
-		_hd_yuz.scale = Vector2(22.0/99.0,20.0/95.0)
+		_hd_yuz.region_rect = Rect2(218,1260,198,190)
+		_hd_yuz.scale = Vector2(22.0/198.0,20.0/190.0)
 		_hd_yuz.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://oyun/oyuncu/hd_komando.gdshader")
@@ -201,25 +202,41 @@ class Ust extends Node2D:
 			var etiket := "%dP" % no
 			if disarida:
 				if (kare >> 4) & 1 == 0:
-					Mini.yaz(self, "START", Vector2(X.call(kx, Mini.genislik("START")), 5), Color("ffe060"))
-				Mini.yaz(self, etiket, Vector2(X.call(kx, Mini.genislik(etiket)), 14), Color(0.6, 0.55, 0.7))
+					if Ayar.evren == 64:
+						_hd_yazi("START",Vector2(X.call(kx,24.0),13),10,Color("ffe060"))
+					else:
+						Mini.yaz(self, "START", Vector2(X.call(kx, Mini.genislik("START")), 5), Color("ffe060"))
+				if Ayar.evren == 64:
+					_hd_yazi(etiket,Vector2(X.call(kx,14.0),23),9,Color(0.6,0.55,0.7))
+				else:
+					Mini.yaz(self, etiket, Vector2(X.call(kx, Mini.genislik(etiket)), 14), Color(0.6, 0.55, 0.7))
 			else:
-				var ust_satir := etiket + " x" + str(can)
-				var ux: float = X.call(kx, Mini.genislik(ust_satir))
 				# v5.32: vurulunca kalpler ve can yazısı kısa sarsılır (SARSINTI ayarına uyar)
 				var sk := _vurma_sars()
-				Mini.yaz(self, etiket, Vector2(ux, 5) + sk, Color("ff6a50") if no == 1 else Color("8ae060"))
-				if not can_yanip:
-					Mini.yaz(self, "x", Vector2(ux + 12, 5) + sk, Color("c8bce0"))
-					Mini.yaz(self, str(can), Vector2(ux + 18, 5) + sk, Color("ffffff"))
+				if Ayar.evren == 64:
+					var ux: float = X.call(kx,31.0)
+					_hd_yazi(etiket,Vector2(ux,14)+sk,10,Color("ff806c") if no == 1 else Color("a8f17b"))
+					if not can_yanip:
+						_hd_yazi("×",Vector2(ux+14,14)+sk,10,Color("b9c8e5"))
+						_hd_yazi(str(can),Vector2(ux+21,14)+sk,12,Color("ffffff"))
+				else:
+					var ust_satir := etiket + " x" + str(can)
+					var ux: float = X.call(kx, Mini.genislik(ust_satir))
+					Mini.yaz(self, etiket, Vector2(ux, 5) + sk, Color("ff6a50") if no == 1 else Color("8ae060"))
+					if not can_yanip:
+						Mini.yaz(self, "x", Vector2(ux + 12, 5) + sk, Color("c8bce0"))
+						Mini.yaz(self, str(can), Vector2(ux + 18, 5) + sk, Color("ffffff"))
 				if hp_max > 1:
 					for i in hp_max:
 						var j := i if not sag else hp_max - 1 - i      # soldan sağa kalp sırası
-						if yeni:
+						if Ayar.evren == 64:
+							_kalp_hd(Vector2(X.call(kx + 34.0 + i * 12.0, 12.0), 2) + sk, j < hp, j)
+						elif yeni:
 							_kalp(Vector2(X.call(kx + i * 12.0, 12.0), 13) + sk, j < hp, j)
 						else:
 							_pip(Vector2(X.call(30.0 + i * 7, 5.0), 14) + sk, j < hp, j)
-				var ex := kx + maxf(30.0, hp_max * (12.0 if yeni else 7.0) if hp_max > 1 else 0.0) + (9.0 if yeni else 6.0)
+				var can_boy := 34.0 + hp_max*12.0 if Ayar.evren == 64 and hp_max > 1 else (hp_max*(12.0 if yeni else 7.0) if hp_max > 1 else 0.0)
+				var ex := kx + maxf(30.0,can_boy) + (9.0 if yeni else 6.0)
 				var ikon_ad: String = SilahIkon.SILAH[silah] if silah < SilahIkon.SILAH.size() else "normal"
 				var bw: float = 34.0 if Ayar.evren == 64 or SilahIkon.resim_var(ikon_ad) else 20.0     # v5.42: resimli silah geniş çerçeve
 				_amblem(Vector2(X.call(ex, bw), 4), renkler[silah], harfler[silah], ikon_ad, bw)
@@ -282,6 +299,9 @@ class Ust extends Node2D:
 					Mini.yaz(self, harfler[yedek], Vector2(yx + 3, 12), Color.WHITE)
 		if puan_yeri == "" or (puan_yeri == "orta" and boss_var):
 			return
+		if Ayar.evren == 64:
+			_puan_hd(W)
+			return
 		# the score: digits (leading zeros dim), the next-life bar under them
 		var s := "%07d" % puan
 		var o := 2
@@ -307,6 +327,66 @@ class Ust extends Node2D:
 			draw_rect(Rect2(sx, by, fw, bh), Color("e09a30"))
 			draw_rect(Rect2(sx, by, fw, 1), Color("ffe08a"))
 		Mini.yaz(self, "1UP", Vector2(sx - 18, 9.0 if yeni else by - 1), Color(0.75, 0.68, 0.9), 1)
+
+	func _hd_yazi(metin: String, taban: Vector2, boyut: int, renk: Color) -> void:
+		draw_string_outline(HUD_FONT,taban,metin,HORIZONTAL_ALIGNMENT_LEFT,-1,boyut,2,Color("101625"))
+		draw_string(HUD_FONT,taban,metin,HORIZONTAL_ALIGNMENT_LEFT,-1,boyut,renk)
+
+	func _puan_hd(genislik: float) -> void:
+		var s := "%07d" % puan
+		var boyut := 12
+		var sw := HUD_FONT.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,boyut).x
+		var sx := (genislik - 7.0 - sw) if puan_yeri == "sag" else floorf((genislik - sw) / 2.0)
+		var panel := Rect2(sx - 25.0,2.0,sw + 31.0,25.0)
+		draw_rect(panel,Color("071426",0.94))
+		draw_rect(panel.grow(-1.0),Color("10213a",0.92))
+		draw_rect(panel,Color("5edff3",0.92),false,1.0,true)
+		draw_line(panel.position+Vector2(5,2),panel.position+Vector2(panel.size.x-5,2),Color("b0f5ff",0.72),1.0,true)
+		draw_line(panel.position+Vector2(4,panel.size.y-2),panel.position+Vector2(panel.size.x-4,panel.size.y-2),Color("efbe63",0.9),1.0,true)
+		_hd_yazi("1UP",Vector2(panel.position.x+4,14),9,Color("a3d6ef"))
+		var sifir := 0
+		while sifir < s.length()-1 and s[sifir] == "0":
+			sifir += 1
+		var once := s.substr(0,sifir)
+		var aktif := s.substr(sifir)
+		var x := sx
+		if not once.is_empty():
+			_hd_yazi(once,Vector2(x,14),boyut,Color("72809a"))
+			x += HUD_FONT.get_string_size(once,HORIZONTAL_ALIGNMENT_LEFT,-1,boyut).x
+		_hd_yazi(aktif,Vector2(x,14),boyut,Color("fff0aa"))
+		var bx := panel.position.x+27.0
+		var bw := panel.size.x-32.0
+		draw_rect(Rect2(bx,19,bw,3),Color("050a13"))
+		draw_rect(Rect2(bx,19,bw,2),Color("25354a"))
+		var fw := roundf(bw*clampf(sonraki,0.0,1.0))
+		if fw > 0.0:
+			draw_rect(Rect2(bx,19,fw,2),Color("f6bd58"))
+			draw_rect(Rect2(bx,19,fw,1),Color("fff0a0"))
+
+	func _kalp_hd(p: Vector2, dolu: bool, j := -1) -> void:
+		var dis := PackedVector2Array([
+			p+Vector2(5.5,10),p+Vector2(1.2,5.8),p+Vector2(0.8,3.3),p+Vector2(1.6,1.5),
+			p+Vector2(3.2,0.8),p+Vector2(4.6,1.5),p+Vector2(5.5,3.0),p+Vector2(6.4,1.5),
+			p+Vector2(7.8,0.8),p+Vector2(9.4,1.5),p+Vector2(10.2,3.3),p+Vector2(9.8,5.8),p+Vector2(5.5,10)
+		])
+		var kayip := not dolu and vurma > 0 and j >= hp and j < eski_hp
+		var yari := kayip and vurma > VURMA_SURE*0.4
+		var nabiz := _nabiz() if hp == 1 and hp_max > 1 and j == 0 and dolu else 0.0
+		if nabiz > 0.55 and not Erisim.sakin():
+			var hale := Color("ff5268",0.22*nabiz*(0.5 if GeriBildirim.flas_azalt() else 1.0))
+			var halo := dis.duplicate()
+			halo.append(dis[0])
+			draw_polyline(halo,hale,3.0,true)
+		var ic := Color("4b243c") if not dolu else Color("ff4265")
+		if kayip:
+			ic = Color("ff8f92") if yari else Color("3a273f")
+		draw_colored_polygon(dis,ic)
+		if yari:
+			var sol := PackedVector2Array([p+Vector2(5.5,9),p+Vector2(1.6,5.2),p+Vector2(1.4,3),p+Vector2(2.1,1.8),p+Vector2(3.3,1.5),p+Vector2(4.4,2),p+Vector2(5.5,3.5),p+Vector2(5.5,9)])
+			draw_colored_polygon(sol,Color("ff526b"))
+		elif dolu:
+			draw_polyline(PackedVector2Array([p+Vector2(2.3,3),p+Vector2(3.0,2.2),p+Vector2(4.0,2.4)]),Color("ffd4dc",0.9),1.0,true)
+		draw_polyline(dis,Color("101625"),1.15,true)
 
 	func _portre(p: Vector2) -> void:
 		if yeni and Gosterge.ht("cerceve_kare") != null:
@@ -847,6 +927,10 @@ func _boss_bar() -> void:
 		seg_name[i].visible = i < parts.size()
 	var liste: Array = []
 	cubuk_ciz.liste = liste
+	# v12.20: tek oyunculu HD düzende patron çubukları silah ve ısı göstergesinin sağında kalır
+	var genis_hd := Ayar.evren == 64 and not ust2
+	var orta := 270.0 if genis_hd else ORTA
+	bar_name.position.x = orta
 	# the player's part of the top gives way to the boss's name and bars
 	if not on:
 		cubuk_ciz.queue_redraw()
@@ -858,7 +942,7 @@ func _boss_bar() -> void:
 	if parts.is_empty():
 		var f := clampf(float(b.hp) / b.max_hp, 0.0, 1.0)
 		chip_tek = maxf(f, chip_tek - 0.006) if chip_tek > f else f
-		liste.append([ORTA - BAR_W / 2, 17.0, BAR_W, f, chip_tek, false, false, true])
+		liste.append([orta - BAR_W / 2, 17.0, BAR_W, f, chip_tek, false, false, true])
 		cubuk_ciz.queue_redraw()
 		return
 	# one short bar per weapon, side by side, its name under it
@@ -870,9 +954,11 @@ func _boss_bar() -> void:
 	var w := maxf(floorf((SEG_W - SEG_GAP * (n - 1)) / n), float(en_uzun + 4))
 	# v3.7: stay between the player's corner (portrait, weapon) and the
 	# score / 1UP corner - long names used to push the bars under them
-	var yari := minf(ORTA - BOS_SOL, W - BOS_SAG - ORTA)
+	var yari := minf(ORTA - BOS_SOL, W - (BOS_SOL if ust2 else BOS_SAG) - ORTA)
+	if genis_hd:
+		yari = 82.0
 	w = minf(w, floorf((yari * 2.0 - SEG_GAP * (n - 1)) / n))
-	var x0 := floorf(ORTA - (w * n + SEG_GAP * (n - 1)) / 2)
+	var x0 := floorf(orta - (w * n + SEG_GAP * (n - 1)) / 2)
 	for i in n:
 		var pp = parts[i]
 		var x := x0 + i * (w + SEG_GAP)
@@ -884,11 +970,10 @@ func _boss_bar() -> void:
 		var f := clampf(float(pp.hp) / pp.max_hp, 0.0, 1.0)
 		chip_seg[i] = maxf(f, chip_seg[i] - 0.008) if chip_seg[i] > f else f
 		liste.append([x, 17.0, w, f, chip_seg[i], seg_flash[i] > 0, pp.hp <= 0])
-		# v3.7: names wider than their bar take turns on two rows
-		var iki_sira := en_uzun > w + SEG_GAP - 2
-		# v5.37: ikinci sıra 8 -> 10 px aşağıda (ÜST/ALT BATARYA harfleri birbirine giriyordu).
-		seg_name[i].position = Vector2(x + floorf(w / 2), 24 + (10 if iki_sira and i % 2 == 1 else 0))
+		# Etiketler çevrilmiş genişlikleriyle kendi çubuklarına sığar.
+		seg_name[i].position = Vector2(x + floorf(w / 2), 25)
 		seg_name[i].text = pp.ad
+		seg_name[i].scale.x = minf(1.0, (w + 2.0) / maxi(1, Yazi.width_of(pp.ad)))
 		# v3.7: a broken part's name stays readable (it was too dark)
 		seg_name[i].color = Color("ffd8c8") if pp.hp > 0 else Color(0.6, 0.52, 0.64)
 	cubuk_ciz.queue_redraw()
@@ -971,19 +1056,25 @@ class Mola12 extends Node2D:
 
 
 func warning() -> void:
-	# v5.37: istihbarat kartı (y 46-94) ile üst üste binmesin diye uyarı 14 px aşağıda.
-	center.boyut = Yazi.BUYUK
-	center.position = Vector2(ORTA, 104)
-	center.color = Color("ff4a4a")
+	center.boyut = Yazi.KUCUK
+	center.position = Vector2(ORTA, 41)
+	center.color = Color("ff7060")
 	center.text = "DİKKAT!"
 	sub.text = ""
-	_kurdele(kurdele, "DİKKAT!", Yazi.BUYUK, 104, Color("ff5a4a"))
+	_kurdele(kurdele, "DİKKAT!", Yazi.KUCUK, 41, Color("ff5a4a"))
 	kurdele2.visible = false
 	title_timer = 0
 	warn_timer = 120
 
 
 func show_clear() -> void:
+	for y in get_tree().get_nodes_in_group("ucan_yazi"):
+		if y.get_parent() == dunya.efektler:
+			y.hide()
+			y.queue_free()
+	if kart:
+		kart.hide()
+		kart_t = 0
 	center.boyut = Yazi.BUYUK
 	center.color = Color.WHITE
 	center.visible = true
@@ -995,6 +1086,8 @@ func show_clear() -> void:
 	sub.text = "%s   %d   •   %d%%   •   %02d:%02d" % [derece,dunya.puan,oran,dunya.frame/3600,(dunya.frame/60)%60]
 	_kurdele(kurdele, center.text, Yazi.BUYUK, 84, Color("ffe080"))
 	_kurdele(kurdele2, sub.text, Yazi.KUCUK, 112, Color("ffc868"))
+	kurdele.scale.x = 1.0    # bölüm bitince gösterge yenilenmez; şerit açık başlar
+	kurdele2.scale.x = 1.0
 	warn_timer = 0
 	title_timer = 0
 
@@ -1023,11 +1116,11 @@ func dosya_goster(b) -> void:
 		for i in 3:
 			var y := Yazi.new()
 			y.hiza = Yazi.Hiza.ORTA
-			y.position = Vector2(ORTA, 50 + i * 14)
+			y.position = Vector2(ORTA, 40 + i * 12)
 			kart.add_child(y)
 			_kart_satir.append(y)
 	var taraf: String = d[0]
-	_kart_satir[0].text = "İSTİHBARAT · " + taraf
+	_kart_satir[0].text = Dil.cevir("DİKKAT!") + " · " + Dil.cevir(taraf)
 	_kart_satir[0].color = Color(Dosya.TARAF_RENK.get(taraf, "ffffff"))
 	_kart_satir[1].text = d[1]
 	_kart_satir[1].color = Color("e8e4f4")
@@ -1039,8 +1132,8 @@ func dosya_goster(b) -> void:
 		w = maxf(w, Yazi.width_of(y.text))
 	w = minf(w + 24.0, W - 8.0)
 	var zemin = kart.get_node("Zemin")
-	zemin.position = Vector2(floorf(ORTA - w / 2.0), 46)
-	zemin.boyut = Vector2(w, 48 if h != "" else 34)
+	zemin.position = Vector2(floorf(ORTA - w / 2.0), 36)
+	zemin.boyut = Vector2(w, 40 if h != "" else 28)
 	zemin.queue_redraw()
 	if _arma:
 		_arma.hide()
@@ -1095,8 +1188,12 @@ func duraklama(acik: bool) -> void:
 
 
 func uyari(b) -> void:
-	warning()
+	title_timer = 0
+	warn_timer = 0
+	_mesaj_bitti()
 	dosya_goster(b)
+	if not kart or not kart.visible:
+		warning()
 
 
 func yenile() -> void:

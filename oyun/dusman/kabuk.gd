@@ -25,7 +25,7 @@ static func uygula(n: Node, tip: int, bag: Callable) -> void:
 	if n is Sprite2D or n is Polygon2D or n is CharacterBody2D or n is MeshInstance2D:
 		var c := n as CanvasItem
 		var eski := c.material as ShaderMaterial
-		if c.material == null or (eski != null and eski.shader == HD):
+		if c.material == null or c.material == PikselHD.malzeme or (eski != null and eski.shader == HD):
 			c.material = malzeme(tip) if tip >= 0 else null
 		elif eski != null and eski.shader == BULASIK:
 			eski.set_shader_parameter("hd_kabuk",tip >= 0)

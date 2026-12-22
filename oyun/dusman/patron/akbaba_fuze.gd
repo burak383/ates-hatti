@@ -39,7 +39,7 @@ func davran(delta: float) -> void:
 			return
 		sprite.rotation = 0
 		anahtar = ""
-		kod = Patlama.YUVARLAK[i]
+		kod = Patlama.YUVARLAK[i] if Ayar.evren != 64 else 0      # HD: boyalı patlama başta bir kez doğar
 		kod_attr = 2
 		return
 	_isaret.visible = hedef != Vector2.ZERO and Erisim.bit(_t, 2) == 0
@@ -61,6 +61,8 @@ func davran(delta: float) -> void:
 func _patla_fuze() -> void:
 	_isaret.visible = false
 	_patlama = 0
+	if Ayar.evren == 64:
+		dunya.patlama(global_position + Vector2(0, -6))
 	olu = true
 	hedef_kutu.set_deferred("monitorable", false)
 	remove_from_group("hedef")

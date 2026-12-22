@@ -1,4 +1,105 @@
-v12.12 (Burak birlestirme): Volkan'in v12.12'si alindi (kendi hesap silme ozelligi dahil). Ustune yine: Tek Vurus aciklamasindan 'Contra' kaldirildi; codemagic.yaml Burak'in calisan hali (fetch-signing-files + ios_imza, Godot 4.8 macOS arm64 indirme, XCODE HATALARI dokumu).
+v12.23 Yeni uzaylı ve taretler
+Mobil yapı 112.
+- 7. bölümün uzaylısı HD görünümde yeniden çizildi: altı karelik koşu, atılmadan önce çömelme ve sıçrama.
+- Taret, lazer taret ve yumurta taret yenilendi. Taretin namlusu gerçek nişan açısında döner, ateş edince geri teper;
+  lazerin merceği şarj oldukça parlar, gövdesi kaidenin yatağında döner; yumurtanın kabuğu kademeli açılır.
+- HD kareler küçük ekranda ve ORTA kalitede titremez, ince çizgiler düzgün görünür.
+- Bu düşmanların çizimleri yalnız bulundukları bölümlerde belleğe alınır.
+- Çevrimiçi protokol değişmedi: 12.21 ve 12.22 ile birlikte oynanır.
+
+v12.22 Yeni sefer haritaları
+Mobil yapı 111.
+- İki perdenin haritası HD görünümde yeniden çizildi: fabrika, yanardağ, kule, buzul, bataklık, köprü ve fırlatma rampası;
+  ikinci perdede şehirler, nehirler, demir yolu ve uzay penceresi.
+- Bölüm işaretleri çizimdeki yerlerine taşındı. Geçişte kamyon yolu, tekne nehri ve kıyıyı izler.
+- Geçiş sahnesinde harita kenarına yaklaşınca görünen boşluk kapandı (bütün görünümlerde).
+- Harita ekranında yazıların altı koyulaştı; radar ucundaki kare HD görünümde yuvarlak.
+- Çevrimiçi protokol değişmedi: 12.21 ile birlikte oynanır.
+
+v12.21 4K çizimler, geniş arka planlar, akıcılık ve canlandırma düzeltmeleri
+Mobil yapı 110.
+- 21 bölümün arka planı 4K oldu ve sağa doğru genişledi (7680x2304); bölüm ilerledikçe yeni manzara görünür.
+- Zemin, duvar, düşman, patron, araç, efekt, mermi, hikâye ve iki sefer haritası 4K ekran için yeniden büyütüldü.
+- 8. bölümün nehrinde yeni ağaç evler ve düşman botu.
+- AYARLAR > GÖRÜNTÜ VE SES: ÇÖZÜNÜRLÜK (OTOMATİK, 720P, 1080P, 2K, 4K) ve EKRAN ORANI (16:9, 16:10 pencere). Seçim
+  oyun yeniden açılınca pencereye de uygulanır.
+- Akıcılık: monitör hızına yetişilemeyince hız ekranın tam bölenine iner (360 -> 180), kareler eşit aralıkla gelir; menü
+  60 kareye bağlı değil; arka planlar yaklaşık 2,6 kat hızlı açılır; görünmeyen eski katmanlar çizilmez.
+- Eğik kenar, çim ve ince dallardaki basamaklar yumuşatılır; YÜKSEK kalitede oyun 4K'ya kadar 1,5 kat büyük çizilir.
+- Komando: koşarken ve zıplarken yukarı, çapraz aşağı ve tam aşağı nişan kareleri; mermi ve alev çizilen namludan çıkar;
+  eğimde yatınca gövde yokuşa uyar; iniş tozu, su halkası ve doğuş ışığı yenilendi.
+- Düşman askeri koşarken ve ölürken aynı zırhlı karakter; koşusu 8 kare. Keskin nişancı mermisi tüfeğin ucundan çıkar.
+- Patronlar: Akbaba'nın pervanesi gövdeye oturdu; kopan parçanın alevi kopan uçta yanar ve sonunda söner; uçan patronlar
+  yükseklerinden düşer; Kum Solucanı ile Şahmeran'ın halkaları kopmaz; ünlem işareti gövdenin üstünde; ışın saldırısı HD.
+- Tuzaklar zemin çizgisine oturdu. Bataklık gazı bacadan yükselir ve yatarak altından geçilir. Asitte balıkların altındaki
+  boşluk, duvar arkasında görünmeyen örümcek robot, suyun üstünde kalan asker ve havada duran kovanlar düzeldi.
+- Duman, toz ve buhar kareleri yeniden çizildi. HD iç mekân duvarları, makineler, kapılar, borular ve panolar yenilendi.
+- Çevrimiçi oyunda görünümü odayı kuran belirler (protokol AH1221); iki ekranda farklı görünüm oyunu ayırabiliyordu.
+- Telefonda büyük dokular yarı ölçüde tutulur (2. bölüm patronunda doku belleği 1146 MB yerine 430 MB).
+- Buzul ve mekik geçişindeki çökme giderildi; telsiz yazısının satır başları hizalı.
+- 8, 16 ve 32 bit görünümlerde çizimler aynı kaldı; toz ve tuzak yükseklikleri, solucan halkaları ve uçan patronun düşüşü
+  bu görünümlerde de düzeldi.
+
+v12.20 HD görünümde piksel çizim kalmadı, hikâye panellerinde yeni komando
+Mobil yapı 109.
+- Yeni piksel_hd gölgelendiricisi: HD görünümde duvar, kapı, platform, makine, patron, simge ve efekt gibi kalan bütün
+  piksel dokular ekranda yumuşak kenarlı çizilir. Düşük kalitede hafif sürümü çalışır.
+- Su, asit, lav ve nehir akan HD sıvılar; şelale, zehirli gaz, duman, kovan ve parçalar yenilendi.
+- Üst geçit, yol tabelası, izler ve bölüm içi kargo araçları (motosiklet, helikopter, tank konvoyu, denizaltı, avcı) HD.
+- 39 hikâye paneli ve üç geçiş arka planı büyük kaynaklarından HD'ye alındı. Eski komandonun göründüğü 15 panelde yeni
+  pelerinli komando var; 6 yakın planda zırh yeni renklere geçti. Renkler oyuncunun seçtiği görünüme uyar.
+- HD ana menü logosu, taktik harita ve Araç Görevleri.
+- Patron çubukları ve adı artık silah ve ısı göstergesinin üstüne binmiyor (tek oyunculu HD düzen).
+- Akıcılık: HD atlaslar açılışta, bölümde çıkacak yaratık ve patron çizimleri bölüm başında arka planda belleğe alınır;
+  patron iskelet örgüleri ve HD gölgelendiriciler önceden hazırlanır. İlk atış, ölüm ve patron doğuşundaki 20-95 ms'lik
+  takılmalar giderildi. Önyükleme eskiden yayın paketinde çalışmıyordu (betik metnini okuyordu); artık hazır tablo kullanır.
+- Güvenlik: meydan okumada kredi yalnız madalya yükselince ve aradaki fark kadar verilir; ATES_DEV ortam değişkeni yayın
+  sürümünde hile seçeneklerini açamaz.
+- Sadeleştirme: kullanılmayan işlevler, iki dosya ve 5,7 MB kullanılmayan çizim / ses silindi.
+- 8, 16 ve 32 bit görünümler değişmedi.
+
+v12.19 HD yaratıklar, eksik HD kareler, hasarlı Mech ve kenar temizliği
+Mobil yapı 108.
+- Nano Banana yaratık çizimleri oyunda: ahtapot, balık, kurbağa, mayın, salyangoz, sıçrayan, solucan, spor, yengeç,
+  yumurta. Tek çizimden her kare için poz üretildi (222 kare); özgün kare çapaları korunur.
+- v12.18'de unutulan 138 kare (hasarlı siper, saldırı ve ateş pozları, efektler) tamamlandı; canlandırma sırasında
+  piksel ve HD kareler artık karışmaz.
+- Sık görülen nesneler yeniden çizildi: bayrak, çelik siper, kum torbası, kalkan balonu, elektrik, alev, duman, kiriş,
+  baca, sarkıt, şok dalgası. Nehir dalı, mayını, varili, kütüğü, kulübesi ve düşman botu da HD.
+- HD kareler düğümün ölçeğini ve dönüşünü değiştirmez (assets/hd/oto/oto.json, Sprites._oto_ciz). v12.18'deki dev alev
+  jeti, geniş lazer tabanı ve dönmeyen parçalar düzeldi; enfekte (özel malzemeli) taretler de HD çizilir.
+- Ağır Mech: kopan top ve roketatar için yanmış çizimler; top kopunca gövdenin 10 piksel kayması giderildi.
+- Mech, Akbaba ve Drake kenarlarındaki pembe kalıntılar ve buz kayalarının altındaki dama deseni temizlendi.
+- HD üretim araçları depoda: araclar/grafik/hd_oto.
+
+v12.18 Kalan piksel çizimler için otomatik HD, Burak v10.11 düzeltmeleri
+Mobil yapı 107.
+- HD evrende hâlâ eski karesiyle görünen 306 sprite anahtarı (kontrol bayrağı, çelik siper, lazer ve top taretleri,
+  kalkan balonu, elektrikli zemin, gaz bacası, alev jeti, kiriş, düşen kaya, şok dalgası, duman/alev/toz efektleri,
+  düşman mermileri, mağara/orman yaratıkları, Drake piston kolu) assets/hd/oto altında 8x kenar korumalı
+  yumuşatma ile HD'ye çevrildi. Kareler ve çapa noktaları birebir aynı; Sprites.show HD kaplama tablosu
+  (assets/hd/p16/tablo.json, yol "../oto/...") üzerinden çizilir. Özel malzemeli (palet) sprite'lara uygulanmaz.
+  Elle çizilmiş HD karşılığı geldikçe tablo satırı değiştirilerek yer değiştirebilir.
+- Tek Vuruş açıklamasından "Contra" marka adı kaldırıldı (TR/EN).
+- codemagic.yaml: Godot 4.8 macOS arm64/x86_64 indirmesi (universal 404), ios_imza grubu ve
+  fetch-signing-files imzalama, arşiv hatasında Xcode hata dökümü (Burak v10.11).
+- Uygulama içi hesap silme zaten mevcut (bulut830.hesap_sil); firebase kuralları için: firebase deploy --only database
+
+v12.17 HD buz ve mağara kaya çeşitleri, şeffaf arka plan, temaya bağlı çizim
+Mobil yapı 106.
+
+v12.16 HD ahşap sandık çizimi, saydam kaynak, fizik yerleşimi korunur
+Mobil yapı 105.
+
+v12.15 Menüden sabit evren seçimi, savaş geçitleri kaldırıldı, HD can ve puan göstergeleri
+HD piyade için şeffaf 4×4 atlas; koşu, hazır, darbe ve sıçrama pozları
+Mobil yapı 104.
+
+v12.14 HD Kum Solucanı, Şahmeran, kamyon ve bölüm dekorları
+Mobil yapı 103.
+
+v12.13 HD portreler, karakter eşleştirme, geçişler, yazı ve simgeler
+Mobil yapı 102.
 
 v12.12 HD ana menü, Esc duraklatma, özel yetenek ve saldırı zincirleri
 Mobil yapı 101.

@@ -28,6 +28,7 @@
 class_name VeriPatronu
 extends PatronTemel
 
+var kopuk := {}      # parça -> HD gövdede kopunca kalan kesik uç (kare pikseli); alev ve duman oradan çıkar
 var son := false
 var ucan := false
 var ucus_y := -78.0
@@ -87,6 +88,9 @@ func kur() -> void:
 	_isin = ColorRect.new()
 	_isin.top_level = true
 	_isin.visible = false
+	if Ayar.evren == 64:
+		_isin.material = ShaderMaterial.new()
+		_isin.material.shader = preload("res://oyun/dusman/patron/isin.gdshader")
 	add_child(_isin)
 	_isin_alan = tehlike(Rect2(0, 0, 1, 1), tur + ":lazer")
 	_isin_alan.top_level = true
@@ -496,6 +500,12 @@ func _bomba() -> void:
 				t = 22 if varyant != 2 else 13
 
 
+func _isin_yer(kal: float) -> void:
+	var b := kal * 3.0 if Ayar.evren == 64 else kal      # HD: ışığın halesi
+	_isin.size = Vector2(Dunya.VIEW.x, b)
+	_isin.position = Vector2(dunya.cam.x, _isin_y - (b / 2.0 if b > 1.0 else 0.0))
+
+
 func _lazer() -> void:
 	var pp: PatronParcasi = gerek.get("lazer", parcalar[0])
 	match adim:
@@ -510,8 +520,7 @@ func _lazer() -> void:
 				alcak = randf() < 0.5
 			_isin_y = floor_y - (8.0 if alcak else 26.0)
 			_isin.color = Color(1, 0.2, 0.2, 0.7)
-			_isin.size = Vector2(Dunya.VIEW.x, 1)
-			_isin.position = Vector2(dunya.cam.x, _isin_y)
+			_isin_yer(1.0)
 			_isin.visible = true
 			adim = 1
 			t = int(_a("lazer", "uyari", 50))
@@ -531,11 +540,10 @@ func _lazer() -> void:
 			t -= 1
 			var kal := 6.0 + sin(t * 0.9) * 1.5
 			_isin.color = Color(1, 0.85, 0.85) if Erisim.bit(t, 1) else Color(1, 0.35, 0.3)
-			_isin.size = Vector2(Dunya.VIEW.x, kal)
-			_isin.position = Vector2(dunya.cam.x, _isin_y - kal / 2.0)
+			_isin_yer(kal)
 			_isin_alan.monitorable = true
 			_isin_alan.global_position = Vector2.ZERO
-			Kutular.boyutla(_isin_alan, Rect2(_isin.position, _isin.size))
+			Kutular.boyutla(_isin_alan, Rect2(dunya.cam.x, _isin_y - kal / 2.0, Dunya.VIEW.x, kal))
 			for i in 3:
 				HDIsik.parla(Vector2(dunya.cam.x + 70.0 + i * 140.0, _isin_y), Color(1.0, 0.3, 0.25), 1.4, 2, 1.1)
 			if t <= 0:
@@ -895,6 +903,7 @@ func _start_death() -> void:
 	_isin.visible = false
 	_isin_alan.set_deferred("monitorable", false)
 	_isaretleri_sakla()
+	var y := pos.y
 	super._start_death()
 	for e in get_tree().get_nodes_in_group("dusman"):
 		if e != self and e.tur in ["akbaba_fuze", "tank_mermisi", "drone"]:
@@ -902,8 +911,12 @@ func _start_death() -> void:
 	if son:
 		explosions_left = 24
 		delay = 10
-	if ucan:
-		pos.y = minf(pos.y, floor_y - 4)
+	if ucan:      # uçan patron vurulduğu yükseklikten süzülür, gövdesinin altı yere değince durur
+		pos.y = minf(y, _inis_y())
+
+
+func _inis_y() -> float:      # eğilen gövdenin alçalan ucu da zemine gömülmez
+	return floor_y - govde.end.y - govde.size.x * 0.35 * absf(sin(rotation))
 
 
 func _bitis() -> void:
@@ -915,8 +928,8 @@ func _bitis() -> void:
 
 
 func _die() -> void:
-	if ucan and pos.y < floor_y - 4:
-		pos.y = move_toward(pos.y, floor_y - 4, 1.2)
+	if ucan and pos.y < _inis_y():
+		pos.y = move_toward(pos.y, _inis_y(), 1.2)
 		rotation = move_toward(rotation, 0.3 * (-1.0 if facing_left else 1.0), 0.01)
 	if not son:
 		super._die()
@@ -949,7 +962,7 @@ func _die() -> void:
 func _ciz_patron() -> void:
 	super._ciz_patron()
 	for pp in parcalar:
-		pp.position = kutu_dunya(kutu[pp]).get_center() - pos
+		pp.position = (nokta(kopuk[pp]) if kopuk.has(pp) and not pp.canli() and Ayar.evren == 64 else kutu_dunya(kutu[pp]).get_center()) - pos
 		pp.tick(dunya, pos)
 		pp.parlat_serit(serit, kutu[pp])
 		if HDIsik.hd():

@@ -172,5 +172,5 @@ func _draw() -> void:
 	var r := 13. if Erisim.sakin() else 10.+isaret*0.32
 	draw_circle(dogus,10,Color("24243e"))
 	draw_arc(dogus,r,-PI/2,TAU*(HABER-isaret+1)/float(HABER)-PI/2,24,c,2)
-	draw_rect(Rect2(dogus-Vector2(1,6),Vector2(3,7)),c)
-	draw_rect(Rect2(dogus+Vector2(-1,3),Vector2(3,3)),c)
+	CizHD.blok(self,Rect2(dogus-Vector2(1,6),Vector2(3,7)),c)
+	CizHD.blok(self,Rect2(dogus+Vector2(-1,3),Vector2(3,3)),c)
