@@ -67,10 +67,11 @@ var d
 var hazir := {}
 var zemin := ShaderMaterial.new()
 var yaprak := ShaderMaterial.new()
+var bitki := ShaderMaterial.new()
 var palet: Array
 var ot := false
 var metal := false
-# Tabelalar ve çöl bitkileri özgün dünya boyutlarında vektör olarak çizilir.
+# Tabelalar vektör, kaktüsler HD çizim olarak özgün dünya boyutlarında çizilir; ikisi de vurulunca kırılır.
 class Dekor09 extends Node2D:
 	var boy: Vector2
 	var tur: String
@@ -112,72 +113,65 @@ class Dekor09 extends Node2D:
 		return true
 
 	func _enkaz() -> void:
-		var bitki := tur.begins_with("kaktus")
-		var koyu := Color("233634") if bitki else Color("141827")
-		var acik := Color("88ac65") if bitki else Color("748199")
-		if bitki:
-			_govde(Vector2.ZERO,Vector2(0,-8),11.)
-			draw_line(Vector2(-5,-9),Vector2(5,-7),acik,2.)
-		else:
-			draw_rect(Rect2(-boy.x*.5,-boy.y,boy.x,boy.y),koyu)
-			draw_rect(Rect2(-boy.x*.5,-boy.y,boy.x,boy.y),acik.darkened(.4),false,1.5)
-			for j in 7:
-				var q := Vector2(cos(j*2.4)*boy.x*.47,(sin(j*2.4)*.46-.5)*boy.y)
-				var orta := darbe.lerp(q,.55)+Vector2(1,-1.5)
-				draw_line(darbe,orta,acik,.7,true)
-				draw_line(orta,q,acik.darkened(.35),.6,true)
+		if tur.begins_with("kaktus"):
+			_kaktus_enkaz()
+			return
+		var koyu := Color("141827")
+		var acik := Color("748199")
+		draw_rect(Rect2(-boy.x*.5,-boy.y,boy.x,boy.y),koyu)
+		draw_rect(Rect2(-boy.x*.5,-boy.y,boy.x,boy.y),acik.darkened(.4),false,1.5)
+		for j in 7:
+			var q := Vector2(cos(j*2.4)*boy.x*.47,(sin(j*2.4)*.46-.5)*boy.y)
+			var orta := darbe.lerp(q,.55)+Vector2(1,-1.5)
+			draw_line(darbe,orta,acik,.7,true)
+			draw_line(orta,q,acik.darkened(.35),.6,true)
 		for i in 10:
 			var t := clampf(yas/float(18+i*2),0.,1.)
 			var son := Vector2(boy.x*(i*.13-.55)*yon,-1.-float(i%3))
 			var p := darbe.lerp(son,t)-Vector2(0,(8.+i%5*4.)*4.*t*(1.-t))
 			var a := Vector2.from_angle(i*2.4+t*7.)*(1.7+i%3)
 			draw_colored_polygon(PackedVector2Array([p-a,p+a,p+a.orthogonal()*.75]),acik.darkened((i%4)*.16))
+		_darbe_halkasi(Color("75e4ff"))
+
+	func _darbe_halkasi(renk:Color) -> void:
 		if yas < 10 and not Erisim.isik_kisik():
-			var renk := Color("cbdf86") if bitki else Color("75e4ff")
 			renk.a = .7*(1.-yas/10.)
 			draw_arc(darbe,2.+yas*1.3,0.,TAU,16,renk,1.2,true)
 
-	func _govde(kok:Vector2, uc:Vector2, cap:float) -> void:
-		var yan := (uc-kok).normalized().orthogonal()
-		for j in 9:
-			var t := j/8.
-			var q := yan*cap*t*.28
-			var ton := Color("142232").lerp(Color("72a66b"),sqrt(t))
-			draw_line(kok+q,uc+q,ton,cap*(1.-t*.88),true)
-		for j in range(-2,3):
-			var q := yan*j*cap*.16
-			draw_line(kok+q,uc+q,Color("243e38"),.52,true)
-			for i in int(kok.distance_to(uc)/5.):
-				var m := (kok+q).move_toward(uc+q,2.+5.*i+absf(j)*.5)
-				draw_line(m,m+Vector2(.65,-1.25),Color("ccbc7d"),.47,true)
+	static func bitki(ad:String) -> Texture2D:
+		for k in BITKI_HD:
+			if ad.begins_with(k):
+				return load("res://assets/hd/dekor/%s.png" % k)
+		return null
 
 	func _kaktus() -> void:
-		var h := boy.y
-		if tur.begins_with("kaktus_incir"):
-			for i in 5:
-				var dir := Vector2.UP.rotated((i-2)*.39)
-				var taban := Vector2(0,-3)
-				for j in (3 if i==2 else 2):
-					var merkez := taban+dir*10.
-					draw_set_transform(merkez,dir.angle()+PI*.5,Vector2(.68,1.))
-					draw_circle(Vector2.ZERO,11.,Color("152a32"))
-					draw_circle(Vector2(-.7,-.5),9.8,Color("477b58"))
-					draw_arc(Vector2.ZERO,9.4,PI,PI*1.7,14,Color("b4be68"),1.,true)
-					for k in 12:
-						draw_circle(Vector2.from_angle(k*2.4)*sqrt(float(k))*2.3,.58,Color("d3cb80"))
-					draw_set_transform(Vector2.ZERO)
-					taban += dir*17.4
-				draw_circle(taban+dir*4.,2.3,Color("be4157"))
-				draw_circle(taban+dir*5.,1.,Color("ff985d"))
-			return
-		for j in [-1,1]:
-			var v := Vector2(0,-h*(.3 if j<0 else .48))
-			var c := v+Vector2(j*boy.x*.36,-5)
-			_govde(v,c,8.)
-			_govde(c,c-Vector2(0,h*.29),8.)
-		_govde(Vector2.ZERO,Vector2(0,7.-h),13.)
-		for j in 5:
-			draw_circle(Vector2(3.-j*1.6,4.+absf(j-2)-h),1.8,Color("cc5266"))
+		var t := bitki(tur)
+		var b := t.get_size()*boy.y/t.get_height()
+		draw_texture_rect(t,Rect2(-b.x*.5,2.-b.y,b.x,b.y),false)
+
+	# Gövdenin dibi yerinde kalır, üstü çizimin kendi parçaları olarak savrulup yere düşer.
+	func _kaktus_enkaz() -> void:
+		var t := bitki(tur)
+		var o := t.get_height()/boy.y
+		var b := t.get_size()/o
+		var dip := b.y*.14
+		draw_texture_rect_region(t,Rect2(-b.x*.5,2.-dip,b.x,dip),Rect2(0,t.get_height()-dip*o,t.get_width(),dip*o))
+		var kare := b.x/3.
+		for i in 9:
+			var yer := Vector2(i%3,i/3)*kare
+			var bas := yer+Vector2(-b.x*.5+kare*.5,2.-b.y+kare*.5+b.y*.12)
+			var z := clampf(yas/float(20+i*2),0.,1.)
+			var son := Vector2(bas.x*1.5+yon*(8.+i*4%17),-kare*.22)
+			draw_set_transform(bas.lerp(son,z)-Vector2(0,(6.+i%4*5.)*4.*z*(1.-z)),z*yon*(1.6+i%3),Vector2.ONE*(1.-.35*z))
+			var kose := PackedVector2Array()
+			var uv := PackedVector2Array()
+			for j in 7:
+				var q := Vector2.from_angle(j*TAU/7.)*kare*(.5+.08*sin(i*7.+j*2.4))
+				kose.append(q)
+				uv.append((yer+Vector2(kare*.5,kare*.5+b.y*.12)+q)/b)
+			draw_colored_polygon(kose,Color.WHITE,uv,t)
+		draw_set_transform(Vector2.ZERO)
+		_darbe_halkasi(Color("cbdf86"))
 
 	func _draw() -> void:
 		if kirik:
@@ -218,23 +212,22 @@ var kirilabilir: Array[Dekor09] = []
 var kirik_suslar := {}
 var parcalanan: Array[Dekor09] = []
 var dogal_suslar: Array[Sprite2D] = []
-var eski_suslar := []
 var once := -1
 var fidan :=  []
 var sandik_alt: TileMapLayer
-var alt_gorunur := false
 var kaya_tonu: ShaderMaterial
 var dekor:TileMapLayer
 ## v12.14: HD dekor (assets/hd/dekor). Karo adı -> [doku, dünya yüksekliği]. Üst karolar yalnız gizlenir.
 const DEKOR_HD := {"lamba_alt":["lamba",34.],"tabela_alt":["tabela",27.],"cit":["cit",16.],
 	"varil":["varil",19.],"cali_a":["cali",13.],"cali_b":["cali",12.],"cali_c":["cali",14.],"tas":["kaya",13.]}
+## v12.27: elle çizilmiş bitkiler (araclar/grafik/hd_oto/bitki.py). Uzun ad önce gelir; yalnız bölümde geçenler yüklenir.
+const BITKI_HD := ["kaktus_incir","kaktus","agav","cam","kuru_agac","mercan"]
+var bitki_dokulari := []
 const BUZ_KAYA_HD := [preload("res://assets/hd/dekor/buz_kaya_b.png"),preload("res://assets/hd/dekor/buz_kaya_a.png")]
 const MAGARA_KAYA_HD := [preload("res://assets/hd/dekor/magara_kaya.png"),preload("res://assets/hd/dekor/magara_sirt.png")]
 const DEKOR_GIZLE := ["lamba_ust","tabela_ust"]
 const KURU := ["col","dusus","kalinti","magma","tren","kalp"]
-var onceki_dekor: Material
 var dekor_maske: ShaderMaterial
-var eski: Material
 var maske: ShaderMaterial
 var alan: Image
 var lav: TileMapLayer
@@ -245,7 +238,7 @@ var gorsel: ImageTexture
 func kur(dunya) -> void:
 	d = dunya
 	name = "CevreHD"
-	# Yanlış temadaki eski çam karolarını retro geçişlerinde de gösterme.
+	# Yanlış temadaki eski çam karoları gösterilmez.
 	var kat := d.get_node_or_null("Dekor") as TileMapLayer
 	if kat and d.tema not in BAHCE and d.tema != "buzul":
 		for c in kat.get_used_cells():
@@ -254,7 +247,7 @@ func kur(dunya) -> void:
 				kat.erase_cell(c)
 	d.add_child(self)
 	d.move_child(self,d.aktorler.get_index())
-	visible = false
+	_baslat()
 	_process(0.)
 
 
@@ -283,13 +276,21 @@ static func _sivi_tonu(k: TileMapLayer, adlar: Array) -> Color:
 	return Color(0, 0, 0, 0)
 
 
+## Tek parça büyük desenle örtülen duvar karoları (atlas konumu).
+const DUZ_DUVAR := {
+	"demir": [Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 2), Vector2i(9, 2), Vector2i(10, 2),
+		Vector2i(2, 7), Vector2i(3, 7), Vector2i(4, 7), Vector2i(5, 7), Vector2i(6, 7), Vector2i(7, 7), Vector2i(8, 7),
+		Vector2i(9, 7), Vector2i(10, 7), Vector2i(11, 7), Vector2i(12, 7), Vector2i(13, 7), Vector2i(14, 7), Vector2i(15, 7),
+		Vector2i(0, 8), Vector2i(1, 8), Vector2i(2, 8), Vector2i(3, 8), Vector2i(4, 8), Vector2i(5, 8), Vector2i(6, 8),
+		Vector2i(7, 8), Vector2i(8, 8), Vector2i(9, 8)],
+	"cekirdek": [Vector2i(5, 2)]}
+
+
 func _duvar() -> void:
 	var arka := d.get_node_or_null("Arka") as TileMapLayer
 	if arka == null:
 		return
-	var buyuk: Array = ArkaDoku.DUZ.get(d.tema, [])
-	if ArkaDoku.OZEL_KORU.get(d.tema, true) == false:
-		buyuk = buyuk + ArkaDoku.OZEL[d.tema]
+	var buyuk: Array = DUZ_DUVAR.get(d.tema, [])
 	# Yokuş karosunun üst yarısı artık saydam: arkasındaki duvar boş kalmasın.
 	for c in d.tiles.get_used_cells():
 		var v: TileData = d.tiles.get_cell_tile_data(c)
@@ -313,7 +314,6 @@ func _duvar() -> void:
 
 func _baslat() -> void:
 	_duvar()
-	eski = d.tiles.material
 	maske = ShaderMaterial.new()
 	maske.shader = preload("res://oyun/dunya/maske64.gdshader")
 	alan = Image.create(d.gw,d.gh,false,Image.FORMAT_R8)
@@ -321,25 +321,28 @@ func _baslat() -> void:
 	maske.set_shader_parameter("yenilenen",gorsel)
 	maske.set_shader_parameter("karo",_karo_sayfa(d.tiles))
 	maske.set_shader_parameter("sivi_tonu",_sivi_tonu(d.tiles,["su_derin","su"]))
-	palet = TON.get(d.tema,["151626","626579","ffba6e","546580"])
+	d.tiles.material = maske
+	palet = Perde3.TON.get(d.bolum_no,TON.get(d.tema,["151626","626579","ffba6e","546580"]))
 	ot = d.tema in BAHCE
 	lav = d.get_node_or_null("Lav") as TileMapLayer
 	lav_malzeme.shader = preload("res://oyun/dunya/lav64.gdshader")
 	if lav:
 		lav_malzeme.set_shader_parameter("karo",_karo_sayfa(lav))
 		lav_malzeme.set_shader_parameter("sivi_tonu",_sivi_tonu(lav,["lav"]))
+		lav.material = lav_malzeme
 	metal = d.tema in SANAYI
 	zemin.shader = preload("res://oyun/dunya/zemin64.gdshader")
 	yaprak.shader = preload("res://oyun/dunya/yaprak64.gdshader")
+	bitki.shader = preload("res://oyun/dunya/bitki_hd.gdshader")
 	for i in 4:
 		zemin.set_shader_parameter(["golge","tas","isik","dolgu"][i],Color(palet[i]))
-	for malzeme in [zemin,yaprak]:
+	for malzeme in [zemin,yaprak,bitki]:
 		malzeme.set_shader_parameter("ortam_tonu",Color(palet[2]))
 	zemin.set_shader_parameter("buz",d.tema=="buzul")
 	zemin.set_shader_parameter("ot",ot)
 	sandik_alt = d.get_node_or_null("SandikAlt") as TileMapLayer
 	if sandik_alt:
-		alt_gorunur = sandik_alt.visible
+		sandik_alt.hide()
 	for ayak in d.fizik.sandiklar:
 		var kasa := Sandik14.new()
 		kasa.position = ayak - Vector2(16,32)
@@ -347,7 +350,6 @@ func _baslat() -> void:
 		add_child(kasa)
 	dekor = d.get_node_or_null("Dekor") as TileMapLayer
 	if dekor:
-		onceki_dekor = dekor.material
 		dekor_maske = ShaderMaterial.new()
 		dekor_maske.shader = maske.shader
 		dekor_maske.set_shader_parameter("karo",_karo_sayfa(dekor))
@@ -366,23 +368,29 @@ func _baslat() -> void:
 				eski_agac.set_pixelv(hucre,Color.WHITE)
 				if tur=="cam_alt":
 					fidan.append(Vector2(hucre)*16.+dekor.position+Vector2(8,16))
+					bitki_dokulari.append(Dekor09.bitki("cam"))
 		dekor_maske.set_shader_parameter("yenilenen",ImageTexture.create_from_image(eski_agac))
 		dekor_maske.set_shader_parameter("kayma",dekor.position)
+		dekor.material = dekor_maske
 	var sus = d.get_node_or_null("Suslar")
 	if sus:
 		for s in sus.get_children():
 			if not (s is Sprite2D and s.visible and s.region_enabled):
 				continue
 			var ad := String(s.name)
+			bitki_dokulari.append(Dekor09.bitki(ad))
 			var kaya := ad.begins_with("buz_kaya") or ad.begins_with("kaya")
 			if kaya or ad.begins_with("cam_") or ad.begins_with("kuru_agac") or ad.begins_with("agav") or ad.begins_with("mercan_"):
-				eski_suslar.append(s)
+				s.hide()
 				dogal_suslar.append(s)
 			elif ad.get_slice("_",0) in ["kaktus","depo","dikey","harf","blok","hayat","kucuk","isik","ekran"]:
-				eski_suslar.append(s)
+				s.hide()
 				var nesne := Dekor09.new()
 				nesne.tur = ad
 				nesne.boy = s.region_rect.size/Vector2(s.hframes,s.vframes)
+				nesne.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+				if ad.begins_with("kaktus"):
+					nesne.modulate = Color.WHITE.lerp(Color(palet[2]),.2)
 				nesne.position = s.position + nesne.boy*Vector2(.5,1.)
 				add_child(nesne)
 				kirilabilir.append(nesne)
@@ -392,7 +400,7 @@ func _baslat() -> void:
 
 
 func _physics_process(_delta:float) -> void:
-	if not visible or Ayar.evren!=64 or d==null or d.duraklatildi or d.donuk or d.tamam:
+	if not visible or d==null or d.duraklatildi or d.donuk or d.tamam:
 		return
 	for i in range(parcalanan.size()-1,-1,-1):
 		var parca := parcalanan[i]
@@ -417,24 +425,6 @@ func _physics_process(_delta:float) -> void:
 
 
 func _process(_dt:float) -> void:
-	var etkin := Ayar.evren==64
-	if visible!=etkin:
-		if etkin and zemin.shader==null:
-			_baslat()
-		for s in eski_suslar:
-			if is_instance_valid(s):
-				s.visible = not etkin and not (kirik_suslar.has(s) and kirik_suslar[s].kirik)
-		if sandik_alt:
-			sandik_alt.visible = alt_gorunur and not etkin
-		d.tiles.material = maske if etkin else eski
-		if lav:
-			lav.material = lav_malzeme if etkin else null
-		if dekor and dekor_maske:
-			dekor.material = dekor_maske if etkin else onceki_dekor
-		visible = etkin
-		once = -1
-	if not etkin:
-		return
 	for pano in panolar:
 		if pano.kirik:
 			continue
@@ -454,9 +444,10 @@ func _process(_dt:float) -> void:
 	if not d.duraklatildi and not d.tamam and not d.donuk:
 		an += Engine.get_physics_interpolation_fraction()
 	var sakin := Erisim.sakin()
-	yaprak.set_shader_parameter("esinti",0. if sakin else 1.)
 	_ortam_isigi(an,sakin)
-	yaprak.set_shader_parameter("an",an/60.)
+	for m in [yaprak,bitki]:
+		m.set_shader_parameter("esinti",0. if sakin else 1.)
+		m.set_shader_parameter("an",an/60.)
 	maske.set_shader_parameter("an",0. if sakin else an/60.)
 	lav_malzeme.set_shader_parameter("an",0. if sakin else an/60.)
 
@@ -479,7 +470,7 @@ func _ortam_isigi(an:float, sakin:bool) -> void:
 				continue
 			alan_isik = Vector4(l.position.x,l.position.y,1./clampf(l.texture_scale*64.,28.,96.),guc)
 			renk = Vector3(l.color.r,l.color.g,l.color.b)
-	for malzeme in [zemin,yaprak]:
+	for malzeme in [zemin,yaprak,bitki]:
 		malzeme.set_shader_parameter("hareket",0. if sakin or metal else an*.003)
 		malzeme.set_shader_parameter("siddet",.45 if kisik else 1.)
 		malzeme.set_shader_parameter("yansima",alan_isik)
@@ -489,44 +480,6 @@ func _ortam_isigi(an:float, sakin:bool) -> void:
 static func _r(k:int) -> float:
 	var n := (k*1597334677) ^ (k<<13)
 	return float(((n^(n>>13))*31337)&65535)/65535.
-
-
-func _cam(a:Ag,p:Vector2,b:Vector2,k:int,kar:bool) -> void:
-	var koyu := Color("102437")
-	var orta := Color("1a4d47") if not kar else Color("2c5063")
-	var uc := Color("73aa69") if not kar else Color("def4fc")
-	var h := b.y
-	var w := b.x*.48
-	var g := minf(1.,h/106.)
-	a.uc(p-Vector2(4*g,0),p+Vector2(4*g,0),p-Vector2(0,h),Color("2a1824"),Color("634938"),.72)
-	a.uc(p+Vector2(.6*g,0),p+Vector2(2.9*g,0),p-Vector2(0,h*.81),Color("805c45"),Color("2b1a30"),.61)
-	for kat in 10:
-		var f := kat*.1
-		var u := p-Vector2(0,h*(.31+.074*kat))
-		var gen := w*(1.-f*.88)*(.85+.18*_r(k+kat*3))
-		var es := .17+.56*f
-		for taraf in [-1,1]:
-			var renk := orta.lerp(uc,(.16 if taraf>0 else .02)+.13*f)
-			var dal := Vector2(gen*taraf,h*(.176-f*.095))
-			var son := u+dal
-			a.uc(u+Vector2(0,dal.y),son,u,koyu,renk,es,es)
-			for i in range(14,-1,-1):
-				var r := _r(k+kat*133+i*3+taraf)
-				var t := i/15.
-				var q := u+dal*t
-				var doku := (.65+r*.55)*(1.-t*.37)
-				var filiz := Vector2(taraf*(.12+r*.16)*gen,h*(.05+.13*r))*doku
-				var ton := renk.lerp(uc,.16+r*.32)
-				var dip := q+filiz
-				a.uc(q+Vector2(-taraf*gen*.14,filiz.y*.63),dip,q,orta.darkened(.38),ton,es,es)
-				for j in (6 if h>40 else 2):
-					var v := _r(k+i*87+j*43+kat*29)
-					var s := q.lerp(dip,j/7.)
-					var yon := Vector2(taraf*(v+.3),.14+v*.86)
-					var uzun := h*.051*doku*(1.2-j*.06)
-					a.uc(s,s+Vector2(-taraf*1.4*g,2*g),s+uzun*yon,ton.darkened(.45),ton.lerp(uc,v*.25),es,es)
-					a.uc(s,s+Vector2(taraf*1.2*g,1.4*g),s+uzun*Vector2(-yon.x*.8,1.08),koyu,renk,es,es)
-				a.uc(q,q+Vector2(taraf*1.,.74),dip,ton,uc.lerp(ton,r),es,es)
 
 
 func _cim(a:Ag,p:Vector2,dy:float,k:int) -> void:
@@ -597,47 +550,25 @@ func _kaya_hd(doku:Texture2D,p:Vector2,b:Vector2) -> void:
 	move_child(s,0)
 
 
-func _bitki(a:Ag,p:Vector2,b:Vector2,agav:bool) -> void:
-	var dip := Color("162336") if agav else Color("201829")
-	var uc := Color("8fb884") if agav else Color("946051")
-	if not agav:
-		a.uc(p-Vector2(4,0),p+Vector2(5,0),p-Vector2(0,b.y),dip,uc)
-	for j in 17:
-		var t := j/16.
-		var r := _r(int(p.x)*87+j)
-		var kok := p if agav else p-Vector2(0,b.y*(.27+.48*r))
-		var yon := Vector2(b.x*(t-.5),-b.y*(.22+sin(t*PI)*.74))
-		if not agav:
-			yon.y *= .24
-		var orta := kok+yon*.56
-		var k := yon.orthogonal().normalized()*(b.x*.047 if agav else 1.25)
-		var renk := dip.lerp(uc,.38+.45*r)
-		a.uc(kok,orta+k,kok+yon,dip,renk)
-		a.uc(kok,orta-k,kok+yon,renk,uc)
-		if not agav:
-			a.uc(orta,orta+k,orta+Vector2(yon.x*.23,-b.y*.18),dip,uc)
-
-
-func _mercan(a:Ag,p:Vector2,b:Vector2,kirmizi:bool) -> void:
-	var kok := Color("291d43")
-	var renk := Color("dd535a") if kirmizi else Color("a350c4")
-	var isik := Color("ffa775") if kirmizi else Color("eb94fd")
-	for j in 9:
-		var r := _r(int(p.x)+j*51)
-		var yon := Vector2.UP.rotated((j-4)*.245)
-		var tepe := p+yon*b*(.48+r*.45)
-		var yan := yon.orthogonal()
-		a.uc(p-yan*3.,p+yan*3.,tepe,kok,renk,.55)
-		for i in range(2,8):
-			var t := i/8.
-			var q := p.lerp(tepe,t)
-			var uc := q+(yon+yan*(1 if i%2 else -1))*b.y*.104
-			a.uc(q-yan*1.6,q+yan*1.6,uc,renk.darkened(.25),isik,.55*t,.55*t)
-			a.uc(uc-Vector2(.8,0),uc+Vector2(.8,0),uc+yon*2.,renk,isik,.55*t,.55*t)
+func _bitki(ad:String,p:Vector2,b:Vector2) -> void:
+	var t := Dekor09.bitki(ad)
+	var s := Sprite2D.new()
+	s.texture = t
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.material = bitki
+	var olcek := b.y/t.get_height()
+	# Dar yer için çizilmiş çam en çok dörtte bir incelir.
+	s.scale = Vector2(clampf(b.x/t.get_width(),olcek*.75,olcek*1.1),olcek)
+	s.position = p+Vector2(0,2.-b.y*.5)
+	s.flip_h = posmod(floori(p.x/48.),2)==1
+	s.set_instance_shader_parameter("boy",b.y*(.012 if ad.begins_with("cam") else .006)/s.scale.x)
+	s.set_instance_shader_parameter("kar",1. if ad.begins_with("cam") and (d.tema=="buzul" or ad.begins_with("cam_karli")) else 0.)
+	s.set_instance_shader_parameter("mor",1. if ad.begins_with("mercan_mor") else 0.)
+	add_child(s)
+	move_child(s,0)
 
 
 func _bol(i:int) -> void:
-	var arka := Ag.new()
 	var on := Ag.new()
 	var tas := Ag.new()
 	var f = d.fizik
@@ -646,17 +577,13 @@ func _bol(i:int) -> void:
 		var p:Vector2 = s.position+Vector2(b.x*.5,b.y-2)
 		if clampi(floori(p.x/256.),0,ceili(d.gw/16.)-1)==i:
 			var ad := String(s.name)
-			if ad.begins_with("cam_"):
-				_cam(arka,p,b,int(p.x),d.tema=="buzul" or ad.begins_with("cam_karli"))
-			elif ad.begins_with("kuru_agac") or ad.begins_with("agav"):
-				_bitki(arka,p,b,ad.begins_with("agav"))
-			elif ad.begins_with("mercan_"):
-				_mercan(arka,p,b,ad.begins_with("mercan_kirmizi"))
+			if Dekor09.bitki(ad):
+				_bitki(ad,p,b)
 			else:
 				_kaya(p,b,ad.begins_with("buz_kaya"))
 	for p in fidan:
 		if floori(p.x/256.)==i:
-			_cam(arka,p,Vector2(17,32),int(p.x),d.tema=="buzul")
+			_bitki("cam",p,Vector2(22,32))
 	for x in range(i*16,mini((i+1)*16,d.gw)):
 		var derin := 0.
 		var derin_sag := 0.
@@ -716,7 +643,6 @@ func _bol(i:int) -> void:
 				_cim(on,Vector2(x*16.,sol),(sag-sol)/16.,x*271+y*5)
 			derin = ds+alt-sol if k!=1 else 0.
 			derin_sag = dg+alt-sag if k!=1 else 0.
-	arka.goster(self,yaprak)
 	tas.goster(self,zemin)
 	on.goster(self,yaprak)
 
@@ -728,14 +654,17 @@ func _dekor_var(tur:String) -> bool:
 	return not (tur.begins_with("cali") and d.tema in ["buzul","magara"])
 
 
-func _dekor_koy(tur:String, ayak:Vector2) -> void:
+func _dekor_adi(tur:String) -> String:
 	var ad:String = DEKOR_HD[tur][0]
 	if ad=="varil" and d.tema=="buzul":
-		ad = "varil_kar"
+		return "varil_kar"
 	elif ad=="cali" and d.tema in KURU:
-		ad = "cali_kuru"
-	elif ad=="kaya" and d.tema not in BAHCE:
-		ad = "tas"
+		return "cali_kuru"
+	return "tas" if ad=="kaya" and d.tema not in BAHCE else ad
+
+
+func _dekor_koy(tur:String, ayak:Vector2) -> void:
+	var ad := _dekor_adi(tur)
 	var s := Sprite2D.new()
 	s.texture = load("res://assets/hd/dekor/%s.png" % ad)
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

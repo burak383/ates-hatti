@@ -21,6 +21,7 @@ const SINIF := {
 	3: [Rect2(-19, -19, 38, 38), Rect2(-12, -12, 24, 24)],     # büyük yuvarlaklar
 	4: [Rect2(-16, -5, 32, 19), Rect2(-10, -2, 20, 12)],       # kum torbası ardında
 }
+const Takim := preload("res://oyun/dusman/takim.gd")
 const DUSUS_YERCEKIMI := 684.0
 const DUSUS_SURE := 0.27
 # v5.35: ÖLÜM SAVRULMASI. Düşman mermi yönünde (silah gücüne göre) yay çizerek savrulur,
@@ -86,6 +87,7 @@ const BULASIK_BOLUM := 12
 const BULASIK := { "soldier": [7, 0.6], "sniper": [0, 0.6], "sandbag_sniper": [0, 1.0], "drone": [7, 1.0],
 	"turret": [7, 1.0], "lazer_taret": [1, 1.0], "grenade_thrower": [0, 1.0], "orumcek_bot": [7, 1.0] }
 const BULASIK_GOLGE := preload("res://oyun/dusman/bulasik.gdshader")
+var kosu_etki: KosuEtki = null    # RASTGELE KOŞU: yanma, donma
 var bulasik := false    # bu düşman Kovan tarafından sarılmış mı
 
 
@@ -96,14 +98,9 @@ class ZirhiKopan extends Node2D:
 		for i in 3:
 			var t := an*0.11
 			var u := Vector2(yon*(4+(4+i)*t),-7-(8+i*2)*t+4*t*t).round()
-			if Ayar.evren == 64:
-				var a := Vector2.from_angle(t*(2.0+i))*2.2
-				var b := a.orthogonal()
-				CizHD.cokgen(self,PackedVector2Array([u-a,u+b*0.7,u+a*0.8,u+a*0.2-b*0.8]),Color("d8c18d"),Color("4a4238"),Color("171c31"),0.4)
-				continue
-			draw_rect(Rect2(u,Vector2(4,3)),Color("171c31"))
-			draw_rect(Rect2(u,Vector2(3,2)),Color("736857"))
-			draw_rect(Rect2(u,Vector2(2,1)),Color("d8c18d"))
+			var a := Vector2.from_angle(t*(2.0+i))*2.2
+			var b := a.orthogonal()
+			CizHD.cokgen(self,PackedVector2Array([u-a,u+b*0.7,u+a*0.8,u+a*0.2-b*0.8]),Color("d8c18d"),Color("4a4238"),Color("171c31"),0.4)
 	func _physics_process(_delta: float) -> void:
 		an += 1
 		if an >= 28:
@@ -129,7 +126,7 @@ func _ready() -> void:
 	can.bitti.connect(func(_k): _can_bitti())
 	can.hasar_aldi.connect(func(m, _k): _hasar(m))
 	kur()
-	if dunya.bolum_no >= BULASIK_BOLUM and BULASIK.has(tur):
+	if dunya.bolum_no >= BULASIK_BOLUM and dunya.bolum_no < Hikaye.perde_bas(3) and BULASIK.has(tur):
 		bulasik = true
 		var mt := ShaderMaterial.new()
 		mt.shader = BULASIK_GOLGE
@@ -137,7 +134,7 @@ func _ready() -> void:
 		sprite.material = mt
 		if tur != "sandbag_sniper":
 			add_child(BulasikDallar.new())
-	if not patron and can.en_cok > 1 and not can.zirhli:
+	if not patron and (can.en_cok > 1 or dunya.gucler and not tur in Dunya.SAYILMAZ) and not can.zirhli:
 		can.kur(maxi(1, ceili(can.en_cok * float(Ayar.d("dusman_can")))))
 	_kabuk_yenile()
 	Olcum.bitir("dusman _ready " + tur, _t_olcum, 0.5)
@@ -184,11 +181,7 @@ const Kabuk := preload("res://oyun/dusman/kabuk.gd")
 var _kabuk_tip := -1
 
 func _kabuk_yenile() -> void:
-	if Ayar.evren != 64 and _kabuk_tip < 0:
-		return
-	var tip := -1
-	if Ayar.evren == 64:
-		tip = int(yuzey_turu() == Isabet.ORGANIK) + 2 * int(patron) + 4 * int(Ayar.etkin_kalite() > 0)
+	var tip := int(yuzey_turu() == Isabet.ORGANIK) + 2 * int(patron) + 4 * int(Ayar.etkin_kalite() > 0)
 	if tip != _kabuk_tip:
 		_kabuk_tip = tip
 		Kabuk.uygula(self,tip,_kabuk_ekle)
@@ -208,7 +201,7 @@ func _physics_process(delta: float) -> void:
 		_dusus_adim(delta)
 		if is_queued_for_deletion():
 			return
-	elif not olu:
+	elif not olu and not (kosu_etki and kosu_etki.tutar()):
 		davran(delta)
 	if is_queued_for_deletion():
 		return
@@ -218,7 +211,7 @@ func _physics_process(delta: float) -> void:
 	_ciz()
 	if _hd_birim:
 		_hd_birim.hide()
-	if Ayar.evren == 64 and sprite.visible:
+	if sprite.visible:
 		if _dusus_t >= 0.0 and tur in ASKER_TUR:
 			_hd_dusus()
 		elif not olu and _dusus_t < 0.0:
@@ -415,6 +408,8 @@ func _can_bitti() -> void:
 			if has_meta("yukleme_kurbani"):
 				Skor.olay("yukleme_oldur")
 	_kutulari_kapat()
+	if dunya.gucler:
+		dunya.gucler.dusman_oldu(self)
 	if bulasik and randf() < float(BULASIK[tur][1]):
 		_parazit_cikar(int(BULASIK[tur][0]))
 	DusenEsya.dusur(self)    # v5.43: düşen eşyalar (sağlık / kredi / kask); tek merkez
@@ -491,20 +486,12 @@ class BulasikDallar extends Node2D:
 	func _draw() -> void:
 		for i in KOK.size():
 			var boy := 6 + i * 2
-			if Ayar.evren == 64:
-				var dal := PackedVector2Array()
-				for k in boy:
-					dal.append(KOK[i] + Vector2(sin(_t * 3.0 + i * 2.1 + k * 0.55) * (k * 0.35), -k))
-				draw_polyline(dal, Color("43103a"), 2.2, true)
-				draw_polyline(dal, Color("d94db3"), 1.2, true)
-				CizHD.pul(self, dal[-1], 1.2, Color("b3ff73"))
-				continue
+			var dal := PackedVector2Array()
 			for k in boy:
-				var s := sin(_t * 3.0 + i * 2.1 + k * 0.55) * (k * 0.35)
-				var c := Color(0.85, 0.3, 0.7) if k < boy - 1 else Color(0.7, 1.0, 0.45)
-				draw_rect(Rect2(floorf(KOK[i].x + s), KOK[i].y - k, 1, 1), c)
-				if k < 2:
-					draw_rect(Rect2(floorf(KOK[i].x + s) + 1, KOK[i].y - k, 1, 1), Color(0.5, 0.12, 0.4))
+				dal.append(KOK[i] + Vector2(sin(_t * 3.0 + i * 2.1 + k * 0.55) * (k * 0.35), -k))
+			draw_polyline(dal, Color("43103a"), 2.2, true)
+			draw_polyline(dal, Color("d94db3"), 1.2, true)
+			CizHD.pul(self, dal[-1], 1.2, Color("b3ff73"))
 
 
 func _kutulari_kapat() -> void:
@@ -722,13 +709,14 @@ func tehlike(kutu: Rect2, sebep := "") -> Area2D:
 	add_child(a)
 	return a
 
+## Görünmez oyuncuyu sıradan düşman hiç görmez; patron arenada kalır, son gördüğü yere nişan alır (hedef_noktasi).
 func en_yakin_oyuncu():
-	return dunya.en_yakin_oyuncu(global_position)
+	return dunya.en_yakin_oyuncu(global_position, not patron)
 
 
 ## Hedef alınan nokta: oyuncunun eski `pos`'u (gövdenin ortası, ayağın 18 üstü).
 func hedef_noktasi(o) -> Vector2:
-	return o.global_position + Vector2(0, -18)
+	return (o.son_gorulen if o.gorunmez > 0.0 else o.global_position) + Vector2(0, -18)
 
 
 func oyuncu_solda() -> bool:
@@ -737,9 +725,12 @@ func oyuncu_solda() -> bool:
 
 
 ## Oyuncuya nişanlı mermi (hız sınıfı 0..4).
-func nisanla_ates(from: Vector2, sinif := 2) -> DusmanMermisi:
+## 12.28: `ongor` ile oyuncunun gideceği yere atılır (mermi süresi kadar ileri, zorluğa göre).
+func nisanla_ates(from: Vector2, sinif := 2, ongor := false) -> DusmanMermisi:
 	var o = en_yakin_oyuncu()
 	var hedef: Vector2 = hedef_noktasi(o) if o else dunya.cam + Vector2(Dunya.VIEW.x / 2.0, 255.0)
+	if ongor and o:
+		hedef = Takim.ongoru(self, o, minf(from.distance_to(hedef) / (Dunya.nisanli_hiz(from, hedef, sinif).length() * Ayar.mermi_carpani()), 1.0))
 	var m: DusmanMermisi = dunya.dusman_mermisi(from, Dunya.nisanli_hiz(from, hedef, sinif), tur)
 	if m:
 		dunya.yonlu_ses("enemy_fire",global_position.x)

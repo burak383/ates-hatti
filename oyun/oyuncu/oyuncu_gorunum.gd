@@ -554,24 +554,23 @@ func guncelle(_delta: float) -> void:
 				_imza.faz = yeni_faz
 				_imza.set_meta("once",_imza.kim)
 				_imza.queue_redraw()
-	if Ayar.evren == 64:
-		if hd==null:
-			hd=preload("res://oyun/oyuncu/hd_komando.gd").new()
-			add_child(hd)
-		var onceki_atlas: Texture2D = hd.texture
-		hd.pose(o,son_anahtar,_kos_goster,floori(_kos_kare*8./KOS_KARE),sprite.modulate,_kos if _kos_durum == KOS_KOSUYOR else -1)
-		if suda_yuzuyor:
-			hd.su(SU_YUZEY, sprite.position.y + sprite.offset.y, o.dalgin())
-		if _belir_t > 0:
-			hd.scale *= Vector2(1.0 - 0.24 * _belir_t / BELIRME,1.0)
-		# Atlas değişince piksel boyu da değişir. Eski ölçeği yeni bölgeye taşıma.
-		if not hd_gorunurdu or hd.texture != onceki_atlas:
-			hd.reset_physics_interpolation()
-		sprite.hide()
-		alt_govde.hide()
-		_eklem.hide()
-		_donanim.hide()
-		_imza.hide()
+	if hd==null:
+		hd=preload("res://oyun/oyuncu/hd_komando.gd").new()
+		add_child(hd)
+	var onceki_atlas: Texture2D = hd.texture
+	hd.pose(o,son_anahtar,_kos_goster,floori(_kos_kare*8./KOS_KARE),sprite.modulate,_kos if _kos_durum == KOS_KOSUYOR else -1)
+	if suda_yuzuyor:
+		hd.su(SU_YUZEY, sprite.position.y + sprite.offset.y, o.dalgin())
+	if _belir_t > 0:
+		hd.scale *= Vector2(1.0 - 0.24 * _belir_t / BELIRME,1.0)
+	# Atlas değişince piksel boyu da değişir. Eski ölçeği yeni bölgeye taşıma.
+	if not hd_gorunurdu or hd.texture != onceki_atlas:
+		hd.reset_physics_interpolation()
+	sprite.hide()
+	alt_govde.hide()
+	_eklem.hide()
+	_donanim.hide()
+	_imza.hide()
 
 
 # Yüklenmiş tek kareyi kemerde iki bölgeye ayır. Doku ve çarpışma sabit kalır.
@@ -1211,7 +1210,7 @@ func _gecis_adim(grup: String, hedef: int, o) -> Vector2i:
 
 
 func hayalet() -> void:
-	var kaynak: Sprite2D = hd if Ayar.evren == 64 else sprite
+	var kaynak: Sprite2D = hd
 	if not kaynak or not kaynak.visible or kaynak.texture == null:
 		return
 	for g in _hayaletler:
@@ -1228,15 +1227,12 @@ func hayalet() -> void:
 			s.global_transform = kaynak.global_transform
 			s.visible = true
 			g[1] = 12
-			g[2] = Ayar.evren
 			return
 
 
 func _hayaletleri_isle() -> void:
 	for g in _hayaletler:
 		var s: Sprite2D = g[0]
-		if g[2] != Ayar.evren:
-			g[1] = 0
 		if g[1] > 0:
 			g[1] -= 1
 			var hr := Gorunum.isik_rengi(oyuncu.no, true)
@@ -1262,18 +1258,9 @@ class IniszToz extends Node2D:
 
 	func _draw() -> void:
 		var a := 1.0 - float(_t) / OMUR
-		if Ayar.evren == 64:
-			for i in 6:
-				var yon := -1.0 if i % 2 else 1.0
-				CizHD.bulut(self, Vector2(yon * (3.0 + i * 1.6 + _t * 0.7), -1.0 - i % 3 - _t * 0.12), 2.0 + _t * 0.22, Color(0.9, 0.85, 0.75, 0.42 * a))
-			return
-		var c := Color(0.95, 0.9, 0.8, minf(1.0, 1.4 * a))
-		var boy := 2 if _t < 5 else 1
-		for yon: float in [-1.0, 1.0]:
-			for i in 4:
-				var x: float = yon * (4.0 + i * 2.5 + _t * (0.8 - i * 0.12))
-				var y := -boy - i * 0.7 - _t * 0.15 * (i + 1)
-				draw_rect(Rect2(floorf(x), floorf(y), boy, boy), c)
+		for i in 6:
+			var yon := -1.0 if i % 2 else 1.0
+			CizHD.bulut(self, Vector2(yon * (3.0 + i * 1.6 + _t * 0.7), -1.0 - i % 3 - _t * 0.12), 2.0 + _t * 0.22, Color(0.9, 0.85, 0.75, 0.42 * a))
 
 
 # Yüzen oyuncunun su yüzeyindeki halkası: ortada ince çizgi, iki yanda
@@ -1288,21 +1275,12 @@ class SuHalkasi extends Node2D:
 
 	func _draw() -> void:
 		var g := 9.0 + sin(_t * 6.0) * 1.0
-		if Ayar.evren == 64:
-			# Yüzeyde yayılan iki halka
-			for i in 2:
-				var h := fmod(_t * 0.9 + i * 0.5, 1.0)
-				draw_set_transform(Vector2(0, 0.5), 0.0, Vector2(1.0, 0.16))
-				draw_arc(Vector2.ZERO, g + h * 9.0, 0.0, TAU, 40, Color(0.85, 0.97, 1.0, 0.6 * (1.0 - h)), 1.6, true)
-			draw_set_transform(Vector2.ZERO)
-			return
-		var ac := Color(0.85, 0.97, 1.0, 0.85)
-		draw_line(Vector2(-g, 0), Vector2(g, 0), ac, 1.0)
-		draw_line(Vector2(-g - 3.0, 1), Vector2(-g + 2.0, 1), Color(0.6, 0.85, 1.0, 0.6), 1.0)
-		draw_line(Vector2(g - 2.0, 1), Vector2(g + 3.0, 1), Color(0.6, 0.85, 1.0, 0.6), 1.0)
-		var k := fmod(_t * 14.0, 6.0)
-		draw_rect(Rect2(-g - 1.0 - k, -1, 1, 1), Color(1, 1, 1, 0.7 - k * 0.1))
-		draw_rect(Rect2(g + k, -1, 1, 1), Color(1, 1, 1, 0.7 - k * 0.1))
+		# Yüzeyde yayılan iki halka
+		for i in 2:
+			var h := fmod(_t * 0.9 + i * 0.5, 1.0)
+			draw_set_transform(Vector2(0, 0.5), 0.0, Vector2(1.0, 0.16))
+			draw_arc(Vector2.ZERO, g + h * 9.0, 0.0, TAU, 40, Color(0.85, 0.97, 1.0, 0.6 * (1.0 - h)), 1.6, true)
+		draw_set_transform(Vector2.ZERO)
 
 
 # v5.20: doğuş ışık sütunu. SURE saniyede daralarak söner; `ust` sütunun
@@ -1328,23 +1306,12 @@ class DogusIsini extends Node2D:
 		var k := _t / SURE
 		var a := 1.0 - k
 		var w := lerpf(13.0, 1.0, k * k)
-		if Ayar.evren == 64:
-			for q in [[1.5, 0.16], [0.8, 0.26], [0.35, 0.5]]:
-				var e: float = w * q[0]
-				var ac := Color(renk.lightened(0.6 - 0.3 * q[0]), q[1] * a)
-				var bos := Color(ac, 0.0)
-				draw_polygon([Vector2(-e, ust), Vector2(0, ust), Vector2(0, 0), Vector2(-e, 0)], [bos, ac, ac, bos])
-				draw_polygon([Vector2(0, ust), Vector2(e, ust), Vector2(e, 0), Vector2(0, 0)], [ac, bos, bos, ac])
-			CizHD.bulut(self, Vector2.ZERO, 6.0 + 16.0 * k, Color(renk.lightened(0.5), 0.6 * a))
-			for i in 5:
-				CizHD.bulut(self, Vector2((i - 2) * 5.0 + sin(i * 2.4) * 2.0, -6.0 - k * (22.0 + i * 7.0)), 1.6, Color(1, 1, 1, a))
-			return
-		draw_rect(Rect2(-w, ust, w * 2.0, -ust), Color(renk, 0.22 * a))
-		draw_rect(Rect2(-w * 0.45, ust, w * 0.9, -ust), Color(renk.lightened(0.6), 0.5 * a))
-
-		var r := 4.0 + 22.0 * k
-		draw_rect(Rect2(-r, -1.0, r * 2.0, 1.0), Color(renk.lightened(0.5), a))
+		for q in [[1.5, 0.16], [0.8, 0.26], [0.35, 0.5]]:
+			var e: float = w * q[0]
+			var ac := Color(renk.lightened(0.6 - 0.3 * q[0]), q[1] * a)
+			var bos := Color(ac, 0.0)
+			draw_polygon([Vector2(-e, ust), Vector2(0, ust), Vector2(0, 0), Vector2(-e, 0)], [bos, ac, ac, bos])
+			draw_polygon([Vector2(0, ust), Vector2(e, ust), Vector2(e, 0), Vector2(0, 0)], [ac, bos, bos, ac])
+		CizHD.bulut(self, Vector2.ZERO, 6.0 + 16.0 * k, Color(renk.lightened(0.5), 0.6 * a))
 		for i in 5:
-			var x := (i - 2) * 5.0 + sin(i * 2.4) * 2.0
-			var y := -6.0 - k * (22.0 + i * 7.0)
-			draw_rect(Rect2(floorf(x), floorf(y), 1, 2), Color(1, 1, 1, a))
+			CizHD.bulut(self, Vector2((i - 2) * 5.0 + sin(i * 2.4) * 2.0, -6.0 - k * (22.0 + i * 7.0)), 1.6, Color(1, 1, 1, a))

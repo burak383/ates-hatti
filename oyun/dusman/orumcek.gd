@@ -98,8 +98,7 @@ func _ciz() -> void:
 		anahtar = "orumcek_olum_%d%s" % [i, "_s" if soluk else ""]
 		if t == 0 and i == OLUM_PATLAMA:
 			var p := global_position + Vector2(0, 2)
-			if Ayar.evren == 64:
-				dunya.patlama(p, false, true)
+			dunya.patlama(p, false, true)
 			if Parcacik.aktif != null:
 				Parcacik.parca(p, Vector2.UP, 5, Parcacik.PALET_CELIK, 1.0)
 				Parcacik.kivilcim(p, Vector2.UP, 6, Color(0.55, 1.0, 0.35))

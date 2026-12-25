@@ -24,4 +24,6 @@ extends Resource
 @export var zincir := 3                # şimşek: kaç düşmana sıçrar
 @export var sekme := 3                 # bomba: kaç kez seker
 @export var alan := 0.0                # roket / bomba patlama yarıçapı (0 = varsayılan)
+@export var omur := 0.0                # 12.41 saçma: mermi bu süre sonra söner (s; 0: sınırsız)
+@export var dusus := 0.0               # 12.40 perçin: mermi yay çizer (px/s²)
 @export var parcala := false           # bomba 3: patlayınca 3 küçük patlama

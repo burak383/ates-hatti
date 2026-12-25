@@ -1,4 +1,4 @@
-## İki perde ortak ilerlemeyi gösterir. Kilitler yalnızca ana kayıt tarafından açılır.
+## Üç perde ortak ilerlemeyi gösterir. Kilitler yalnızca ana kayıt tarafından açılır.
 extends Node2D
 signal kapat(secili: int)
 const RENK := Color("68e7d5")
@@ -29,7 +29,7 @@ func _ready() -> void:
 	_sec(n)
 
 func _d(tr: String, en: String) -> String:
-	return en if Dil.ingilizce() else tr
+	return Dil.iki(tr, en)
 
 func _y(i: int,s: String,x: int,y: int,ton := Color.WHITE,gen := 109) -> void:
 	var a: Yazi = metin[i]
@@ -40,14 +40,14 @@ func _y(i: int,s: String,x: int,y: int,ton := Color.WHITE,gen := 109) -> void:
 	a.scale = Vector2(oran,oran)
 
 func _sec(h: int) -> void:
-	n = wrapi(h,1,22)
+	n = wrapi(h,1,Hikaye.SON+1)
 	saat = 0
-	evre = 1 if n<=11 else 2
-	belge = HaritaEkrani.doku(evre==1)
+	evre = Hikaye.perde(n)
+	belge = HaritaEkrani.doku(evre)
 	var brifing := Hikaye.brifing(n)
 	if not brifing.is_empty():
 		var yol := "res://assets/hikaye/k_%s.png"%str(brifing[0].resim)
-		if Dil.ingilizce() and ResourceLoader.exists(yol.replace(".png","_en.png")):
+		if not Dil.turkce() and ResourceLoader.exists(yol.replace(".png","_en.png")):
 			yol = yol.replace(".png","_en.png")
 		mini = preload("res://game/sahne/portre13.gd").panel_doku(yol)
 		if mini == null:
@@ -55,12 +55,10 @@ func _sec(h: int) -> void:
 	else:
 		mini = belge
 	var renk := RENK if n<=acik else GRI
-	var iz := 64
-	if Ayar.evren_modu!=0:
-		iz = Ayar.evren_modu
+	var iz: int = Ayar.evren_modu
 	_y(0,_d("OPERASYON HARİTASI","OPERATION MAP"),81,9,RENK,148)
-	_y(1,(_d("I • DEMİR ZİHİN","I • IRON MIND") if evre==1 else _d("II • İSTİLA","II • INVASION")),219,9,SARI,140)
-	_y(2,"%02d / 21  •  %s"%[n,"HD" if iz==64 else "%d BIT"%iz],358,9,renk)
+	_y(1,"%s • %s"%["I".repeat(evre),Dil.cevir(Hikaye.PERDE_AD[evre-1])],219,9,SARI,140)
+	_y(2,"%02d / %d  •  %s"%[n,Hikaye.SON,"HD" if iz==64 else "%d BIT"%iz],358,9,renk)
 	_y(3,Hikaye.bolum_adi(n),358,104,SARI)
 	_y(4,_d("EN İYİ NOT","BEST RANK"),358,128,GRI)
 	_y(5,str(Ayar.dereceler.get(n,"-")),358,143,SARI)
@@ -69,11 +67,11 @@ func _sec(h: int) -> void:
 	_y(8,"<",115,208)
 	_y(9,_d("HAZIRLIĞA GEÇ","PREPARE") if n<=acik else _d("KİLİTLİ","LOCKED"),213,208,renk)
 	_y(10,">",311,208)
-	_y(11,_d("PERDE","ACT")+(" II" if evre==1 else " I"),380,208,SARI)
+	_y(11,_d("PERDE","ACT")+" "+"I".repeat(evre%3+1),380,208,SARI)
 	queue_redraw()
 
 func _nokta(i: int) -> Vector2:
-	var kaynak: Vector2 = HaritaEkrani.yer_tablosu(evre==1)[i]
+	var kaynak: Vector2 = HaritaEkrani.yer_tablosu(evre)[i]
 	return (KUTU.position+kaynak*KUTU.size/Vector2(426,240)).round()
 
 func _onay() -> void:
@@ -88,7 +86,7 @@ func _gec(h: int) -> void:
 	_sec(h)
 
 func _degistir() -> void:
-	_gec(12 if evre==1 else 1)
+	_gec(Hikaye.perde_bas(evre%3+1))
 
 func tus(b: int) -> void:
 	if b&(Girdi.ATES|Girdi.SELECT):
@@ -112,7 +110,7 @@ func tikla(p: Vector2) -> void:
 	elif KUTU.has_point(p):
 		var en := 18.0
 		var hedef := 0
-		for i in range(1 if evre==1 else 12,12 if evre==1 else 22):
+		for i in range(Hikaye.perde_bas(evre),Hikaye.perde_son(evre)+1):
 			var mesafe := _nokta(i).distance_to(p)
 			if mesafe<en:
 				en = mesafe
@@ -132,13 +130,13 @@ func _draw() -> void:
 	draw_rect(KUTU,Color("456579"),false,1)
 	draw_rect(Rect2(300,29,117,160),Color("162439"))
 	draw_texture_rect(mini,Rect2(303,32,111,63),false,Color.WHITE if n<=acik else Color(0.43,0.50,0.6))
-	for i in range(1 if evre==1 else 12,12 if evre==1 else 22):
+	for i in range(Hikaye.perde_bas(evre),Hikaye.perde_son(evre)+1):
 		var q := _nokta(i)
-		if i!=1 and i!=12:
+		if i!=Hikaye.perde_bas(evre):
 			var u := _nokta(i-1)
 			draw_line(u,q,KOYU,3.0)
 			draw_dashed_line(u,q,RENK if i<=acik else GRI,1.0,3.0)
-	for i in range(1 if evre==1 else 12,12 if evre==1 else 22):
+	for i in range(Hikaye.perde_bas(evre),Hikaye.perde_son(evre)+1):
 		var q := _nokta(i)
 		draw_circle(q,4,KOYU)
 		draw_circle(q,2.5,RENK if i<=acik else GRI)

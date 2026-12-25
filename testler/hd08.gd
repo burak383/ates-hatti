@@ -19,19 +19,15 @@ func _ready() -> void:
 		p.position = Vector2(120+240*(i%4),120+240*(i/4))
 		var s = IskeletSerit.olustur("res://assets/v57/patron/"+isimler[i],k,0.9,Vector2(k,k)*0.5)
 		p.add_child(s)
-		for mod in [64,8,64,16,64,32,64]:
-			Ayar.evren = mod
-			for etiket in ["Idle","Walk","Aim","Attack","Death","Idle"]:
-				s.goster(etiket,0)
-				if not s.visible or not s._poli.texture or (s._poli.material != null) != (mod==64):
-					hata += 1
-				say += 1
-		for mod in [16,64]:
-			Ayar.evren = mod
-			s._process(1.0/120)
-			if s.anim != "Idle" or (s._poli.material != null) != (mod==64):
+		for etiket in ["Idle","Walk","Aim","Attack","Death","Idle"]:
+			s.goster(etiket,0)
+			if not s.visible or not s.govde_dokusu() or s._poli.material == null:
 				hata += 1
 			say += 1
+		s._process(1.0/120)
+		if s.anim != "Idle" or s._poli.material == null:
+			hata += 1
+		say += 1
 	print("HD08 ",say," hata=",hata)
 	if DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().size()>1:
 		for i in 12:

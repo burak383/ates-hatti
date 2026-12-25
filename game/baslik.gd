@@ -22,8 +22,7 @@ signal secim(ne: String)
 const W := Level.VIEW.x
 const H := Level.VIEW.y
 const ORTA := Level.VIEW.x / 2.0
-const ZEMIN := 202.0                       # surface of the ground strip
-const SARI := Color("fff2a0")
+const SARI := Color("ffe6a6")
 const SOLUK := Color("d6cdee")
 const DEGER := Color("ffc868")
 const ZORLUK_ACIKLAMA := [
@@ -36,16 +35,19 @@ var input_source: Callable
 var level_adlari: Array = []    # names of the levels that can be picked
 const KARAKTER_ACIKLAMA := {
 	"komando": "Lazer yaylımı • 2 sn aşırı güç",
-	"hayalet": "Güdümlü salvo • %25 hızlı atılma yenileme",
-	"muhendis": "Roket desteği • Takıma 2 sn kalkan",
+	"hayalet": "Susturuculu tüfek • Atılınca görünmez",
+	"muhendis": "İkiz perçin • Kurulan taret",
 	"mavi": "Sektir veya soğut • Isı ve atılma sıfırlanır",
 	"kamuflaj": "Sektir veya soğut • 3,25 sn korunma",
 	"mor": "Sektir veya soğut • Takıma 2,25 sn kalkan",
 	"oncu07": "Sektir veya soğut • Ek atılma",
-	"kizil": "Sektir veya soğut • 3,6 sn aşırı güç",
+	"kizil": "Enerji kılıcı ve kısa menzilli saçma • Atılınca devirir",
 }
 var _kar_ptr := [0, 0]              # KARAKTER SEÇ: oyuncu başına gösterilen görünümün sırası
-var _kar_spr: Array = []            # [Sprite2D, Sprite2D] önizleme
+var _kar_spr: Array = []            # oyuncu başına [kahraman resmi, adı]
+var _gosteri: Tanitim
+var _urun_not: Yazi                 # ürün sayfasındaki fiyat ya da durum
+var _urun_uyari := ""
 var pickable := 0               # last level index that can be picked
 var level_i := 0
 const Sefer := preload("res://oyun/dunya/sefer.gd")
@@ -65,54 +67,42 @@ var etiketler: Array = []
 var degerler: Array = []
 var cubuklar: Array = []        # volume bars: [row index, Array of ColorRect]
 
-var dag: Sprite2D
-var tepe: Sprite2D
 var logo: Sprite2D
-var kahraman: Sprite2D
 var slogan: Yazi
 var kutu: Kutu
-var ok: Sprite2D
 var bilgi: Yazi
 var sayfa_kok: Node2D
 var karanlik: ColorRect
 var kivilcim: Kivilcim
-var bulut: Sprite2D
 var basbar: Yazi                # "START'A BAS" on the first page
 var ipucu: Ipucu                # button hints in the bottom band
 var serit: SecimSeridi                # the selection bar
-var amblem: Amblem                 # v5.43: logonun arkasındaki kanatlı amblem
 var slogan_plaka: SloganPlaka
 var plaka_veri := {}               # v5.43: Plakalar'ın ortak verisi
 var satir_rect: Array = []         # her satırın plaka dikdörtgeni
-var satir_ikonlu := false
 var ofs := 0                       # kaydırmalı sayfalarda ilk görünen satır
 var gor := 99                      # görünen satır sayısı
 var top0 := 0.0                    # ilk görünen satırın üstü
 var adim_y := 27.0                 # satır adımı
-var satir_x := 0.0
-var satir_w := 200.0
 var ekler: Array = []              # satır başına [[düğüm, plaka köşesine göre ofset]]
-var _kar_ad: Array = []            # OPERASYON HAZIRLIĞI: oyuncu başına isim yazısı
-var _kar_mat: Array = []           # oyuncu başına malzeme imzası
 var plaka_a: Plakalar
 var plaka_b: Plakalar
 var giris_atla := false         # main.gd: --menu skips the START page
 ## v5.32: ilk açılışta ışığa duyarlılık uyarısı (main.gd; test koşularında kapalı) ve
 ## IŞIK HASSASİYETİ sayfasından geri dönülecek sayfa ("ana", "ayar" ya da "giris")
 var uyari_goster := false
-var isik_donus := "ayar"
+var kartlar: Array = []            # MODLAR sayfasının kartları
+var _isiktan := false           # IŞIK sekmesi ilk açılış uyarısından açıldı
+var _cokmeden := false          # TEŞHİS, beklenmedik kapanmadan sonra kendiliğinden açıldı
 var acilis := 0                 # frames since the panel was opened (slide in)
 var flas: ColorRect
-var secim2: Yazi                # v3.6: "2 OYUNCU", beside "1 OYUNCU" on the start row
-var jenerik_sayfa := 0          # v4.0: the credits page on show
 var jenerik_t := 0
-var jenerik_yazilar: Array = []
 
 ## v4.0: the credits (the CC-BY / OGA-BY art needs its authors named in the
 ## game); pages turn by themselves, left / right turns them too
 const JENERIK := [
 	["ATEŞ HATTI", "Tasarım, kod, bölümler, müzik ve ses: bu oyun için yapıldı",
-		"Motor: Godot Engine (MIT)", "Yazı tipi: Jersey 10 / 15 - The Soft Type Project (OFL 1.1)"],
+		"Motor: Godot Engine (MIT)", "Yazı tipleri: Saira, Jersey, Tiny5 (OFL 1.1)"],
 	["KAHRAMAN VE ÇİZİMLER", "KOMANDO: \"Open Gunner\" - Master484 (CC-BY 3.0)",
 		"Patronlar, şehir planları: CraftPix.net (ücretsiz)",
 		"Endüstri karoları: CraftPix.net (OGA-BY 3.0)",
@@ -134,27 +124,17 @@ const JENERIK := [
 const LOGO_SHADER := """
 shader_type canvas_item;
 uniform float sweep = -1.0;
-uniform bool hd = false;
+varying vec4 tint;
+void vertex() {
+	tint = COLOR;
+}
 void fragment() {
 	vec2 px = floor(UV / TEXTURE_PIXEL_SIZE);
 	vec2 size = 1.0 / TEXTURE_PIXEL_SIZE;
 	float d = (px.x + px.y * 0.6) / (size.x + size.y * 0.6) - sweep;
 	vec4 c = texture(TEXTURE, UV);
-	float band = step(abs(d), 0.018) + 0.5 * step(abs(d - 0.04), 0.008);
-	if (hd) {
-		vec2 dd = TEXTURE_PIXEL_SIZE;
-		vec3 nx = texture(TEXTURE,UV-vec2(dd.x,0.)).rgb - texture(TEXTURE,UV+vec2(dd.x,0.)).rgb;
-		vec3 ny = texture(TEXTURE,UV-vec2(0.,dd.y)).rgb - texture(TEXTURE,UV+vec2(0.,dd.y)).rgb;
-		vec3 grey = vec3(0.28,0.58,0.14);
-		vec3 n = normalize(vec3(dot(nx,grey),dot(ny,grey),0.7));
-		float rim = max(0.,dot(n,normalize(vec3(-0.48,-0.76,0.42))));
-		float glint = (1.-smoothstep(0.,0.13,abs(d)))*0.46;
-		vec3 foil = c.rgb*vec3(1.06,1.0,0.97) + vec3(1.,0.84,0.58)*(rim*0.37+glint)*smoothstep(0.06,0.45,dot(c.rgb,grey));
-		COLOR = vec4(foil,c.a);
-	} else {
-		if (size.x > 800.0) band = 1.0 - smoothstep(0.0, 0.05, abs(d));
-		COLOR = vec4(mix(c.rgb, vec3(1.0, 0.98, 0.85), band * 0.75 * c.a), c.a) * COLOR;
-	}
+	float band = 1.0 - smoothstep(0.0, 0.05, abs(d));
+	COLOR = vec4(mix(c.rgb, vec3(1.0, 0.98, 0.85), band * 0.75 * c.a), c.a) * tint;
 }
 """
 
@@ -164,110 +144,73 @@ void fragment() {
 ## sayfalar aynı çizimi kullanır (Plakalar + SecimSeridi). Yanıp sönme yok:
 ## seçim değişince kırmızı plaka 2-3 karede yumuşakça kayar.
 
-## Küçük piksel ikonlar (9x9; '#' dolu). Ana menü satırlarının solunda durur.
-const IKON := {
-	"oynat": ["#........", "###......", "#####....", "#######..", "#########", "#######..", "#####....", "###......", "#........"],
-	"kisiler": [".##...##.", "####.####", "####.####", ".##...##.", "#####.###", "#####.###", "#####.###", ".........", "........."],
-	"nisan": ["....#....", "..#####..", ".#..#..#.", ".#.....#.", "####.####", ".#.....#.", ".#..#..#.", "..#####..", "....#...."],
-	"disli": ["....#....", ".#.###.#.", ".#######.", "..##.##..", "###...###", "..##.##..", ".#######.", ".#.###.#.", "....#...."],
-	"liste": [".........", "##.######", "##.######", ".........", "##.######", "##.######", ".........", "##.######", "##.######"],
-	"guc": ["....#....", "....#....", ".#..#..#.", "#...#...#", "#...#...#", "#.......#", ".#.....#.", "..#####..", "........."],
-	"kafatasi": [".#######.", "#########", "##.###.##", "##.###.##", "#########", ".###.###.", "..#####..", "..#.#.#..", "........."],
-	"kisi": ["..#####..", ".#######.", ".#######.", ".#######.", "..#####..", ".........", ".#######.", "#########", "#########"],
-	"kupa": ["#########", "#.#####.#", "#.#####.#", ".#######.", "..#####..", "...###...", "....#....", "...###...", "..#####.."],
-	"kumanda": [".........", ".#######.", "##.#.#.##", "#.###.#.#", "##.#.#.##", "#########", "#.##.##.#", ".#.....#.", "........."],
-	"para": ["..#####..", ".##...##.", "##.###.##", "##.#...##", "##.###.##", "##...#.##", "##.###.##", ".##...##.", "..#####.."],
-	"yildiz": ["....#....", "....#....", "...###...", "#########", ".#######.", "..#####..", "..##.##..", ".##...##.", ".#.....#."],
-}
 ## Ana menü satırı -> ikon
-const IKON_SATIR := {
-	"basla": "oynat", "ayarlar": "disli", "diger": "liste", "modlar": "yildiz", "cikis": "guc", "premium": "para",
-}
-const CELIK_YAZI := Color("e6dfcf")
-## v5.43 (2. tur): plaka ölçüleri. Yazı (KUCUK): büyük harf yüksekliği 10, aksan üstte 3-4 (İ Ö Ü: 3, Ğ: 4),
-## çengel altta 4 (Ş Ç). Plaka 24 yüksek, büyük harfler üstten 7 piksel: aksanın üstünde >= 3, çengelin
-## altında >= 3 piksel plaka kalır (kenar çizgisi dahil en az 2 gerçek piksel boşluk).
-const PH := 24.0                 # plaka yüksekliği
-const YAZI_DY := 7.0             # büyük harflerin plaka üstünden uzaklığı
-const SATIR_ADIM := 27.0         # alt sayfalarda satır adımı (plaka 24 + boşluk 3)
-const ANA_ADIM := 28.0           # ana menüde (plaka 24 + boşluk 4)
-const ANA_UST := 77.0            # ana menünün ilk plakasının üstü
-const LOGO_Y := 33.0             # logonun merkezi (logo %10 küçüldü, yukarı alındı)
-const LOGO_OLCEK := 0.80
-const SLOGAN_Y := 57.0           # slogan şeridinin üstü
+const IKON_SATIR := {"modlar": "yildiz", "lan": "ag", "enler": "kupa", "magaza": "para", "ayar": "disli", "kontrol": "kumanda", "hakkinda": "liste", "cikis": "guc"}
+const CELIK_YAZI := Color("ebe5d8")
+const PH := 24.0                 # düğme yüksekliği
+const LOGO_Y := 33.0             # logonun merkezi
+const SLOGAN_Y := 73.0           # slogan şeridinin üstü
 const YARDIM_RENK := Color("dde5f8")
 const ALT_BANT := 222.0          # alttaki koyu bandın üstü (tek satır yardım yazısı)
 var MOBIL := OS.has_feature("mobile")   # v5.52: iOS / Android (ÇIKIŞ, TAM EKRAN, TEST BOTU satırları yok)
-const GORUNUR_SATIR := 5         # alt sayfalarda aynı anda görünen satır (fazlası kayar)
 
 
 static func _bit(c: CanvasItem, ad: String, p: Vector2, renk: Color) -> void:
-	if Ayar.evren == 64:
-		preload("res://game/ikon13.gd").ciz(c,ad,p,renk)
-		return
-	var s: Array = IKON[ad]
-	for y in s.size():
-		var satir_s: String = s[y]
-		var x := 0
-		while x < satir_s.length():
-			if satir_s[x] == "#":
-				var x1 := x
-				while x1 < satir_s.length() and satir_s[x1] == "#":
-					x1 += 1
-				c.draw_rect(Rect2(p.x + x, p.y + y, x1 - x, 1), renk)
-				x = x1
-			else:
-				x += 1
+	preload("res://game/ikon13.gd").ciz(c,ad,p,renk)
 
 
-## Köşeleri 1 piksel kırpılmış dolu dikdörtgen.
+## 12.30: HD menünün çizilmiş levhaları (araclar/grafik/hd_oto/menu1230.py, 9 piksel = 1 birim).
+class Cizim:
+	const PX := 9.0
+	## ad -> [köşe payları (sol, üst, sağ, alt; piksel), dikdörtgenin dışına taşma (sol, üst, sağ, alt; birim)]
+	const LEVHA := {"satir": [Vector4(320, 70, 560, 80), Vector4(1.4, 1.4, 1.4, 1.4)],
+		"secili": [Vector4(330, 60, 60, 60), Vector4(0.4, 0, 1.2, 0)], "yarim": [Vector4(110, 60, 270, 80), Vector4(0.4, 0, 1.6, 0)],
+		"kutu": [Vector4(330, 130, 330, 110), Vector4(3, 2.2, 3, 0.6)]}
+	static var _s := {}
+
+	static func ciz(c: CanvasItem, ad: String, r: Rect2, renk := Color.WHITE) -> void:
+		if not _s.has(ad):
+			var sb := StyleBoxTexture.new()
+			var k: Vector4 = LEVHA[ad][0]
+			sb.texture = load("res://assets/hd/menu/%s.webp" % ad)
+			sb.texture_margin_left = k.x
+			sb.texture_margin_top = k.y
+			sb.texture_margin_right = k.z
+			sb.texture_margin_bottom = k.w
+			_s[ad] = sb
+		var kutu: StyleBoxTexture = _s[ad]
+		kutu.modulate_color = renk
+		var t: Vector4 = LEVHA[ad][1]
+		r = r.grow_individual(t.x, t.y, t.z, t.w)
+		c.draw_set_transform(r.position, 0.0, Vector2.ONE / PX)
+		c.draw_style_box(kutu, Rect2(Vector2.ZERO, r.size * PX))
+		c.draw_set_transform(Vector2.ZERO)
+
+
 static func _dovme(c: CanvasItem, r: Rect2, sicak: bool, secili: bool, isik: float) -> void:
+	if not secili:
+		Cizim.ciz(c, "yarim" if r.size.x < 140.0 else "satir", r, Color.WHITE.darkened(-isik * 6.0))
+		if sicak:
+			Cizim.ciz(c, "secili", r, Color(0.7, 0.55, 0.55))
+		return
+	Cizim.ciz(c, "secili", r)
 	var p := r.position
-	var w := r.size.x
 	var h := r.size.y
-	var kenar := Color("ffda93") if secili else (Color("ff8459") if sicak else Color("7796a6"))
-	var yuz := Color("bc3b1a") if secili else (Color("7b2b28") if sicak else Color("25384d").lightened(isik))
-	CizHD.levha(c, Rect2(p + Vector2(0, 1), r.size), Color("02060bbb"), Color("02060bbb"), 2.0, Color.TRANSPARENT, 0.0)
-	CizHD.levha(c, r, kenar, kenar.darkened(0.7), 2.0, Color("070d17"), 0.8)
-	var ic := Rect2(p + Vector2(0.9, 0.9), r.size - Vector2(1.8, 1.8))
-	CizHD.levha(c, ic, yuz.lerp(kenar, 0.2), yuz.darkened(0.46), 1.5, Color.TRANSPARENT, 0.0)
-	CizHD.levha(c, Rect2(ic.position, Vector2(ic.size.x, ic.size.y * 0.42)), Color(kenar, 0.2), Color(kenar, 0.05), 1.5, Color.TRANSPARENT, 0.0)
-	if secili:
-		for i in 3:
-			c.draw_line(p + Vector2(w - 14 + i * 4, h * 0.7), p + Vector2(w - 10 + i * 4, h * 0.3), kenar, 1.35, true)
-		CizHD.cokgen(c, PackedVector2Array([p + Vector2(4, h * 0.5 - 3.5), p + Vector2(8.4, h * 0.5), p + Vector2(4, h * 0.5 + 3.5)]),
-				Color("fff5c7"), Color("ffd67b"), Color.TRANSPARENT, 0.0)
-	else:
-		for x in [5.0, w - 5.0]:
-			CizHD.pul(c, p + Vector2(x, 5.5), 1.0, kenar)
-
-static func _yuvarlak(c: CanvasItem, r: Rect2, renk: Color) -> void:
-	c.draw_rect(Rect2(r.position.x + 1, r.position.y, r.size.x - 2, r.size.y), renk)
-	c.draw_rect(Rect2(r.position.x, r.position.y + 1, r.size.x, r.size.y - 2), renk)
-
+	for i in 3:
+		var x := p.x + r.size.x - 15.0 + i * 4.2
+		c.draw_colored_polygon(PackedVector2Array([Vector2(x + 3.6, p.y + h * 0.28), Vector2(x + 5.2, p.y + h * 0.28),
+				Vector2(x + 1.6, p.y + h * 0.72), Vector2(x, p.y + h * 0.72)]), Color("ffd98f"))
+	c.draw_colored_polygon(PackedVector2Array([p + Vector2(5, h * 0.5 - 3.8), p + Vector2(9.6, h * 0.5), p + Vector2(5, h * 0.5 + 3.8)]), Color("fff3d0"))
 
 ## Sarı-siyah tehlike şeridi (taralı, "/" yönünde), `r` içine.
 static func _serit(c: CanvasItem, r: Rect2, sari := Color("f4c01c"), siyah := Color("1c1208")) -> void:
-	if Ayar.evren == 64:
-		c.draw_rect(r, siyah)
-		var dik := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
-		for i in range(-ceili(r.size.y / 6.0), ceili(r.size.x / 6.0) + 1):
-			var x0 := r.position.x + i * 6.0
-			for g in Geometry2D.intersect_polygons(dik, PackedVector2Array([Vector2(x0, r.position.y), Vector2(x0 + 3, r.position.y),
-					Vector2(x0 + 3 + r.size.y, r.end.y), Vector2(x0 + r.size.y, r.end.y)])):
-				CizHD.cokgen(c, g, sari.lightened(0.15), sari.darkened(0.15), Color.TRANSPARENT, 0.0)
-		return
-	var h := int(r.size.y)
-	var w := int(r.size.x)
-	for yy in h:
-		var x := 0
-		while x < w:
-			var bant := (x + (h - yy) + 30) / 3
-			var son := mini(w, (bant + 1) * 3 - (h - yy) - 30)
-			if son <= x:
-				son = x + 1
-			c.draw_rect(Rect2(r.position.x + x, r.position.y + yy, son - x, 1), sari if bant % 2 == 0 else siyah)
-			x = son
+	c.draw_rect(r, siyah)
+	var dik := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+	for i in range(-ceili(r.size.y / 6.0), ceili(r.size.x / 6.0) + 1):
+		var x0 := r.position.x + i * 6.0
+		for g in Geometry2D.intersect_polygons(dik, PackedVector2Array([Vector2(x0, r.position.y), Vector2(x0 + 3, r.position.y),
+				Vector2(x0 + 3 + r.size.y, r.end.y), Vector2(x0 + r.size.y, r.end.y)])):
+			CizHD.cokgen(c, g, sari.lightened(0.15), sari.darkened(0.15), Color.TRANSPARENT, 0.0)
 
 
 ## Panel (v5.43): koyu çelik levha; üst/sol açık, alt/sağ koyu eğim, köşe perçinleri,
@@ -284,80 +227,14 @@ class Kutu extends Node2D:
 			return
 		var w := boyut.x
 		var h := boyut.y
-		if Ayar.evren == 64:
-			_hd(w, h)
-			return
-		draw_rect(Rect2(3, 3, w, h), Color(0, 0, 0, 0.4))
-		var n := int(h)
-		for y in n:
-			var k := float(y) / maxf(1.0, h - 1.0)
-			draw_rect(Rect2(2, y, w - 4, 1), Color(0.17, 0.18, 0.21, 0.95).lerp(Color(0.07, 0.07, 0.1, 0.95), k))
-		for y in range(3, n - 3, 2):
-			draw_rect(Rect2(3, y, w - 6, 1), Color(1, 1, 1, 0.025))
-		var koyu := Color(0.02, 0.02, 0.04)
-		draw_rect(Rect2(2, 0, w - 4, 1), koyu)
-		draw_rect(Rect2(2, h - 1, w - 4, 1), koyu)
-		draw_rect(Rect2(0, 2, 1, h - 4), koyu)
-		draw_rect(Rect2(w - 1, 2, 1, h - 4), koyu)
-		draw_rect(Rect2(1, 1, 1, 1), koyu)
-		draw_rect(Rect2(w - 2, 1, 1, 1), koyu)
-		draw_rect(Rect2(1, h - 2, 1, 1), koyu)
-		draw_rect(Rect2(w - 2, h - 2, 1, 1), koyu)
-		var ust := Color(0.66, 0.68, 0.74)
-		var alt := Color(0.1, 0.1, 0.13)
-		draw_rect(Rect2(2, 1, w - 4, 1), ust)
-		draw_rect(Rect2(2, h - 2, w - 4, 1), alt)
-		for y in range(2, n - 2):
-			var c := ust.lerp(alt, float(y) / h)
-			draw_rect(Rect2(1, y, 1, 1), c)
-			draw_rect(Rect2(w - 2, y, 1, 1), c.darkened(0.3))
-		draw_rect(Rect2(3, 2, w - 6, 1), Color(1, 1, 1, 0.1))
-		for p in [Vector2(4, 4), Vector2(w - 6, 4), Vector2(4, h - 6), Vector2(w - 6, h - 6)]:
-			draw_rect(Rect2(p, Vector2(2, 2)), Color(0.12, 0.12, 0.16))
-			draw_rect(Rect2(p, Vector2(1, 1)), Color(0.85, 0.87, 0.92))
-		if baslik != "":
-			var tw := Yazi.width_of(baslik) + 30
-			var x0 := floorf((w - tw) / 2.0)
-			draw_rect(Rect2(x0 - 1, -11, tw + 2, 23), koyu)
-			draw_rect(Rect2(x0, -10, tw, 21), Color(0.2, 0.21, 0.25))
-			draw_rect(Rect2(x0, -10, tw, 1), ust)
-			draw_rect(Rect2(x0 + 12, -9, tw - 24, 19), Color(0.08, 0.08, 0.11))
-			BaslikEkrani._serit(self, Rect2(x0 + 1, -9, 10, 19))
-			BaslikEkrani._serit(self, Rect2(x0 + tw - 11, -9, 10, 19))
-		var oc := Color("ffc860")
-		if ok_ust or ok_alt:
-			# Sağ kenardaki düğmeler sayfa sayfa ilerler.
-			for yon in [-1, 1]:
-				var aktif := ok_ust if yon < 0 else ok_alt
-				var r := Rect2(w + 5, h * 0.5 - 15 + yon * 18, 26, 30)
-				draw_rect(r.grow(1), Color("100e1d"))
-				draw_rect(r, Color("29354d") if aktif else Color("171928"))
-				draw_rect(Rect2(r.position, Vector2(26, 1)), Color("6a819b"))
-				var c := oc if aktif else Color("50576b")
-				for i in 6:
-					for x in [-1, 1]:
-						draw_rect(Rect2(r.get_center() + Vector2(x * i - 1, yon * (2 - i)), Vector2(3, 3)), c)
-		for k in 4:
-			if ok_ust:
-				draw_rect(Rect2(w - 20 - k, 2 + k, 1 + 2 * k, 1), oc)
-			if ok_alt:
-				draw_rect(Rect2(w - 35 + k, 2 + k, 7 - 2 * k, 1), oc)
+		_hd(w, h)
 
 
 	func _hd(w: float, h: float) -> void:
-		var koyu := Color(0.02, 0.02, 0.04)
-		CizHD.levha(self, Rect2(2.5, 3, w, h), Color(0, 0, 0, 0.4), Color(0, 0, 0, 0.4), 3.0, Color.TRANSPARENT, 0.0)
-		CizHD.levha(self, Rect2(0, 0, w, h), Color("a9aebd"), Color("2a2c36"), 3.0, koyu, 1.0)
-		CizHD.levha(self, Rect2(1.2, 1.2, w - 2.4, h - 2.4), Color("2b2e36"), Color("12121a"), 2.2, Color.TRANSPARENT, 0.0)
-		for p in [Vector2(5.5, 5.5), Vector2(w - 5.5, 5.5), Vector2(5.5, h - 5.5), Vector2(w - 5.5, h - 5.5)]:
-			CizHD.pul(self, p, 1.3, Color("8d93a5"))
+		Cizim.ciz(self, "kutu", Rect2(0, 0, w, h))
 		if baslik != "":
-			var tw := Yazi.width_of(baslik) + 30
-			var x0 := floorf((w - tw) / 2.0)
-			CizHD.levha(self, Rect2(x0 - 0.5, -10.5, tw + 1, 22), Color("7a8090"), Color("23252e"), 2.0, koyu, 1.0)
-			CizHD.levha(self, Rect2(x0 + 12, -9, tw - 24, 19), Color("1b1c25"), Color("0d0d13"), 1.0, koyu, 0.4)
-			BaslikEkrani._serit(self, Rect2(x0 + 1.5, -9, 9.5, 19))
-			BaslikEkrani._serit(self, Rect2(x0 + tw - 11, -9, 9.5, 19))
+			var tw := Yazi.width_of(baslik) + 34
+			Cizim.ciz(self, "yarim", Rect2(floorf((w - tw) / 2.0), -11.5, tw, 24))
 		if not (ok_ust or ok_alt):
 			return
 		for yon in [-1.0, 1.0]:      # sağ kenardaki sayfa düğmeleri
@@ -369,93 +246,26 @@ class Kutu extends Node2D:
 			CizHD.isik(self, m + Vector2(6, -yon * 3), m + Vector2(0, yon * 3), Color("ffc860") if aktif else Color("50576b"), 2.0)
 
 
-## Seçili olmayan satırların koyu metal plakaları ve (katman 1) satır ikonları.
-## `d`: {rects: Array[Rect2], ikon: Array[String], secili: int, ana: bool, yarim: int}
+## Seçili olmayan düğmelerin çelik levhaları ve (katman 1) ikonları. `d`: {rects, ikon, secili, kirmizi}
 class Plakalar extends Node2D:
 	var d: Dictionary = {}
-	var katman := 0             # 0: plakalar (seçim plakasının altında), 1: ikonlar (üstünde)
-
-	static func yarimlar(r: Rect2) -> Array:
-		var w1 := floorf(r.size.x / 2.0) - 1.0
-		return [Rect2(r.position, Vector2(w1, r.size.y)),
-			Rect2(r.position.x + w1 + 2.0, r.position.y, r.size.x - w1 - 2.0, r.size.y)]
-
-	func _plaka(r: Rect2, isik: float, kirmizi := false) -> void:
-		if Ayar.evren==64:
-			BaslikEkrani._dovme(self,r,kirmizi,false,isik)
-			return
-		var x := r.position.x
-		var y := r.position.y
-		var w := r.size.x
-		var h := r.size.y
-		var koyu := Color(0.02, 0.02, 0.04)
-		BaslikEkrani._yuvarlak(self, r, koyu)
-		var ust := Color(0.58, 0.6, 0.66).lightened(isik)
-		var a := Color(0.34, 0.35, 0.4).lightened(isik)
-		var b := Color(0.17, 0.17, 0.21).lightened(isik)
-		if kirmizi:      # OPERASYONU BAŞLAT: seçili değilken bile kırmızı (daha koyu); seçilince SecimSeridi parlatır
-			ust = Color("c0584a")
-			a = Color("8e241c")
-			b = Color("4a0e0b")
-		for j in range(1, int(h) - 1):
-			var k := float(j) / maxf(1.0, h - 1.0)
-			draw_rect(Rect2(x + 1, y + j, w - 2, 1), a.lerp(b, k))
-		draw_rect(Rect2(x + 2, y + 1, w - 4, 1), ust)
-		draw_rect(Rect2(x + 1, y + 2, 1, h - 4), ust.darkened(0.15))
-		draw_rect(Rect2(x + 2, y + h - 2, w - 4, 1), Color(0.09, 0.09, 0.12))
-		draw_rect(Rect2(x + w - 2, y + 2, 1, h - 4), Color(0.11, 0.11, 0.14))
-		# çizikler (sabit, rastgele görünür)
-		for i in int(w / 17.0):
-			var sx := x + 6 + ((i * 53 + int(y) * 7) % int(maxf(8.0, w - 12)))
-			draw_rect(Rect2(sx, y + 3 + ((i * 5 + int(y)) % int(maxf(1.0, h - 6))), 3, 1), Color(1, 1, 1, 0.07))
-		# perçinler
-		for p in [Vector2(x + 2, y + 2), Vector2(x + w - 3, y + 2)]:
-			draw_rect(Rect2(p, Vector2(1, 1)), Color(0.95, 0.95, 1.0, 0.85))
-			draw_rect(Rect2(p + Vector2(0, 1), Vector2(1, 1)), Color(0, 0, 0, 0.5))
+	var katman := 0             # 0: levhalar (seçim levhasının altında), 1: ikonlar (üstünde)
 
 	func _draw() -> void:
-		var rects: Array = d.get("rects", [])
-		var secili: int = d.get("secili", -1)
-		var ana: bool = d.get("ana", false)
-		var yarim: int = d.get("yarim", 0)
-		var kirmizi: Array = d.get("kirmizi", [])
-		for i in rects.size():
-			var r: Rect2 = rects[i]
+		for i in d.rects.size():
+			var r: Rect2 = d.rects[i]
 			if r.size.x <= 0.0:
 				continue          # kaydırmada görünmeyen satır
 			if katman == 0:
-				if ana and i == 0:
-					var yl: Array = yarimlar(r)
-					for hh in 2:
-						_plaka(yl[hh], 0.05 if (hh == yarim and secili != 0) else (0.0 if hh == yarim else -0.04))
-				else:
-					_plaka(r, 0.0, i in kirmizi)
-			else:
-				var ad: String = d.ikon[i]
-				if ad == "":
-					continue
-				var on := i == secili
-				var renk := Color("fff2a0") if on else BaslikEkrani.CELIK_YAZI
-				var oy := floorf((r.size.y - 9.0) / 2.0)
-				if ana and i == 0:
-					var yl2: Array = yarimlar(r)
-					for hh in 2:
-						var rk := renk
-						if hh == 0 and on and yarim == 0:
-							continue      # ▶ zaten seçili plakada; çift ok görünmesin
-						if hh != yarim:
-							rk = BaslikEkrani.CELIK_YAZI.darkened(0.45)
-						BaslikEkrani._bit(self, "oynat" if hh == 0 else "kisiler",
-							Vector2(yl2[hh].position.x + 10, yl2[hh].position.y + oy), rk)
-				else:
-					BaslikEkrani._bit(self, ad, Vector2(r.position.x + 10, r.position.y + oy), renk)
+				BaslikEkrani._dovme(self, r, i in d.kirmizi, false, 0.0)
+			elif d.ikon[i] != "" and i != d.secili:
+				BaslikEkrani._bit(self, d.ikon[i], Vector2(r.position.x + 10, r.position.y + floorf((r.size.y - 9.0) / 2.0)), BaslikEkrani.CELIK_YAZI)
 
 
 ## Seçili satır: kırmızı plaka, sağ ucunda sarı-siyah tehlike şeridi, solda ▶.
 ## Hedef değişince 2-3 karede yumuşakça kayar (flaş yok).
 class SecimSeridi extends Node2D:
 	var boyut := Vector2(100, 11)
-	var t := 0
 	var hedef := Rect2()
 	var ilk := true
 
@@ -482,87 +292,7 @@ class SecimSeridi extends Node2D:
 		var w := roundf(boyut.x)
 		var h := roundf(boyut.y)
 		draw_set_transform(Vector2(roundf(position.x) - position.x, roundf(position.y) - position.y))
-		if Ayar.evren==64:
-			BaslikEkrani._dovme(self,Rect2(0,0,w,h),true,true,0.0)
-			return
-		var koyu := Color(0.1, 0.01, 0.01)
-		BaslikEkrani._yuvarlak(self, Rect2(0, 0, w, h), koyu)
-		for j in range(1, int(h) - 1):
-			var k := float(j) / maxf(1.0, h - 1.0)
-			draw_rect(Rect2(1, j, w - 2, 1), Color("d8372a").lerp(Color("7a1410"), k))
-		draw_rect(Rect2(2, 1, w - 4, 1), Color("ff9468"))
-		draw_rect(Rect2(1, 2, 1, h - 4), Color("ff7a52"))
-		draw_rect(Rect2(2, h - 2, w - 4, 1), Color("4a0b09"))
-		draw_rect(Rect2(w - 2, 2, 1, h - 4), Color("5a0d0b"))
-		# tehlike şeridi
-		var sw := 14.0 if w > 120 else 9.0
-		BaslikEkrani._serit(self, Rect2(w - sw - 2, 2, sw, h - 4))
-		draw_rect(Rect2(w - sw - 3, 2, 1, h - 4), koyu)
-		# ▶ (hafif 1 piksel nefes; ARKA PLAN SAKİN'de sabit)
-		var oy := 0 if Erisim.sakin() else ((t >> 4) & 1)
-		var ay := floorf((h - 7.0) / 2.0)
-		for c in 4:
-			draw_rect(Rect2(3 + c + oy, ay + c, 1, 7 - 2 * c), Color("fff2a0"))
-
-
-## Logonun arkasındaki kanatlı amblem (koordinatlar logonun merkezine göre):
-## yanlarda gri-kırmızı kanatlar, sözcük boşluğunda yıldız ve rütbe şevronları.
-class Amblem extends Node2D:
-	const YILDIZ := ["......#......", ".....###.....", ".....###.....", "#############", ".###########.",
-		"..#########..", "...#######...", "...#######...", "..####.####..", "..###...###..", ".###.....###.", ".##.......##."]
-
-	## Bir kanat tüyü: x0'dan x1'e (dışa doğru) üst/alt kenar doğrusal değişir.
-	func _tuy(yon: float, x0: float, x1: float, a0: float, b0: float, a1: float, b1: float, renk: Color) -> void:
-		var koyu := Color(0.03, 0.02, 0.05)
-		var n := int(absf(x1 - x0))
-		for pas in 2:
-			for i in n:
-				var k := float(i) / maxf(1.0, n - 1.0)
-				var ya := roundf(lerpf(a0, a1, k))
-				var yb := roundf(lerpf(b0, b1, k))
-				var px := (x0 + i) if yon > 0 else (-x0 - i - 1)
-				if pas == 0:
-					draw_rect(Rect2(px, ya - 1, 1, yb - ya + 3), koyu)
-				else:
-					draw_rect(Rect2(px, ya, 1, yb - ya + 1), renk)
-					draw_rect(Rect2(px, ya, 1, 1), renk.lightened(0.4))
-					draw_rect(Rect2(px, yb, 1, 1), renk.darkened(0.4))
-
-	func _draw() -> void:
-		var celik := Color(0.55, 0.58, 0.65)
-		var kirmizi := Color(0.86, 0.22, 0.16)
-		for yon in [-1.0, 1.0]:
-			# arkadan öne: gri tüyler, sonra kırmızılar (uca doğru incelir)
-			_tuy(yon, 148, 206, -26, -14, -36, -32, celik.darkened(0.2))
-			_tuy(yon, 148, 198, -18, -6, -27, -24, celik)
-			_tuy(yon, 148, 212, -12, 0, -22, -17, kirmizi)
-			_tuy(yon, 148, 206, -4, 8, -13, -9, kirmizi.darkened(0.12))
-			_tuy(yon, 148, 198, 4, 14, -4, 0, kirmizi.darkened(0.25))
-		# sözcük boşluğu: x -13..+3 (merkez -5); yıldız üstte, altında şevronlar
-		var cx := -5.0
-		for ch in 3:
-			var oy := -23.0 + ch * 5.0
-			for pas in 2:
-				for r in 7:
-					var col := Color(0.03, 0.02, 0.05) if pas == 0 else (celik if ch != 1 else kirmizi)
-					if pas == 1 and r == 0:
-						col = col.lightened(0.35)
-					var g := 1 if pas == 0 else 0
-					draw_rect(Rect2(cx - 7 + r - g, oy + r - g, 2 + 2 * g, 1 + 2 * g), col)
-					draw_rect(Rect2(cx + 6 - r - g, oy + r - g, 2 + 2 * g, 1 + 2 * g), col)
-		var gold := Color("ffcc33")
-		var yy := -35.0
-		for pas in 2:
-			for y in YILDIZ.size():
-				var s: String = YILDIZ[y]
-				for x in s.length():
-					if s[x] != "#":
-						continue
-					var p := Vector2(cx - 6 + x, yy + y)
-					if pas == 0:
-						draw_rect(Rect2(p - Vector2(1, 1), Vector2(3, 3)), Color(0.05, 0.02, 0.0))
-					else:
-						draw_rect(Rect2(p, Vector2(1, 1)), gold if y < 6 else gold.darkened(0.2))
+		BaslikEkrani._dovme(self,Rect2(0,0,w,h),true,true,0.0)
 
 
 ## Slogan (v5.43 2. tur): plaka yok, yalnız yazının iki yanında sarı-siyah şerit (aksan taşması olmasın,
@@ -581,28 +311,18 @@ class SloganPlaka extends Node2D:
 			BaslikEkrani._serit(self, Rect2(x, 4, 15, 8))
 
 
-## Operasyon hazırlığı sol panel: içe gömülü koyu vitrin, altta zemin plakası.
+## HAZIRLIK'ın sol yanı: kahramanın durduğu ışıklı sahne.
 class Vitrin extends Node2D:
-	var boyut := Vector2(160, 150)
-	var zemin_y := 130.0
-	var x_ler: Array = []       # zemin plakası altında durak yerleri (oyuncu başına)
+	const BOY := Vector2(158, 164)
+	const AYAK := 110.0            # kahramanın ayak çizgisi; altı özel atışın gösterisi
 
 	func _draw() -> void:
-		var w := boyut.x
-		var h := boyut.y
-		var koyu := Color(0.02, 0.02, 0.04)
-		draw_rect(Rect2(0, 0, w, h), koyu)
-		for y in range(1, int(h) - 1):
-			var k := float(y) / h
-			draw_rect(Rect2(1, y, w - 2, 1), Color(0.07, 0.07, 0.1).lerp(Color(0.12, 0.09, 0.12), k))
-		draw_rect(Rect2(1, 1, w - 2, 1), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(1, h - 2, w - 2, 1), Color(0.5, 0.52, 0.58, 0.5))
-		for y in range(3, int(h) - 3, 3):
-			draw_rect(Rect2(2, y, w - 4, 1), Color(1, 1, 1, 0.02))
-		# zemin: çelik şerit + tehlike şeridi
-		draw_rect(Rect2(2, zemin_y, w - 4, 1), Color(0.6, 0.62, 0.68))
-		draw_rect(Rect2(2, zemin_y + 1, w - 4, 4), Color(0.22, 0.23, 0.28))
-		BaslikEkrani._serit(self, Rect2(2, zemin_y + 5, w - 4, 4))
+		CizHD.levha(self, Rect2(Vector2.ZERO, BOY), Color("1b2a45"), Color("0b1120"), 5.0, Color("4d6488"), 0.8)
+		HudHD.cizgi(self, PackedVector2Array([Vector2(6, AYAK + 5), Vector2(BOY.x - 6, AYAK + 5)]), Color("4d6488"), 0.6)
+		CizHD.bulut(self, Vector2(BOY.x * 0.5, 70), 78.0, Color(0.35, 0.6, 1.0, 0.20))
+		draw_set_transform(Vector2(BOY.x * 0.5, AYAK), 0.0, Vector2(1.0, 0.16))
+		CizHD.bulut(self, Vector2.ZERO, 70.0, Color(1.0, 0.72, 0.4, 0.55))
+		draw_set_transform(Vector2.ZERO)
 
 
 ## Button hints: coloured buttons with their letters, then what they do.
@@ -750,27 +470,74 @@ func _hd_sahne_kur() -> void:
 			_menu12 = kat
 	_sahne12.add_child(_gradyan(Color("030a1bb8"), Color("02081400"), Rect2(0,0,W,115)))
 	_sahne12.add_child(_gradyan(Color("03071900"), Color("020713ed"), Rect2(0,106,W,H-106)))
-	_asker12 = preload("res://oyun/oyuncu/hd_komando.gd").new()
+	_patron_gec()
+	_asker12 = _asker_yap()
+	_asker12.position = Vector2(W - _asker12.texture.get_width() / Cizim.PX, ASKER_Y)
 	_sahne12.add_child(_asker12)
-	_asker12._ara_poz(2,true)
-	_asker12.scale = Vector2.ONE*0.196
-	_asker12.position = Vector2(W-53,215)
+
+
+## Ana menünün arkasında, sisin içinden koyu bir patron gölgesi geçer. Her açılışta başka patron.
+const GOLGELER := [["tepegoz", 188], ["karakoncolos", 134], ["kar_mekanigi", 146], ["son_muhafiz", 146], ["yuruyen_kovan", 154], ["demir_zihin", 208], ["arcura", 176]]
+
+func _patron_gec() -> void:
+	var g: Array = GOLGELER[Time.get_ticks_usec() % GOLGELER.size()]
+	_patron = IskeletSerit.olustur("res://assets/v57/patron/" + g[0], g[1], 1.0, Vector2(g[1] * 0.5, g[1] - 1))
+	_patron.scale = Vector2.ONE * (150.0 / g[1])
+	_patron.modulate = Color(0.035, 0.06, 0.15, 0.62)
+	_sahne12.add_child(_patron)
+	_sahne12.move_child(_patron, 2)      # şehrin önünde, karartmanın arkasında
+
+
+## Menünün çizilmiş askeri; rengi _asker_boya ile kahramana uyar.
+func _asker_yap() -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/hd/menu/asker.webp")
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.centered = false
+	s.offset.y = -s.texture.get_height()
+	s.scale = Vector2.ONE / Cizim.PX
+	s.material = ShaderMaterial.new()
+	s.material.shader = preload("res://game/menu_asker.gdshader")
+	s.material.set_shader_parameter("pelerin", load("res://assets/hd/menu/pelerin.webp"))
+	return s
+
+
+func _asker_boya(s: Sprite2D, kim: String, acik := true) -> void:
+	var kendi := Kahraman.LISTE.has(kim)      # 12.57: kendi çizimi olan kahraman
+	var yol := "res://assets/hd/menu/asker_%s.webp" % kim if kendi else "res://assets/hd/menu/asker.webp"
+	if s.texture.resource_path != yol:
+		s.texture = load(yol)
+		s.material.set_shader_parameter("pelerin", _pelerin_egimi(kim) if kendi else load("res://assets/hd/menu/pelerin.webp"))
+	Gorunum.giydir(s.material, "cizim" if kendi else kim)
+	s.material.set_shader_parameter("acik", 1.0 if acik else 0.0)
+
+
+## Çizilmiş kahramanın pelerini: ucu en çok dalgalanır. Mühendis'in pelerini yok.
+func _pelerin_egimi(kim: String) -> GradientTexture2D:
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.colors = PackedColorArray([Color.BLACK, Color.BLACK if kim == "muhendis" else Color.WHITE])
+	g.fill_from = Vector2(0.66, 0.5)
+	g.fill_to = Vector2(1.05, 0.1)
+	return g
+
+
+const ASKER_Y := 213.0          # ayak hizası
 
 func _hd_sahne_adim() -> void:
-	_sahne12.visible = _hd_fon.visible
-	if not _sahne12.visible:
-		return
 	var an := 0.0 if Erisim.sakin() else float(t)/60.0
 	_menu12.modulate.a = 1.0-giris_alfa
 	_menu12.position.x = -7.0+6.0*sin(an*0.23)
 	_ufuk12.position.x = -7.0-6.0*sin(an*0.23)
+	_patron.visible = sayfa == "ana" and not Erisim.sakin()
+	if _patron.visible:
+		var yol := fposmod(t * 0.22, 760.0)
+		_patron.position = Vector2(W + 120.0 - yol, 214.0 + sin(t * 0.09) * 1.2)
+		_patron.goster("Walk", int(t / 6) % 8)
 	_asker12.visible = _kahraman_gorunur()
-	_asker12.position.y = 215.0+sin(an*3.2)*0.65
-	var kim := Gorunum.secili(1)
-	if _asker12.kim != kim:
-		_asker12.kim = kim
-		_asker12.material.set_shader_parameter("ton",Color(_asker12.COLOURS.get(kim,"ff392b")))
-		_asker12.material.set_shader_parameter("ozgun",kim=="kizil")
+	_asker12.position.y = ASKER_Y + sin(an * 1.6) * 0.3
+	_asker12.material.set_shader_parameter("an", an)
+	_asker_boya(_asker12, Gorunum.secili(1))
 
 const FON_HD := """
 shader_type canvas_item;
@@ -788,11 +555,10 @@ void fragment(){
 }
 """
 
-var _logo_hd: Sprite2D
-
 func _ready() -> void:
-	_sahne()
 	_hd_sahne_kur()
+	kivilcim = Kivilcim.new()
+	_sahne12.add_child(kivilcim)
 	_hd_fon = ColorRect.new()
 	_hd_fon.size = Vector2(W,H)
 	_hd_fon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -804,25 +570,16 @@ func _ready() -> void:
 	_telsiz = TelsizEkrani.new()
 	_telsiz.z_index = 4
 	add_child(_telsiz)
-	amblem = Amblem.new()
-	amblem.position = Vector2(ORTA, -60)
-	amblem.scale = Vector2(LOGO_OLCEK, LOGO_OLCEK)
-	add_child(amblem)
 	logo = Sprite2D.new()
-	logo.texture = load("res://assets/baslik.png")
 	logo.position = Vector2(ORTA, -60)
-	logo.scale = Vector2(LOGO_OLCEK, LOGO_OLCEK)
+	logo.scale = Vector2.ONE / Cizim.PX
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var sm := ShaderMaterial.new()
 	sm.shader = Shader.new()
 	sm.shader.code = LOGO_SHADER
 	logo.material = sm
-	_logo_hd = Sprite2D.new()
-	_logo_hd.texture = load("res://assets/hd/logo_hd.png")
-	_logo_hd.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_logo_hd.scale = Vector2.ONE / 5.0
-	_logo_hd.material = sm
-	logo.add_child(_logo_hd)
 	add_child(logo)
+	_logo_sec()
 	# v5.43: slogan çelik, şeritli bir plakanın içinde (SloganPlaka)
 	slogan_plaka = SloganPlaka.new()
 	slogan_plaka.position = Vector2(0, SLOGAN_Y)
@@ -856,6 +613,8 @@ func _ready() -> void:
 	basbar.visible = false
 	sayfa_kok = Node2D.new()
 	add_child(sayfa_kok)
+	geri_plaka = GeriPlaka.new()
+	add_child(geri_plaka)
 	flas = ColorRect.new()
 	flas.color = Color(1, 0.95, 0.85, 0)
 	flas.size = Vector2(W, H)
@@ -872,25 +631,34 @@ func _ready() -> void:
 	_sayfa_kur("uyari" if uyari_goster else ("ana" if giris_atla else "giris"))
 	if acilis_sayfa != "":
 		_sayfa_kur(acilis_sayfa)    # v5.59: MAĞAZA'dan dönünce geldiği sayfa
-	# test: --baslik-sayfa ana|diger|hazir|ayar|kontrol|jenerik|isik|uyari|modlar|magaza|enler açar
+	# test: --baslik-sayfa ana|hazir|ayar|modlar|enler|magaza|kontrol|hakkinda|teshis|meydanlar|hatlar|uyari açar
 	var bi := a.find("--baslik-sayfa")
 	if bi >= 0 and bi + 1 < a.size():
 		_sayfa_kur(a[bi + 1])
-		# v5.44 test: --enler-sekme N başarım sayfası (5 = ilk başarım sayfası)
-		var ei := a.find("--enler-sekme")
-		if ei >= 0 and ei + 1 < a.size() and a[bi + 1] == "enler":
-			enler_sekme = int(a[ei + 1])
-			_enler_goster()
+		# test: --baslik-sekme N (sayfanın sekmesi), --baslik-yaprak N
+		var ei := a.find("--baslik-sekme")
+		if ei >= 0:
+			_sekme_son[sayfa] = int(a[ei + 1])
+			_sayfa_kur(sayfa)
+		ei = a.find("--baslik-yaprak")
+		if ei >= 0:
+			_yaprak(int(a[ei + 1]))
 	# test: --baslik-satir N seçili satırı belirler, --baslik-esc Esc'e basılmış gibi davranır
 	var si := a.find("--baslik-satir")
 	if si >= 0 and si + 1 < a.size() and not ids.is_empty():
-		satir = clampi(int(a[si + 1]), 0, ids.size() - 1)
-		serit.ilk = true
+		satir = clampi(int(a[si + 1]), -1, ids.size() - 1)
+		if serit:
+			serit.ilk = true
 		_guncelle()
 	if a.has("--baslik-esc"):
 		esc()
-		serit.ilk = true
-		_guncelle()
+
+
+## Logo dile göre değişir: ATEŞ HATTI ya da LINE OF FIRE.
+func _logo_sec() -> void:
+	var ad := "res://assets/hd/menu/logo_%s.webp" % ("tr" if Dil.turkce() else "en")
+	if logo.texture == null or logo.texture.resource_path != ad:
+		logo.texture = load(ad)
 
 
 func _yazi(s: String, p: Vector2, c := Color.WHITE, parent: Node = null) -> Yazi:
@@ -902,106 +670,7 @@ func _yazi(s: String, p: Vector2, c := Color.WHITE, parent: Node = null) -> Yazi
 	return y
 
 
-## Sky, drifting mountains and hills, a strip of grass, a pine, the hero on a rock.
-func _sahne() -> void:
-	# v5.42: ana menü arka planı kızıl ay + kale resmi (kullanıcı çizimi, assets/v543/menu/ay.png);
-	# resim yoksa eski gökyüzü / dağ / zemin sahnesi kalır.
-	var ay_var := ResourceLoader.exists(MENU_AY)
-	var eski: Array = []
-	var gok := Sprite2D.new()
-	gok.texture = load("res://assets/bg/gok.png")
-	gok.centered = false
-	add_child(gok)
-	eski.append(gok)
-	if ay_var:
-		var ay := Sprite2D.new()
-		ay.texture = load(MENU_AY)
-		ay.centered = false
-		add_child(ay)
-		ay.add_child(_gradyan(Color(0.02, 0.01, 0.05, 0.6), Color(0.02, 0.01, 0.05, 0.0), Rect2(0, 0, W, 90)))
-		ay.add_child(_gradyan(Color(0.02, 0.01, 0.05, 0.0), Color(0.02, 0.01, 0.05, 0.55), Rect2(0, 150, W, 90)))
-	bulut = _katman("res://assets/tren/bg/tren_bulut_uzak.png", 20)
-	bulut.modulate = Color(1.0, 0.62, 0.66, 0.5)
-	eski.append(bulut)
-	dag = _katman("res://assets/bg/daglar.png", 118)
-	tepe = _katman("res://assets/bg/tepeler.png", 150)
-	eski.append(dag)
-	eski.append(tepe)
-	kivilcim = Kivilcim.new()
-	add_child(kivilcim)
-	var cam := _sus(Rect2(7, 137, 88, 119), Vector2(52, ZEMIN + 2))
-	cam.modulate = Color(0.85, 0.76, 0.86)
-	var cam2 := _sus(Rect2(105, 272, 47, 112), Vector2(404, ZEMIN + 2))
-	cam2.modulate = Color(0.85, 0.76, 0.86)
-	eski.append(cam)
-	eski.append(cam2)
-	var zemin := TileMapLayer.new()
-	zemin.tile_set = load("res://assets/tiles.tres")
-	zemin.position = Vector2(0, ZEMIN - 6)
-	for x in int(W / 16) + 1:
-		zemin.set_cell(Vector2i(x, 0), 0, Vector2i(x % 3, 0))
-		for y in range(1, 3):
-			zemin.set_cell(Vector2i(x, y), 0, Vector2i(5 + (x + y) % 3, 0))
-	add_child(zemin)
-	eski.append(zemin)
-	var kaya := Sprite2D.new()
-	kaya.texture = load("res://assets/cevre/kaya_kucuk.png")
-	kaya.centered = false
-	kaya.position = Vector2(334, ZEMIN + 2 - 34)
-	kaya.modulate = Color(0.93, 0.85, 0.93)
-	add_child(kaya)
-	kahraman = Sprites.make_sprite()
-	kahraman.position = Vector2(359, ZEMIN - 30 - 18)
-	add_child(kahraman)
-	var arma := OyuncuGorunum.Ekipman.new()
-	arma.name = "Arma"
-	arma.position.y = 12
-	arma.scale.x = -1
-	kahraman.add_child(arma)
-	_kahraman_kare()
-	if ay_var:
-		for n in eski:
-			n.visible = false
-		kaya.visible = false
-		kahraman_dy = 14.0     # kaya gizlendi: resimdeki zemin taşlarının üstünde dursun
-	# v5.42: BAŞLIK ekranı (START'A BAS): asker + kale resmi, yavaşça yana kayar; menüye geçince solar.
-	if ResourceLoader.exists(MENU_GIRIS):
-		giris_kok = Node2D.new()
-		add_child(giris_kok)
-		giris_resim = Sprite2D.new()
-		giris_resim.texture = load(MENU_GIRIS)
-		giris_resim.centered = false
-		giris_kok.add_child(giris_resim)
-		giris_kok.add_child(_gradyan(Color(0.02, 0.01, 0.05, 0.55), Color(0.02, 0.01, 0.05, 0.0), Rect2(0, 0, 426, 100)))
-		giris_kok.add_child(_gradyan(Color(0.02, 0.01, 0.05, 0.0), Color(0.02, 0.01, 0.05, 0.6), Rect2(0, 120, 426, 120)))
-		# "START'A BAS" yazısının arkası okunsun diye yumuşak koyu bant
-		var kb := Color(0.02, 0.01, 0.05)
-		giris_kok.add_child(_gradyan(Color(kb, 0.0), Color(kb, 0.5), Rect2(0, 112, 426, 16)))
-		giris_kok.add_child(_gradyan(Color(kb, 0.5), Color(kb, 0.5), Rect2(0, 128, 426, 18)))
-		giris_kok.add_child(_gradyan(Color(kb, 0.5), Color(kb, 0.0), Rect2(0, 146, 426, 16)))
-
-
-## v5.41: menüdeki kahraman, 1. oyuncunun seçtiği görünümde (palet malzemesi dahil).
-func _kahraman_kare() -> void:
-	var on: String = Gorunum.onek(1)
-	if kahraman.material == null or _kahraman_imza != Ayar.gorunum[0]:
-		_kahraman_imza = str(Ayar.gorunum[0])
-		kahraman.material = Gorunum.malzeme(1)
-		var arma = kahraman.get_node("Arma")
-		arma.kim = Gorunum.secili(1)
-		arma.visible = on=="pg" and arma.kim in ["komando","hayalet","muhendis"]
-		arma.queue_redraw()
-	Sprites.show(kahraman, (on + "_dur") if on in ["o7", "km"] else (on + "_08_0"), true)
-
-
-var _kahraman_imza := ""
-
-const MENU_AY := "res://assets/v543/menu/ay.png"
-const MENU_GIRIS := "res://assets/v543/menu/giris.png"
-var giris_resim: Sprite2D           # v5.42: başlık ekranı resmi (944x240, yatay kayar)
-var giris_kok: Node2D
 var giris_alfa := 1.0
-var kahraman_dy := 0.0
 
 
 ## Dikey gradyan (yukarıdan aşağı `a` -> `b`), `r` dikdörtgenine; ayrı bir Sprite2D çocuğu.
@@ -1023,37 +692,630 @@ func _gradyan(a: Color, b: Color, r: Rect2) -> Sprite2D:
 	return sp
 
 
-func _katman(path: String, y: float) -> Sprite2D:
-	var s := Sprite2D.new()
-	s.texture = load(path)
-	s.centered = false
-	s.region_enabled = true
-	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	s.region_rect = Rect2(0, 0, W, s.texture.get_height())
-	s.position = Vector2(0, y)
-	add_child(s)
-	return s
-
-
-func _sus(r: Rect2, foot: Vector2) -> Sprite2D:
-	var s := Sprite2D.new()
-	s.texture = load("res://assets/cevre/cevre.png")
-	s.region_enabled = true
-	s.region_rect = r
-	s.centered = false
-	s.position = Vector2(foot.x - floorf(r.size.x / 2), foot.y - r.size.y)
-	add_child(s)
-	return s
-
-
 # ------------------------------------------------------------------ pages --
 
-## v5.42: mağaza satırı -> silah resmi
-const MAGAZA_SILAH := { "y_hazir": "hizli", "y_saglam": "normal", "y_miras": "roket", "y_sogutucu": "alev" }
+## 12.34: menü düzeni. Ana sayfadan her ekrana en çok iki dokunuşla varılır:
+##   ana: büyük OYNA, dört büyük düğme (MODLAR, AĞ OYUNU, EN İYİLER, MAĞAZA), altta AYARLAR, TUŞLAR, HAKKINDA, ÇIKIŞ
+##   modlar: üç sekmede resimli kartlar (MenuKart)      ayar: beş sekme (AyarTablosu)
+##   liste sayfaları: satırlar sığmazsa kayar            hazir: büyük kahraman ve seçimler
+## Yeni sayfa: _sayfa_verisi'ne ekle. Yeni mod: MODLAR tablosuna kart, _sec'e iş ekle.
+const MODLAR := [
+	["hikaye", "HİKÂYE", ["atlas", "gunluk", "arcade", "konvoy", "hatlar", "arti"]],
+	["yaris", "YARIŞ", ["kosu", "gunkosu", "meydanlar", "tur", "savun"]],
+	["birlikte", "BİRLİKTE", ["iki", "lan", "duzen"]]]
+const MOD_AD := {"kosu": "RASTGELE KOŞU", "gunkosu": "GÜNÜN KOŞUSU", "atlas": "BÖLÜM HARİTASI", "gunluk": "GÜNLÜK GÖREVLER", "arcade": "ARCADE", "konvoy": "ARAÇ GÖREVLERİ", "hatlar": "GİZLİ HATLAR",
+	"arti": "YENİ OYUN +", "meydanlar": "MEYDAN OKUMA", "tur": "PATRON MARATONU", "savun": "SON MEVZİ", "iki": "AYNI EKRANDA", "lan": "AĞ OYUNU", "duzen": "BÖLÜM DÜZENLEYİCİ"}
+## 12.42: mağaza: karta basınca ürün sayfası (urun) açılır; orada denenir, alınır, takılır.
+const MAGAZA := [["yetenek", "YETENEKLER"], ["kahraman", "KAHRAMANLAR"]]
+static var urun := ""               # ürün sayfasındaki ürün: y_<yetenek> ya da g_<kahraman>
+const BASLIKLAR := {"ayar": "AYARLAR", "modlar": "MODLAR", "hazir": "HAZIRLIK", "enler": "EN İYİLER", "magaza": "MAĞAZA", "kontrol": "TUŞLAR",
+	"hakkinda": "HAKKINDA", "teshis": "TEŞHİS", "uyari": "IŞIK UYARISI", "meydanlar": "MEYDAN OKUMA", "hatlar": "GİZLİ HATLAR"}
+## Geri dönülen sayfa ve orada seçili olacak düğme
+const GERI_SAYFA := {"modlar": ["ana", "modlar"], "ayar": ["ana", "ayar"], "hazir": ["ana", "oyna"], "enler": ["ana", "enler"], "magaza": ["ana", "magaza"],
+	"kontrol": ["ana", "kontrol"], "hakkinda": ["ana", "hakkinda"], "teshis": ["hakkinda", "teshis"], "meydanlar": ["modlar", "meydanlar"],
+	"hatlar": ["modlar", "hatlar"], "urun": ["magaza", ""]}
+const ENLER := [["kariyer", "KARİYER"], ["puan", "PUANLAR"], ["basarim", "BAŞARIMLAR"]]
+## Dokunuşla hemen çalışmayan, önce açıklaması okunan satırlar (para harcanır)
+const ONAYLI := ["premium", "al"]
+
+var sekmeler: Array = []            # [kimlik, ad, ...]
+var sekme := 0
+static var _sekme_son := {}                # sayfa -> en son açık sekme
+var serit_sekme: SekmeSeridi
+var geri_plaka: GeriPlaka
+var izgara := false                 # düğmeler satır değil: dört yönde gezilir
+var alt_sayfa := 0                  # EN İYİLER içindeki yaprak
+var icerik: Node2D                  # EN İYİLER ve HAKKINDA'nın yazıları
+var _patron: Node2D                 # ana menünün arkasından geçen patron gölgesi
+
+
+## Sekme şeridi: seçili sekme sıcak, ötekiler çelik.
+class SekmeSeridi extends Node2D:
+	var rects: Array = []
+	var adlar: Array = []
+	var secili := 0
+	var odak := false
+
+	func kur(liste: Array, x: float, y: float, w: float) -> void:
+		var en := (w - (liste.size() - 1) * 3.0) / liste.size()
+		for i in liste.size():
+			var r := Rect2(x + i * (en + 3.0), y, en, 20)
+			rects.append(r)
+			var ad := Yazi.new()
+			ad.text = liste[i][1]
+			ad.hiza = Yazi.Hiza.ORTA
+			ad.cerceve = false
+			ad.golge = true
+			ad.scale = Vector2.ONE * minf(1.0, (en - 10.0) / maxf(1.0, Yazi.width_of(liste[i][1])))
+			ad.position = Vector2(r.get_center().x, y + 5.0)
+			add_child(ad)
+			adlar.append(ad)
+
+	func _draw() -> void:
+		for i in rects.size():
+			var on := i == secili
+			adlar[i].color = BaslikEkrani.SARI if on else BaslikEkrani.CELIK_YAZI.darkened(0.2)
+			BaslikEkrani.Cizim.ciz(self, "secili" if on else "yarim", rects[i], Color.WHITE if on else Color(0.75, 0.75, 0.8))
+			if on and odak:
+				HudHD.cizgi(self, PackedVector2Array([rects[i].position + Vector2(6, 18), rects[i].position + Vector2(rects[i].size.x - 6, 18)]), Color("fff2a0"), 1.4)
+
+
+## Sol üstteki GERİ düğmesi (alt sayfaların hepsinde aynı yerde).
+class GeriPlaka extends Node2D:
+	const ALAN := Rect2(6, 5, 58, 20)
+
+	func _ready() -> void:
+		var y := Yazi.new()
+		y.text = "GERİ"
+		y.position = ALAN.position + Vector2(20, 5)
+		y.color = BaslikEkrani.CELIK_YAZI
+		y.cerceve = false
+		y.golge = true
+		add_child(y)
+
+	func _draw() -> void:
+		BaslikEkrani.Cizim.ciz(self, "yarim", ALAN)
+		var m := ALAN.position + Vector2(11, 10)
+		HudHD.cizgi(self, PackedVector2Array([m + Vector2(3, -4), m + Vector2(-2, 0), m + Vector2(3, 4)]), Color("ffd98f"), 1.8)
+
+
+## Sağ üstteki kredi (mağazada). Mağaza sürümünde kredi paketlerini açan düğmedir.
+class KrediPlaka extends Node2D:
+	const ALAN := Rect2(330, 5, 90, 20)
+	var alinir := false
+	var secili := false:
+		set(yeni):
+			secili = yeni
+			queue_redraw()
+
+	func _ready() -> void:
+		var y := Yazi.new()
+		y.text = "KREDİ %d" % Ayar.kredi
+		y.position = Vector2(ALAN.end.x - (20.0 if alinir else 8.0), ALAN.position.y + 5.0)
+		y.hiza = Yazi.Hiza.SAG
+		y.color = Color("ffd98f")
+		y.cerceve = false
+		y.golge = true
+		y.scale = Vector2.ONE * minf(1.0, (ALAN.size.x - 30.0) / maxf(1.0, Yazi.width_of(y.text)))
+		add_child(y)
+
+	func _draw() -> void:
+		BaslikEkrani.Cizim.ciz(self, "secili" if secili else "yarim", ALAN)
+		if alinir:
+			var m := ALAN.end - Vector2(11, 10)
+			for v in [Vector2(3.4, 0), Vector2(0, 3.4)]:
+				HudHD.cizgi(self, PackedVector2Array([m - v, m + v]), Color("8cf0a0"), 1.8)
+
+
+## Sayfanın düğmeleri: [[kimlik, ad], ...]
+func _sayfa_verisi(ad: String) -> Array:
+	match ad:
+		"ana":
+			var s := [["oyna", "OYNA"], ["modlar", "MODLAR"], ["lan", "AĞ OYUNU"], ["enler", "EN İYİLER"], ["magaza", "MAĞAZA"],
+				["ayar", "AYARLAR"], ["kontrol", "TUŞLAR"], ["hakkinda", "HAKKINDA"]]
+			return s if MOBIL else s + [["cikis", "ÇIKIŞ"]]
+		"modlar":
+			return MODLAR[sekme][2].map(func(k: String) -> Array: return [k, MOD_AD[k]])
+		"ayar":
+			return sekmeler[sekme][2].map(func(k: String) -> Array: return [k, {"tuslar": "TUŞLAR >", "kayit": "KAYIT >"}.get(k, "") if not AyarTablosu.T.has(k) else AyarTablosu.ad(k)])
+		"hazir":
+			var s := [["bolum", "BÖLÜM"], ["zorluk", "ZORLUK"], ["kisi", "OYUNCU"], ["k1", "KAHRAMAN"]]
+			if Ayar.oyuncu_sayisi == 2:
+				s = s.slice(0, 3) + [["k1", "KAHRAMAN 1P"], ["k2", "KAHRAMAN 2P"]]
+			return s + [["baslat", "BAŞLA"]]
+		"meydanlar":
+			return range(Meydan.LISTE.size() - 1).map(func(i: int) -> Array: return ["m_%d" % i, str(Meydan.LISTE[i].ad)])
+		"hatlar":
+			return range(3).map(func(i: int) -> Array: return ["h_%d" % i, str(YanHat.HATLAR[i].ad)])
+		"magaza":
+			var s: Array = Magaza.LISTE.map(func(y: Dictionary) -> Array: return ["y_" + str(y.id), str(y.ad)]) if sekme == 0 \
+				else Gorunum.LISTE.map(func(g: Dictionary) -> Array: return ["g_" + str(g.id), str(g.ad)])
+			return s + ([["premium", "KREDİ AL"]] if Satin.gerekli() else [])
+		"urun":
+			return [["dene", "DENE"], ["al", ""]]
+		"hakkinda":
+			return [["teshis", "TEŞHİS"]] + ([] if MOBIL else [["testbotu", "TEST BOTU"]])
+		"teshis":
+			return [["rapor_gonder", "RAPORU GÖNDER"], ["rapor_kopya", "RAPORU KOPYALA"]]
+		"uyari":
+			return [["uyari_devam", "DEVAM"], ["uyari_ayar", "IŞIK AYARLARI"]]
+	return []
+
+
+func _sayfa_kur(ad: String) -> void:
+	_afis = null
+	sayfa = ad
+	satir = 0
+	ofs = 0
+	izgara = ad in ["ana", "modlar", "magaza"]
+	logo.visible = ad in ["ana", "giris"]
+	slogan_plaka.visible = logo.visible
+	geri_plaka.visible = GERI_SAYFA.has(ad)
+	for c in sayfa_kok.get_children():
+		c.queue_free()
+	acilis = 0
+	serit = null
+	serit_sekme = null
+	icerik = null
+	basbar.visible = ad == "giris"
+	for l in [ids, etiketler, degerler, cubuklar, ekler, satir_rect, _kar_spr, kartlar]:
+		l.clear()
+	ipucu.visible = ad == "giris"
+	if ad == "giris":
+		bilgi.text = "Ölümsüz makine ordusu sınırı geçti..."
+		bilgi.position.y = 209
+		ipucu.kur([["{start}", Color("ffc060"), "BAŞLA"]])
+		return
+	sekmeler = {"modlar": MODLAR, "magaza": MAGAZA, "enler": ENLER, "ayar": AyarTablosu.sekmeler(Dokunmatik.kullanilabilir(), MOBIL)}.get(ad, [])
+	sekme = clampi(_sekme_son.get(ad, 0), 0, maxi(0, sekmeler.size() - 1))
+	var satirlar := _sayfa_verisi(ad)
+	# panel
+	kutu = Kutu.new()
+	kutu.cizilsin = ad != "ana"
+	kutu.boyut = Vector2(414, 186) if ad != "uyari" else Vector2(394, 200)
+	kutu.position = Vector2(floorf(ORTA - kutu.boyut.x / 2.0), 32 if ad != "uyari" else 14)
+	kutu.baslik = BASLIKLAR.get(ad, "") if ad != "urun" else _urun_adi()
+	sayfa_kok.add_child(kutu)
+	var p := kutu.position
+	if kutu.baslik != "":
+		_yazi(kutu.baslik, Vector2(ORTA, p.y - 4), Color("ffe6b0"), sayfa_kok).hiza = Yazi.Hiza.ORTA
+	if not sekmeler.is_empty():
+		serit_sekme = SekmeSeridi.new()
+		serit_sekme.kur(sekmeler, p.x + 8, p.y + 15, kutu.boyut.x - 16)
+		serit_sekme.secili = sekme
+		sayfa_kok.add_child(serit_sekme)
+	_yerlesim(ad, satirlar.size(), p)
+	plaka_veri = {"rects": satir_rect, "secili": 0, "kirmizi": [satirlar.size() - 1] if ad in ["hazir", "urun"] else [], "ikon": satirlar.map(func(s: Array) -> String: return IKON_SATIR.get(s[0], "") if ad == "ana" else "")}
+	if not ad in ["modlar", "magaza"]:
+		plaka_a = Plakalar.new()
+		plaka_a.d = plaka_veri
+		sayfa_kok.add_child(plaka_a)
+		serit = SecimSeridi.new()
+		sayfa_kok.add_child(serit)
+		plaka_b = Plakalar.new()
+		plaka_b.d = plaka_veri
+		plaka_b.katman = 1
+		sayfa_kok.add_child(plaka_b)
+	for i in satirlar.size():
+		_satir_ekle(i, satirlar[i])
+	match ad:
+		"ana":
+			_afis = preload("res://game/menu_vitrin.gd").new()
+			_afis.position = Vector2(16, 92)
+			_afis.acik = clampi(pickable + 1, 1, Hikaye.SON)
+			sayfa_kok.add_child(_afis)
+		"hazir":
+			_onizleme_kur(p)
+		"magaza":
+			if not Satin.gerekli():
+				sayfa_kok.add_child(KrediPlaka.new())
+		"urun":
+			_urun_kur(p)
+		"enler", "hakkinda":
+			icerik = Node2D.new()
+			sayfa_kok.add_child(icerik)
+			alt_sayfa = 0
+			jenerik_t = 0
+			_icerik_goster()
+		"kontrol":
+			_kontrol_yazilari(p.x + 12.0, p.y + 22.0)
+		"teshis":
+			_teshis_yazilari(p.x + 16.0, p.y + 22.0)
+		"uyari":
+			_uyari_yazilari(p.y + 4.0)
+			if not Ayar.isik_uyarisi_goruldu:      # bir kez gösterilir
+				Ayar.isik_uyarisi_goruldu = true
+				Ayar.kaydet()
+	_guncelle()
+
+
+## Düğmelerin yerleri. Liste sayfalarında `gor` satır görünür, fazlası kayar.
+func _yerlesim(ad: String, n: int, p: Vector2) -> void:
+	gor = n
+	match ad:
+		"ana":
+			satir_rect.append(Rect2(98, 90, 230, 42))
+			for i in 4:
+				satir_rect.append(Rect2(98 + (i % 2) * 116, 137 + (i / 2) * 27, 114, 24))
+			var m := n - 5
+			for i in m:
+				satir_rect.append(Rect2(15 + i * (315.0 / m), 199, 315.0 / m - 2.0, 20))
+		"modlar", "magaza":
+			var kredi := ad == "magaza" and Satin.gerekli()      # sonuncusu sağ üstteki kredi düğmesi
+			n -= int(kredi)
+			var sutun := (3 if n > 2 else 2) if ad == "modlar" else 4
+			var kat := ceili(n / float(sutun))
+			var en := (398.0 - (sutun - 1) * 6.0) / sutun
+			var boy := (141.0 - (kat - 1) * 6.0) / kat
+			for i in n:
+				satir_rect.append(Rect2(p.x + 8 + (i % sutun) * (en + 6.0), p.y + 40 + (i / sutun) * (boy + 6.0), en, boy))
+			if kredi:
+				satir_rect.append(KrediPlaka.ALAN)
+		"urun":
+			satir_rect.append(Rect2(p.x + 172, p.y + 122, 236, 28))
+			satir_rect.append(Rect2(p.x + 172, p.y + 153, 236, 28))
+		"hazir":
+			for i in n:
+				satir_rect.append(Rect2(p.x + 172, p.y + 15 + i * 27.0, 236, PH))
+			satir_rect[n - 1] = Rect2(p.x + 172, p.y + 153, 236, 28)
+		"hakkinda", "teshis", "uyari":      # düğmeler altta yan yana
+			var en := (kutu.boyut.x - 12.0) / n
+			for i in n:
+				satir_rect.append(Rect2(p.x + 6 + i * en, kutu.position.y + kutu.boyut.y - 32, en - 2.0, PH))
+			izgara = true
+		_:
+			top0 = p.y + (40.0 if not sekmeler.is_empty() else 16.0)
+			gor = mini(n, 5 if not sekmeler.is_empty() else 6)
+			adim_y = 28.5
+			for i in n:
+				satir_rect.append(_satir_yeri(i))
+
+
+func _satir_yeri(i: int) -> Rect2:
+	if i < ofs or i >= ofs + gor:
+		return Rect2()
+	return Rect2(kutu.position.x + 6, top0 + (i - ofs) * adim_y, kutu.boyut.x - 12, PH)
+
+
+func _satir_ekle(i: int, s: Array) -> void:
+	ids.append(s[0])
+	if s[0] == "premium" and sayfa == "magaza":
+		var plaka := KrediPlaka.new()
+		plaka.alinir = true
+		sayfa_kok.add_child(plaka)
+		kartlar.append(plaka)
+		return
+	if sayfa in ["modlar", "magaza"]:
+		var kart := MenuKart.new()
+		var asker: Sprite2D = null
+		if s[0].begins_with("g_"):
+			asker = _asker_yap()
+			asker.flip_h = true
+			_asker_boya(asker, s[0].substr(2), true)
+		kart.kur(s[0], s[1], satir_rect[i], _deger(s[0]) if sayfa == "magaza" else _kart_notu(s[0]), asker)
+		sayfa_kok.add_child(kart)
+		kartlar.append(kart)
+		return
+	var et := _yazi(s[1], Vector2.ZERO, CELIK_YAZI, sayfa_kok)
+	et.cerceve = false
+	et.golge = true
+	etiketler.append(et)
+	var d := _yazi("", Vector2.ZERO, DEGER, sayfa_kok)
+	d.cerceve = false
+	d.hiza = Yazi.Hiza.SAG
+	degerler.append(d)
+	if s[0] == "oyna":
+		et.boyut = Yazi.BUYUK
+	var ek: Array = []
+	if s[0] in ["muzik", "efekt"]:
+		var parcalar: Array = []
+		for k in 10:
+			var c := ColorRect.new()
+			c.size = Vector2(9, 9)
+			sayfa_kok.add_child(c)
+			parcalar.append(c)
+			ek.append([c, Vector2(240 + k * 12, 7.5)])
+		cubuklar.append([i, parcalar])
+	ekler.append(ek)
+
+
+## Kartın köşesindeki kısa not: kilit ya da ilerleme.
+func _kart_notu(id: String) -> String:
+	match id:
+		"tur", "arti":
+			return "" if Ayar.acik_bolum >= 21 else "KİLİTLİ"
+		"meydanlar":
+			return "%d / %d" % [Ayar.madalyalar.size(), Meydan.LISTE.size()]
+		"hatlar":
+			return "" if YanHat.acik(0) else "KİLİTLİ"
+		"atlas":
+			return "%d / %d" % [clampi(pickable + 1, 1, Hikaye.SON), Hikaye.SON]
+	return ""
+
+
+func _sekme_sec(yeni: int) -> void:
+	_sekme_son[sayfa] = wrapi(yeni, 0, sekmeler.size())
+	Ses.play("menu")
+	var odak := satir < 0
+	_sayfa_kur(sayfa)
+	acilis = 6          # aynı sayfa: panel yeniden kayıp gelmesin
+	if odak or ids.is_empty():
+		satir = -1
+		_guncelle()
+
+
+## Kaydırma sonrası yazıların yeri.
+func _yerlestir() -> void:
+	if not izgara and not sayfa in ["hazir", "urun"]:
+		if satir >= 0:
+			ofs = clampi(ofs, satir - gor + 1, satir)
+		for i in ids.size():
+			satir_rect[i] = _satir_yeri(i)
+	for i in etiketler.size():
+		var rc: Rect2 = satir_rect[i]
+		var gorunur := rc.size.x > 0.0
+		etiketler[i].visible = gorunur
+		degerler[i].visible = gorunur
+		var ikonlu: bool = plaka_veri.ikon[i] != ""
+		if ids[i] == "oyna":
+			etiketler[i].position = rc.position + Vector2(34, 13)
+			degerler[i].position = Vector2(rc.end.x - 22, rc.position.y + 16)
+		else:
+			var orta := rc.position.y + rc.size.y * 0.5
+			var yer := rc.size.x - (32.0 if ikonlu else 24.0) - (Yazi.width_of(degerler[i].text) + 12.0 if degerler[i].text != "" else 0.0)
+			var k := minf(1.0, yer / maxf(1.0, Yazi.width_of(etiketler[i].text)))
+			if sayfa == "ana" and i > 4:      # alt sıranın yazıları aynı boyda
+				for j in range(5, ids.size()):
+					k = minf(k, yer / maxf(1.0, Yazi.width_of(etiketler[j].text)))
+			etiketler[i].scale = Vector2.ONE * k
+			etiketler[i].position = Vector2(rc.position.x + (24.0 if ikonlu else 14.0), roundf(orta - 5.0 * k))
+			degerler[i].position = Vector2(rc.end.x - 19.0, roundf(orta - 5.0))
+		for e in ekler[i]:
+			e[0].visible = gorunur
+			e[0].position = rc.position + e[1]
+	var kayar := not izgara and gor < ids.size()
+	kutu.ok_ust = kayar and ofs > 0
+	kutu.ok_alt = kayar and ofs + gor < ids.size()
+	kutu.queue_redraw()
+
+
+# --------------------------------------------- HAZIRLIK ----
+
+## Solda büyük kahraman: menünün askeri, seçilen kahramanın renginde. Kilitliyse koyu gölge.
+func _onizleme_kur(p: Vector2) -> void:
+	_kar_ptr = [Gorunum.sira(str(Ayar.gorunum[0])), Gorunum.sira(str(Ayar.gorunum[1]))]
+	for i in 2:      # kilitli kayıtlı görünüm hazırlıkta MAVİ'ye düşer (oyun da öyle başlatırdı)
+		if not Gorunum.acik_mi(str(Gorunum.LISTE[_kar_ptr[i]].id)):
+			_kar_ptr[i] = 0
+	var vit := Vitrin.new()
+	vit.position = p + Vector2(8, 15)
+	sayfa_kok.add_child(vit)
+	var kisi := Ayar.oyuncu_sayisi
+	for i in kisi:
+		var s := _asker_yap()
+		s.flip_h = true
+		s.scale *= 0.92 if kisi == 1 else 0.7
+		var en := s.texture.get_width() * s.scale.x
+		s.position = Vector2(vit.position.x + (80.0 if kisi == 1 else 42.0 + 78.0 * i) - en * 0.5, vit.position.y + Vitrin.AYAK)
+		sayfa_kok.add_child(s)
+		var ad := _yazi("", Vector2(vit.position.x + (79.0 if kisi == 1 else 40.0 + 78.0 * i), vit.position.y + 3.0), CELIK_YAZI, sayfa_kok)
+		ad.hiza = Yazi.Hiza.ORTA
+		_kar_spr.append([s, ad])
+	# 12.36: seçili kahramanın özel atışı altta kendi kendine oynar
+	_gosteri = Tanitim.new("ozel", Rect2(vit.position + Vector2(4, Vitrin.AYAK + 5), Vector2(150, Vitrin.BOY.y - Vitrin.AYAK - 9)))
+	sayfa_kok.add_child(_gosteri)
+	if kisi == 1:
+		_kart = KahramanKart.new()
+		_kart.position = Vector2(179, 155)
+		sayfa_kok.add_child(_kart)
+	_onizleme_guncelle()
+
+
+var _kart: KahramanKart
+
+func _onizleme_guncelle() -> void:
+	if sayfa != "hazir":
+		return
+	_gosteri.goster(str(Gorunum.LISTE[_kar_ptr[1 if satir >= 0 and satir < ids.size() and ids[satir] == "k2" else 0]].id))
+	if _kar_spr.size() == 1:
+		_kart.goster(str(Gorunum.LISTE[_kar_ptr[0]].id), true)
+	for i in _kar_spr.size():
+		var g: Dictionary = Gorunum.LISTE[_kar_ptr[i]]
+		var acik := Gorunum.acik_mi(str(g.id))
+		_asker_boya(_kar_spr[i][0], str(g.id), acik)
+		var ad: Yazi = _kar_spr[i][1]
+		ad.text = str(g.ad) if acik else "KİLİTLİ"
+		ad.color = CELIK_YAZI if acik else Color(0.6, 0.58, 0.68)
+		ad.scale = Vector2.ONE * minf(1.0, (150.0 if _kar_spr.size() == 1 else 72.0) / maxf(1.0, Yazi.width_of(ad.text)))
+
+
+# --------------------------------------------- MAĞAZA ----
+
+func _urun_adi() -> String:
+	return str((Magaza.bul(urun.substr(2)) if urun.begins_with("y_") else Gorunum.bul(urun.substr(2))).ad)
+
+
+## Ürün sayfası: solda resim ya da özel atışını gösteren kahraman, sağda ne işe yaradığı ve fiyatı.
+func _urun_kur(p: Vector2) -> void:
+	var vit := Vitrin.new()
+	vit.position = p + Vector2(8, 15)
+	sayfa_kok.add_child(vit)
+	var kim := urun.substr(2)
+	if urun.begins_with("g_"):
+		var s := _asker_yap()
+		s.flip_h = true
+		s.scale *= 0.92
+		s.position = vit.position + Vector2(80.0 - s.texture.get_width() * s.scale.x * 0.5, Vitrin.AYAK)
+		_asker_boya(s, kim)
+		sayfa_kok.add_child(s)
+		_gosteri = Tanitim.new("ozel", Rect2(vit.position + Vector2(4, Vitrin.AYAK + 5), Vector2(150, Vitrin.BOY.y - Vitrin.AYAK - 9)))
+		_gosteri.kim = kim
+		sayfa_kok.add_child(_gosteri)
+	else:
+		var r := MenuKart.new()
+		r.kur(urun, "", Rect2(vit.position + Vector2(5, 5), Vitrin.BOY - Vector2(10, 10)), "")
+		r.secili = true
+		sayfa_kok.add_child(r)
+	var y := p.y + 22.0
+	for satir_ in Yazi.sar(Dil.cevir(KARAKTER_ACIKLAMA.get(kim, "") if urun.begins_with("g_") else str(Magaza.bul(kim).aciklama)).replace("\n", " "), 228.0):
+		_yazi(satir_, Vector2(p.x + 176, y), CELIK_YAZI, sayfa_kok)
+		y += 15.0
+	_urun_not = _yazi("", Vector2(p.x + 176, p.y + 102), DEGER, sayfa_kok)
+	sayfa_kok.add_child(KrediPlaka.new())
+
+
+## AL düğmesinin yazısı: fiyat, sahipse tak / çıkar / seç.
+func _urun_durumu() -> Array:
+	var kim := urun.substr(2)
+	if urun.begins_with("y_"):
+		if kim in Ayar.yetenek_takili:
+			return ["ÇIKAR", "TAKILI %d / %d" % [Ayar.yetenek_takili.size(), Magaza.TAKILI_SINIR]]
+		if kim in Ayar.yetenek_alinan:
+			return ["TAK", "TAKILI %d / %d" % [Ayar.yetenek_takili.size(), Magaza.TAKILI_SINIR]]
+		return ["SATIN AL", "%d KREDİ" % int(Magaza.bul(kim).fiyat)]
+	if Gorunum.acik_mi(kim):
+		return ["SEÇİLİ" if Gorunum.secili(1) == kim else "SEÇ", "SENİN"]
+	return ["SATIN AL", "%d KREDİ" % int(Gorunum.bul(kim).fiyat)] if Gorunum.bul(kim).has("fiyat") else ["KİLİTLİ", Gorunum.kilit_yazisi(kim)]
+
+
+func _urun_al() -> void:
+	var kim := urun.substr(2)
+	var ne := ""
+	if urun.begins_with("y_"):
+		ne = Magaza.sec(kim)
+	elif Gorunum.acik_mi(kim):
+		Ayar.gorunum[0] = kim
+		Ayar.gorunum_kayit[0] = kim
+		Ayar.ayar_degisti()
+		ne = "takildi"
+	else:
+		ne = Gorunum.satin_al(kim)
+	Ses.play("weapon" if ne == "alindi" else ("menu" if ne in ["takildi", "cikti"] else "hit"))
+	if ne == "alindi":
+		flas.color.a = 0.3 * GeriBildirim.flas_olcek()
+		var s := satir
+		_sayfa_kur("urun")
+		satir = s
+	_urun_uyari = {"yetmez": "Kredin yetmiyor. Bölüm bitirerek kazanırsın.", "dolu": "En çok iki yetenek takılır. Önce birini çıkar."}.get(ne, "")
+	_guncelle()
+
+
+# --------------------------------------------- EN İYİLER, HAKKINDA ----
+
+const PUAN_LISTE := [["1P", "TEK OYUNCU"], ["2P", "İKİ OYUNCU"], ["A1P", "ARCADE, TEK OYUNCU"], ["A2P", "ARCADE, İKİ OYUNCU"]]
+const YAPRAK := 5                  # bir yapraktaki başarım
+
+
+func _yaprak_sayisi() -> int:
+	if sayfa == "hakkinda":
+		return JENERIK.size()
+	return [1, PUAN_LISTE.size(), ceili(Basarimlar.TANIM.size() / float(YAPRAK))][sekme]
+
+
+func _icerik_goster() -> void:
+	for c in icerik.get_children():
+		c.queue_free()
+	var p := kutu.position
+	var ust := p.y + (42.0 if sayfa == "enler" else 20.0)
+	var n := _yaprak_sayisi()
+	if n > 1:      # yaprak okları ve sırası
+		_yazi("< %d / %d >" % [alt_sayfa + 1, n], Vector2(p.x + kutu.boyut.x - 14, ust), SOLUK, icerik).hiza = Yazi.Hiza.SAG
+	if sayfa == "hakkinda":
+		var sf: Array = JENERIK[alt_sayfa]
+		for i in sf.size():
+			var y := _yazi(sf[i], Vector2(ORTA, ust + 14 + i * 18), SARI if i == 0 else SOLUK, icerik)
+			y.hiza = Yazi.Hiza.ORTA
+			y.scale = Vector2.ONE * minf(1.0, 390.0 / maxf(1.0, Yazi.width_of(sf[i])))
+		return
+	match sekmeler[sekme][0]:
+		"kariyer":
+			_kariyer(p.x + 18.0, ust)
+		"puan":
+			_yazi(PUAN_LISTE[alt_sayfa][1], Vector2(p.x + 16, ust), SARI, icerik)
+			var l: Array = Skor.liste(PUAN_LISTE[alt_sayfa][0])
+			if l.is_empty():
+				_yazi("Henüz kayıt yok. Bir oyun bitir!", Vector2(ORTA, ust + 60), SOLUK, icerik).hiza = Yazi.Hiza.ORTA
+			for i in l.size():
+				var k: Dictionary = l[i]
+				var sat := SkorSatiri.new()
+				sat.position = Vector2(0, ust + 18 + i * 12)
+				icerik.add_child(sat)
+				sat.kur(i + 1, str(k.get("ad", "?")), int(k.get("puan", 0)), int(k.get("bolum", 1)), SARI if i == 0 else (Color.WHITE if i < 3 else SOLUK),
+						str(k.get("zorluk", "")), p.x + 30)
+		"basarim":
+			_yazi("BAŞARIMLAR %d / %d" % [Skor.acik_sayisi(), Basarimlar.TANIM.size()], Vector2(p.x + 16, ust), SARI, icerik)
+			var hepsi: Array = Basarimlar.TANIM.keys()
+			for i in YAPRAK:
+				var no := alt_sayfa * YAPRAK + i
+				if no >= hepsi.size():
+					break
+				var id: String = hepsi[no]
+				var b: Dictionary = Basarimlar.TANIM[id]
+				var acik := Skor.acik(id)
+				var gizli: bool = Basarimlar.gizli_mi(id) and not acik
+				var y := ust + 17 + i * 25
+				var ik := IkonCiz.new()
+				ik.ikon = str(b.simge) if acik else ""
+				ik.scale = Vector2.ONE * 1.5
+				ik.position = Vector2(p.x + 18, y + 1)
+				icerik.add_child(ik)
+				_yazi("???" if gizli else str(b.ad), Vector2(p.x + 42, y), SARI if acik else Color(0.78, 0.72, 0.9), icerik)
+				var ac := _yazi("???" if gizli else str(b.aciklama), Vector2(p.x + 42, y + 12), DEGER if acik else Color(0.62, 0.58, 0.72), icerik)
+				ac.scale = Vector2.ONE * 0.85
+
+
+## KARİYER: ilk açılışta da dolu görünen kişisel özet.
+func _kariyer(x: float, y: float) -> void:
+	var en_iyi := 0
+	for m in PUAN_LISTE:
+		var l: Array = Skor.liste(m[0])
+		if not l.is_empty():
+			en_iyi = maxi(en_iyi, int(l[0].puan))
+	var satirlar := [["Açılan bölüm", "%d / %d" % [clampi(pickable + 1, 1, Hikaye.SON), Hikaye.SON]], ["En yüksek puan", "%d" % en_iyi],
+		["Öldürülen düşman", "%d" % int(Skor.sayac.get("dusman", 0))], ["Meydan okuma madalyası", "%d / %d" % [Ayar.madalyalar.size(), Meydan.LISTE.size()]],
+		["Başarım", "%d / %d" % [Skor.acik_sayisi(), Basarimlar.TANIM.size()]], ["Kredi", "%d" % Ayar.kredi]]
+	for i in satirlar.size():
+		_yazi(satirlar[i][0], Vector2(x, y + 2 + i * 15), SOLUK, icerik)
+		_yazi(satirlar[i][1], Vector2(x + 210, y + 2 + i * 15), SARI, icerik).hiza = Yazi.Hiza.SAG
+	# bölüm notları: bölüm başına bir kare, en iyi harf içinde
+	for n in Hikaye.SON:
+		var harf := str(Ayar.dereceler.get(n + 1, ""))
+		var yer := Vector2(x + 232 + (n % 7) * 21, y - 2 + (n / 7) * 25)
+		var k := NotKare.new()
+		k.position = yer
+		k.renk = {"S": Color("ffd34a"), "A": Color("8fe07a"), "B": Color("7ac0f0"), "C": Color("c9a27a")}.get(harf, Color("39445c"))
+		k.dolu = harf != ""
+		icerik.add_child(k)
+		var h := _yazi(harf if harf != "" else str(n + 1), yer + Vector2(9, 5), Color("12182a") if harf != "" else Color("7d89a6"), icerik)
+		h.hiza = Yazi.Hiza.ORTA
+		h.cerceve = false
+
+
+class NotKare extends Node2D:
+	var renk := Color.WHITE
+	var dolu := false
+
+	func _draw() -> void:
+		CizHD.levha(self, Rect2(0, 0, 18, 22), renk.lightened(0.15) if dolu else Color("222b40"), renk.darkened(0.2) if dolu else Color("161d2e"), 2.0, renk, 0.8)
+
+
+## Başarım simgesi (kilitliyse kilit).
+class IkonCiz extends Node2D:
+	var ikon := ""
+
+	func _draw() -> void:
+		CizHD.levha(self, Rect2(-1, -1, 13, 13), Color("3a3154") if ikon != "" else Color("232034"), Color("241d3a") if ikon != "" else Color("171524"), 1.5, Color("6b5f92"), 0.5)
+		if ikon != "":
+			SilahIkon.ciz(self, ikon, Vector2(1, 1), Color(1.0, 0.82, 0.35), 1.0, false)
+		else:
+			HudHD.yay(self, Vector2(5.5, 5), 2.0, PI, TAU, Color(0.55, 0.52, 0.64), 1.0)
+			CizHD.levha(self, Rect2(2.7, 5, 5.6, 4.2), Color(0.55, 0.52, 0.64), Color(0.4, 0.38, 0.5), 0.6, Color.TRANSPARENT, 0.0)
+
+
 
 
 func _kahraman_gorunur() -> bool:
-	return sayfa in ["ana", "giris", "diger"]
+	return sayfa in ["ana", "giris"]
 
 
 var gunluk_secim := {}
@@ -1070,15 +1332,30 @@ func _gunluk_don(g: Dictionary) -> void:
 		gunluk_secim = g
 		secim.emit("gunluk")
 
+## 12.43: günün koşusu ve dünya sıralaması (game/siralama.gd)
+var gun_kosu_secim := {}
+func gun_kosu_ac(son := {}) -> void:
+	if is_instance_valid(_atlas):
+		return
+	_atlas = preload("res://game/siralama.gd").new()
+	_atlas.son = son
+	_atlas.ayril.connect(func(g: Dictionary) -> void:
+		_atlas_kapat(-1)
+		if not g.is_empty():
+			gun_kosu_secim = g
+			secim.emit("gunkosu"))
+	add_child(_atlas)
+
 var _atlas
 var _afis
+var _ozel := ""                 # başlangıç canlandırması bitince yayılacak mod ("" = hikâye)
 
 func _atlas_ac() -> void:
 	if is_instance_valid(_atlas):
 		return
 	_atlas = preload("res://game/menu_operasyon.gd").new()
 	_atlas.n = level_i+1
-	_atlas.acik = mini(21,pickable+1)
+	_atlas.acik = mini(Hikaye.SON,pickable+1)
 	_atlas.kapat.connect(_atlas_kapat)
 	add_child(_atlas)
 	Ses.play("menu")
@@ -1093,538 +1370,44 @@ func _atlas_kapat(i: int) -> void:
 	if sayfa!="hazir":
 		_sayfa_kur("hazir")
 	satir = maxi(0,ids.find("baslat"))
-	serit.ilk = true
 	_guncelle()
 
-func _sayfa_kur(ad: String) -> void:
-	_afis = null
-	sayfa = ad
-	satir = 0
-	ofs = 0
-	# geniş / içerik dolu sayfalarda logo yok (yer açılır)
-	var logo_yok := ad in ["modlar", "kontrol", "jenerik", "enler", "uyari", "hazir"]
-	kahraman.visible = _kahraman_gorunur()
-	logo.visible = not logo_yok
-	amblem.visible = logo.visible
-	if slogan:
-		slogan_plaka.visible = ad == "ana" or ad == "giris"
-		slogan_plaka.queue_redraw()
-	for c in sayfa_kok.get_children():
-		c.queue_free()
-	acilis = 0
-	serit = null
-	basbar.visible = ad == "giris"
-	ids.clear()
-	etiketler.clear()
-	degerler.clear()
-	cubuklar.clear()
-	ekler.clear()
-	_kar_spr.clear()
-	_kar_ad.clear()
-	if ad == "giris":
-		bilgi.text = "Ölümsüz makine ordusu sınırı geçti..."
-		bilgi.position.y = 209
-		ipucu.visible = true
-		ipucu.kur([["{start}", Color("ffc060"), "BAŞLA"]])
-		return
-	# v5.43 (2. tur): düğme ipucu satırı kalktı; alttaki tek satır seçili satırı anlatır
-	ipucu.kur([])
-	ipucu.visible = false
-	var satirlar: Array = []
-	var genislik := 230.0
-	var ust := 64.0
-	var yuk := 0
-	var alt_dayali := false        # satırlar panelin altına dayalı (içerik üstte)
-	match ad:
-		"ana":
-			# v5.43 (2. tur): 5 satır; TEK OYUNCU | İKİ OYUNCU yan yana yarım plakalar (sol / sağ seçer)
-			satirlar = [["basla", "TEK OYUNCU"], ["lan","AĞ OYUNU"], ["modlar", "ÖZEL MODLAR"], ["ayarlar", "AYARLAR"],
-				["diger", "DİĞER"]]
-			# v5.59: Google Play MAĞAZASI (Android): tam sürüm, kredi, karakterler
-			if Satin.gerekli():
-				satirlar.insert(2, ["premium", "MAĞAZA"])
-			if not MOBIL:      # v5.52: iOS'ta çıkış yok
-				satirlar.append(["cikis", "ÇIKIŞ"])
-		"diger":
-			satirlar = [["enler", "EN İYİLER"], ["kontrol", "KONTROLLER"], ["jenerik", "JENERİK"], ["geri", "GERİ"]]
-		"hazir":
-			genislik = 414.0
-			satirlar = [["bolum", "LEVEL MAP" if Dil.ingilizce() else "BÖLÜM HARİTASI"], ["zorluk", "ZORLUK"]]
-			if Ayar.oyuncu_sayisi == 2:
-				satirlar += [["k1", "KARAKTER 1P"], ["k2", "KARAKTER 2P"]]
-			else:
-				satirlar += [["k1", "KARAKTER"]]
-			satirlar += [["baslat", "OPERASYONU BAŞLAT"], ["geri", "GERİ"]]
-			ust = 18.0
-			yuk = 180
-			alt_dayali = true
-		"ayar":
-			genislik = 258.0
-			# v4.0: two pages - the game, then picture and sound
-			satirlar = [["dil", "DİL / LANGUAGE"], ["karakter", "KARAKTER"], ["isi", "ISI SİSTEMİ"], ["telsiz", "TELSİZ"],
-				["otoates", "OTOMATİK ATEŞ"], ["dmermi", "DÜŞMAN MERMİSİ"], ["egitim", "EĞİTİM"],
-				["ayar2", "GÖRÜNTÜ VE SES >"], ["isik", "IŞIK HASSASİYETİ >"], ["geri", "GERİ"]]
-			satirlar.insert(1, ["tempo", "KOŞU HIZI"])
-			if Dokunmatik.kullanilabilir():
-				satirlar.insert(1, ["dokun", "DOKUNMATİK >"])
-				satirlar.insert(3, satirlar.pop_at(6))
-		"ince":
-			genislik = 264.0
-			satirlar = [["profil","PROFİL"],["okos","ATEŞTE KOŞ"],["yardim","NİŞAN DESTEĞİ"],["cap0","ATEŞ BOYUTU"],["cap1","ZIPLA BOYUTU"],["cap2","ATIL BOYUTU"],["geri","GERİ"]]
-		"dokun":
-			genislik = 258.0
-			satirlar = [["ince","HAZIR AYARLAR >"], ["koltip", "YÖN KOLU"], ["esik", "HASSASİYET"], ["kaydir", "ATEŞİ KORU"],
-				["hedefleme", "NİŞAN"], ["otohedef","HEDEFTE ATEŞ"], ["solak", "SOLAK MODU"], ["dboyut", "DÜĞME BOYUTU"], ["dalfa", "GÖRÜNÜRLÜK"], ["geri", "GERİ"]]
-		"ayar2":
-			genislik = 258.0
-			satirlar = [["evren", "EVREN"], ["muzik", "MÜZİK"], ["efekt", "EFEKT"], ["telses","TELSİZ SESİ"], ["mermi", "MERMİLER"], ["grafik", "GRAFİK"], ["kalite", "GÖRÜNTÜ KALİTESİ"], ["ekranhizi", "EKRAN HIZI"],
-				["olcek", "GÖRÜNTÜ"], ["cozunurluk", "ÇÖZÜNÜRLÜK"], ["oran", "EKRAN ORANI"], ["tamekran", "TAM EKRAN"], ["titresim", "TİTREŞİM"], ["donma", "KISA DONMA"], ["fpsgoster", "FPS GÖSTER"], ["geri", "GERİ"]]
-			if MOBIL:
-				satirlar = satirlar.filter(func(r: Array) -> bool: return not r[0] in ["tamekran", "cozunurluk", "oran"])
-		"isik":
-			# v5.32: ışığa duyarlı epilepsi için ayrı sayfa (Erisim)
-			genislik = 262.0
-			satirlar = [["epimod", "EPİLEPSİ GÜVENLİ MOD"], ["flas", "EKRAN FLAŞLARI"], ["yanip", "YANIP SÖNME"],
-				["sarsinti", "EKRAN SARSINTISI"], ["parlak", "PARLAK IŞIKLAR"], ["arka", "ARKA PLAN EFEKTLERİ"],
-				["geri", "GERİ"]]
-		"uyari":
-			# v5.32: ilk açılış uyarısı; satırlar altta, metin üstte
-			genislik = 394.0
-			satirlar = [["uyari_devam", "DEVAM"], ["uyari_ayar", "IŞIK HASSASİYETİ AYARLARI"]]
-			ust = 12.0
-			yuk = 172
-			alt_dayali = true
-		"modlar":
-			# ÖZEL MODLAR: ana menüdeki TEST BOTU da buraya taşındı (v5.43: ZORLUK da, arcade için).
-			genislik = 250.0
-			satirlar = [["atlas", "MISSION MAP" if Dil.ingilizce() else "BÖLÜM HARİTASI"], ["gunluk","DAILY MISSIONS" if Dil.ingilizce() else "GÜNLÜK GÖREVLER"], ["arcade", "ARCADE"], ["konvoy", "VEHICLE OPS" if Dil.ingilizce() else "ARAÇ GÖREVLERİ"], ["meydan", "MEYDAN OKUMA"], ["hat","SECRET LINES" if Dil.ingilizce() else "GİZLİ HATLAR"],
-				["tur","BOSS RUSH" if Dil.ingilizce() else "PATRON MARATONU"], ["savun","LAST STAND" if Dil.ingilizce() else "SON MEVZİ"], ["magaza", "MAĞAZA"], ["tekvurus", "TEK VURUŞ"],
-				["zorluk", "ZORLUK"], ["testbotu", "TEST BOTU"], ["geri", "GERİ"]]
-			if MOBIL:
-				satirlar = satirlar.filter(func(r: Array) -> bool: return r[0] != "testbotu")
-		"magaza":
-			# Her yetenek için bir satır; satır kimliği "y_" + yetenek kimliğidir.
-			genislik = 260.0
-			for y in Magaza.LISTE:
-				satirlar.append(["y_" + str(y.id), str(y.ad)])
-			# v5.41: görünümler de buradan alınır (OPERASYON HAZIRLIĞI'nda seçilir)
-			for g in Gorunum.LISTE:
-				if str(g.kilit) == "magaza":
-					satirlar.append(["g_" + str(g.id), "KARAKTER: " + str(g.ad)])
-			if Satin.gerekli():
-				satirlar.append(["premium", "KREDİ SATIN AL"])
-			satirlar.append(["geri", "GERİ"])
-		"kontrol", "jenerik":
-			genislik = 380.0
-			satirlar = [["geri", "GERİ"]]
-			ust = 40.0
-			yuk = 137
-			alt_dayali = true
-		"enler":
-			genislik = 380.0
-			satirlar = [["geri", "GERİ"]]
-			ust = 30.0
-			yuk = 168
-			alt_dayali = true
-	var n := satirlar.size()
-	var ana_sayfa := ad == "ana"
-	if ad=="modlar":
-		genislik = 384.0
-		ust = 15.0
-	if ana_sayfa:
-		gor = n
-		adim_y = 25.0 if n>=6 else ANA_ADIM
-		top0 = ALT_BANT-PH-3-(n-1)*adim_y if n>=6 else ANA_UST
-		slogan_plaka.visible = n<6
-		yuk = 0
-	else:
-		adim_y = SATIR_ADIM
-		if alt_dayali:
-			gor = n
-			top0 = ust + yuk - 6.0 - PH - (n - 1) * adim_y
-		else:
-			gor = mini(n, 7 if ad=="modlar" else GORUNUR_SATIR)
-			top0 = ust + 14.0
-			yuk = roundi(17.0 + gor * adim_y)
-	kutu = Kutu.new()
-	kutu.boyut = Vector2(genislik, yuk)
-	kutu.position = Vector2(floorf(ORTA - genislik / 2), ust)
-	if ad=="modlar":
-		kutu.position.x = 8.0
-	kutu.baslik = {"ince":"DOKUNMATİK • İNCE AYAR", "dokun": "DOKUNMATİK", "ayar": "AYARLAR", "ayar2": "GÖRÜNTÜ VE SES", "isik": "IŞIK HASSASİYETİ", "uyari": "IŞIK UYARISI",
-		"kontrol": "KONTROLLER", "jenerik": "JENERİK", "diger": "DİĞER", "hazir": "OPERASYON HAZIRLIĞI",
-		"enler": "EN İYİLER", "modlar": "ÖZEL MODLAR", "magaza": "MAĞAZA"}.get(ad, "")
-	kutu.cizilsin = not ana_sayfa
-	sayfa_kok.add_child(kutu)
-	if kutu.baslik != "":
-		var bt := _yazi(kutu.baslik, Vector2(kutu.position.x+floorf(kutu.boyut.x*0.5), ust - 4), Color("ffe6b0"), sayfa_kok)
-		bt.hiza = Yazi.Hiza.ORTA
-	var x0 := kutu.position.x
-	# satır sütunu: ana menüde panelsiz, geniş; hazırlıkta sağ yarı; öbürlerinde panelin içi
-	satir_ikonlu = ana_sayfa
-	if ana_sayfa:
-		satir_x = floorf(ORTA - genislik / 2)
-		satir_w = genislik
-	elif ad=="modlar":
-		satir_x = x0+131
-		satir_w = genislik-136
-	elif ad == "hazir":
-		satir_x = x0 + 176.0
-		satir_w = genislik - 176.0 - 6.0
-	else:
-		satir_x = x0 + 4.0
-		satir_w = genislik - 8.0
-	satir_rect = []
-	var ikonlar: Array = []
-	var kirmizi: Array = []
-	for i in n:
-		satir_rect.append(Rect2(satir_x, top0 + i * adim_y, satir_w, PH))
-		ikonlar.append(IKON_SATIR.get(satirlar[i][0], "") if ana_sayfa else "")
-		if satirlar[i][0] == "baslat":
-			kirmizi.append(i)
-	plaka_veri = {"rects": satir_rect, "ikon": ikonlar, "secili": 0, "ana": ana_sayfa, "yarim": 0, "kirmizi": kirmizi}
-	plaka_a = Plakalar.new()
-	plaka_a.d = plaka_veri
-	sayfa_kok.add_child(plaka_a)
-	serit = SecimSeridi.new()
-	sayfa_kok.add_child(serit)
-	plaka_b = Plakalar.new()
-	plaka_b.d = plaka_veri
-	plaka_b.katman = 1
-	sayfa_kok.add_child(plaka_b)
-	ok = Sprite2D.new()      # eski ▶ resmi artık SecimSeridi çiziyor; düğüm yalnız eski kodlar için kaldı
-	ok.visible = false
-	sayfa_kok.add_child(ok)
-	if ad == "kontrol":
-		_kontrol_yazilari(x0, ust + 10.0)
-	if ad == "uyari":
-		_uyari_yazilari(x0, ust)
-		# bir kez gösterilince bayrak yazılır (bir daha açılışta çıkmaz)
-		if not Ayar.isik_uyarisi_goruldu:
-			Ayar.isik_uyarisi_goruldu = true
-			Ayar.kaydet()
-	jenerik_yazilar.clear()
-	if ad == "jenerik":
-		jenerik_sayfa = 0
-		jenerik_t = 0
-		for i in 5:
-			var jy := _yazi("", Vector2(ORTA, ust + 14 + i * 16), SARI if i == 0 else SOLUK, sayfa_kok)
-			jy.hiza = Yazi.Hiza.ORTA
-			jenerik_yazilar.append(jy)
-		_jenerik_goster()
-	if ad == "hazir":
-		_onizleme_kur(x0, ust, yuk)
-	if ad == "enler":
-		enler_kok = Node2D.new()
-		sayfa_kok.add_child(enler_kok)
-		_enler_goster()
-	for i in n:
-		var rc: Rect2 = satir_rect[i]
-		ids.append(satirlar[i][0])
-		var et := _yazi(satirlar[i][1], rc.position, CELIK_YAZI, sayfa_kok)
-		et.cerceve = false
-		etiketler.append(et)
-		var d := _yazi("", rc.position, DEGER, sayfa_kok)
-		d.cerceve = false
-		d.hiza = Yazi.Hiza.SAG
-		degerler.append(d)
-		var ek: Array = []
-		# v5.42: silahla ilgili yeteneklerin yanında silah resmi (SilahIkon, assets/v543/silah/*_s.png)
-		if ad == "magaza" and MAGAZA_SILAH.has(satirlar[i][0]):
-			var mt: Texture2D = load("res://assets/v543/silah/%s_s.png" % MAGAZA_SILAH[satirlar[i][0]])
-			var ms := Sprite2D.new()
-			ms.texture = mt
-			ms.centered = false
-			sayfa_kok.add_child(ms)
-			ek.append([ms, Vector2(164 + floorf((24.0 - mt.get_width()) / 2.0), floorf((PH - mt.get_height()) / 2.0))])
-		if satirlar[i][0] in ["muzik", "efekt"]:
-			var parcalar: Array = []
-			for k in 10:
-				var c := ColorRect.new()
-				c.size = Vector2(5, 8)
-				sayfa_kok.add_child(c)
-				parcalar.append(c)
-				ek.append([c, Vector2(satir_w - 96.0 + k * 7, floorf((PH - 8.0) / 2.0))])
-			cubuklar.append([i, parcalar])
-		ekler.append(ek)
-	if ana_sayfa:
-		# the second choice of the start row, in the middle of the panel
-		secim2 = _yazi("İKİ OYUNCU", Vector2.ZERO, CELIK_YAZI, sayfa_kok)
-		secim2.cerceve = false
-	else:
-		secim2 = null
-	if ad in ["ana","modlar"]:
-		_afis = preload("res://game/menu_vitrin.gd").new()
-		_afis.ana = ad=="ana"
-		_afis.acik = clampi(pickable+1,1,21)
-		_afis.position = Vector2(16,92) if _afis.ana else Vector2(x0+5,ust+12)
-		sayfa_kok.add_child(_afis)
-	_guncelle()
+## TUŞLAR: dokunmatikte ekran düğmeleri, değilse klavye ve oyun kolu yan yana.
+const TUSLAR := [["Hareket, tırmanma", "Yön tuşları", "Sol çubuk"], ["Zıpla", "Z", "A / Y"], ["Ateş", "X", "X"], ["Sürekli ateş", "V", "B"],
+	["Atıl", "C / Boşluk", "LB / RB"], ["Silah değiştir", "Shift", "View"], ["Aşırı yükleme", "Shift basılı", "View basılı"],
+	["Başla, duraklat", "Enter", "Menu"]]
+const DOKUNMALAR := [["Hareket, tırmanma", "Sol taraftaki kol"], ["Ateş", "ATEŞ, basılı tut"], ["Zıpla", "ZIPLA"], ["Atıl", "ATIL"], ["Silah değiştir", "SİLAH"],
+	["Aşırı yükleme", "SİLAH basılı"], ["Duraklat", "Üstteki DURAKLAT"]]
 
-
-# --------------------------------------------- v5.43: satır yerleşimi ----
-
-## i. satırın dikdörtgeni (kaydırmada görünmeyen satır: genişlik 0).
-func _satir_rect(i: int) -> Rect2:
-	var vr := i - ofs
-	if vr < 0 or vr >= gor:
-		return Rect2(satir_x, -100.0, 0.0, PH)
-	return Rect2(satir_x, roundf(top0 + vr * adim_y), satir_w, PH)
-
-
-## Kaydırmayı seçili satıra göre ayarlar, tüm satırların (yazı, değer, ekler) yerini günceller.
-func _yerlestir() -> void:
-	if satir < ofs:
-		ofs = satir
-	elif satir >= ofs + gor:
-		ofs = satir - gor + 1
-	for i in ids.size():
-		var rc := _satir_rect(i)
-		satir_rect[i] = rc
-		var gorunur := rc.size.x > 0.0
-		etiketler[i].visible = gorunur
-		degerler[i].visible = gorunur
-		var lx := rc.position.x + (24.0 if satir_ikonlu else 12.0)
-		if sayfa == "ana" and i == 0:
-			lx = Plakalar.yarimlar(rc)[0].position.x + 24.0
-		etiketler[i].position = Vector2(lx, rc.position.y + YAZI_DY)
-		degerler[i].position = Vector2(rc.end.x - 19.0, rc.position.y + YAZI_DY)
-		for e in ekler[i]:
-			e[0].visible = gorunur
-			e[0].position = rc.position + e[1]
-	if secim2 and not ids.is_empty():
-		var yl: Array = Plakalar.yarimlar(satir_rect[0])
-		secim2.position = Vector2(yl[1].position.x + 24.0, satir_rect[0].position.y + YAZI_DY)
-	kutu.ok_ust = ofs > 0
-	kutu.ok_alt = ofs + gor < ids.size()
-	kutu.queue_redraw()
-
-
-# --------------------------------------------- v5.43: OPERASYON HAZIRLIĞI ----
-
-func _onizleme_kur(x0: float, ust: float, yuk: int) -> void:
-	_kar_spr.clear()
-	_kar_ad.clear()
-	_kar_mat.clear()
-	_kar_ptr = [Gorunum.sira(str(Ayar.gorunum[0])), Gorunum.sira(str(Ayar.gorunum[1]))]
-	for _i in 2:  # kilitli kayıtlı görünüm hazırlıkta MAVİ'ye düşer (oyun da öyle başlatırdı)
-		if not Gorunum.acik_mi(str(Gorunum.LISTE[_kar_ptr[_i]].id)):
-			_kar_ptr[_i] = 0
-	var vit := Vitrin.new()
-	vit.boyut = Vector2(160, yuk - 20)
-	vit.zemin_y = 110.0
-	vit.position = Vector2(x0 + 10, ust + 14)
-	sayfa_kok.add_child(vit)
-	var kisi := Ayar.oyuncu_sayisi
-	for i in kisi:
-		var cx := vit.position.x + (80.0 if kisi == 1 else (40.0 + 80.0 * i))
-		var sp := Sprites.make_sprite()
-		sp.scale = Vector2(2, 2)
-		sp.position = Vector2(cx, vit.position.y + vit.zemin_y - 18.0 * 2.0)
-		sayfa_kok.add_child(sp)
-		var aksesuar := OyuncuGorunum.Ekipman.new()
-		aksesuar.name = "Ekipman"
-		aksesuar.position.y = 18
-		sp.add_child(aksesuar)
-		_kar_spr.append(sp)
-		_kar_mat.append("")
-		var ad_y := _yazi("", Vector2(cx, vit.position.y + vit.zemin_y + 13.0), CELIK_YAZI, sayfa_kok)
-		ad_y.hiza = Yazi.Hiza.ORTA
-		_kar_ad.append(ad_y)
-		if kisi == 2:
-			var et := _yazi("%dP" % (i + 1), Vector2(cx, vit.position.y + 8.0), Color("ffe6b0"), sayfa_kok)
-			et.hiza = Yazi.Hiza.ORTA
-	_onizleme_guncelle()
-
-
-## Önizleme: seçili görünümlerin 2x bekleme animasyonu (kilitliyse gri siluet, adı yerine KİLİTLİ).
-func _onizleme_guncelle() -> void:
-	if _kar_spr.is_empty():
-		return
-	for i in _kar_spr.size():
-		var g: Dictionary = Gorunum.LISTE[_kar_ptr[i]]
-		var sp: Sprite2D = _kar_spr[i]
-		var on := str(g.onek)
-		var anahtar := ""
-		if on in ["o7", "km"]:
-			anahtar = "%s_%s" % [on, "bekle_1" if (t / 30) % 2 == 1 else "dur"]
-		else:
-			anahtar = "pg_bekle_%d" % ((t / 10) % OyuncuGorunum.BEKLE_N)
-		var acik := Gorunum.acik_mi(str(g.id))
-		if acik and not Erisim.sakin() and t%240>=170:
-			var poz := "%s_kosa_f_%d_0"%[on,int(t/3)%8]
-			if Sprites.has(poz):
-				anahtar = poz
-		var kos := acik and not Erisim.sakin() and t%240>=170
-		var nefes := 0.0 if Erisim.sakin() or kos or not acik else sin(t*0.055)*0.012
-		var boy := 43.0 if _kar_spr.size() == 1 else 34.0
-		if preload("res://game/sahne/vitrin13.gd").goster(sp,str(g.id),(t/4)%8 if kos else 8,false,boy,not acik,nefes):
-			sp.show()
-			sp.get_node("Ekipman").hide()
-		else:
-			var imza := str(g.id) + str(acik)
-			if _kar_mat[i] != imza:
-				_kar_mat[i] = imza
-				var m := ShaderMaterial.new()
-				m.shader = preload("res://oyun/oyuncu/silah_boya.gdshader")
-				Gorunum.boya_id(m, str(g.id))
-				m.set_shader_parameter("siluet", not acik)
-				sp.material = m
-			Sprites.show(sp, anahtar)
-			var aksesuar = sp.get_node("Ekipman")
-			aksesuar.visible = acik and g.id in ["komando","hayalet","muhendis"]
-			if aksesuar.visible:
-				aksesuar.position = Vector2(0,18)+OyuncuGorunum.Ekipman.bag(anahtar)
-				aksesuar.kim = g.id
-				aksesuar.faz = 0 if Erisim.sakin() else (t/9)%8
-				aksesuar.queue_redraw()
-		sp.modulate = Color.WHITE
-		var secili_oy: bool = satir < ids.size() and ids[satir] == ("k1" if i == 0 else "k2")
-		var isim := Dil.cevir(str(g.ad) if acik else "KİLİTLİ")
-		if _kar_spr.size() == 2:
-			isim = isim.replace(" ", "\n")      # iki oyuncuda isimler alt alta, yan yana sığmaz
-		_kar_ad[i].text = isim
-		_kar_ad[i].color = SARI if secili_oy else (CELIK_YAZI if acik else Color(0.55, 0.52, 0.62))
-
-
-# --------------------------------------------- v5.5: EN İYİLER ----
-
-var _ozel := ""                 # v5.21: seçilen özel mod ("arcade" / "meydan"), "" = normal başlangıç
-var enler_kok: Node2D
-var enler_sekme := 0
-const ENLER_SAYFA := 5          # başarım sayfasında kaç kayıt (v5.44: iki satırlı: ad + açıklama)
-
-
-# Sekmeler: 1 OYUNCU, 2 OYUNCU, ARCADE 1 OYUNCU, ARCADE 2 OYUNCU, ÇEVRİMİÇİ
-# (5 sabit sekme), ardından başarım sayfaları.
-func _enler_sekme_sayisi() -> int:
-	return 5 +ceili(Basarimlar.TANIM.size() / float(ENLER_SAYFA))
-
-
-func _enler_goster() -> void:
-	if enler_kok == null or not is_instance_valid(enler_kok):
-		return
-	for c in enler_kok.get_children():
-		c.queue_free()
-	var x0 := kutu.position.x
-	var ust := kutu.position.y
-	var sekme_adlari := ["1 OYUNCU", "2 OYUNCU", "ARCADE 1 OYUNCU", "ARCADE 2 OYUNCU", "ÇEVRİMİÇİ"]
-	var baslik := ""
-	if enler_sekme < 5:
-		baslik = sekme_adlari[enler_sekme]
-	else:
-		baslik = "BAŞARIMLAR %d / %d" % [Skor.acik_sayisi(), Basarimlar.TANIM.size()]
-	var b := _yazi("< %s >" % baslik, Vector2(ORTA, ust + 14), SARI, enler_kok)    # v5.37: +6 -> +8 (sekme başlığına değmesin)
-	b.hiza = Yazi.Hiza.ORTA
-	var sayfa_no := _yazi("%d / %d" % [enler_sekme + 1, _enler_sekme_sayisi()], Vector2(x0 + kutu.boyut.x - 10, ust + 14), SOLUK, enler_kok)
-	sayfa_no.hiza = Yazi.Hiza.SAG
-	if enler_sekme < 4:
-		_enler_liste(Skor.liste(["1P", "2P", "A1P", "A2P"][enler_sekme]), ust)
-	elif enler_sekme == 4:
-		if not Skor.cevrimici_var():
-			_enler_not("Çevrimiçi sıralama için sunucu ayarlı değil.\nkontroller.cfg > [online] skor_sunucu", ust)
-		else:
-			_enler_not("YÜKLENİYOR...", ust)
-			if not Skor.cevrimici_liste.is_connected(_cevrimici_geldi):
-				Skor.cevrimici_liste.connect(_cevrimici_geldi)
-			Skor.cevrimici_iste("2P" if Ayar.oyuncu_sayisi == 2 else "1P")
-	else:
-		var ids: Array = Basarimlar.TANIM.keys()
-		var bas := (enler_sekme - 5) * ENLER_SAYFA
-		for i in range(bas, mini(bas + ENLER_SAYFA, ids.size())):
-			var id: String = ids[i]
-			var t: Dictionary = Basarimlar.TANIM[id]
-			var acik := Skor.acik(id)
-			var gizli: bool = Basarimlar.gizli_mi(id) and not acik    # v5.44: gizli + kilitli: ad ve açıklama ???
-			var y := ust + 30 + (i - bas) * 21
-			var ik := IkonCiz.new()
-			ik.ikon = str(t.simge) if acik else ""
-			ik.position = Vector2(x0 + 12, y + 2)
-			enler_kok.add_child(ik)
-			_yazi("???" if gizli else str(t.ad), Vector2(x0 + 30, y), SARI if acik else (SOLUK if gizli else Color(0.78, 0.72, 0.9)), enler_kok)
-			_yazi("???" if gizli else str(t.aciklama), Vector2(x0 + 30, y + 10), DEGER if acik else Color(0.5, 0.46, 0.6), enler_kok)
-
-
-func _enler_liste(l: Array, ust: float) -> void:
-	if l.is_empty():
-		_enler_not("Henüz kayıt yok. Bir oyun bitir!", ust)
-		return
+func _kontrol_yazilari(x: float, y: float) -> void:
+	var l: Array = DOKUNMALAR if Dil.dokunmatik else TUSLAR
+	if not Dil.dokunmatik:
+		_yazi("KLAVYE", Vector2(x + 150, y), SARI, sayfa_kok)
+		_yazi("OYUN KOLU", Vector2(x + 275, y), SARI, sayfa_kok)
+		y += 17
 	for i in l.size():
-		var k: Dictionary = l[i]
-		var sat := SkorSatiri.new()
-		sat.position = Vector2(0, ust + 26 + i * 11)
-		enler_kok.add_child(sat)
-		var renk := SARI if i == 0 else (Color.WHITE if i < 3 else SOLUK)
-		sat.kur(i + 1, str(k.get("ad", "?")), int(k.get("puan", 0)), int(k.get("bolum", 1)), renk,
-			str(k.get("zorluk", "")), kutu.position.x + 20)
+		_yazi(l[i][0], Vector2(x, y + i * 16.0), Color.WHITE, sayfa_kok)
+		for k in range(1, l[i].size()):
+			_yazi(l[i][k], Vector2(x + 25 + 125 * k, y + i * 16.0), SOLUK, sayfa_kok)
+	_yazi("Aşağı: yat  •  suda aşağı: dal  •  aşağı + zıpla: köprüden in", Vector2(ORTA, kutu.position.y + kutu.boyut.y - 18), Color("bfe8c8"), sayfa_kok).hiza = Yazi.Hiza.ORTA
 
 
-func _enler_not(t: String, ust: float) -> void:
-	var y := _yazi(t, Vector2(ORTA, ust + 64), SOLUK, enler_kok)
-	y.hiza = Yazi.Hiza.ORTA
-
-
-func _cevrimici_geldi(_mod: String, l: Array, hata: String) -> void:
-	if sayfa != "enler" or enler_sekme != 2 or enler_kok == null or not is_instance_valid(enler_kok):
-		return
-	_enler_goster_icerik_sil()
-	if hata != "":
-		_enler_not(hata, kutu.position.y)
+## 12.32: cihazda ölçülen hız, bellek ve beklenmedik kapanmaların özeti (TelefonOlcum).
+func _teshis_yazilari(x: float, y: float) -> void:
+	var o := TelefonOlcum.ornek.ozet() if TelefonOlcum.ornek else {"say": 0, "cokme": 0}
+	var satirlar := []
+	if TelefonOlcum.cokme_var:
+		satirlar.append(["Oyun geçen sefer beklenmedik biçimde kapandı.", ""])
+		TelefonOlcum.cokme_var = false
+	if o.say == 0:
+		satirlar.append(["Henüz ölçüm yok. Bir bölüm oyna.", ""])
 	else:
-		_enler_liste(l, kutu.position.y)
-
-
-func _enler_goster_icerik_sil() -> void:
-	# başlık ve sayfa numarası kalır, liste gider
-	var c := enler_kok.get_children()
-	for i in range(2, c.size()):
-		c[i].queue_free()
-
-
-## Başarım simgesi (kilitliyse kilit).
-class IkonCiz extends Node2D:
-	var ikon := ""
-
-	func _draw() -> void:
-		draw_rect(Rect2(-1, -1, 13, 13), Color(0.05, 0.03, 0.09))
-		draw_rect(Rect2(0, 0, 11, 11), Color(0.22, 0.17, 0.32) if ikon != "" else Color(0.12, 0.1, 0.16))
-		if ikon != "":
-			SilahIkon.ciz(self, ikon, Vector2(1, 1), Color(1.0, 0.82, 0.35), 1.0, false)
-		else:
-			draw_rect(Rect2(3, 5, 5, 4), Color(0.45, 0.42, 0.52))
-			draw_arc(Vector2(5.5, 5), 2.0, PI, TAU, 6, Color(0.45, 0.42, 0.52), 1.0)
-
-
-func _jenerik_goster() -> void:
-	var sf: Array = JENERIK[jenerik_sayfa]
-	for i in jenerik_yazilar.size():
-		jenerik_yazilar[i].text = sf[i] if i < sf.size() else ""
-	jenerik_yazilar[4].text = sf[4] if sf.size() > 4 else "%d / %d" % [jenerik_sayfa + 1, JENERIK.size()]
-
-
-func _kontrol_yazilari(x0: float, ust: float) -> void:
-	var sol := x0 + 14
-	var sag := x0 + 196
-	if Dil.dokunmatik:
-		# v5.53: dokunmatik: ekran düğmeleri
-		_yazi("DOKUNMATİK", Vector2(sol, ust + 6), SARI, sayfa_kok)
-		var d := ["Joystick: hareket, yat, merdiven", "Ateş: ateş et   Zıpla: zıpla", "Atıl: mermiden kaç",
-			"Silah: silah değiştir (basılı tut: aşırı yükleme)", "Duraklat: duraklat, devam"]
-		for i in d.size():
-			_yazi(d[i], Vector2(sol, ust + 20 + i * 12), SOLUK, sayfa_kok)
-		return
-	_yazi("KLAVYE", Vector2(sol, ust + 6), SARI, sayfa_kok)
-	_yazi("OYUN KOLU", Vector2(sag, ust + 6), SARI, sayfa_kok)
-	var k := ["Yön tuşları: hareket", "Z: zıpla     X: ateş", "V: TURBO ateş", "C / Boşluk: atıl",
-		"Enter: başla, duraklat"]
-	var p := ["Sol çubuk / yön: hareket", "A, Y: zıpla   X: ateş", "B: TURBO ateş", "LB, RB, tetik: atıl",
-		"Start: başla, duraklat"]
-	for i in k.size():
-		_yazi(k[i], Vector2(sol, ust + 20 + i * 12), SOLUK, sayfa_kok)
-		_yazi(p[i], Vector2(sag, ust + 20 + i * 12), SOLUK, sayfa_kok)
-	var h := _yazi("Aşağı: yat  •  suda aşağı: dal  •  aşağı + zıpla: köprüden in",
-		Vector2(ORTA, ust + 82), Color("bfe8c8"), sayfa_kok)
-	h.hiza = Yazi.Hiza.ORTA
+		satirlar += [["Ölçülen oyun", "%d" % o.say], ["Ortalama hız", "%d FPS" % roundi(o.fps)],
+				["En yavaş bölüm", "%d  •  %d FPS" % [o.yavas, roundi(o.yavas_fps)]], ["En çok bellek", "%d MB" % o.mb]]
+	satirlar.append(["Beklenmedik kapanma", "%d" % o.cokme])
+	for i in satirlar.size():
+		_yazi(satirlar[i][0], Vector2(x, y + i * 15.0), SOLUK, sayfa_kok)
+		_yazi(satirlar[i][1], Vector2(x + 200.0, y + i * 15.0), SARI, sayfa_kok)
 
 
 ## v5.32: ilk açılış ışık hassasiyeti uyarısının metni (her satır ayrı çevrilir).
@@ -1636,408 +1419,182 @@ const UYARI_SATIRLARI := [
 	"Baş dönmesi, görme bozukluğu, kas seğirmesi ya da bilinç",
 	"kaybı hissedersen oyunu hemen bırak ve doktoruna danış.",
 	"Işığa duyarlıysan EPİLEPSİ GÜVENLİ MOD'u şimdi açabilirsin;",
-	"ayarlar sonra da AYARLAR > IŞIK HASSASİYETİ'nde durur.",
+	"ayarlar sonra da AYARLAR > IŞIK bölümünde durur.",
 ]
 
 
-func _uyari_yazilari(x0: float, ust: float) -> void:
+func _uyari_yazilari(ust: float) -> void:
 	for i in UYARI_SATIRLARI.size():
-		var y := _yazi(UYARI_SATIRLARI[i], Vector2(ORTA, ust + 17 + i * 12.0), SOLUK if i < 6 else Color("bfe8c8"), sayfa_kok)
-		y.hiza = Yazi.Hiza.ORTA
+		_yazi(UYARI_SATIRLARI[i], Vector2(ORTA, ust + 14 + i * 17.0), SOLUK if i < 6 else Color("bfe8c8"), sayfa_kok).hiza = Yazi.Hiza.ORTA
 
 
-## v5.32: IŞIK HASSASİYETİ değer yazıları.
-func _isik_deger(id: String) -> String:
-	match id:
-		"epimod":
-			return ["< KAPALI >", "< AÇIK >", "< ÖZEL >"][Erisim.mod()]
-		"flas":
-			return "< %s >" % Ayar.FLAS_ADLARI[clampi(Ayar.flas_azalt, 0, 2)]
-		"yanip":
-			return "< YUMUŞAK >" if Ayar.yanip_yumusak else "< NORMAL >"
-		"parlak":
-			return "< KISIK >" if Ayar.parlak_kisik else "< NORMAL >"
-		"arka":
-			return "< SAKİN >" if Ayar.arka_sakin else "< NORMAL >"
-	return ""
+# ----------------------------------------------------- değerler, açıklamalar --
+
+func _kahraman(id: String) -> Dictionary:
+	return Gorunum.LISTE[_kar_ptr[0 if id == "k1" else 1]]
+
+
+func _meydan(id: String) -> Dictionary:
+	return Meydan.sec(Meydan.LISTE.size() - 1 if id == "arti" else int(id.substr(2)))
 
 
 func _deger(id: String) -> String:
-	# Mağaza satırı: takılıysa TAKILI, alınmışsa ALINDI, değilse fiyat.
-	if id.begins_with("g_"):
-		if Gorunum.acik_mi(id.substr(2)):
-			return "ALINDI"
-		return "%d KR" % int(Gorunum.bul(id.substr(2)).fiyat)
-	if id == "k1" or id == "k2":
-		var gk: Dictionary = Gorunum.LISTE[_kar_ptr[0 if id == "k1" else 1]]
-		return "< %s >" % (str(gk.ad) if Gorunum.acik_mi(str(gk.id)) else "KİLİTLİ")
-	if id.begins_with("y_"):
-		var yid := id.substr(2)
-		if yid in Ayar.yetenek_takili:
-			return "TAKILI"
-		if yid in Ayar.yetenek_alinan:
-			return "ALINDI"
-		return "%d KR" % int(Magaza.bul(yid).fiyat)
+	if AyarTablosu.T.has(id):
+		return AyarTablosu.deger(id)
+	match id.left(2):
+		"g_":
+			var g := Gorunum.bul(id.substr(2))
+			return "SENİN" if Gorunum.acik_mi(g.id) else ("%d KR" % int(g.fiyat) if g.has("fiyat") else "KİLİTLİ")
+		"y_":
+			var y := id.substr(2)
+			return "TAKILI" if y in Ayar.yetenek_takili else ("ALINDI" if y in Ayar.yetenek_alinan else "%d KR" % int(Magaza.bul(y).fiyat))
+		"m_":
+			var g := _meydan(id)
+			if Meydan.kilit(g) > Ayar.acik_bolum:
+				return "%d. BÖLÜM" % Meydan.kilit(g)
+			var e: Dictionary = Ayar.madalyalar.get(g.id, {})
+			return "%s  %s" % [Dil.cevir(Meydan.MADALYA_AD[str(e.m)]), Meydan.sure_yazi(int(e.sure))] if e else "YENİ"
+		"h_":
+			return "" if YanHat.acik(int(id.substr(2))) else "KİLİTLİ"
 	match id:
-		"bolum":
-			return "< %d >" % (level_i + 1)
+		"oyna", "bolum":
+			return ("%d. BÖLÜM" if id == "oyna" else "< %d >") % (level_i + 1)
 		"zorluk":
 			return "< %s >" % Ayar.ad()
-		"hat":
-			return "< %d / 3 >" % (hat_i+1)
-		"meydan":
-			return "< %d / %d >" % [meydan_i + 1, Meydan.LISTE.size()]
-		"tekvurus":
-			return "< AÇIK >" if Ayar.tek_vurus else "< KAPALI >"
-		"muzik":
-			return "%d" % Ayar.ses_muzik
-		"telses":
-			return ("< B >" if Ayar.telsiz_swap else "< A >") if Ayar.telsiz_sesi else "< KAPALI >"
-		"efekt":
-			return "%d" % Ayar.ses_efekt
-		"mermi":
-			return "< PARLAK >" if Ayar.mermi_parlak else "< KLASİK >"
-		"otoates":
-			return "< AÇIK >" if Ayar.otomatik_ates else "< KAPALI >"
-		"olcek":
-			return "< TAM KAT >" if Ayar.olcek_tam else "< KESKİN >"
-		"evren":
-			return "< HD >" if Ayar.evren_modu in [0,64] else "< %s >" % (("RETRO %d" if Dil.ingilizce() else "ÖZEL %d") % Ayar.evren_modu)
-		"grafik":
-			return ("< FX + >" if Ayar.grafik_hd else "< FX - >") if Ayar.evren_modu==64 else ("< HD-2D >" if Ayar.grafik_hd else "< KLASİK >")
-		"cozunurluk":
-			return "< %s >" % Ayar.COZUNURLUK_ADLARI[Ayar.cozunurluk]
-		"oran":
-			return "< 16:10 >" if Ayar.oran_1610 else "< 16:9 >"
-		"tamekran":
-			return "< AÇIK >" if Ayar.tam_ekran else "< KAPALI >"
-		"tempo":
-			return "< SERİ >" if Ayar.seri_kosu else "< KLASİK >"
-		"koltip":
-			return "< SABİT >" if Ayar.sabit_kol else "< KAYAN >"
-		"esik":
-			return ["< DÜŞÜK >", "< ORTA >", "< YÜKSEK >"][Ayar.hassasiyet]
-		"kaydir":
-			return "< AÇIK >" if Ayar.kaydir_ates else "< KAPALI >"
-		"profil":
-			return ["< ARCADE >","< MODERN >","< AKILLI >"][Ayar.hedefleme] if Ayar.profil_uyuyor() else "< ÖZEL >"
-		"okos":
-			return "< AÇIK >" if Ayar.oto_kos else "< KAPALI >"
-		"yardim":
-			return ["< AZ >","< ORTA >","< GÜÇLÜ >"][Ayar.yardim]
-		"cap0","cap1","cap2":
-			return "< %%%d >" % Ayar.yari_cap[int(id.right(1))]
-		"otohedef":
-			return "< AÇIK >" if Ayar.hedef_ates else "< KAPALI >"
-		"hedefleme":
-			return ["< KLASİK >", "< SERBEST >", "< DESTEKLİ >"][Ayar.hedefleme]
-		"solak":
-			return "< AÇIK >" if Ayar.solak else "< KAPALI >"
-		"dboyut":
-			return "< %%%d >" % Ayar.dokunmatik_boyut
-		"dalfa":
-			return "< %%%d >" % Ayar.dokunmatik_alfa
-		"kalite":
-			if Ayar.pil:
-				return "< BATTERY >" if Dil.ingilizce() else "< PİL >"
-			return "< OTOMATİK >" if Ayar.uyarlanir else "< %s >" % Ayar.KALITE_ADLARI[Ayar.kalite]
-		"ekranhizi":
-			return "< %s >" % EkranHizi.ADLAR[Ayar.ekran_hizi]
-		"fpsgoster":
-			return "< AÇIK >" if Ayar.fps_goster else "< KAPALI >"
-		# v5.32: oyun hissi
-		"sarsinti":
-			return "< %s >" % Ayar.SARSINTI_ADLARI[_sarsinti_sira()]
-		"epimod", "flas", "yanip", "parlak", "arka":
-			return _isik_deger(id)
-		"titresim":
-			return "< AÇIK >" if Ayar.titresim else "< KAPALI >"
-		"donma":
-			return "< AÇIK >" if Ayar.donma else "< KAPALI >"
-		"egitim":
-			return ("< AÇIK >" if not Ayar.egitim_bitti else "< BİTTİ >") if Ayar.egitim else "< KAPALI >"
-		"karakter":
-			return "< %s >" % Ayar.KARAKTER_ADLARI[Ayar.karakter]
-		"dmermi":
-			return "< %s >" % Ayar.MERMI_HIZI_ADLARI[Ayar.mermi_hizi]
-		"isi":
-			return "< AÇIK >" if Ayar.isi_sistemi else "< KAPALI >"
-		"telsiz":
-			return "< AÇIK >" if Ayar.telsiz else "< KAPALI >"
-		"dil":
-			return "< TÜRKÇE >" if Ayar.dil == "tr" else "< ENGLISH >"
+		"kisi":
+			return "< %d >" % Ayar.oyuncu_sayisi
+		"k1", "k2":
+			var g := _kahraman(id)
+			return "< %s >" % (str(g.ad) if Gorunum.acik_mi(str(g.id)) else "KİLİTLİ")
 	return ""
 
 
+const ACIKLAMA := {
+	"gunkosu": "Herkesle aynı koşu, tek dünya listesi. Günde 5 hak.",
+	"dene": "60 saniye ücretsiz dene, sonra buraya dönersin.", "al": "Krediyi bölüm bitirerek ve madalya kazanarak toplarsın.",
+	"modlar": "Bölüm haritası, günlük görevler, meydan okuma ve ötekiler.", "lan": "Wi-Fi veya internet üzerinden birlikte oyna.",
+	"enler": "Kariyerin, en yüksek puanlar ve başarımlar.", "ayar": "Oyun, kontrol, görüntü, ses ve ışık.", "kontrol": "Tuşlar ve hareketler.",
+	"kayit": "Bulut yedeği ve yeni telefona taşıma.", "tuslar": "Tuşlar ve hareketler.", "hakkinda": "Yapımcılar, lisanslar ve teşhis.", "cikis": "Oyundan çık.",
+	"atlas": "İki perdede görev seç, en iyi notunu gör.", "gunluk": "Günün üç görevi ve bu cihazdaki en iyi dereceler.",
+	"arcade": "Hikâyesiz, 27 bölüm arka arkaya. Vurulmadan öldürdükçe çarpan büyür.", "konvoy": "Sekiz araç görevi. Tek kişi veya yerel sürücü ve nişancı.",
+	"hatlar": "Bölümler arasında üç gizli geçit.", "meydanlar": "Kısa görevler. Süreye göre altın, gümüş, bronz.",
+	"iki": "İki kişi aynı ekranda. İkinci oyuncu kol ya da I J K L + U O P.", "baslat": "Seçimlerinle göreve çık.",
+	"kisi": "2: aynı ekranda birlikte. 1P: oklar + Z X C   2P: I J K L + U O P (ya da kollar)",
+	"testbotu": "Bot oyunu senin yerine baştan sona oynar ve bulduğu hataları raporlar.", "teshis": "Cihazında ölçülen hız ve bellek; sorun raporu.",
+	"rapor_gonder": "E-posta açılır. Raporda adın ve kaydın yoktur.", "rapor_kopya": "Raporu panoya kopyalar.",
+	"duzen": "Kendi bölümünü yap, oyna ve kodla paylaş.", "uyari_devam": "Oyuna geç.", "uyari_ayar": "Işık hassasiyeti ayarlarını aç."}
+
+
 func _aciklama(id: String) -> String:
-	if id=="gunluk":
-		return "Daily missions and device rankings." if Dil.ingilizce() else "Günün üç görevi ve bu cihazdaki en iyi dereceler."
-	if id=="atlas":
-		return "Plot your route across both acts." if Dil.ingilizce() else "İki perdede görev seç, en iyi notunu gör."
-	# Mağaza satırında yeteneğin açıklaması, kredi ve kaç yuva dolu.
-	if id.begins_with("g_"):
-		var gg := Gorunum.bul(id.substr(2))
-		return "%s\nKREDİ %d" % [KARAKTER_ACIKLAMA.get(str(gg.id), ""), Ayar.kredi]
-	if id == "k1" or id == "k2":
-		var gk: Dictionary = Gorunum.LISTE[_kar_ptr[0 if id == "k1" else 1]]
-		if not Gorunum.acik_mi(str(gk.id)):
-			return "AÇILMA KOŞULU: %s" % Gorunum.kilit_yazisi(str(gk.id))
-		var adim := ("WEAPON" if Dil.ingilizce() else "SİLAH") if Dil.dokunmatik else "SELECT"
-		var tus := "DASH" if Dil.ingilizce() else "ATIL"
-		return "%s + %s  /  12 s\n%s" % [adim,tus,preload("res://oyun/oyuncu/uzmanlik.gd").tanim(str(gk.id))]
-	if id.begins_with("y_"):
-		return "%s\nKREDİ %d, TAKILI %d / %d" % [str(Magaza.bul(id.substr(2)).aciklama), Ayar.kredi,
-			Ayar.yetenek_takili.size(), Magaza.TAKILI_SINIR]
+	if AyarTablosu.T.has(id):
+		return AyarTablosu.aciklama(id)
+	match id.left(2):
+		"g_":
+			return "%s\nKREDİ %d" % [KARAKTER_ACIKLAMA.get(id.substr(2), ""), Ayar.kredi]
+		"y_":
+			return "%s\nKREDİ %d, TAKILI %d / %d" % [str(Magaza.bul(id.substr(2)).aciklama), Ayar.kredi, Ayar.yetenek_takili.size(), Magaza.TAKILI_SINIR]
+		"m_":
+			return str(_meydan(id).aciklama)
+		"h_":
+			return YanHat.bilgi(int(id.substr(2)))
 	match id:
-		"tempo":
-			return "Seri modda %25 daha hızlı koşarsın."
-		"dokun":
-			return "Düğmeleri ve yön kolunu ayarla."
-		"koltip":
-			return "Kayan kol parmağını takip eder."
-		"esik":
-			return "Yüksek ayarda küçük hareketler yeter."
-		"kaydir":
-			return "Ateşten zıplama veya atılmaya kaydır."
-		"profil":
-			return ["Sekiz yönlü kol ve ayrı ateş tuşu.","Ateşi sürükle. Koşarken geriye nişan al.","Hedef desteği ve otomatik ateş."][Ayar.hedefleme]
-		"okos":
-			return "Kolu bırakıp ateşe basınca sağa koş."
-		"yardim":
-			return "Destekli nişanda hedefe çekim miktarı."
-		"cap0","cap1","cap2":
-			return "Düğmeler çakışırsa normal boyut kullanılır."
-		"otohedef":
-			return "Nişan hattında düşman varsa ateş eder."
-		"hedefleme":
-			return "Ateşi sürükleyerek koşudan bağımsız nişan al.\nDestekli mod yakındaki hedefe yardım eder."
-		"solak":
-			return "Kolu sağa alır. Düğmeleri taşımak için\noyunu duraklat."
-		"dboyut":
-			return "Ekrandaki düğmelerin büyüklüğü."
-		"dalfa":
-			return "Düğmelerin saydamlığı. Yüksek değer: daha belirgin."
-		"kalite":
-			if Ayar.pil:
-				return "Low effects. Auto refresh caps at 60.\nManual refresh stays unchanged." if Dil.ingilizce() else "Az efekt. Otomatik hız en çok 60 Hz.\nElle seçilen hız değişmez."
-			if Ayar.uyarlanir:
-				return "Auto adjusts quality to frame rate." if Dil.ingilizce() else "Akıcılık düşünce kalite azalır,\nhız sabitlenince yeniden yükselir."
-			return "DÜŞÜK: ışık ve parlama kapalı, en akıcı; zayıf telefon.\nORTA: HD çözünürlük + ışık. YÜKSEK: parlama da açık."
-		"ekranhizi":
-			return "OTOMATİK: ekranın hızı (120 Hz telefonlarda 120).\nOyun mantığı hep 60; hızlı ekranda görüntü daha akıcı."
-		"fpsgoster":
-			return "Sol üstte FPS ve kare süresi göstergesi (test için)."
-		"tekvurus":
-			return "Klasik retro tarzı: her zorlukta tek vuruşta ölürsün.\nKarşılığında bölüm kredisi 1,5 kat."
+		"k1", "k2":
+			var g := str(_kahraman(id).id)
+			if not Gorunum.acik_mi(g):
+				return "AÇILMA KOŞULU: %s" % Gorunum.kilit_yazisi(g)
+			if Kahraman.LISTE.has(g):
+				return "%s  %s + %s: %s" % [Dil.cevir(Kahraman.LISTE[g].bilgi), Dil.cevir("SİLAH") if Dil.dokunmatik else "SELECT", Dil.cevir("ATIL"), preload("res://oyun/oyuncu/uzmanlik.gd").tanim(g)]
+			return "%s + %s  /  12 s\n%s" % [Dil.cevir("SİLAH") if Dil.dokunmatik else "SELECT", Dil.cevir("ATIL"), preload("res://oyun/oyuncu/uzmanlik.gd").tanim(g)]
 		"magaza":
 			return "Kazandığın krediyle kalıcı yetenek ve karakter al.\nKREDİ %d" % Ayar.kredi
 		"premium":
 			return "Tam sürüm, kredi paketleri ve tüm karakterler.\nÖdeme App Store ile." if OS.get_name() == "iOS" else "Tam sürüm, kredi paketleri ve tüm karakterler.\nÖdeme Google Play ile."
-		"gorunum":
-			return "Oyuncu başına karakter seç.\nBazıları kilitli; mağazadan ya da oyunu bitirince açılır."
-		"basla":
-			if Ayar.oyuncu_sayisi == 2:
-				return "1P: ok tuşları + Z X C   2P: I J K L + U O P (ya da kollar)"
-			return "Tek başına oyna. Sağ tuş: İKİ OYUNCU."
-		"diger":
-			return "En iyiler, kontroller ve jenerik."
-		"baslat":
-			if _kilitli_secili():
-				return "Kilitli karakter seçili. Önce açık bir karakter seç."
-			return "Seçimlerinle göreve çık."
-		"bolum":
+		"oyna", "bolum":
 			return level_adlari[level_i] if level_i < level_adlari.size() else ""
 		"zorluk":
 			return ZORLUK_ACIKLAMA[Ayar.zorluk]
-		"ayarlar":
-			return "Dil, karakter, ısı, eğitim, ses ve ekran."
-		"kontrol":
-			return "Tuşlar ve hareketler."
-		"cikis":
-			return "Oyundan çık."
-		"enler":
-			return "En yüksek puanlar ve başarımlar."
-		"dil":
-			return "Menülerin, hikâyenin ve ipuçlarının dili."
-		"ayar2":
-			return "Müzik, efekt, mermiler, grafik, ekran ve titreşim."
-		"isi":
-			return "Silah ateş ettikçe ısınır, kızınca sert vurur.\nKilitlenince yeşilde ateşle: soğutma dalgası!"
-		"telsiz":
-			return "Hikâye bölümlerinin başında ve sonunda telsiz konuşmaları."
-		"jenerik":
-			return "Oyunda kullanılan çizim, müzik ve yazı tiplerinin\nsahipleri ve lisansları."
-		"lan":
-			return "Wi-Fi veya internet üzerinden birlikte oyna."
-		"modlar":
-			return "Arcade, meydan okuma görevleri ve test botu."
-		"konvoy":
-			return "Eight missions. Solo or local driver and gunner." if Dil.ingilizce() else "Sekiz araç görevi. Tek kişi veya yerel sürücü ve nişancı."
-		"arcade":
-			return "Hikâyesiz, 21 bölüm arka arkaya, devam hakkı yok.\nVurulmadan öldürdükçe puan çarpanı büyür."
+		"baslat":
+			return "Kilitli karakter seçili. Önce açık bir karakter seç." if _kilitli_secili() else ACIKLAMA[id]
 		"tur", "savun":
 			return Sefer.bilgi(id)
-		"hat":
-			return YanHat.bilgi(hat_i)
-		"meydan":
-			# Görevin bölümü henüz açılmadıysa uyarır; açıksa en iyi madalya ve süre.
-			var g: Dictionary = Meydan.sec(meydan_i)
-			if Meydan.kilit(g)==22:
-				return "YENİ OYUN +\nÖnce hikâyeyi tamamla."
-			if Meydan.kilit(g) > Ayar.acik_bolum:
-				return "%s\nÖnce %d. bölüme ulaş." % [str(g.ad), Meydan.kilit(g)]
-			var ust: String = str(g.ad)
-			if Ayar.madalyalar.has(g.id):
-				var e: Dictionary = Ayar.madalyalar[g.id]
-				ust += ", %s, %s" % [Meydan.MADALYA_AD[str(e.m)], Meydan.sure_yazi(int(e.sure))]
-			return ust + "\n" + str(g.aciklama)
-		"testbotu":
-			return "Bot oyunu senin yerine baştan sona oynar ve\nbulduğu hataları raporlar (Select: durdur)."
-		"muzik":
-			return "Müzik sesi (0 = kapalı)."
-		"telses":
-			return "A/B swaps the two hero voices.\nRequires a system voice." if Dil.ingilizce() else "A/B, Kızıl ve Mavi’nin seslerini değiştirir.\nCihazda iki ses varsa fark duyulur."
-		"efekt":
-			return "Efekt sesi (0 = kapalı)."
-		"mermi":
-			return "PARLAK: yeni parlayan mermiler\nKLASİK: eski küçük mermiler"
-		"otoates":
-			return "AÇIK: ateş tuşunu basılı tut, silah\nkendi hızında sürekli ateş etsin"
-		"evren":
-			return "HD campaign. Retro modes keep one fixed style." if Dil.ingilizce() else "Ana oyun HD. Özel modlar tüm bölümlerde sabit."
-		"grafik":
-			if Ayar.evren_modu==64:
-				return "Extra lighting and depth effects." if Dil.ingilizce() else "Ek ışık ve derinlik efektlerini ayarlar."
-			return "HD-2D: ışık, parlama, derinlik, HD efektler\nKLASİK: sadece pikseller, efektsiz"
-		"olcek":
-			return "KESKİN: ekranı doldurur, pikseller net\nTAM KAT: sadece tam katlarla büyütür"
-		"cozunurluk":
-			return "Yüksek değer daha net, ekran kartını daha çok yorar.\nOTOMATİK: ekranının kendi çözünürlüğü."
-		"oran":
-			return "Pencerenin biçimi. Tam ekranda monitörün oranı\ngeçerlidir; görüntü hiç esnetilmez."
-		"tamekran":
-			return "F11 ya da Alt+Enter ile de değişir."
-		"sarsinti":
-			return "Patlamalarda ve vurulunca ekranın sarsılması.\nKAPALI: ekran hiç oynamaz"
-		"isik":
-			return "Işığa duyarlı epilepsi için: flaşlar, yanıp sönme,\nparlak ışıklar ve arka plan efektleri."
-		"epimod":
-			return "AÇIK: aşağıdaki her şeyi güvenli değere çeker.\nTek tek değiştirirsen ÖZEL görünür."
-		"flas":
-			return "Patlama, isabet ve ekran flaşları.\nNORMAL / AZALTILMIŞ (yumuşak) / KAPALI"
-		"yanip":
-			return "YUMUŞAK: yanıp sönenler solar ya da yavaşlar\n(saniyede 3'ten az); dokunulmazlık yarı saydam."
-		"parlak":
-			return "KISIK: namlu, patlama ve ışık parlaması ile\nparıltı (bloom) daha sönük."
-		"arka":
-			return "SAKİN: şimşek, elektrikli zemin, neon ve alarm\nışıkları sabit ya da çok yavaş."
-		"uyari_devam":
-			return "Oyuna geç."
-		"uyari_ayar":
-			return "Işık hassasiyeti ayarlarını aç."
-		"titresim":
-			return "Oyun kolu titreşimi: ateş, vurulma, patlama.\nTitreşimi olmayan kolda etkisizdir."
-		"donma":
-			return "Düşman ölümünde, vurulunca ve patron yıkılınca\nekran 2-10 kare donar. KAPALI: hiç donmaz."
-		"egitim":
-			return "Yeni başlayanlar için görevler: zıpla, ateş et,\nyat, atıl... AÇIK seçince baştan gösterilir."
-		"karakter":
-			return "Oynadığın askerin görünümü:\nKOMANDO ya da KLASİK."
-		"dmermi":
-			return "Düşman mermilerinin hızı. YAVAŞ: kaçması\nkolay, HIZLI: eski (v1.9'a kadar) hız."
-		"geri":
-			return "Geri dön."
-	return ""
+		"kosu":
+			var en: Dictionary = Ayar.kosu_en
+			return "Her odadan sonra bir güç seç. Ölünce baştan başla." if not en.has("oda") \
+				else "Her odadan sonra bir güç seç.\nEN İYİ: ODA %d, PUAN %d" % [int(en.oda), int(en.get("puan", 0))]
+		"arti":
+			return str(_meydan(id).aciklama) if Ayar.acik_bolum >= 21 else "Önce hikâyeyi tamamla."
+	return ACIKLAMA.get(id, "")
 
 
 func _guncelle() -> void:
-	for i in ids.size():
-		var on := i == satir
-		etiketler[i].color = SARI if on else CELIK_YAZI
+	for i in etiketler.size():
+		etiketler[i].color = SARI if i == satir else CELIK_YAZI
 		degerler[i].text = _deger(ids[i])
-		degerler[i].color = SARI if on else DEGER
+		degerler[i].color = SARI if i == satir else DEGER
 	for c in cubuklar:
 		var dolu: int = Ayar.ses_muzik if ids[c[0]] == "muzik" else Ayar.ses_efekt
 		for k in 10:
 			c[1][k].color = Color("ffc060") if k < dolu else Color(1, 1, 1, 0.14)
-	if ids.is_empty():
+	if sayfa == "giris":
 		return
 	_yerlestir()
-	var rc: Rect2 = satir_rect[satir]
-	var iki := Ayar.oyuncu_sayisi == 2
-	# the start row: iki yarım plaka (TEK OYUNCU | İKİ OYUNCU); seçilen yarım parlak, öteki sönük
-	if secim2 and ids[0] == "basla":
-		var yl: Array = Plakalar.yarimlar(satir_rect[0])
-		var on0 := satir == 0
-		etiketler[0].text = "TEK OYUNCU"
-		etiketler[0].color = (SARI if (on0 and not iki) else (CELIK_YAZI if not iki else CELIK_YAZI.darkened(0.45)))
-		secim2.color = (SARI if (on0 and iki) else (CELIK_YAZI if iki else CELIK_YAZI.darkened(0.45)))
-		if satir == 0:
-			rc = yl[1 if iki else 0]
+	for i in kartlar.size():
+		kartlar[i].secili = i == satir
+	if serit_sekme:
+		serit_sekme.odak = satir < 0
+		serit_sekme.queue_redraw()
+	if serit:
+		plaka_veri["secili"] = satir
+		plaka_a.queue_redraw()
+		plaka_b.queue_redraw()
+		serit.visible = satir >= 0 and satir < ids.size()
+		if serit.visible:
+			serit.hedef_ayarla(satir_rect[satir])
 	if is_instance_valid(_afis):
-		_afis.sec(ids[satir],etiketler[satir].text,satir,ids.size())
-	plaka_veri["secili"] = satir
-	plaka_veri["yarim"] = 1 if iki else 0
-	plaka_a.queue_redraw()
-	plaka_b.queue_redraw()
-	serit.hedef_ayarla(rc)
-	bilgi.text = _tek_satir(_aciklama(ids[satir]))
+		_afis.yenile()
+	if sayfa == "urun":
+		var d := _urun_durumu()
+		etiketler[1].text = d[0]
+		_urun_not.text = d[1]
+		_urun_not.scale = Vector2.ONE * minf(1.0, 228.0 / maxf(1.0, Yazi.width_of(d[1])))
+	var acik := _aciklama(ids[satir]) if satir >= 0 and satir < ids.size() else ""
+	if sayfa == "urun" and _urun_uyari != "":
+		acik = _urun_uyari
+		_urun_uyari = ""
+	bilgi.text = _tek_satir(acik)
+	bilgi.scale = Vector2.ONE * minf(1.0, 340.0 / maxf(1.0, Yazi.width_of(bilgi.text)))
 	bilgi.position.y = 227
 	_onizleme_guncelle()
 
 
-## Alttaki yardım yazısı tek satır olsun: çok satırlı açıklama boşlukla birleştirilir, sığmazsa ilk satır kalır.
+## Alttaki yardım yazısı tek satırdır: çok satırlı açıklama birleştirilir, çok uzarsa ilk satır kalır.
 func _tek_satir(txt: String) -> String:
-	if not txt.contains("\n"):
-		return txt
-	var cev := Dil.cevir(txt)
-	var parcalar: Array = []
-	for ln in cev.split("\n"):
-		parcalar.append(Dil.cevir(ln))
-	var birlesik := " ".join(parcalar)
-	if Yazi.width_of(birlesik) <= 360:
-		return birlesik
-	return str(parcalar[0]).rstrip(",:;") + ("." if str(parcalar[0]).ends_with(",") else "")
+	var parcalar := Array(Dil.cevir(txt).split("\n")).map(func(s: String) -> String: return Dil.cevir(s))
+	var hepsi := " ".join(parcalar)
+	return hepsi if parcalar.size() == 1 or Yazi.width_of(hepsi) <= 420 else str(parcalar[0]).trim_suffix(",")
 
 
 # ------------------------------------------------------------------ input --
 
 func _physics_process(_delta: float) -> void:
-	_hd_fon.visible = Ayar.evren==64 and Ayar.hd_etkin()
 	_hd_sahne_adim()
-	(logo.material as ShaderMaterial).set_shader_parameter("hd",false)
-	_logo_hd.visible = _hd_fon.visible
-	logo.self_modulate.a = 0.0 if _hd_fon.visible else 1.0
-	amblem.self_modulate.a = logo.self_modulate.a
-	if _hd_fon.visible and t%2==0:
-		(_hd_fon.material as ShaderMaterial).set_shader_parameter("faz",0.0 if Erisim.sakin() else 0.06*sin(t*0.012))
-	_telsiz.visible = sayfa in ["ana","giris","karakter"]
-	if t%4==0 and _telsiz.visible:
+	_logo_sec()
+	if t % 2 == 0:
+		(_hd_fon.material as ShaderMaterial).set_shader_parameter("faz", 0.0 if Erisim.sakin() else 0.06 * sin(t * 0.012))
+	_telsiz.visible = sayfa in ["ana", "giris"]
+	if t % 4 == 0 and _telsiz.visible:
 		_telsiz.an = 28 if Erisim.sakin() else t
 		_telsiz.queue_redraw()
 	t += 1
 	kivilcim.adim()
-	dag.region_rect.position.x += 0.12
-	tepe.region_rect.position.x += 0.3
-	bulut.region_rect.position.x += 0.06
-	# v5.42: başlık resmi yavaş (~13 px/sn) gidip gelir; ARKA PLAN SAKİN ayarında durur. Menüye geçince solar.
-	if giris_resim:
-		var pan := 0.0
-		if not Erisim.sakin():
-			var ph := fposmod(t / 2400.0, 2.0)
-			pan = smoothstep(0.0, 1.0, ph if ph < 1.0 else 2.0 - ph)
-		giris_resim.position.x = -roundf(pan * (giris_resim.texture.get_width() - W))
-		giris_alfa = 1.0 if sayfa == "giris" else maxf(0.0, giris_alfa - 1.0 / 40.0)
-		giris_kok.modulate.a = giris_alfa
-		giris_kok.visible = giris_alfa > 0.0
+	giris_alfa = 1.0 if sayfa == "giris" else maxf(0.0, giris_alfa - 1.0 / 40.0)
 	# the shine runs over the logo every 4 seconds
 	var sw := -1.0 if Erisim.sakin() else float(t % 240) / 60.0 - 0.6
 	(logo.material as ShaderMaterial).set_shader_parameter("sweep", sw if t > 50 else -1.0)
 	if serit:
-		serit.t = t
 		serit.adim()
 	if basbar.visible:
-		basbar.modulate.a = 1.0 if Erisim.sakin() else 0.82+0.18*sin(t*TAU/80.0)
+		basbar.modulate.a = 1.0 if Erisim.sakin() else 0.82 + 0.18 * sin(t * TAU / 80.0)
 	flas.color.a = maxf(0.0, flas.color.a - 0.05)
 	# a panel slides up into place when it opens
 	acilis += 1
@@ -2047,20 +1604,15 @@ func _physics_process(_delta: float) -> void:
 	var k := 1.0 if Erisim.sakin() else clampf(t / 40.0, 0.0, 1.0)
 	var e := 1.0 + 2.70158 * pow(k - 1.0, 3) + 1.70158 * pow(k - 1.0, 2)
 	logo.position.y = floorf(lerpf(-60.0, LOGO_Y, e))
-	amblem.position.y = logo.position.y
 	var parla := 0.95 + 0.05 * sin(t * 0.05)
 	logo.modulate = Color(parla, parla, parla)
-	kahraman.position.y = ZEMIN - 30 - 18 + kahraman_dy + (1 if (t / 40) % 2 == 1 else 0)
-	_kahraman_kare()
-	if sayfa == "hazir":
-		_onizleme_guncelle()
-	kahraman.visible = _kahraman_gorunur()
-	if sayfa == "jenerik" and not jenerik_yazilar.is_empty():
+	if sayfa == "hazir" and not Erisim.sakin():
+		for s in _kar_spr:
+			s[0].material.set_shader_parameter("an", t / 60.0)
+	if sayfa == "hakkinda":
 		jenerik_t += 1
-		if jenerik_t >= 300:
-			jenerik_t = 0
-			jenerik_sayfa = (jenerik_sayfa + 1) % JENERIK.size()
-			_jenerik_goster()
+		if jenerik_t % 300 == 0:
+			_yaprak(1)
 	if cikis > 0:
 		_cikis_adim()
 		return
@@ -2079,42 +1631,74 @@ func _physics_process(_delta: float) -> void:
 		if hit & (Girdi.START | Girdi.ZIPLA) and t > 20:
 			Ses.play("menu")
 			flas.color.a = 0.45 * GeriBildirim.flas_olcek()
-			_sayfa_kur("ana")
+			_cokmeden = TelefonOlcum.cokme_var
+			_sayfa_kur("teshis" if _cokmeden else "ana")
 		return
-	if hit & Girdi.YUKARI:
-		satir = _komsu(-1)
-		Ses.play("menu")
-		_guncelle()
-	elif hit & Girdi.ASAGI:
-		satir = _komsu(1)
-		Ses.play("menu")
-		_guncelle()
-	var step := (1 if hit & Girdi.SAG else 0) - (1 if hit & Girdi.SOL else 0)
-	if step != 0 and sayfa == "enler":
-		enler_sekme = wrapi(enler_sekme + step, 0, _enler_sekme_sayisi())
-		Ses.play("menu")
-		_enler_goster()
-	elif step != 0 and sayfa == "jenerik":
-		jenerik_sayfa = wrapi(jenerik_sayfa + step, 0, JENERIK.size())
-		jenerik_t = 0
-		Ses.play("menu")
-		_jenerik_goster()
-	elif step != 0:
-		_degistir(ids[satir], step)
-	if hit & (Girdi.START | Girdi.ZIPLA):
+	var yon := Vector2i((1 if hit & Girdi.SAG else 0) - (1 if hit & Girdi.SOL else 0), (1 if hit & Girdi.ASAGI else 0) - (1 if hit & Girdi.YUKARI else 0))
+	if yon.y != 0:
+		_gez(Vector2i(0, yon.y))
+	elif yon.x != 0:
+		if satir < 0:
+			_sekme_sec(sekme + yon.x)
+		elif not ids.is_empty() and _deger(ids[satir]).begins_with("<") or (satir >= 0 and satir < ids.size() and ids[satir] in ["muzik", "efekt"]):
+			_degistir(ids[satir], yon.x)
+		elif izgara and ids.size() > 1:
+			_gez(yon)
+		elif icerik:
+			_yaprak(yon.x)
+			Ses.play("menu")
+	if hit & (Girdi.START | Girdi.ZIPLA) and satir >= 0 and satir < ids.size():
 		_sec(ids[satir])
 	elif hit & (Girdi.SELECT | Girdi.ATES):
 		_geri()
 
 
-## v5.52: dokunma / fare. `p` oyun resmi koordinatı (426x240). Satıra dokun = seç; seçili
-## satıra tekrar dokun = onayla; değer satırında soldaki / sağdaki < > bölgesi değeri değiştirir.
-## Eylem bir sonraki fizik karesinde normal tuş basışı gibi işlenir (dokunma_hit).
+func _yaprak(yon: int) -> void:
+	alt_sayfa = wrapi(alt_sayfa + yon, 0, _yaprak_sayisi())
+	_icerik_goster()
+
+
+## Seçimi `yon` tarafındaki düğmeye taşır. Sekmeli sayfada en üstten yukarı çıkınca sekme şeridi seçilir (satir -1).
+func _gez(yon: Vector2i) -> void:
+	var yeni := satir
+	if ids.is_empty():
+		yeni = -1
+	elif satir < 0:
+		yeni = 0 if yon.y > 0 else ids.size() - 1
+	elif izgara:
+		var m: Vector2 = satir_rect[satir].get_center()
+		var en_iyi := INF
+		for i in ids.size():
+			var f: Vector2 = satir_rect[i].get_center() - m
+			var ileri := f.dot(Vector2(yon))
+			if i == satir or ileri < 4.0:
+				continue
+			var yan := absf(f.dot(Vector2(yon.y, yon.x)))
+			var puan := ileri + yan * (0.35 if yon.y != 0 else 3.0)
+			if puan < en_iyi:
+				en_iyi = puan
+				yeni = i
+		if yeni == satir and yon.y < 0 and serit_sekme:
+			yeni = -1
+	else:
+		yeni = satir + yon.y
+		if yeni < 0:
+			yeni = -1 if serit_sekme else ids.size() - 1
+		elif yeni >= ids.size():
+			yeni = -1 if serit_sekme else 0
+	if yeni != satir:
+		satir = yeni
+		Ses.play("menu")
+		_guncelle()
+
+
+## v5.52: dokunma / fare. `p` oyun resmi koordinatı (426x240). Düğmeye dokun = çalıştır; ayar satırına dokun = seç, sağdaki
+## < > bölgesine dokun = değiştir. Para harcanan satırlar ilk dokunuşta yalnız seçilir (açıklaması ve fiyatı okunsun).
 var dokunma_hit := 0
 
 
 func kaydirilabilir() -> bool:
-	return not is_instance_valid(_atlas) and sayfa != "giris" and ids.size() > gor and cikis == 0
+	return not is_instance_valid(_atlas) and sayfa != "giris" and not izgara and ids.size() > gor and cikis == 0
 
 
 func kaydir(adim: int) -> void:
@@ -2133,392 +1717,175 @@ func tikla(p: Vector2) -> bool:
 	if is_instance_valid(_atlas):
 		_atlas.tikla(p)
 		return true
-	if sayfa=="ana" and cikis==0 and t>=12 and Rect2(16,92,70,105).has_point(p-sayfa_kok.position):
-		_atlas_ac()
-		return true
 	if cikis > 0 or t < 12:
 		return true
 	if sayfa == "giris":
 		if t > 20:
 			dokunma_hit |= Girdi.START
 		return true
+	if sayfa == "ana" and Rect2(16, 92, 70, 105).has_point(p):
+		_atlas_ac()
+		return true
+	if geri_plaka.visible and GeriPlaka.ALAN.grow(5).has_point(p):
+		_geri()
+		return true
 	var q := p - sayfa_kok.position
-	if kaydirilabilir():
-		var rel := q - kutu.position - Vector2(kutu.boyut.x + 18.0, kutu.boyut.y * 0.5)
-		if absf(rel.x) <= 17.0 and absf(rel.y) <= 36.0:
-			kaydir(-gor if rel.y < 0 else gor)
-			return true
+	if serit_sekme:
+		for i in serit_sekme.rects.size():
+			if serit_sekme.rects[i].grow(3).has_point(q):
+				if i != sekme:
+					_sekme_sec(i)
+				return true
 	for i in ids.size():
 		var rc: Rect2 = satir_rect[i]
 		if rc.size.x <= 0.0 or not rc.has_point(q):
 			continue
 		var id: String = ids[i]
-		if id=="gunluk":
-			satir = i
-			_guncelle()
-			gunluk_ac()
-			return true
-		if id=="atlas" or (id=="bolum" and q.x<rc.position.x+130 and q.x>rc.position.x+20):
-			_atlas_ac()
-			return true
-		var degerli: bool = degerler[i].text.begins_with("<") or id in ["muzik", "efekt"]
-		if sayfa == "ana" and i == 0:
-			# TEK OYUNCU | İKİ OYUNCU yarım plakaları
-			var iki_mi := q.x >= rc.position.x + rc.size.x / 2.0
-			if (Ayar.oyuncu_sayisi == 2) != iki_mi:
-				satir = 0
-				_degistir("basla", 1)
-				return true
-		if degerli and q.x >= degerler[i].position.x - Yazi.width_of(degerler[i].text) - 6:
-			# Değeri gösteren gerçek okların her ikisi de dokunulabilir.
-			satir = i
-			_guncelle()
-			var orta: float = degerler[i].position.x - Yazi.width_of(degerler[i].text) * 0.5
-			dokunma_hit |= Girdi.SOL if q.x < orta else Girdi.SAG
-			return true
-		if i != satir:
+		var yeni := i != satir
+		if yeni:
 			satir = i
 			Ses.play("menu")
 			_guncelle()
-			if id in ["konvoy","lan","basla", "baslat", "ayarlar", "ayar2", "dokun", "ince", "modlar", "diger", "kontrol", "isik", "enler", "geri", "jenerik", "magaza"]:
-				dokunma_hit |= Girdi.START
+		var degerli: bool = i < degerler.size() and (degerler[i].text.begins_with("<") or id in ["muzik", "efekt"])
+		if degerli:
+			var sol: float = rc.position.x + 236.0 if id in ["muzik", "efekt"] else degerler[i].position.x - Yazi.width_of(degerler[i].text) - 8.0
+			if q.x >= sol:
+				_degistir(id, -1 if q.x < (sol + rc.end.x) * 0.5 else 1)
 				return true
-			if not (degerli and (q.x < rc.position.x + 26.0 or q.x > rc.end.x - 26.0)):
+			if id != "bolum":
 				return true
-		if degerli and q.x < rc.position.x + 26.0:
-			dokunma_hit |= Girdi.SOL
-		elif degerli and q.x > rc.end.x - 26.0:
-			dokunma_hit |= Girdi.SAG
-		else:
-			dokunma_hit |= Girdi.START
+		if yeni and id in ONAYLI:
+			return true
+		_sec(id)
 		return true
-	if sayfa == "enler" or sayfa == "jenerik":
-		if p.x < ORTA - 70.0:
-			dokunma_hit |= Girdi.SOL
-		elif p.x > ORTA + 70.0:
-			dokunma_hit |= Girdi.SAG
+	if icerik and kutu.boyut.x > 0.0:
+		_yaprak(-1 if p.x < ORTA else 1)
+		Ses.play("menu")
 	return true
 
 
-## Yukarı / aşağı: bir sonraki satır (sarar).
-func _komsu(yon: int) -> int:
-	return wrapi(satir + yon, 0, ids.size())
-
-
-# v5.32: SARSINTI ayarının kademe sırası (0-4)
-func _sarsinti_sira() -> int:
-	return clampi(roundi(float(Ayar.sarsinti) / Ayar.SARSINTI_ADIM), 0, Ayar.SARSINTI_ADLARI.size() - 1)
-
-
+## Oku olan satırların değeri.
 func _degistir(id: String, step: int) -> void:
-	if id == "k1" or id == "k2":
-		var kn := 0 if id == "k1" else 1
-		_kar_ptr[kn] = wrapi(int(_kar_ptr[kn]) + step, 0, Gorunum.LISTE.size())
-		var gid := str(Gorunum.LISTE[_kar_ptr[kn]].id)
-		if Gorunum.acik_mi(gid):
-			Ayar.gorunum[kn] = gid
-			Ayar.gorunum_kayit[kn] = gid
-			Ayar.ayar_degisti()
-		else:
-			Ses.play("hit")
-		_guncelle()
-		return
-	match id:
-		"bolum":
-			level_i = wrapi(level_i + step, 0, pickable + 1)
-		"basla":
-			Ayar.oyuncu_sayisi = 2 if Ayar.oyuncu_sayisi == 1 else 1
-			Ayar.ayar_degisti()
-		"zorluk":
-			Ayar.zorluk = wrapi(Ayar.zorluk + step, 0, Ayar.ADLAR.size())
-		"hat":
-			hat_i = wrapi(hat_i+step,0,3)
-		"meydan":
-			meydan_i = wrapi(meydan_i + step, 0, Meydan.LISTE.size())
-		"tekvurus":
-			Ayar.tek_vurus = not Ayar.tek_vurus
-		"muzik":
-			Ayar.ses_muzik = clampi(Ayar.ses_muzik + step, 0, 10)
-			Ayar.ayar_degisti()
-		"telses":
-			var secim := wrapi((2 if Ayar.telsiz_swap else 1) + (step if step != 0 else 1),0,3) if Ayar.telsiz_sesi else (2 if step < 0 else 1)
-			Ayar.telsiz_sesi = secim != 0
-			Ayar.telsiz_swap = secim == 2
-			Ayar.ayar_degisti()
-		"efekt":
-			Ayar.ses_efekt = clampi(Ayar.ses_efekt + step, 0, 10)
-			Ayar.ayar_degisti()
-		"mermi":
-			Ayar.mermi_parlak = not Ayar.mermi_parlak
-			Ayar.ayar_degisti()
-		"otoates":
-			Ayar.otomatik_ates = not Ayar.otomatik_ates
-			Ayar.ayar_degisti()
-		"olcek":
-			Ayar.olcek_tam = not Ayar.olcek_tam
-			Ayar.ayar_degisti()
-		"evren":
-			var secim := wrapi(Ayar.EVRENLER.find(Ayar.evren_modu) + (step if step != 0 else 1),0,Ayar.EVRENLER.size())
-			Ayar.evren_modu = Ayar.EVRENLER[secim]
-			Ayar.evren_sec(1)
-			Ayar.ayar_degisti()
-		"grafik":
-			Ayar.grafik_hd = not Ayar.grafik_hd
-			Ayar.ayar_degisti()
-		"cozunurluk":
-			Ayar.cozunurluk = wrapi(Ayar.cozunurluk + (step if step != 0 else 1), 0, Ayar.COZUNURLUK.size())
-			Ayar.ayar_degisti()
-		"oran":
-			Ayar.oran_1610 = not Ayar.oran_1610
-			Ayar.ayar_degisti()
-		"tamekran":
-			Ayar.tam_ekran = not Ayar.tam_ekran
-			Ayar.ayar_degisti()
-		"tempo":
-			Ayar.seri_kosu = not Ayar.seri_kosu
-			Ayar.ayar_degisti()
-		"koltip":
-			Ayar.sabit_kol = not Ayar.sabit_kol
-			Ayar.ayar_degisti()
-		"esik":
-			Ayar.hassasiyet = wrapi(Ayar.hassasiyet + step, 0, 3)
-			Ayar.ayar_degisti()
-		"kaydir":
-			Ayar.kaydir_ates = not Ayar.kaydir_ates
-			Ayar.ayar_degisti()
-		"profil":
-			Ayar.profil_sec(wrapi(Ayar.hedefleme+step,0,3))
-			Ayar.ayar_degisti()
-		"yardim":
-			Ayar.yardim = wrapi(Ayar.yardim+step,0,3)
-			Ayar.hedefleme = 2
-			Ayar.ayar_degisti()
-		"okos":
-			Ayar.oto_kos = not Ayar.oto_kos
-			Ayar.ayar_degisti()
-		"cap0","cap1","cap2":
-			var ci := int(id.right(1))
-			Ayar.yari_cap[ci] = clampi(Ayar.yari_cap[ci]+step*5,75,105)
-			Ayar.ayar_degisti()
-		"otohedef":
-			Ayar.hedef_ates = not Ayar.hedef_ates
-			Ayar.ayar_degisti()
-		"hedefleme":
-			Ayar.hedefleme = wrapi(Ayar.hedefleme + step,0,3)
-			Ayar.ayar_degisti()
-		"solak":
-			Ayar.solak = not Ayar.solak
-			Ayar.ayar_degisti()
-		"dboyut":
-			Ayar.dokunmatik_boyut = clampi(Ayar.dokunmatik_boyut + step * 10, 60, 130)
-			Ayar.ayar_degisti()
-		"dalfa":
-			Ayar.dokunmatik_alfa = clampi(Ayar.dokunmatik_alfa + step * 5, 15, 80)
-			Ayar.ayar_degisti()
-		"kalite":
-			var sec := wrapi((4 if Ayar.pil else (3 if Ayar.uyarlanir else Ayar.kalite)) + (step if step != 0 else 1),0,5)
-			Ayar.pil = sec == 4
-			Ayar.uyarlanir = sec == 3
-			Ayar.anlik_kalite = -1
-			if not Ayar.pil:
-				Ayar.kalite = (1 if OS.has_feature("mobile") else 2) if Ayar.uyarlanir else sec
-			Ayar.ayar_degisti()
-		"ekranhizi":
-			Ayar.ekran_hizi = wrapi(Ayar.ekran_hizi + (step if step != 0 else 1), 0, EkranHizi.ADLAR.size())
-			Ayar.ayar_degisti()
-		"fpsgoster":
-			Ayar.fps_goster = not Ayar.fps_goster
-			Ayar.ayar_degisti()
-		"sarsinti":
-			Ayar.sarsinti = clampi(_sarsinti_sira() + step, 0, Ayar.SARSINTI_ADLARI.size() - 1) * Ayar.SARSINTI_ADIM
-			Ayar.ayar_degisti()
-		"epimod":
-			Erisim.mod_ayarla(Erisim.mod() != Erisim.MOD_ACIK)      # KAPALI / ÖZEL -> AÇIK, AÇIK -> KAPALI
-			Ayar.ayar_degisti()
-		"flas":
-			Ayar.flas_azalt = wrapi(Ayar.flas_azalt + step, 0, 3)
-			Ayar.ayar_degisti()
-		"yanip":
-			Ayar.yanip_yumusak = not Ayar.yanip_yumusak
-			Ayar.ayar_degisti()
-		"parlak":
-			Ayar.parlak_kisik = not Ayar.parlak_kisik
-			Ayar.ayar_degisti()
-		"arka":
-			Ayar.arka_sakin = not Ayar.arka_sakin
-			Ayar.ayar_degisti()
-		"donma":
-			Ayar.donma = not Ayar.donma
-			Ayar.ayar_degisti()
-		"titresim":
-			Ayar.titresim = not Ayar.titresim
-			Ayar.ayar_degisti()
-			if Ayar.titresim:
-				# denemek için kısa bir titreşim
-				for dev in Input.get_connected_joypads():
-					Input.start_joy_vibration(dev, 0.3, 0.6, 0.25)
-			else:
-				GeriBildirim.durdur()
-		"egitim":
-			if Ayar.egitim and Ayar.egitim_bitti:
-				Ayar.egitim_bitti = false      # start the tasks over
-			else:
-				Ayar.egitim = not Ayar.egitim
-				Ayar.egitim_bitti = false
-			Ayar.ayar_degisti()
-		"karakter":
-			Ayar.karakter = wrapi(Ayar.karakter + step, 0, Ayar.KARAKTER_ADLARI.size())
-			Ayar.ayar_degisti()
-		"dmermi":
-			Ayar.mermi_hizi = clampi(Ayar.mermi_hizi + step, 0, Ayar.MERMI_HIZI_ADLARI.size() - 1)
-			Ayar.ayar_degisti()
-		"isi":
-			Ayar.isi_sistemi = not Ayar.isi_sistemi
-			Ayar.ayar_degisti()
-		"telsiz":
-			Ayar.telsiz = not Ayar.telsiz
-			Ayar.ayar_degisti()
-		"dil":
-			Ayar.dil = "en" if Ayar.dil == "tr" else "tr"
-			Ayar.ayar_degisti()
-			# every text on the page again, in the new language
+	if AyarTablosu.T.has(id):
+		AyarTablosu.degistir(id, step)
+		if id == "dil":      # sayfadaki her yazı yeni dilde
 			var s := satir
 			_sayfa_kur(sayfa)
 			satir = s
-			_guncelle()
-			Ses.play("menu")
-			return
-		_:
-			return
+	else:
+		match id:
+			"k1", "k2":
+				var no := 0 if id == "k1" else 1
+				_kar_ptr[no] = wrapi(int(_kar_ptr[no]) + step, 0, Gorunum.LISTE.size())
+				var kim := str(_kahraman(id).id)
+				if Gorunum.acik_mi(kim):
+					Ayar.gorunum[no] = kim
+					Ayar.gorunum_kayit[no] = kim
+					Ayar.ayar_degisti()
+			"bolum":
+				level_i = wrapi(level_i + step, 0, pickable + 1)
+			"kisi":
+				Ayar.oyuncu_sayisi = 3 - Ayar.oyuncu_sayisi
+				Ayar.ayar_degisti()
+				_sayfa_kur("hazir")
+				satir = 2
+			"zorluk":
+				Ayar.zorluk = wrapi(Ayar.zorluk + step, 0, Ayar.ADLAR.size())
 	Ses.play("menu")
 	_guncelle()
 
 
+func _basla(ne: String) -> void:
+	_ozel = ne
+	Ses.play("start")
+	Ses.stop_song()
+	flas.color.a = 0.85 * GeriBildirim.flas_olcek()
+	cikis = 32 if Dil.dokunmatik else 50
+
+
 func _sec(id: String) -> void:
-	if id=="gunluk":
-		gunluk_ac()
+	if AyarTablosu.T.has(id):
+		_degistir(id, 1)
 		return
-	if id in ["atlas","bolum"]:
-		_atlas_ac()
-		return
-	if id=="konvoy":
-		Ses.play("menu")
-		secim.emit("konvoy")
-		return
-	if id=="lan":
-		secim.emit("lan")
-		return
-	# Mağaza: satın al / tak / çıkar; sonuca göre ses ve alımda ekran parlaması.
-	if id.begins_with("g_"):
-		var gn := Gorunum.satin_al(id.substr(2))
-		Ses.play("weapon" if gn == "alindi" else "hit")
-		if gn == "alindi":
-			flas.color.a = 0.3 * GeriBildirim.flas_olcek()
-		_guncelle()
-		return
-	if id.begins_with("y_"):
-		var ne := Magaza.sec(id.substr(2))
-		Ses.play("weapon" if ne == "alindi" else ("menu" if ne in ["takildi", "cikti"] else "hit"))
-		if ne == "alindi":
-			flas.color.a = 0.3 * GeriBildirim.flas_olcek()
-		_guncelle()
-		return
-	match id:
-		"premium":
+	match id.left(2):
+		"g_", "y_":
 			Ses.play("menu")
-			secim.emit("premium")
-		"magaza":
-			Ses.play("menu")
-			_sayfa_kur("magaza")
-		"basla":
-			# v5.43 (2. tur): oyuncu sayısı seçildi -> OPERASYON HAZIRLIĞI (bölüm, zorluk, karakter)
-			Ses.play("menu")
-			_sayfa_kur("hazir")
-		"diger":
-			Ses.play("menu")
-			_sayfa_kur("diger")
-		"baslat":
-			# kilitli karakter seçiliyse başlamaz (eski KARAKTER SEÇ'te seçim yalnız açıkken kaydedilirdi)
-			if _kilitli_secili():
+			urun = id
+			_sayfa_kur("urun")
+			satir = 1
+			_guncelle()
+			return
+		"m_":
+			if Meydan.kilit(_meydan(id)) > Ayar.acik_bolum:
 				Ses.play("hit")
 				return
-			Ses.play("start")
-			Ses.stop_song()
-			flas.color.a = 0.85 * GeriBildirim.flas_olcek()
-			cikis = 32 if Dil.dokunmatik else 50
-		"cikis":
-			secim.emit("cikis")
-		"testbotu":
-			Ses.play("start")
-			secim.emit("testbotu")
-		"ayarlar":
-			Ses.play("menu")
-			_sayfa_kur("ayar")
-		"modlar":
-			Ses.play("menu")
-			_sayfa_kur("modlar")
-		# Arcade / meydan okuma: başlangıç animasyonu (cikis) bitince `secim`
-		# bu adla yayınlanır (bkz. _cikis_adim). Açılmamış görev seçilemez.
-		"arcade", "hat", "meydan", "tur", "savun":
-			if id=="tur" and Ayar.acik_bolum<21:
-				Ses.play("menu")
-				return
-			if id=="hat" and not YanHat.acik(hat_i):
-				Ses.play("menu")
-				return
-			if id == "meydan" and Meydan.kilit(Meydan.LISTE[meydan_i]) > Ayar.acik_bolum:
-				Ses.play("menu")
-				return
-			_ozel = id
-			Ses.play("start")
-			Ses.stop_song()
-			flas.color.a = 0.85 * GeriBildirim.flas_olcek()
-			cikis = 32 if Dil.dokunmatik else 50
-		"ayar2", "dokun", "ince":
-			Ses.play("menu")
+			meydan_i = int(id.substr(2))
+			_basla("meydan")
+			return
+		"h_":
+			hat_i = int(id.substr(2))
+			if YanHat.acik(hat_i):
+				_basla("hat")
+			else:
+				Ses.play("hit")
+			return
+	Ses.play("menu")
+	match id:
+		"modlar", "enler", "magaza", "ayar", "kontrol", "hakkinda", "teshis", "meydanlar", "hatlar":
 			_sayfa_kur(id)
-		"isik":
-			Ses.play("menu")
-			isik_donus = sayfa
-			_sayfa_kur("isik")
+		"tuslar":
+			_sayfa_kur("kontrol")
+		"oyna", "iki":
+			if id == "iki":
+				Ayar.oyuncu_sayisi = 2
+			_sayfa_kur("hazir")
+			satir = ids.size() - 1
+			_guncelle()
+		"atlas", "bolum":
+			_atlas_ac()
+		"gunluk":
+			gunluk_ac()
+		"gunkosu":
+			gun_kosu_ac()
+		"lan", "kayit", "konvoy", "premium", "testbotu", "cikis", "duzen":
+			secim.emit(id)
+		"dene":
+			_basla("dene")
+		"al":
+			_urun_al()
+		"baslat":
+			if _kilitli_secili():      # kilitli kahramanla başlanmaz
+				Ses.play("hit")
+			else:
+				_basla("")
+		"arcade", "savun", "kosu":
+			_basla(id)
+		"tur", "arti":
+			if Ayar.acik_bolum < 21:
+				Ses.play("hit")
+				return
+			meydan_i = Meydan.LISTE.size() - 1
+			_basla("meydan" if id == "arti" else id)
 		"uyari_devam":
-			Ses.play("menu")
 			_sayfa_kur("giris")
 		"uyari_ayar":
-			Ses.play("menu")
-			isik_donus = "giris"
-			_sayfa_kur("isik")
-		"kontrol":
-			Ses.play("menu")
-			_sayfa_kur("kontrol")
-		"jenerik":
-			Ses.play("menu")
-			_sayfa_kur("jenerik")
-		"enler":
-			Ses.play("menu")
-			enler_sekme = 0
-			_sayfa_kur("enler")
-		"geri":
-			_geri()
+			_sekme_son["ayar"] = 4
+			_isiktan = true
+			_sayfa_kur("ayar")
+		"rapor_gonder", "rapor_kopya":
+			if TelefonOlcum.ornek == null:
+				return
+			if id == "rapor_gonder":
+				TelefonOlcum.ornek.gonder()
+			else:
+				DisplayServer.clipboard_set(TelefonOlcum.ornek.rapor())
+				bilgi.text = "Rapor kopyalandı."
 		_:
 			_degistir(id, 1)
 
 
-## OPERASYON HAZIRLIĞI'nda kilitli bir karakter gösteriliyor mu?
 func _kilitli_secili() -> bool:
-	for k in Ayar.oyuncu_sayisi:
-		if not Gorunum.acik_mi(str(Gorunum.LISTE[_kar_ptr[k]].id)):
-			return true
-	return false
-
-
-## Hangi sayfadan hangisine dönülür (ve dönülen sayfada hangi satır seçili olur).
-const GERI_SAYFA := {
-	"ince": ["dokun","ince"], "dokun": ["ayar", "dokun"],
-	"magaza": ["modlar", "magaza"], "ayar2": ["ayar", "ayar2"], "uyari": ["giris", ""],
-	"enler": ["diger", "enler"], "kontrol": ["diger", "kontrol"], "jenerik": ["diger", "jenerik"],
-	"diger": ["ana", "diger"], "hazir": ["ana", "basla"], "modlar": ["ana", "modlar"], "ayar": ["ana", "ayarlar"],
-}
+	return range(Ayar.oyuncu_sayisi).any(func(k: int) -> bool: return not Gorunum.acik_mi(str(Gorunum.LISTE[_kar_ptr[k]].id)))
 
 
 func _geri() -> void:
@@ -2526,41 +1893,36 @@ func _geri() -> void:
 		_atlas_kapat(-1)
 		return
 	Ses.play("menu")
-	# Ana menüde geri tuşu: imleç ÇIKIŞ satırına atlar (oyundan çıkmaz; çıkış için A / START gerekir)
-	if sayfa == "ana":
+	if sayfa == "ana":      # imleç ÇIKIŞ'a atlar, oyundan çıkmaz
 		satir = ids.size() - 1
 		_guncelle()
 		return
-	if sayfa == "isik":
-		var onceki := isik_donus
-		_sayfa_kur(onceki)
-		if onceki != "giris":
-			satir = maxi(0, ids.find("isik"))
-			_guncelle()
-		return
-	var g: Array = GERI_SAYFA.get(sayfa, ["ana", ""])
+	var g: Array = GERI_SAYFA.get(sayfa, ["ana", "oyna"])
+	if _isiktan:
+		g = ["giris", ""]
+	elif sayfa == "teshis" and _cokmeden:
+		g = ["ana", "oyna"]
+	_isiktan = false
+	_cokmeden = false
 	_sayfa_kur(g[0])
-	if g[1] != "":
-		satir = maxi(0, ids.find(g[1]))
-		_guncelle()
+	satir = maxi(0, ids.find(urun if g[0] == "magaza" and g[1] == "" else g[1]))
+	_guncelle()
 
 
-## Esc: back from a sub page (true); ana sayfada imleç ÇIKIŞ'a atlar (true, oyun kapanmaz);
-## Giriş ekranında Esc ana menüyü açar.
+## Esc: bir önceki sayfa; giriş ekranında ana menüyü açar.
 func esc() -> bool:
-	if cikis > 0:
-		return true
-	if sayfa == "giris":
-		_sayfa_kur("ana")
-		return true
-	_geri()
+	if cikis == 0:
+		if sayfa == "giris":
+			_sayfa_kur("ana")
+		else:
+			_geri()
 	return true
 
 
 func _cikis_adim() -> void:
 	cikis -= 1
-	var yanan: Yazi = etiketler[satir]
-	yanan.visible = Erisim.bit(cikis, 2) == 0
+	if satir >= 0 and satir < etiketler.size():
+		etiketler[satir].visible = Erisim.bit(cikis, 2) == 0
 	karanlik.color.a = clampf((30 - cikis) / 30.0, 0.0, 1.0)
 	if cikis == 0:
 		secim.emit(_ozel if _ozel != "" else "basla")

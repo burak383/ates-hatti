@@ -95,6 +95,26 @@ func oturum() -> bool:
 	bitis = Time.get_ticks_msec()+3300000
 	return true
 
+# Taşıma koduyla gelen kimlik (Yedek.kod_kullan). Oturum açılamazsa eski kimlik yerinde kalır.
+func kimlik_al(d:Dictionary) -> bool:
+	var eski := FileAccess.get_file_as_string(dosya) if FileAccess.file_exists(dosya) else ""
+	var yeni := {"refresh":str(d.refresh),"ad":str(d.get("ad","")).left(16),"avatar":d.get("avatar",0),"kodum":str(d.get("kodum","")),
+		"son":d.son if d.get("son") is Dictionary else {}}
+	if not _oturum_yaz(JSON.stringify(yeni)):
+		return false
+	token = ""
+	if await oturum():
+		return true
+	if eski=="":
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(dosya))
+	else:
+		_oturum_yaz(eski)
+	return false
+
+func _oturum_yaz(metin:String) -> bool:
+	var k := FileAccess.open(dosya,FileAccess.WRITE)
+	return k!=null and k.store_string(metin)
+
 func kayit() -> Dictionary:
 	return {"refresh":yenileme,"ad":ad,"avatar":avatar,"kodum":kodum,"son":son_esler}
 
@@ -104,6 +124,7 @@ func sakla() -> void:
 		if f:
 			f.store_string(JSON.stringify(kayit()))
 
+# Hesap başına tek arkadaş kodu: kod ile profil birlikte yazılır. Kurallar henüz dağıtılmadıysa eski yol çalışır.
 func kisa_kod() -> void:
 	if kodum!="":
 		return
@@ -113,10 +134,16 @@ func kisa_kod() -> void:
 	else:
 		for i in 4:
 			var k := Crypto.new().generate_random_bytes(4).hex_encode().to_upper()
-			if await yaz("codes/"+k,uid):
+			if await toplu({"codes/"+k:uid,"players/"+uid:profil(k)}) or await yaz("codes/"+k,uid):
 				kodum = k
 				break
 	sakla()
+
+func profil(kod:String) -> Dictionary:
+	var p := {"name":ad,"avatar":avatar,"game":oyunda,"at":{".sv":"timestamp"}}
+	if kod!="":
+		p.code = kod
+	return p
 
 func istek(yol:String,metot:=HTTPClient.METHOD_GET,veri=null) -> Dictionary:
 	if not await oturum():
@@ -124,7 +151,7 @@ func istek(yol:String,metot:=HTTPClient.METHOD_GET,veri=null) -> Dictionary:
 	var url := taban+"/"+yol+".json?"+("ns=demo-ates830-default-rtdb&" if test else "")+"auth="+token.uri_encode()
 	if yol=="public":
 		url += "&orderBy=%22at%22&limitToLast=30"
-	var r := await _http(url,metot,JSON.stringify(veri) if metot==HTTPClient.METHOD_PUT else "")
+	var r := await _http(url,metot,JSON.stringify(veri) if veri!=null else "")
 	if not r.ok:
 		hata = "İşlem başarısız. Bağlantıyı ve kodu kontrol et. (%d)"%r.code
 	return r
@@ -132,6 +159,10 @@ func istek(yol:String,metot:=HTTPClient.METHOD_GET,veri=null) -> Dictionary:
 func yaz(yol:String,v) -> bool:
 	var r := await istek(yol,HTTPClient.METHOD_PUT,v)
 	return r.ok
+
+# Birden çok yolu tek işlemde yazar (null siler).
+func toplu(v:Dictionary) -> bool:
+	return (await istek("",HTTPClient.METHOD_PATCH,v)).ok
 
 func sil(yol:String) -> bool:
 	var r := await istek(yol,HTTPClient.METHOD_DELETE)
@@ -153,6 +184,10 @@ func hesap_sil() -> bool:
 
 func _hesabi_kaldir() -> bool:
 	var kim := uid
+	# Dünya sıralamasındaki koşular ve bulut yedeği de silinir; uç hiç kurulmadıysa (404, 503) silinecek kayıt yoktur.
+	for uc in ["/kosu/sil","/yedek/sil"]:
+		if (not test or OS.get_cmdline_user_args().has("--sunucu-adres")) and not int((await Sunucu.istek(uc)).kod) in [200,404,503]:
+			return false
 	var silinecek := {"players/"+kim:null}
 	var esler := {}
 	var kok := ".json?"+("ns=demo-ates830-default-rtdb&" if test else "")+"auth="+token.uri_encode()
@@ -178,14 +213,17 @@ func _hesabi_kaldir() -> bool:
 				silinecek[yol+"/"+kod]=null
 				if yol=="rooms":
 					silinecek["public/"+kod]=null
-	var kayitlar := await _http(taban+"/"+kok,HTTPClient.METHOD_PATCH,JSON.stringify(silinecek))
-	if not kayitlar.ok:
+	if await oku("owner/"+kim) is String:
+		silinecek["owner/"+kim]=null
+	if not await toplu(silinecek):
 		return false
 	kodum=""
 	son_esler.clear()
 	sakla()
 	var hesap := await _http(auth.replace(":signUp",":delete")+"?key="+anahtar,HTTPClient.METHOD_POST,JSON.stringify({"idToken":token}))
-	if not hesap.ok:
+	# Sunucu, girişi eski olan kimliği silmeyi 400 ile reddedebilir; anonim oyuncu yeniden giriş yapamaz.
+	# Kayıtların hepsi yukarıda silindi: boş kimlik unutulur, oyuncu silme ekranında takılıp kalmaz.
+	if not hesap.ok and hesap.code!=400:
 		return false
 	if dosya!="" and FileAccess.file_exists(dosya):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(dosya))
@@ -205,10 +243,7 @@ func nabiz() -> bool:
 	await kisa_kod()
 	if siliniyor or uid=="":
 		return false
-	var p := {"name":ad,"avatar":avatar,"game":oyunda,"at":{".sv":"timestamp"}}
-	if kodum!="":
-		p.code = kodum
-	return await yaz("players/"+uid,p)
+	return await yaz("players/"+uid,profil(kodum))
 
 func arkadas(kim:String,kabul:=false) -> bool:
 	if RegEx.create_from_string("^[A-Fa-f0-9]{8}$").search(kim):
@@ -233,9 +268,15 @@ func cikar(kim:String) -> void:
 	await sil("requests/"+uid+"/"+kim)
 	await sil("invites/"+uid+"/"+kim)
 
+# Hesap başına tek oda: açık kalmış eski oda yenisiyle aynı işlemde silinir.
 func oda() -> String:
+	var eski = await oku("owner/"+uid)
+	var bos := {}
+	if eski is String and await oku("rooms/"+eski+"/host")==uid:
+		bos = {"rooms/"+eski:null,"public/"+eski:null}
 	for i in 3:
 		var kod := str(100000+Crypto.new().generate_random_bytes(4).decode_u32(0)%900000)
-		if await yaz("rooms/"+kod,{"host":uid,"at":{".sv":"timestamp"}}):
+		var v := {"host":uid,"at":{".sv":"timestamp"}}
+		if await toplu(bos.merged({"owner/"+uid:kod,"rooms/"+kod:v},true)) or await yaz("rooms/"+kod,v):
 			return kod
 	return ""

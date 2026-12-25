@@ -5,20 +5,12 @@ const HD = preload("res://oyun/oyuncu/hd_komando.gd")
 # Eski sahnenin ayak çapasını ve taşıyıcı düğümün hareketini koru.
 static func goster(sp: Sprite2D, kim: String, n: int, sol := false, boy := 36.0, kilit := false, nefes := 0.0) -> bool:
 	var hd := sp.get_node_or_null("VitrinHD") as HD
-	if Ayar.evren != 64:
-		sp.self_modulate = Color.WHITE
-		if hd:
-			hd.hide()
-		return false
 	if not hd:
 		hd = HD.new()
 		hd.name = "VitrinHD"
 		sp.add_child(hd)
 	sp.self_modulate = Color.TRANSPARENT
-	if hd.kim != kim:
-		hd.kim = kim
-		hd.material.set_shader_parameter("ton", Color(HD.COLOURS.get(kim,"ff392b")))
-		hd.material.set_shader_parameter("ozgun",kim=="kizil")
+	hd.giy(kim)
 	hd.modulate = Color(0.14,0.14,0.18) if kilit else Color.WHITE
 	var once := hd.texture
 	if n >= 16:

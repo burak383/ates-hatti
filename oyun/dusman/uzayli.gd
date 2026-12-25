@@ -12,7 +12,7 @@ var _hazir := 0
 
 func _draw() -> void:
 	if not olu and _hazir>0:
-		preload("res://oyun/dusman/takim.gd").hamle_isareti(self,-1.0 if _sola else 1.0,_hazir)
+		Takim.hamle_isareti(self,-1.0 if _sola else 1.0,_hazir)
 
 
 func kur() -> void:
@@ -39,12 +39,13 @@ func davran(delta: float) -> void:
 		return
 	if _hazir>0:
 		_hazir -= 1
-		if Ayar.evren == 64:
-			anahtar = "uzayli_hazir"
+		anahtar = "uzayli_hazir"
 		queue_redraw()
 		yuru(0.,0.,delta,15.,G)
 		if _hazir==0 and is_on_floor():
 			_havada = true
+			if o:
+				_sola = Takim.ongoru(self, o, 0.4).x < global_position.x      # 12.28: üstünden atlayanın ineceği yana
 			velocity = Vector2((-1.0 if _sola else 1.0) * 120.0, -216.0)
 			dunya.ses("creature_jump")
 		return

@@ -13,58 +13,510 @@
 	"saldiri_yay": 13.0,
 	"saldiri_tut": 0.3,
 	"kemikler": [
-		{"ad": "kok", "ebeveyn": "", "konum": [77, 120], "aci": 90, "bas_ofset": -50, "uzunluk": 105, "etki": 30},
-		{"ad": "gogus", "ebeveyn": "kok", "konum": [78, 90], "aci": -90, "uzunluk": 50, "etki": 22},
-		{"ad": "beyin", "ebeveyn": "gogus", "konum": [80, 52], "aci": -90, "uzunluk": 24, "etki": 17},
-		{"ad": "kol_s", "ebeveyn": "gogus", "konum": [34, 58], "aci": 100, "uzunluk": 56, "etki": 15},
-		{"ad": "kol_r", "ebeveyn": "gogus", "konum": [122, 58], "aci": 80, "uzunluk": 56, "etki": 15},
-		{"ad": "bacak_s", "ebeveyn": "kok", "konum": [52, 108], "aci": 100, "uzunluk": 42, "etki": 15},
-		{"ad": "bacak_r", "ebeveyn": "kok", "konum": [108, 108], "aci": 80, "uzunluk": 42, "etki": 15}
+		{
+			"ad": "kok",
+			"ebeveyn": "",
+			"konum": [
+				77,
+				120
+			],
+			"aci": 90,
+			"bas_ofset": -50,
+			"uzunluk": 105,
+			"etki": 30
+		},
+		{
+			"ad": "gogus",
+			"ebeveyn": "kok",
+			"konum": [
+				78,
+				90
+			],
+			"aci": -90,
+			"uzunluk": 50,
+			"etki": 22
+		},
+		{
+			"ad": "beyin",
+			"ebeveyn": "gogus",
+			"konum": [
+				80,
+				52
+			],
+			"aci": -90,
+			"uzunluk": 24,
+			"etki": 17
+		},
+		{
+			"ad": "kol_s",
+			"ebeveyn": "gogus",
+			"konum": [
+				34,
+				58
+			],
+			"aci": 100,
+			"uzunluk": 56,
+			"etki": 15
+		},
+		{
+			"ad": "kol_r",
+			"ebeveyn": "gogus",
+			"konum": [
+				122,
+				58
+			],
+			"aci": 80,
+			"uzunluk": 56,
+			"etki": 15
+		},
+		{
+			"ad": "bacak_s",
+			"ebeveyn": "kok",
+			"konum": [
+				52,
+				108
+			],
+			"aci": 100,
+			"uzunluk": 42,
+			"etki": 15
+		},
+		{
+			"ad": "bacak_r",
+			"ebeveyn": "kok",
+			"konum": [
+				108,
+				108
+			],
+			"aci": 80,
+			"uzunluk": 42,
+			"etki": 15
+		}
 	],
 	"hareket": {
 		"bekle": {
-			"kok": [{"y": 0.9, "f": 0.6}, {"sy": 0.008, "f": 0.6}],
-			"gogus": [{"rot": 0.8, "f": 0.3, "faz": 0.1}, {"sy": 0.012, "f": 0.6}],
-			"beyin": [{"sx": 0.04, "sy": 0.05, "f": 0.9}, {"y": 0.6, "f": 0.6, "faz": 0.3}],
-			"kol_s": {"rot": 3.0, "f": 0.45},
-			"kol_r": {"rot": -3.0, "f": 0.45, "faz": 0.5},
-			"bacak_s": {"rot": 0.8, "f": 0.5, "faz": 0.2},
-			"bacak_r": {"rot": -0.8, "f": 0.5, "faz": 0.7}
+			"kok": [
+				{
+					"y": 0.9,
+					"f": 0.6
+				},
+				{
+					"sy": 0.008,
+					"f": 0.6
+				}
+			],
+			"gogus": [
+				{
+					"rot": 0.8,
+					"f": 0.3,
+					"faz": 0.1
+				},
+				{
+					"sy": 0.012,
+					"f": 0.6
+				}
+			],
+			"beyin": [
+				{
+					"sx": 0.04,
+					"sy": 0.05,
+					"f": 0.9
+				},
+				{
+					"y": 0.6,
+					"f": 0.6,
+					"faz": 0.3
+				}
+			],
+			"kol_s": {
+				"rot": 3.0,
+				"f": 0.45
+			},
+			"kol_r": {
+				"rot": -3.0,
+				"f": 0.45,
+				"faz": 0.5
+			},
+			"bacak_s": {
+				"rot": 0.8,
+				"f": 0.5,
+				"faz": 0.2
+			},
+			"bacak_r": {
+				"rot": -0.8,
+				"f": 0.5,
+				"faz": 0.7
+			}
 		},
 		"yuru": {
-			"kok": [{"y": 1.8, "f": 2, "k": "a"}, {"rot": 1.2, "f": 1, "k": "a"}],
-			"gogus": {"rot": 1.6, "f": 1, "faz": 0.25, "k": "a"},
-			"beyin": {"sx": 0.04, "sy": 0.05, "f": 2, "faz": 0.1, "k": "a"},
-			"kol_s": {"rot": 9.0, "f": 1, "k": "a"},
-			"kol_r": {"rot": 9.0, "f": 1, "faz": 0.5, "k": "a"},
-			"bacak_s": {"rot": 8.0, "f": 1, "faz": 0.5, "k": "a"},
-			"bacak_r": {"rot": 8.0, "f": 1, "k": "a"}
+			"kok": [
+				{
+					"y": 1.8,
+					"f": 2,
+					"k": "a"
+				},
+				{
+					"rot": 1.2,
+					"f": 1,
+					"k": "a"
+				}
+			],
+			"gogus": {
+				"rot": 1.6,
+				"f": 1,
+				"faz": 0.25,
+				"k": "a"
+			},
+			"beyin": {
+				"sx": 0.04,
+				"sy": 0.05,
+				"f": 2,
+				"faz": 0.1,
+				"k": "a"
+			},
+			"kol_s": {
+				"rot": 9.0,
+				"f": 1,
+				"k": "a"
+			},
+			"kol_r": {
+				"rot": 9.0,
+				"f": 1,
+				"faz": 0.5,
+				"k": "a"
+			},
+			"bacak_s": {
+				"rot": 8.0,
+				"f": 1,
+				"faz": 0.5,
+				"k": "a"
+			},
+			"bacak_r": {
+				"rot": 8.0,
+				"f": 1,
+				"k": "a"
+			}
 		},
 		"hava": {},
 		"saldiri": {
-			"kok": [{"y": 2.5, "sy": -0.025}],
-			"gogus": {"rot": 2.0, "y": 2.0},
-			"beyin": {"sx": 0.1, "sy": 0.1},
-			"kol_s": {"rot": -16.0},
-			"kol_r": {"rot": 16.0},
-			"bacak_s": {"rot": -2.0},
-			"bacak_r": {"rot": 2.0}
+			"kok": [
+				{
+					"y": 2.5,
+					"sy": -0.025
+				}
+			],
+			"gogus": {
+				"rot": 2.0,
+				"y": 2.0
+			},
+			"beyin": {
+				"sx": 0.1,
+				"sy": 0.1
+			},
+			"kol_s": {
+				"rot": -16.0
+			},
+			"kol_r": {
+				"rot": 16.0
+			},
+			"bacak_s": {
+				"rot": -2.0
+			},
+			"bacak_r": {
+				"rot": 2.0
+			}
 		},
 		"isabet": {
-			"kok": {"y": 1.6, "sy": -0.04, "sx": 0.025},
-			"gogus": {"rot": -2.0},
-			"beyin": {"sx": -0.05, "sy": -0.08},
-			"kol_s": {"rot": 5.0},
-			"kol_r": {"rot": -5.0}
+			"kok": {
+				"y": 1.6,
+				"sy": -0.04,
+				"sx": 0.025
+			},
+			"gogus": {
+				"rot": -2.0
+			},
+			"beyin": {
+				"sx": -0.05,
+				"sy": -0.08
+			},
+			"kol_s": {
+				"rot": 5.0
+			},
+			"kol_r": {
+				"rot": -5.0
+			}
 		},
 		"olum": {
-			"kok": [{"y": 10.0, "sy": -0.1, "rot": 3.0}, {"rot": 2.0, "f": 3.0, "k": "y"}, {"x": 2.0, "f": 4.0, "k": "y"}],
-			"gogus": [{"rot": 4.0, "y": 4.0}, {"rot": 3.0, "f": 3.5, "k": "y"}],
-			"beyin": [{"sx": 0.08, "sy": -0.15}, {"sx": 0.04, "sy": 0.05, "f": 5.0, "k": "y"}],
-			"kol_s": [{"rot": 20.0}, {"rot": 7.0, "f": 3.0, "k": "y"}],
-			"kol_r": [{"rot": -20.0}, {"rot": 7.0, "f": 3.2, "faz": 0.4, "k": "y"}],
-			"bacak_s": {"rot": -6.0},
-			"bacak_r": {"rot": 6.0}
+			"kok": [
+				{
+					"y": 10.0,
+					"sy": -0.1,
+					"rot": 3.0
+				},
+				{
+					"rot": 2.0,
+					"f": 3.0,
+					"k": "y"
+				},
+				{
+					"x": 2.0,
+					"f": 4.0,
+					"k": "y"
+				}
+			],
+			"gogus": [
+				{
+					"rot": 4.0,
+					"y": 4.0
+				},
+				{
+					"rot": 3.0,
+					"f": 3.5,
+					"k": "y"
+				}
+			],
+			"beyin": [
+				{
+					"sx": 0.08,
+					"sy": -0.15
+				},
+				{
+					"sx": 0.04,
+					"sy": 0.05,
+					"f": 5.0,
+					"k": "y"
+				}
+			],
+			"kol_s": [
+				{
+					"rot": 20.0
+				},
+				{
+					"rot": 7.0,
+					"f": 3.0,
+					"k": "y"
+				}
+			],
+			"kol_r": [
+				{
+					"rot": -20.0
+				},
+				{
+					"rot": 7.0,
+					"f": 3.2,
+					"faz": 0.4,
+					"k": "y"
+				}
+			],
+			"bacak_s": {
+				"rot": -6.0
+			},
+			"bacak_r": {
+				"rot": 6.0
+			}
+		},
+		"hazirla_keseler": {
+			"kok": {
+				"y": 6
+			},
+			"gogus": {
+				"rot": 9,
+				"y": 3
+			},
+			"beyin": {
+				"y": 3,
+				"sx": 0.1,
+				"sy": -0.16
+			},
+			"bacak_s": {
+				"rot": 10,
+				"sy": -0.16
+			},
+			"bacak_r": {
+				"rot": -10,
+				"sy": -0.16
+			}
+		},
+		"saldiri_keseler": {
+			"kok": {
+				"y": -3
+			},
+			"gogus": {
+				"rot": -8,
+				"y": -2
+			},
+			"beyin": {
+				"y": -4,
+				"sx": -0.06,
+				"sy": 0.24
+			},
+			"kol_s": {
+				"rot": 26
+			},
+			"kol_r": {
+				"rot": -26
+			}
+		},
+		"hazirla_ates": {
+			"gogus": {
+				"rot": -5
+			},
+			"kol_r": {
+				"rot": 16
+			}
+		},
+		"saldiri_ates": {
+			"gogus": {
+				"rot": 6,
+				"x": 3
+			},
+			"kol_r": {
+				"rot": -36
+			}
+		},
+		"hazirla_bomba": {
+			"gogus": {
+				"rot": 6,
+				"y": 2
+			},
+			"beyin": {
+				"y": 2,
+				"sx": 0.06,
+				"sy": -0.1
+			}
+		},
+		"saldiri_bomba": {
+			"gogus": {
+				"rot": -6
+			},
+			"beyin": {
+				"y": -3,
+				"sx": -0.04,
+				"sy": 0.16
+			}
+		},
+		"hazirla_yelpaze": {
+			"kol_s": {
+				"rot": -16
+			},
+			"kol_r": {
+				"rot": 16
+			}
+		},
+		"saldiri_yelpaze": {
+			"kol_s": {
+				"rot": 38
+			},
+			"kol_r": {
+				"rot": -38
+			},
+			"gogus": {
+				"y": -3,
+				"sx": 0.04,
+				"sy": 0.03
+			}
+		},
+		"hazirla_hucum": {
+			"kok": {
+				"x": -5,
+				"y": 5
+			},
+			"gogus": {
+				"rot": 10
+			},
+			"kol_s": {
+				"rot": 28
+			},
+			"kol_r": {
+				"rot": 22
+			}
+		},
+		"saldiri_hucum": {
+			"kok": {
+				"rot": 2,
+				"x": 5
+			},
+			"gogus": {
+				"rot": 14
+			},
+			"kol_s": {
+				"rot": 36
+			},
+			"kol_r": {
+				"rot": -22
+			}
+		},
+		"hazirla_sicra": {
+			"kok": {
+				"y": 11
+			},
+			"gogus": {
+				"rot": 6,
+				"sy": -0.06
+			},
+			"bacak_s": {
+				"rot": 16,
+				"sy": -0.3
+			},
+			"bacak_r": {
+				"rot": -16,
+				"sy": -0.3
+			}
+		},
+		"hazirla_kukre": {
+			"kok": {
+				"y": 7
+			},
+			"beyin": {
+				"y": 2,
+				"sx": -0.08,
+				"sy": -0.1
+			}
+		},
+		"saldiri_kukre": {
+			"gogus": {
+				"rot": -9,
+				"y": -2,
+				"sx": 0.05,
+				"sy": 0.04
+			},
+			"beyin": [
+				{
+					"y": -3,
+					"sx": 0.12,
+					"sy": 0.16
+				},
+				{
+					"sx": 0.05,
+					"sy": 0.05,
+					"f": 5
+				}
+			],
+			"kol_s": {
+				"rot": 46
+			},
+			"kol_r": {
+				"rot": -46
+			}
+		},
+		"hazirla_rest": {
+			"beyin": {
+				"sx": 0.06,
+				"sy": 0.09,
+				"f": 1.6
+			},
+			"kol_r": {
+				"rot": -14,
+				"f": 1.3
+			},
+			"gogus": {
+				"rot": 3,
+				"f": 0.8
+			}
 		}
+	},
+	"tut": {
+		"saldiri_keseler": 0.35,
+		"saldiri_hucum": 0.9,
+		"saldiri_kukre": 0.8
 	}
 }

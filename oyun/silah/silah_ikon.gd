@@ -150,7 +150,7 @@ const KUTU := {
 
 ## `ad` simgesini `p` (sol üst) noktasına, `olcek` piksel büyüklüğünde çizer.
 static func ciz(ci: CanvasItem, ad: String, p: Vector2, renk: Color, olcek := 1.0, golge := true) -> void:
-	if Ayar.evren == 64 and (ad in SILAH or ad in HD_BONUS):
+	if (ad in SILAH or ad in HD_BONUS):
 		hd_ciz(ci,ad,Rect2(p,Vector2.ONE*9.0*olcek))
 		return
 	var d: Array = DESEN.get(ad, DESEN.normal)
@@ -175,10 +175,6 @@ static func ciz(ci: CanvasItem, ad: String, p: Vector2, renk: Color, olcek := 1.
 ## diğerleri (simsek, sekme, özellikler) eski 9x9 desenle çizilir.
 const RESIM_DIR := "res://assets/v543/silah/"
 static var _resim := {}
-
-
-static func resim_var(ad: String) -> bool:
-	return resim(ad) != null
 
 
 static func resim(ad: String) -> Texture2D:

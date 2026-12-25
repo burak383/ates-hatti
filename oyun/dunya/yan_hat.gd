@@ -26,7 +26,7 @@ var etiket: Array = []
 
 static func gorev(i:int) -> Dictionary:
 	var h: Dictionary = HATLAR[i]
-	return {"id":h.id,"hat":i,"ad":h.en if Dil.ingilizce() else h.ad,"silah":h.silah,"seviye":2,
+	return {"id":h.id,"hat":i,"ad":Dil.iki(h.ad, h.en),"silah":h.silah,"seviye":2,
 			"bolum":1,"bas":0,"hedef":120,"sure":h.sure}
 
 
@@ -37,11 +37,11 @@ static func acik(i:int) -> bool:
 static func bilgi(i:int) -> String:
 	var g := gorev(i)
 	if not acik(i):
-		return g.ad+"\n"+(("Finish %s first." if Dil.ingilizce() else "Önce %s hattını bitir.") % gorev(i-1).ad)
+		return g.ad+"\n"+(Dil.cevir("Önce %s hattını bitir.") % gorev(i-1).ad)
 	var zaman := ""
 	if Ayar.madalyalar.has(g.id):
 		zaman = "   "+Meydan.sure_yazi(Ayar.madalyalar[g.id].sure)
-	return g.ad+zaman+"\n"+("Run below or cross all three upper markers for a shortcut." if Dil.ingilizce() else "Alt yoldan koş veya kestirme için üstteki üç işareti sırayla geç.")
+	return g.ad+zaman+"\n"+Dil.cevir("Alt yoldan koş veya kestirme için üstteki üç işareti sırayla geç.")
 
 
 # Arka plan, dekor ve çarpışma aynı tanımdan üretilir. Eni 27 olan
@@ -103,11 +103,11 @@ func _yaz() -> void:
 	for i in 3:
 		var y = etiket[i]
 		y.color = Color("b8ff8a") if say>i else RENK[i]
-		y.text = "OK" if say>i else ("SİNYAL %d"%(i+1) if not Dil.ingilizce() else "SIGNAL %d"%(i+1))
+		y.text = "OK" if say>i else "SİNYAL %d"%(i+1)
 		if i>say:
-			y.text = "%d/3"%int(say) if i==2 else ("SİNYAL %d"%(i+1) if not Dil.ingilizce() else "SIGNAL %d"%(i+1))
+			y.text = "%d/3"%int(say) if i==2 else "SİNYAL %d"%(i+1)
 			y.color = Color("d9d4de")
-	etiket[3].text = "EXIT" if Dil.ingilizce() else "ÇIKIŞ"
+	etiket[3].text = Dil.cevir("ÇIKIŞ")
 	etiket[3].color = Color("b8ff8a")
 	queue_redraw()
 

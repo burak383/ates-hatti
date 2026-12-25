@@ -30,7 +30,34 @@ func kur() -> void:
 	yere_otur()
 
 
+## 12.28: oyuncu dibine girince elinde bomba beklemez, geriye sıçrar.
+var _sek := 0
+var _sek_yon := 0.0
+var _sek_ara := 0
+const SEK := 18
+const SEK_YOL := 30.0
+
+func _geri_sicra() -> bool:
+	_sek_ara = maxi(0, _sek_ara - 1)
+	if _sek == 0:
+		var o = en_yakin_oyuncu()
+		if o == null or _sek_ara > 0 or _bomba_t >= 0 or absf(o.global_position.x - global_position.x) > 52 or absf(o.global_position.y - global_position.y - 15) > 24:
+			return false
+		_sek_yon = 1.0 if o.global_position.x < global_position.x else -1.0
+		if not Takim.guvenli(self, _sek_yon, SEK_YOL):
+			_sek_ara = 20
+			return false
+		_sek = SEK
+		_sek_ara = ates_arasi(90)
+	_sek -= 1
+	# yay: çıkış ve iniş aynı yükseklikte (Takim.guvenli düz zemini doğruladı)
+	global_position += Vector2(_sek_yon * SEK_YOL / SEK, -10.0 * (sin(PI * _sek / SEK) - sin(PI * (_sek + 1.0) / SEK)))
+	return true
+
+
 func davran(_delta: float) -> void:
+	if _geri_sicra():
+		return
 	kod_attr = 0x01 | (0x40 if oyuncu_solda() else 0)
 	kod = 0x27
 	var yeni := Sprites.has(dunya.dusman_seti + "_bomba_0")

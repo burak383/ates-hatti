@@ -91,17 +91,7 @@ class Cubuk extends Node2D:
 
 
 func _ready() -> void:
-	var gok := ColorRect.new()
-	gok.color = Color(0.04, 0.02, 0.09)
-	gok.size = Vector2(W, H)
-	add_child(gok)
-	for l in [["gok", 0], ["daglar", 118], ["tepeler", 150]]:
-		var s := Sprite2D.new()
-		s.texture = load("res://assets/bg/%s.png" % l[0])
-		s.centered = false
-		s.position = Vector2(0, l[1])
-		s.modulate = Color(0.45, 0.4, 0.55)
-		add_child(s)
+	add_child(CizHD.fon(1, Color(0.35, 0.33, 0.45)))
 	var baslik := _yazi("KONTROLLER", Vector2(ORTA, 6), SARI, true)
 	baslik.golge = true
 	var gen := 410.0 if iki else 330.0
@@ -147,8 +137,8 @@ func _ready() -> void:
 		_yazi("ISI: silah kızınca sert vurur. Kilitlenince YEŞİLDE ATEŞ: dalga!", Vector2(ORTA, 186), Color("ffc890"))
 	else:
 		_yazi("Merdivene yukarı basarak tutun, zıplayınca bırakırsın.", Vector2(ORTA, 186), Color("bfe8c8"))
-	var degis := ("WEAPON" if Dil.ingilizce() else "SİLAH") if Dil.dokunmatik else "SELECT"
-	var komut := "%s + FIRE: UP SNIPER / DOWN PLASMA" if Dil.ingilizce() else "%s + ATEŞ: YUKARI KESKİN / AŞAĞI PLAZMA"
+	var degis := Dil.cevir("SİLAH") if Dil.dokunmatik else "SELECT"
+	var komut := Dil.cevir("%s + ATEŞ: YUKARI KESKİN / AŞAĞI PLAZMA")
 	_yazi(komut % degis,Vector2(ORTA,197),Color("83f0ed"))
 	_cubuk = Cubuk.new()
 	_cubuk.position = Vector2(ORTA - 110, 208)

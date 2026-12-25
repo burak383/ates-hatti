@@ -10,7 +10,7 @@ var level
 
 func kur(lv) -> void:
 	level = lv
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if Ayar.evren == 64 else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	merdiven = Sprites.mekanik("merdiven")
 	ip = Sprites.mekanik("ip")
 	queue_redraw()

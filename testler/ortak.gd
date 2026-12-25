@@ -46,13 +46,13 @@ func _denetle() -> void:
 	Ayar.gorunum[0] = kayitli
 	var sahneler := {}
 	var takip = preload("res://oyun/dunya/takip.gd").new()
-	for i in 21:
+	for i in 27:
 		var veri: Array = takip.SAHNELER[i]
 		takip.rota = veri[2]
 		sahneler[veri[0]] = true
 		dene(takip.manevra(72).is_finite() and veri[1] in [3,4,5],"takip %d"%(i+1))
 	takip.free()
-	dene(sahneler.size()==21,"21 kargo görevi")
+	dene(sahneler.size()==27,"27 kargo görevi")
 	var pozlar := {}
 	for uzaklik in KosFaz.DONGU:
 		pozlar[OyuncuGorunum.kos_pozu(uzaklik,0)] = true
@@ -206,7 +206,7 @@ func _denetle() -> void:
 	p.tabanca.kilit = 0.5
 	p.atil_bekleme = 1.0
 	for kod in ["komando","hayalet","muhendis","kamuflaj","mor","oncu07","kizil","mavi"]:
-		p.aktif_son = d.frame-720
+		p.aktif_son = d.frame-Kahraman.bekleme(kod)
 		dene(p.aktif_saldiri(kod) and not p.aktif_saldiri(kod),"aktif saldırı "+kod)
 	dene(p.izli_fisek >= 3 and p.atil_bekleme == 0.0 and p.ikinci_atil,"uzmanlık: izli, yenileme ve çift atılma")
 	dene(p.tabanca.isi <= 45 and p.tabanca.kilit == 0.0 and p.tabanca.guc >= 2.0,"uzmanlık: ısı ve güç")

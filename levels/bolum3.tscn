@@ -2,13 +2,6 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_vye04"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_l03wu"]
-[ext_resource type="Texture2D" path="res://assets/magma/bg/kanyon_gok.png" id="3_koe1e"]
-[ext_resource type="Texture2D" path="res://assets/magma/bg/kanyon_mesa.png" id="4_shex5"]
-[ext_resource type="Texture2D" path="res://assets/magma/bg/kanyon_us.png" id="5_ty2j8"]
-[ext_resource type="Texture2D" path="res://assets/magma/bg/saft_duvar.png" id="6_ouywo"]
-[ext_resource type="Texture2D" path="res://assets/magma/bg/saft_kiris.png" id="7_4lkys"]
-[ext_resource type="Texture2D" path="res://assets/magma/bg/reaktor_doku.png" id="8_6cix1"]
-[ext_resource type="Texture2D" path="res://assets/magma/bg/reaktor_isik.png" id="9_dgpga"]
 [ext_resource type="TileSet" path="res://assets/magma/tiles.tres" id="10_upwcu"]
 [ext_resource type="Texture2D" path="res://assets/cevre/cevre.png" id="11_p16nt"]
 [ext_resource type="Texture2D" path="res://assets/cevre/kaya_kucuk.png" id="12_5f4lu"]
@@ -25,57 +18,9 @@ dusman_seti = "m"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array(1568, 2016)
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=992517736]
+[node name="ArkaPlan" type="Node" parent="." unique_id=992517736]
 script = ExtResource("2_l03wu")
 metadata/bolgeler = [["kanyon", 0], ["saft", 1536], ["reaktor", 2528]]
-
-[node name="Kanyon Gok" type="Sprite2D" parent="ArkaPlan" unique_id=1502604333]
-texture = ExtResource("3_koe1e")
-centered = false
-metadata/hiz = Vector2(0, 0)
-metadata/bolge = "kanyon"
-
-[node name="Kanyon Mesa" type="Sprite2D" parent="ArkaPlan" unique_id=1389987965]
-position = Vector2(0, 96)
-texture = ExtResource("4_shex5")
-centered = false
-metadata/hiz = Vector2(0.08, 0.05)
-metadata/bolge = "kanyon"
-
-[node name="Kanyon Us" type="Sprite2D" parent="ArkaPlan" unique_id=813140714]
-position = Vector2(0, 150)
-texture = ExtResource("5_ty2j8")
-centered = false
-metadata/hiz = Vector2(0.25, 0.12)
-metadata/bolge = "kanyon"
-
-[node name="Saft Duvar" type="Sprite2D" parent="ArkaPlan" unique_id=1838624431]
-texture = ExtResource("6_ouywo")
-centered = false
-metadata/hiz = Vector2(0.2, 0.2)
-metadata/bolge = "saft"
-metadata/dikey = true
-
-[node name="Saft Kiris" type="Sprite2D" parent="ArkaPlan" unique_id=1095832394]
-texture = ExtResource("7_4lkys")
-centered = false
-metadata/hiz = Vector2(0.45, 0.45)
-metadata/bolge = "saft"
-metadata/dikey = true
-
-[node name="Reaktor Doku" type="Sprite2D" parent="ArkaPlan" unique_id=614188867]
-texture = ExtResource("8_6cix1")
-centered = false
-metadata/hiz = Vector2(0.15, 0.15)
-metadata/bolge = "reaktor"
-metadata/dikey = true
-
-[node name="Reaktor Isik" type="Sprite2D" parent="ArkaPlan" unique_id=1988207807]
-position = Vector2(0, 120)
-texture = ExtResource("9_dgpga")
-centered = false
-metadata/hiz = Vector2(0, 0)
-metadata/bolge = "reaktor"
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=1362023654]
 position = Vector2(0, 6)

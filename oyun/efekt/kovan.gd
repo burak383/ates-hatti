@@ -117,21 +117,8 @@ func _draw() -> void:
 		var yon := Vector2.from_angle(float(k[2]))
 		var p: Vector2 = (k[0] as Vector2).floor()
 		var gri := Color(1, 1, 1, a)
-		if Ayar.evren == 64:
-			var q: Vector2 = k[0]
-			var u := yon * (1.7 if bool(k[6]) else 1.4)
-			draw_line(q - u, q + u, (KIRMIZI if bool(k[6]) else PIRINC_KOYU) * gri, 1.3, true)
-			draw_line(q - u, q - u * 0.35, PIRINC * gri, 1.3, true)
-			draw_line(q - u + u.orthogonal() * 0.2, q + u * 0.7 + u.orthogonal() * 0.2, Color(1, 0.95, 0.75, a * 0.7), 0.4, true)
-			continue
-		var ucu := (yon).round()
-		if ucu == Vector2.ZERO:
-			ucu = Vector2.RIGHT
-		if bool(k[6]):
-			# yayılım: kırmızı gövde, pirinç dip
-			draw_rect(Rect2(p, Vector2.ONE), KIRMIZI * gri)
-			draw_rect(Rect2(p + ucu, Vector2.ONE), KIRMIZI * gri)
-			draw_rect(Rect2(p - ucu, Vector2.ONE), PIRINC * gri)
-		else:
-			draw_rect(Rect2(p, Vector2.ONE), PIRINC * gri)
-			draw_rect(Rect2(p + ucu, Vector2.ONE), PIRINC_KOYU * gri)
+		var q: Vector2 = k[0]
+		var u := yon * (1.7 if bool(k[6]) else 1.4)
+		draw_line(q - u, q + u, (KIRMIZI if bool(k[6]) else PIRINC_KOYU) * gri, 1.3, true)
+		draw_line(q - u, q - u * 0.35, PIRINC * gri, 1.3, true)
+		draw_line(q - u + u.orthogonal() * 0.2, q + u * 0.7 + u.orthogonal() * 0.2, Color(1, 0.95, 0.75, a * 0.7), 0.4, true)

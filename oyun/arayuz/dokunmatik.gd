@@ -21,7 +21,7 @@ const EYLEM_BIT := {"right": Girdi.SAG, "left": Girdi.SOL, "down": Girdi.ASAGI, 
 	"jump": Girdi.ZIPLA, "fire": Girdi.ATES, "dash": Girdi.ATIL, "select": Girdi.SELECT, "start": Girdi.START}
 
 const CERCEVE := {"ates": Color("ff6a5a"), "zipla": Color("ffc060"), "atil": Color("7fd8ff"),
-	"select": Color("c9b6ff"), "start": Color("f2ead8"), "geri": Color("f2ead8")}
+	"select": Color("c9b6ff"), "start": Color("f2ead8")}
 
 const MAVI := Color("86deff")
 const ZEMIN := Color("0a1325")
@@ -48,6 +48,15 @@ var _kol_yonu := 0
 var _test := false
 const EYLEMLER := ["ates", "zipla", "atil"]
 const ESIK := [0.26, 0.17, 0.10]
+const MM_EN_COK := 8.5
+const YAKALA := 1.1            # düğme kenarından bu kadar birim uzağa düşen parmak da düğmeyi basar
+const KAYMA_EN_COK := 0.22     # isabet merkezinin parmağa doğru en çok kayması (yarıçap payı)
+var _dpi := 0                  # test: cihaz yerine kullanılacak nokta yoğunluğu
+var _kayma := {}               # kimlik -> alışılmış sapma (yarıçap payı); çizim yerinde kalır, isabet alanı kayar
+## Bu bölümdeki dokunuşlar: [düğmeye, yakına düşüp yakalanan, boşa]
+static var sayac := PackedInt32Array([0, 0, 0])
+## Eğitimin şu an istediği denetim (stick, ates, zipla, atil, select): çevresinde halka atar.
+static var vurgu := ""
 var _sim: Array = []
 var _kare := 0
 
@@ -98,7 +107,14 @@ var _dokunmatik_goruldu := false
 
 # ------------------------------------------------------------ yerleşim ----
 
+## Bir milimetre kaç çizim birimi (dpi bilinmiyorsa sınır koyma).
+func _mm() -> float:
+	var dpi := _dpi if _dpi > 0 else (DisplayServer.screen_get_dpi() if OS.has_feature("mobile") else 0)
+	return dpi / 25.4 * get_viewport().get_visible_rect().size.y / maxf(1.0, get_window().size.y) if dpi > 60 else 1e6
+
+
 func _yerlestir() -> void:
+	_kayma.clear()
 	var pencere := get_viewport().get_visible_rect().size
 	_guvenli = Ekran.guvenli_alan(pencere)
 	var carpan := float(Ayar.dokunmatik_boyut) / 100.0
@@ -107,7 +123,8 @@ func _yerlestir() -> void:
 	if ekran != null and ekran.resim != null and ekran.resim.size.y > 1.0:
 		taban = minf(taban, ekran.resim.size.y)
 	# Sağ üçgen ile üst komutlar ve ortadaki telsiz arasında yer bırak.
-	_u = clampf(taban * 0.102 * carpan, 18.0, minf(204.0, taban * 0.132))
+	# 12.37: tablette düğmeler parmağa göre büyür, ekrana göre değil: birim en çok 8,5 mm.
+	_u = clampf(minf(taban * 0.102, MM_EN_COK * _mm()) * carpan, 18.0, minf(204.0, taban * 0.132))
 	var u := _u
 	var s := _guvenli
 	var m := 0.55 * u
@@ -116,7 +133,6 @@ func _yerlestir() -> void:
 	_kontrol["zipla"] = [s.end - Vector2(4.64, 1.65) * u, 1.10 * u]
 	_kontrol["atil"] = [s.end - Vector2(3.71, 3.97) * u, 0.93 * u]
 	_ust_dugmeler(s, u, m)
-	_kontrol["geri"] = [Vector2(s.position.x + m + 0.7 * u, s.position.y + m + 0.7 * u), 0.7 * u]
 	_stick_r = 1.72 * u
 	var varsayilan := _kontrol.duplicate(true)
 	for i in 3:
@@ -182,7 +198,6 @@ func _ust_dugmeler(s: Rect2, u: float, m: float) -> void:
 			var cy2 := resim.position.y + 33.0 * k + 0.25 * u + r
 			_kontrol["start"] = [Vector2(cs, cy2), r]
 			_kontrol["select"] = [Vector2(cs - 2.3 * r - 0.3 * u, cy2), r]
-	_kontrol["geri"] = [Vector2(s.position.x + m + 0.7 * u, s.position.y + m + 0.7 * u), 0.7 * u]
 
 
 ## Alttaki boş şerit (oyun koordinatı, x aralığı): joystick'in sağı ile sağ düğmelerin solu arası.
@@ -218,7 +233,7 @@ func _dinlenme_merkezi() -> Vector2:
 func _menu_modu() -> bool:
 	if ana and is_instance_valid(ana.get("screen")) and ana.get("screen").has_meta("konvoy_menu"):
 		return bool(ana.get("screen").get_meta("konvoy_menu"))
-	if ekran and ekran.yerel and ekran.yerel.konuk():
+	if ekran and ekran.yerel and ekran.yerel.ikinci():
 		return false
 	if ana == null:
 		return false
@@ -241,9 +256,8 @@ func _duraklatildi() -> bool:
 func _gorunen() -> Array:
 	if not gorunur_mu():
 		return []
-	if _menu_modu():
-		var sy := _baslik_sayfa()
-		return [] if sy in ["ana", "giris", ""] else ["geri"]
+	if _menu_modu():      # menünün kendi GERİ düğmesi var
+		return []
 	if _duraklatildi():
 		return EYLEMLER if _duzen else ["start", "select"]
 	if _kontrol_sahnesi():
@@ -273,6 +287,7 @@ func _stick_acik() -> bool:
 
 
 var _isi_ciz := false
+var _yesilde := false
 var _yakin_tehdit := false
 var _tehlike := {}
 var _tarama_kare := -1
@@ -285,7 +300,7 @@ func _process(_d: float) -> void:
 	if tara and gorunur_mu() and not _dunya_yok() and not _duzen and not _duraklatildi():
 		var yakin := {}
 		_yakin_tehdit = false
-		var no := 1 if ekran and ekran.yerel and ekran.yerel.konuk() else 0
+		var no := 1 if ekran and ekran.yerel and ekran.yerel.ikinci() else 0
 		var o = ana.dunya.oyuncular[no] if ana.dunya.oyuncular.size()>no else null
 		for grup in ["dusman","dusman_mermisi"]:
 			for e in get_tree().get_nodes_in_group(grup):
@@ -301,7 +316,14 @@ func _process(_d: float) -> void:
 	if _duzen and (not _duraklatildi() or not gorunur_mu()):
 		_duzen_bitir(false)
 	if gorunur_mu() and not _dunya_yok() and not ana.dunya.oyuncular.is_empty():
-		var kilitli: bool = ana.dunya.oyuncular[0].tabanca.kilit > 0
+		var silah: Tabanca = ana.dunya.oyuncular[0].tabanca
+		var kilitli := silah.kilit > 0
+		var yesil := kilitli and silah.isaret() >= silah.pencere.x and silah.isaret() <= silah.pencere.y
+		if yesil and not _yesilde:      # soğutma penceresi parmakta da duyulur
+			_tikla(18)
+		_yesilde = yesil
+		if vurgu != "":
+			queue_redraw()
 		if kilitli or _isi_ciz:
 			queue_redraw()
 		_isi_ciz = kilitli
@@ -369,19 +391,15 @@ func _bas(idx: int, p: Vector2) -> bool:
 		return false
 	if _duraklatildi() and _duzen_bas(idx, p):
 		return true
-	var en_yakin := ""
-	var en_d := 1e9
-	for id in _gorunen():
-		var c: Array = _kontrol[id]
-		var d: float = p.distance_to(c[0])
-		if d <= float(c[1]) * 1.2 and d < en_d:
-			en_d = d
-			en_yakin = id
+	var oyunda := _stick_acik() and not _duzen
+	var en_yakin := _hangi(p, oyunda)
 	if en_yakin == "start" and _gecis_sahnesi():
 		_darbe("start")
 		return true
 	if en_yakin != "":
 		_dokunus[idx] = {"tip": "dugme", "id": en_yakin, "ilk": en_yakin, "baslangic":p, "fark":Vector2.ZERO}
+		if oyunda:
+			_tikla(10)
 		_esitle()
 		queue_redraw()
 		return true
@@ -399,6 +417,8 @@ func _bas(idx: int, p: Vector2) -> bool:
 		_esitle()
 		queue_redraw()
 		return true
+	if oyunda:
+		sayac[2] += 1
 	# boş yere dokunma: menü dışı sahnelerde (hikâye, jenerik...) "A" (ZIPLA) darbesi
 	if ana and is_instance_valid(ana.get("screen")) and ana.get("screen").has_meta("konvoy_menu"):
 		return false
@@ -406,6 +426,30 @@ func _bas(idx: int, p: Vector2) -> bool:
 		_darbe("jump")
 		return true
 	return false
+
+
+## Parmağın bastığı düğme. Oyunda, düğmelerin tarafında kenarın biraz dışına düşen parmak da sayılır.
+func _hangi(p: Vector2, oyunda: bool) -> String:
+	var secilen := ""
+	var en := INF
+	for id in _gorunen():
+		var c: Array = _kontrol[id]
+		var r: float = c[1]
+		var kenar: float = p.distance_to(c[0] + _kayma.get(id, Vector2.ZERO) * r) - r
+		if kenar < en and kenar <= (YAKALA * _u if oyunda and id in EYLEMLER else 0.2 * r) and not (kenar > 0.2 * r and _stick_alan.has_point(p)):
+			en = kenar
+			secilen = id
+	if oyunda and secilen in EYLEMLER:
+		var c: Array = _kontrol[secilen]
+		sayac[0 if en <= 0.2 * c[1] else 1] += 1
+		_kayma[secilen] = _kayma.get(secilen, Vector2.ZERO).lerp((p - c[0]) / c[1], 0.12).limit_length(KAYMA_EN_COK)
+	return secilen
+
+
+## Parmak ucunda kısa tık (AYARLAR > KONTROL > DOKUNMA TİTREŞİMİ).
+static func _tikla(ms: int) -> void:
+	if Ayar.dokunma_titresim > 0 and OS.has_feature("mobile"):
+		Input.vibrate_handheld(ms * Ayar.dokunma_titresim, 0.28 * Ayar.dokunma_titresim)
 
 
 func _dunya_yok() -> bool:
@@ -490,9 +534,6 @@ func _birak(idx: int, iptal := false) -> bool:
 		if g != null:
 			g.iptal_et(eski & ~bitler)
 	queue_redraw()
-	# GERİ: bırakınca menüde bir adım geri
-	if not iptal and d.id == "geri" and ana and ana.has_method("esc"):
-		ana.esc()
 	return true
 
 
@@ -515,7 +556,7 @@ func _yon(v: Vector2) -> int:
 
 
 func _oyuncu_girdisi() -> Girdi:
-	if ekran and ekran.yerel and ekran.yerel.konuk():
+	if ekran and ekran.yerel and ekran.yerel.ikinci():
 		return ekran.yerel.sanal
 	var d = ana.get("dunya") if ana else null
 	if is_instance_valid(d) and not d.tamam and not d.girdiler.is_empty():
@@ -665,9 +706,6 @@ func _simge(id: String, p: Vector2, r: float, c: Color) -> void:
 		"menu":
 			for y in [-3.5, 0.0, 3.5]:
 				draw_rect(Rect2(-4, y - 0.8, 8, 1.6), c)
-		"geri":
-			_ok(Vector2(-2,0), Vector2.LEFT, 4.0, c, 1.6)
-			_cizgi(PackedVector2Array([Vector2(-3,0), Vector2(4,0)]), c, 1.6)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -681,6 +719,11 @@ func _yuz(p: Vector2, r: float, renk: Color, alfa: float, bas: bool) -> void:
 	for i in 2:
 		var a := PI * (0.5 + i)
 		draw_arc(p, r * 0.94, a - 0.28, a + 0.28, 12, Color(renk, alfa + 0.14), 1.25 * k, true)
+
+
+func _vurgula(p: Vector2, r: float, renk: Color) -> void:
+	var k := 0.5 if Erisim.sakin() else fposmod(_kare / 48.0, 1.0)
+	draw_arc(p, r * (1.04 + 0.28 * k), 0, TAU, 64, Color(renk.lightened(0.35), 1.0 - k * 0.9), r * 0.07, true)
 
 
 func _draw() -> void:
@@ -707,6 +750,8 @@ func _draw() -> void:
 		# Kenardan başlanan dokunuşta da okları güvenli alan içinde göster.
 		merkez = merkez.clamp(_guvenli.position + Vector2.ONE * r, _guvenli.end - Vector2.ONE * r)
 		_yuz(merkez, r, MAVI, alfa * 0.72, false)
+		if vurgu == "stick" and not aktif:
+			_vurgula(merkez, r, MAVI)
 		for i in 4:
 			var yon: Vector2 = OKLAR[i]
 			var acik: bool = aktif and (_kol_yonu & YONLER[i]) != 0
@@ -725,6 +770,8 @@ func _draw() -> void:
 		var r: float = float(c[1]) * (0.94 if bas else 1.0)
 		var soluk := _tehlike.has(id) and not paused and not _duzen
 		_yuz(c[0], r, renk, alfa*0.24 if soluk else alfa, bas and not soluk)
+		if vurgu == id and not paused and not bas:
+			_vurgula(c[0], r, renk)
 		var girdi := _oyuncu_girdisi()
 		if id=="ates" and girdi and girdi.hedef != Vector2.ZERO:
 			var uc: Vector2 = c[0]+girdi.hedef*r*1.23

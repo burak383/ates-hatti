@@ -13,41 +13,336 @@
 	"saldiri_yay": 17.0,
 	"saldiri_tut": 0.15,
 	"kemikler": [
-		{"ad": "sasi", "ebeveyn": "", "konum": [110, 165], "aci": 0, "bas_ofset": -105, "uzunluk": 210, "etki": 36},
-		{"ad": "palet", "ebeveyn": "sasi", "konum": [110, 202], "aci": 0, "bas_ofset": -100, "uzunluk": 200, "etki": 9},
-		{"ad": "baca", "ebeveyn": "sasi", "konum": [78, 118], "aci": -90, "uzunluk": 28, "etki": 12},
-		{"ad": "burun", "ebeveyn": "sasi", "konum": [185, 168], "aci": 0, "bas_ofset": -10, "uzunluk": 40, "etki": 15}
+		{
+			"ad": "sasi",
+			"ebeveyn": "",
+			"konum": [
+				110,
+				165
+			],
+			"aci": 0,
+			"bas_ofset": -105,
+			"uzunluk": 210,
+			"etki": 36
+		},
+		{
+			"ad": "palet",
+			"ebeveyn": "sasi",
+			"konum": [
+				110,
+				202
+			],
+			"aci": 0,
+			"bas_ofset": -100,
+			"uzunluk": 200,
+			"etki": 9
+		},
+		{
+			"ad": "baca",
+			"ebeveyn": "sasi",
+			"konum": [
+				78,
+				118
+			],
+			"aci": -90,
+			"uzunluk": 28,
+			"etki": 12
+		},
+		{
+			"ad": "burun",
+			"ebeveyn": "sasi",
+			"konum": [
+				185,
+				168
+			],
+			"aci": 0,
+			"bas_ofset": -10,
+			"uzunluk": 40,
+			"etki": 15
+		},
+		{
+			"ad": "taret",
+			"ebeveyn": "sasi",
+			"konum": [
+				134,
+				106
+			],
+			"aci": 0,
+			"uzunluk": 20,
+			"etki": 1,
+			"agirlik": 0,
+			"parca": [
+				[
+					119,
+					98,
+					172,
+					114
+				]
+			],
+			"aralik": [
+				-60,
+				25
+			],
+			"hasar": 0
+		}
 	],
 	"hareket": {
 		"bekle": {
-			"sasi": [{"y": 0.5, "f": 0.9}, {"rot": 0.2, "f": 0.4}],
-			"palet": {"sy": 0.012, "f": 1.8},
-			"baca": {"rot": 1.2, "f": 0.6, "faz": 0.2},
-			"burun": {"y": 0.4, "f": 1.3, "faz": 0.3}
+			"sasi": [
+				{
+					"y": 0.5,
+					"f": 0.9
+				},
+				{
+					"rot": 0.2,
+					"f": 0.4
+				}
+			],
+			"palet": {
+				"sy": 0.012,
+				"f": 1.8
+			},
+			"baca": {
+				"rot": 1.2,
+				"f": 0.6,
+				"faz": 0.2
+			},
+			"burun": {
+				"y": 0.4,
+				"f": 1.3,
+				"faz": 0.3
+			}
 		},
 		"yuru": {
-			"sasi": [{"y": 0.8, "f": 13.0}, {"y": 0.9, "f": 2, "k": "a"}, {"rot": 0.5, "f": 1, "k": "a"}],
-			"palet": [{"x": 1.2, "f": 3, "k": "a"}, {"sy": 0.03, "f": 6, "k": "a"}],
-			"baca": {"rot": 2.5, "f": 2, "faz": 0.2, "k": "a"},
-			"burun": {"y": 0.8, "f": 4, "k": "a"}
+			"sasi": [
+				{
+					"y": 0.8,
+					"f": 13.0
+				},
+				{
+					"y": 0.9,
+					"f": 2,
+					"k": "a"
+				},
+				{
+					"rot": 0.5,
+					"f": 1,
+					"k": "a"
+				}
+			],
+			"palet": [
+				{
+					"x": 1.2,
+					"f": 3,
+					"k": "a"
+				},
+				{
+					"sy": 0.03,
+					"f": 6,
+					"k": "a"
+				}
+			],
+			"baca": {
+				"rot": 2.5,
+				"f": 2,
+				"faz": 0.2,
+				"k": "a"
+			},
+			"burun": {
+				"y": 0.8,
+				"f": 4,
+				"k": "a"
+			}
 		},
 		"hava": {},
 		"saldiri": {
-			"sasi": [{"rot": 0.9, "x": 3.0}, {"sy": -0.015}],
-			"palet": {"x": -1.5},
-			"baca": {"rot": -4.0},
-			"burun": {"x": -3.0}
+			"sasi": [
+				{
+					"rot": 0.9,
+					"x": 3.0
+				},
+				{
+					"sy": -0.015
+				}
+			],
+			"palet": {
+				"x": -1.5
+			},
+			"baca": {
+				"rot": -4.0
+			},
+			"burun": {
+				"x": -3.0
+			},
+			"taret": {
+				"x": -4.0
+			}
 		},
 		"isabet": {
-			"sasi": [{"y": 1.5, "sy": -0.03, "sx": 0.015}, {"rot": -0.5}],
-			"baca": {"rot": 7.0},
-			"burun": {"y": 1.0}
+			"sasi": [
+				{
+					"y": 1.5,
+					"sy": -0.03,
+					"sx": 0.015
+				},
+				{
+					"rot": -0.5
+				}
+			],
+			"baca": {
+				"rot": 7.0
+			},
+			"burun": {
+				"y": 1.0
+			}
 		},
 		"olum": {
-			"sasi": [{"y": 3.0, "rot": 1.6}, {"rot": 1.0, "f": 4.0, "k": "y"}, {"y": 1.8, "f": 9.0, "k": "y"}],
-			"palet": {"sy": -0.22},
-			"baca": [{"rot": 14.0}, {"rot": 5.0, "f": 3.0, "k": "y"}],
-			"burun": {"y": 3.0}
+			"sasi": [
+				{
+					"y": 3.0,
+					"rot": 1.6
+				},
+				{
+					"rot": 1.0,
+					"f": 4.0,
+					"k": "y"
+				},
+				{
+					"y": 1.8,
+					"f": 9.0,
+					"k": "y"
+				}
+			],
+			"palet": {
+				"sy": -0.22
+			},
+			"baca": [
+				{
+					"rot": 14.0
+				},
+				{
+					"rot": 5.0,
+					"f": 3.0,
+					"k": "y"
+				}
+			],
+			"burun": {
+				"y": 3.0
+			}
+		},
+		"hazirla_ray": {
+			"sasi": {
+				"rot": -3.2,
+				"x": -5
+			},
+			"palet": {
+				"rot": 3.2
+			},
+			"baca": {
+				"rot": -12,
+				"sx": 0.1,
+				"sy": 0.1
+			},
+			"burun": {
+				"rot": -4,
+				"x": -2
+			}
+		},
+		"saldiri_ray": {
+			"sasi": {
+				"rot": 2.6,
+				"x": 7,
+				"sx": 0.03,
+				"sy": -0.02
+			},
+			"burun": {
+				"rot": 2,
+				"x": 6
+			},
+			"baca": {
+				"rot": -18
+			},
+			"palet": {
+				"rot": -2.6,
+				"x": 3
+			}
+		},
+		"hazirla_komur": {
+			"baca": {
+				"y": 5,
+				"sx": 0.16,
+				"sy": -0.32
+			},
+			"sasi": {
+				"sy": -0.02
+			}
+		},
+		"saldiri_komur": {
+			"baca": {
+				"rot": -4,
+				"y": -4,
+				"sx": -0.08,
+				"sy": 0.42
+			},
+			"sasi": {
+				"sy": 0.015
+			}
+		},
+		"hazirla_ates": {
+			"sasi": {
+				"rot": -1,
+				"x": -2
+			}
+		},
+		"saldiri_ates": {
+			"sasi": {
+				"rot": -1.8,
+				"x": -6
+			},
+			"baca": {
+				"rot": 6
+			}
+		},
+		"hazirla_lazer": {
+			"burun": {
+				"x": 5
+			}
+		},
+		"saldiri_lazer": {
+			"burun": {
+				"x": -7
+			},
+			"sasi": {
+				"rot": 0.8
+			}
+		},
+		"hazirla_kukre": {
+			"baca": {
+				"y": 4,
+				"sx": 0.1,
+				"sy": -0.25
+			},
+			"sasi": {
+				"rot": 1,
+				"y": 2
+			}
+		},
+		"saldiri_kukre": {
+			"baca": {
+				"rot": -6,
+				"y": -4,
+				"sy": 0.4
+			},
+			"sasi": {
+				"rot": -2.6,
+				"x": -4
+			},
+			"burun": {
+				"rot": -3
+			}
 		}
+	},
+	"tut": {
+		"saldiri_ray": 0.9
 	}
 }

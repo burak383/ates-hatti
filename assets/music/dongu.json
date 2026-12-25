@@ -431,5 +431,135 @@
  "kalp": {
   "dongu_basi": 4.4444,
   "sure": 57.778
+ },
+ "patron22": {
+  "dongu_basi": 1.9048,
+  "sure": 47.619,
+  "olcu": 1.9048
+ },
+ "patron22_ofke": {
+  "dongu_basi": 1.9048,
+  "sure": 47.619,
+  "olcu": 1.9048
+ },
+ "patron23": {
+  "dongu_basi": 1.5584,
+  "sure": 38.961,
+  "olcu": 1.5584
+ },
+ "patron23_ofke": {
+  "dongu_basi": 1.5584,
+  "sure": 38.961,
+  "olcu": 1.5584
+ },
+ "patron24": {
+  "dongu_basi": 1.3954,
+  "sure": 34.884,
+  "olcu": 1.3953
+ },
+ "patron24_ofke": {
+  "dongu_basi": 1.3954,
+  "sure": 34.884,
+  "olcu": 1.3953
+ },
+ "patron25": {
+  "dongu_basi": 1.6901,
+  "sure": 42.254,
+  "olcu": 1.6901
+ },
+ "patron25_ofke": {
+  "dongu_basi": 1.6901,
+  "sure": 42.254,
+  "olcu": 1.6901
+ },
+ "patron26": {
+  "dongu_basi": 2.1429,
+  "sure": 53.571,
+  "olcu": 2.1429
+ },
+ "patron26_ofke": {
+  "dongu_basi": 2.1429,
+  "sure": 53.571,
+  "olcu": 2.1429
+ },
+ "patron27": {
+  "dongu_basi": 1.5,
+  "sure": 37.5,
+  "olcu": 1.5
+ },
+ "patron27_ofke": {
+  "dongu_basi": 1.5,
+  "sure": 37.5,
+  "olcu": 1.5
+ },
+ "patron27_son": {
+  "dongu_basi": 1.2903,
+  "sure": 32.258,
+  "olcu": 1.2903
+ },
+ "patron27_son_ofke": {
+  "dongu_basi": 1.2903,
+  "sure": 32.258,
+  "olcu": 1.2903
+ },
+ "ara_uy_avci": {
+  "dongu_basi": 0.0,
+  "sure": 36.0,
+  "olcu": 1.5
+ },
+ "ara_uy_kapici": {
+  "dongu_basi": 0.0,
+  "sure": 38.919,
+  "olcu": 1.6216
+ },
+ "ara_uy_firtina": {
+  "dongu_basi": 0.0,
+  "sure": 35.122,
+  "olcu": 1.4634
+ },
+ "ara_uy_gok": {
+  "dongu_basi": 0.0,
+  "sure": 42.985,
+  "olcu": 1.791
+ },
+ "ara_uy_salyangoz": {
+  "dongu_basi": 0.0,
+  "sure": 48.814,
+  "olcu": 2.0339
+ },
+ "ara_uy_taht": {
+  "dongu_basi": 0.0,
+  "sure": 34.286,
+  "olcu": 1.4286
+ },
+ "ufuk22": {
+  "dongu_basi": 0.0,
+  "sure": 41.739,
+  "olcu": 1.7391
+ },
+ "sehir23": {
+  "dongu_basi": 0.0,
+  "sure": 46.452,
+  "olcu": 1.9355
+ },
+ "firtina24": {
+  "dongu_basi": 0.0,
+  "sure": 34.699,
+  "olcu": 1.4458
+ },
+ "adalar25": {
+  "dongu_basi": 0.0,
+  "sure": 53.333,
+  "olcu": 2.2222
+ },
+ "kuyu26": {
+  "dongu_basi": 0.0,
+  "sure": 60.0,
+  "olcu": 2.5
+ },
+ "sifir27": {
+  "dongu_basi": 0.0,
+  "sure": 38.4,
+  "olcu": 1.6
  }
 }

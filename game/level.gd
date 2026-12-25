@@ -52,6 +52,10 @@ extends Node2D
 ## a boat (oyun/mekanik/tekne.gd) that sails right on its own at 42 px/s
 ## (54 from column 120 on) and docks at column 262.
 @export var tekne := ""
+## 12.51 (oyun/dunya/perde3.gd): çöken köprü sütunları "40:110", şalterli kapılar "60:12:4>55:6" ve karanlık sütunlar "10:200".
+@export var coken := ""
+@export var kapi := ""
+@export var karanlik := ""
 ## Lives including the first one (when the level is started on its own).
 @export var start_lives := 3
 ## Vertical auto-scroll: when the camera's X passes x, the camera glides 1 px

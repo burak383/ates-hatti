@@ -217,7 +217,7 @@ func al(o) -> void:
 			Ayar.kredi += deger
 			if Skor.etkin:
 				Ayar.kaydet()                # test koşularında kalıcı kayda yazılmaz
-			dunya.yazi(("+%d CREDIT" if Dil.ingilizce() else "+%d KREDİ") % deger, yp, Color("ffd24a"))
+			dunya.yazi(Dil.cevir("+%d KREDİ") % deger, yp, Color("ffd24a"))
 			Ses.play("gorev", 1.9)           # kısa "madeni para" tınısı
 		Tur.KASK:
 			o.canlar += 1

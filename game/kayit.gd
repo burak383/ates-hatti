@@ -6,6 +6,12 @@ class_name Kayit
 
 const SURUM := 2
 
+## Ayar dosyalarının son satırı imzadır. Telefonda (mağaza orada) imzası tutmayan dosyanın kredi ve satın alma
+## alanları kullanılmaz. Anahtar oyunun içindedir: elle değiştirmeyi önler, satın almayı mağaza doğrular.
+const IMZA := "; imza "
+const IMZA_ANAHTARI := "e06b7c8ce8472128bbbccc9deee337c46cac7d64dd7c5c2374261f29e8b992c0"
+static var imza_zorunlu := OS.has_feature("mobile")
+
 ## Set when both the main file and .bak were unreadable (UI may show one line).
 static var uyari := ""
 ## Files that were restored from .bak this run.
@@ -18,14 +24,14 @@ const HILE := [
 	"god", "tum-kilitler-acik", "silah", "seviye", "yedek", "dron", "karakter", "karakter2", "dusme-test",
 	"bolum", "bolum-yap", "x", "y", "konum", "gecis", "meydan", "sahne", "hikaye-test", "hemen-bitir",
 	"gizli-son", "dusmansiz", "otopilot", "beceri", "atilsiz", "input", "ekran", "telsiz-test", "isi-kapali",
-	"vur-kare", "ol-kare", "eski-gecis", "patron-basi", "ara-basi", "magaza-goruntu", "magaza-ad", "magaza-kare"]
+	"kosu", "kosu-oda", "kosu-guc", "kosu-tur", "kosu-kesit", "vur-kare", "ol-kare", "eski-gecis", "patron-basi", "ara-basi", "magaza-goruntu", "magaza-ad", "magaza-kare"]
 ## Of those, the ones that take a value (the next token is dropped too).
 const HILE_DEGERLI := ["silah", "seviye", "yedek", "dron", "karakter", "karakter2", "bolum", "x", "y", "konum",
 	"gecis", "meydan", "sahne", "hikaye-test", "hemen-bitir", "otopilot", "beceri", "input", "ekran",
-	"vur-kare", "ol-kare", "magaza-goruntu", "magaza-ad", "magaza-kare"]
+	"kosu", "kosu-oda", "kosu-guc", "kosu-tur", "kosu-kesit", "vur-kare", "ol-kare", "magaza-goruntu", "magaza-ad", "magaza-kare"]
 ## Args that mean "this is a test run": nothing is written to disk.
 const TEST := ["satin-sahte", "satin-test", "baslik-sayfa", "pencere-resmi", "dokunmatik-sim", "test-botu", "input", "god", "dusme-test", "otopilot", "hemen-bitir", "tum-kilitler-acik",
-	"silah", "bolum", "karakter", "gecis", "meydan", "frames", "shots", "sahne", "hikaye-test", "magaza-goruntu"]
+	"silah", "bolum", "karakter", "gecis", "meydan", "kosu", "frames", "shots", "sahne", "hikaye-test", "magaza-goruntu"]
 
 
 ## Dev builds: editor or debug template (a release build never honours cheat flags).
@@ -131,6 +137,22 @@ static func oku(yol: String, tur := "") -> String:
 	return ""
 
 
+## Günlük, haftalık ve yerel görevin kimliği (gun_N, hafta_N, yerel_N_T) sunucunun tarihine uyuyor mu.
+## Gece yarısından önce başlayan görev iki saat daha geçerlidir. basliklar: "Date: Tue, 22 Dec 2026 19:58:00 GMT".
+static func gunu_tutar(id: String, basliklar: PackedStringArray) -> bool:
+	for b in basliklar:
+		var p := b.split(" ", false)
+		if p.size() != 7 or p[0].to_lower() != "date:":
+			continue
+		var ay := "JanFebMarAprMayJunJulAugSepOctNovDec".find(p[3]) / 3 + 1
+		var t := Time.get_unix_time_from_datetime_string("%s-%02d-%sT%s" % [p[4], ay, p[2], p[5]])
+		for s in [t, t - 7200]:
+			var gun := floori(s / 86400.0)
+			if int(id.get_slice("_", 1)) == (floori((gun + 3) / 7.0) if id.begins_with("hafta") else gun):
+				return true
+	return false
+
+
 # ---------------------------------------------------------------- cfg/json --
 
 static func cfg_yukle(yol: String) -> ConfigFile:
@@ -138,7 +160,19 @@ static func cfg_yukle(yol: String) -> ConfigFile:
 	var t := oku(yol, "cfg")
 	if t != "":
 		cfg.parse(t)
+		var i := t.rfind(IMZA)
+		cfg.set_meta("imzali", i >= 0 and t.substr(i + IMZA.length()).strip_edges() == _imza(yol, t.left(i)))
 	return cfg
+
+
+static func _imza(yol: String, metin: String) -> String:
+	return Crypto.new().hmac_digest(HashingContext.HASH_SHA256, IMZA_ANAHTARI.to_utf8_buffer(),
+		(yol.get_file() + "\n" + metin).to_utf8_buffer()).hex_encode()
+
+
+## Kredi ve satın alma alanlarına güvenilir mi.
+static func guvenli(cfg: ConfigFile) -> bool:
+	return not imza_zorunlu or bool(cfg.get_meta("imzali", false))
 
 
 ## Version stored in a loaded config (missing = 1).
@@ -148,7 +182,8 @@ static func cfg_surum(cfg: ConfigFile) -> int:
 
 static func cfg_kaydet(cfg: ConfigFile, yol: String) -> bool:
 	cfg.set_value("kayit", "kayit_surumu", SURUM)
-	return yaz(yol, cfg.encode_to_text(), "cfg")
+	var t := cfg.encode_to_text()
+	return yaz(yol, t + IMZA + _imza(yol, t) + "\n", "cfg")
 
 
 ## Returns the parsed JSON (Array/Dictionary) or null.

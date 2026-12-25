@@ -135,10 +135,6 @@ func cevrimici_iste(mod := "1P") -> void:
 	sunucu.liste_iste(mod)
 
 
-func cevrimici_var() -> bool:
-	return sunucu.ayarli()
-
-
 # ------------------------------------------------------------ başarımlar --
 
 func _basarimlari_yukle() -> void:
@@ -175,6 +171,7 @@ func _ac(id: String) -> void:
 	t["id"] = id
 	basarim_acildi.emit(t)
 	sunucu.basarim_gonder(id)
+	PlatformSkor.basarim(id)
 
 
 func _say(ad: String, artis := 1) -> int:

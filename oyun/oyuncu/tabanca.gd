@@ -125,7 +125,8 @@ func _init(o) -> void:
 
 
 func veri() -> SilahVerisi:
-	return Silahlar.seviyeli(oyuncu.silah_no, oyuncu.silah_seviye)
+	var ozel := Kahraman.silah(Gorunum.secili(oyuncu.no), oyuncu.silah_seviye) if oyuncu.silah_no == Silahlar.NORMAL else null
+	return ozel if ozel else Silahlar.seviyeli(oyuncu.silah_no, oyuncu.silah_seviye)
 
 
 func isi_acik() -> bool:
@@ -189,6 +190,7 @@ func _birlesim_at(p:Vector2,aci:float) -> void:
 	birlesim = 0
 
 
+var alistirma := false          # eğitimin soğutma görevi: çabuk ısınır, işaret yarı hızda döner
 var _goruldu := false
 var _tarama := -1
 
@@ -284,21 +286,22 @@ func ates() -> void:
 		aci = rad_to_deg(dogru)
 	var kiz := kizgin() or guc > 0
 	var kay := Vector2.ZERO
-	if Ayar.evren == 64:
-		var i: int = o.nisan if o.nisan <= 6 else 12 - o.nisan
-		var uc: Vector2 = HD64_NAMLU.get(Vector2i(i, durum()), Vector2.INF)
-		if uc != Vector2.INF:
-			if o.nisan > 6 or o.nisan == 6 and o.sola:
-				uc.x = -uc.x
-			if i == 4 and o.gorunum.hd:      # eğimde yatarken
-				uc = uc.rotated(o.gorunum.hd.rotation)
-			kay = o.global_position + uc - namlu
+	var yon: int = o.nisan if o.nisan <= 6 else 12 - o.nisan
+	var uc: Vector2 = HD64_NAMLU.get(Vector2i(yon, durum()), Vector2.INF)
+	if uc != Vector2.INF:
+		if o.nisan > 6 or o.nisan == 6 and o.sola:
+			uc.x = -uc.x
+		if yon == 4 and o.gorunum.hd:      # eğimde yatarken
+			uc = uc.rotated(o.gorunum.hd.rotation)
+		kay = o.global_position + uc - namlu
 
-	var bos:= v.sinir - _mermi_sayisi()
+	var sinir_ := maxi(v.adet, ceili(v.sinir / 2.0)) if o.ozde(Oz.ZEHIR) else v.sinir      # zehir: atış seyrekleşir
+	var bos := sinir_ - _mermi_sayisi()
 	if bos <= 0 or (v.adet > 1 and v.tur != "lazer" and bos < v.adet):
 		return
+	var kat := Kahraman.vurus_kati(o)
 	for i in v.adet:
-		if _mermi_sayisi() >= v.sinir:
+		if _mermi_sayisi() >= sinir_:
 			break
 		var a := aci
 		if v.kimlik == "yayilim":
@@ -318,10 +321,15 @@ func ates() -> void:
 		if guc > 0:
 			m.asiri = true
 			m.hiz *= 1.15
+		if kat > 1:
+			m.hasar *= kat
+			m.asiri = true
 		if o.hizli and v.tur == "duz":
 			m.hiz *= HIZLI_CARPAN
 		m.add_to_group("oyuncu_mermisi_%d" % o.no)
 		o.dunya.aktorler.add_child(m)
+		if o.dunya.gucler:
+			o.dunya.gucler.mermi(o, m, i)
 		o.dunya.atis += 1
 		o.dunya.oyuncu_say(o.no, "atis")
 	if birlesim!=0:
@@ -431,16 +439,18 @@ func _isi_ekle(v: SilahVerisi) -> void:
 	if not isi_acik():
 		return
 	_son_atis = 0.0
-	isi += (0.55 if guc > 0 else 1.0) * v.isi * (0.67 if Magaza.var_mi("sogutucu") else 1.0)
+	isi += (0.55 if guc > 0 else 1.0) * (2.0 if alistirma else 1.0) * v.isi * (0.67 if Magaza.var_mi("sogutucu") else 1.0) \
+		* (oyuncu.dunya.gucler.isi_carpani(oyuncu) if oyuncu.dunya.gucler else 1.0)
 	if isi >= 100.0:
 		isi = 100.0
-		kilit = ISI_KILIT
-		kilit_bas = ISI_KILIT
+		kilit = ISI_KILIT * (2.0 if alistirma else 1.0)
+		kilit_bas = kilit
 		denendi = false
 		var a := randf_range(0.32, 0.62)
 		pencere = Vector2(a, a + 0.24)
 		oyuncu.dunya.ses("overheat")
-		oyuncu.dunya.yazi("AŞIRI ISINDI!", oyuncu.global_position + Vector2(0, -56), Color("ff8a50"))
+		if oyuncu.dunya.gucler:
+			oyuncu.dunya.gucler.isindi(oyuncu)
 
 
 func _bosalt_dene() -> void:

@@ -33,9 +33,7 @@ static func levha(ci: CanvasItem, r: Rect2, ust: Color, alt: Color, kose := 1.0,
 
 ## Küçük blok: HD görünümde yumuşak kenarlı, üstten ışıklı parça; diğer görünümlerde düz dikdörtgen.
 static func blok(ci: CanvasItem, r: Rect2, c: Color) -> void:
-	if Ayar.evren != 64:
-		ci.draw_rect(r, c)
-	elif r.size.x > 0.0:
+	if r.size.x > 0.0:
 		levha(ci, r, c.lightened(0.22), c.darkened(0.18), minf(r.size.x, r.size.y) * 0.45, c.darkened(0.1), 0.25)
 
 
@@ -127,3 +125,14 @@ static func _ufuk_resmi(no: int, oran := 0.0) -> Image:
 		im.shrink_x2()
 	im.generate_mipmaps()
 	return im
+
+
+## Menü ve bilgi ekranlarının arkasına bölüm çizimi (426x240'ı doldurur).
+static func fon(no: int, ton: Color) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = ufuk(no, 426.0 / 240.0)
+	s.centered = false
+	s.scale = Vector2(426, 240) / s.texture.get_size()
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.modulate = ton
+	return s

@@ -16,6 +16,11 @@ var flash := 0
 var flash_ara := 0           # v5.32: parlamanın yeniden tetiklenmesine kalan kare (Isabet)
 var t := 0
 var _son := 0                # HD: patron öleli geçen kare; gövde yanıp erirken alev de söner
+## 12.30: üçüncü seviye silah saniyede 80-140 can götürür, patronu birkaç saniyede bitirirdi. Parça oyuncu başına
+## saniyede en çok 24 can kaybeder; birikmiş pay ilk atışları tam sayar.
+const PAY := 10.0
+const PAY_HIZI := 0.4
+var _pay := PAY
 var patlama_kalan := 0       # explosions still to come after destruction
 var duman: Array = []        # [Sprite2D, world pos, velocity, life, max life]
 var alev: Sprite2D
@@ -52,7 +57,9 @@ func canli() -> bool:
 func vur(n := 1) -> bool:
 	if hp <= 0:
 		return false
-	hp = maxi(0, hp - n)
+	n = mini(n, ceili(_pay))
+	_pay -= n
+	hp -= mini(hp, n)
 	if flash_ara <= 0:       # v5.32: arka arkaya vuruşlar tek parlamaya birleşir
 		flash = 4
 		flash_ara = Isabet.PARLA_ARA
@@ -67,12 +74,13 @@ func vur(n := 1) -> bool:
 ## explosions. Smoke drifts in the world, not with the boss.
 func tick(dunya, origin: Vector2) -> void:
 	t += 1
+	_pay = minf(PAY, _pay + PAY_HIZI * dunya.oyuncular.size())
 	if flash > 0:
 		flash -= 1
 	if flash_ara > 0:
 		flash_ara -= 1
 	var here := origin + position
-	if Ayar.evren == 64 and get_parent().hp <= 0:
+	if get_parent().hp <= 0:
 		_son += 1
 	if _son > 85:
 		alev.hide()
@@ -116,24 +124,23 @@ func parlat_atlas(key: String, r: Rect2, at := Vector2.ZERO) -> void:
 	if flash <= 0 or not canli():
 		parlama.visible = false
 		return
-	if Ayar.evren == 64:
-		var hd := Sprites.hd16_bolge(key, r)
-		if not hd.is_empty():
-			var olcek: float = hd[2]
-			parlama.texture = hd[0]
-			parlama.region_enabled = true
-			parlama.region_rect = hd[1]
-			parlama.offset = hd[4] / olcek
-			parlama.position = at
-			parlama.scale = Vector2.ONE * olcek
-			parlama.rotation = hd[3]
-			parlama.flip_h = false
-			parlama.flip_v = false
-			parlama.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-			var kg := Isabet.kaplama_gucu(flash)
-			parlama.modulate = Color(kg, kg, kg)
-			parlama.visible = true
-			return
+	var hd := Sprites.hd16_bolge(key, r)
+	if not hd.is_empty():
+		var olcek: float = hd[2]
+		parlama.texture = hd[0]
+		parlama.region_enabled = true
+		parlama.region_rect = hd[1]
+		parlama.offset = hd[4] / olcek
+		parlama.position = at
+		parlama.scale = Vector2.ONE * olcek
+		parlama.rotation = hd[3]
+		parlama.flip_h = false
+		parlama.flip_v = false
+		parlama.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var kg := Isabet.kaplama_gucu(flash)
+		parlama.modulate = Color(kg, kg, kg)
+		parlama.visible = true
+		return
 	var o = Sprites.index.get(key)
 	# v5.12: atlas karesinin yerine ayrı bir resim varsa onun üstünde parla
 	var u = Sprites.ust.get(key)

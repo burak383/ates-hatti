@@ -18,6 +18,11 @@
 class_name Hikaye
 extends RefCounted
 
+## 12.51: bölüm sayısı ve perdelerin ilk bölümleri. Bölüm sayısını soran her yer buraya bakar.
+const SON := 27
+const PERDE_BAS := [1, 12, 22]
+const PERDE_AD := ["DEMİR ZİHİN", "İSTİLA", "ÖTEKİ DÜNYA"]
+
 ## speaker -> [portrait (assets/hikaye/portre_<x>.png), name tag colour]
 const KISI := {
 	"": ["", "c8c0e0"],
@@ -29,6 +34,7 @@ const KISI := {
 	"DEMİRTAŞ?": ["siborg", "ff6a5a"],
 	"BİLİNMEYEN SİNYAL": ["parazit", "c8c8d8"],
 	"KOVAN": ["parazit", "ff8ad8"],
+	"NÖBETÇİ": ["parazit", "8fe6d4"],      # 3. perde: Öteki Dünya'nın son askeri (portre: Portre.doku)
 }
 
 ## Levels: name on the map, the mission in one line.
@@ -55,6 +61,13 @@ const BOLUM := {
 	19: ["YÖRÜNGE ASANSÖRÜ", "Asansörle yörüngeye çık."],
 	20: ["ANA GEMİ", "Ana geminin kalbini durdur."],
 	21: ["KIZIL KALP", "Kovan Zihni'ni yok et."],
+	# 12.51, 3. perde "Öteki Dünya"
+	22: ["KIRIK UFUK", "Köprü çökmeden yarığa ulaş."],
+	23: ["TERS ŞEHİR", "Şalterleri bul, kapıları aç."],
+	24: ["FIRTINA HATTI", "Fırtınanın içindeki trene yetiş."],
+	25: ["ASILI ADALAR", "Üçüncü halkayı bul."],
+	26: ["IŞIKSIZ KUYU", "Karanlıkta kuyunun dibine in."],
+	27: ["SIFIR NOKTASI", "İlk Zihin'i sustur."],
 }
 
 const SAHNE := {
@@ -149,6 +162,10 @@ const SAHNE := {
 		{"resim": "lab_enkaz", "kaydir": Vector2(0, 0), "satirlar": [
 			["MAVİ", "Laboratuvar bitti. Ama Demirtaş burada değil."],
 		]},
+		{"resim": "yorunge", "yukselis": true, "kaydir": Vector2(0, 0), "satirlar": [
+			["KIZIL", "Çekirdek ölürken göğe bir ışık fırlattı. Bulutların üstünde bir şey ona cevap verdi."],
+			["ALBAY AKSOY", "Sinyali izledik: Yörünge İstasyonu. Bataklıktaki yaratıklar emirlerini oradan alıyormuş."],
+		]},
 		{"resim": "karargah", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "İzi nehre çıkıyor. Zırhlı bir botla akıntı yönünde kaçtı."],
 			["ALBAY AKSOY", "Nehir şelaleye kadar onun adamlarıyla dolu. Kıyıya bir tekne bıraktım: peşine düşün!"],
@@ -169,6 +186,7 @@ const SAHNE := {
 		]},
 		{"resim": "yorunge", "kaydir": Vector2(0, 0), "satirlar": [
 			["ALBAY AKSOY", "Hedefi Yörünge İstasyonu. Oradaki lazer uydularıyla şehirleri vurabilir."],
+			["MAVİ", "Bataklıktan yükselen ışık da orada bitiyordu. İkisini de susturacağız."],
 			["ALBAY AKSOY", "Son mekiği hazırladım. Yukarı çıkın, istasyonu susturun."],
 			["KIZIL", "Haritada üç Dünya var. Üçünde de karakol aynı yerde."],
 		]},
@@ -306,6 +324,109 @@ const SAHNE := {
 			["", "Karakolun duvarından iki vuruş geldi. Bu kez yüzlerce el birden karşılık verdi."],
 		]},
 	],
+	# ------------------------------------ 12.51, 3. perde "Öteki Dünya" --
+	# 2. perdenin jeneriğinden sonra; ardından 22. bölümün brifingi gelir.
+	"perde3": [
+		{"resim": "giris_gece", "satirlar": [
+			["", "Altı ay sonra. Sınır karakolu."],
+			["", "Duvardan yine iki vuruş geldi. Nöbetçi gülümseyip karşılık verdi."],
+			["", "Sonra üçüncü bir vuruş duyuldu."],
+		]},
+		{"resim": "yedek", "satirlar": [
+			["KIZIL", "Biz iki kez vururuz, cevap tek gelir. Peki üçüncüsü kimin?"],
+			["DEMİR ZİHİN", "SİZİN DÜNYANIZDA YENİLDİM. ÖTEKİNDE HİÇ YENİLMEDİM."],
+		]},
+	],
+	"brifing_22": [
+		{"resim": "yarik", "satirlar": [
+			["ALBAY AKSOY", "Buzul Üssü'nün üstünde gökyüzü yırtıldı. Kapıyı biz açmadık, öteki taraftan açtılar."],
+			["MAVİ", "Yarığın içinde bir şehir var. Baş aşağı duruyor."],
+		]},
+		{"resim": "karargah", "satirlar": [
+			["ALBAY AKSOY", "İçinden makineler çıkıyor. Bir de uyuyor olması gereken eski bir tanıdık: Tepegöz."],
+			["KIZIL", "Onu biz uyutmuştuk."],
+			["ALBAY AKSOY", "Bizimkini uyuttunuz. Bu, öteki Dünya'nınki. Köprü çökmeden yarığa ulaşın."],
+		]},
+	],
+	"brifing_23": [
+		{"resim": "ters_sehir", "satirlar": [
+			["MAVİ", "Burası Neon Şehir. Ama sokaklar ayna gibi ters, tabelalar tersinden yazılı."],
+			["KIZIL", "Karakolun olduğu tepede bir kule var. Tepesinde Demir Zihin'in yüzü."],
+		]},
+		{"resim": "parazit", "satirlar": [
+			["BİLİNMEYEN SİNYAL", "...iki vuruşu duyan var mı? Kapılar şalterle açılır. Kırmızı ışığı ara..."],
+			["ALBAY AKSOY", "Sesi biz de alıyoruz. Bu kez sahte değil. Kaynağı şehrin öbür ucunda."],
+		]},
+	],
+	"brifing_24": [
+		{"resim": "tren_firtina", "satirlar": [
+			["ALBAY AKSOY", "Ses hareket hâlindeki bir trenden geliyor. Zihin, şehrin insanlarını o trenle bir kuyuya taşıyor."],
+			["MAVİ", "Fırtına rayların tam üstünde. Yıldırım düşmeden önce zemin parlıyor, gördün mü?"],
+			["KIZIL", "Gördüm. Parladığı yerde durmuyoruz."],
+		]},
+	],
+	# ara sahne: trenden sonra (Main, "sonra_N")
+	"sonra_24": [
+		{"resim": "nobetci", "satirlar": [
+			["NÖBETÇİ", "Otuz yıldır o duvara vuruyorum. İlk kez biri kapıdan geçti."],
+			["KIZIL", "Sesini tanıyorum."],
+			["NÖBETÇİ", "Tanırsın. Bu Dünya'da ben de senin yerindeydim."],
+			["MAVİ", "Ya ben? Ben neredeyim burada?"],
+			["NÖBETÇİ", "...Kapıyı sen tuttun. Ben geçebileyim diye."],
+		]},
+		{"resim": "cekirdek_salonu", "satirlar": [
+			["NÖBETÇİ", "Sizin Demir Zihin'iniz bir yankıydı. Planlarını buzun altına bu taraftan bıraktılar. Aslı burada: İlk Zihin."],
+			["NÖBETÇİ", "Bizim masallarımızı kimse uyutmadı. Hepsine o hükmediyor."],
+		]},
+	],
+	"brifing_25": [
+		{"resim": "asili_adalar", "satirlar": [
+			["ALBAY AKSOY", "Kadim Kalıntı'daki taşı hatırlayın: üç halka. Üçüncüsü bütün kapıları kapatıyor."],
+			["MAVİ", "Kalıntı burada da var. Ama havada asılı duruyor. Yarık yerçekimini koparmış."],
+			["NÖBETÇİ", "Zıplamadan önce rüzgârı dinleyin. Arçura'nın ormanı kalmadı, geriye öfkesi kaldı."],
+		]},
+	],
+	"brifing_26": [
+		{"resim": "kuyu", "satirlar": [
+			["KIZIL", "Üçüncü halka bizde. Nereye götürüyoruz?"],
+			["NÖBETÇİ", "Her şeyin başladığı yere. Karakolun altında bir kuyu var, dibinde İlk Zihin."],
+			["NÖBETÇİ", "Aşağıda ışık yok. Fenerinizi yakın ama unutmayın: ışığı gören size gelir."],
+			["MAVİ", "Fenerim hazır. Sen önden git."],
+		]},
+	],
+	# ara sahne: kuyunun dibi
+	"sonra_26": [
+		{"resim": "uyuyanlar", "satirlar": [
+			["KIZIL", "Kapsüllerin içinde insanlar var. Binlercesi. Hepsi yaşıyor."],
+			["DEMİR ZİHİN", "ONLARI ÖLDÜRMEDİM. UYUTTUM. RÜYALARINI KULLANIYORUM."],
+			["DEMİR ZİHİN", "MASALLARINIZI DA O RÜYALARDAN ÖĞRENDİM."],
+			["KIZIL", "Telsizi aç. Hepsi duysun. İki vuruş."],
+		]},
+	],
+	"brifing_27": [
+		{"resim": "cekirdek_salonu", "satirlar": [
+			["ALBAY AKSOY", "Bu son kapı. İlk Zihin susunca yarık içeriden kapatılacak. Biri arkada kalmak zorunda."],
+			["NÖBETÇİ", "O kararı otuz yıl önce verdim."],
+			["DEMİR ZİHİN", "BENİ SİZ YAPTINIZ. KAPIYI DA SİZ AÇTINIZ. BEN YALNIZCA BEKLEDİM."],
+			["KIZIL", "Ateş Hattı. Son nöbet."],
+		]},
+	],
+	"son3": [
+		{"resim": "yarik_kapanis", "satirlar": [
+			["", "İlk Zihin sustuğunda kuyudaki bütün kapsüller aynı anda açıldı."],
+			["", "Uyanmış masallar yerlerine döndü: dağa, suya, ormana. Bu kez iki Dünya'da birden."],
+		]},
+		{"resim": "nobetci", "satirlar": [
+			["NÖBETÇİ", "Üçüncü halka yerine oturdu. Yarık kapanıyor, gidin artık."],
+			["MAVİ", "Bizimle gelebilirsin."],
+			["NÖBETÇİ", "Arkamda bir Dünya dolusu insan uyandı. Birinin onlara olanları anlatması gerek."],
+		]},
+		{"resim": "son_safak", "satirlar": [
+			["ALBAY AKSOY", "Yarık kapandı. Gökyüzü yeniden tek parça."],
+			["", "O gece karakolun duvarından iki vuruş geldi. Nöbetteki asker tek vuruşla karşılık verdi."],
+			["", "Nöbet devralındı."],
+		]},
+	],
 
 }
 
@@ -313,6 +434,19 @@ const SAHNE := {
 ## The scene shown before level n (the prologue before level 1).
 static func brifing(n: int) -> Array:
 	return SAHNE.get("brifing_%d" % n, [])
+
+
+## Bölümün perdesi: 1, 2, 3.
+static func perde(n: int) -> int:
+	return 1 if n < PERDE_BAS[1] else (2 if n < PERDE_BAS[2] else 3)
+
+
+static func perde_bas(p: int) -> int:
+	return PERDE_BAS[p - 1]
+
+
+static func perde_son(p: int) -> int:
+	return PERDE_BAS[p] - 1 if p < PERDE_BAS.size() else SON
 
 
 static func bolum_adi(n: int) -> String:

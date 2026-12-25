@@ -11,7 +11,6 @@ func _ready() -> void:
 	if not OS.has_feature("editor"):
 		get_tree().quit(2)
 		return
-	Ayar.evren = 64
 	scale = get_viewport_rect().size/Vector2(720,405)
 	var z := ColorRect.new()
 	z.size = Vector2(720,405)

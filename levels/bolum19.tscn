@@ -2,14 +2,8 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_rbi6j"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_2vhiq"]
-[ext_resource type="Texture2D" path="res://assets/asansor/bg/asansor_gok.png" id="3_xaoex"]
-[ext_resource type="Texture2D" path="res://assets/asansor/bg/asansor_yildiz.png" id="4_pysdd"]
-[ext_resource type="Texture2D" path="res://assets/asansor/bg/asansor_gezegen.png" id="5_wgtqk"]
-[ext_resource type="Texture2D" path="res://assets/asansor/bg/asansor_kablo.png" id="6_0vxd4"]
 [ext_resource type="TileSet" path="res://assets/asansor/tiles.tres" id="7_njjid"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="8_yqqxm"]
-[ext_resource type="Texture2D" path="res://assets/asansor/bg/arka2_v554.png" id="a2v554_19"]
-
 [node name="Bolum19" type="Node2D" unique_id=679258334]
 script = ExtResource("1_rbi6j")
 bolum_adi = "BÖLÜM 19"
@@ -22,40 +16,8 @@ yercekimi = "0.6 0:240"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=205447680]
+[node name="ArkaPlan" type="Node" parent="." unique_id=205447680]
 script = ExtResource("2_2vhiq")
-
-[node name="Arka2 V554" type="Sprite2D" parent="ArkaPlan"]
-texture = ExtResource("a2v554_19")
-position = Vector2(0, -8)
-centered = false
-metadata/hiz = Vector2(0.08, 0.06)
-metadata/yeni_v554 = true
-
-[node name="Asansor Gok" type="Sprite2D" parent="ArkaPlan" unique_id=1992970036]
-texture = ExtResource("3_xaoex")
-centered = false
-metadata/hiz = Vector2(0, 0)
-metadata/eski_v554 = true
-
-[node name="Asansor Yildiz" type="Sprite2D" parent="ArkaPlan" unique_id=1802512653]
-texture = ExtResource("4_pysdd")
-centered = false
-metadata/hiz = Vector2(0.02, 0.02)
-metadata/eski_v554 = true
-
-[node name="Asansor Gezegen" type="Sprite2D" parent="ArkaPlan" unique_id=1056538365]
-texture = ExtResource("5_wgtqk")
-centered = false
-metadata/hiz = Vector2(0.05, 0.04)
-metadata/eski_v554 = true
-
-[node name="Asansor Kablo" type="Sprite2D" parent="ArkaPlan" unique_id=310361554]
-texture = ExtResource("6_0vxd4")
-centered = false
-metadata/hiz = Vector2(0.3, 0.3)
-metadata/bolge = ""
-metadata/dikey = true
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=467999722]
 position = Vector2(0, 6)

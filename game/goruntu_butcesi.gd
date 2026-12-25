@@ -19,7 +19,7 @@ func sifirla() -> void:
 func karar(fps: float, hedef: float, kalite: int, tavan: int) -> int:
 	agir = agir + 1 if fps < hedef * 0.86 else 0
 	rahat = rahat + 1 if fps >= hedef * 0.965 else 0
-	if agir >= 3 and kalite > 0:
+	if (agir >= 3 and kalite > 0) or kalite > tavan:
 		sifirla()
 		return kalite - 1
 	if rahat >= geri and kalite < tavan:
@@ -53,7 +53,7 @@ func izle(aktif: bool) -> void:
 	if fiziksel > 1.0:
 		hedef = minf(hedef,fiziksel)
 	var mevcut := Ayar.etkin_kalite()
-	var yeni := karar(kare / pencere,hedef,mevcut,1 if OS.has_feature("mobile") else 2)
+	var yeni := karar(kare / pencere,hedef,mevcut,0 if EkranHizi.sicak else (1 if OS.has_feature("mobile") else 2))
 	kare = 0
 	pencere = 0.0
 	if yeni != mevcut:

@@ -97,7 +97,7 @@ func hamle11(durum: String, itis: float, hazirlik: float, zaman: float) -> void:
 
 
 static func tip(yol: String) -> int:
-	return TIPLER.get(yol,-1) if Ayar.evren == 64 else -1
+	return TIPLER.get(yol,-1)
 
 func kur(govde: Polygon2D, tip_no: int) -> void:
 	no = tip_no

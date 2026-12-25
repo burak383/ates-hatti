@@ -1,4 +1,0 @@
-Şehir arka planları: oyuncunun eklediği CraftPix.net "Free City Backgrounds
-Pixel Art" paketi (lisans: https://craftpix.net/file-licenses/).
-sehir1 ... sehir8 klasörlerinde her şehrin katmanları (1 = gökyüzü, sonraki
-numaralar öne doğru). Bölüm dosyasında "tema: sehir1" ... "tema: sehir8".

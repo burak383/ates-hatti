@@ -40,6 +40,7 @@ var _havada_atildi := false
 var _inis := 0.0
 var yuzey := 0
 var suda := false
+var hiz_k := 1.0                # kahramanın koşu çarpanı
 var zamanli := false            # titrek platformlar zamanla yanıp sönsün mü
 var _kare := 0
 const DT := 1.0 / 60.0
@@ -82,6 +83,7 @@ func oyuncudan(o, kamera := true) -> Hayalet:
 	_havada_atildi = o.havada_atildi
 	_inis = o._platformdan_in
 	set_collision_mask_value(Katman.PLATFORM, o._platformdan_in <= 0.0)
+	hiz_k = o.kahraman.get("hiz", 1.0)
 	_onceki = o.girdi.simdi
 	ctrl = o.girdi.simdi
 	kamerali = kamera
@@ -226,7 +228,7 @@ func adim(tuslar: int) -> void:
 			_hava_yon = yon
 		velocity.x = _hava_yon * Oyuncu.hava_hizi()
 	else:
-		var hedef := yon * Oyuncu.kosu_hizi()
+		var hedef := yon * Oyuncu.kosu_hizi() * hiz_k
 		if dunya.buzda(global_position) and not (yuzey >= 6 and yuzey <= 11):
 			velocity.x = move_toward(velocity.x, hedef, (Oyuncu.BUZ_IVME if hedef != 0.0 else Oyuncu.BUZ_SURTUNME) * DT)
 		else:

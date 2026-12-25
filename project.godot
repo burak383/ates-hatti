@@ -5,8 +5,11 @@ config_version=5
 
 config/quit_on_go_back=false
 
-config/name="Ateş Hattı"
-config/version="12.23"
+config/name="Line of Fire"
+config/name_localized={
+"tr": "Ateş Hattı"
+}
+config/version="12.57"
 config/description="Ateş Hattı - yandan kaydırmalı aksiyon oyunu"
 run/main_scene="res://game/ekran.tscn"
 config/features=PackedStringArray("4.8")
@@ -40,6 +43,11 @@ window/ios/allow_high_refresh_rate=true
 [input_devices]
 
 pointing/emulate_mouse_from_touch=false
+
+[internationalization]
+
+rendering/root_node_layout_direction=1
+locale/translations=PackedStringArray("res://assets/dil/uygulama_tr.po")
 
 [physics]
 

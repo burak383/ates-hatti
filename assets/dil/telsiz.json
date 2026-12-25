@@ -684,5 +684,195 @@
    "Ekran kararır. Eski bir askeri veri dosyası açılır. Tek bir koordinat yanıp söner.",
    "The screen goes dark. An old military data file opens. A single coordinate blinks."
   ]
+ ],
+ "22": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Yarık her saat biraz daha açılıyor. Köprünün buzu altınızda çökecek, durmayın.",
+    "The rift widens every hour. The ice bridge will give way under you, so don't stop."
+   ],
+   [
+    "MAVİ",
+    "Koşarken aşağı bakmıyoruz, anladım.",
+    "Run and don't look down. Got it."
+   ],
+   [
+    "KIZIL",
+    "Çöken parça komşusunu da götürüyor. Önden git.",
+    "Each piece takes the next one with it. Go on ahead."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Tepegöz düştü. Yarığın kenarındayız.",
+    "Tepegoz is down. We're at the edge of the rift."
+   ],
+   [
+    "KOMUTAN",
+    "İçeri girdiğinizde sesinizi duyamayabilirim. Geri dönün, bu bir emirdir.",
+    "I may lose your voice once you're inside. Come back. That's an order."
+   ]
+  ]
+ },
+ "23": {
+  "giris": [
+   [
+    "MAVİ",
+    "Komutan, burada da bir Neon Şehir var. Solu sağında.",
+    "Commander, there's a Neon City here too. Left is right."
+   ],
+   [
+    "KOMUTAN",
+    "Kapılar kapalı görünüyor. Kırmızı lambalı şalterleri arayın.",
+    "The gates look sealed. Look for switches with a red lamp."
+   ],
+   [
+    "KIZIL",
+    "Şalter yukarıdaysa vurarak da açarız.",
+    "If a switch is out of reach, we can shoot it."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Kuşatma Yürüteci yandı. Caddeler açık.",
+    "The Siege Walker is burning. The streets are open."
+   ],
+   [
+    "MAVİ",
+    "O iki vuruş yine geldi. Bu kez raylardan.",
+    "Those two taps again. This time from the rails."
+   ]
+  ]
+ },
+ "24": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Fırtına trenle birlikte hareket ediyor. Bu doğal değil.",
+    "The storm is moving with the train. That isn't natural."
+   ],
+   [
+    "MAVİ",
+    "Yerde parlayan plakalar yıldırımı çekiyor.",
+    "The glowing plates on the floor draw the lightning."
+   ],
+   [
+    "KIZIL",
+    "Parlayınca zıpla, kiriş gelince yat.",
+    "Jump when they glow, lie down for the beams."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Yıldırım Topu sustu. Son vagonda biri var.",
+    "The Lightning Cannon is silent. There's someone in the last car."
+   ],
+   [
+    "MAVİ",
+    "Miğferi bizimkinin aynısı.",
+    "The helmet is the same as ours."
+   ]
+  ]
+ },
+ "25": {
+  "giris": [
+   [
+    "NÖBETÇİ",
+    "Burada ağırlığınız yarıya iner. Uzun zıplayın, sabırla inin.",
+    "You weigh half as much here. Jump long, land with patience."
+   ],
+   [
+    "MAVİ",
+    "Kaya parçası az önce yanımdan yukarı düştü.",
+    "A rock just fell upward past me."
+   ],
+   [
+    "KIZIL",
+    "Halka en uçtaki adada. İlerliyoruz.",
+    "The ring is on the farthest isle. Moving."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Arçura dindi. Üçüncü halka elimizde.",
+    "Archura is calm. We have the third ring."
+   ],
+   [
+    "NÖBETÇİ",
+    "Şimdi en zor yer: ışığı olmayan kuyu.",
+    "Now the hardest place: the well with no light."
+   ]
+  ]
+ },
+ "26": {
+  "giris": [
+   [
+    "NÖBETÇİ",
+    "Feneriniz önünüzü aydınlatır, arkanızı değil.",
+    "Your lamp lights what's ahead, not what's behind."
+   ],
+   [
+    "MAVİ",
+    "Bir şey fenerime bakıyor.",
+    "Something is staring at my lamp."
+   ],
+   [
+    "KIZIL",
+    "Ateş et. Namlu da ışık verir.",
+    "Shoot. The muzzle gives light too."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "Karanlık Anası dibe çöktü. Burada kapsüller var.",
+    "The Mother of the Dark has sunk. There are pods down here."
+   ],
+   [
+    "MAVİ",
+    "İçlerinde insanlar uyuyor.",
+    "There are people asleep inside."
+   ]
+  ]
+ },
+ "27": {
+  "giris": [
+   [
+    "KOMUTAN",
+    "Sizi yeniden duyuyorum. Yarığın iki yanı burada birleşiyor.",
+    "I can hear you again. Both sides of the rift meet here."
+   ],
+   [
+    "NÖBETÇİ",
+    "İlk Zihin gövdesini kaybedince durmaz. Yeni bir gövde bulur.",
+    "The First Mind doesn't stop when it loses its body. It finds another."
+   ],
+   [
+    "KIZIL",
+    "O zaman iki kez yeneriz.",
+    "Then we'll beat it twice."
+   ]
+  ],
+  "cikis": [
+   [
+    "KIZIL",
+    "İlk Zihin sustu. Halkayı yerine koyuyoruz.",
+    "The First Mind is silent. Setting the ring in place."
+   ],
+   [
+    "KOMUTAN",
+    "Duyuyorum. İki Dünya da duyuyor.",
+    "I hear you. Both Earths do."
+   ]
+  ]
+ },
+ "final27": [
+  "Yarık yavaşça kapanır. Kapanmadan önce öteki taraftan iki kısa vuruş gelir.",
+  "The rift slowly closes. Just before it does, two short taps come from the other side."
  ]
 }

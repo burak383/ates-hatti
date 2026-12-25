@@ -1,41 +1,28 @@
+## Bölümün HD arka planı, uzak ışık kolonları ve son ışık geçişinin (evren.gdshader) su ve ışık kaynakları.
 extends Node2D
 var d
 var palet: ShaderMaterial
 var atlas: ShaderMaterial
-var fon: ColorRect
-var gok: ShaderMaterial
-var son := -1
 var su_satir := {}
 
 func _ready()->void:
-	fon=ColorRect.new()
+	var fon := ColorRect.new()
 	fon.size=Dunya.VIEW
 	fon.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	gok=ShaderMaterial.new()
-	gok.shader=preload("res://game/ufuk32.gdshader")
-	gok.set_shader_parameter("bolum",d.bolum_no)
 	atlas=ShaderMaterial.new()
 	atlas.shader=preload("res://game/hd_manzara.gdshader")
-	fon.material=gok
-	add_child(fon)
+	atlas.set_shader_parameter("manzara",CizHD.ufuk(clampi(d.bolum_no,1,Hikaye.SON)))
+	fon.material=atlas
 	fon.show_behind_parent=true
-	fon.visible=Ayar.evren in [32,64]
+	add_child(fon)
 
 
 func _isik()->void:
 	var ucuz := Ayar.etkin_kalite()==0
 	var an := 0.0 if Erisim.sakin() else float(d.frame)/60.0
-	if Ayar.evren==64:
-		if fon.material!=atlas:
-			fon.material=atlas
-			if atlas.get_shader_parameter("manzara")==null:
-				atlas.set_shader_parameter("manzara",CizHD.ufuk(clampi(d.bolum_no,1,21)))
-		atlas.set_shader_parameter("an",an)
-		atlas.set_shader_parameter("kay",d.cam.x/maxf(1.,float(d.gw)*16.-426.))
-	elif fon.material!=gok:
-		fon.material=gok
-	gok.set_shader_parameter("an",an)
-	gok.set_shader_parameter("kay",float(d.cam.x))
+	atlas.set_shader_parameter("an",an)
+	var kay:float=d.cam.x/maxf(1.,float(d.gw)*16.-426.)
+	atlas.set_shader_parameter("kay",d.mevzi.ufuk(kay) if d.gucler else kay)
 	palet.set_shader_parameter("an",an)
 	palet.set_shader_parameter("ucuz",ucuz)
 	var su:=PackedFloat32Array()
@@ -72,31 +59,21 @@ func _isik()->void:
 	a.resize(8)
 	palet.set_shader_parameter("isik",a)
 func _process(_dt:float)->void:
-	fon.visible=Ayar.evren in [32,64]
-	if fon.visible and not d.duraklatildi:
-		_isik()
-	if son!=Ayar.evren:
-		son=Ayar.evren
-		queue_redraw()
-	if not d.duraklatildi and not Erisim.sakin():
+	if d.duraklatildi:
+		return
+	_isik()
+	if not Erisim.sakin():
 		queue_redraw()
 
 func _draw()->void:
 	var an:float = 0.0 if Erisim.sakin() else float(d.frame) + Engine.get_physics_interpolation_fraction()
 	var a := Color("8ff3ff")
-	if Ayar.evren == 8:
-		# ArÃ…Å¸ivin kare biÃƒÂ§imli uzak korlarÃ„Â±.
-		for j in 14:
-			var x := floorf(fposmod(j*73.0-d.cam.x*.16+floorf(an/10),432.0))
-			var y := floorf(fposmod(j*61.0-floorf(an/7),216.0))
-			draw_rect(Rect2(x,y,2,2),Color(1,.56,.18,.55))
-	elif Ayar.evren in [32, 64]:
-		# Uzak Ã„Â±Ã…Å¸Ã„Â±k kolonlarÃ„Â±, orta dÃƒÂ¼zlem tozu ve ÃƒÂ¶n planda yansÃ„Â±yan camlar.
-		for i in 3:
-			var x := fposmod(i*181.-d.cam.x*.11,540.)-48.
-			draw_colored_polygon(PackedVector2Array([Vector2(x,0),Vector2(x+14,0),Vector2(x-22,200),Vector2(x-62,200)]),Color(a,.055))
-		for i in (16 if Ayar.etkin_kalite()==0 else 42):
-			var z := .28 if i%2==0 else .73
-			var x := fposmod(i*87.-d.cam.x*z-an*z*.24,438.)-6.
-			var y := fposmod(i*49.-an*.21+sin(i+an*.032)*4.,246.)-3.
-			draw_line(Vector2(x,y),Vector2(x+z*3.,y-1.),Color(a,.2+z*.36),1.)
+	# Uzak ışık kolonları, orta düzlem tozu ve ön planda yansıyan camlar.
+	for i in 3:
+		var x := fposmod(i*181.-d.cam.x*.11,540.)-48.
+		draw_colored_polygon(PackedVector2Array([Vector2(x,0),Vector2(x+14,0),Vector2(x-22,200),Vector2(x-62,200)]),Color(a,.055))
+	for i in (16 if Ayar.etkin_kalite()==0 else 42):
+		var z := .28 if i%2==0 else .73
+		var x := fposmod(i*87.-d.cam.x*z-an*z*.24,438.)-6.
+		var y := fposmod(i*49.-an*.21+sin(i+an*.032)*4.,246.)-3.
+		draw_line(Vector2(x,y),Vector2(x+z*3.,y-1.),Color(a,.2+z*.36),1.)

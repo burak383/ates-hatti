@@ -24,7 +24,14 @@ const KIMLIK := {
 	"boss_kadim_bekci":     [BOBIN,"ffdb83",3,1],
 	"boss_asansor_kapisi":  [KANAT,"66edfa",8,-1],
 	"boss_kovan_cekirdegi": [PENCE,"bc9cff",8,1],
-	"boss_kovan_zihni":     [TOHUM,"ff779f",12,1]
+	"boss_kovan_zihni":     [TOHUM,"ff779f",12,1],
+	"boss_uy_tepegoz":      [BOBIN,"9fe8ff",3,-1],
+	"boss_uy_yurutec":      [PENCE,"ff7a5c",6,-1],
+	"boss_uy_yildirim":     [KANAT,"c3a6ff",5,1],
+	"boss_uy_arcura":       [TOHUM,"ffb8f0",7,1],
+	"boss_uy_karanlik":     [DALGA,"5ce6f5",9,1],
+	"boss_uy_zihin":        [BOBIN,"ffdf7a",10,-1],
+	"boss_uy_birlesen":     [TOHUM,"fff0b0",14,-1]
 }
 const LACIVERT := Color("111934")
 var patron

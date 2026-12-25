@@ -156,7 +156,7 @@ func kur(lv) -> void:
 
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	name = "HDIsik"
-	_tema = ORTAM.get(str(level.tema), {})
+	_tema = Perde3.ORTAM.get(level.bolum_no, ORTAM.get(str(level.tema), {}))
 	ortam = CanvasModulate.new()
 	ortam.color = Color.WHITE
 	level.add_child(ortam)
@@ -286,8 +286,8 @@ func _ortam_isle() -> void:
 	var x: float = level.cam.x + Level.VIEW.x / 2.0
 	for bolge in _tema:
 		var w := 1.0
-		if bolge != "" and not zones.is_empty() and bg.has_method("_zone_alpha"):
-			w = bg._zone_alpha(zones, bolge, x)
+		if bolge != "" and not zones.is_empty():
+			w = ArkaPlan.pay(zones, bolge, x)
 		elif bolge != "" and _tema.size() > 1:
 			w = 1.0 if bolge == _tema.keys()[0] else 0.0
 		if w <= 0.0:

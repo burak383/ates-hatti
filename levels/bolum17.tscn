@@ -2,15 +2,10 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_4gafw"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_3xrkw"]
-[ext_resource type="Texture2D" path="res://assets/yaban/bg/yaban_gok.png" id="3_4pdfy"]
-[ext_resource type="Texture2D" path="res://assets/yaban/bg/yaban_uzak.png" id="4_5jvd2"]
-[ext_resource type="Texture2D" path="res://assets/yaban/bg/yaban_orta.png" id="5_1nbl1"]
 [ext_resource type="TileSet" path="res://assets/yaban/tiles.tres" id="6_f7u6e"]
 [ext_resource type="Texture2D" path="res://assets/cevre/cevre.png" id="7_ru7uy"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="8_espwn"]
 [ext_resource type="Script" path="res://oyun/mekanik/surpriz_alan.gd" id="9_w5ly2"]
-[ext_resource type="Texture2D" path="res://assets/yaban/bg/arka2_v554.png" id="a2v554_17"]
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wi70w"]
 size = Vector2(32, 32)
 
@@ -27,33 +22,8 @@ camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 metadata/tirmanma = [Vector3i(150, 11, 1), Vector3i(150, 12, 1), Vector3i(150, 13, 1), Vector3i(150, 14, 1), Vector3i(150, 15, 1)]
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=1559266662]
+[node name="ArkaPlan" type="Node" parent="." unique_id=1559266662]
 script = ExtResource("2_3xrkw")
-
-[node name="Arka2 V554" type="Sprite2D" parent="ArkaPlan"]
-texture = ExtResource("a2v554_17")
-position = Vector2(0, -8)
-centered = false
-metadata/hiz = Vector2(0.08, 0.06)
-metadata/yeni_v554 = true
-
-[node name="Yaban Gok" type="Sprite2D" parent="ArkaPlan" unique_id=528679721]
-texture = ExtResource("3_4pdfy")
-centered = false
-metadata/hiz = Vector2(0.04, 0.02)
-metadata/eski_v554 = true
-
-[node name="Yaban Uzak" type="Sprite2D" parent="ArkaPlan" unique_id=658932536]
-texture = ExtResource("4_5jvd2")
-centered = false
-metadata/hiz = Vector2(0.12, 0.06)
-metadata/eski_v554 = true
-
-[node name="Yaban Orta" type="Sprite2D" parent="ArkaPlan" unique_id=1955218640]
-texture = ExtResource("5_1nbl1")
-centered = false
-metadata/hiz = Vector2(0.25, 0.12)
-metadata/eski_v554 = true
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=1082070703]
 position = Vector2(0, 6)

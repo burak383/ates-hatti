@@ -1,6 +1,6 @@
 extends Node2D
 # Kargo avı. Yolcuların hareketini veya ana görevi kilitlemez.
-const PLAN := [0,1,2,0,1,2,0,1,2,1,0,1,2,0,1,0,2,0,1,2,1]
+const PLAN := [0,1,2,0,1,2,0,1,2,1,0,1,2,0,1,0,2,0,1,2,1,1,0,2,1,2,1]
 # Her araziye bir araç ve yedi manevradan biri. Ad, vurulacak kargo sayısı ve rota.
 const SAHNELER := [
 	["SINIR KURYESİ",3,0],["POTA VİNCİ",3,1],["LAV TANKERİ",4,2],
@@ -9,7 +9,8 @@ const SAHNELER := [
 	["YÖRÜNGE SONDASI",3,2],["ÇEKİRDEK NAKLİ",4,4],["DÜŞEN KAPSÜL",4,3],
 	["KARANTİNA HATTI",3,6],["KANAL KAÇAĞI",3,5],["BASINÇ HATTI",4,0],
 	["KOVAN AVCISI",4,1],["ORMAN EKSPRESİ",3,4],["KUTSAL EMANET",3,2],
-	["YÜK ASANSÖRÜ",4,5],["ANA GEMİ KARGOSU",4,3],["SON TAHLİYE",5,6]]
+	["YÜK ASANSÖRÜ",4,5],["ANA GEMİ KARGOSU",4,3],["SON TAHLİYE",5,6],
+	["YARIK GÖZCÜSÜ",3,3],["TERS KURYE",4,5],["FIRTINA VAGONU",4,1],["ASILI YÜK",3,2],["KÖR KARGO",3,4],["SON SEVKİYAT",5,3]]
 var hedef_sayi := 3
 var rota := 0
 var sure := 540
@@ -27,7 +28,6 @@ func manevra(kare:int) -> Vector2:
 		_: return Vector2(sin(t*4)*30,absf(sin(t*4))*15)
 
 const MAVI := Color("63e5f4")
-const DEMIR := Color("24304a")
 const SARI := Color("ffc35c")
 var d
 var tur := 0
@@ -176,48 +176,4 @@ func _hd_ciz() -> void:
 func _draw() -> void:
 	if saat<0 or bitti:
 		return
-	if Ayar.evren==64:
-		_hd_ciz()
-		return
-	var isik := SARI if ara>0 else renk
-	if not Erisim.sakin():
-		for i in 4:
-			var iz := (saat*2+i*10)%40
-			kutu(-18-iz,4+(i%2)*3,5,1,renk.darkened(iz/52.0))
-	if tur==1:
-		kutu(-28,-2,28,4,DEMIR)
-		kutu(-30,-7,5,12,DEMIR)
-		kutu(-8,-9,20,18,DEMIR)
-		kutu(10,-6,8,11,DEMIR)
-		kutu(6,-6,9,6,isik)
-		kutu(-2,-14,3,6,DEMIR)
-		var r := 22 if saat%6<3 or Erisim.sakin() else 11
-		kutu(-r,-15,2*r,2,Color("889fba"))
-		kutu(-10,11,26,2,DEMIR)
-		kutu(-3,8,2,4,DEMIR)
-	else:
-		if tur==2:
-			for j in range(3):
-				var u := -21-j*46
-				kutu(u,-11,44,24,DEMIR)
-				kutu(u,-11,44,2,Color("869da8"))
-				for k in 4:
-					kutu(u+3+k*10,-7,7,7,isik.darkened(0.25))
-				kutu(u,4,43,2,SARI)
-			kutu(-125,17,160,2,DEMIR)
-		else:
-			kutu(-12,-3,27,8,DEMIR)
-			kutu(-9,-8,19,6,SARI)
-			kutu(0,-17,8,8,DEMIR)
-			kutu(3,-15,6,3,isik)
-			kutu(-4,-11,6,6,DEMIR)
-		for x in [-13,14]:
-			draw_circle(Vector2(x,9),7,Color("0c1328"))
-			draw_circle(Vector2(x,9),4,Color("60758e"))
-			kutu(x-1,7,2,4,DEMIR)
-	var x0 := -hedef_sayi*5/2
-	kutu(x0-1,-26,hedef_sayi*5+1,7,DEMIR)
-	for i in range(hedef_sayi-darbe):
-		kutu(x0+i*5,-25,4,3,SARI)
-	kutu(x0,-21,roundi(hedef_sayi*5.0*(sure-saat)/sure),1,renk)
-	kutu(-18,0,4,3,Color("ff7855"))
+	_hd_ciz()

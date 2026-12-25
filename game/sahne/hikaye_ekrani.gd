@@ -57,12 +57,6 @@ func _ready() -> void:
 	portre.position = Vector2(KUTU.position.x + 3, KUTU.position.y + 3)
 	portre.scale = Vector2.ONE * 71.0 / 72.0
 	add_child(portre)
-	if Ayar.evren in [8,32]:
-		var ton := ShaderMaterial.new()
-		ton.shader = preload("res://game/portre_evren.gdshader")
-		ton.set_shader_parameter("arsiv", Ayar.evren == 8)
-		for resim in [portre,eski,yeni]:
-			resim.material = ton
 	ad = _yazi(Vector2(YAZI_X, KUTU.position.y + 5))
 	yazi = _yazi(Vector2(YAZI_X, KUTU.position.y + 19))
 	ok = _yazi(Vector2(KUTU.end.x - 12, KUTU.end.y - 14))
@@ -107,18 +101,22 @@ func _sonraki_kare() -> void:
 	if ekran:
 		ekran.reparent(eski,false)
 	Portre.panel(yeni,k.resim,iki,str(k.satirlar[0][0]))
-	if Ayar.evren == 64 and k.resim == "karargah":
+	if k.resim == "karargah":
 		var albay := Sprite2D.new()
 		albay.name = "Ekran13"
 		yeni.add_child(albay)
 		albay.position = Vector2(143,10)
 		Portre.goster(albay,Portre.doku("ALBAY AKSOY"),"",Vector2(139,128))
+	if k.has("yukselis"):
+		var yukselis: Node2D = preload("res://game/sahne/yukselis.gd").new()
+		yukselis.name = "Ekran13"
+		yeni.add_child(yukselis)
 	eski.region_rect = yeni.region_rect
 	eski.position = yeni.position
 	eski.visible = yeni.texture != null
 	var yol := "res://assets/hikaye/k_%s.png" % k.resim
 	# v5.37: resmin içine gömülü yazısı olan panellerin İngilizce sürümü (k_<ad>_en.png) varsa onu kullan
-	if Dil.ingilizce() and ResourceLoader.exists("res://assets/hikaye/k_%s_en.png" % k.resim):
+	if not Dil.turkce() and ResourceLoader.exists("res://assets/hikaye/k_%s_en.png" % k.resim):
 		yol = "res://assets/hikaye/k_%s_en.png" % k.resim
 	yeni.texture = Portre.panel_doku(yol)
 	eski.texture_filter = yeni.texture_filter
@@ -151,11 +149,10 @@ func _satir_kur() -> void:
 	var s: Array = sahne[kare_i].satirlar[satir_i]
 	var kisi: String = s[0]
 	var cumle := Dil.cevir(s[1])
-	if Ayar.evren == 64:
-		if cumle.begins_with("Kızıl, Mavi..."):
-			cumle = cumle.replace("Kızıl, Mavi...",Portre.ad("KIZIL",iki)+", "+Portre.ad("MAVİ",iki)+"...")
-		elif cumle.begins_with("Telsiz kapalı,") or cumle.begins_with("The radio is off,"):
-			cumle = cumle.replace("Kızıl.",Portre.ad("KIZIL",iki)+".").replace("Red.",Portre.ad("KIZIL",iki)+".")
+	if cumle.begins_with("Kızıl, Mavi..."):
+		cumle = cumle.replace("Kızıl, Mavi...",Portre.ad("KIZIL",iki)+", "+Portre.ad("MAVİ",iki)+"...")
+	elif cumle.begins_with("Telsiz kapalı,") or cumle.begins_with("The radio is off,"):
+		cumle = cumle.replace("Kızıl.",Portre.ad("KIZIL",iki)+".").replace("Red.",Portre.ad("KIZIL",iki)+".")
 	Ses.studyo.kes(get_instance_id())
 	if not Ses.muted:
 		Ses.studyo.oku(get_instance_id(),kisi,cumle)
@@ -164,37 +161,24 @@ func _satir_kur() -> void:
 	ad.color = Color(bilgi[1])
 	var p := "res://assets/hikaye/portre_%s.png" % bilgi[0]
 	portre.texture = load(p) if bilgi[0] != "" and ResourceLoader.exists(p) else null
-	if Ayar.evren == 64:
-		var id := Portre.kim(kisi,iki)
-		Portre.goster(portre,Portre.doku(kisi),id,Vector2(71,71))
-		if not id.is_empty():
-			ad.text = Portre.ad(kisi,iki)
-			ad.color = Color(Portre.HD.COLOURS[id]).lightened(0.4)
+	var id := Portre.kim(kisi,iki)
+	Portre.goster(portre,Portre.doku(kisi),id,Vector2(71,71))
+	if not id.is_empty():
+		ad.text = Portre.ad(kisi,iki)
+		ad.color = Color(Portre.HD.COLOURS[id]).lightened(0.4)
 	portre_arka.visible = portre.texture != null
 	var x := YAZI_X if portre.texture else KUTU.position.x + 10.0
 	ad.position.x = x
 	yazi.position.x = x
 	yazi.position.y = KUTU.position.y + (19.0 if kisi != "" else 12.0)
-	metin = _sar(cumle, KUTU.end.x - 10.0 - x)   # v4.0: the chosen language
+	metin = "\n".join(Yazi.sar(cumle, KUTU.end.x - 10.0 - x))   # v4.0: the chosen language
+	var sag := Yazi.arapca(metin)
+	for n: Yazi in [ad, yazi]:
+		n.hiza = Yazi.Hiza.SAG if sag else Yazi.Hiza.SOL
+		n.position.x = KUTU.end.x - 10.0 if sag else x
 	harf = 0.0
 	yazi.text = ""
 	ok.visible = false
-
-
-## Word wrap to the box's width.
-func _sar(s: String, w: float) -> String:
-	var out := []
-	var satir := ""
-	for kelime in s.split(" "):
-		var dene := kelime if satir == "" else satir + " " + kelime
-		if Yazi.width_of(dene) > w and satir != "":
-			out.append(satir)
-			satir = kelime
-		else:
-			satir = dene
-	if satir != "":
-		out.append(satir)
-	return "\n".join(out)
 
 
 func _physics_process(_delta: float) -> void:
@@ -225,7 +209,7 @@ func _physics_process(_delta: float) -> void:
 		var simdi := mini(int(harf), metin.length())
 		if simdi != once and simdi % 3 == 0 and metin[simdi - 1] != " ":
 			Ses.play("yazi")
-		yazi.text = metin.substr(0, simdi)
+		yazi.text = Yazi.ilk(metin, simdi)
 	ok.visible = tam and (_t >> 4) & 1 == 0
 	if basildi & (Girdi.ZIPLA | Girdi.ATES):
 		if not tam:

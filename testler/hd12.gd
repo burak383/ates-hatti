@@ -68,7 +68,8 @@ func _ready() -> void:
 	dene(not d.duraklatildi,"Enter devam")
 	await tus(KEY_ESCAPE)
 	await tus(KEY_DOWN)
-	dene(d.hud.durak.satir==1,"ana menü seç")
+	await tus(KEY_DOWN)
+	dene(d.hud.durak.satir==2,"ana menü seç")
 	await tus(KEY_ENTER)
 	for i in 125:
 		await get_tree().physics_frame

@@ -11,7 +11,6 @@ const KUTU := {
 	"Gas_End": [[0, 16, 80, 81], [9, 17, 84, 84], [17, 12, 86, 81], [20, 13, 89, 84], [36, 13, 91, 84], [50, 19, 92, 83], [59, 17, 93, 84], [60, 13, 94, 78]],
 }
 const HIZ := 4
-const DONGU := 3
 
 var _serit: Serit
 var _t := 0
@@ -26,7 +25,7 @@ func kur() -> void:
 	_serit = Serit.new("tank", 96, 2.0, CAPA)
 	var m:= ShaderMaterial.new()
 	m.shader = preload("res://oyun/dusman/gaz.gdshader")
-	m.set_shader_parameter("hd", Ayar.evren == 64)
+	m.set_shader_parameter("hd", true)
 	_serit.material = m
 	add_child(_serit)
 	_dip = float(attrs) - 16.0 - 46.0
@@ -37,15 +36,16 @@ func kur() -> void:
 func davran(_delta: float) -> void:
 	_t += 1
 	var i := _t / HIZ
+	var dongu := 3 if Ayar.zorluk == Ayar.ZOR else 2
 	if i < 8:
 		_anim = "Gas_Start"
 		_kare = i
-	elif i < 8 + 8 * DONGU:
+	elif i < 8 + 8 * dongu:
 		_anim = "Gas_Sycle"
 		_kare = (i - 8) % 8
-	elif i < 16 + 8 * DONGU:
+	elif i < 16 + 8 * dongu:
 		_anim = "Gas_End"
-		_kare = i - 8 - 8 * DONGU
+		_kare = i - 8 - 8 * dongu
 	else:
 		queue_free()
 		return

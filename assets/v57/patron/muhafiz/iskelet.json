@@ -1,376 +1,498 @@
 {
- "_aciklama": "Ağır Muhafız: iskeletli animasyon (game/iskelet_serit.gd); ara_v531.py uretir. Konumlar kare resmindeki px; aci 0=sag 90=asagi.",
- "kare_ad": "Idle",
- "kare_i": 0,
- "izgara": 4,
- "adim_px": 56,
- "adim_taban": 0.9,
- "olum_sure": 1.7,
- "isabet_itis": 14,
- "saldiri_hazirlik": 0.1,
- "saldiri_vurus": 0.06,
- "saldiri_tut": 0.1,
- "kemikler": [
-  {
-   "ad": "kalca",
-   "ebeveyn": "",
-   "konum": [
-    88,
-    162
-   ],
-   "aci": 0,
-   "uzunluk": 90,
-   "etki": 16,
-   "bas_ofset": -40
-  },
-  {
-   "ad": "govde",
-   "ebeveyn": "kalca",
-   "konum": [
-    88,
-    158
-   ],
-   "aci": -90,
-   "uzunluk": 60,
-   "etki": 34
-  },
-  {
-   "ad": "top_ust",
-   "ebeveyn": "govde",
-   "konum": [
-    134,
-    116
-   ],
-   "aci": 0,
-   "uzunluk": 56,
-   "etki": 10
-  },
-  {
-   "ad": "top_alt",
-   "ebeveyn": "govde",
-   "konum": [
-    130,
-    146
-   ],
-   "aci": 0,
-   "uzunluk": 62,
-   "etki": 14
-  },
-  {
-   "ad": "cekirdek",
-   "ebeveyn": "govde",
-   "konum": [
-    52,
-    122
-   ],
-   "aci": 90,
-   "uzunluk": 12,
-   "etki": 14
-  },
-  {
-   "ad": "bacak_s",
-   "ebeveyn": "kalca",
-   "konum": [
-    68,
-    162
-   ],
-   "aci": 90,
-   "uzunluk": 34,
-   "etki": 14
-  },
-  {
-   "ad": "bacak_r",
-   "ebeveyn": "kalca",
-   "konum": [
-    112,
-    164
-   ],
-   "aci": 90,
-   "uzunluk": 32,
-   "etki": 14
-  }
- ],
- "hareket": {
-  "bekle": {
-   "kalca": [
-    {
-     "sy": 0.008,
-     "f": 0.4
-    },
-    {
-     "y": 0.5,
-     "f": 0.4,
-     "faz": 0.25
-    }
-   ],
-   "govde": [
-    {
-     "sy": 0.012,
-     "f": 0.4,
-     "faz": 0.1
-    },
-    {
-     "rot": 0.5,
-     "f": 0.2
-    }
-   ],
-   "top_ust": {
-    "rot": 0.9,
-    "f": 0.35,
-    "faz": 0.2
-   },
-   "top_alt": {
-    "rot": -0.9,
-    "f": 0.3,
-    "faz": 0.5
-   },
-   "cekirdek": [
-    {
-     "sx": 0.04,
-     "sy": 0.04,
-     "f": 0.8
-    }
-   ]
-  },
-  "yuru": {
-   "kalca": [
-    {
-     "f": 2,
-     "k": "a",
-     "y": 2.8
-    },
-    {
-     "f": 1,
-     "k": "a",
-     "rot": 1.6
-    },
-    {
-     "sy": 0.006,
-     "f": 0.45
-    }
-   ],
-   "govde": [
-    {
-     "f": 1,
-     "k": "a",
-     "faz": 0.25,
-     "rot": -1.0
-    },
-    {
-     "sy": 0.01,
-     "f": 0.45
-    }
-   ],
-   "top_ust": {
-    "f": 2,
-    "k": "a",
-    "faz": 0.3,
-    "rot": 1.2
-   },
-   "top_alt": {
-    "f": 2,
-    "k": "a",
-    "faz": 0.3,
-    "rot": -1.2
-   },
-   "cekirdek": {
-    "sx": 0.05,
-    "sy": 0.05,
-    "f": 1.4
-   },
-   "bacak_s": [
-    {
-     "f": 1,
-     "k": "a",
-     "rot": 11.0
-    },
-    {
-     "f": 1,
-     "k": "a",
-     "faz": 0.25,
-     "y": 3.0
-    }
-   ],
-   "bacak_r": [
-    {
-     "f": 1,
-     "k": "a",
-     "faz": 0.5,
-     "rot": 11.0
-    },
-    {
-     "f": 1,
-     "k": "a",
-     "faz": 0.75,
-     "y": 3.0
-    }
-   ]
-  },
-  "hava": {
-   "kalca": {
-    "sy": 0.03
-   },
-   "bacak_s": {
-    "rot": 10.0
-   },
-   "bacak_r": {
-    "rot": -10.0
-   },
-   "top_ust": {
-    "rot": -2.0
-   },
-   "top_alt": {
-    "rot": 2.0
-   }
-  },
-  "nisan": {
-   "top_ust": [
-    {
-     "rot": -3.5
-    },
-    {
-     "x": -1.5
-    }
-   ],
-   "top_alt": [
-    {
-     "rot": -2.5
-    },
-    {
-     "x": -1.5
-    }
-   ],
-   "govde": {
-    "rot": -1.2
-   },
-   "kalca": {
-    "x": -1.5
-   }
-  },
-  "hazirla": {
-   "kalca": [
-    {
-     "y": 6.0
-    },
-    {
-     "sy": -0.07
-    }
-   ],
-   "govde": {
-    "rot": 1.5
-   },
-   "bacak_s": [
-    {
-     "sy": -0.12
-    },
-    {
-     "rot": -5.0
-    }
-   ],
-   "bacak_r": [
-    {
-     "sy": -0.12
-    },
-    {
-     "rot": 5.0
-    }
-   ],
-   "top_ust": {
-    "rot": 3.5
-   },
-   "top_alt": {
-    "rot": 3.0
-   }
-  },
-  "saldiri": {
-   "top_ust": {
-    "rot": -3.0,
-    "x": -2.0
-   },
-   "top_alt": {
-    "rot": -2.0,
-    "x": -2.0
-   },
-   "kalca": {
-    "x": -2.0
-   }
-  },
-  "isabet": {
-   "kalca": {
-    "y": 1.4,
-    "sy": -0.04,
-    "sx": 0.02
-   },
-   "govde": {
-    "rot": -1.6
-   },
-   "top_ust": {
-    "rot": 2.0
-   },
-   "top_alt": {
-    "rot": -2.0
-   }
-  },
-  "olum": {
-   "kalca": [
-    {
-     "y": 24.0,
-     "sy": -0.12,
-     "rot": 8.0
-    },
-    {
-     "rot": 3.0,
-     "f": 3.0,
-     "k": "y"
-    }
-   ],
-   "govde": [
-    {
-     "rot": 8.0
-    },
-    {
-     "rot": 3.0,
-     "f": 3.4,
-     "faz": 0.3,
-     "k": "y"
-    }
-   ],
-   "top_ust": [
-    {
-     "rot": 14.0,
-     "y": 8.0
-    },
-    {
-     "rot": 3.0,
-     "f": 2.7,
-     "k": "y"
-    }
-   ],
-   "top_alt": [
-    {
-     "rot": 10.0,
-     "y": 6.0
-    },
-    {
-     "rot": 3.0,
-     "f": 2.9,
-     "k": "y"
-    }
-   ],
-   "cekirdek": {
-    "sx": -0.3,
-    "sy": -0.3
-   },
-   "bacak_s": {
-    "sy": -0.35,
-    "y": -10.0,
-    "rot": 9.0
-   },
-   "bacak_r": {
-    "sy": -0.35,
-    "y": -10.0,
-    "rot": -9.0
-   }
-  }
- }
+	"_aciklama": "Ağır Muhafız: iskeletli animasyon (game/iskelet_serit.gd); ara_v531.py uretir. Konumlar kare resmindeki px; aci 0=sag 90=asagi.",
+	"kare_ad": "Idle",
+	"kare_i": 0,
+	"izgara": 4,
+	"adim_px": 56,
+	"adim_taban": 0.9,
+	"olum_sure": 1.7,
+	"isabet_itis": 14,
+	"saldiri_hazirlik": 0.1,
+	"saldiri_vurus": 0.06,
+	"saldiri_tut": 0.1,
+	"kemikler": [
+		{
+			"ad": "kalca",
+			"ebeveyn": "",
+			"konum": [
+				88,
+				162
+			],
+			"aci": 0,
+			"uzunluk": 90,
+			"etki": 16,
+			"bas_ofset": -40
+		},
+		{
+			"ad": "govde",
+			"ebeveyn": "kalca",
+			"konum": [
+				88,
+				158
+			],
+			"aci": -90,
+			"uzunluk": 60,
+			"etki": 34
+		},
+		{
+			"ad": "top_ust",
+			"ebeveyn": "govde",
+			"konum": [
+				134,
+				116
+			],
+			"aci": 0,
+			"uzunluk": 56,
+			"etki": 10,
+			"agirlik": 0
+		},
+		{
+			"ad": "top_alt",
+			"ebeveyn": "govde",
+			"konum": [
+				130,
+				146
+			],
+			"aci": 0,
+			"uzunluk": 62,
+			"etki": 14,
+			"agirlik": 0
+		},
+		{
+			"ad": "cekirdek",
+			"ebeveyn": "govde",
+			"konum": [
+				52,
+				122
+			],
+			"aci": 90,
+			"uzunluk": 12,
+			"etki": 14
+		},
+		{
+			"ad": "bacak_s",
+			"ebeveyn": "kalca",
+			"konum": [
+				68,
+				162
+			],
+			"aci": 90,
+			"uzunluk": 34,
+			"etki": 14
+		},
+		{
+			"ad": "bacak_r",
+			"ebeveyn": "kalca",
+			"konum": [
+				112,
+				164
+			],
+			"aci": 90,
+			"uzunluk": 32,
+			"etki": 14
+		},
+		{
+			"ad": "namlu_u",
+			"ebeveyn": "govde",
+			"konum": [
+				157,
+				115
+			],
+			"aci": 0,
+			"uzunluk": 20,
+			"etki": 1,
+			"agirlik": 0,
+			"parca": [
+				[
+					157,
+					107,
+					196,
+					123
+				]
+			],
+			"aralik": [
+				-18,
+				14
+			],
+			"hasar": 0
+		},
+		{
+			"ad": "namlu_o",
+			"ebeveyn": "govde",
+			"konum": [
+				157,
+				132
+			],
+			"aci": 0,
+			"uzunluk": 20,
+			"etki": 1,
+			"agirlik": 0,
+			"parca": [
+				[
+					157,
+					124,
+					196,
+					140
+				]
+			],
+			"aralik": [
+				-18,
+				14
+			],
+			"hasar": 0
+		},
+		{
+			"ad": "namlu_a",
+			"ebeveyn": "govde",
+			"konum": [
+				157,
+				148
+			],
+			"aci": 0,
+			"uzunluk": 20,
+			"etki": 1,
+			"agirlik": 0,
+			"parca": [
+				[
+					157,
+					141,
+					196,
+					156
+				]
+			],
+			"aralik": [
+				-18,
+				14
+			],
+			"hasar": 0
+		}
+	],
+	"hareket": {
+		"bekle": {
+			"kalca": [
+				{
+					"sy": 0.008,
+					"f": 0.4
+				},
+				{
+					"y": 0.5,
+					"f": 0.4,
+					"faz": 0.25
+				}
+			],
+			"govde": [
+				{
+					"sy": 0.012,
+					"f": 0.4,
+					"faz": 0.1
+				},
+				{
+					"rot": 0.5,
+					"f": 0.2
+				}
+			],
+			"top_ust": {
+				"rot": 0.9,
+				"f": 0.35,
+				"faz": 0.2
+			},
+			"top_alt": {
+				"rot": -0.9,
+				"f": 0.3,
+				"faz": 0.5
+			},
+			"cekirdek": [
+				{
+					"sx": 0.04,
+					"sy": 0.04,
+					"f": 0.8
+				}
+			]
+		},
+		"yuru": {
+			"kalca": [
+				{
+					"f": 2,
+					"k": "a",
+					"y": 2.8
+				},
+				{
+					"f": 1,
+					"k": "a",
+					"rot": 1.6
+				},
+				{
+					"sy": 0.006,
+					"f": 0.45
+				}
+			],
+			"govde": [
+				{
+					"f": 1,
+					"k": "a",
+					"faz": 0.25,
+					"rot": -1.0
+				},
+				{
+					"sy": 0.01,
+					"f": 0.45
+				}
+			],
+			"top_ust": {
+				"f": 2,
+				"k": "a",
+				"faz": 0.3,
+				"rot": 1.2
+			},
+			"top_alt": {
+				"f": 2,
+				"k": "a",
+				"faz": 0.3,
+				"rot": -1.2
+			},
+			"cekirdek": {
+				"sx": 0.05,
+				"sy": 0.05,
+				"f": 1.4
+			},
+			"bacak_s": [
+				{
+					"f": 1,
+					"k": "a",
+					"rot": 11.0
+				},
+				{
+					"f": 1,
+					"k": "a",
+					"faz": 0.25,
+					"y": 3.0
+				}
+			],
+			"bacak_r": [
+				{
+					"f": 1,
+					"k": "a",
+					"faz": 0.5,
+					"rot": 11.0
+				},
+				{
+					"f": 1,
+					"k": "a",
+					"faz": 0.75,
+					"y": 3.0
+				}
+			]
+		},
+		"hava": {
+			"kalca": {
+				"sy": 0.03
+			},
+			"bacak_s": {
+				"rot": 10.0
+			},
+			"bacak_r": {
+				"rot": -10.0
+			},
+			"top_ust": {
+				"rot": -2.0
+			},
+			"top_alt": {
+				"rot": 2.0
+			}
+		},
+		"nisan": {
+			"top_ust": [
+				{
+					"rot": -3.5
+				},
+				{
+					"x": -1.5
+				}
+			],
+			"top_alt": [
+				{
+					"rot": -2.5
+				},
+				{
+					"x": -1.5
+				}
+			],
+			"govde": {
+				"rot": -1.2
+			},
+			"kalca": {
+				"x": -1.5
+			},
+			"namlu_u": [
+				{
+					"x": -1.5
+				}
+			],
+			"namlu_o": [
+				{
+					"x": -1.5
+				}
+			],
+			"namlu_a": [
+				{
+					"x": -1.5
+				}
+			]
+		},
+		"hazirla": {
+			"kalca": [
+				{
+					"y": 6.0
+				},
+				{
+					"sy": -0.07
+				}
+			],
+			"govde": {
+				"rot": 1.5
+			},
+			"bacak_s": [
+				{
+					"sy": -0.12
+				},
+				{
+					"rot": -5.0
+				}
+			],
+			"bacak_r": [
+				{
+					"sy": -0.12
+				},
+				{
+					"rot": 5.0
+				}
+			],
+			"top_ust": {
+				"rot": 3.5
+			},
+			"top_alt": {
+				"rot": 3.0
+			}
+		},
+		"saldiri": {
+			"top_ust": {
+				"rot": -3.0,
+				"x": -2.0
+			},
+			"top_alt": {
+				"rot": -2.0,
+				"x": -2.0
+			},
+			"kalca": {
+				"x": -2.0
+			},
+			"namlu_u": [
+				{
+					"x": -2.0
+				}
+			],
+			"namlu_o": [
+				{
+					"x": -2.0
+				}
+			],
+			"namlu_a": [
+				{
+					"x": -2.0
+				}
+			]
+		},
+		"isabet": {
+			"kalca": {
+				"y": 1.4,
+				"sy": -0.04,
+				"sx": 0.02
+			},
+			"govde": {
+				"rot": -1.6
+			},
+			"top_ust": {
+				"rot": 2.0
+			},
+			"top_alt": {
+				"rot": -2.0
+			}
+		},
+		"olum": {
+			"kalca": [
+				{
+					"y": 24.0,
+					"sy": -0.12,
+					"rot": 8.0
+				},
+				{
+					"rot": 3.0,
+					"f": 3.0,
+					"k": "y"
+				}
+			],
+			"govde": [
+				{
+					"rot": 8.0
+				},
+				{
+					"rot": 3.0,
+					"f": 3.4,
+					"faz": 0.3,
+					"k": "y"
+				}
+			],
+			"top_ust": [
+				{
+					"rot": 14.0,
+					"y": 8.0
+				},
+				{
+					"rot": 3.0,
+					"f": 2.7,
+					"k": "y"
+				}
+			],
+			"top_alt": [
+				{
+					"rot": 10.0,
+					"y": 6.0
+				},
+				{
+					"rot": 3.0,
+					"f": 2.9,
+					"k": "y"
+				}
+			],
+			"cekirdek": {
+				"sx": -0.3,
+				"sy": -0.3
+			},
+			"bacak_s": {
+				"sy": -0.35,
+				"y": -10.0,
+				"rot": 9.0
+			},
+			"bacak_r": {
+				"sy": -0.35,
+				"y": -10.0,
+				"rot": -9.0
+			},
+			"namlu_u": [
+				{
+					"y": 8.0
+				}
+			],
+			"namlu_o": [
+				{
+					"y": 8.0
+				}
+			],
+			"namlu_a": [
+				{
+					"y": 6.0
+				}
+			]
+		}
+	}
 }

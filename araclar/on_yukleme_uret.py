@@ -12,7 +12,9 @@ for kok in KOKLER:
         if os.path.isdir(K + kok + ad): yer.setdefault(ad, f'res://{kok}{ad}')
 turler = {}
 for tur, betik in re.findall(r'"(\w+)": "(res://[^"]+\.gd)"', oku('oyun/dusman/katalog.gd')):
-    s = '\n'.join(x.split('#')[0] for x in oku(betik).split('\n')); v = {'klasor': [], 'aile': []}
+    metin_ = oku(betik)
+    while ust := re.match(r'(?:#.*\n)*extends "(res://[^"]+)"', metin_): metin_ = oku(ust[1])+metin_[ust.end():]   # uyanmış patron eskisini genişletir
+    s = '\n'.join(x.split('#')[0] for x in metin_.split('\n')); v = {'klasor': [], 'aile': []}
     for ad in re.findall(r'"([\w/:.]+)"', s):
         for kok in KOKLER: ad = ad.replace('res://' + kok, '')
         ad = ad.split('/')[0].removesuffix('_hd')
@@ -21,6 +23,7 @@ for tur, betik in re.findall(r'"(\w+)": "(res://[^"]+\.gd)"', oku('oyun/dusman/k
         v['aile'] = [a for a in AILE if re.search(r'"' + a + '[_%"]', s) or a in tur]
     if m := re.search(r'IskeletSerit\.olustur\([^,]+,\s*(\w+)', s):
         v['kare'] = int(m[1]) if m[1].isdigit() else int(re.search(rf'const {m[1]}\b[^=]*=\s*(\d+)', s)[1])
+    if m := re.search(r'Uyanis\.uyandir\(.*\d, "(\w+)"\)', s): v['poz'] = m[1]       # kendi çizimi: assets/hd/poz
     turler[tur] = v
 metin = json.dumps({'aileler': AILE, 'turler': turler}, indent=1, ensure_ascii=False) + '\n'; hedef = K + 'oyun/cekirdek/on_yukleme.json'
 if '--denetle' in sys.argv: sys.exit(0 if open(hedef, encoding='utf-8').read() == metin else 'on_yukleme.json eski: araclar/on_yukleme_uret.py çalıştır')

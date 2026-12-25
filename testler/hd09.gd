@@ -11,11 +11,12 @@ var say := 0
 
 func denet(s, i: int) -> void:
 	say += 1
-	var hd := Ayar.evren == 64
 	var atlas := "res://assets/hd/%s09.png" % ["doga","arac","zihin"][i/4]
-	if not s.visible or not s._poli.texture or s._zirh_no != (17+i if hd else -1) or (s._poli.texture.resource_path == atlas) != hd:
+	if PozOrgu.var_mi(s.klasor):
+		atlas = PozOrgu.yol(ISIMLER[i])
+	if not s.visible or not s.govde_dokusu() or s._zirh_no != 17+i or s.govde_dokusu().resource_path != atlas:
 		hata += 1
-		push_error("%s evren %d poz %s" % [s.klasor,Ayar.evren,s.anim])
+		push_error("%s poz %s" % [s.klasor,s.anim])
 
 func cek(yol: String) -> void:
 	for j in 12:
@@ -47,20 +48,16 @@ func _ready() -> void:
 		var s = IskeletSerit.olustur(klasor,k,0.9,Vector2(k,k)*0.5)
 		p.add_child(s)
 		seritler.append(s)
-		for mod in [64,8,64,16,64,32,64]:
-			Ayar.evren = mod
-			for etiket in ["Idle","Walk","Aim","Attack","Death","Idle"]:
-				s.goster(etiket,0)
-				denet(s,i)
-			if i in [8,10]:
-				for ek in ["_hasar",""]:
-					s.klasor = klasor+ek
-					s.goster("Idle",0)
-					denet(s,i)
-		for mod in [16,64]:
-			Ayar.evren = mod
-			s._process(1.0/120)
+		for etiket in ["Idle","Walk","Aim","Attack","Death","Idle"]:
+			s.goster(etiket,0)
 			denet(s,i)
+		if i in [8,10]:
+			for ek in ["_hasar",""]:
+				s.klasor = klasor+ek
+				s.goster("Idle",0)
+				denet(s,i)
+		s._process(1.0/120)
+		denet(s,i)
 		s.parlat_bolge(p.parcalar[0],Rect2(60,34,25,18),0.1)
 		s.parlat_bolge(p.parcalar[0],Rect2(),0)
 	var args := OS.get_cmdline_user_args()

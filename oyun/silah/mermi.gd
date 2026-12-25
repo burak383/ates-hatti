@@ -57,6 +57,7 @@ func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
 	veri = v
 	hiz = yon.normalized() * v.hiz
 	hasar = v.hasar + (1 if k else 0)
+	hiz.y -= v.dusus * 0.16           # yay önce hafif yükselir
 	kizgin = k
 	bekle = gecikme
 	collision_layer = Katman.bit(Katman.OYUNCU_MERMI)
@@ -80,7 +81,7 @@ func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
 
 
 func _yuzeye(_b: Node) -> void:
-	if _bitti:
+	if _bitti or dunya.gucler and dunya.gucler.sekti(self):
 		return
 	var yer := global_position + hiz.normalized()*3
 	if dunya.cevre_izleri!=null and dunya.fizik.kod_px(yer)!=4:
@@ -119,6 +120,10 @@ func _physics_process(delta: float) -> void:
 	if veri.kimlik == "plazma" and omur >= 0.72:
 		patla()
 		return
+	if veri.omur > 0.0 and omur >= veri.omur:
+		Parcacik.kivilcim(global_position, -hiz.normalized(), 1, veri.renk)
+		queue_free()
+		return
 	match veri.tur:
 		"gudumlu":
 			_gudum(delta)
@@ -131,6 +136,7 @@ func _physics_process(delta: float) -> void:
 			if _sek(delta) or omur > 2.4:
 				patla()
 				return
+	hiz.y += veri.dusus * delta
 	if sarmal!=0:
 		position += hiz.orthogonal().normalized()*sarmal*10.0*(sin(omur*24)-sin((omur-delta)*24))
 	position += hiz * delta
@@ -194,10 +200,10 @@ func _alana_degdi(a: Area2D) -> void:
 	var hk = a.get_meta("hasar_kutusu", null)
 	if hk == null or not is_instance_valid(hk):
 		return
-	if veri.delici and hk in _delinen:
+	if hk in _delinen:
 		return
 	Isabet.sekme_bayragi = false
-	if hk.vur(hasar, self):
+	if hk.vur(dunya.gucler.hasar(self, hk) if dunya.gucler else hasar, self):
 		dunya.isabet += 1
 		if sahip != null:
 			dunya.oyuncu_say(sahip.no, "isabet")
@@ -225,6 +231,9 @@ func _alana_degdi(a: Area2D) -> void:
 			dunya.denetci.dusman_vuruldu(dunya, hk)
 		if veri.tur == "simsek":
 			_zincir(hk)
+		if dunya.gucler and _yuzey != Isabet.KALKAN and dunya.gucler.vurdu(self, hk):
+			_vurus_efekti()
+			return
 		patla()
 
 
@@ -318,7 +327,7 @@ func _kimlik_dumani() -> void:
 ## v5.32: isabet / zemin kıvılcımı: silaha ve seviyeye göre parça sayısı,
 ## mermi yönünün tersine saçılma (Isabet, Parcacik.vurus).
 func _vurus_efekti() -> void:
-	if Ayar.evren == 64 and not Erisim.sakin() and not Erisim.yumusak():
+	if not Erisim.sakin() and not Erisim.yumusak():
 		var sure := 0.21 if veri.kimlik in ["roket","plazma","alev","sekme"] else 0.14
 		Temas.birak(dunya,global_position,hiz,"hd_"+veri.kimlik,veri.renk,sure)
 	if veri.tur == "lazer":

@@ -21,8 +21,6 @@ func kur() -> void:
 
 ## HD: kütük ağaçların arasından inen iki sarmaşıkla asılıdır.
 func _draw() -> void:
-	if Ayar.evren != 64:
-		return
 	for yon: float in [-1.0, 1.0]:
 		var ip := PackedVector2Array()
 		for i in 25:

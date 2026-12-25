@@ -19,6 +19,7 @@ func kur() -> void:
 	_isaret.color = Color("ff3040")
 	_isaret.size = Vector2(18, 3)
 	_isaret.visible = false
+	Hamle.isaret(_isaret)
 	add_child(_isaret)
 
 
@@ -33,13 +34,12 @@ func davran(delta: float) -> void:
 		_patlama += 1
 		if _patlama == 5:
 			govde_kutu.monitorable = false
-		var i := _patlama / 5
-		if i >= Patlama.YUVARLAK.size():
+		if _patlama >= 15:
 			queue_free()
 			return
 		sprite.rotation = 0
 		anahtar = ""
-		kod = Patlama.YUVARLAK[i] if Ayar.evren != 64 else 0      # HD: boyalı patlama başta bir kez doğar
+		kod = 0
 		kod_attr = 2
 		return
 	_isaret.visible = hedef != Vector2.ZERO and Erisim.bit(_t, 2) == 0
@@ -61,8 +61,7 @@ func davran(delta: float) -> void:
 func _patla_fuze() -> void:
 	_isaret.visible = false
 	_patlama = 0
-	if Ayar.evren == 64:
-		dunya.patlama(global_position + Vector2(0, -6))
+	dunya.patlama(global_position + Vector2(0, -6))
 	olu = true
 	hedef_kutu.set_deferred("monitorable", false)
 	remove_from_group("hedef")

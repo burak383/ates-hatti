@@ -7,3 +7,17 @@ Lisans: SIL Open Font License 1.1 (OFL.txt)
 kucuk.png/json ve buyuk.png/json bu yazı tiplerinden
 araclar/grafik/yazi_tipi.py ile üretilir (doğal piksel boyutunda, harfler
 ve 1 piksellik çerçeve şeridi). ok.png menü oku, oyun için çizildi.
+
+HD görünüm: "Saira Semi Condensed" Bold (menü, diyalog) ve "Saira Condensed" Bold (savaş göstergesi).
+The Saira Project Authors, https://fonts.google.com/specimen/Saira+Semi+Condensed
+Lisans: SIL Open Font License 1.1 (Saira-OFL.txt)
+
+32, 16 ve 8 bit görünümde savaş göstergesinin küçük yazıları: "Tiny5" (The Tiny5 Project Authors,
+https://github.com/Gissio/font_tiny5). Değişken yazı tipinin normal hâli, Latin harfleriyle sınırlı.
+Lisans: SIL Open Font License 1.1 (Tiny5-OFL.txt)
+
+Arapça: "Changa" Bold (The Changa Project Authors, https://github.com/googlefonts/changa-vf), Arapça harflerle
+sınırlı (arapca.ttf). Lisans: SIL Open Font License 1.1 (Changa-OFL.txt)
+
+Rusça: "Sofia Sans Condensed" (The Sofia Sans Project Authors, https://github.com/lettersoup/Sofia-Sans), ağırlık 750,
+Kiril harfleriyle sınırlı (kiril.ttf). Lisans: SIL Open Font License 1.1 (SofiaSans-OFL.txt)

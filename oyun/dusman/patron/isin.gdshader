@@ -1,5 +1,6 @@
 // Patron ışını (HD): beyaz çekirdek, yumuşak hale, boyunca akan dalga.
 shader_type canvas_item;
+render_mode unshaded;
 
 void fragment() {
 	float d = abs(UV.y - 0.5) * 2.0;

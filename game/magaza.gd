@@ -22,11 +22,13 @@ const LISTE := [
 
 # false iken hiçbir yetenek etki etmez (meydan okuma ve bot koşuları için).
 static var etkin := true
+## 12.42: DENE koşusunda satın alınmadan etkin olan yetenek
+static var deneme := ""
 
 
 # Yetenek hem takılı hem de mağaza o koşuda etkin mi?
 static func var_mi(id: String) -> bool:
-	return etkin and id in Ayar.yetenek_takili
+	return id == deneme or (etkin and id in Ayar.yetenek_takili)
 
 
 static func bul(id: String) -> Dictionary:

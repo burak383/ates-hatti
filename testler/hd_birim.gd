@@ -19,11 +19,9 @@ func _ready() -> void:
 	denek.add_child(denek.sprite)
 	denek.add_child(denek.can)
 	denek.ekrandan_cikinca_git = false
-	for mod in [64,8,64,16,64,32,64]:
-		Ayar.evren = mod
-		denek._physics_process(1.0/60)
-		if denek._hd_birim.visible != (mod == 64) or denek.sprite.visible == (mod == 64):
-			hata += 1
+	denek._physics_process(1.0/60)
+	if not denek._hd_birim.visible or denek.sprite.visible:
+		hata += 1
 	denek.olu = true
 	denek._physics_process(1.0/60)
 	if denek._hd_birim.visible:
@@ -55,7 +53,7 @@ func _ready() -> void:
 		if siper.visible and siper.position.y + (siper.offset.y+siper.region_rect.size.y)*siper.scale.y > -1.7:
 			hata += 1
 	siper.free()
-	print("HD BIRIM yonlu poz=",sayi," siper=30 gecis=7 hata=",hata)
+	print("HD BIRIM yonlu poz=",sayi," siper=30 hata=",hata)
 	if DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().size() > 1:
 		await RenderingServer.frame_post_draw
 		var hedef := OS.get_cmdline_user_args()[-1]

@@ -33,7 +33,7 @@ func _physics_process(delta: float) -> void:
 	for i in range(izler.size() - 1, -1, -1):
 		var iz: Array = izler[i]
 		iz[5] += delta
-		if iz[5] >= iz[4] or (Ayar.evren != 64 and String(iz[2]).begins_with("hd_")):
+		if iz[5] >= iz[4]:
 			izler.remove_at(i)
 	if izler.is_empty():
 		set_physics_process(false)
@@ -50,7 +50,7 @@ func _draw() -> void:
 		var sol := 1.0 - t
 		var ton := Color(renk, sol * Erisim.isabet_carpan())
 		if tur.begins_with("hd_"):
-			if Ayar.evren == 64 and not Erisim.sakin() and not Erisim.yumusak():
+			if not Erisim.sakin() and not Erisim.yumusak():
 				_silah_izi(p,yon if yon != Vector2.ZERO else Vector2.RIGHT,tur,ton,t)
 			continue
 		match tur:

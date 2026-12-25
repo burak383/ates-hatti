@@ -2,12 +2,6 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_7xp6u"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_x1wpt"]
-[ext_resource type="Texture2D" path="res://assets/demir/bg/gok.png" id="3_ojuc6"]
-[ext_resource type="Texture2D" path="res://assets/demir/bg/1.png" id="4_ai8bm"]
-[ext_resource type="Texture2D" path="res://assets/demir/bg/2.png" id="5_rmq6u"]
-[ext_resource type="Texture2D" path="res://assets/demir/bg/3.png" id="6_le3ed"]
-[ext_resource type="Texture2D" path="res://assets/demir/bg/4.png" id="7_s7ycy"]
-[ext_resource type="Texture2D" path="res://assets/demir/bg/5.png" id="8_5vgfe"]
 [ext_resource type="TileSet" path="res://assets/demir/tiles.tres" id="9_885a0"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="10_rlwxe"]
 
@@ -24,44 +18,8 @@ camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 metadata/tirmanma = [Vector3i(75, 19, 0), Vector3i(75, 20, 0), Vector3i(75, 21, 0), Vector3i(75, 22, 0), Vector3i(75, 23, 0), Vector3i(75, 24, 0), Vector3i(75, 25, 0), Vector3i(75, 26, 0), Vector3i(75, 27, 0), Vector3i(75, 28, 0), Vector3i(75, 29, 0)]
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=1272107287]
+[node name="ArkaPlan" type="Node" parent="." unique_id=1272107287]
 script = ExtResource("2_x1wpt")
-
-[node name="Gok" type="Sprite2D" parent="ArkaPlan" unique_id=1958294754]
-position = Vector2(0, -84)
-texture = ExtResource("3_ojuc6")
-centered = false
-metadata/hiz = Vector2(0, 0)
-
-[node name="1" type="Sprite2D" parent="ArkaPlan" unique_id=1847686102]
-position = Vector2(0, -84)
-texture = ExtResource("4_ai8bm")
-centered = false
-metadata/hiz = Vector2(0.04, 0.03)
-
-[node name="2" type="Sprite2D" parent="ArkaPlan" unique_id=2105151839]
-position = Vector2(0, -84)
-texture = ExtResource("5_rmq6u")
-centered = false
-metadata/hiz = Vector2(0.1, 0.06)
-
-[node name="3" type="Sprite2D" parent="ArkaPlan" unique_id=1203585027]
-position = Vector2(0, -84)
-texture = ExtResource("6_le3ed")
-centered = false
-metadata/hiz = Vector2(0.18, 0.09)
-
-[node name="4" type="Sprite2D" parent="ArkaPlan" unique_id=1008294591]
-position = Vector2(0, -84)
-texture = ExtResource("7_s7ycy")
-centered = false
-metadata/hiz = Vector2(0.27, 0.13)
-
-[node name="5" type="Sprite2D" parent="ArkaPlan" unique_id=1310951090]
-position = Vector2(0, -84)
-texture = ExtResource("8_5vgfe")
-centered = false
-metadata/hiz = Vector2(0.36, 0.17)
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=391303222]
 position = Vector2(0, 6)

@@ -51,7 +51,6 @@ const TOP_DUMAN := Vector2(-48, -76)
 const GAZ_DUMAN := Vector2(40, -104)
 const FUZE_DUMAN := Vector2(-6, -108)
 
-# (temelde) var boss_adi := "ZEHİR TANKI"
 # (temelde) var serit: Serit
 var mask := PackedByteArray()
 # (temelde) var max_hp := 1
@@ -90,6 +89,7 @@ var p_fuze: PatronParcasi
 func kur() -> void:
 	_eski_kur()
 	patron = true
+	boss_adi = "ZEHİR TANKI"
 	var k := float(Ayar.d("patron_can"))
 	p_top = PatronParcasi.new("TOP", maxi(4, roundi(TOP_HP * k)))
 	p_gaz = PatronParcasi.new("GAZ", maxi(4, roundi(GAZ_HP * k)))
@@ -238,7 +238,7 @@ func _next_act() -> void:
 		else:
 			queue = ["shells", "fuze", "gas", "ram"]
 		queue = queue.filter(_var_mi)
-	act = queue.pop_front()
+	act = queue.pop_at(_uygun_saldiri() if phase2() else 0)
 	last_act = act
 	act_no += 1
 	adim = 0
@@ -492,7 +492,7 @@ func _parca_patladi(pp: PatronParcasi) -> void:
 func _dokunur(p) -> bool:
 	if evre >= 2:
 		return false
-	var rel: Vector2 = op(p) - pos
+	var rel: Vector2 = p.global_position + Vector2(0, -18) - pos
 	for off in [Vector2(0, 0x13), Vector2(0, 0), Vector2(0, -10), Vector2(-5, 8), Vector2(5, 8)]:
 		if _solid(rel + off):
 			return true
@@ -554,8 +554,7 @@ func _die() -> void:
 	explosions_left -= 1
 	if explosions_left <= 0:
 		_son_patlama(pos + Vector2(0, -50))    # v5.35: son büyük patlama
-		if Ayar.evren == 64:
-			TaretEfekt.duman_tuttur(self, Vector2(0, -36), 200)
+		TaretEfekt.duman_tuttur(self, Vector2(0, -36), 200)
 		evre = 3
 		delay = 90
 
@@ -565,7 +564,7 @@ func _ciz_patron() -> void:
 	var i := anim_i
 	if not anim_loop:
 		i = mini(i, serit.uzunluk(anim) - 1)
-	serit.goster(anim, i)
+	serit.goster(anim, i, float(anim_t) / maxi(1, anim_speed), anim_loop)
 	warn.visible = warn_t > 0 and Erisim.bit(warn_t, 2) == 0
 	# the game draws its own muzzle flash (the art has none)
 	if flash_t > 0 and evre == 1:

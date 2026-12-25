@@ -2,12 +2,8 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_7itnh"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_we2kq"]
-[ext_resource type="Texture2D" path="res://assets/batik/bg/batik_su.png" id="3_03j7q"]
-[ext_resource type="Texture2D" path="res://assets/batik/bg/batik_kaya.png" id="4_e6xqg"]
 [ext_resource type="TileSet" path="res://assets/batik/tiles.tres" id="5_ia3ws"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="6_v2o4a"]
-[ext_resource type="Texture2D" path="res://assets/batik/bg/arka2_v554.png" id="a2v554_15"]
-
 [node name="Bolum15" type="Node2D" unique_id=295020185]
 script = ExtResource("1_7itnh")
 bolum_adi = "BÖLÜM 15"
@@ -19,27 +15,8 @@ dusman_seti = "x"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=1114249576]
+[node name="ArkaPlan" type="Node" parent="." unique_id=1114249576]
 script = ExtResource("2_we2kq")
-
-[node name="Arka2 V554" type="Sprite2D" parent="ArkaPlan"]
-texture = ExtResource("a2v554_15")
-position = Vector2(0, -8)
-centered = false
-metadata/hiz = Vector2(0.08, 0.06)
-metadata/yeni_v554 = true
-
-[node name="Batik Su" type="Sprite2D" parent="ArkaPlan" unique_id=1260790294]
-texture = ExtResource("3_03j7q")
-centered = false
-metadata/hiz = Vector2(0.05, 0.02)
-metadata/eski_v554 = true
-
-[node name="Batik Kaya" type="Sprite2D" parent="ArkaPlan" unique_id=479825391]
-texture = ExtResource("4_e6xqg")
-centered = false
-metadata/hiz = Vector2(0.2, 0.1)
-metadata/eski_v554 = true
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=404145121]
 position = Vector2(0, 6)

@@ -51,6 +51,20 @@ const PATRON := {
 	"ara_kovan_muhafizi": ["ELE GEÇMİŞ", "Demir Zihin'in son makinelerinden biri."],
 	"boss_kovan_cekirdegi": ["KOVAN", "Ana geminin atan kalbi."],
 	"boss_kovan_zihni": ["KOVAN", "Kovanın zihni... ve içindeki tanıdık bir yüz."],
+	# 12.51, 3. perde: Öteki Dünya'nın uyanmış patronları
+	"ara_uy_avci": ["MAKİNE", "Yarıktan geçen ilk gemi. Diktiği yer buz tutar."],
+	"boss_uy_tepegoz": ["EFSANE", "Öteki Dünya'nın Tepegöz'ü. Onu kimse uyutmadı."],
+	"ara_uy_kapici": ["MAKİNE", "Ters Şehir'in kapılarını kilitleyen nöbetçi."],
+	"boss_uy_yurutec": ["KOVAN", "Caddeleri kesen kuşatma makinesi; sırtı kese dolu."],
+	"ara_uy_firtina": ["MAKİNE", "Fırtınada saklanır, rayları yıldırımla döver."],
+	"boss_uy_yildirim": ["MAKİNE", "Raya bindirilmiş uydu topu. Üç dünyayı da vurabilir."],
+	"ara_uy_gok": ["EFSANE", "Asılı adaların Karakoncolosu. Gökten iner."],
+	"boss_uy_arcura": ["EFSANE", "Ormanı koparılan Arçura. Rüzgârı artık öfkesi."],
+	"ara_uy_salyangoz": ["DENEY", "Kuyuda ışıksız büyüdü. Sesi duyar, ışığa tükürür."],
+	"boss_uy_karanlik": ["EFSANE", "Kuyunun dibindeki Su Anası. Işığı içine çeker."],
+	"ara_uy_taht": ["MAKİNE", "İlk Zihin'in kapısındaki son muhafız."],
+	"boss_uy_zihin": ["MAKİNE", "Hiç yenilmemiş Demir Zihin. Bizimki onun yankısıydı."],
+	"boss_uy_birlesen": ["MAKİNE", "Kovan'ın bedeniyle uyanan zihin. Sonuncusu bu."],
 }
 
 

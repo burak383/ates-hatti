@@ -12,7 +12,7 @@ func kur(rol:bool,kod:String,token:String) -> bool:
 	sunucu = rol
 	ws.handshake_headers = ["Authorization: Bearer "+token]
 	ws.max_queued_packets = 256
-	return ws.connect_to_url("wss://ates-hatti.ateshatti-58578.workers.dev/play/"+kod)==OK
+	return ws.connect_to_url(Sunucu.adres().replace("http","ws")+"/play/"+kod)==OK
 
 func poll() -> void:
 	ws.poll()

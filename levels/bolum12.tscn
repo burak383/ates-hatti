@@ -2,10 +2,6 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_r0hg5"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_rcfr7"]
-[ext_resource type="Texture2D" path="res://assets/dusus/bg/dusus_gok.png" id="3_hd0lr"]
-[ext_resource type="Texture2D" path="res://assets/dusus/bg/dusus_meteor.png" id="4_jhbxi"]
-[ext_resource type="Texture2D" path="res://assets/dusus/bg/dusus_dag.png" id="5_j0aq6"]
-[ext_resource type="Texture2D" path="res://assets/dusus/bg/dusus_orman.png" id="6_6r04a"]
 [ext_resource type="TileSet" path="res://assets/dusus/tiles.tres" id="7_bflk0"]
 [ext_resource type="Texture2D" path="res://assets/cevre/cevre.png" id="8_07u4j"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="9_3ytmr"]
@@ -22,32 +18,8 @@ hava = "kivilcim"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=1121941905]
+[node name="ArkaPlan" type="Node" parent="." unique_id=1121941905]
 script = ExtResource("2_rcfr7")
-
-[node name="Dusus Gok" type="Sprite2D" parent="ArkaPlan" unique_id=1096086861]
-texture = ExtResource("3_hd0lr")
-centered = false
-metadata/hiz = Vector2(0, 0)
-
-[node name="Dusus Meteor" type="Sprite2D" parent="ArkaPlan" unique_id=1718171682]
-texture = ExtResource("4_jhbxi")
-centered = false
-metadata/hiz = Vector2(0.02, 0.01)
-metadata/bolge = ""
-metadata/kayma = 0.25
-
-[node name="Dusus Dag" type="Sprite2D" parent="ArkaPlan" unique_id=611582129]
-position = Vector2(0, 100)
-texture = ExtResource("5_j0aq6")
-centered = false
-metadata/hiz = Vector2(0.06, 0.03)
-
-[node name="Dusus Orman" type="Sprite2D" parent="ArkaPlan" unique_id=515577569]
-position = Vector2(0, 126)
-texture = ExtResource("6_6r04a")
-centered = false
-metadata/hiz = Vector2(0.15, 0.08)
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=1888190536]
 position = Vector2(0, 6)

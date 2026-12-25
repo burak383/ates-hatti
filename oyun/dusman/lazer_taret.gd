@@ -29,7 +29,6 @@ const ATES := 34
 const SOGU := 18
 const PIVOT := Vector2(0, -27.6)         # kapsul merkezi: kafanın dönme noktası (taret köküne göre; taret.py meta.json)
 const NAMLU_YEREL := Vector2(27.9, -1.8)  # kafa yerelinde (sağa bakan) namlu ağzı (mercek ön kenarı)
-const CEKIRDEK_YEREL := Vector2(20.0, -1.8)   # mercek merkezi
 const CEKIRDEK_HD := Vector2(24.4, -1.8)
 const YAY := 35.0                        # derece, en çok sapma
 const TAKIP := 0.8                       # derece / kare
@@ -67,22 +66,8 @@ class Isin:
 	func _draw() -> void:
 		if uzunluk <= 0 or Sprites.atlas == null:
 			return
-		if Ayar.evren == 64:
-			CizHD.isik(self, Vector2.ZERO, Vector2(uzunluk, 0), Color("ff4a30"), 1.6 + 1.5 * kalin)
-			CizHD.bulut(self, Vector2.ZERO, 5.0 + 2.0 * kalin, Color(1.0, 0.7, 0.45, 0.8))
-			return
-		var agiz = Sprites.index.get("lazer_agiz_%d" % kalin)
-		var parca = Sprites.index.get("lazer_isin_%d" % kalin)
-		if agiz == null or parca == null:
-			return
-		var x := 0.0
-		var ilk := true
-		while x < uzunluk:
-			var o = agiz if ilk else parca
-			var w := minf(16.0, uzunluk - x)
-			draw_texture_rect_region(Sprites.atlas, Rect2(x, -8, w, 16), Rect2(o[0], o[1], w, 16))
-			x += 16.0
-			ilk = false
+		CizHD.isik(self, Vector2.ZERO, Vector2(uzunluk, 0), Color("ff4a30"), 1.6 + 1.5 * kalin)
+		CizHD.bulut(self, Vector2.ZERO, 5.0 + 2.0 * kalin, Color(1.0, 0.7, 0.45, 0.8))
 
 
 ## v5.39: taretin üstündeki efekt katmanı (küre, halka, nabız, titreme çizgileri).
@@ -123,8 +108,7 @@ func kur() -> void:
 	_kafa.add_child(_kafa_spr)
 	_on_spr = Sprite2D.new()
 	_on_spr.centered = false
-	if Ayar.evren == 64:
-		Sprites.show(_on_spr, "lzr_on")
+	Sprites.show(_on_spr, "lzr_on")
 	add_child(_on_spr)
 	_isin = Isin.new()
 	add_child(_isin)
@@ -299,27 +283,11 @@ func _isin_boyu() -> float:
 # ------------------------------------------------------- efekt katmanı ----
 
 func _disk(c: Node2D, p: Vector2, r: float, renk: Color) -> void:
-	if Ayar.evren == 64:
-		c.draw_circle(p, r + 0.3, renk, true, -1.0, true)
-		return
-	var q := p.floor()
-	var ri := int(ceil(r))
-	for y in range(-ri, ri + 1):
-		for x in range(-ri, ri + 1):
-			if float(x * x + y * y) <= r * r + 0.25:
-				c.draw_rect(Rect2(q + Vector2(x, y), Vector2.ONE), renk)
+	c.draw_circle(p, r + 0.3, renk, true, -1.0, true)
 
 
 func _halka(c: Node2D, p: Vector2, r: float, renk: Color) -> void:
-	if Ayar.evren == 64:
-		c.draw_arc(p, r, 0.0, TAU, 32, renk, 1.0, true)
-		return
-	var q := p.floor()
-	var ri := int(ceil(r)) + 1
-	for y in range(-ri, ri + 1):
-		for x in range(-ri, ri + 1):
-			if absf(sqrt(float(x * x + y * y)) - r) < 0.55:
-				c.draw_rect(Rect2(q + Vector2(x, y), Vector2.ONE), renk)
+	c.draw_arc(p, r, 0.0, TAU, 32, renk, 1.0, true)
 
 
 ## Enerji küresi: koyu kırmızı dış, turuncu orta, sıcak çekirdek (flaş kademesine göre kısılır).
@@ -345,7 +313,7 @@ func _nabiz_alfa() -> float:
 
 func _fx_ciz(c: Node2D) -> void:
 	var yx := _yon_isareti()
-	var cekirdek := _kafa_noktasi(CEKIRDEK_HD if Ayar.evren == 64 else CEKIRDEK_YEREL)
+	var cekirdek := _kafa_noktasi(CEKIRDEK_HD)
 	var nm := _namlu_yerel()
 	var n_atis := ATES - _t
 	match _evre:

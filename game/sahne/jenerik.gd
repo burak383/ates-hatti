@@ -49,19 +49,21 @@ const SATIRLAR := [
 const RENK := {"baslik": "ffc868", "baslik2": "ff8a6a", "beyaz": "ffffff", "soluk": "c8c0e0",
 	"sari": "ffe070", "yesil": "9fd27a", "": "ffffff"}
 
-## v5.43: arka plan kullanıcının bitiş sahnesi (assets/v543/bitis/bitis.png, 426x240). Jenerik yazısı
+## v5.43: arka plan kullanıcının bitiş sahnesi (araclar/grafik/hd_oto/bitis.py). Jenerik yazısı
 ## resmin boş alt-orta bölgesinde (PANEL, koyu yarı saydam bir şerit üstünde) kayar. Helikopter
-## (heli.png, kenarları yumuşak yama) çok yavaş ±1 px bobbing yapar; ERİŞİM > ARKA PLAN SAKİN
+## (bitis_heli.webp, kenarları yumuşak yama) çok yavaş ±1 px bobbing yapar; ERİŞİM > ARKA PLAN SAKİN
 ## (Erisim.sakin()) açıkken durur. Yanıp sönme / flaş yok.
-const BITIS := "res://assets/v543/bitis/bitis.png"
-const BITIS_HELI := "res://assets/v543/bitis/heli.png"
+const BITIS := "res://assets/hd/hikaye/bitis.webp"
+const BITIS_HELI := "res://assets/hd/hikaye/bitis_heli.webp"
+const PX := 8.0                   # resmin 1 oyun birimindeki piksel sayısı
 const HELI_YER := Vector2(238, 12)
 const PANEL := Rect2(128, 138, 190, 72)
 const SARMA := 182                 # satır en çok bu kadar piksel (uzunlar sarılır)
 
 var input_source: Callable
 var puan := 0
-var asama2 := false            # v3.5: the end of the 2nd stage
+var perde := 1                 # biten perde: son satırlar ona göre
+const SONLAR := [["DEMİR ZİHİN SUSTU.", "SINIR HATTI GÜVENDE."], ["KOVAN ZİHNİ YOK EDİLDİ.", "DÜNYA GÜVENDE."], ["İLK ZİHİN SUSTU.", "İKİ DÜNYA DA GÜVENDE."]]
 var _onceki := 0
 var _t := 0
 var _kok: Node2D
@@ -70,39 +72,20 @@ var _bitti := false
 var _heli: Sprite2D
 
 
+func _resim(yol: String) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load(yol)
+	s.centered = false
+	s.scale = Vector2.ONE / PX
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return s
+
+
 func _ready() -> void:
-	var gok := ColorRect.new()
-	gok.size = Level.VIEW
-	gok.color = Color("1a1030")
-	add_child(gok)
-	if ResourceLoader.exists(BITIS):
-		var bg := Sprite2D.new()
-		bg.texture = load(BITIS)
-		bg.centered = false
-		add_child(bg)
-		if ResourceLoader.exists(BITIS_HELI):
-			_heli = Sprite2D.new()
-			_heli.texture = load(BITIS_HELI)
-			_heli.centered = false
-			_heli.position = HELI_YER
-			add_child(_heli)
-	else:
-		for l in [["gok", 0], ["daglar", 118], ["tepeler", 150]]:
-			var path := "res://assets/bg/%s.png" % l[0]
-			if ResourceLoader.exists(path):
-				var sp := Sprite2D.new()
-				sp.texture = load(path)
-				sp.centered = false
-				sp.region_enabled = true
-				sp.region_rect = Rect2(0, 0, Level.VIEW.x, sp.texture.get_height())
-				sp.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-				sp.position = Vector2(0, l[1])
-				sp.modulate = Color(0.55, 0.5, 0.7)
-				add_child(sp)
-		var perde := ColorRect.new()
-		perde.size = Level.VIEW
-		perde.color = Color(0.03, 0.02, 0.06, 0.55)
-		add_child(perde)
+	add_child(_resim(BITIS))
+	_heli = _resim(BITIS_HELI)
+	_heli.position = HELI_YER
+	add_child(_heli)
 	# jenerik: boş alt-orta bölgede kırpılmış pencere
 	var serit := ColorRect.new()
 	serit.position = PANEL.position
@@ -123,10 +106,10 @@ func _ready() -> void:
 		var metin: String = s[0]
 		metin = metin.replace("%PUAN%", "TOPLAM PUAN %d" % puan)
 		metin = metin.replace("%RUTBE%", "RÜTBE: %s" % ZaferEkrani.rutbe_adi(puan))
-		metin = metin.replace("%SON1%", "KOVAN ZİHNİ YOK EDİLDİ." if asama2 else "DEMİR ZİHİN SUSTU.")
-		metin = metin.replace("%SON2%", "DÜNYA GÜVENDE." if asama2 else "SINIR HATTI GÜVENDE.")
+		metin = metin.replace("%SON1%", SONLAR[perde - 1][0])
+		metin = metin.replace("%SON2%", SONLAR[perde - 1][1])
 		var boyut: int = Yazi.BUYUK if s[1] == "baslik" else Yazi.KUCUK
-		for satir in _sar(metin, boyut):
+		for satir in Yazi.sar(metin, SARMA, func(s: String) -> float: return Yazi.width_of(s, boyut)):
 			var yz := Yazi.new()
 			yz.text = satir
 			yz.color = Color(RENK.get(s[1], "ffffff"))
@@ -137,24 +120,6 @@ func _ready() -> void:
 			y += 22.0 if s[1] == "baslik" else (16.0 if s[1] == "baslik2" else 12.0)
 	_son_y = y
 	Ses.song("hikaye")
-
-
-## Satırı SARMA pikselden uzunsa sözcük sınırından böler.
-func _sar(metin: String, boyut: int) -> Array:
-	if Yazi.width_of(metin, boyut) <= SARMA:
-		return [metin]
-	var out: Array = []
-	var cur := ""
-	for w in metin.split(" "):
-		var dene := w if cur == "" else cur + " " + w
-		if cur != "" and Yazi.width_of(dene, boyut) > SARMA:
-			out.append(cur)
-			cur = w
-		else:
-			cur = dene
-	if cur != "":
-		out.append(cur)
-	return out
 
 
 func _physics_process(_delta: float) -> void:

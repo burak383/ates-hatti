@@ -28,19 +28,37 @@ vec3 parlak_kisim(vec3 c) {
 	return c * clamp((l - bloom_esik) / (1.0 - bloom_esik), 0.0, 1.0);
 }
 
+float isik(sampler2D doku, vec2 uv) {
+	return dot(textureLod(doku, uv, 0.0).rgb, vec3(0.299, 0.587, 0.114));
+}
+
+// FXAA 3.11: basamağın iki ucunu arar, pikseli yalnız basamağa dik kaydırır. Harflerin köşesi ve noktası yerinde kalır.
 vec4 yumusat(sampler2D doku, vec2 uv, vec4 orta) {
-	const vec3 L = vec3(0.299, 0.587, 0.114);
 	vec2 t = 1.0 / kaynak;
-	float a = dot(texture(doku, uv + vec2(-t.x, -t.y)).rgb, L), b = dot(texture(doku, uv + vec2(t.x, -t.y)).rgb, L);
-	float c = dot(texture(doku, uv + vec2(-t.x, t.y)).rgb, L), d = dot(texture(doku, uv + t).rgb, L), m = dot(orta.rgb, L);
-	float en_az = min(m, min(min(a, b), min(c, d))), en_cok = max(m, max(max(a, b), max(c, d)));
-	if (en_cok - en_az < max(0.04, en_cok * 0.12)) return orta;
-	vec2 y = vec2((c + d) - (a + b), (a + c) - (b + d));
-	y = clamp(y / (min(abs(y.x), abs(y.y)) + max((a + b + c + d) * 0.03125, 0.0078)), -8.0, 8.0) * t;
-	vec4 dar = 0.5 * (texture(doku, uv - y / 6.0) + texture(doku, uv + y / 6.0));
-	vec4 genis = 0.5 * dar + 0.25 * (texture(doku, uv - y * 0.5) + texture(doku, uv + y * 0.5));
-	float g = dot(genis.rgb, L);
-	return g < en_az || g > en_cok ? dar : genis;
+	float m = dot(orta.rgb, vec3(0.299, 0.587, 0.114));
+	float k = isik(doku, uv - vec2(0.0, t.y)), g = isik(doku, uv + vec2(0.0, t.y));
+	float b = isik(doku, uv - vec2(t.x, 0.0)), d = isik(doku, uv + vec2(t.x, 0.0));
+	float en_cok = max(m, max(max(k, g), max(b, d))), fark = en_cok - min(m, min(min(k, g), min(b, d)));
+	if (fark < max(0.05, en_cok * 0.125)) return orta;
+	float kb = isik(doku, uv - t), kd = isik(doku, uv + vec2(t.x, -t.y));
+	float gb = isik(doku, uv + vec2(-t.x, t.y)), gd = isik(doku, uv + t);
+	float yatay = abs(kb + gb - 2.0 * b) + 2.0 * abs(k + g - 2.0 * m) + abs(kd + gd - 2.0 * d);
+	float dikey = abs(kb + kd - 2.0 * k) + 2.0 * abs(b + d - 2.0 * m) + abs(gb + gd - 2.0 * g);
+	bool y = yatay >= dikey;
+	float a1 = y ? k : b, a2 = y ? g : d;
+	float e1 = abs(a1 - m), e2 = abs(a2 - m);
+	vec2 dik = y ? vec2(0.0, t.y) : vec2(t.x, 0.0), boy = y ? vec2(t.x, 0.0) : vec2(0.0, t.y);
+	if (e1 >= e2) dik = -dik;
+	float ort = 0.5 * (m + (e1 >= e2 ? a1 : a2)), esik = 0.25 * max(e1, e2);
+	vec2 p = uv + 0.5 * dik;
+	float u1 = 8.0, u2 = 8.0, s1 = 0.0, s2 = 0.0;
+	for (float i = 1.0; i <= 8.0; i += 1.0) {
+		if (u1 == 8.0) { s1 = isik(doku, p - boy * i) - ort; if (abs(s1) >= esik) u1 = i - 0.001; }
+		if (u2 == 8.0) { s2 = isik(doku, p + boy * i) - ort; if (abs(s2) >= esik) u2 = i - 0.001; }
+	}
+	float u = min(u1, u2);
+	if (((u1 < u2 ? s1 : s2) < 0.0) == (m < ort)) return orta;
+	return texture(doku, uv + dik * (0.5 - u / (u1 + u2)));
 }
 
 void fragment() {

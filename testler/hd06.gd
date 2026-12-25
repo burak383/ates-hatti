@@ -7,7 +7,7 @@ func dene(uygun: bool, ne: String) -> void:
 	say += 1
 	if not uygun:
 		hata += 1
-		print("BASARISIZ ",ne," evren ",Ayar.evren)
+		print("BASARISIZ ",ne)
 
 func _draw() -> void:
 	draw_rect(Rect2(0,0,480,270),Color("142334"))
@@ -21,7 +21,6 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	scale = get_viewport_rect().size / Vector2(480,270)
-	Ayar.evren = 64
 	var tekne := Tekne.new()
 	add_child(tekne)
 	tekne.kur(null,"dur:10",28,100)
@@ -33,15 +32,12 @@ func _ready() -> void:
 	for enkaz in [false,true]:
 		tank._olu = enkaz
 		tank._enkaz = 15 if enkaz else -1
-		for mod in [64,8,64,16,64,32,64]:
-			Ayar.evren = mod
-			tekne.adim(1)
-			tank._yerlestir_cizim()
-			var hd: bool = mod == 64
-			dene(tekne._resim.region_enabled == hd and tekne._resim.visible,"tekne")
-			dene(tekne._sekil.shape.size == Vector2(132,6),"güverte")
-			dene(tank._govde.visible and (tank._govde.texture == ZirhliArac._atlas06()) == hd,"tank")
-			dene(not hd or not (tank._kule.visible or tank._namlu_s.visible or tank._alev_s.visible),"eski katman")
+		tekne.adim(1)
+		tank._yerlestir_cizim()
+		dene(tekne._resim.region_enabled and tekne._resim.visible,"tekne")
+		dene(tekne._sekil.shape.size == Vector2(132,6),"güverte")
+		dene(tank._govde.visible and tank._govde.texture == ZirhliArac._atlas06(),"tank")
+		dene(not (tank._kule.visible or tank._namlu_s.visible or tank._alev_s.visible),"ayrı katman")
 	tekne.position = Vector2(28,86)
 	tank._olu = false
 	tank._enkaz = -1
@@ -62,11 +58,9 @@ func _ready() -> void:
 		add_child(p)
 		p.process_mode = PROCESS_MODE_DISABLED
 		p.position = Vector2(60+i*120,155)
-		for mod in [64,8,16,32,64]:
-			Ayar.evren = mod
-			p._physics_process(1.0/60)
-			dene(p._sprite.visible and (p._sprite.texture==Patlama._atlas06())==(mod==64),"efekt")
-			dene(p._sprite.centered==(mod==64),"efekt çapa")
+		p._physics_process(1.0/60)
+		dene(p._sprite.visible and p._sprite.texture==Patlama._atlas06(),"efekt")
+		dene(p._sprite.centered,"efekt çapa")
 	for i in 8:
 		var p := Patlama.new()
 		p.buyuk = true

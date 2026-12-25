@@ -99,7 +99,7 @@ var _onceki := 0
 var _bitti := false
 var _arac := "heli"
 var _perde2 := false
-var _yeni := false              # v5.46: 1. perde haritası (bölüm 1-11'e giden geçişler)
+var _perde := 1                 # gösterilen haritanın perdesi (Hikaye.perde)
 var _a := Vector2.ZERO          # çıkış yeri (harita pikseli)
 var _b := Vector2.ZERO          # varış yeri
 var _zmid := 2.6
@@ -200,7 +200,8 @@ var _t_ayril := 860             # hedefte araç ayrılır
 const ARAC_TABLO := {1: "kamyon", 2: "kamyon", 3: "heli", 4: "kamyon", 5: "kamyon", 6: "kamyon",
 	7: "tekne", 8: "tekne", 9: "heli", 10: "mekik", 11: "heli",
 	12: "kamyon", 13: "kamyon", 14: "tekne", 15: "tekne", 16: "heli", 17: "kamyon",
-	18: "heli", 19: "mekik", 20: "mekik", 21: "mekik"}
+	18: "heli", 19: "mekik", 20: "mekik", 21: "mekik",
+	22: "heli", 23: "kamyon", 24: "heli", 25: "heli", 26: "heli", 27: "mekik"}
 const KAMYON_YOL := "res://assets/gecis/kamyon.png" if ESKI_GECIS else ("res://assets/gecis/kamyon2.png" if ESKI_ARAC_V549 else "res://assets/gecis/kamyon3.png")
 const TEKNE_YOL := "res://assets/v53/tekne.png" if ESKI_GECIS else ("res://assets/gecis/tekne2.png" if ESKI_ARAC_V549 else "res://assets/gecis/tekne3.png")
 const KAMYON_N := 4
@@ -294,10 +295,12 @@ func _yerli() -> bool:
 func _ready() -> void:
 	_perde2 = bolum >= 12
 	_arac = arac_sec(bolum, hedef)
-	_yeni = HaritaEkrani.yeni_mu(hedef)
-	var yer: Dictionary = HaritaEkrani.yer_tablosu(_yeni)
+	# hedef 0 perde sonudur: 2. ve 3. perdenin haritasında ilk yerine dönülür.
+	_perde = Hikaye.perde(hedef if hedef > 0 else bolum)
+	var yer: Dictionary = HaritaEkrani.yer_tablosu(_perde)
+	var ev: Vector2 = yer[Hikaye.perde_bas(_perde)]
 	_a = yer.get(bolum, Vector2(196, 96))
-	_b = yer.get(hedef, yer.get(12, Vector2(228, 112))) if hedef > 0 else yer.get(12, Vector2(228, 112))
+	_b = yer.get(hedef, ev)
 	var mesafe := maxf(_a.distance_to(_b), 40.0)
 	_zmid = clampf(420.0 / mesafe, 1.9, 2.8)
 	_p = _a
@@ -307,24 +310,23 @@ func _ready() -> void:
 	if not ESKI_GECIS_V550:
 		_panel_tex = load(PANEL_YOL)
 	var ayol := arka_yol(bolum, hedef)
-	if Ayar.evren == 64 and _arac == "mekik" and ayol.is_empty():
+	if _arac == "mekik" and ayol.is_empty():
 		ayol = ARKA_FIRLATMA
 	if ayol != "":
 		_arka_tex = load(ayol)
 		_arka_ust = _arka_tex.get_image().get_pixel(0, 0)
 		var hd_yol := ayol.replace("res://assets/gecis/", "res://assets/hd/gecis/").replace(".png", ".jpg")
-		if Ayar.evren == 64 and ResourceLoader.exists(hd_yol):
+		if ResourceLoader.exists(hd_yol):
 			var hd_arka := ImageTexture.create_from_image(load(hd_yol))
 			hd_arka.set_size_override(Vector2i(_arka_tex.get_size()))
 			_arka_tex = hd_arka
-		if Ayar.evren == 64:
-			var serit: Image = _arka_tex.get_image()
-			if serit.is_compressed():
-				serit.decompress()
-			serit = serit.get_region(Rect2i(0, 0, serit.get_width(), maxi(2, serit.get_height() / 12)))
-			serit.resize(7, 1, Image.INTERPOLATE_LANCZOS)
-			serit.resize(426, 1, Image.INTERPOLATE_CUBIC)
-			_gok_serit = ImageTexture.create_from_image(serit)
+		var serit: Image = _arka_tex.get_image()
+		if serit.is_compressed():
+			serit.decompress()
+		serit = serit.get_region(Rect2i(0, 0, serit.get_width(), maxi(2, serit.get_height() / 12)))
+		serit.resize(7, 1, Image.INTERPOLATE_LANCZOS)
+		serit.resize(426, 1, Image.INTERPOLATE_CUBIC)
+		_gok_serit = ImageTexture.create_from_image(serit)
 	_harf = ZaferEkrani.derece_hesap(ist)
 	_bonus = int(ZaferEkrani.BONUS[_harf])
 	# katmanlar (alttan üste)
@@ -338,8 +340,8 @@ func _ready() -> void:
 	_harita.visible = false
 	var m := Sprite2D.new()
 	m.centered = false
-	m.texture = HaritaEkrani.doku(_yeni)
-	m.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if Ayar.evren == 64 else CanvasItem.TEXTURE_FILTER_NEAREST
+	m.texture = HaritaEkrani.doku(_perde)
+	m.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	m.scale = Vector2(426, 240) / m.texture.get_size()
 	m.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR     # kenara yaklaşınca haritanın dışı boş kalmaz
 	m.region_enabled = true
@@ -370,7 +372,7 @@ func _ready() -> void:
 		_on_s.texture = load(KAMYON_ON_YOL if _arac == "kamyon" else TEKNE_ON_YOL)
 		_on_s.hframes = ON_N
 		add_child(_on_s)
-	if Ayar.evren == 64 and _arac == "kamyon" and _on_s != null:
+	if _arac == "kamyon" and _on_s != null:
 		_hd_doku = load("res://assets/hd/kamyon_hd.png")
 		_hd_on_doku = load("res://assets/hd/kamyon_on_hd.png")
 		_hd_govde = Node2D.new()
@@ -383,7 +385,7 @@ func _ready() -> void:
 		_hd_on.draw.connect(_hd_on_ciz)
 		_on_s.self_modulate = Color.TRANSPARENT
 		_on_s.add_child(_hd_on)
-	elif Ayar.evren == 64 and _arac in ["tekne","mekik","heli"]:
+	elif _arac in ["tekne","mekik","heli"]:
 		_hd_doku = load("res://assets/hd/arac06.png")
 		_hd_govde = Node2D.new()
 		_hd_govde.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -581,7 +583,7 @@ func _yazilari_kur() -> void:
 	_bolum_no = _yazi(Vector2(8, 173), "", Color("9fd27a"))
 	_ad = _yazi(Vector2(8, 185), "", Color("ffc868"), Yazi.BUYUK)
 	_gorev = _yazi(Vector2(8, 205), "", Color("e8e0f4"))
-	if _yeni:
+	if _perde == 1:
 		# v5.46: 1. perde: levha altta ortada (sol alan 0..236), sarı başlık + "GÖREV:" satırı
 		for y in [_bolum_no, _ad, _gorev]:
 			y.hiza = Yazi.Hiza.ORTA
@@ -784,17 +786,17 @@ func _ucus_orani() -> float:
 
 
 func _yol_nokta(s: float) -> Vector2:
-	return rota_nokta(bolum, hedef, _yeni, s)
+	return rota_nokta(bolum, hedef, _perde, s)
 
 
 ## bol -> hed uçuş yolunun s (0..1) noktası. Yeni haritada ara noktalı yollar (tekne nehri izler) çokgen,
 ## diğerleri bezier. Geçmiş yolları çizmek için de kullanılır.
-static func rota_nokta(bol: int, hed: int, yeni: bool, s: float) -> Vector2:
-	var yer: Dictionary = HaritaEkrani.yer_tablosu(yeni)
+static func rota_nokta(bol: int, hed: int, perde: int, s: float) -> Vector2:
+	var yer: Dictionary = HaritaEkrani.yer_tablosu(perde)
 	var a: Vector2 = yer.get(bol, Vector2(196, 96))
-	var b: Vector2 = yer.get(hed, yer.get(12, Vector2(228, 112))) if hed > 0 else yer.get(12, Vector2(228, 112))
-	if hed == bol + 1 and HaritaEkrani.rota(yeni).has(bol):
-		var pts: Array = HaritaEkrani.yol(bol, yeni)
+	var b: Vector2 = yer.get(hed, yer[Hikaye.perde_bas(perde)])
+	if hed == bol + 1 and HaritaEkrani.rota(perde).has(bol):
+		var pts: Array = HaritaEkrani.yol(bol, perde)
 		return HaritaEkrani.yol_nokta(pts, HaritaEkrani.yol_boy(pts) * s)
 	var bend := clampf(maxf(a.distance_to(b), 40.0) * 0.12, 6.0, 22.0) * (1.0 if bol % 2 == 0 else -1.0)
 	var c := (a + b) * 0.5 + (b - a).orthogonal().normalized() * bend
@@ -1334,20 +1336,6 @@ func _atlama_x() -> float:
 
 # ------------------------------------------------------------ yazılar ----
 
-## v5.37: görev satırı sağdaki karne panelinin (x = PX) altına girmesin diye kelime sarar.
-func _sar(s: String, genis: int) -> String:
-	var out := ""
-	var satir := ""
-	for kelime in s.split(" "):
-		var dene: String = kelime if satir == "" else satir + " " + kelime
-		if satir != "" and Yazi.width_of(dene) > genis:
-			out += satir + "\n"
-			satir = kelime
-		else:
-			satir = dene
-	return out + satir
-
-
 func _yazilari_guncelle(ilk: bool) -> void:
 	# uçuşun sonunda ad + görev (daktilo)
 	if _t >= T_YAZI:
@@ -1355,12 +1343,12 @@ func _yazilari_guncelle(ilk: bool) -> void:
 		if hedef > 0:
 			_bolum_no.text = "BÖLÜM %d" % hedef
 			_ad.text = Hikaye.bolum_adi(hedef)
-			var g := _sar(Dil.cevir("GÖREV: " + Hikaye.gorev(hedef)), int(PX) - 16)     # çeviri önce, sonra sar, en son daktilo
-			_gorev.text = g.substr(0, mini(g.length(), int(u * 0.9)))
+			var g := "\n".join(Yazi.sar(Dil.cevir("GÖREV: " + Hikaye.gorev(hedef)), PX - 16.0))     # çeviri önce, sonra sar, en son daktilo
+			_gorev.text = Yazi.ilk(g, mini(g.length(), int(u * 0.9)))
 		else:
 			_ad.text = "İSTİLA DURDURULDU"
 			var g2 := Dil.cevir("DÜNYA GÜVENDE.")
-			_gorev.text = g2.substr(0, mini(g2.length(), int(u * 0.9)))
+			_gorev.text = Yazi.ilk(g2, mini(g2.length(), int(u * 0.9)))
 	_ipucu.text = ""
 	if _t > ATLA_SON and _t < T_BIT - 40 and not (_telsiz_k != null and _telsiz_k.visible and _telsiz_k.modulate.a > 0.05):      # telsiz kutusunun altında kalmasın
 		_ipucu.text = "ZIPLA / ATEŞ: HIZLANDIR" if _hiz == 1 else "ZIPLA / ATEŞ: GEÇ"
@@ -1573,34 +1561,28 @@ class Arka extends Node2D:
 			var c2: Color = q[5]
 			c2.a *= a
 			var r: float = q[4] * (1.0 + (1.0 - a))
-			if Ayar.evren == 64:
-				CizHD.bulut(self, q[0], r * 1.7, c2)
-			else:
-				draw_rect(Rect2((q[0] as Vector2).x - r, (q[0] as Vector2).y - r, r * 2, r * 2), c2)
+			CizHD.bulut(self, q[0], r * 1.7, c2)
 
 	# ---- uçuş yolu + hedef işareti (ekran uzayında)
 	func _rota() -> void:
 		if e._t < 240:
 			return
 		var h := e.hedef
-		var bas := 12 if e.bolum >= 12 else 1
-		var Y: Dictionary = HaritaEkrani.yer_tablosu(e._yeni)
+		var bas := Hikaye.perde_bas(Hikaye.perde(e.bolum))
+		var Y: Dictionary = HaritaEkrani.yer_tablosu(e._perde)
 		# şimdiye kadarki yol (kesik çizgi; yeni haritada uçulan gerçek yol)
 		for n in range(bas, e.bolum):
 			if Y.has(n) and Y.has(n + 1):
-				if e._yeni or Ayar.evren == 64:
-					var o: Vector2 = e.ekran(Y[n])
-					for i in range(1, 25):
-						var q: Vector2 = e.ekran(GecisSinematik.rota_nokta(n, n + 1, e._yeni, i / 24.0))
-						_nokta_cizgi(o, q, Color(0.95, 0.92, 0.85, 0.7), 6)
-						o = q
-				else:
-					_nokta_cizgi(e.ekran(Y[n]), e.ekran(Y[n + 1]), Color(0.95, 0.92, 0.85, 0.55), 6)
+				var o: Vector2 = e.ekran(Y[n])
+				for i in range(1, 25):
+					var q: Vector2 = e.ekran(GecisSinematik.rota_nokta(n, n + 1, e._perde, i / 24.0))
+					_nokta_cizgi(o, q, Color(0.95, 0.92, 0.85, 0.7), 6)
+					o = q
 		# tamamlanan yerler
 		for n in range(bas, e.bolum + 1):
-			if Y.has(n) and not (n == 1 and e.bolum == 10 and not e._yeni):
+			if Y.has(n):
 				_isaret(e.ekran(Y[n]), Color("8ad06a"), 3)
-		var son: bool = h == 11 or h == 21 or h == 0
+		var son: bool = h == 0 or h == Hikaye.perde_son(Hikaye.perde(h))
 		var renk := Color("ff5a4a") if son else Color("ffd66e")
 		# öndeki yol (soluk) ve arkada kalan yol (parlak): bezier örnekleri
 		var u := yumusak(e._ucus_orani())
@@ -1617,7 +1599,7 @@ class Arka extends Node2D:
 		if h > 0:
 			var hp: Vector2 = e.ekran(e._b)
 			var c: Color = Color("ff3a2a") if son else Color("ffd66e")
-			if e._yeni:
+			if e._perde == 1:
 				# v5.46: yumuşak nabız; Erisim.sakin() açıkken nabız yok, yanıp sönme yok
 				var nb := HaritaEkrani.nabiz(e._t)
 				_isaret(hp, c, 4)
@@ -1643,28 +1625,16 @@ class Arka extends Node2D:
 			e._puf(self, Vector2(HX + 4, GY + 2), 28.0 * e._arac_olcek, 4.0, g)
 
 	func _isaret(p: Vector2, c: Color, r: int) -> void:
-		if Ayar.evren == 64:
-			CizHD.pul(self, p, r + 1.6, c)
-			return
-		draw_rect(Rect2(p - Vector2(r + 1, r + 1), Vector2(r * 2 + 3, r * 2 + 3)), Color("05030a"))
-		draw_rect(Rect2(p - Vector2(r, r), Vector2(r * 2 + 1, r * 2 + 1)), c)
+		CizHD.pul(self, p, r + 1.6, c)
 
 	func _nokta_cizgi(a: Vector2, b: Vector2, c: Color, adim: int) -> void:
 		var d := a.distance_to(b)
 		var n := int(d / 2.0)
-		if Ayar.evren == 64:
-			for i in range(0, n, 4 if adim > 4 else 2):
-				var p1 := a.lerp(b, i * 2.0 / maxf(d, 1.0))
-				var p2 := a.lerp(b, minf((i + 2) * 2.0 / maxf(d, 1.0), 1.0))
-				draw_line(p1, p2, Color(0.02, 0.01, 0.04, c.a), 3.2, true)
-				draw_line(p1, p2, c, 1.6, true)
-			return
-		for i in n:
-			if (i / 2) % 2 == 1 and adim > 4:
-				continue
-			var p := a.lerp(b, i * 2.0 / maxf(d, 1.0)).floor()
-			draw_rect(Rect2(p - Vector2(1, 1), Vector2(4, 4)), Color(0.02, 0.01, 0.04, c.a))
-			draw_rect(Rect2(p, Vector2(2, 2)), c)
+		for i in range(0, n, 4 if adim > 4 else 2):
+			var p1 := a.lerp(b, i * 2.0 / maxf(d, 1.0))
+			var p2 := a.lerp(b, minf((i + 2) * 2.0 / maxf(d, 1.0), 1.0))
+			draw_line(p1, p2, Color(0.02, 0.01, 0.04, c.a), 3.2, true)
+			draw_line(p1, p2, c, 1.6, true)
 
 	# ---- bulutlar (uzak: aracın arkasında; yakın: önünde) + geçiş örtüsü
 	func _bulutlar(on: int) -> void:
@@ -1728,7 +1698,7 @@ class Arka extends Node2D:
 		draw_rect(Rect2(0, 225, W, 1), Color(1.0, 0.68, 0.36, 0.5))
 		# yazıların altı okunur olsun
 		if e._t >= GecisSinematik.T_YAZI:
-			if e._yeni:
+			if e._perde == 1:
 				var lv := Rect2(6, 170, 224, 54)
 				draw_rect(lv.grow(1), Color(0.02, 0.01, 0.05, 0.9))
 				draw_rect(lv, Color(0.05, 0.07, 0.14, 0.86))
@@ -1776,18 +1746,9 @@ class Arka extends Node2D:
 
 ## Yumuşak kenarlı, satır satır çizilen elips (bulut, güneş, gölge, toz).
 func _puf(c: CanvasItem, p: Vector2, w: float, h: float, col: Color) -> void:
-	if Ayar.evren == 64:
-		c.draw_set_transform(p, 0.0, Vector2(1.0, h / maxf(w, 0.1)))
-		CizHD.bulut(c, Vector2.ZERO, w * 1.25, col)
-		c.draw_set_transform(Vector2.ZERO)
-		return
-	var r := int(h)
-	var i := -r
-	while i <= r:
-		var f := sqrt(maxf(0.0, 1.0 - pow(float(i) / maxf(h, 1.0), 2.0)))
-		var yarim := w * f
-		c.draw_rect(Rect2(floorf(p.x - yarim), floorf(p.y) + i, floorf(yarim * 2.0), 3), col)
-		i += 3
+	c.draw_set_transform(p, 0.0, Vector2(1.0, h / maxf(w, 0.1)))
+	CizHD.bulut(c, Vector2.ZERO, w * 1.25, col)
+	c.draw_set_transform(Vector2.ZERO)
 
 
 var _rozet_yazilari: Array = []

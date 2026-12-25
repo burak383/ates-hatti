@@ -18,11 +18,27 @@ func _init() -> void:
 	region_filter_clip_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
+var _ana: Texture2D
+
 func poz(mekanik: bool, n: int, yer: Vector2, sol: bool, kesim: float) -> void:
 	self_modulate.a = 1.0
+	if _ana == null:
+		_ana = texture
+	texture = _ana
+	var k := (0.33 if n < 8 else 0.36) if mekanik else (0.32 if n < 8 else 0.355)
+	var atlas := "mekanik" if mekanik else "nobet"
+	var ara := AraKare.sec(self, "%s_%d" % [atlas, n]) if kesim == INF else []
+	if ara:
+		texture = AraKare.atlas(atlas)
+		region_rect = AraKare.hucre(atlas, ara[1])
+		var c: Array = AraKare.tablo[atlas].capa
+		offset = -Vector2(c[0], c[1])
+		position = yer
+		_yonlu_olcek(sol, k, _ana.get_size() / 500.0)
+		show()
+		return
 	var oran := texture.get_size() / 500.0
 	var eksen: Vector2 = MAKINE[n] if mekanik else NOBET[n]
-	var k := (0.33 if n < 8 else 0.36) if mekanik else (0.32 if n < 8 else 0.355)
 	var ilk := Vector2(n % 4 * 125, floori(n / 4.0) * 125)
 	var boy := Vector2(125,125)
 	# Fırlatılan el bombası ayrı bir oyun nesnesidir.

@@ -22,7 +22,7 @@ func _ready() -> void:
 			o.suda = durum == "oyun"
 			hd.pose(o,"",false,0,Color(1.6,1.3,0.6))
 			dene(hd.kim == Gorunum.secili(1))
-			dene(hd.material.get_shader_parameter("ton") == Color(hd.COLOURS[hd.kim]))
+			dene(hd.material.get_shader_parameter("ton") == Gorunum.KIYAFET[hd.kim].ton)
 			dene(hd.modulate.s < 0.001 and hd.modulate.a == 1.0)
 			dene(hd.visible and hd.texture == hd.ek)
 	Ayar.gorunum[0] = ilk

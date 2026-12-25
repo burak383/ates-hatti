@@ -207,6 +207,21 @@ def main():
     cikti["ara11"] = ara11
     cikti["final21"] = final21
     cikti["gizli"] = gizli
+    yer = None      # 12.51: 3. perde kendi dosyasında, iki dil yan yana
+    for l in open(os.path.join(KOK, "araclar", "metin", "telsiz_perde3.txt"), encoding="utf-8"):
+        l = l.rstrip("\n")
+        if not l or l[0] == "#":
+            continue
+        p = [x.strip() for x in l.split("|")]
+        if len(p) == 1:
+            b = l.split()
+            yer = cikti.setdefault(b[0], {} if len(b) > 1 else [])
+            if len(b) > 1:
+                yer = yer.setdefault(b[1], [])
+        elif p[0]:
+            yer.append(p)
+        else:
+            yer.extend(p[1:])
     os.makedirs(os.path.dirname(CIKTI), exist_ok=True)
     with open(CIKTI, "w", encoding="utf-8") as f:
         json.dump(cikti, f, ensure_ascii=False, indent=1)

@@ -35,20 +35,17 @@ func _ready() -> void:
 		if i == 1 and not yeni:
 			s.klasor += "/hasar_t"
 			p.parcalar[0].hp = 0
-		for mod in [64,8,64,16,64,32,64]:
-			Ayar.evren = mod
-			for durum in ["Idle","Walk","Attack","Jump","Death","Idle"]:
-				s.goster(durum,0)
-				if s._zirh_no != ((i+4 if yeni else i) if mod == 64 else -1) or not s.visible or s._poli.texture == null:
-					hata += 1
-				say += 1
+		for durum in ["Idle","Walk","Attack","Jump","Death","Idle"]:
+			s.goster(durum,0)
+			if s._zirh_no != (i+4 if yeni else i) or not s.visible or s.govde_dokusu() == null:
+				hata += 1
+			say += 1
 		s.parlat_bolge(p.parcalar[0],Rect2(60,34,25,18),0.1)
 		s.parlat_bolge(p.parcalar[0],Rect2(),0)
 		s._zirh.once = Vector2(1,0) if i == 1 and not yeni else Vector2.ZERO
 	for i in 16:
 		var fig = preload("res://oyun/oyuncu/hd_komando.gd").new()
 		add_child(fig)
-		fig.material.set_shader_parameter("ozgun",true)
 		fig._ek_poz(i,false)
 		if i >= 8 and i < 12:
 			for dal in [true,false]:

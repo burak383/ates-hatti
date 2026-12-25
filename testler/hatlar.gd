@@ -18,11 +18,11 @@ func _denetle() -> void:
 		oyun._show_title("modlar")
 	var menu = oyun.screen
 	menu._sayfa_kur("modlar")
-	dene("hat" in menu.ids and menu.hat_i==0,"Özel Modlar ve hat seçimi")
-	menu._degistir("hat",1)
-	menu._sec("hat")
-	dene(menu.hat_i==1 and menu.cikis==0 and menu._deger("hat")=="< 2 / 3 >","İkinci hat kilidi")
-	menu._degistir("hat",-1)
+	dene("hatlar" in menu.ids,"Modlar sayfasında Gizli Hatlar kartı")
+	menu._sec("hatlar")
+	dene(menu.sayfa=="hatlar" and menu.ids.size()==3,"Gizli Hatlar listesi")
+	menu._sec("h_1")
+	dene(menu.cikis==0 and menu._deger("h_1")!="","İkinci hat kilitli")
 	for i in 3:
 		oyun.oyun_modu = "meydan"
 		oyun.meydan_g = Hat.gorev(i)
@@ -43,13 +43,13 @@ func _denetle() -> void:
 					dene(d._meydan_adim() and d.tamam and d.yan_hat.say==0,"Hat %d alt çıkış"%(i+1))
 				else:
 					var h = d.yan_hat
-					var secili: int = Ayar.evren
+					var secili: int = Ayar.evren_modu
 					for k in 3:
 						var p:Vector2 = Hat.KILIT[k]
 						o.global_position=p
 						var tamam:bool = d._meydan_adim()
 						dene(d.fizik.kod(int(p.x/16),8)==1 and h.say==k+1 and tamam==(k==2),"Hat %d sabit evrende üst işaret %d"%[i+1,k+1])
-					dene(d.tamam and Ayar.evren==secili,"Hat %d görünüm %d boyunca sabit"%[i+1,tercih])
+					dene(d.tamam and Ayar.evren_modu==secili,"Hat %d görünüm %d boyunca sabit"%[i+1,tercih])
 		Ayar.madalyalar[oyun.meydan_g.id] = {"m":"B","sure":1800}
 	Ayar.madalyalar = oncesi
 	Ayar.evren_modu = evren_oncesi

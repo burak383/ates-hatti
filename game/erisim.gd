@@ -66,34 +66,6 @@ static func parlak_renk(c: Color) -> Color:
 	return Color.WHITE.lerp(c, flas_carpan())
 
 
-## v5.39: büyük patlama sprite dizisinin (patlama_b_0..15) beyaz çekirdek kareleri (0-2,
-## geniş saf beyaz alan). EKRAN FLAŞLARI KAPALI'da bu kareler atlanır (patlama turuncu
-## ateş topundan başlar); AZALTILMIŞ'ta gösterilir ama sönük turuncu tonla.
-const PATLAMA_BEYAZ_KARE := 3
-
-
-## Büyük patlamanın ilk gösterilecek karesi.
-static func patlama_ilk_kare() -> int:
-	return PATLAMA_BEYAZ_KARE if flas_kademe() == FLAS_KAPALI else 0
-
-
-## Büyük patlama karesinin gövde rengi (çarpan): beyaz çekirdek karelerinde kademeye göre kısık.
-static func patlama_kare_rengi(i: int) -> Color:
-	if i < PATLAMA_BEYAZ_KARE and flas_kademe() == FLAS_AZALTILMIS:
-		return Color(0.85, 0.62, 0.45)
-	return Color.WHITE
-
-
-## v5.42: küçük patlama sprite dizisinin (patlama_k_0..7) parlak çekirdek kareleri (2-3: sarı-beyaz).
-## AZALTILMIŞ'ta sönük turuncu ton, KAPALI'da daha da sönük.
-static func kucuk_patlama_rengi(i: int) -> Color:
-	if i == 2 or i == 3:
-		match flas_kademe():
-			FLAS_AZALTILMIS:
-				return Color(0.9, 0.68, 0.5)
-			FLAS_KAPALI:
-				return Color(0.75, 0.52, 0.4)
-	return Color.WHITE
 
 
 # ----------------------------------------------------- EPİLEPSİ GÜVENLİ MOD ----

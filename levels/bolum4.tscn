@@ -2,14 +2,6 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_rdk18"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_nfq8e"]
-[ext_resource type="Texture2D" path="res://assets/neon/bg/cati_gok.png" id="3_y5w84"]
-[ext_resource type="Texture2D" path="res://assets/neon/bg/cati_uzak.png" id="4_88dvn"]
-[ext_resource type="Texture2D" path="res://assets/neon/bg/cati_orta.png" id="5_yy7y6"]
-[ext_resource type="Texture2D" path="res://assets/neon/bg/cati_on.png" id="6_nb8ul"]
-[ext_resource type="Texture2D" path="res://assets/neon/bg/kule_cephe.png" id="7_1s72e"]
-[ext_resource type="Texture2D" path="res://assets/neon/bg/kule_kablo.png" id="8_bcks3"]
-[ext_resource type="Texture2D" path="res://assets/neon/bg/zirve_gok.png" id="9_rdsmc"]
-[ext_resource type="Texture2D" path="res://assets/neon/bg/zirve_sehir.png" id="10_a5ank"]
 [ext_resource type="TileSet" path="res://assets/neon/tiles.tres" id="11_qe7x1"]
 [ext_resource type="Texture2D" path="res://assets/neon/tabela/depo_2.png" id="12_jwksn"]
 [ext_resource type="Texture2D" path="res://assets/neon/tabela/harf.png" id="13_mrtx6"]
@@ -35,65 +27,9 @@ hava = "yagmur simsek"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array(1616, 2048)
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=990787949]
+[node name="ArkaPlan" type="Node" parent="." unique_id=990787949]
 script = ExtResource("2_nfq8e")
 metadata/bolgeler = [["cati", 0], ["kule", 1616], ["zirve", 2032]]
-
-[node name="Cati Gok" type="Sprite2D" parent="ArkaPlan" unique_id=310878738]
-position = Vector2(0, -80)
-texture = ExtResource("3_y5w84")
-centered = false
-metadata/hiz = Vector2(0, 0.13)
-metadata/bolge = "cati"
-
-[node name="Cati Uzak" type="Sprite2D" parent="ArkaPlan" unique_id=1102728439]
-position = Vector2(0, 80)
-texture = ExtResource("4_88dvn")
-centered = false
-metadata/hiz = Vector2(0.05, 0.03)
-metadata/bolge = "cati"
-
-[node name="Cati Orta" type="Sprite2D" parent="ArkaPlan" unique_id=1100221921]
-position = Vector2(0, 80)
-texture = ExtResource("5_yy7y6")
-centered = false
-metadata/hiz = Vector2(0.15, 0.08)
-metadata/bolge = "cati"
-
-[node name="Cati On" type="Sprite2D" parent="ArkaPlan" unique_id=505174821]
-position = Vector2(0, 80)
-texture = ExtResource("6_nb8ul")
-centered = false
-metadata/hiz = Vector2(0.35, 0.16)
-metadata/bolge = "cati"
-
-[node name="Kule Cephe" type="Sprite2D" parent="ArkaPlan" unique_id=1681183845]
-texture = ExtResource("7_1s72e")
-centered = false
-metadata/hiz = Vector2(0.3, 0.3)
-metadata/bolge = "kule"
-metadata/dikey = true
-
-[node name="Kule Kablo" type="Sprite2D" parent="ArkaPlan" unique_id=536950733]
-texture = ExtResource("8_bcks3")
-centered = false
-metadata/hiz = Vector2(0.55, 0.55)
-metadata/bolge = "kule"
-metadata/dikey = true
-
-[node name="Zirve Gok" type="Sprite2D" parent="ArkaPlan" unique_id=1557618077]
-position = Vector2(0, -80)
-texture = ExtResource("9_rdsmc")
-centered = false
-metadata/hiz = Vector2(0, 0.13)
-metadata/bolge = "zirve"
-
-[node name="Zirve Sehir" type="Sprite2D" parent="ArkaPlan" unique_id=756335462]
-position = Vector2(0, 136)
-texture = ExtResource("10_a5ank")
-centered = false
-metadata/hiz = Vector2(0.04, 0.03)
-metadata/bolge = "zirve"
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=2103235745]
 position = Vector2(0, 6)

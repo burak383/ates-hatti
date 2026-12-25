@@ -19,6 +19,7 @@ const ADLAR := ["KOLAY", "NORMAL", "ZOR"]
 ##   dusman_can    v1.9.2: hit points multiplier of the other enemies that
 ##                 take more than one hit (turrets, drones, spider robots...)
 ##   devam         continues after game over (-1 = unlimited)
+##   zeka          12.28: 0..1, düşman ve patron kararlarının ne kadar akıllı olduğu (öngörü, kaçınma, saldırı seçimi)
 ##   ekstra_can    points for each extra life (kontroller.cfg [oyun]
 ##                 ekstra_can=N overrides it for every difficulty)
 const DEGER := [
@@ -26,17 +27,18 @@ const DEGER := [
 	# bosses need fewer hits; a little more time between enemy volleys
 	{"can": 5, "zirh": 4, "silah_kalir": true, "mermi_hiz": 0.75, "ates_arasi": 1.7, "ilk_ates": 45,
 		"dogus_koruma": 0xc0, "cukur_guvenli": true, "patron_can": 0.45, "dusman_can": 0.5,
-		"devam": -1, "ekstra_can": 20000},
+		"devam": -1, "ekstra_can": 20000, "zeka": 0.35},
 	{"can": 3, "zirh": 2, "silah_kalir": false, "mermi_hiz": 1.0, "ates_arasi": 1.1, "ilk_ates": 0,
 		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 0.7, "dusman_can": 0.55,
-		"devam": 3, "ekstra_can": 30000},
+		"devam": 3, "ekstra_can": 30000, "zeka": 0.7},
 	{"can": 3, "zirh": 2, "silah_kalir": false, "mermi_hiz": 1.12, "ates_arasi": 0.96, "ilk_ates": 0,
 		"dogus_koruma": 0x80, "cukur_guvenli": false, "patron_can": 0.80, "dusman_can": 0.68,
-		"devam": 1, "ekstra_can": 50000},
+		"devam": 1, "ekstra_can": 50000, "zeka": 1.0},
 ]
 const PATH := "user://ayarlar.cfg"
 
 var zorluk := KOLAY
+var zorluk_kayit := -1   # 12.52: oyuncu bölümü kendi zorluğuyla oynanırken dosyaya yazılacak asıl seçim
 var acik_bolum := 1      # highest level that can be picked on the title screen
 var dereceler := {}      # v5.4: level number -> best grade ("S", "A", "B", "C")
 var bolum_rekorlari := {} # v5.33: level number -> highest score collected in that level
@@ -61,7 +63,10 @@ var isi_sistemi := true
 ## v5.44: hikâye bölümlerinin başında / sonunda telsiz konuşmaları (AYARLAR > TELSİZ)
 var telsiz := true
 ## v4.0: "tr" or "en" (AYARLAR > DİL / LANGUAGE; first run: the system's)
-var dil := "tr" if OS.get_locale_language() == "tr" else "en"
+var dil := Dil.cihaz()
+
+var kosu_en := {}         # RASTGELE KOŞU'nun en iyisi: {"oda", "puan", "sure", "tohum", "sayi"} (Kosu.en_iyi_mi)
+var oda_deger := {}       # RASTGELE KOŞU: o odada zorluğun yerine geçen değerler (Kosu.deger_ayarla); kaydedilmez
 
 ## Settings menu (v1.5). Defaults come from kontroller.cfg; what is changed
 ## in the game's AYARLAR menu is saved to user://ayarlar.cfg and wins.
@@ -73,32 +78,18 @@ var mermi_parlak := true  # glowing bullets (false: the old small ones)
 var otomatik_ates := OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--dokunmatik-test") # v2.0: holding fire keeps firing (like holding TURBO)
 var olcek_tam := false    # whole-number screen scaling only
 # Görsel tercih fizik veya ağ paketlerini etkilemez.
-# 64 dahili HD tanımlayıcısıdır. 0 önceki hikâye kaydıdır.
-const EVRENLER := [64,8,16,32]
-var evren_modu := 64
+# 12.31: çizim her görünümde HD'dir; 32, 16 ve 8 bit son görüntünün piksele ve az renge çevrilmiş hâlidir (Ekran, bit.gdshader).
+const EVRENLER := [64,32,16,8]
 signal evren_gorunumu_degisti
-var evren := 64:
+var evren_modu := 64:
 	set(yeni):
-		if evren != yeni:
-			evren = yeni
+		if evren_modu != yeni:
+			evren_modu = yeni
 			evren_gorunumu_degisti.emit()
 
 static func evren_tercihi(cfg: ConfigFile) -> int:
 	var secim = cfg.get_value("ayar","evren",64)
 	return int(secim) if secim is int and secim in EVRENLER else 64
-
-func evren_sec(n: int) -> void:
-	# Görüntü karşılaştırmaları için kayıtlı tercihi değiştirmeyen test seçimi.
-	if OS.has_feature("editor"):
-		var a := OS.get_cmdline_user_args()
-		var i := a.find("--evren")
-		if i >= 0 and i+1 < a.size() and a[i+1] in ["8","16","32","64","hd","HD"]:
-			evren = 64 if a[i+1].to_lower()=="hd" else int(a[i+1])
-			return
-	if evren_modu in [8,16,32,64]:
-		evren = evren_modu
-		return
-	evren = 64 # Varsayılan menü tercihi HD.
 
 var grafik_hd := true     # v3.0: HD-2D picture (lights, glow, depth); false: classic pixels only
 var tam_ekran := true
@@ -110,6 +101,7 @@ var dokunmatik_boyut := 100     # % (60-130)
 var seri_kosu := true
 var sabit_kol := false
 var hassasiyet := 1
+var dokunma_titresim := 1          # 0 kapalı, 1 hafif, 2 güçlü
 var kaydir_ates := true
 var oto_kos := false
 var yardim := 1
@@ -140,7 +132,7 @@ var dokunmatik_alfa := 58       # % (15-80)
 ## 2 YÜKSEK (ekrana en yakın tam kat iç çözünürlük, ışık + bloom; masaüstü varsayılanı).
 ## Eski `mobil_dusuk` (v5.52-v5.60) kayıtları yüklenirken buna çevrilir.
 const KALITE_ADLARI := ["DÜŞÜK", "ORTA", "YÜKSEK"]
-const KALITE_IC_AZAMI := [1, 3, 9]      # 9 kat = 3834x2160
+const KALITE_IC_AZAMI := [2, 3, 9]      # 9 kat = 3834x2160
 const COZUNURLUK := [0, 720, 1080, 1440, 2160]     # 0: ekranın kendi çözünürlüğü
 const COZUNURLUK_ADLARI := ["OTOMATİK", "720P", "1080P", "2K", "4K"]
 var cozunurluk := 0
@@ -230,6 +222,8 @@ func _ready() -> void:
 		finaller = int(cfg.get_value("oyun","finaller",0)) & 7
 		yetenek_alinan = Array(cfg.get_value("magaza", "alinan", []))
 		yetenek_takili = Array(cfg.get_value("magaza", "takili", []))
+		var kosu = cfg.get_value("kosu", "en", {})
+		kosu_en = kosu if kosu is Dictionary else {}
 		if cfg.has_section("meydan"):
 			for k in cfg.get_section_keys("meydan"):
 				madalyalar[k] = cfg.get_value("meydan", k)
@@ -237,8 +231,17 @@ func _ready() -> void:
 		gorunum_kayit = [str(cfg.get_value("gorunum", "secim1", "komando")), str(cfg.get_value("gorunum", "secim2", "hayalet"))]
 		gorunum = gorunum_kayit.duplicate()
 		gorunum_acik = Array(cfg.get_value("gorunum", "acik", []))
+		if not Kayit.guvenli(cfg):      # elle değiştirilmiş: ilerleme kalır, mağazadan alınanlar sıfırlanır
+			kredi = 0
+			yetenek_alinan = []
+			yetenek_takili = []
+			gorunum_acik = gorunum_acik.filter(func(id): return not Gorunum.LISTE.any(func(g): return g.id == id and g.has("fiyat")))
 		# v5.3: 8. sıraya tekne bölümü girdi; eski kayıtta 8 ve sonrası bir kayar
 		if int(cfg.get_value("oyun", "bolum_duzeni", 1)) < 2 and acik_bolum >= 8:
+			acik_bolum += 1
+			kaydet.call_deferred()
+		# 12.51: 2. perdeyi bitirmiş kayıtta 3. perdenin ilk bölümü açılır (notu, sonu ya da başarımı var)
+		if acik_bolum == Hikaye.perde_son(2) and (dereceler.has(acik_bolum) or finaller != 0 or "mor" in gorunum_acik):
 			acik_bolum += 1
 			kaydet.call_deferred()
 	var k := ConfigFile.new()
@@ -269,6 +272,7 @@ func _ready() -> void:
 		dokunmatik_alfa = clampi(int(cfg.get_value("ayar", "dokunmatik_alfa", dokunmatik_alfa)), 15, 80)
 		seri_kosu = bool(cfg.get_value("ayar", "seri_kosu", true))
 		sabit_kol = bool(cfg.get_value("ayar", "sabit_kol", false))
+		dokunma_titresim = clampi(int(cfg.get_value("ayar", "dokunma_titresim", 1)), 0, 2)
 		hassasiyet = clampi(int(cfg.get_value("ayar", "hassasiyet", 1)), 0, 2)
 		oto_kos = bool(cfg.get_value("ayar","oto_kos",false))
 		yardim = clampi(int(cfg.get_value("ayar","yardim",1)),0,2)
@@ -298,7 +302,7 @@ func _ready() -> void:
 		isi_sistemi = bool(cfg.get_value("ayar", "isi_sistemi", true))
 		telsiz = bool(cfg.get_value("ayar", "telsiz", true))
 		var d := str(cfg.get_value("ayar", "dil", dil))
-		dil = d if d in ["tr", "en"] else dil
+		dil = d if Dil.ADLAR.has(d) else dil
 		# v3.6: everyone meets the new commando once (the choice stays in AYARLAR)
 		if not cfg.has_section_key("ayar", "komando_v36"):
 			karakter = 1
@@ -341,7 +345,7 @@ func _ready() -> void:
 	# --dil tr|en (test, not saved)
 	var di := a.find("--dil")
 	if di >= 0 and di + 1 < a.size():
-		dil = "en" if a[di + 1] == "en" else "tr"
+		dil = a[di + 1] if Dil.ADLAR.has(a[di + 1]) else dil
 	# --epilepsi-guvenli: güvenli mod açık (test, kaydedilmez)
 	if a.has("--epilepsi-guvenli"):
 		Erisim.mod_ayarla(true)
@@ -372,7 +376,9 @@ func _ready() -> void:
 		if z >= 0:
 			zorluk = z
 
-	evren_sec(1)
+	var ei := a.find("--evren")      # test: görünüm seç
+	if OS.has_feature("editor") and ei >= 0 and int(a[ei + 1]) in EVRENLER:
+		evren_modu = int(a[ei + 1])
 
 ## Sprite key prefix of the chosen look.
 func karakter_onek() -> String:
@@ -380,7 +386,7 @@ func karakter_onek() -> String:
 
 
 func d(key: String):
-	return DEGER[zorluk][key]
+	return oda_deger[key] if oda_deger.has(key) else DEGER[zorluk][key]
 
 
 ## Enemy bullet speed multiplier: the difficulty's and the menu's.
@@ -404,13 +410,14 @@ func ad() -> String:
 
 func kaydet() -> bool:
 	var cfg := ConfigFile.new()
-	cfg.set_value("oyun", "zorluk", zorluk)
+	cfg.set_value("oyun", "zorluk", zorluk if zorluk_kayit < 0 else zorluk_kayit)
 	cfg.set_value("oyun", "acik_bolum", acik_bolum)
 	cfg.set_value("oyun", "bolum_duzeni", 2)
 	for n in dereceler:
 		cfg.set_value("derece", str(n), dereceler[n])
 	for k in madalyalar:
 		cfg.set_value("meydan", k, madalyalar[k])
+	cfg.set_value("kosu", "en", kosu_en)
 	for n in bolum_rekorlari:
 		cfg.set_value("bolum_rekor", str(n), bolum_rekorlari[n])
 	cfg.set_value("magaza", "kredi", kredi)
@@ -436,6 +443,7 @@ func kaydet() -> bool:
 	cfg.set_value("ayar", "seri_kosu", seri_kosu)
 	cfg.set_value("ayar", "sabit_kol", sabit_kol)
 	cfg.set_value("ayar", "hassasiyet", hassasiyet)
+	cfg.set_value("ayar", "dokunma_titresim", dokunma_titresim)
 	cfg.set_value("ayar","oto_kos",oto_kos)
 	cfg.set_value("ayar","yardim",yardim)
 	for i in 3:

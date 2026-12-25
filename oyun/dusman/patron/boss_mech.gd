@@ -43,7 +43,6 @@ var shots_left := 0
 var core_sprite: Sprite2D
 var wrecked := false
 var land_y := 0.0
-# (temelde) var boss_adi := "ÇELİK DEV"
 # (temelde) var warn: Yazi
 # (temelde) var warn_t := 0
 # (temelde) var parcalar: Array = []
@@ -56,6 +55,7 @@ var key := "mech_yuru_0"
 func kur() -> void:
 	_eski_kur()
 	patron = true
+	boss_adi = "ÇELİK DEV"
 	var k := float(Ayar.d("patron_can"))
 	p_top = PatronParcasi.new("TOP", maxi(4, roundi(TOP_HP * k)))
 	p_roket = PatronParcasi.new("ROKET", maxi(4, roundi(ROKET_HP * k)))
@@ -339,9 +339,8 @@ func _roket_kutu() -> Rect2:
 func _core_pos() -> Vector2:
 	var by: float = {"yuru_1": -46, "yuru_3": -46, "ezme": -48, "comel": -34, "zipla": -52}.get(pose, -44)
 	var p := Vector2(-1, by - 40 + 21)
-	if Ayar.evren == 64:
-		p += {"yuru_1": Vector2(-12, -17), "yuru_3": Vector2(-12, -17), "comel": Vector2(-10, -19),
-			"ezme": Vector2(-10, -19), "zipla": Vector2(-10, -30)}.get(pose, Vector2(-10, -17))
+	p += {"yuru_1": Vector2(-12, -17), "yuru_3": Vector2(-12, -17), "comel": Vector2(-10, -19),
+		"ezme": Vector2(-10, -19), "zipla": Vector2(-10, -30)}.get(pose, Vector2(-10, -17))
 	return p
 
 
@@ -411,7 +410,7 @@ func _parcalari_isle() -> void:
 func _dokunur(p) -> bool:
 	if not _savasta() or no_player_hit:
 		return false
-	return BODY_BOX.grow_individual(2, 8, 2, 14).has_point(op(p) - pos)
+	return BODY_BOX.grow_individual(2, 8, 2, 14).has_point(p.global_position + Vector2(0, -18) - pos)
 
 
 func _start_death() -> void:

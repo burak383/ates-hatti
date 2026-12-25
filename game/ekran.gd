@@ -68,8 +68,11 @@ class Cerceve extends Node2D:
 
 
 func _ready() -> void:
+	if TelefonOlcum.gerekli():
+		add_child(TelefonOlcum.new())
 	get_tree().auto_accept_quit = false
 	_ayar_oku()
+	Dil.denetimler()
 	# v5.62 test: --pencere WxH (başsız koşuda 64x64 yerine telefon boyutu; dokunmatik testleri için)
 	var pa := OS.get_cmdline_user_args()
 	var pw := pa.find("--pencere")
@@ -166,11 +169,12 @@ func _ready() -> void:
 	var i := a.find("--pencere-resmi")
 	if i >= 0 and i + 2 < a.size():
 		_pencere_resmi(a[i + 1], int(a[i + 2]))
-	# v5.61: --magaza-goruntu DIR [--magaza-ad NN] [--magaza-kare F]: pencereyi (gerçek çözünürlük) DIR/NN.png kaydedip çıkar
+	# v5.61: --magaza-goruntu DIR [--magaza-ad NN] [--magaza-kare F[,F2...]]: pencereyi (gerçek çözünürlük) DIR/NN.png
+	# (birden çok karede NN_F.png) kaydedip çıkar; aradaki kareler çizilmez, yalnız oynanır
 	var mi := a.find("--magaza-goruntu")
 	if mi >= 0 and mi + 1 < a.size():
 		_magaza_goruntusu(a[mi + 1], a[a.find("--magaza-ad") + 1] if a.has("--magaza-ad") else "goruntu",
-				int(a[a.find("--magaza-kare") + 1]) if a.has("--magaza-kare") else 240)
+				a[a.find("--magaza-kare") + 1].split(",") if a.has("--magaza-kare") else PackedStringArray(["240"]))
 	# test option (v5.32): --parlaklik FILE N writes the screen's mean relative
 	# luminance for N frames ("kare,L"), for the photosensitivity measurement
 	var pi := a.find("--parlaklik")
@@ -199,9 +203,14 @@ func _parlaklik_olc(path: String, n: int) -> void:
 	Ses.guvenli_cikis()
 
 
-func _magaza_goruntusu(klasor: String, ad: String, kare: int) -> void:
+func _magaza_goruntusu(klasor: String, ad: String, kareler: PackedStringArray) -> void:
 	DirAccess.make_dir_recursive_absolute(klasor)
-	await _pencere_resmi(klasor.path_join(ad + ".png"), kare)
+	for k in kareler:
+		RenderingServer.render_loop_enabled = false
+		while Engine.get_physics_frames() < int(k) - 12:          # son 12 kare çizilir: ışık ve doku yerleşsin
+			await get_tree().process_frame
+		RenderingServer.render_loop_enabled = true
+		await _pencere_resmi(klasor.path_join(ad + ("_" + k if kareler.size() > 1 else "") + ".png"), int(k))
 	Ses.guvenli_cikis()
 
 
@@ -248,14 +257,45 @@ func _pencere_olc() -> void:
 
 
 ## Fits the game picture into the window, centred, keeping 16:9.
-var _gelecek_hd := false
+var _hd := false
+var _bit := 64
 
-func _process(_delta:float)->void:
-	if _gelecek_hd != ((Ayar.evren in [32,64] or Ayar.evren_modu in [0,64]) and Ayar.hd_etkin()):
+func _process(_delta: float) -> void:
+	if _hd != Ayar.hd_etkin() or _bit != Ayar.evren_modu:
 		_yerlestir()
 
+## 12.31: 32, 16 ve 8 bit görünüm: oyun ve arayüz yine HD çizilir, bu görüntü alanı onları 426x240 piksele ve az renge indirir.
+var bit_vp: SubViewport
+
+func _bit_kur() -> void:
+	bit_vp = SubViewport.new()
+	bit_vp.size = OYUN
+	bit_vp.disable_3d = true
+	bit_vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
+	add_child(bit_vp)
+	for v: SubViewport in [vp, arayuz_vp]:
+		var r := TextureRect.new()
+		r.texture = v.get_texture()
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.size = OYUN
+		r.material = ShaderMaterial.new()
+		r.material.shader = preload("res://game/bit.gdshader")
+		bit_vp.add_child(r)
+
 func _yerlestir() -> void:
-	_gelecek_hd = (Ayar.evren in [32,64] or Ayar.evren_modu in [0,64]) and Ayar.hd_etkin()
+	_hd = Ayar.hd_etkin()
+	_bit = Ayar.evren_modu
+	var bitli := _bit < 64
+	if bitli and bit_vp == null:
+		_bit_kur()
+	if bit_vp:
+		bit_vp.get_child(1).visible = not Dil.genis()
+		bit_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if bitli else SubViewport.UPDATE_DISABLED
+		for r in bit_vp.get_children():
+			r.material.set_shader_parameter("bit", _bit)
+			r.material.set_shader_parameter("palet", load("res://assets/hd/palet_%d.png" % _bit) if _bit < 32 else null)
+	resim.texture = bit_vp.get_texture() if bitli else vp.get_texture()
+	arayuz.visible = not bitli or Dil.genis()      # Japonca ve Korece küçük pikselde okunmaz: gösterge HD kalır
 	var pencere_tam := get_viewport().get_visible_rect().size
 	# v5.52: çentik / ana ekran çubuğu olan telefonlarda resim güvenli alana sığdırılır
 	# (HUD de resmin içinde olduğundan çentiğin altında kalmaz); artan yer siyah bant.
@@ -271,26 +311,26 @@ func _yerlestir() -> void:
 	resim.position = (alan.position + (pencere - boyut) / 2.0).floor()
 	_cerceve.resim = Rect2(resim.position, boyut)
 	_cerceve.queue_redraw()
-	# HD-2D: render at the biggest whole multiple that fits, up to the quality
-	# tier's cap (v5.61: DÜŞÜK 1x, ORTA 3x, YÜKSEK 6x). What is left over
-	# (kalan) is a small non-integer step that the shader smooths "sharp bilinear".
-	var yeni := clampi(int(floorf(k + 0.01)), 1, Ayar.ic_azami()) if Ayar.hd_etkin() else 1
-	# HD tamponu. Mantıksal koordinatlar, güvenli alan ve fizik değişmez.
-	if _gelecek_hd:
+	# HD tamponu (426x240'ın katı). Mantıksal koordinatlar, güvenli alan ve fizik değişmez.
+	var yeni := Ayar.ic_azami()
+	if bitli:
+		yeni = mini(yeni, 3)
+	elif Ayar.cozunurluk > 0:      # v12.21: oyuncunun seçtiği çözünürlük
+		yeni = clampi(ceili(Ayar.COZUNURLUK[Ayar.cozunurluk] / 240.0 - .01), 3, 6 if OS.has_feature("mobile") else 9)
+	else:
 		# Masaüstünde YÜKSEK kalite pencereden 1,5 kat büyük çizer: ince dal, çim ve kenarlar basamaksız küçülür.
 		var kat := 1.5 if Ayar.etkin_kalite() == 2 and not OS.has_feature("mobile") else 1.0
-		yeni=clampi(ceili(k*kat-.01),3,Ayar.ic_azami())
-		if Ayar.cozunurluk > 0:    # v12.21: oyuncunun seçtiği çözünürlük
-			yeni = clampi(ceili(Ayar.COZUNURLUK[Ayar.cozunurluk] / 240.0 - .01), 3, 6 if OS.has_feature("mobile") else 9)
+		yeni = clampi(ceili(k * kat - .01), mini(3, yeni), yeni)
 	if yeni != ic or vp.size != OYUN * yeni:
 		ic = yeni
 		vp.size = OYUN * ic
 		arayuz_vp.size = OYUN * ic
-	var kalan := k / float(ic)
-	mat.set_shader_parameter("kaynak", Vector2(OYUN * ic))
+	var kat_ekran := 1 if bitli else ic
+	var kalan := k / float(kat_ekran)
+	mat.set_shader_parameter("kaynak", Vector2(OYUN * kat_ekran))
 	mat.set_shader_parameter("olcek", maxf(kalan, 1.0))
-	mat.set_shader_parameter("kenar", 1.0 if _gelecek_hd else 0.0)
-	mat.set_shader_parameter("efekt", 1.0 if Ayar.hd_etkin() else 0.0)
+	mat.set_shader_parameter("kenar", 0.0 if bitli else 1.0)
+	mat.set_shader_parameter("efekt", 1.0 if _hd else 0.0)
 	mat.set_shader_parameter("bloom_ac", 1.0 if Ayar.bloom_etkin() else 0.0)
 	# v5.32: PARLAK IŞIKLAR: KISIK bloom'u da kısar (0,38 -> 0,14)
 	mat.set_shader_parameter("bloom_guc", 0.14 if Erisim.isik_kisik() else 0.38)
@@ -301,7 +341,7 @@ func _yerlestir() -> void:
 	# whole-number scale (720p, 1440p, 4K): plain nearest pixels, exact
 	var tam := absf(kalan - roundf(kalan)) < 0.01
 	arayuz.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if tam else CanvasItem.TEXTURE_FILTER_LINEAR
-	resim.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if _gelecek_hd else arayuz.texture_filter
+	resim.texture_filter = arayuz.texture_filter if bitli else CanvasItem.TEXTURE_FILTER_LINEAR
 	if dokunmatik:
 		dokunmatik._yerlestir()      # v5.53: düğmeler resmin (HUD'un) yerine göre
 
@@ -401,9 +441,16 @@ func _liste_girdisi(e: InputEvent) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if FotoModu.aktif:
+		FotoModu.aktif.girdi(event)
+		get_viewport().set_input_as_handled()
+		return
 	if yerel and is_instance_valid(yerel.ana) and is_instance_valid(yerel.ana.dunya):
 		var paylasim = yerel.ana.dunya.paylasim
 		if paylasim!=null and paylasim.girdi(event,self):
+			get_viewport().set_input_as_handled()
+			return
+		if is_instance_valid(yerel.mesaj) and yerel.mesaj.girdi(event,self):
 			get_viewport().set_input_as_handled()
 			return
 	if yerel and yerel.acik:
@@ -414,6 +461,12 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_UP,KEY_DOWN,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] and not event.alt_pressed:
 		var ana = vp.get_child(0) if vp.get_child_count() else null
 		if ana and ana.has_method("mola_tusu") and ana.mola_tusu(event.keycode):
+			get_viewport().set_input_as_handled()
+			return
+	if event is InputEventJoypadButton and event.pressed:      # 12.46: mola menüsü oyun koluyla da gezilir
+		var ana = vp.get_child(0)
+		var tus: int = {JOY_BUTTON_DPAD_UP: KEY_UP, JOY_BUTTON_DPAD_DOWN: KEY_DOWN, JOY_BUTTON_A: KEY_ENTER}.get(event.button_index, 0)
+		if tus > 0 and ana.has_method("mola_tusu") and ana.mola_tusu(tus):
 			get_viewport().set_input_as_handled()
 			return
 	# v5.52: dokunma (ve fare) -> önce dokunmatik düğmeler, sonra menü satırları

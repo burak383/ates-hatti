@@ -358,6 +358,247 @@
 				"y": -7.0,
 				"rot": -10.0
 			}
+		},
+		"hazirla_dil": {
+			"kalca": {
+				"rot": -3,
+				"x": -4,
+				"y": 2
+			},
+			"govde": {
+				"rot": -11
+			},
+			"bas": {
+				"rot": -3
+			},
+			"kol_s": {
+				"rot": 16
+			},
+			"kol_r": {
+				"rot": -6
+			}
+		},
+		"saldiri_dil": {
+			"kalca": {
+				"rot": 4,
+				"x": 4,
+				"y": 1
+			},
+			"govde": {
+				"rot": 15,
+				"sy": -0.04
+			},
+			"bas": {
+				"rot": 15,
+				"x": 4,
+				"y": 1
+			},
+			"kol_s": {
+				"rot": -26
+			},
+			"kol_r": {
+				"rot": 5
+			},
+			"mizrak": {
+				"rot": -8
+			}
+		},
+		"hazirla_gayzer": {
+			"kalca": {
+				"rot": -2
+			},
+			"govde": {
+				"rot": -8,
+				"y": -2,
+				"sy": 0.04
+			},
+			"bas": {
+				"rot": -10
+			},
+			"kol_r": {
+				"rot": -11,
+				"y": -4
+			},
+			"mizrak": {
+				"rot": -3,
+				"y": -5
+			},
+			"kol_s": {
+				"rot": -16
+			}
+		},
+		"saldiri_gayzer": {
+			"kalca": {
+				"rot": 3,
+				"x": 2,
+				"y": 5
+			},
+			"govde": {
+				"rot": 13,
+				"y": 2,
+				"sy": -0.07
+			},
+			"bas": {
+				"rot": 10,
+				"x": 3,
+				"y": 2
+			},
+			"kol_r": {
+				"rot": 8,
+				"x": 3,
+				"y": 6
+			},
+			"mizrak": {
+				"rot": 5,
+				"x": 3,
+				"y": 7
+			},
+			"kol_s": {
+				"rot": -18
+			},
+			"bacak_s": {
+				"sy": -0.12
+			},
+			"bacak_r": {
+				"sy": -0.12
+			}
+		},
+		"hazirla_sicra": {
+			"kalca": {
+				"y": 12
+			},
+			"govde": {
+				"rot": 9,
+				"sy": -0.1
+			},
+			"bas": {
+				"rot": -6
+			},
+			"kol_s": {
+				"rot": 20
+			},
+			"bacak_s": {
+				"rot": 16,
+				"sy": -0.35
+			},
+			"bacak_r": {
+				"rot": -16,
+				"sy": -0.35
+			}
+		},
+		"hazirla_hucum": {
+			"govde": {
+				"rot": -9
+			},
+			"kol_r": {
+				"rot": -10,
+				"x": -4
+			},
+			"mizrak": {
+				"rot": 18,
+				"x": -5
+			}
+		},
+		"hazirla_ates": {
+			"govde": {
+				"rot": -6
+			},
+			"kol_r": {
+				"rot": -8,
+				"x": -5
+			},
+			"mizrak": {
+				"rot": 4,
+				"x": -10
+			}
+		},
+		"saldiri_ates": {
+			"govde": {
+				"rot": 7
+			},
+			"kol_r": {
+				"rot": 6,
+				"x": 5
+			},
+			"mizrak": {
+				"rot": -3,
+				"x": 13
+			},
+			"kol_s": {
+				"rot": 14
+			}
+		},
+		"hazirla_yelpaze": {
+			"bas": {
+				"rot": 10,
+				"y": 3
+			},
+			"govde": {
+				"rot": 6
+			},
+			"kol_s": {
+				"rot": 12
+			}
+		},
+		"saldiri_yelpaze": {
+			"bas": {
+				"rot": -12,
+				"y": -4
+			},
+			"govde": {
+				"rot": -8,
+				"sy": 0.05
+			},
+			"kol_s": {
+				"rot": -42
+			},
+			"mizrak": {
+				"rot": -6,
+				"y": -5
+			}
+		},
+		"hazirla_kukre": {
+			"kalca": {
+				"y": 6
+			},
+			"govde": {
+				"rot": 8,
+				"sx": 0.05,
+				"sy": -0.06
+			},
+			"bas": {
+				"rot": 8
+			}
+		},
+		"saldiri_kukre": {
+			"kalca": {
+				"y": -3
+			},
+			"govde": {
+				"rot": -11,
+				"sx": 0.1,
+				"sy": 0.06
+			},
+			"bas": {
+				"rot": -16,
+				"y": -2
+			},
+			"kol_s": {
+				"rot": -48
+			},
+			"kol_r": {
+				"rot": -14,
+				"y": -6
+			},
+			"mizrak": {
+				"rot": -4,
+				"y": -5
+			}
 		}
+	},
+	"tut": {
+		"saldiri_dil": 0.95,
+		"saldiri_gayzer": 0.6,
+		"saldiri_kukre": 0.7
 	}
 }

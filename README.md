@@ -1,40 +1,38 @@
-# Ateş Hattı 10.00
+# Ateş Hattı · Line of Fire
 
-Kızıl ile Mavi'nin telsizinden iki kısa vuruş duyuluyor. Aynı işaretin izini üç evrende takip edin. Godot 4.8 ile geliştirilen bu koş-ve-vur oyununda 21 bölüm, iki perde, çok evreli patronlar ve iki kişilik eşli oyun var.
+Makineler sınırı geçti. Ateş Hattı birliğinden geriye iki kişi kaldı: sen ve telsizin öteki ucundaki ses. Koş, sekiz yöne nişan al, tam zamanında atıl ve mermiyi geri gönder.
 
-![Android önizlemesinde çevrimiçi iki oyuncu](docs/gorsel/v10_AndroidHareket10.png)
+Godot 4.8 ile geliştirilen koş-ve-vur oyunu. Windows, Android ve iOS. Son sürüm ve notları: [Releases](https://github.com/vturkman/ates-hatti/releases).
 
-**Ayarlar → Görüntü ve Ses → Evren** menüsünde Hikâye seçiliyken 12–15. bölümler Arşiv, 19–21. bölümler Gelecek görünümüne geçer. Dilerseniz üç tarzdan birini bütün bölümlerde kullanın. Arkadaşınız kendi cihazında farklı bir tarz seçebilir.
+![Kovan Zihni savaşı](docs/gorsel/r1.jpg)
 
-| 8 bit | 16 bit | 32 bit |
-| --- | --- | --- |
-| ![Arşiv](docs/gorsel/v10_Evren8.png) | ![Özgün](docs/gorsel/v10_Evren16.png) | ![Gelecek](docs/gorsel/v10_Evren32.png) |
+| | |
+| --- | --- |
+| ![Zırhlı tren](docs/gorsel/r2.jpg) | ![Rastgele koşu](docs/gorsel/r3.jpg) |
 
-**Ağ Oyunu → Çevrimiçi** ekranında arkadaş kodunu paylaşın. İstek kabul edilince Arkadaşlarım üzerinden davet edin. Davetler oyun içindedir. WebRTC bağlantısı kurulamazsa ücretsiz Cloudflare Worker aktarımı denenir. [Ağ ve Android kurulum rehberi](docs/AG_840.md) · [Evrenler ve testler](docs/EVREN_1000.md)
+Aynı oyun, dört görünüm. **Ayarlar → Görüntü** içinden HD, 32, 16 ya da 8 bit seçilir; çizim aynı kalır, yalnız ekran pikselleşir.
 
 ## Oyun
 
-1. perdede, kontrolden çıkan yapay zekâ **Demir Zihin**'in makine ordusuyla, 2. perdede uzaydan gelen **Kovan**'ın istilasıyla savaşırsın.
-
 | Perde | Bölümler |
 |---|---|
-| 1. Perde | 1 Sınır Karakolu · 2 Demir Fabrika · 3 Proje Magma · 4 Neon Şehir · 5 Buzul Üssü · 6 Çöl Rafinerisi · 7 Bataklık Ormanı · 8 Nehir Geçidi · 9 Zırhlı Tren · 10 Yörünge İstasyonu · 11 Makine Çekirdeği |
-| 2. Perde | 12 Düşüş Bölgesi · 13 Karantina Şehri · 14 Kanallar · 15 Batık Üs · 16 Kovan Mağarası · 17 Yaban Orman · 18 Kadim Kalıntı · 19 Yörünge Asansörü · 20 Ana Gemi · 21 Kızıl Kalp |
+| 1. Perde · **Demir Zihin** | 1 Sınır Karakolu · 2 Demir Fabrika · 3 Proje Magma · 4 Neon Şehir · 5 Buzul Üssü · 6 Çöl Rafinerisi · 7 Bataklık Ormanı · 8 Nehir Geçidi · 9 Zırhlı Tren · 10 Yörünge İstasyonu · 11 Makine Çekirdeği |
+| 2. Perde · **Kovan** | 12 Düşüş Bölgesi · 13 Karantina Şehri · 14 Kanallar · 15 Batık Üs · 16 Kovan Mağarası · 17 Yaban Orman · 18 Kadim Kalıntı · 19 Yörünge Asansörü · 20 Ana Gemi · 21 Kızıl Kalp |
+| 3. Perde · **Öteki Dünya** | 22 Kırık Ufuk · 23 Ters Şehir · 24 Fırtına Hattı · 25 Asılı Adalar · 26 Işıksız Kuyu · 27 Sıfır Noktası |
 
-**Öne çıkanlar**
-- Sekiz yöne nişan, mermiye atılıp geri sektirme, aşırı güç ve kontrollü soğutma, silah seviyeleri
-- Farklı özel saldırıları olan kahramanlar ve renk varyantları
-- Üç evreli patronlar, ara patronlar, araç ve kargo takip bölümleri
-- Hikâye, Arcade ve Meydan Okuma modları, günlük/haftalık hedefler, Yeni Oyun+
-- İki kişilik oyunda düşen arkadaşını kurtarma
-- Telsiz konuşmalı hikâye, 41 hikâye paneli, 50'den fazla başarım
-- Türkçe ve İngilizce
+- **Savaş:** mermiye atılıp geri gönderme, ısınan silahı doğru anda soğutma, silah seviyeleri
+- **Patronlar:** parça parça dağılan gövdeler, her patronun kendi saldırıları
+- **Kahramanlar:** beş komandoya ek olarak Hayalet (görünmezlik), Mühendis (taret) ve Kızıl Muhafız (enerji kılıcı)
+- **Rastgele koşu:** 10 oda, 37 güç, tek can. Günün koşusu herkese aynı odaları verir
+- **Öteki modlar:** arcade, araç görevleri, meydan okuma, patron maratonu, Son Mevzi, günlük görevler, Yeni Oyun +
+- **İki kişi:** aynı ekranda, yerel ağda ya da internetten. Bağlantı koparsa oyun kaldığı yerden sürer
+- **Bölüm düzenleyici:** kendi bölümünü yap, bir kez bitir, kodunu arkadaşına gönder
+- **Fotoğraf modu,** 62 başarım, telsizli hikâye
+- **Diller (11):** Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Rusça, Japonca, Korece, Arapça
+- **Kontroller:** oyun kolu (Xbox, PlayStation, Switch), klavye, yeri ve boyu ayarlanan dokunmatik düğmeler
+- **Erişim:** ışık hassasiyeti seçenekleri, kan yok
 
-**Kontroller**
-- Oyun kolu (Xbox, PlayStation, Switch; tuş simgeleri bağlı kola göre değişir), klavye ve dokunmatik
-- Dokunmatikte sabit veya kayan yön kolu, düzenlenebilir tuşlar, solak düzeni, hazır ayarlar
-- Görüntü kalitesi DÜŞÜK / ORTA / YÜKSEK, ekran hızı OTOMATİK / 60 / 90 / 120 Hz
-- Işık hassasiyeti seçenekleri, FPS göstergesi
+Dünya sıralaması, bulut kaydı ve çevrimiçi oyun için sunucu gerekir: [docs/SUNUCU.md](docs/SUNUCU.md).
 
 ## Başlarken
 
@@ -79,29 +77,29 @@ python docs/tam_test.py "C:/Godot/Godot_v4.8-stable_win64_console.exe"
 |---|---|
 | `game/` | Giriş, menüler, ayarlar, kayıt, ekran/ölçekleme, dil, ses, hikâye sahneleri, satın alma |
 | `oyun/` | Oyun motoru: oyuncu, silahlar, düşmanlar ve patronlar, dünya/kamera, efektler, HUD, dokunmatik, test botu |
-| `levels/` | 21 bölümün metin haritaları (`bolumN.txt`) ve sahneleri ([biçim](levels/OKU_BENI.txt)) |
+| `levels/` | 27 bölümün metin haritaları (`bolumN.txt`) ve sahneleri ([biçim](levels/OKU_BENI.txt)) |
 | `assets/` | Grafik, ses, müzik, metinler (`assets/dil/`) |
 | `addons/` | Bölüm aracı ve Android ödeme eklentisi |
 | `testler/` | Otomatik testler |
 | `araclar/` | Grafik, ses, metin ve mağaza görüntüsü üretim araçları |
 | `docs/` | Planlar, raporlar, devir notları |
 
-Mimari: [oyun/MIMARI.md](oyun/MIMARI.md) · Sürüm geçmişi: [DEGISIKLIKLER.txt](DEGISIKLIKLER.txt) (en yenisi en üstte) · [Güncel devir notu](docs/EVREN_1000.md)
+Mimari: [oyun/MIMARI.md](oyun/MIMARI.md) · Sürüm geçmişi: [DEGISIKLIKLER.txt](DEGISIKLIKLER.txt) (en yenisi en üstte)
 
 ## Yayın
 
 - **Android:** `export_presets.cfg` içinde Play (`com.burak383.ateshatti`) ve satın almanın kapalı olduğu önizleme (`.onizleme`) profilleri.
 - **iOS:** Codemagic ile TestFlight hattı ([codemagic.yaml](codemagic.yaml)), ayrıntılar [IOS_YAYIN.md](IOS_YAYIN.md) ve [IOS_KILAVUZ.md](IOS_KILAVUZ.md).
-- **Mağaza metni ve kontrol listesi:** [docs/MAGAZA_700.md](docs/MAGAZA_700.md).
+- **Mağaza metni ve kontrol listesi:** [docs/MAGAZA_SAYFASI.md](docs/MAGAZA_SAYFASI.md), yayın sırası [docs/YAYIN_HAZIRLIK.md](docs/YAYIN_HAZIRLIK.md), veri beyanı [docs/MAGAZA_1190.md](docs/MAGAZA_1190.md), kapalı test [docs/KAPALI_TEST.md](docs/KAPALI_TEST.md).
 
 Sürüm yükseltirken `project.godot`, `game/main.gd` (`SURUM`), `export_presets.cfg` (sürüm adı ve yapı numarası) ve `DEGISIKLIKLER.txt` başı birlikte güncellenir.
 
 ## Katkı
 
-Her sürüm `vX.YY` adlı dal veya etikette tutulur, `master` en son onaylanan sürümdür. Değişiklikten önce test botunu en az normal ve zor modda 21 bölüm çalıştırın.
+Her sürüm `vX.YY` adlı dal veya etikette tutulur, `master` en son onaylanan sürümdür. Değişiklikten önce test botunu en az normal ve zor modda 27 bölüm çalıştırın.
 
 ---
 
-*English:* **Ateş Hattı** ("Line of Fire") is a pixel-art run-and-gun with three visual styles, 21 stages, multi-phase bosses and 1–2 player co-op, built with Godot 4.8 for Windows, Android and iOS. Open the project with Godot 4.8, run `godot --headless --path . --import` once, then `godot --path .`. The game is in Turkish and English.
+*English:* **Line of Fire** is a 2D run-and-gun with giant breakable bosses, 27 levels, a random-run mode, eight heroes and local or online co-op, built with Godot 4.8 for Windows, Android and iOS. Open the project with Godot 4.8, run `godot --headless --path . --import` once, then `godot --path .`.
 
 Bu depo özeldir, tüm hakları saklıdır.

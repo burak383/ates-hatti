@@ -42,7 +42,7 @@ func _ready() -> void:
 		_yazi("TAM SÜRÜM", Vector2(ORTA, 22), TURUNCU, true)
 		_yazi("İLK %d BÖLÜM ÜCRETSİZ." % Satin.UCRETSIZ_BOLUM, Vector2(ORTA, 54), Color.WHITE)
 		_yazi("%d. BÖLÜM VE SONRASI TAM SÜRÜMDE." % (Satin.UCRETSIZ_BOLUM + 1), Vector2(ORTA, 68), Color.WHITE)
-		_yazi("16 BÖLÜM DAHA, DEV PATRONLAR, GİZLİ SON.", Vector2(ORTA, 86), SOLUK)
+		_yazi("22 BÖLÜM DAHA, DEV PATRONLAR, GİZLİ SON.", Vector2(ORTA, 86), SOLUK)
 		_yazi("TEK SEFERLİK ÖDEME. REKLAM YOK.", Vector2(ORTA, 100), SOLUK)
 		ids = [Satin.TAM, "geri_yukle", "geri"]
 		_satir_y = [134.0, 154.0, 174.0]

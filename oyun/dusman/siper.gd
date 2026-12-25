@@ -32,6 +32,7 @@ var _evre := GIZLI
 var _t := 0               # evrenin kalan karesi
 var _atis := 0
 var _nisan_sol := false
+var _sabir := 2
 var _alev := 0            # ağız alevi karesi
 var _hd := false
 var _ates_seti := false   # v5.39
@@ -89,6 +90,11 @@ func davran(_delta: float) -> void:
 		return
 	match _evre:
 		GIZLI:
+			if _sabir > 0 and Takim.tehdit(self) != 0.0:      # 12.28: üstüne ateş gelirken başını kaldırmaz
+				_sabir -= 1
+				_t = 10
+				return
+			_sabir = roundi(4 * Takim.zeka())
 			_evre = KALK
 			_t = KALKIS
 		KALK:
@@ -117,9 +123,9 @@ func davran(_delta: float) -> void:
 func _ates() -> void:
 	var sol := kod_attr & 64 != 0
 	var n: Vector2 = (ATES_NAMLU_SET.get(dunya.dusman_seti, ATES_NAMLU) if _ates_seti else HD_NAMLU) if _hd else TEK_NAMLU
-	if _hd and Ayar.evren == 64:
+	if _hd:
 		n = HD64_NAMLU
-	var m := nisanla_ates(global_position + Vector2(-n.x if sol else n.x, n.y), 2)
+	var m := nisanla_ates(global_position + Vector2(-n.x if sol else n.x, n.y), 2, _atis == 1)
 	_alev = 5 if m else 0
 	_atis += 1
 	_t = 16 if _atis < 2 else 14

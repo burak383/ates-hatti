@@ -2,12 +2,6 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_3cn8u"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_rgktl"]
-[ext_resource type="Texture2D" path="res://assets/cekirdek/bg/inis_gok.png" id="3_q22lf"]
-[ext_resource type="Texture2D" path="res://assets/cekirdek/bg/inis_kale.png" id="4_2kmxx"]
-[ext_resource type="Texture2D" path="res://assets/cekirdek/bg/inis_on.png" id="5_yrinu"]
-[ext_resource type="Texture2D" path="res://assets/cekirdek/bg/koridor_duvar.png" id="6_devcc"]
-[ext_resource type="Texture2D" path="res://assets/cekirdek/bg/koridor_yapi.png" id="7_ls50x"]
-[ext_resource type="Texture2D" path="res://assets/cekirdek/bg/cekirdek_isik.png" id="8_nwpxw"]
 [ext_resource type="TileSet" path="res://assets/cekirdek/tiles.tres" id="9_74vg1"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="10_he30i"]
 
@@ -24,47 +18,9 @@ hava = "kivilcim 160:252"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=1294109377]
+[node name="ArkaPlan" type="Node" parent="." unique_id=1294109377]
 script = ExtResource("2_rgktl")
 metadata/bolgeler = [["inis", 0], ["koridor", 1328], ["cekirdek", 2608]]
-
-[node name="Inis Gok" type="Sprite2D" parent="ArkaPlan" unique_id=275399990]
-texture = ExtResource("3_q22lf")
-centered = false
-metadata/hiz = Vector2(0, 0)
-metadata/bolge = "inis"
-
-[node name="Inis Kale" type="Sprite2D" parent="ArkaPlan" unique_id=1725316877]
-texture = ExtResource("4_2kmxx")
-centered = false
-metadata/hiz = Vector2(0.08, 0.04)
-metadata/bolge = "inis"
-
-[node name="Inis On" type="Sprite2D" parent="ArkaPlan" unique_id=211805570]
-texture = ExtResource("5_yrinu")
-centered = false
-metadata/hiz = Vector2(0.2, 0.1)
-metadata/bolge = "inis"
-
-[node name="Koridor Duvar" type="Sprite2D" parent="ArkaPlan" unique_id=311485850]
-texture = ExtResource("6_devcc")
-centered = false
-metadata/hiz = Vector2(0.12, 0.06)
-metadata/bolge = "koridor"
-
-[node name="Koridor Yapi" type="Sprite2D" parent="ArkaPlan" unique_id=267657628]
-position = Vector2(0, 64)
-texture = ExtResource("7_ls50x")
-centered = false
-metadata/hiz = Vector2(0.25, 0.12)
-metadata/bolge = "koridor"
-
-[node name="Cekirdek Isik" type="Sprite2D" parent="ArkaPlan" unique_id=2107405356]
-texture = ExtResource("8_nwpxw")
-centered = false
-metadata/hiz = Vector2(0.1, 0.1)
-metadata/bolge = "cekirdek"
-metadata/dikey = true
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=125094445]
 position = Vector2(0, 6)

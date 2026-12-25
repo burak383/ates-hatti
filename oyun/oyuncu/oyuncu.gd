@@ -69,8 +69,17 @@ var yuzey := 0                      # ayağın altındaki karonun kodu (0 havada
 var zipliyor := false               # zıplayarak havalandı (düşmedi)
 var koruma := 0.0                   # s: yeni can / vurulma koruması (yanıp söner)
 var kalkan := 0.0                   # s: kalkan kutusu (B): renk değiştirir
+var oz := Oz.YOK                    # 12.26: son vuran merminin özü ve kalan süresi
+var oz_sure := 0.0
 var _iz_yon := Vector2.ZERO
 var taktik_son := -360
+var kahraman := {}                  # 12.39: Kahraman.LISTE satırı (yoksa varsayılan)
+var gorunmez := 0.0                 # s: Hayalet; düşmanlar son görülen yere bakar
+var son_gorulen := Vector2.ZERO
+var gizli_vurus := false
+var gizli_son := -Kahraman.GIZLI_ARA
+var carpilan := []                  # 12.41: Kızıl Muhafız'ın bu atılışta devirdikleri
+var taret = null                    # 12.40: Mühendis'in kurduğu taret
 var ikinci_atil := false
 var atil_koruma := 0.0
 var atil_bekleme := 0.0
@@ -113,11 +122,12 @@ var izli_fisek := 0
 const Yetenek12 := preload("res://oyun/oyuncu/yetenek12.gd")
 var _salvo_kim := ""
 var _salvo_sol := false
-var aktif_son := -720
+var aktif_son := -1200
 var _ozel_tusu := false
 var takim_son := -720
 var _select_kare := 0            # SELECT kaç karedir basılı
 var _yukleme_ipucu := false      # "SELECT BASILI TUT" ipucu bir kez gösterilir
+var sektirdi := false              # eğitim görevi bakar
 var _teknede := false               # v5.3: en son teknenin güvertesine bastı
 
 
@@ -140,6 +150,7 @@ func _ready() -> void:
 		[Katman.DUSMAN_VURUS, Katman.TOPLANIR])
 	add_child(hasar_kutusu)
 	add_child(can)
+	kahraman = Kahraman.bilgi(Gorunum.secili(no))
 	can.kur(_kalp_sayisi())
 	gorunum = OyuncuGorunum.new()
 	# Arenada gövdenin arkasına gizlenmesin. Mermiler ve tehlikeler üstte.
@@ -201,6 +212,9 @@ func _physics_process(delta: float) -> void:
 		koruma -= delta
 	if kalkan > 0.0:
 		kalkan -= delta
+	if gorunmez > 0.0:
+		gorunmez = maxf(0.0, gorunmez - delta)
+	Kahraman.adim(self)
 	if _iz_yon != girdi.hedef or _iz_yon != Vector2.ZERO:
 		_iz_yon = girdi.hedef
 		queue_redraw()
@@ -208,12 +222,16 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 	if dunya.frame-aktif_son <= Yetenek12.SURE:
 		queue_redraw()
-	elif (dunya.frame-taktik_son <= 303 or dunya.frame-aktif_son<=723) and dunya.frame%3==0:
+	elif (dunya.frame-taktik_son <= 303 or dunya.frame-aktif_son<=Kahraman.bekleme(_salvo_kim)+3) and dunya.frame%3==0:
 		queue_redraw()
 	if atil_koruma > 0.0:
 		atil_koruma -= delta
 	if atil_bekleme > 0.0:
 		atil_bekleme -= delta
+	if oz_sure > 0.0:
+		oz_sure -= delta
+		if dunya.frame % 6 == 0:
+			Parcacik.kor(global_position + Vector2(0, -15), 1, Oz.RENK[oz])
 	if _platformdan_in > 0.0:
 		_platformdan_in -= delta
 		if _platformdan_in <= 0.0:
@@ -227,7 +245,7 @@ func _physics_process(delta: float) -> void:
 	if dunya.frame - ikincil_son <= Ikincil.ARA + 1:
 		queue_redraw()
 	var ikincil := girdi.basili(Girdi.SELECT) and girdi.basili(Girdi.ATES)
-	tabanca.isle(delta, canli() and not dalgin() and dm.ad != "arac" and not ikincil)
+	tabanca.isle(delta, canli() and not dalgin() and dm.ad != "arac" and not ikincil and not ozde(Oz.ELEKTRIK))
 	# SELECT: kısa basış silah değiştirir (bırakılınca), YUKLEME_BASILI kare
 	# basılı tutuş aşırı yüklemeyi başlatır. Tutarken silah renginde kıvılcım
 	# çıkar (ipucu). Araçtayken (araç kendi silahını kullanır) ve ekran
@@ -319,6 +337,8 @@ func _arac_cik() -> void:
 # döner (kamera.dogus_oncesi); dönüş bitince _dogus_yap oyuncuyu ışık
 # sütunuyla yerleştirir.
 func _dogus_gir() -> void:
+	oz_sure = 0.0
+	gorunmez = 0.0
 	visible = true
 	velocity = Vector2.ZERO
 	sola = false
@@ -348,6 +368,7 @@ func _dogus_fizik(_delta: float) -> void:
 # Oyuncuyu kameranın içine yerleştirir, canı / korumayı verir, ışık sütununu
 # ve sesi başlatır.
 func _dogus_yap() -> void:
+	get_tree().call_group("titrek", "onar")
 	var cam: Vector2 = dunya.cam
 	var y: float = cam.y + 96.0 + 18.0
 	var x: float = cam.x + 72.0 - float(int(cam.x) & 15) + (24.0 if no == 2 else 0.0)
@@ -393,6 +414,8 @@ func _dogus_yap() -> void:
 			# Arena kaybından sonra normal ve zorda bir ek karşı hamle.
 			if Ayar.zorluk in [Ayar.NORMAL, Ayar.ZOR]:
 				can.kur(_kalp_sayisi()+1)
+	if dunya.gucler and yeni_can:
+		dunya.gucler.dogdu(self)
 	_konum_tazele()
 	gorunum.dogus_efekti()
 	dunya.ses("dogus")
@@ -506,6 +529,8 @@ func _oyun_fizik(delta: float) -> void:
 				velocity = Vector2(yon*8,0)
 				move_and_slide()
 				return
+	if _tampon > 0.0 and _coyote <= 0.0 and not yerde and dunya.gucler and dunya.gucler.cift_zipla(self):
+		_coyote = delta
 	# zıplama (ya da aşağı + zıplama: platformdan in / atıl)
 	if _tampon > 0.0 and _coyote > 0.0:
 		var sadece_asagi := girdi.basili(Girdi.ASAGI) and yon == 0.0 and not girdi.basili(Girdi.YUKARI)
@@ -538,7 +563,7 @@ func _oyun_fizik(delta: float) -> void:
 			_hava_yon = yon
 		velocity.x = _hava_yon * hava_hizi()
 	else:
-		var hedef := yon * kosu_hizi()
+		var hedef: float = yon * kosu_hizi() * kahraman.get("hiz", 1.0) * (0.6 if ozde(Oz.BUZ) else 1.0)
 		if dunya.buzda(global_position) and not egimde():
 			velocity.x = move_toward(velocity.x, hedef, (BUZ_IVME if hedef != 0.0 else BUZ_SURTUNME) * delta)
 		else:
@@ -649,12 +674,14 @@ func _atil_gir() -> void:
 	_atil_yon = yon if yon != 0.0 else (-1.0 if sola else 1.0)
 	sola = _atil_yon < 0.0
 	_tutun = 0
+	carpilan = []
 	kayiyor = is_on_floor() and not suda and girdi.basili(Girdi.ASAGI)
 	atil_koruma = ATIL_KORUMA
 	if not is_on_floor():
 		havada_atildi = true
 		zipliyor = true
 	velocity = Vector2(_atil_yon * ATIL_HIZ, 0.0)
+	Kahraman.atildi(self)
 	dunya.ses("dash")
 	if is_on_floor():
 		EfektKare.oynat(dunya.efektler, global_position + Vector2(-_atil_yon * 8.0, 0), "fx_toz", 6, 3, 8, false,
@@ -680,6 +707,8 @@ func _atil_fizik(_delta: float) -> void:
 		velocity.x = 0.0
 		_hava_yon = girdi.yatay()
 		dm.gec("oyun")
+	if dunya.gucler:
+		dunya.gucler.atildi(self)
 
 
 # -------------------------------------------------------- merdiven ----
@@ -799,11 +828,33 @@ func _isabetleri_denetle() -> void:
 		if not canli():
 			return
 		# v5.24: atılmanın ilk anlarında (SEKTIRME_PENCERE) mermi vurmaz, sekler.
-		if a is DusmanMermisi and atil_koruma > ATIL_KORUMA - SEKTIRME_PENCERE and not a.is_queued_for_deletion():
+		var alistirma: bool = a.has_meta("alistirma")
+		if a is DusmanMermisi and atil_koruma > (0.0 if alistirma else ATIL_KORUMA - SEKTIRME_PENCERE) and not a.is_queued_for_deletion():
 			_sektir(a)
 			continue
-		if vur(str(a.get_meta("sebep")), a.get_meta("oldurur", false), signf(global_position.x-a.global_position.x)) and a is DusmanMermisi:
-			a.queue_free()
+		if alistirma:      # eğitimin mermisi can yakmaz
+			a._soner(null)
+			continue
+		if vur(str(a.get_meta("sebep")), a.get_meta("oldurur", false), signf(global_position.x-a.global_position.x)):
+			_etkilen(a.get_meta("oz", Oz.YOK))
+			if a is DusmanMermisi:
+				a.queue_free()
+
+
+func ozde(o: int) -> bool:
+	return oz_sure > 0.0 and oz == o
+
+
+func _etkilen(o: int) -> void:
+	if o == Oz.YOK or not canli() or (o == Oz.ATES and (not tabanca.isi_acik() or tabanca.kilit > 0.0)):
+		return
+	oz = o
+	oz_sure = Oz.SURE[o] * (0.6 if Ayar.zorluk == Ayar.KOLAY else 1.0)
+	if o == Oz.ATES:
+		tabanca.isi = minf(95.0, tabanca.isi + 35.0)
+	dunya.yazi(Oz.YAZI[o], global_position + Vector2(0, -46), Oz.RENK[o])
+	gorunum.silah_parla(Oz.RENK[o])
+	Parcacik.kor(global_position + Vector2(0, -15), 10, Oz.RENK[o])
 
 
 ## Vurulan oyuncu: zırh varsa bir kalp gider ve kısa koruma; yoksa ölür.
@@ -831,6 +882,8 @@ func vur(sebep: String, oldurur := false, darbe_yonu := 0.0) -> bool:
 	if not cukur and (koruma > 0.0 or kalkan > 0.0 or atil_koruma > 0.0 or dalgin()):
 		return false
 	if cukur and (koruma > 0.0 or kalkan > 0.0) and sebep != "dusme":
+		return false
+	if dunya.gucler and dunya.gucler.vuruldu(self, cukur):
 		return false
 	var olumcul: bool = can.kalan <= 1 or (cukur and not Ayar.d("cukur_guvenli"))
 	dunya.olum += 1 if olumcul else 0
@@ -879,7 +932,7 @@ func vur(sebep: String, oldurur := false, darbe_yonu := 0.0) -> bool:
 func _kalp_sayisi() -> int:
 	if Ayar.tek_vurus and Magaza.etkin:
 		return 1
-	return int(Ayar.d("zirh")) + (1 if Magaza.var_mi("kalp") else 0)
+	return maxi(1, int(Ayar.d("zirh")) + (1 if Magaza.var_mi("kalp") else 0) + int(kahraman.get("kalp", 0)))
 
 
 # v5.24 SEKTİRME: atıl sırasında değen düşman mermisi sönmek yerine güçlü
@@ -898,6 +951,8 @@ func zincir_artir() -> void:
 
 
 func yakin_destek() -> bool:
+	if kahraman.get("kimlik") == "kizil":
+		return Kahraman.kilic(self)
 	var yon := Vector2.LEFT if sola else Vector2.RIGHT
 	var bas := global_position-Vector2(0,17)
 	var yakin = null
@@ -910,6 +965,8 @@ func yakin_destek() -> bool:
 		if get_world_2d().direct_space_state.intersect_ray(sorgu).is_empty():
 			yakin = e
 			mesafe = fark.length()
+	if dunya.gucler and dunya.gucler.dipcik(self, bas, yon, yakin == null) and yakin == null:
+		return true
 	if yakin:
 		if dunya.frame-dipcik_son<27:
 			return false
@@ -959,7 +1016,7 @@ func _salvo(kod:int, adet:int, yay:float, tam:bool=false) -> void:
 func aktif_saldiri(id:String) -> bool:
 	if not canli():
 		return false
-	var kalan: int = 720-(dunya.frame-aktif_son)
+	var kalan: int = Kahraman.bekleme(id)-(dunya.frame-aktif_son)
 	if kalan>0:
 		dunya.yazi("%d s"%ceili(kalan/60.0),global_position-Vector2(0,38),Color("ffc676"))
 		return false
@@ -971,7 +1028,7 @@ func aktif_saldiri(id:String) -> bool:
 	match id:
 		"komando": _salvo(Silahlar.LAZER,5,0.075)
 		"hayalet": _salvo(Silahlar.GUDUMLU,3,0.21)
-		"muhendis": _salvo(Silahlar.ROKET,4,0.18)
+		"muhendis": KurulanTaret.kur(self)
 		"kamuflaj": _salvo(Silahlar.GUDUMLU,4,0.34)
 		"mor": _salvo(Silahlar.SIMSEK,8,0,true)
 		"oncu07": _salvo(Silahlar.ROKET,3,0.24)
@@ -992,8 +1049,8 @@ func aktif_saldiri(id:String) -> bool:
 
 
 func _ag_1050() -> bool:
-	# Çevrimiçinde iki cihazın giriş pencereleri aynı kalır.
-	return dunya.oyuncular.size()>1 or OS.get_cmdline_user_args().has("--test-botu")
+	# Çevrimiçinde iki cihazın, günün koşusunda herkesin giriş pencereleri aynı kalır.
+	return Kayit.ag_aktif or dunya.oyuncular.size()>1 or OS.get_cmdline_user_args().has("--test-botu")
 
 
 func taktik(id: String) -> bool:
@@ -1050,6 +1107,9 @@ func _sektir(dm_: DusmanMermisi) -> void:
 	m.hiz *= 1.5
 	m.hasar = SEKTIRME_HASAR
 	dunya.aktorler.add_child(m)
+	sektirdi = true
+	if dunya.gucler:
+		dunya.gucler.sekdi(self, m)
 	dunya.puan_ekle(SEKTIRME_PUAN)
 	dunya.ses("hit")
 	dunya.ses("weapon")
@@ -1059,8 +1119,8 @@ func _sektir(dm_: DusmanMermisi) -> void:
 	gorunum.silah_parla(Color(0.6, 0.9, 1.0))
 	Skor.olay("sektirme")
 	taktik(Gorunum.secili(no))
-	# Kısa ağır çekim; başka bir ağır çekim sürerken üst üste binmez.
-	if is_equal_approx(Engine.time_scale, 1.0):
+	# Kısa ağır çekim; başka bir ağır çekim sürerken üst üste binmez. Süresi gerçek saatle ölçüldüğünden eşli oyunda ve koşuda yoktur.
+	if not Kayit.ag_aktif and is_equal_approx(Engine.time_scale, 1.0):
 		Engine.time_scale = 0.35
 		get_tree().create_timer(0.14, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
 
@@ -1242,14 +1302,15 @@ func _draw() -> void:
 		for i in izli_fisek:
 			CizHD.blok(self,Rect2(-5+4*i,-45,2,3),Color("ffce61"))
 		var sure: int = dunya.frame-dipcik_son
-		if sure<8 and not Erisim.sakin():
+		if sure<8 and not Erisim.sakin() and kahraman.get("kimlik") != "kizil":
 			var aci := PI if sola else 0.0
 			draw_arc(Vector2(0,-17),16+sure,aci-0.82,aci+0.82,9,Color("ffdc87"),2)
 	var hazir: int = dunya.frame-taktik_son if dunya else 300
-	if dunya and dunya.frame-aktif_son<720 and canli():
+	var ara := Kahraman.bekleme(_salvo_kim)
+	if dunya and dunya.frame-aktif_son<ara and canli():
 		Yetenek12.ciz(self,_salvo_kim,dunya.frame-aktif_son,_salvo_sol)
 		CizHD.blok(self,Rect2(-8,-42,16,2),Color("152134"))
-		CizHD.blok(self,Rect2(-8,-42,16*(dunya.frame-aktif_son)/720.0,1),Color("ffb659"))
+		CizHD.blok(self,Rect2(-8,-42,16*(dunya.frame-aktif_son)/float(ara),1),Color("ffb659"))
 	if hazir < 300 and canli():
 		CizHD.blok(self,Rect2(-8,-39,16,2),Color("101c36"))
 		CizHD.blok(self,Rect2(-8,-39,16*clampf(hazir/300.0,0,1),1),Gorunum.isik_rengi(no))

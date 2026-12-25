@@ -32,7 +32,6 @@ const NAMLU := Vector2(-53, 27)
 const POD := Vector2(-5, 13)
 const LAMBA := Vector2(-11, 23)
 
-# (temelde) var boss_adi := "KARA AKBABA"
 # (temelde) var max_hp := 1
 # (temelde) var parcalar: Array = []
 var p_top: PatronParcasi
@@ -95,6 +94,7 @@ class Isik:
 func kur() -> void:
 	_eski_kur()
 	patron = true
+	boss_adi = "KARA AKBABA"
 	var k := float(Ayar.d("patron_can"))
 	p_top = PatronParcasi.new("TOP", maxi(4, roundi(TOP_HP * k)))
 	p_fuze = PatronParcasi.new("FÜZE", maxi(4, roundi(FUZE_HP * k)))

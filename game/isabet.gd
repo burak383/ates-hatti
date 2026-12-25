@@ -27,7 +27,8 @@ const ORGANIK_BETIK := ["asker", "bombaci", "keskin_nisanci", "arka_topcu", "uza
 	"ara_kaya", "ara_bataklik_yaratigi", "ara_kurbaga_kral", "ara_dev_salyangoz", "ara_kovan_muhafizi",
 	"boss_kum_solucani", "boss_kanal_yiyici", "boss_biyo_cekirdek", "boss_ana_yengec", "boss_derin_kraken",
 	"boss_orman_ruhu", "boss_yuruyen_kovan", "boss_kovan_cekirdegi", "boss_kovan_zihni",
-	"boss_tohum_kovani", "boss_kadim_bekci"]
+	"boss_tohum_kovani", "boss_kadim_bekci", "ara_uy_gok", "ara_uy_salyangoz", "boss_uy_tepegoz", "boss_uy_yurutec",
+	"boss_uy_arcura", "boss_uy_karanlik", "boss_uy_birlesen"]
 
 ## Silah kimliği -> kıvılcım ölçeği (1.0: 8 parça). Makineli küçük, roket büyük.
 const SILAH_OLCEK := { "normal": 1.2, "hizli": 1.0, "yayilim": 1.0, "lazer": 1.2, "alev": 1.0,

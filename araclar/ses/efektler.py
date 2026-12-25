@@ -18,7 +18,7 @@ import numpy as np
 
 from olcum import hedefe
 from sentez import (SR, env_adsr, env_exp, highpass_fast, lowpass_fast, noise, normalize, note_freq,
-                    pulse, sine, sweep, triangle, write_wav)
+                    pulse, saw, sine, sweep, triangle, white, write_wav)
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'sfx')
 
@@ -898,6 +898,175 @@ def katman(x, tohum, punch=None, govde=None, kuyruk=None, doy=1.0):
     return s
 
 
+# ---------------------------------------------- 12.25: patronların kendi sesleri --
+def _rezonans(x, frekanslar, q=9.0):
+    """Gürültüyü / sesi verilen frekanslarda çınlatır (gırtlak, boru, oda)."""
+    n = len(x)
+    F = np.fft.rfft(x)
+    f = np.fft.rfftfreq(n, 1 / SR)
+    k = sum(g / (1 + ((f - f0) / (f0 / q)) ** 2) for f0, g in frekanslar)
+    return np.fft.irfft(F * k, n)
+
+
+def biyo_nabiz():
+    """Biyo-Çekirdek: ıslak kalp atışı, iki vuruş ve içine çekilen soluk."""
+    def vur(f, s):
+        n = N(s)
+        return sine(sweep(f, f * 0.42, n)) * env_exp(n, s / 3.2)
+    n = N(0.75)
+    soluk = _rezonans(white(n, 21), [(420, 1.0), (900, 0.5)], 5) * np.linspace(0, 1, n) ** 2 * env_adsr(n, 0.01, 0.6, 1.0, 0.08)
+    return mix(vur(105, 0.3), at(vur(88, 0.35) * 0.8, 0.2), soluk / np.max(np.abs(soluk)) * 0.45)
+
+
+def lazer_dolum():
+    """Yörünge Lazeri: dev kondansatörlerin dolması."""
+    n = N(0.9)
+    t = np.arange(n) / SR
+    f = sweep(70, 620, n)
+    x = saw(f) * 0.3 + saw(f * 1.007) * 0.3 + sine(f * 3.01) * 0.2 * (t / 0.9)
+    return lowpass_fast(x, 5200) * env_adsr(n, 0.12, 0.5, 1.0, 0.05) * (0.8 + 0.2 * np.sin(2 * np.pi * (6 + 16 * t) * t))
+
+
+def gok_vurus():
+    """Yörüngeden inen ışın: çatlama, alçak gövde, sönen vınlama."""
+    n = N(0.85)
+    x = highpass_fast(white(n, 5), 1500) * env_exp(n, 0.02) * 0.8
+    x += sine(sweep(210, 34, n)) * env_exp(n, 0.24)
+    x += _rezonans(white(n, 6), [(180, 1.0), (640, 0.6), (1500, 0.3)], 4) * env_exp(n, 0.2) * 3.0
+    return x + saw(sweep(900, 120, n)) * env_exp(n, 0.13) * 0.22
+
+
+def tas_kapi():
+    """Kaf Kapısı: taş kanadın sürtünmesi ve çınlayan gong."""
+    n = N(1.2)
+    surt = _rezonans(white(n, 9), [(90, 1.0), (240, 0.7), (700, 0.25)], 3)
+    surt *= (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 9 * np.arange(n) / SR))) * env_adsr(n, 0.08, 0.5, 0.7, 0.3)
+    gong = sum(sine(np.full(n, f)) * env_exp(n, d) * g for f, d, g in ((98, 0.7, 1.0), (163, 0.5, 0.6), (261, 0.35, 0.4), (415, 0.2, 0.25)))
+    return surt / np.max(np.abs(surt)) * 0.7 + gong * 0.5
+
+
+def buhar_duduk():
+    """Lokomotif: iki sesli buhar düdüğü."""
+    n = N(0.95)
+    t = np.arange(n) / SR
+    e = env_adsr(n, 0.06, 0.3, 0.85, 0.2)
+    kay = 1 + 0.015 * np.sin(2 * np.pi * 5.5 * t) - 0.05 * np.exp(-t / 0.05)
+    x = sum(sine(np.full(n, f) * kay) * g for f, g in ((392, 1.0), (494, 0.85), (587, 0.7), (1176, 0.18), (988, 0.2)))
+    return (x * 0.4 + highpass_fast(white(n, 3), 2400) * 0.16) * e
+
+
+def vrak():
+    """Kurbağa Kral: kalın, boğumlu vraklama."""
+    n = N(0.62)
+    t = np.arange(n) / SR
+    f = np.where(t < 0.3, 92 + 60 * t, 128 - 90 * (t - 0.3))
+    tik = np.maximum(0, saw(np.full(n, 34.0) + 10 * t)) ** 2
+    x = _rezonans(pulse(f, 0.3) * tik, [(310, 1.0), (760, 0.8), (1250, 0.35)], 5)
+    return x / np.max(np.abs(x)) * env_adsr(n, 0.02, 0.4, 0.9, 0.12)
+
+
+def kukreme():
+    """Karakoncolos: göğüsten gelen, titreyen kükreme."""
+    n = N(1.0)
+    t = np.arange(n) / SR
+    f = 74 * (1 + 0.32 * np.sin(np.pi * np.minimum(1, t / 0.7))) * (1 + 0.05 * np.sin(2 * np.pi * 23 * t))
+    x = saw(f) + 0.7 * saw(f * 0.5) + lowpass_fast(white(n, 12), 1800) * 1.4
+    x = _rezonans(x, [(190, 1.0), (430, 0.9), (980, 0.4)], 3)
+    return np.tanh(x / np.max(np.abs(x)) * 2.6) * env_adsr(n, 0.07, 0.5, 0.75, 0.3)
+
+
+def mayin_bip():
+    """İki Ayaklı'nın mayını kuruldu: iki kısa bip."""
+    n = N(0.07)
+    b = (sine(np.full(n, 1760.0)) + 0.3 * sine(np.full(n, 3520.0))) * env_adsr(n, 0.003, 0.05, 0.7, 0.02)
+    return mix(b, at(b, 0.12))
+
+
+def jet_gecis():
+    """Uçan patronların geçişi: yaklaşan ve uzaklaşan motor."""
+    n = N(1.1)
+    t = np.arange(n) / SR
+    zarf = np.exp(-((t - 0.45) / 0.23) ** 2)
+    don = 1.25 - 0.5 / (1 + np.exp(-(t - 0.45) / 0.06))
+    x = _rezonans(white(n, 31), [(350, 1.0), (900, 0.6), (2200, 0.3)], 2.5)
+    return (x / np.max(np.abs(x)) + saw(180 * don) * 0.25 + sine(1400 * don) * 0.1) * zarf
+
+
+def su_fiskirma():
+    """Yerden fışkıran su sütunu."""
+    n = N(0.6)
+    x = white(n, 14)
+    x = lowpass_fast(x, 2600) * env_exp(n, 0.16) + highpass_fast(x, 3000) * env_adsr(n, 0.03, 0.12, 0.3, 0.3) * 0.35
+    return x + sine(sweep(70, 210, n)) * env_exp(n, 0.12) * 0.6
+
+
+def bocek_cir():
+    """12.26 Kovan böcekleri: takırtılı, titreyen cırlama."""
+    n = N(0.7)
+    t = np.arange(n) / SR
+    vur = np.maximum(0, np.sin(2 * np.pi * (26 + 14 * t) * t)) ** 6
+    x = _rezonans(white(n, 41), [(1900, 1.0), (3100, 0.8), (720, 0.5)], 8)
+    return x / np.max(np.abs(x)) * vur * env_adsr(n, 0.02, 0.4, 0.9, 0.15) + pulse(sweep(190, 130, n), 0.2) * vur * 0.3
+
+
+def zihin_dalga():
+    """Zihin saldırısı: içe işleyen, dalgalanan uğultu."""
+    n = N(1.0)
+    t = np.arange(n) / SR
+    f = 210 + 150 * np.sin(2 * np.pi * 2.6 * t) * np.linspace(0.3, 1, n)
+    x = sine(f) + 0.7 * sine(f * 1.503) + 0.4 * sine(f * 2.01 + 6 * np.sin(2 * np.pi * 31 * t))
+    return x * env_adsr(n, 0.12, 0.6, 0.9, 0.25)
+
+
+def derin_inilti():
+    """Su Anası: derinden gelen, balina gibi inilti."""
+    n = N(1.2)
+    t = np.arange(n) / SR
+    f = 88 + 64 * np.sin(np.pi * t / 1.2) ** 2 + 5 * np.sin(2 * np.pi * 6 * t)
+    x = _rezonans(saw(f) + 0.5 * sine(f * 0.5), [(150, 1.0), (380, 0.7), (820, 0.25)], 4)
+    return x / np.max(np.abs(x)) * env_adsr(n, 0.15, 0.7, 0.85, 0.3)
+
+
+def robot_kukre():
+    """Zırhlı robotlar: motor devri ve metal korna."""
+    n = N(0.85)
+    t = np.arange(n) / SR
+    f = sweep(62, 118, n) * (1 + 0.02 * np.sin(2 * np.pi * 38 * t))
+    x = pulse(f, 0.4) + 0.8 * saw(f * 1.498) + 0.5 * pulse(f * 2.99, 0.2)
+    x = _rezonans(x, [(240, 1.0), (690, 0.8), (1700, 0.35)], 3)
+    return np.tanh(x / np.max(np.abs(x)) * 2.2) * env_adsr(n, 0.03, 0.5, 0.8, 0.18)
+
+
+def agac_gicirti():
+    """Arçura: bükülen gövdenin gıcırtısı ve çatırtısı."""
+    n = N(1.0)
+    t = np.arange(n) / SR
+    adim = np.cumsum((28 + 40 * np.abs(np.sin(2 * np.pi * 1.3 * t))) / SR) % 1.0
+    x = _rezonans(np.where(adim < 0.06, 1.0, 0.0) * white(n, 17), [(410, 1.0), (980, 0.9), (2100, 0.4)], 12)
+    return x / np.max(np.abs(x)) * env_adsr(n, 0.05, 0.6, 0.9, 0.2) + sine(sweep(120, 66, n)) * env_exp(n, 0.35) * 0.4
+
+
+def dev_kukre():
+    """Tepegöz: taştan göğüste yankılanan kalın kükreme."""
+    n = N(1.15)
+    t = np.arange(n) / SR
+    f = 52 * (1 + 0.4 * np.sin(np.pi * np.minimum(1, t / 0.9))) * (1 + 0.04 * np.sin(2 * np.pi * 17 * t))
+    x = _rezonans(saw(f) + 0.6 * white(n, 23), [(120, 1.0), (300, 0.9), (640, 0.4)], 3)
+    x = np.tanh(x / np.max(np.abs(x)) * 2.8) * env_adsr(n, 0.08, 0.6, 0.8, 0.35)
+    return mix(x, at(x * 0.3, 0.17))
+
+
+def dalga_kabar():
+    """Kabaran büyük su dalgası."""
+    n = N(1.2)
+    t = np.arange(n) / SR
+    zarf = np.sin(np.pi * np.minimum(1, t / 1.2)) ** 1.5
+    return lowpass_fast(white(n, 29), 1500) * zarf * 1.6 + highpass_fast(white(n, 30), 2600) * zarf ** 3 * 0.3 + sine(sweep(46, 84, n)) * zarf * 0.4
+
+
+PATRON_SES = [biyo_nabiz, lazer_dolum, gok_vurus, tas_kapi, buhar_duduk, vrak, kukreme, mayin_bip, jet_gecis, su_fiskirma,
+                bocek_cir, zihin_dalga, derin_inilti, robot_kukre, agac_gicirti, dev_kukre, dalga_kabar]
+
 # ad -> (tohum, katman parametreleri, hedef ses düzeyi LUFS)
 GUCLU = {
     'patlama': dict(punch=(78, 34, 0.30, 0.9), govde=(180, 2200, 0.11, 0.55), kuyruk=(900, 0.28, 0.7, 0.35), doy=1.5),
@@ -920,6 +1089,7 @@ HEDEF_LUFS = {
     'merdiven': -19.0, 'zipla_d': -18.0,
     # yeni, kasıtlı kısık
     'ayak_1': -27.0, 'ayak_2': -27.0, 'ayak_3': -27.0, 'inis_bot_1': -21.0, 'inis_bot_2': -21.0, 'silah_degis': -17.0,
+    **dict.fromkeys((f.__name__ for f in PATRON_SES), -17.0), 'gok_vurus': -15.0, 'mayin_bip': -22.0,
 }
 
 EFFECTS = {
@@ -941,6 +1111,7 @@ EFFECTS = {
     'lazer_vinla': lazer_vinla, 'alev_puskurtme': alev_puskurtme, 'roket_firlat': roket_firlat,
     'gudumlu_atis': gudumlu_atis, 'simsek_cat': simsek_cat, 'sekme_atis': sekme_atis,
     'kovan_tingirti': kovan_tingirti,
+    **{f.__name__: f for f in PATRON_SES},
 }
 # relative loudness after normalizing (0..1)
 LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_lazer': 0.55,

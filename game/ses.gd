@@ -27,6 +27,12 @@ const EFEKT := {
 	# zırhtan / kalkandan sekme; hasar sesi yüzeye göre (Isabet.ses_hasar / ses_olum).
 	"hit_metal": "isabet_metal", "hit_organic": "isabet_organik",
 	"enemy_down_metal": "olum_robot", "enemy_down_organic": "olum_organik",
+	# 12.25: patronların kendi sesleri
+	"biyo_nabiz": "biyo_nabiz", "lazer_dolum": "lazer_dolum", "gok_vurus": "gok_vurus", "tas_kapi": "tas_kapi",
+	"buhar_duduk": "buhar_duduk", "vrak": "vrak", "kukreme": "kukreme", "bip_kur": "mayin_bip",
+	"jet_gecis": "jet_gecis", "su_fiskirma": "su_fiskirma",
+	"bocek_cir": "bocek_cir", "zihin_dalga": "zihin_dalga", "derin_inilti": "derin_inilti", "robot_kukre": "robot_kukre",
+	"agac_gicirti": "agac_gicirti", "dev_kukre": "dev_kukre", "dalga_kabar": "dalga_kabar",
 }
 ## v5.32: her çalışta küçük rastgele perde (+-%5) ve ses düzeyi (+-1 dB) sapması
 ## uygulanır, böylece art arda aynı ses makine gibi tekrarlanmaz. Bu efektler

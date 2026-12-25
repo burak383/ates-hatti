@@ -19,11 +19,9 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	scale = get_viewport_rect().size/Vector2(640,360)
-	Ayar.evren = 64
 	for i in 8:
 		var h = preload("res://oyun/oyuncu/hd_komando.gd").new()
 		add_child(h)
-		h.material.set_shader_parameter("ozgun",true)
 		h._ara_poz(i%4,i>=4)
 		dene(h.flip_h==(i>=4) and h.visible,"komando yön")
 		dene(h.texture.resource_path.ends_with("kosu10.png") and Rect2(Vector2.ZERO,h.texture.get_size()).encloses(h.region_rect),"koşu atlası")
@@ -50,11 +48,9 @@ func _ready() -> void:
 		p.hide()
 		var sure: int = [6,20,30,40][tip]
 		for t in sure:
-			Ayar.evren = [64,8,64,16,32,64][t%6]
 			p._physics_process(1.0/60)
-			dene((p._sprite.texture==Patlama._atlas06())==(Ayar.evren==64),"evren")
+			dene(p._sprite.texture==Patlama._atlas06(),"atlas")
 			dene(not p.is_queued_for_deletion(),"erken bitiş")
-		Ayar.evren = 64
 		p._physics_process(1.0/60)
 		dene(p.is_queued_for_deletion(),"süre")
 	for i in 6:

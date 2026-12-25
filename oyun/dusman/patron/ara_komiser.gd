@@ -22,8 +22,8 @@ const CAPA := Vector2(64, 127)
 ## the rifle in the 128x128 frame (always held forward in the new drawing)
 const TUFEK := Rect2(68, 33, 48, 28)
 const NAMLU := Vector2(115, 46)
-const TUFEK_HP := 14
-const SIREN_HP := 10
+const TUFEK_HP := 20
+const SIREN_HP := 14
 const FLIGHT := 52.0
 
 # (temelde) var parcalar: Array = []
@@ -161,6 +161,8 @@ func _ates() -> void:
 					_end_act()
 					return
 				nisanla_ates(pos + _yer(NAMLU), 2)
+				if serit is IskeletSerit:
+					serit.tekme()        # her atışta gövde ve namlu geri teper
 				dunya.yonlu_ses("turret",global_position.x)
 				shots -= 1
 				t = 11
@@ -350,7 +352,7 @@ func _ciz_patron() -> void:
 		Sprites.show(siren, "siren_x", facing_left)
 	siren.position = (siren_yer - pos).floor()
 	siren.scale = Vector2(KAT, KAT)
-	p_tufek.position = dunya_kutu(_kutu(_tufek_kare())).get_center() - pos if p_tufek.canli() or Ayar.evren != 64 else _yer(Vector2(71, 45))     # tüfek kopunca alev ellerde
+	p_tufek.position = dunya_kutu(_kutu(_tufek_kare())).get_center() - pos if p_tufek.canli() else _yer(Vector2(71, 45))     # tüfek kopunca alev ellerde
 	p_siren.position = siren_yer - pos
 	for pp in parcalar:
 		pp.tick(dunya, pos)

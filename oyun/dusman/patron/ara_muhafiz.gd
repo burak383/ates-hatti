@@ -16,7 +16,7 @@ extends PatronTemel
 ## v5.31: yeni çizimde ayağa göre kutular (KAT = 1; kare 200x200, çapa 100,199)
 const KALKAN := Rect2(-2, -113, 40, 76)        # ön zırh: mermi sektirir
 const TOP_KUTU := Rect2(34, -95, 61, 58)       # öndeki toplar
-const CEKIRDEK := Rect2(-62, -95, 36, 36)      # sırttaki turuncu çekirdek
+const CEKIRDEK := Rect2(-66, -95, 52, 36)      # sırttaki turuncu çekirdek; arkadan gelen mermi sırtın kenarında durur, kutu oradan başlar
 const TOP_SERIT := Rect2(134, 104, 61, 58)     # the same, in the 200x200 frame
 const CEK_SERIT := Rect2(38, 104, 36, 36)
 const TOP_HP := 18          # v3.7: was 10 (fell in 6 s)
@@ -95,6 +95,14 @@ func _next_act() -> void:
 
 # ---------------------------------------------------------------- attacks --
 
+## Üst namlunun ucu, çizimle birlikte döner.
+func _agiz() -> Vector2:
+	var v := Vector2(194, 115)
+	if serit is IskeletSerit:
+		v = serit.yuzey_nokta(v)
+	return dunya_kutu(Rect2(v - serit.capa, Vector2(2, 2))).position
+
+
 func _ates() -> void:
 	match adim:
 		0:
@@ -115,8 +123,10 @@ func _ates() -> void:
 				if shots <= 0 or not p_top.canli():
 					_end_act()
 					return
-				var m := dunya_kutu(Rect2(94, -84, 2, 2)).position
+				var m := _agiz()
 				nisanla_ates(m, 2)
+				if serit is IskeletSerit:
+					serit.tekme()        # her atışta gövde ve namlu geri teper
 				dunya.yonlu_ses("turret",global_position.x)
 				shots -= 1
 				t = 12
@@ -250,7 +260,7 @@ func kutu_cizimi() -> Array:
 
 
 func nokta_cizimi() -> Array:
-	return [dunya_kutu(Rect2(94, -84, 2, 2)).position]
+	return [_agiz()]
 
 
 func hedef_nokta() -> Vector2:
@@ -279,9 +289,10 @@ func _ciz_patron() -> void:
 	super._ciz_patron()
 	var g := dunya_kutu(TOP_KUTU)
 	p_top.position = g.get_center() - pos
-	if Ayar.evren == 64 and not p_top.canli():
+	if not p_top.canli():
 		p_top.position.x -= -20.0 if facing_left else 20.0      # HD gövdede kalan kesik uç
 	p_cek.position = dunya_kutu(CEKIRDEK).get_center() - pos
+	p_cek.position.x -= 11.0 if facing_left else -11.0      # duman ve alev çekirdeğin ortasından
 	for pp in parcalar:
 		pp.tick(dunya, pos)
 	p_top.parlat_serit(serit, TOP_SERIT)

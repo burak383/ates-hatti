@@ -26,13 +26,12 @@ func davran(delta: float) -> void:
 		_patlama += 1
 		if _patlama == 10:
 			govde_kutu.monitorable = false
-		var i := _patlama / 5
-		if i >= Patlama.YUVARLAK.size():
+		if _patlama >= 15:
 			queue_free()
 			return
 		_parlak.visible = false
 		sprite.scale = Vector2.ONE
-		kod = Patlama.YUVARLAK[i] if Ayar.evren != 64 else 0      # HD: boyalı patlama başta bir kez doğar
+		kod = 0
 		kod_attr = 2
 		return
 	velocity.y += G * delta
@@ -42,8 +41,7 @@ func davran(delta: float) -> void:
 		return
 	if velocity.y > 0 and dunya.fizik.kod_px(global_position - Vector2(0, 2)) != 0:
 		_patlama = 0
-		if Ayar.evren == 64:
-			dunya.patlama(global_position + Vector2(0, -6))
+		dunya.patlama(global_position + Vector2(0, -6))
 		Kutular.boyutla(govde_kutu, Rect2(-12, -20, 24, 22))
 		dunya.salla(4 / 60.0)
 		dunya.ses("explosion")

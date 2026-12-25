@@ -7,16 +7,17 @@ const RECTS := [
 	[14,1882,578,496,278,2352],[642,1892,542,572,940,2448],[1194,2084,698,300,1574,2348],[1898,2100,608,318,2204,2368]]
 const COLOURS := {"kizil":"fa252a","mavi":"187eff","komando":"2c81d5","hayalet":"27dddf","muhendis":"ffa92c","kamuflaj":"76ab38","mor":"a85ef6","oncu07":"f66c1e"}
 var kim:=""
+## Atlas harfi -> dosya; kahramanın kendi çizimi Kahraman.atlas ile seçilir.
+const ATLAS := {"k": "komando", "a": "kosu10", "n": "nisan12", "t": "tirman05"}
+var kare := ""       # çizilen karenin adı (harf + sıra)
+var _atlas := {}     # harf -> [doku, malzeme]; atılma izi kendi atlasının malzemesini tutar
 
-var hareket: Texture2D
 # Hücre sınırları, ayak çapası ve hedef boy. Atlasın kenar boşlukları çizilmez.
 const ARA := [
 	[39,45,549,525,326,558,46.0,503],
 	[642,45,581,500,946,531,43.0,474],
 	[35,668,520,546,320,1209,46.0,531],
 	[652,668,559,546,945,1209,46.0,531]]
-var ana: Texture2D
-var nisan: Texture2D
 var ek: Texture2D
 const AYAKLAR := [Vector2(64,123),Vector2(187,123),Vector2(314,123),Vector2(438,123),
 	Vector2(64,248),Vector2(187,248),Vector2(314,248),Vector2(438,248),
@@ -31,10 +32,26 @@ func _yon(sol: bool) -> void:
 		offset.x = -region_rect.size.x - offset.x
 
 
+## Karenin atlası; kıyafeti ayarlı malzemesi de takılır.
+func _doku(harf: String, n: int) -> Texture2D:
+	kare = harf + str(n)
+	if not _atlas.has(harf):
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://oyun/oyuncu/hd_komando.gdshader")
+		Gorunum.giydir(m, "cizim" if Kahraman.LISTE.has(kim) else kim)
+		_atlas[harf] = [load(Kahraman.atlas(kim, ATLAS[harf])), m]
+	material = _atlas[harf][1]
+	return _atlas[harf][0]
+
+
+func giy(id: String) -> void:
+	if id != kim:
+		kim = id
+		_atlas.clear()
+
+
 func _ara_poz(n: int, sol: bool) -> void:
-	if not hareket:
-		hareket = load("res://assets/hd/kosu10.png")
-	texture = hareket
+	texture = _doku("a", n)
 	var a: Array = ARA[n]
 	region_rect = Rect2(a[0],a[1],a[2],a[3])
 	offset = Vector2(a[0]-a[4],a[1]-a[5])
@@ -45,8 +62,7 @@ func _ara_poz(n: int, sol: bool) -> void:
 
 
 func _ek_poz(n: int, sol: bool) -> void:
-	if not ek:
-		ek = load("res://assets/hd/tirman05.png")
+	ek = _doku("t", n)
 	texture = ek
 	var oran := texture.get_size() / 500.0
 	var ilk := Vector2(n % 4 * 125, floori(n / 4.0) * 125)
@@ -70,9 +86,7 @@ func _ek_poz(n: int, sol: bool) -> void:
 
 # Koşarken ve zıplarken yukarı ya da aşağı nişan: araclar/grafik/hd_oto/nisan.py üretir (600 piksellik hücre, 10 piksel/birim).
 func _nisan_poz(n: int, sol: bool) -> void:
-	if not nisan:
-		nisan = load("res://assets/hd/nisan12.png")
-	texture = nisan
+	texture = _doku("n", n)
 	region_rect = Rect2(n % 5 * 600, floori(n / 5.0) * 600, 600, 600)
 	offset = Vector2(-300, -560)
 	scale = Vector2.ONE * 0.1
@@ -90,33 +104,24 @@ func su(yuzey: float, ust: float, dal: bool) -> void:
 	if position.y < yuzey + 1.0:
 		# Suya girerken bel henüz yüzeyin üstünde: tam boy düşüş karesi kullan, yüzeyin altını kes.
 		position.y += bas + 40.7
-		texture = ana
 		_kare(13, flip_h)
 		r = region_rect
 	r.size.y = clampf((yuzey-position.y)/scale.y-offset.y,1,r.size.y)
 	region_rect = r
 
 func _ready()->void:
-	texture=load("res://assets/hd/komando.png")
-	ana = texture
+	texture = _doku("k", 8)
 	centered=false
 	region_enabled=true
 	region_filter_clip_enabled=true
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var mat:=ShaderMaterial.new()
-	mat.shader=preload("res://oyun/oyuncu/hd_komando.gdshader")
-	material=mat
 
 func pose(o,anahtar:String,kos:bool,faz:int,renk:Color,adim:int = -1)->void:
-	var id:String=Gorunum.secili(o.no)
-	if id!=kim:
-		kim=id
-		material.set_shader_parameter("ton",Color(COLOURS.get(id,"ff392b")))
-		material.set_shader_parameter("ozgun",id=="kizil")
+	giy(Gorunum.secili(o.no))
 	# Kalkan ve silah efekti eski paletin renk çarpanlarını taşır.
 	# HD zırhın portre tonunu koru, yalnız parlaklığı değiştir.
 	var parlak := clampf(renk.v, 1.0, 1.18)
-	modulate = Color(parlak, parlak, parlak, 1.0)
+	modulate = Color(parlak, parlak, parlak, 0.36 if o.get("gorunmez") else 1.0)
 	rotation = 0.0
 	if o.dm.ad in ["vuruldu","yerde_olu"]:
 		# Savrulmanın tepesini fizik hızından bul. Zemine değince son poza otur.
@@ -139,7 +144,6 @@ func pose(o,anahtar:String,kos:bool,faz:int,renk:Color,adim:int = -1)->void:
 	if o.suda and o.dm.ad == "oyun":
 		_ek_poz(8+int(o.dunya.frame/6)%4,o.sola)
 		return
-	texture = ana
 	var n:=8
 	if not o.canli():
 		n=15
@@ -187,6 +191,7 @@ func pose(o,anahtar:String,kos:bool,faz:int,renk:Color,adim:int = -1)->void:
 
 
 func _kare(n: int, sol: bool) -> void:
+	texture = _doku("k", n)
 	var r:Array=RECTS[n]
 	region_rect=Rect2(r[0],r[1],r[2],r[3])
 	offset=Vector2(r[0]-r[4],r[1]-r[5])

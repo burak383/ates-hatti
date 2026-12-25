@@ -9,6 +9,7 @@ const HZ := [0, 60, 90, 120]
 ## OTOMATİK: ekran kartı ekranın tam hızına yetişemiyorsa kareler 2,8 - 8 ms arasında gidip gelir ve görüntü titrer.
 ## O zaman hız ekranın tam bölenine iner (360 -> 180 -> 120), kareler eşit aralıkla gelir.
 static var bolen := 1
+static var sicak := false      # telefon aşırı ısındı (TelefonOlcum): 60 karede kal, kaliteyi düşür
 static var _az := 0
 static var _hz := 0
 static var _son := Vector2i.ZERO     # çizilen kare, zaman (us)
@@ -22,7 +23,7 @@ static func hedef_hz() -> int:
 	var r := DisplayServer.screen_get_refresh_rate()
 	if r <= 1.0:
 		return 60
-	return clampi(roundi(r), 30, 60 if Ayar.pil else 1000)
+	return clampi(roundi(r), 30, 60 if Ayar.pil or sicak else 1000)
 
 
 ## Engine.max_fps değeri. Dikey senkron ekranla aynı hızdaysa sınırlayıcı kapalıdır (0): ikisi birlikte

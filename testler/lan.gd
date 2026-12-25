@@ -94,14 +94,14 @@ func _ready() -> void:
 	if args.has("--paylasim-dene"):
 		await get_tree().create_timer(0.65).timeout
 		var g = l.ana.dunya.paylasim
-		var eski: int = Ayar.evren
+		var eski: int = Ayar.evren_modu
 		g.tus(0)
 		await get_tree().create_timer(1.12).timeout
-		if Ayar.evren != eski:
-			print("EVREN HATA ",rol," ",Ayar.evren," ",eski)
+		if Ayar.evren_modu != eski:
+			print("EVREN HATA ",rol," ",Ayar.evren_modu," ",eski)
 			get_tree().quit(1)
 			return
-		print("SABIT EVREN OK ",rol," ",Ayar.evren)
+		print("SABIT EVREN OK ",rol," ",Ayar.evren_modu)
 	if args.has("--kurtar-dene"):
 		await get_tree().create_timer(1.1).timeout
 		var kare:int = l.ana.dunya.frame

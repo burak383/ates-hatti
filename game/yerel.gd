@@ -2,8 +2,8 @@ extends CanvasLayer
 # Yerel iki oyunculu tek görev. Ağdan nesne, kaynak veya RPC alınmaz.
 const PORT := 38721
 const BUL := 38722
-const SURUM := "AH1221"
-const TIPLER := ["komando","hayalet","muhendis"]
+const SURUM := "AH1257"
+const TIPLER := ["komando","hayalet","muhendis","kizil"]
 const BOY := Vector2(858,442)
 const TURKUAZ := Color("5ce7ce")
 const ALTIN := Color("ffca5e")
@@ -51,7 +51,13 @@ var hiz_sira := 0
 var hiz_kabul := 0
 var tampon := []
 var donuyor := false
-var vekil_son := 0
+var yetis := false            # kopmadan sonra konuk geride kalan adımları bitirsin
+var yalniz := -1              # eşi dönmeyince tek başına süren oyuncunun sırası
+var lan_sonraki := 0
+var kayit = preload("res://game/kayit_sayfasi.gd").new()      # 12.47: AYARLAR > KAYIT
+var kopma = preload("res://game/kopma.gd").new()
+var mesaj                      # game/hazir_mesaj.gd, görev sürerken
+var kapi:FizikKapisi
 var son_ping := 0
 var ping := 0
 var sapma := 0
@@ -77,7 +83,7 @@ var toplam_bayt := 0
 var gecikme := 0
 var beklet := []
 var duzeltme := 0
-const KURALLAR := ["zorluk","hedefleme","mermi_hizi","asagi_zipla_atil","otomatik_ates","donma","tek_vurus","isi_sistemi","seri_kosu","hedef_ates","evren_modu"]
+const KURALLAR := ["zorluk","hedefleme","mermi_hizi","yardim","asagi_zipla_atil","otomatik_ates","donma","tek_vurus","isi_sistemi","seri_kosu","hedef_ates"]
 var giden := 0
 var gelen := 0
 var no := 0
@@ -93,6 +99,7 @@ var ayril_an := 0
 func _ready() -> void:
 	layer = 80
 	add_child(lobi)
+	add_child(kayit)
 	add_child(kok)
 	kok.size = BOY
 	kok.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -109,6 +116,8 @@ func _ready() -> void:
 	kalite.add_theme_color_override("font_outline_color",Color.BLACK)
 	kalite.add_theme_constant_override("outline_size",4)
 	kalite.hide()
+	kok.add_child(kopma)
+	kopma.kur(self)
 	process_physics_priority = -1000
 	get_viewport().size_changed.connect(_olcek)
 	_olcek()
@@ -125,6 +134,13 @@ func evde() -> bool:
 
 func konuk() -> bool:
 	return durum=="konuk"
+
+# Bu cihazın oyuncusu 2. sırada mı (konuk ya da ev sahibi dönmeyince tek başına süren konuk).
+func ikinci() -> bool:
+	return konuk() or yalniz==1
+
+func _benim_tuslar() -> int:
+	return 0 if is_instance_valid(mesaj) and mesaj.acik else ana._oyuncu_tuslari(0)
 
 func _stil(renk:Color,hat:Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -174,14 +190,15 @@ func _alan(ipucu:String,r:Rect2,sinir:int) -> LineEdit:
 	_yer(l,r)
 	return l
 
-func _temizle() -> void:
+func _temizle(baslik:="ATEŞ HATTI    /    AĞ OYUNU") -> void:
+	Dil.denetimler()
 	for c in panel.get_children():
 		panel.remove_child(c)
 		c.queue_free()
 	var taban := Panel.new()
 	taban.add_theme_stylebox_override("panel",_stil(Color("081120fa"),Color("557595")))
 	_yer(taban,Rect2(Vector2.ZERO,BOY))
-	_yazi("ATEŞ HATTI    /    AĞ OYUNU",Rect2(26,10,600,40),24,ALTIN)
+	_yazi(baslik,Rect2(26,10,600,40),24,ALTIN)
 	_dugme("GERİ",Rect2(720,10,112,42),geri)
 	bilgi = _yazi("",Rect2(25,390,810,43),16,SOLUK)
 
@@ -222,17 +239,19 @@ func _sayfa(notum:="") -> void:
 
 func _sonraki() -> void:
 	var n := bolum+1
-	if n>mini(21,Ayar.acik_bolum) or Satin.kilitli(n):
+	if n>mini(Hikaye.SON,Ayar.acik_bolum) or Satin.kilitli(n):
 		n = 1
 	bolum = n
 	panel.get_node("Bolum").text = "BÖLÜM  %d  ›"%bolum
 	bilgi.text = "Hikâyede açtığın bölümleri burada seçebilirsin."
 
 func _ad() -> String:
-	return "‹    "+str(Gorunum.bul(TIPLER[secili]).ad)+"    ›"
+	return "‹    "+Dil.cevir(str(Gorunum.bul(TIPLER[secili]).ad))+"    ›"
 
 func _degistir() -> void:
 	secili = (secili+1)%TIPLER.size()
+	while not Gorunum.acik_mi(TIPLER[secili]):
+		secili = (secili+1)%TIPLER.size()
 	panel.get_node("Kisi").text = _ad()
 
 func _kod() -> String:
@@ -361,7 +380,7 @@ func _kur(ad:="") -> void:
 	_kapat()
 	ag = ENetMultiplayerPeer.new()
 	ag.set_bind_ip("0.0.0.0")
-	if ag.create_server(PORT,4,3)!=OK:
+	if ag.create_server(PORT,8,3)!=OK:
 		ag = null
 		_sayfa("Oda açılamadı. Ağ iznini ve bağlantıyı kontrol et.")
 		return
@@ -514,6 +533,9 @@ func _yolla(id:int, veri:PackedByteArray, hizli:=false) -> void:
 func _baglandi(id:int) -> void:
 	if not ag:
 		return
+	if evde() and donuyor:          # yerel ağda kopan konuk dönüyor olabilir: ilk paketinin imzası denetlenir
+		bekleyen[id] = ["",Time.get_ticks_msec()+4000,""]
+		return
 	var a:String = ag.get_peer(id).get_remote_address().trim_prefix("::ffff:") if ag is ENetMultiplayerPeer else "rtc"
 	var an := Time.get_ticks_msec()
 	if durum!="bekle" or ((not uzak or tunel) and not ozel(a)) or engel.get(a,0)>an:
@@ -526,33 +548,41 @@ func _baglandi(id:int) -> void:
 func _koptu(id:int) -> void:
 	bekleyen.erase(id)
 	if evde() and id==misafir:
-		tuslar = 0
-		misafir = 0
-		call_deferred("bitir","Bağlantı kesildi.",false)
+		ag_koptu()
 
 func _imza(etiket:String,tek:String,ikinci:String,kisi:int) -> String:
 	var metin := SURUM+"|"+etiket+"|"+tek+"|"+ikinci+"|"+str(kisi)
 	return Crypto.new().hmac_digest(HashingContext.HASH_SHA256,sifre.to_utf8_buffer(),metin.to_utf8_buffer()).hex_encode()
 
+# Oturum anahtarıyla imzalı paketin içeriği; yönü, imzası ya da sırası tutmazsa boş.
+func _dogrula(p:PackedByteArray) -> PackedByteArray:
+	if p.size()<22 or p.size()>1400 or p[0] not in ([1,3] if konuk() else [2,4]):
+		return PackedByteArray()
+	var ham := p.slice(0,p.size()-16)
+	var crypto := Crypto.new()
+	if not crypto.constant_time_compare(p.slice(p.size()-16),crypto.hmac_digest(HashingContext.HASH_SHA256,anahtar,ham).slice(0,16)):
+		return PackedByteArray()
+	if p[0]>2:
+		if p.decode_u32(1)<=hiz_kabul:
+			return PackedByteArray()
+		hiz_kabul = p.decode_u32(1)
+	else:
+		if p.decode_u32(1)<=kabul:
+			return PackedByteArray()
+		kabul = p.decode_u32(1)
+	return ham.slice(5)
+
 func _paket(id:int,p:PackedByteArray,an:int) -> void:
 	if p.is_empty():
 		return
 	if evde() or konuk():
-		if id!=(1 if konuk() else misafir) or p.size()<22 or p.size()>1400 or p[0] not in ([1,3] if konuk() else [2,4]):
+		p = _dogrula(p) if id==(1 if konuk() else misafir) else PackedByteArray()
+		if p.is_empty():
 			return
-		var ham := p.slice(0,p.size()-16)
-		var crypto := Crypto.new()
-		if not crypto.constant_time_compare(p.slice(p.size()-16),crypto.hmac_digest(HashingContext.HASH_SHA256,anahtar,ham).slice(0,16)):
+		if p.size()==2 and p[0]==77:
+			if is_instance_valid(mesaj):
+				mesaj.goster(0 if konuk() else 1,p[1])
 			return
-		if p[0]>2:
-			if p.decode_u32(1)<=hiz_kabul:
-				return
-			hiz_kabul = p.decode_u32(1)
-		else:
-			if p.decode_u32(1)<=kabul:
-				return
-			kabul = p.decode_u32(1)
-		p = ham.slice(5)
 		if p.size()==5 and p[0]==80:
 			p[0] = 81
 			_yolla(id,p,true)
@@ -569,11 +599,7 @@ func _paket(id:int,p:PackedByteArray,an:int) -> void:
 				ana.dunya.girdiler[1].dokunus |= 1024
 			return
 		if evde() and p.size()==5 and p[0]==82:
-			var basla := p.decode_u32(1)
-			if basla<=giden and giden-basla<=tampon.size():
-				for kare in tampon:
-					if kare.decode_u32(1)>basla:
-						_yolla(id,kare)
+			_eksik_yolla(p.decode_u32(1))
 			return
 		if konuk() and p.size()==2 and p[0]==90 and lobi.oda!="":
 			sonuc_oda(p[1]==1)
@@ -631,10 +657,7 @@ func _paket(id:int,p:PackedByteArray,an:int) -> void:
 		misafir = id
 		var kural := ""
 		for k in KURALLAR:
-			if k=="evren_modu":      # görünüm de ortak: HD'nin namlu uçları ve ölüm süreleri oynanışı etkiler
-				kural += str(maxi(0,Ayar.EVRENLER.find(Ayar.evren_modu)))
-			else:
-				kural += str(int(lobi.zorluk if k=="zorluk" and lobi.oda!="" else Ayar.get(k)))
+			kural += str(int(lobi.zorluk if k=="zorluk" and lobi.oda!="" else Ayar.get(k)))
 		var veri := str(bolum)+"|"+str(secili)+"|"+kural
 		_yolla(id,("K|"+_imza("K"+veri,kayit[0],x[1],kisi)+"|"+veri).to_ascii_buffer())
 		anahtar = _imza("A",kayit[0],x[1],kisi).hex_decode()
@@ -642,6 +665,13 @@ func _paket(id:int,p:PackedByteArray,an:int) -> void:
 		_basla(true,kisi,secili,kural)
 	elif x[0]=="X" and ((konuk() and id==1) or (evde() and id==misafir)):
 		bitir("Görev sona erdi.",false)
+
+# Konuğun son aldığı adımdan sonrakiler.
+func _eksik_yolla(basla:int) -> void:
+	if basla<=giden and giden-basla<=tampon.size():
+		for kare in tampon:
+			if kare.decode_u32(1)>basla:
+				_yolla(misafir,kare)
 
 func _basla(ev:bool,kisi:int,baskan:int,kural:String) -> void:
 	durum = "ev" if ev else "konuk"
@@ -660,6 +690,8 @@ func _basla(ev:bool,kisi:int,baskan:int,kural:String) -> void:
 	beklenen_ping = 0
 	son_ping = 0
 	donuyor = false
+	yetis = false
+	yalniz = -1
 	bitis_bekle = false
 	onceki_ag = ag_adi()
 	gecis = Vector2.ZERO
@@ -698,10 +730,8 @@ func _basla(ev:bool,kisi:int,baskan:int,kural:String) -> void:
 	for i in KURALLAR.size():
 		var k:String = KURALLAR[i]
 		eski_ayar[k] = Ayar.get(k)
-		if i<3:
+		if i<4:
 			Ayar.set(k,clampi(int(kural[i]),0,2))
-		elif k=="evren_modu":
-			Ayar.evren_modu = Ayar.EVRENLER[clampi(int(kural[i]),0,Ayar.EVRENLER.size()-1)]
 		else:
 			Ayar.set(k,kural[i]=="1")
 	Ayar.gorunum = [TIPLER[baskan],TIPLER[kisi]]
@@ -711,12 +741,23 @@ func _basla(ev:bool,kisi:int,baskan:int,kural:String) -> void:
 	ana.resume = {}
 	ana.level_i = bolum-1
 	ekran._yerlestir()
+	# Dünya fizik adımında kurulur: boşta kurulunca ilk yer, o cihazın kare süresine göre kayıyordu.
+	kapi = FizikKapisi.new(ana,_karar)
+	add_child(kapi)
+	for i in 2:
+		await get_tree().physics_frame
+	if not evde() and not konuk():
+		return
 	seed(820+bolum)
 	DusenEsya._rng.seed = 820+bolum
 	ana._start_level()
+	kapi.uygula(false)            # dünya ilk ortak adımla başlar
+	son = Time.get_ticks_msec()
+	mesaj = preload("res://game/hazir_mesaj.gd").new()
+	mesaj.kur(self,ana.dunya)
 
 func _komut(an:int) -> void:
-	var b:int = ana._oyuncu_tuslari(0) | sanal.dokunus
+	var b:int = _benim_tuslar() | sanal.dokunus
 	var yeni := sanal.dokunus!=0
 	sanal.dokunus = 0
 	var fark := b!=son_girdi or yeni
@@ -789,46 +830,62 @@ func _durum(p:PackedByteArray,d,yaz:bool) -> void:
 			if i<2:
 				o.canlar = mini(p[j+11],99)
 
+# Ağdan ve yerelden aynı sayı çıksın: nişan iki tarafta da yuvarlanmış hâliyle kullanılır.
+func _nisan_coz(p:PackedByteArray,j:int) -> Vector2:
+	return (Vector2(p.decode_s16(j),p.decode_s16(j+2))/32000.0).limit_length()
+
+# Bu adım işlenecek mi (FizikKapisi, adım başlamadan sorar): ev sahibi konuğu en çok 24 adım geçer, konuk sırası gelen adımı bekler.
+func _karar() -> bool:
+	if not (evde() or konuk()) or not is_instance_valid(ana.dunya) or donuyor or bitis_bekle or (not ag and yalniz<0):
+		return false
+	if yalniz>=0 or ana.dunya.tamam:
+		return true
+	if evde():
+		if not misafir or onay<0 or giden-onay>=(4 if yetis else 24):
+			return false
+		yetis = false
+		return true
+	if kuyruk.is_empty():
+		ilk_dolum = true
+	if ilk_dolum and kuyruk.size()<clampi(1+int(sapma/18.0),1,4):
+		return false
+	ilk_dolum = false
+	return true
+
 func _physics_process(_dt:float) -> void:
-	var vekil:bool = donuyor and evde() and giden<vekil_son and is_instance_valid(ana.dunya) and not ana.dunya.duraklatildi
-	if donuyor and not vekil:
-		ana.process_mode=Node.PROCESS_MODE_DISABLED
-	if (not vekil and (donuyor or not ag)) or bitis_bekle or not (evde() or konuk()) or not is_instance_valid(ana.dunya):
+	if not (evde() or konuk()) or not is_instance_valid(ana.dunya) or not is_instance_valid(kapi):
 		return
+	ana.process_mode = Node.PROCESS_MODE_INHERIT if kapi.acik else Node.PROCESS_MODE_DISABLED
 	var d = ana.dunya
-	if d.tamam or d.girdiler.size()!=2:
+	if not kapi.acik or d.tamam or d.girdiler.size()!=2:
 		return
 	var g:Girdi = d.girdiler[0]
 	var h:Girdi = d.girdiler[1]
-	if evde():
-		if vekil:
-			var a = d.oyuncular[0]
-			var b = d.oyuncular[1]
-			var fark:float = a.global_position.x-b.global_position.x
-			tuslar=Girdi.ATES
-			nisan=Vector2.ZERO
-			if absf(fark)>64 and b.canli():
-				tuslar |= Girdi.SAG if fark>0 else Girdi.SOL
-				if b.is_on_floor() and b.is_on_wall():
-					tuslar |= Girdi.ZIPLA
-			elif a._yardim:
-				tuslar=Girdi.ASAGI
-		elif not misafir or onay<0 or giden-onay>=24:
-			ana.process_mode = Node.PROCESS_MODE_DISABLED
-			return
-		ana.process_mode = Node.PROCESS_MODE_INHERIT
+	if yalniz>=0:
+		var ben:int = ana._oyuncu_tuslari(0)
+		bir = ben if yalniz==0 else 0
+		tuslar = ben if yalniz==1 else 0
+		if yalniz==1:
+			h.dokunus |= sanal.dokunus
+			sanal.dokunus = 0
+			nisan = sanal.hedef
+		giden += 1
+	elif evde():
 		var veri := PackedByteArray()
 		veri.resize(21)
 		giden += 1
 		veri[0] = 70
 		veri.encode_u32(1,giden)
-		bir = ana._oyuncu_tuslari(0) | g.dokunus
+		bir = _benim_tuslar() | g.dokunus
 		veri.encode_u16(5,(bir & 1023) | ((g.dokunus & 1008)<<6))
 		veri.encode_u16(7,tuslar | ((h.dokunus & 1008)<<6))
 		veri.encode_s16(9,roundi(g.hedef.x*32000))
 		veri.encode_s16(11,roundi(g.hedef.y*32000))
 		veri.encode_s16(13,roundi(nisan.x*32000))
 		veri.encode_s16(15,roundi(nisan.y*32000))
+		bir = veri.decode_u16(5)&1023
+		g.hedef = _nisan_coz(veri,9)
+		nisan = _nisan_coz(veri,13)
 		if giden%6==1:
 			_durum(veri,d,true)
 		# Skor 27 bit. İki üst bit eşli oyun paylaşım eylemlerini taşır.
@@ -836,17 +893,8 @@ func _physics_process(_dt:float) -> void:
 		tampon.append(veri)
 		if tampon.size()>96:
 			tampon.pop_front()
-		if not vekil:
-			_yolla(misafir,veri)
+		_yolla(misafir,veri)
 	else:
-		var hedef := clampi(1+int(sapma/18.0),1,4)
-		if kuyruk.is_empty():
-			ilk_dolum = true
-		if ilk_dolum and kuyruk.size()<hedef and not bitis_bekle:
-			ana.process_mode = Node.PROCESS_MODE_DISABLED
-			return
-		ana.process_mode = Node.PROCESS_MODE_INHERIT
-		ilk_dolum = false
 		var p:PackedByteArray = kuyruk.pop_front()
 		gelen += 1
 		if p[20]&64:
@@ -860,17 +908,20 @@ func _physics_process(_dt:float) -> void:
 		tuslar = p.decode_u16(7)&1023
 		g.dokunus |= (p.decode_u16(5)>>6)&1008
 		h.dokunus |= (p.decode_u16(7)>>6)&1008
-		g.hedef = (Vector2(p.decode_s16(9),p.decode_s16(11))/32000.0).limit_length()
-		nisan = (Vector2(p.decode_s16(13),p.decode_s16(15))/32000.0).limit_length()
+		g.hedef = _nisan_coz(p,9)
+		nisan = _nisan_coz(p,13)
 	seed(820000+giden+gelen)
 
 func _process(_dt:float) -> void:
 	var an := Time.get_ticks_msec()
 	_bul(an)
-	if donuyor or not ag:
+	if not ag:
 		return
 	if ag.get_connection_status()!=MultiplayerPeer.CONNECTION_DISCONNECTED:
 		ag.poll()
+	if donuyor:
+		_lan_adim(an)
+		return
 	if (ag.get_connection_status()==MultiplayerPeer.CONNECTION_DISCONNECTED and ag.get_available_packet_count()==0 and beklet.is_empty()) or (durum=="baglan" and an>sure):
 		if konuk() or evde():
 			ag_koptu()
@@ -894,16 +945,14 @@ func _process(_dt:float) -> void:
 	for a in engel.keys():
 		if an>=engel[a]:
 			engel.erase(a)
-	for id in bekleyen.keys():
-		if an>bekleyen[id][1]:
-			bekleyen.erase(id)
-			ag.disconnect_peer(id)
+	_bekleyeni_ayikla(an)
 	if evde() or konuk():
 		if bitis_bekle:
 			if an-son>10000:
 				bitir("Görev sona erdi.",false)
 			return
-		if an-son>(3300 if lobi.oda!="" else 8500):
+		# Karşı cihaz bölümü daha açıyor olabilir: ilk pakete kadar uzun bekle.
+		if an-son>(20000 if (onay<0 if evde() else no==0) and not yetis else 3300 if lobi.oda!="" else 5000):
 			ag_koptu()
 			return
 		ag_olc(an)
@@ -919,6 +968,12 @@ func _process(_dt:float) -> void:
 		else:
 			_komut(an)
 
+func _bekleyeni_ayikla(an:int) -> void:
+	for id in bekleyen.keys():
+		if an>bekleyen[id][1]:
+			bekleyen.erase(id)
+			ag.disconnect_peer(id)
+
 func _bosalt() -> void:
 	if ag is ENetMultiplayerPeer:
 		ag.host.flush()
@@ -931,6 +986,7 @@ func _kapat() -> void:
 		lobi.f.nabiz()
 	lobi.iptal()
 	donuyor = false
+	kopma.bit()
 	kalite.hide()
 	if duyuru:
 		duyuru.close()
@@ -967,6 +1023,7 @@ func bitir(metin:String, bildir:=true,odada:=false) -> void:
 		_yolla(misafir if evde() else 1,"X".to_ascii_buffer())
 		_bosalt()
 	ekran.dokunmatik._hepsini_birak()
+	yalniz = -1
 	if odada:
 		kalite.hide()
 		lobi.kanal = ag
@@ -993,6 +1050,8 @@ func bitir(metin:String, bildir:=true,odada:=false) -> void:
 	for k in eski_ayar:
 		Ayar.set(k,eski_ayar[k])
 	eski_ayar.clear()
+	if is_instance_valid(kapi):
+		kapi.queue_free()
 	ana.process_mode = Node.PROCESS_MODE_INHERIT
 	ana._show_title("ana")
 	Magaza.etkin = eski_magaza
@@ -1018,7 +1077,7 @@ func geri() -> void:
 		DisplayServer.virtual_keyboard_hide()
 	var once := durum
 	_kapat()
-	if once!="liste":
+	if once not in ["liste","kayit"]:
 		_sayfa()
 		return
 	panel.hide()
@@ -1037,6 +1096,8 @@ func girdi(e:InputEvent) -> bool:
 		var p:Vector2 = e.position
 		if ayril.visible and ayril.get_global_rect().has_point(p):
 			geri()
+			return true
+		if kopma.tikla(p):
 			return true
 		if panel.visible:
 			for b in panel.find_children("*","Button",true,false):
@@ -1067,7 +1128,7 @@ func girdi(e:InputEvent) -> bool:
 func sonuc(result:String) -> void:
 	if not evde() and not konuk():
 		return
-	if lobi.oda=="":
+	if yalniz>=0 or lobi.oda=="":
 		bitir("GÖREV TAMAM" if result=="clear" else "ODA KAPANDI")
 	elif evde():
 		_yolla(misafir,PackedByteArray([90,int(result=="clear")]))
@@ -1085,31 +1146,60 @@ func ag_adi() -> String:
 	a.sort()
 	return ",".join(a)
 
+# Bağlantı koptu: iki tarafta da oyun durur, 30 saniye boyunca kendiliğinden yeniden bağlanılır.
+# Çevrimiçinde Lobi830.kurtar, yerel ağda _lan_adim çalışır. Konuk son aldığı adımı söyler, eksikler tampondan gider.
 func ag_koptu() -> void:
-	if donuyor:
-		return
-	if lobi.oda=="" or not (evde() or konuk()):
-		bitir("Bağlantı kesildi.",false)
+	if donuyor or yalniz>=0 or not (evde() or konuk()):
 		return
 	donuyor = true
-	# Konuğun kopuşunda kısa süreli koruma ateşi. Kurtarma tamponunu aşmadan bekle.
-	vekil_son = giden + 42 if evde() and onay>=0 and giden>0 and giden-onay<25 else giden
+	kapi.uygula(false)
 	ana.process_mode = Node.PROCESS_MODE_DISABLED
-	kalite.text = "Destek ateşi • Yeniden bağlanıyor…" if vekil_son>giden else "Yeniden bağlanıyor…"
-	kalite.modulate = ALTIN
+	if OS.has_feature("editor"):
+		print("KOPTU ",durum," ",giden+gelen)
 	ekran.dokunmatik._hepsini_birak()
-	ag.close()
-	ag = null
 	beklet.clear()
-	lobi.kurtar(lobi.oturum)
+	tuslar = 0
+	kopma.basla()
+	if lobi.oda!="":
+		ag.close()
+		ag = null
+		lobi.kurtar(lobi.oturum)
+	elif evde():
+		misafir = 0
+		ag.refuse_new_connections = false      # sunucu açık kalır, konuk geri gelir
+	else:
+		lan_sonraki = 0
+
+func _lan_adim(an:int) -> void:
+	if konuk():
+		if ag.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED:
+			devam_et()
+		elif an>lan_sonraki:
+			lan_sonraki = an+2500
+			ag.close()
+			ag = ENetMultiplayerPeer.new()
+			ag.create_client(ip,PORT,3)
+		return
+	_bekleyeni_ayikla(an)
+	for i in mini(40,ag.get_available_packet_count()):
+		var id:int = ag.get_packet_peer()
+		var p := _dogrula(ag.get_packet())
+		if p.size()==5 and p[0]==82:
+			bekleyen.erase(id)
+			misafir = id
+			ag.refuse_new_connections = true
+			devam_et()
+			_eksik_yolla(p.decode_u32(1))
+			return
 
 func devam_et() -> void:
-	ana.process_mode=Node.PROCESS_MODE_DISABLED
 	donuyor = false
+	kopma.bit()
 	son = Time.get_ticks_msec()
 	onceki_ag = ag_adi()
-	tuslar = 0
 	son_girdi = -1
+	beklenen_ping = 0
+	yetis = true
 	if konuk():
 		var v := PackedByteArray()
 		v.resize(5)
@@ -1119,6 +1209,25 @@ func devam_et() -> void:
 	else:
 		onay = -1
 	kalite.text = "Bağlandı"
+	if OS.has_feature("editor"):
+		print("DEVAM ",durum," ",giden+gelen)
+
+# Eş 30 saniyede dönmedi: oda kapanır, kalan oyuncu aynı görevi tek başına bitirir.
+func yalniz_sur() -> void:
+	if not donuyor or not is_instance_valid(ana.dunya):
+		return
+	var ben := 1 if konuk() else 0
+	_kapat()
+	kalite.hide()
+	durum = "ev"
+	yalniz = ben
+	sanal = Girdi.new()
+	var o = ana.dunya.oyuncular[1-ben]
+	o.canlar = 0
+	o.hide()
+	o.dm.gec("bitti")
+	if not ana.dunya.oyuncular[ben].oyunda():
+		ana.dunya.oyuncu_bitti(o)
 
 func ag_olc(an:int) -> void:
 	if an>ag_kontrol and lobi.oda!="":

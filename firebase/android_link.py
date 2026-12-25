@@ -7,6 +7,7 @@ if not build.exists():
     with zipfile.ZipFile(sys.argv[1]) as z: z.extractall(build)
     (root/".build_version").write_text("4.8.stable")
     (build/".gdignore").touch()
+    (build/"gradlew").chmod(0o755)
 p=build/"dataLib/src/main/AndroidManifest.xml"
 s=p.read_text("utf8")
 if 'android:scheme="ateshatti"' not in s:

@@ -1,6 +1,6 @@
 """Builds every graphic asset of the game into ../../assets:
 sprites.png/json (player, enemies, boss, HUD), tiles.png/json, bg/*.png,
-font.png/json, baslik.png (title logo) and ../../icon.png.
+font.png/json and ../../icon.png.
 
     python3 hepsi.py
 """
@@ -185,40 +185,6 @@ def sprites():
     return atlas, index
 
 
-def logo():
-    """Title logo: the font at 3x with a hot gradient, outline and drop shadow."""
-    text = ['ATEŞ', 'HATTI']
-    font = {ch: yazi.G[ch].split('|') for ch in yazi.G}
-    # full-height S with the cedilla hanging below the baseline
-    font['Ş'] = yazi.G['S'].split('|') + ['..X..', '.XX..']
-    s = 4
-    w = max(len(t) for t in text) * 6 * s + 8
-    h = len(text) * 10 * s + 8
-    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    grad = ['fff6c0', 'ffe070', 'ffb040', 'ff7a20', 'e04018', 'a02010', '701810']
-    for li, line in enumerate(text):
-        lw = len(line) * 6 * s
-        x0 = (w - lw) // 2
-        y0 = 4 + li * 10 * s
-        for ci, ch in enumerate(line):
-            for gy, row in enumerate(font[ch]):
-                for gx, c in enumerate(row):
-                    if c != 'X':
-                        continue
-                    for yy in range(s):
-                        for xx in range(s):
-                            py = gy * s + yy
-                            col = grad[min(len(grad) - 1, min(py, 7 * s - 1) * len(grad) // (7 * s))]
-                            im.putpixel((x0 + ci * 6 * s + gx * s + xx, y0 + py), hexc(col) + (255,))
-    shadow = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    a = im.split()[3]
-    shadow.paste((40, 16, 50, 255), (0, 0), a)
-    out = Image.new('RGBA', (w + 4, h + 4), (0, 0, 0, 0))
-    out.alpha_composite(outlined(shadow, (20, 8, 28)), (3, 3))
-    out.alpha_composite(outlined(im, (20, 8, 28)), (0, 0))
-    out.save(os.path.join(ASSETS, 'baslik.png'))
-
-
 def icon():
     cv = Canvas(16, 16, 0, 0)
     cv.put(Part(oyuncu.HEAD, oyuncu.PAL), 3, 4)
@@ -236,13 +202,11 @@ def main():
     karolar.build(os.path.join(ASSETS, 'tiles.png'), os.path.join(ASSETS, 'tiles.json'))
     arkaplan.build(os.path.join(ASSETS, 'bg'))
     yazi.build(os.path.join(ASSETS, 'font.png'), os.path.join(ASSETS, 'font.json'))
-    # v1.5: the title logo and the game fonts come from the Jersey fonts
-    import baslik_logo
+    # v1.5: the game fonts come from the Jersey fonts
     import yazi_tipi
     for n, (f, sz) in yazi_tipi.FONTS.items():
         yazi_tipi.build(n, f, sz)
     yazi_tipi.cursor()
-    baslik_logo.build()
     import tank_hasar
     tank_hasar.build()
     # v1.7: level 3 tiles, backgrounds and the mid-boss strips

@@ -26,13 +26,12 @@ func davran(delta: float) -> void:
 	_t += 1
 	if _patladi >= 0:
 		_patladi += 1
-		var i := _patladi / 5
 		if _patladi == 5:
 			govde_kutu.monitorable = false
-		if i >= Patlama.YUVARLAK.size():
+		if _patladi >= 15:
 			queue_free()
 			return
-		kod = Patlama.YUVARLAK[i] if Ayar.evren != 64 else 0      # HD: boyalı patlama başta bir kez doğar
+		kod = 0
 		kod_attr = 0x02
 		return
 	kod = KARELER[(_t / 4) % KARELER.size()]
@@ -45,9 +44,8 @@ func davran(delta: float) -> void:
 	var k: int = dunya.fizik.kod_px(global_position)
 	if k != 0 and global_position.y - dunya.cam.y > 16.0:
 		_patladi = 0
-		kod = Patlama.YUVARLAK[0] if Ayar.evren != 64 else 0
-		if Ayar.evren == 64:
-			dunya.patlama(global_position + Vector2(0, -6))
+		kod = 0
+		dunya.patlama(global_position + Vector2(0, -6))
 		Kutular.boyutla(govde_kutu, Rect2(-10, -10, 20, 20))
 		govde_kutu.monitorable = true
 		dunya.ses("explosion")

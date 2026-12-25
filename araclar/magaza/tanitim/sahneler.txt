@@ -1,0 +1,10 @@
+# AD|bayraklar|girdi|ilk fizik karesi|son
+s1|--bolum 6 --patron-basi --silah H --seviye 3 --karakter muhendis|0 RIGHT;170 -;180 B|310|452
+s2|--bolum 17 --x 800 --silah L --seviye 3 --karakter kizil|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B;400 RIGHT+A+B;410 RIGHT+B;500 RIGHT+A+B;510 RIGHT+B;600 RIGHT+A+B;610 RIGHT+B;700 RIGHT+A+B;710 RIGHT+B|196|300
+s3|--bolum 9 --patron-basi --silah L --seviye 3 --karakter hayalet|0 RIGHT;170 -;180 B|270|392
+s4|--bolum 18 --patron-basi --silah R --seviye 3|0 RIGHT;170 -;180 B|290|400
+s5|--kosu 3|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B;400 RIGHT+A+B;410 RIGHT+B;500 RIGHT+A+B;510 RIGHT+B;600 RIGHT+A+B;610 RIGHT+B;700 RIGHT+A+B;710 RIGHT+B|280|460
+s6|--bolum 10 --x 1800 --silah A --seviye 3|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B;400 RIGHT+A+B;410 RIGHT+B;500 RIGHT+A+B;510 RIGHT+B;600 RIGHT+A+B;610 RIGHT+B;700 RIGHT+A+B;710 RIGHT+B|440|560
+s7|--bolum 5 --patron-basi --silah H --seviye 3|0 RIGHT;170 -;180 B|790|900
+s8|--bolum 21 --patron-basi --silah H --seviye 3|0 RIGHT;170 -;180 B|390|520
+s9|--bolum 6 --patron-basi --silah H --seviye 3 --karakter muhendis|0 RIGHT;170 -;180 B|680|800

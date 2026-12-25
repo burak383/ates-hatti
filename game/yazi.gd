@@ -105,6 +105,8 @@ static func _glyph(meta: Dictionary, ch: String) -> Array:
 
 
 static func _line_width(meta: Dictionary, line: String, extra: int) -> int:
+	if _vektor(line):
+		return _vektor_en(meta, line, extra)
 	var w := 0
 	for i in line.length():
 		var kod := line.unicode_at(i)
@@ -115,8 +117,64 @@ static func _line_width(meta: Dictionary, line: String, extra: int) -> int:
 			if TusIpucu.simge_mi(kod):
 				w += TusIpucu.simge_alani(kod).size.x + 1 + extra
 				continue
-		w += int(_glyph(meta, line[i])[5]) + extra
+		w += (roundi(float(meta.cap) * GENIS) if _genis(kod) else int(_glyph(meta, line[i])[5])) + extra
 	return maxi(0, w - extra - 1)
+
+
+## 12.54: sağdan sola yazılan satır mı? (Arapça harf içeriyor)
+static func arapca(s: String) -> bool:
+	if Ayar.dil != "ar":
+		return false
+	for i in s.length():
+		var kod := s.unicode_at(i)
+		if kod >= 0x600 and kod < 0x700:
+			return true
+	return false
+
+
+## Piksel yazı atlasında olmayan harf (Arapça, Kiril): ölçüsü yazı tipinden alınır
+static func _vektor(s: String) -> bool:
+	if Ayar.dil == "ru":
+		for i in s.length():
+			var kod := s.unicode_at(i)
+			if kod >= 0x400 and kod < 0x500:
+				return true
+	return arapca(s)
+
+
+## Tuş simgesi ve tuş kapağı arasında kalan metin parçalarına böler (yazılış sırasıyla).
+static func _parcala(line: String) -> PackedStringArray:
+	var l := PackedStringArray([""])
+	var kapak := false
+	for i in line.length():
+		var kod := line.unicode_at(i)
+		if kod == 0xE1F0 or (kod >= TusIpucu.TABAN and kod != 0xE1F1 and TusIpucu.simge_mi(kod)):
+			kapak = kod == 0xE1F0
+			l.append(line[i])
+			if not kapak:
+				l.append("")
+		else:
+			l[-1] += line[i]
+			if kod == 0xE1F1:
+				kapak = false
+				l.append("")
+	return l
+
+
+## Arapça harfler birleşerek değiştiği için parça bütün olarak ölçülür.
+static func _vektor_en(meta: Dictionary, line: String, extra: int) -> int:
+	var w := 0
+	for p in _parcala(line):
+		if _vektor(p):
+			w += ceili(HD_FONT.get_string_size(p, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x * float(meta.cap) * (ARAP if Ayar.dil == "ar" else 1.0) / (40.0 * HD_CAP)) + 1
+		elif p != "":
+			w += _line_width(meta, p, extra) + 1 + extra
+	return maxi(0, w - 1)
+
+
+## Yazarak beliren metnin ilk n harfi. Arapçada harfler birleştiği için satır bütün olarak gelir.
+static func ilk(s: String, n: int) -> String:
+	return s if n > 0 and arapca(s) else s.substr(0, n)
 
 
 ## Width in pixels of the widest line of `s`.
@@ -130,22 +188,58 @@ static func width_of(s: String, b := KUCUK, scale := 1, extra := 0) -> int:
 	return w * scale
 
 
+## 12.48: metni `genis` birime sığan satırlara böler. Japonca gibi boşluksuz yazıda harf arasından bölünür, noktalama başa düşmez.
+## `olc`: genişliği ölçen işlev (verilmezse width_of).
+static func sar(metin: String, genis: float, olc := Callable()) -> Array:
+	var l: Array[String] = [""]
+	var parca := ""
+	var bosluk := false
+	for i in metin.length() + 1:
+		var h := metin[i] if i < metin.length() else ""
+		var kir := h == "" or h == " " or (parca != "" and (_genis(h.unicode_at(0)) or _genis(parca.unicode_at(parca.length() - 1))) and not h in "、。！？」』）・ー…ッャュョァィゥェォ" and not parca[-1] in "「『（")
+		if not kir:
+			parca += h
+			continue
+		var dene: String = l[-1] + (" " if bosluk and l[-1] != "" else "") + parca
+		if l[-1] != "" and (olc.call(dene) if olc.is_valid() else width_of(dene)) > genis:
+			l.append(parca)
+		else:
+			l[-1] = dene
+		parca = "" if h == " " else h
+		bosluk = h == " "
+	return l
+
+
+## Çin-Japon-Kore harfi: tam kare hücre
+static func _genis(kod: int) -> bool:
+	return (kod >= 0x1100 and kod < 0xA000) or (kod >= 0xAC00 and kod < 0xD7B0) or (kod >= 0xFF00 and kod < 0xFFF0)
+
+
 ## Distance between lines.
 static func line_height(b := KUCUK, scale := 1) -> int:
 	return int(_font(b).meta.line) * scale
 
 
-const HD_FONT: FontFile = preload("res://assets/yazi/BarlowCondensed-Bold.ttf")
+## v12.27: Saira Semi Condensed. Doğal genişliği piksel yazının satır ölçüsüne uyar, harfler yatay gerilmez.
+const HD_FONT: FontFile = preload("res://assets/yazi/SairaSemiCondensed-Bold.ttf")
+const HD_CAP := 0.69           # büyük harf boyu / yazı boyu
+const ARAP := 0.9               # Arapça harfler Latin büyük harfinden taşar: biraz küçük ve yukarıda
+const GENIS := 1.15            # Çin-Japon-Kore harfinin karesi / büyük harf boyu
 
 # Aynı satır alanı ve tuş yerleşimi, HD için yüksek çözünürlüklü vektör yazı.
 func _hd_satir(meta:Dictionary, satir:String, y:float, s:float) -> void:
+	var sag := arapca(satir)
+	if sag:                         # parçalar ekranda sağdan sola dizilir, her parçayı motor kendi içinde sıralar
+		var l := _parcala(satir)
+		l.reverse()
+		satir = "".join(l)
 	var w := _line_width(meta,satir,aralik)*s
 	var x := -floorf(w*0.5) if hiza==Hiza.ORTA else (-w if hiza==Hiza.SAG else 0.0)
 	var kapak := false
 	var i := 0
 	var cap := float(meta.cap)
-	var px := 64
-	var sy := cap*s/(px*.70)
+	var px := 2*maxi(6,roundi(cap*s/HD_CAP))     # iki kat büyük çizilip küçülür: 4K'da da keskin
+	var sy_ := cap*s/(px*HD_CAP)
 	while i < satir.length():
 		var kod := satir.unicode_at(i)
 		if kod==0xE1F0 or kod==0xE1F1:
@@ -164,22 +258,28 @@ func _hd_satir(meta:Dictionary, satir:String, y:float, s:float) -> void:
 			continue
 		var ilk := i
 		i+=1
-		while i<satir.length() and satir.unicode_at(i)<TusIpucu.TABAN:
+		var dogu := _genis(kod)      # Japonca ve Korece harfler kendi ölçüsünde ayrı parça çizilir
+		while i<satir.length() and satir.unicode_at(i)<TusIpucu.TABAN and _genis(satir.unicode_at(i))==dogu:
 			i+=1
 		var parca := satir.substr(ilk,i-ilk)
 		var alan_w := _line_width(meta,parca,aralik)*s
+		var yon := TextServer.DIRECTION_RTL if sag and arapca(parca) else (TextServer.DIRECTION_LTR if Ayar.dil == "ar" else TextServer.DIRECTION_AUTO)
 		var dogal := HD_FONT.get_string_size(parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 		if dogal>0 and alan_w>0:
-			var sx := minf(alan_w/dogal,sy*1.22)
-			var taban := Vector2(x+(alan_w-sx*dogal)*.5*hiza,y+cap*s)
+			var arap := sag and arapca(parca)
+			var sy := cap*GENIS*s/px if dogu else (sy_*ARAP if arap else sy_)
+			var sx := minf(alan_w/dogal,sy*1.04)
+			var taban := Vector2(x+(alan_w-sx*dogal)*.5*hiza,y+(cap-(1.0 if arap else 0.0))*s)
 			draw_set_transform_matrix(Transform2D(Vector2(sx,0),Vector2(-egik*sy,sy),taban))
 			if cerceve and not kapak:
 				var hat := cerceve_renk
 				hat.a *= color.a
 				if golge:
-					draw_string(HD_FONT,Vector2(s/sx,s/sy)*1.4,parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px,hat)
-				draw_string_outline(HD_FONT,Vector2.ZERO,parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px,4,hat)
-			draw_string(HD_FONT,Vector2.ZERO,parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(.07,.04,.12,color.a) if kapak else color)
+					draw_string(HD_FONT,Vector2(s/sx,s/sy)*1.4,parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px,hat,3,yon)
+				draw_string_outline(HD_FONT,Vector2.ZERO,parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px,maxi(2,px/16),hat,3,yon)
+			elif golge:      # levha üstünde: çerçeve yok, altta ince gölge
+				draw_string(HD_FONT,Vector2(0.25*s/sx,0.7*s/sy),parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(0.02,0.04,0.07,0.8*color.a),3,yon)
+			draw_string(HD_FONT,Vector2.ZERO,parca,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(.07,.04,.12,color.a) if kapak else color,3,yon)
 			draw_set_transform_matrix(Transform2D.IDENTITY)
 		x+=alan_w+(1+aralik)*s
 
@@ -192,7 +292,7 @@ func _draw() -> void:
 	var ch_h := int(meta.cell_h)
 	var s := float(olcek)
 	var lines := text.split("\n")
-	if not Engine.is_editor_hint() and Ayar.evren == 64:
+	if not Engine.is_editor_hint() and (Ayar.evren_modu == 64 or Dil.genis()):
 		for li in lines.size():
 			_hd_satir(meta,lines[li],li*float(meta.line)*s,s)
 		return

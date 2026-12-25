@@ -1,3 +1,4 @@
+## 12.36: soğutma ve sektirme oynayarak öğretilir: görevin yanında gösteri (Tanitim) döner, alıştırma mermisi can yakmaz.
 ## v3.6: training tasks for a new player: short tasks shown one by one
 ## under the HUD ("ZIPLA  Z / A"...), each ticked off as soon as the player
 ## does it (in any order), with a sound and a little score. When all are
@@ -16,15 +17,23 @@ const GOREVLER := [
 	["yat", "YERE YAT", "{asagi}"],
 	["turbo", "TURBO ATEŞ", "V / B (BASILI)"],
 	["atil", "ATIL, MERMİDEN KAÇ", "C / LB-RB"],
+	["sektir", "MERMİYİ GERİ GÖNDER", "DEĞERKEN C / LB-RB"],
+	["sogut", "SİLAHI ISIT", "ATEŞİ BASILI TUT"],
 	["silah", "İKMAL SANDIĞINI KIR, SİLAH AL", "ATEŞ"],
-	["sogut", "ISINAN SİLAHI SOĞUT", "KİLİTLENİNCE YEŞİLDE ATEŞ"],
 ]
 const PUAN := 100
 const DOKUN_IPUCU := {
 	"ilerle": "KOLU SAĞA İT", "zipla": "SARI OKA DOKUN", "ates": "KIRMIZI ŞİMŞEK",
 	"atil": "MAVİ ÇİFT OK", "yat": "KOLU AŞAĞI ÇEK", "yukari": "KOL YUKARI + ŞİMŞEK",
-	"silah": "SANDIĞA ATEŞ ET", "sogut": "YEŞİLDE ŞİMŞEĞE DOKUN"
+	"silah": "SANDIĞA ATEŞ ET", "sogut": "ŞİMŞEĞİ BASILI TUT", "sektir": "MERMİ DEĞERKEN MAVİ ÇİFT OK"
 }
+## Dokunmatikte parlayan denetim
+const VURGU := {"ilerle": "stick", "zipla": "zipla", "ates": "ates", "yukari": "stick", "yat": "stick", "turbo": "ates", "atil": "atil",
+	"sektir": "atil", "sogut": "ates", "silah": "ates"}
+## Silah kilitlenince soğutma görevinin yazısı değişir: [görev, tuş, dokunmatik]
+const SOGUT := ["ŞİMDİ SOĞUT", "İŞARET YEŞİLE GELİNCE ATEŞ", "YEŞİLDE ŞİMŞEĞE DOKUN"]
+const ALISTIRMA := 200        # alıştırma mermileri arası (kare)
+const BOY := Vector2(196, 46)
 
 var dunya
 var yapildi := {}
@@ -40,6 +49,7 @@ const SILAH_SURE := 2400      # the weapon task gives way after 40 s (no capsule
 var _yazi: Yazi
 var _tus: Yazi
 var _ilerleme: Yazi
+var _gosteri: Tanitim          # soğutma ve sektirme görevinin yanındaki gösteri
 
 
 func kur(d) -> void:
@@ -67,6 +77,17 @@ func _sonraki() -> void:
 		if not yapildi.has(GOREVLER[i][0]):
 			simdi = i
 			break
+	var ad: String = GOREVLER[simdi][0] if simdi >= 0 else ""
+	for p in dunya.oyuncular:
+		p.tabanca.alistirma = ad == "sogut"
+	Dokunmatik.vurgu = VURGU.get(ad, "")
+	if _gosteri:
+		_gosteri.queue_free()
+		_gosteri = null
+	if ad in ["sogut", "sektir"]:
+		_gosteri = Tanitim.new(ad, Rect2(6 + BOY.x, _y0(), 118, BOY.y))
+		_gosteri.kim = Gorunum.secili(1)
+		add_child(_gosteri)
 	if simdi < 0:
 		bitis = 240
 		Ayar.egitim_bitti = true
@@ -79,14 +100,14 @@ func _physics_process(_delta: float) -> void:
 	if dunya == null or dunya.duraklatildi or dunya.tamam:
 		visible = false
 		return
-	dunya.hud.not_y = 88.0 if simdi >= 0 else 52.0   # notes go under the panel
+	dunya.hud.not_y = _y0() + 56.0 if simdi >= 0 else 52.0   # notes go under the panel
 	t += 1
 	if Dil.dokunmatik and simdi >= 0 and tik == 0 and GOREVLER[simdi][0] == "turbo":
 		_sonraki()
 	if simdi >= 0 or tik > 0:
 		_bak()
 	# v3.7: no capsule in sight for long: drop the weapon task (no points)
-	if simdi >= 0 and tik == 0 and (GOREVLER[simdi][0] in ["silah", "sogut"] or (Dil.dokunmatik and GOREVLER[simdi][0] in ["yat", "atil", "yukari"])):
+	if simdi >= 0 and tik == 0 and (GOREVLER[simdi][0] in ["silah", "sogut", "sektir"] or (Dil.dokunmatik and GOREVLER[simdi][0] in ["yat", "atil", "yukari"])):
 		_bekleme += 1
 		# v5.62: dokunmatikte yat / atıl / yukarı görevi 25 sn'de takılı kalırsa sessizce geçilir
 		if Dil.dokunmatik and GOREVLER[simdi][0] in ["yat", "atil", "yukari"]:
@@ -113,7 +134,24 @@ func _physics_process(_delta: float) -> void:
 	queue_redraw()
 
 
+func _exit_tree() -> void:
+	Dokunmatik.vurgu = ""
+
+
+## Sektirme görevi: ağır bir mermi önden gelir. Can yakmaz, atılmanın her anında geri döner.
+func _alistirma() -> void:
+	var o = dunya.oyuncular[0]
+	if t % ALISTIRMA != 60 or not o.canli() or not o.is_on_floor():
+		return
+	var yon := -1.0 if o.sola else 1.0
+	var m: DusmanMermisi = dunya.dusman_mermisi(o.global_position + Vector2(yon * 170.0, -19.0), Vector2(-yon * 84.0, 0.0), "alistirma")
+	if m:
+		m.set_meta("alistirma", true)
+
+
 func _bak() -> void:
+	if simdi >= 0 and tik == 0 and GOREVLER[simdi][0] == "sektir":
+		_alistirma()
 	for p in dunya.oyuncular:
 		if not p.canli():
 			continue
@@ -132,6 +170,8 @@ func _bak() -> void:
 			_yap("silah")
 		if p.tabanca.bosaltti:
 			_yap("sogut")
+		if p.sektirdi:
+			_yap("sektir")
 		if g.basili(Girdi.YUKARI) and (g.yeni_basildi(Girdi.ATES) or (Ayar.otomatik_ates and g.basili(Girdi.ATES))):
 			_yap("yukari")
 		# v5.62: dokunmatikte joystick'i tam aşağı tutmak zor (hafif yana kayınca yatay girdi "yat"ı
@@ -168,70 +208,41 @@ func _guncelle() -> void:
 	if not gorunur:
 		return
 	var g: Array = GOREVLER[simdi]
-	_yazi.text = g[1]
-	_tus.text = DOKUN_IPUCU.get(g[0], g[2]) if Dil.dokunmatik else g[2]
-	if Dil.dokunmatik:
-		# Başlık ile aynı anda üç panel açma. Görevler ilk kareden itibaren sayılır.
-		visible = t >= 82 and dunya.patron == null and not dunya.duraklatildi
-		_ilerleme.visible = false
-		_yazi.position = Vector2(12, 40)
-		_tus.position = Vector2(12, 53)
-		_yazi.color = Color("98ffd6") if tik > 0 else Color("f3f6ff")
-		_tus.color = Color("ffcc75")
-		return
-	_ilerleme.text = "EĞİTİM %d/%d" % [yapildi.size(), GOREVLER.size()]
+	var kilitli: bool = g[0] == "sogut" and dunya.oyuncular.any(func(p) -> bool: return p.tabanca.kilit > 0.0)
+	_yazi.text = SOGUT[0] if kilitli else g[1]
+	_tus.text = (SOGUT[2] if kilitli else DOKUN_IPUCU.get(g[0], g[2])) if Dil.dokunmatik else (SOGUT[1] if kilitli else g[2])
+	if Dil.dokunmatik:      # bölüm adıyla aynı anda açılmaz
+		visible = visible and t >= 82
+	_ilerleme.text = "%d/%d" % [yapildi.size(), GOREVLER.size()]
 	var y := _y0()
-	_ilerleme.position = Vector2(10, y + 2)
-	_yazi.position = Vector2(26, y + 15)
-	_tus.position = Vector2(26, y + 28)
-	_yazi.color = Color("9aff8a") if tik > 0 else Color("fff2a0")
+	_ilerleme.position = Vector2(BOY.x - 6, y + 3)
+	_ilerleme.hiza = Yazi.Hiza.SAG
+	_yazi.position = Vector2(26, y + 5)
+	_tus.position = Vector2(26, y + 19)
+	_yazi.scale = Vector2.ONE * minf(1.0, (BOY.x - 62.0) / maxf(1.0, Yazi.width_of(_yazi.text)))
+	_tus.scale = Vector2.ONE * minf(1.0, (BOY.x - 36.0) / maxf(1.0, Yazi.width_of(_tus.text)))
+	_yazi.color = Color("9aff8a") if tik > 0 else Color("fff2d0")
 
 
 ## Under the HUD; slides in when a new task comes.
 func _y0() -> float:
-	return 34.0
+	return 46.0
 
 
 func _draw() -> void:
 	if simdi < 0:
 		return
 	var y := _y0()
-	var w := 34.0 + maxf(Yazi.width_of(_yazi.text), Yazi.width_of(_tus.text))
-	if Dil.dokunmatik:
-		var gen := maxf(100.0, w - 15.0)
-		var c := Color("77e7e4") if tik > 0 else Color("ffbd63")
-		draw_rect(Rect2(4, 37, gen, 31), Color(0.024, 0.039, 0.094, 0.80))
-		draw_rect(Rect2(4, 37, 2, 31), c)
-		var toplam := GOREVLER.size() - 1
-		var adim := floorf((gen - 12) / toplam)
-		var j := 0
-		for e in GOREVLER:
-			if e[0] == "turbo":
-				continue
-			draw_rect(Rect2(12 + adim * j, 65, adim - 2, 2), Color("62e4cd") if yapildi.has(e[0]) else Color("47516c"))
-			j += 1
-		return
-	w = maxf(w, 176.0)
-	# panel: dark, a warm stripe on the left
-	draw_rect(Rect2(4, y, w, 44), Color(0.02, 0.01, 0.06, 0.7))
-	draw_rect(Rect2(4, y, 2, 44), Color(1.0, 0.75, 0.35))
-	draw_rect(Rect2(4, y, w, 1), Color(1.0, 0.85, 0.55, 0.6))
-	draw_rect(Rect2(4, y + 43, w, 1), Color(0.55, 0.3, 0.2, 0.6))
-	# progress pips
+	var en := BOY.x + (124.0 if _gosteri else 0.0)
+	CizHD.levha(self, Rect2(4, y, en, BOY.y), Color(0.10, 0.15, 0.25, 0.92), Color(0.03, 0.05, 0.11, 0.92), 4.0, Color("ffb45a"), 0.8)
+	# ilerleme: her göreve bir göz
+	var w := (BOY.x - 16.0) / GOREVLER.size()
 	for i in GOREVLER.size():
-		var dolu := yapildi.has(GOREVLER[i][0])
-		draw_rect(Rect2(w - 8 * GOREVLER.size() + i * 8, y + 5, 6, 4),
-			Color("4ac850") if dolu else Color(0.25, 0.18, 0.32))
-	# the box to tick
-	var kx := 11.0
-	var ky := y + 18
-	draw_rect(Rect2(kx - 1, ky - 1, 11, 11), Color(0.03, 0.01, 0.06))
-	draw_rect(Rect2(kx, ky, 9, 9), Color(0.2, 0.14, 0.3))
+		draw_rect(Rect2(12 + i * w, y + 38, w - 2.0, 3), Color("5fe08a") if yapildi.has(GOREVLER[i][0]) else (Color("ffb45a") if i == simdi else Color("33425f")))
+	# yapılınca tik
+	HudHD.daire(self, Vector2(15, y + 13), 6.4, Color("ffb45a") if tik == 0 else Color("5fe08a"))
+	HudHD.daire(self, Vector2(15, y + 13), 5.4, Color("16203a"))
 	if tik > 0:
-		var c := Color("9aff8a")
-		for i in 3:
-			draw_rect(Rect2(kx + 1 + i, ky + 4 + i, 1, 2), c)
-		for i in 5:
-			draw_rect(Rect2(kx + 4 + i, ky + 6 - i, 1, 2), c)
-	elif (t >> 4) & 1:
-		draw_rect(Rect2(kx + 3, ky + 3, 3, 3), Color(1.0, 0.85, 0.5, 0.6))
+		HudHD.cizgi(self, PackedVector2Array([Vector2(11.8, y + 13), Vector2(14.3, y + 15.8), Vector2(18.6, y + 10)]), Color("8affa8"), 1.8)
+	elif Erisim.bit(t, 4) == 0:
+		HudHD.daire(self, Vector2(15, y + 13), 2.2, Color("ffd79a"))

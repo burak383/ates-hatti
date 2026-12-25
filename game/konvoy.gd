@@ -62,16 +62,15 @@ var etiket: Array[Yazi] = []
 var cfg := ConfigFile.new()
 
 func _ready() -> void:
-	if Ayar.evren==64:
-		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		_fon = ColorRect.new()
-		_fon.size = Vector2(426,240)
-		_fon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_fon.show_behind_parent = true
-		var fm := ShaderMaterial.new()
-		fm.shader = preload("res://game/hd_manzara.gdshader")
-		_fon.material = fm
-		add_child(_fon)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_fon = ColorRect.new()
+	_fon.size = Vector2(426,240)
+	_fon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fon.show_behind_parent = true
+	var fm := ShaderMaterial.new()
+	fm.shader = preload("res://game/hd_manzara.gdshader")
+	_fon.material = fm
+	add_child(_fon)
 	cfg.load(KAYIT)
 	for i in 11:
 		var y := Yazi.new()
@@ -81,10 +80,10 @@ func _ready() -> void:
 	_gec(LISTE)
 
 func _ad() -> String:
-	return EN[bolum] if Dil.ingilizce() else AD[bolum]
+	return Dil.iki(AD[bolum], EN[bolum])
 
 func _ikili(tr: String,en: String) -> String:
-	return en if Dil.ingilizce() else tr
+	return Dil.iki(tr, en)
 
 func _yazi(i: int, s: String, x: int,y: int,c := BEYAZ,big := false) -> void:
 	var a: Yazi = etiket[i]
@@ -109,7 +108,7 @@ func _gec(n: int) -> void:
 		_yazi(0,"%02d / 08    %s"%[bolum+1,_ad()],213,15,BEYAZ,true)
 		_yazi(1,"<",38,68,MUTLU,true)
 		_yazi(2,">",388,68,MUTLU,true)
-		_yazi(3,INFO[bolum] if Dil.ingilizce() else NOT[bolum],213,117)
+		_yazi(3,Dil.iki(NOT[bolum], INFO[bolum]),213,117)
 		_yazi(4,_ikili("2P • SÜRÜCÜ + NİŞANCI","2P • DRIVER + GUNNER") if iki else _ikili("1P • TEK PİLOT","1P • SOLO PILOT"),213,148,MUTLU)
 		_yazi(5,_ikili("2P yerel • IJKL + O veya ikinci oyun kolu","Local 2P • IJKL + O or second pad") if iki else _ikili("Yön • Ateş • Zıpla • Atıl ile kalkan","Move • Fire • Jump • Dash to shield"),213,173)
 		_yazi(6,_ikili("GERİ","BACK"),57,202)
@@ -479,7 +478,7 @@ func _hd_ciz() -> void:
 
 
 func _draw() -> void:
-	if Ayar.evren==64 and _fon!=null:
+	if _fon!=null:
 		_hd_ciz()
 		return
 	var a := Color(RENK[bolum])
@@ -632,62 +631,7 @@ func _arac(a: Color) -> void:
 	var u := Vector2.UP if bolum==2 else Vector2.RIGHT
 	if durum!=LISTE:
 		u = yon
-	if Ayar.evren==64:
-		_hd_arac(u)
-		return
-	if bolum in [0,7]:
-		for j in [-10,10]:
-			draw_circle(Vector2(j,5),6,C)
-			draw_circle(Vector2(j,5),3,sa)
-			_kutu(j-1,4,2,2,BEYAZ)
-		_kutu(-15,-4,26,6,a)
-		_kutu(-10,0,16,4,a.darkened(0.45))
-		_kutu(7,-7,10,6,a)
-		_kutu(14,-6,3,3,cam)
-		_kutu(-6,-10,8,9,sa)
-		_kutu(-2,-15,8,7,C)
-		_kutu(1,-13,5,3,cam)
-		_kutu(-18,0,7,2,sa)
-	elif bolum in [1,2,5]:
-		var faz := int(sin(t*0.23)*3.0) if bolum!=2 and absf(v.x)>0.1 else 0
-		for j in [-1,1]:
-			_kutu(j*5-3,1,6,8,sa)
-			_kutu(j*(5+faz)-3,7,8,4,a)
-			_kutu(j*10-4,-9,7,10,a)
-			if bolum==2:
-				_kutu(j*10-2,2,3,8+t%3,Color("ffba55"))
-		_kutu(-7,-10,14,14,a.darkened(0.25))
-		_kutu(-5,-15,10,9,C)
-		_kutu(-2,-13,7,3,cam)
-		_kutu(-5,-5,9,3,a)
-	elif bolum==6:
-		for j in [-1,1]:
-			_kutu(-13,j*8-2,10,4,a)
-			_kutu(-7,j*5-2,15,4,sa)
-			_kutu(-17,j*8-1,3+t%3,2,cam)
-		_kutu(-10,-3,26,6,a)
-		_kutu(2,-4,8,4,cam)
-	else:
-		_kutu(-21,-3,18,5,a.darkened(0.24))
-		_kutu(-22,-7,4,14,sa)
-		_kutu(-11,-6,23,13,a)
-		_kutu(-7,-8,15,17,a)
-		_kutu(3,-5,9,6,cam)
-		_kutu(-9,3,18,2,a.darkened(0.4))
-		if bolum==4:
-			_kutu(-3,-13,3,6,sa)
-			var largo := 10+absi(9-t%18)
-			_kutu(-largo,-13,2*largo,2,BEYAZ)
-			_kutu(-10,10,23,2,sa)
-		else:
-			_kutu(-5,-14,3,7,sa)
-			_kutu(-5,-14,7,3,cam)
-			for i in 3:
-				_kutu(-25-i*4,2-i*2,2,2,cam)
-	draw_line(u*6,u*16,C,5.0)
-	draw_line(u*6,u*16,sa,3.0)
-	if bekle>=6 and not Erisim.sakin():
-		draw_rect(Rect2((u*17).round()-Vector2(1,1),Vector2(3,3)),MUTLU)
+	_hd_arac(u)
 
 static var _doku06: Texture2D
 

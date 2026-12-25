@@ -1,10 +1,11 @@
 ## Sinyal kirişi (tren hattı): yaklaşınca ekranın sağ kenarında kırmızı "!"
 ## yanıp söner, sonra baş hizasında alçak bir çelik kiriş sağdan süpürür.
 ## Altından yatarak geçilir. Yok edilemez.
+## 12.36: kiriş en yakın oyuncunun bastığı yüksekliğe iner; platformda duran da yatarak kurtulur.
 extends Dusman
 
-const UYAR := 56
 const HIZ := 300.0
+const KILIT_UZAKLIK := 80.0    # bundan yakında yükseklik artık değişmez
 
 var _t := 0
 var _evre := 0
@@ -27,9 +28,8 @@ func kur() -> void:
 	add_child(_isaret)
 	_dikme = ColorRect.new()
 	_dikme.color = Color(0.17, 0.18, 0.23)
-	if Ayar.evren == 64:
-		_dikme.color.a = 0.0
-		_dikme.draw.connect(func(): CizHD.levha(_dikme, Rect2(0, -4, 8, _dikme.size.y + 7), Color(0.36, 0.39, 0.48), Color(0.2, 0.22, 0.3), 0.6))
+	_dikme.color.a = 0.0
+	_dikme.draw.connect(func(): CizHD.levha(_dikme, Rect2(0, -4, 8, _dikme.size.y + 7), Color(0.36, 0.39, 0.48), Color(0.2, 0.22, 0.3), 0.6))
 	_dikme.top_level = true
 	_dikme.visible = false
 	add_child(_dikme)
@@ -40,13 +40,23 @@ func _ekran_disi() -> bool:
 	return _evre == 2 and global_position.x - dunya.cam.x < -60
 
 
+func _yuksekligi_sec() -> void:
+	var o = en_yakin_oyuncu()
+	if o and o.is_on_floor() and (_evre == 1 or global_position.x - o.global_position.x > KILIT_UZAKLIK):
+		_zemin = move_toward(_zemin, o.global_position.y - 5.0, 4.0)
+		if _evre == 2:
+			global_position.y = _zemin - 25.0
+
+
 func davran(delta: float) -> void:
+	if _evre > 0:
+		_yuksekligi_sec()
 	match _evre:
 		0:
 			var o = en_yakin_oyuncu()
 			if o and global_position.x - o.global_position.x < 230:
 				_evre = 1
-				_t = UYAR
+				_t = 56 if Ayar.zorluk == Ayar.ZOR else 84
 				dunya.ses("warning")
 		1:
 			_t -= 1

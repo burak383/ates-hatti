@@ -331,17 +331,14 @@ class ArenaKatmani extends Node2D:
 			if pencere>0:
 				var alt := (bolge-position).round()
 				var ton:Color = [renk,Color("74eaf8"),Color("87feab"),Color("ffc151")][kademe]
-				if Ayar.evren == 64:
-					# İstasyon sol kenarda kalır, ortada duran oyuncuyu kapatmaz.
-					var acik := maxi(tut[0],tut[1]) > 0
-					var boy := Vector2(16,12) if acik else Vector2(16,9)
-					var kesit := Rect2(262,37,228,184) if acik else Rect2(11,94,228,127)
-					SilahKapsul.parca(self,Rect2(alt-Vector2(22,3+boy.y),boy),kesit,ton.lightened(0.6))
-					if kademe == 2:
-						SilahIkon.hd_ciz(self,"kalkan",Rect2(alt-Vector2(19,25),Vector2(10,10)))
-				else:
-					draw_rect(Rect2(alt-Vector2(23,26),Vector2(46,26)),Color(ton,0.12))
-				if Ayar.evren != 64 or maxi(tut[0],tut[1]) > 0:
+				# İstasyon sol kenarda kalır, ortada duran oyuncuyu kapatmaz.
+				var acik := maxi(tut[0],tut[1]) > 0
+				var boy := Vector2(16,12) if acik else Vector2(16,9)
+				var kesit := Rect2(262,37,228,184) if acik else Rect2(11,94,228,127)
+				SilahKapsul.parca(self,Rect2(alt-Vector2(22,3+boy.y),boy),kesit,ton.lightened(0.6))
+				if kademe == 2:
+					SilahIkon.hd_ciz(self,"kalkan",Rect2(alt-Vector2(19,25),Vector2(10,10)))
+				if maxi(tut[0],tut[1]) > 0:
 					draw_rect(Rect2(alt-Vector2(23,3),Vector2(46,3)),Color("142239"))
 				draw_rect(Rect2(alt-Vector2(23,3),Vector2(46*maxi(tut[0],tut[1])/20.0,3)),ton)
 				for dx in [-23,22]:
@@ -352,10 +349,7 @@ class ArenaKatmani extends Node2D:
 					draw_rect(Rect2(x,98+k*10,3,6),c if k<=int(4*patron.hp/maxi(1,patron.max_hp)) else Color("303749"))
 			if pil_t>0:
 				var u := (pil-position).round()
-				if Ayar.evren == 64:
-					SilahKapsul.parca(self,Rect2(u-Vector2(12,8),Vector2(24,16)),Rect2(3,296,246,154))
-				else:
-					draw_rect(Rect2(u-Vector2(5,5),Vector2(10,10)),Color("102537"))
+				SilahKapsul.parca(self,Rect2(u-Vector2(12,8),Vector2(24,16)),Rect2(3,296,246,154))
 				draw_rect(Rect2(u-Vector2(4,1),Vector2(8,2)),renk)
 				draw_rect(Rect2(u-Vector2(1,4),Vector2(2,8)),renk)
 		if evre==2 and t<38 and not Erisim.sakin():
@@ -528,6 +522,7 @@ func face_player() -> void:
 
 
 func _fight() -> void:
+	_durani_izle()
 	if warn_t > 0:
 		warn_t -= 1
 	if act == "rest":
@@ -569,7 +564,7 @@ func _next_act() -> void:
 			var ilk = queue.pop_front()
 			queue.shuffle()
 			queue.push_front(ilk)
-	act = queue.pop_front()
+	act = queue.pop_at(_uygun_saldiri())
 	last_act = act
 	act_no += 1
 	adim = 0
@@ -577,6 +572,64 @@ func _next_act() -> void:
 	# Biçim: %40 asıl, %30 ve %30 diğer ikisi; patronun ilk saldırısı hep asıl.
 	var r := randf()
 	varyant = 0 if r < 0.4 or act_no == 1 else (1 if r < 0.7 else 2)
+	if act_no > 1 and _son_bicim.get(act, -1) == varyant and randf() < Takim.zeka():
+		varyant = (varyant + 1) % 3          # aynı saldırı iki kez aynı biçimde gelmez
+	_son_bicim[act] = varyant
+
+
+## 12.28: DURUMA GÖRE SALDIRI. Turda kalan ilk üç saldırıdan o ana en uygun olanı seçilir; torba değişmediği için
+## hiçbir saldırı ötekilerden sık gelmez, yalnız doğru anda gelir. Satır: [en az, en çok uzaklık, havadaki oyuncuya
+## uygunluk, yerinde duran oyuncuya uygunluk].
+const DURUM := {
+	"hucum": [70, 400, 0, 1], "yarma": [0, 170, 0, 1], "alev": [0, 130, 0, 0], "nefes": [0, 180, 0, 0], "kamci": [0, 170, 0, 1],
+	"yumruk": [0, 170, 0, 1], "pence": [0, 170, 0, 1], "hortum": [0, 190, 0, 0], "savur": [80, 320, 0, 1], "dil": [50, 230, 0, 1],
+	"sicra": [60, 320, -1, 1], "gok": [60, 320, -1, 1], "dalis": [0, 220, 0, 1], "deprem": [0, 400, -2, 1], "kokler": [0, 400, -1, 2],
+	"gayzer": [0, 400, -1, 2], "filiz": [0, 400, -1, 2], "yagmur": [80, 400, 0, 2], "bomba": [90, 400, 0, 2], "fuze": [100, 400, 0, 2],
+	"torpido": [90, 400, -1, 1], "lazer": [90, 400, 1, 0], "tarama": [90, 400, 1, 0], "ates": [70, 400, 1, 0], "yelpaze": [50, 280, 2, 0],
+	"throw": [90, 400, 0, 1], "leap": [60, 320, -1, 1], "charge": [70, 400, 0, 1], "sweep": [0, 190, 0, 1], "shards": [60, 400, 1, 0],
+	"cig": [0, 400, -2, 1], "kusatma": [60, 400, 0, 1], "simsek": [0, 400, 0, 1], "kor": [90, 400, -1, 1], "kasirga": [0, 400, 0, 1],
+	"girdap": [0, 400, -1, 1], "cekic": [90, 400, -1, 1], "kiyamet": [0, 400, 0, 2],
+	"cagir": [110, 400, 0, 0], "dose": [100, 400, 0, 1], "shells": [80, 400, 0, 1], "gas": [0, 200, 0, 2], "ram": [60, 400, 0, 1]}
+var _son_bicim := {}
+var _sirayla := false           # zincirin ikinci saldırısı: seçim yok
+var _isabetler := {}            # saldırı -> oyuncuyu kaç kez vurdu
+var _duran := 0                 # en yakın oyuncu kaç karedir aynı yerde
+var _duran_x := 0.0
+
+
+func isabet_etti() -> void:
+	_isabetler[last_act] = _isabetler.get(last_act, 0) + 1
+
+
+func _uygun_saldiri() -> int:
+	var o = en_yakin_oyuncu() if dunya else null
+	if o == null or _sirayla or act_no == 0 or queue.size() < 2 or randf() > 0.9 * Takim.zeka():
+		return 0
+	var uzak: float = absf(o.global_position.x - pos.x)
+	var iyi := 0
+	var en := -INF
+	for i in mini(3, queue.size()):
+		var ad: String = queue[i]
+		var s: Array = DURUM.get(ad, [0, 400, 0, 0])
+		var puan_ := 1.0 if uzak >= s[0] and uzak <= s[1] else -0.5
+		if not o.is_on_floor():
+			puan_ += 0.5 * s[2]
+		if _duran > 60:
+			puan_ += 0.5 * s[3]
+		puan_ += 0.4 * mini(2, _isabetler.get(ad, 0)) - 0.1 * i - (2.0 if ad == last_act else 0.0)
+		if puan_ > en:
+			en = puan_
+			iyi = i
+	return iyi
+
+
+func _durani_izle() -> void:
+	var o = en_yakin_oyuncu()
+	if o == null or absf(o.global_position.x - _duran_x) > 26.0:
+		_duran = 0
+		_duran_x = o.global_position.x if o else 0.0
+	else:
+		_duran += 1
 
 
 # v5.19: canın %30'u ya da altı (ölmemişse): kısa molalar, kızıl nabız.
@@ -884,7 +937,7 @@ func _ciz_patron() -> void:
 		if not anim_loop:
 			i = mini(i, serit.uzunluk(anim) - 1)
 		serit.sola = facing_left
-		serit.goster(anim, i)
+		serit.goster(anim, i, float(anim_t) / maxi(1, anim_speed), anim_loop)
 	warn.visible = warn_t > 0 and Erisim.bit(warn_t, 2) == 0
 	# Gövde kutusu alçak bir şerit olan patronlarda da ünlem çizimin üstünde, ekranın içinde dursun.
 	var ust := govde.position.y if gorunur_kutu.size == Vector2.ZERO else minf(govde.position.y, gorunur_kutu.position.y)

@@ -165,34 +165,21 @@ func has(key: String) -> bool:
 
 ## Shows frame `key` on `s` (mirrored around the origin when flipped);
 ## hides the sprite if there is no such frame.
-var _doku := {}
-func _stil(s:Sprite2D, key:String)->void:
-	if s.material != null and not _doku.values().has(s.material):
-		return
-	if Ayar.evren == 16 or key.begins_with("hud_"):
-		s.material = null
-		return
-	if Ayar.evren == 64:
-		_doku[64] = PikselHD.malzeme
-	elif not _doku.has(Ayar.evren):
-		var m := ShaderMaterial.new()
-		m.shader = preload("res://game/evren_figuru.gdshader")
-		m.set_shader_parameter("arsiv",Ayar.evren==8)
-		_doku[Ayar.evren]=m
-	s.material = _doku[Ayar.evren]
+func _stil(s: Sprite2D, key: String) -> void:
+	if s.material == null or s.material == PikselHD.malzeme:
+		s.material = null if key.begins_with("hud_") else PikselHD.malzeme
 
 func _show_now(s: Sprite2D, key: String, flip_h: bool, flip_v: bool) -> void:
-	if Ayar.evren == 64 and _hd16_ciz(s, key, flip_h, flip_v):
+	if _hd16_ciz(s, key, flip_h, flip_v):
 		return
 	if s.has_meta("hd16"):
 		_hd16_birak(s)
-	if Ayar.evren == 64 and _oto_ciz(s, key, flip_h, flip_v):
+	if _oto_ciz(s, key, flip_h, flip_v):
 		return
 	if s.has_meta("oto"):
 		s.texture_filter = s.get_meta("oto")
 		s.remove_meta("oto")
-	if Ayar.evren!=16 or not _doku.is_empty():
-		_stil(s,key)
+	_stil(s, key)
 	var u = ust.get(key)
 	if u != null:
 		var t: Texture2D = u[0]
@@ -221,48 +208,9 @@ func _show_now(s: Sprite2D, key: String, flip_h: bool, flip_v: bool) -> void:
 	s.offset = Vector2(o[4] - o[2] if flip_h else -o[4], o[5] - o[3] if flip_v else -o[5])
 
 
-## Refresh HD-backed sprites when the selected universe changes. A few boss
-## parts keep a stable texture between state changes, so they cannot rely on a
-## future show() call to leave HD or enter HD.
-var _hd16_shown: Dictionary = {}
-var _hd16_evren := -1
-var _hd16_calls := 0
-
-
 func show(s: Sprite2D, key: String, flip_h := false, flip_v := false) -> void:
 	_hd16_hazirla()
-	var id := s.get_instance_id()
-	if _hd16.has(key) or _oto.has(key) or s.has_meta("oto") or s.has_meta("hd16") or _hd16_shown.has(id):
-		_hd16_shown[id] = [weakref(s), key, flip_h, flip_v]
-	_hd16_calls += 1
-	if _hd16_calls % 512 == 0:
-		_hd16_temizle()
-	if _hd16_evren != Ayar.evren:
-		_hd16_evren = Ayar.evren
-		var sil: Array[int] = []
-		for sid in _hd16_shown:
-			var kayit: Array = _hd16_shown[sid]
-			var sprite_ref: Sprite2D = kayit[0].get_ref()
-			if not is_instance_valid(sprite_ref):
-				sil.append(sid)
-				continue
-			var was_visible := sprite_ref.visible
-			_show_now(sprite_ref, kayit[1], kayit[2], kayit[3])
-			sprite_ref.visible = was_visible
-			sprite_ref.reset_physics_interpolation()
-		for sid in sil:
-			_hd16_shown.erase(sid)
 	_show_now(s, key, flip_h, flip_v)
-
-
-func _hd16_temizle() -> void:
-	var sil: Array[int] = []
-	for sid in _hd16_shown:
-		var kayit: Array = _hd16_shown[sid]
-		if not is_instance_valid(kayit[0].get_ref()):
-			sil.append(sid)
-	for sid in sil:
-		_hd16_shown.erase(sid)
 
 
 func enemy_key(code: int, attr: int) -> String:
@@ -296,7 +244,7 @@ func _hd16_texture(ad: String) -> Texture2D:
 func hd16_rotation(key: String, flip_h: bool = false, flip_v: bool = false) -> float:
 	_hd16_hazirla()
 	var v = _hd16.get(key)
-	if not v is Array or Ayar.evren != 64:
+	if not v is Array:
 		return 0.0
 	# Reflection reverses the sign of a texture's authored angle. Match the
 	# flip applied in _hd16_ciz(), including the table's built-in vertical flip.
@@ -342,7 +290,7 @@ func _hd16_ciz(s: Sprite2D, key: String, flip_h: bool, flip_v: bool) -> bool:
 		s.set_meta("hd16", [s.scale, s.rotation, s.texture_filter, s.self_modulate, s.material])
 	var eski: Array = s.get_meta("hd16")
 	var k: float = v[1]
-	if s.material == null or _doku.values().has(s.material):
+	if s.material == PikselHD.malzeme:
 		s.material = null
 	s.texture = t
 	s.region_enabled = false
@@ -379,6 +327,10 @@ var _oto := {}
 var _oto_doku := {}
 
 
+static func oto_yol(key: String) -> String:
+	return OTO_DIR + key + (".webp" if key.ends_with("_ara") else ".png")
+
+
 func oto_doku(key: String) -> Texture2D:
 	_hd16_hazirla()
 	if _oto_doku.has(key):
@@ -387,7 +339,7 @@ func oto_doku(key: String) -> Texture2D:
 	if v == null:
 		return null
 	var t0 := Olcum.basla()
-	var im: Image = load(OTO_DIR + key + ".png")
+	var im: Image = load(oto_yol(key))
 	if im == null:
 		return null
 	oto_koy(key, im)
@@ -407,7 +359,7 @@ func oto_koy(key: String, im: Image) -> void:
 
 ## Mekanik parça dokusu (assets/v36/mekanik); HD görünümde mek_<ad> karesi.
 func mekanik(ad: String) -> Texture2D:
-	var t := oto_doku("mek_" + ad) if Ayar.evren == 64 else null
+	var t := oto_doku("mek_" + ad)
 	return t if t != null else load("res://assets/v36/mekanik/%s.png" % ad)
 
 
@@ -421,12 +373,13 @@ func _oto_ciz(s: Sprite2D, key: String, flip_h: bool, flip_v: bool) -> bool:
 	var v = _oto.get(key)
 	if v == null:
 		return false
-	var t := oto_doku(key)
+	var ara := AraKare.sec(s, key)
+	var t := oto_doku(ara[0] + "_ara" if ara else key)
 	if t == null:
 		return false
 	if not s.has_meta("oto"):
 		s.set_meta("oto", s.texture_filter)
-	if _doku.values().has(s.material):
+	if s.material == PikselHD.malzeme:
 		s.material = null
 	s.texture = t
 	s.region_enabled = false
@@ -434,5 +387,10 @@ func _oto_ciz(s: Sprite2D, key: String, flip_h: bool, flip_v: bool) -> bool:
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	s.flip_h = flip_h
 	s.flip_v = flip_v
+	if ara:
+		var c: Array = AraKare.tablo[ara[0]].capa
+		s.region_enabled = true
+		s.region_rect = AraKare.hucre(ara[0], ara[1])
+		v = [c[0], c[1], s.region_rect.size.x, s.region_rect.size.y]
 	s.offset = Vector2(v[0] - v[2] if flip_h else -v[0], v[1] - v[3] if flip_v else -v[1])
 	return true

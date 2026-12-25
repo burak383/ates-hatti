@@ -1,10 +1,10 @@
 # ad|bölüm|ek bayraklar|girdi (satırlar ; ile)|yakalama karesi
-# Mağaza görüntüsü anları (bkz. magaza_goruntu.sh). Girdi: "KARE TUŞ+TUŞ"; B = ateş, RIGHT = sağa yürü.
-01|1|--x 1400|0 RIGHT+B|420
-02|7|--x 1400|0 RIGHT+B|420
-03|10|--x 1400|0 RIGHT+B|420
-04|18|--x 1400|0 RIGHT+B|420
-05|5|--x 1400|0 RIGHT+B|420
-06|12|--patron-basi|0 RIGHT+B|720
-07|15|--patron-basi|0 RIGHT+B|720
-08|18|--patron-basi|0 RIGHT+B|720
+# Mağaza görüntüsü anları (bkz. magaza_goruntu.sh). Girdi: "KARE TUŞ+TUŞ"; B = ateş, A = zıpla, RIGHT = sağa yürü.
+01|6|--patron-basi --silah H --seviye 3 --karakter muhendis|0 RIGHT;170 -;180 B|340
+02|21|--patron-basi --silah H --seviye 3|0 RIGHT;170 -;180 B|440
+03|9|--patron-basi --silah L --seviye 3 --karakter hayalet|0 RIGHT;170 -;180 B|340
+04|18|--patron-basi --silah R --seviye 3|0 RIGHT;170 -;180 B|340
+05|1|--kosu 3|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B;400 RIGHT+A+B;410 RIGHT+B;500 RIGHT+A+B;510 RIGHT+B;600 RIGHT+A+B;610 RIGHT+B;700 RIGHT+A+B;710 RIGHT+B|340
+06|17|--x 800 --silah L --seviye 3 --karakter kizil|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B;400 RIGHT+A+B;410 RIGHT+B;500 RIGHT+A+B;510 RIGHT+B;600 RIGHT+A+B;610 RIGHT+B;700 RIGHT+A+B;710 RIGHT+B|240
+07|10|--x 1800 --silah A --seviye 3|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B;400 RIGHT+A+B;410 RIGHT+B;500 RIGHT+A+B;510 RIGHT+B;600 RIGHT+A+B;610 RIGHT+B;700 RIGHT+A+B;710 RIGHT+B|540
+08|5|--patron-basi --silah H --seviye 3|0 RIGHT;170 -;180 B|840

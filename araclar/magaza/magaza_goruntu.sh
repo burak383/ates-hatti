@@ -14,7 +14,7 @@ SADECE="${2:-}"
 FORMAT="${3:-}"   # isteğe bağlı: yalnız bu biçim adları (virgülle)
 HAM="${HAM:-/tmp/magaza_ham}"
 # biçim_adı:GENxYUK (Steam, Google 1920x1080 ile aynı çözünürlük: bir kez çizilip kopyalanır)
-BICIMLER=("google_telefon_1920x1080:1920x1080" "google_telefon_2400x1080:2400x1080" "iphone_6.7_2796x1290:2796x1290" "ipad_2732x2048:2732x2048")
+BICIMLER=("google_telefon_1920x1080:1920x1080" "iphone_6.7_2796x1290:2796x1290" "ipad_2732x2048:2732x2048")
 export DISPLAY=:99
 if ! pgrep -x Xvfb >/dev/null; then
   rm -f /tmp/.X11-unix/X99 /tmp/.X99-lock
@@ -32,7 +32,7 @@ while IFS='|' read -r ad bolum arg girdi kare; do
     ada="${b%%:*}"; boy="${b##*:}"
     [[ -n "$FORMAT" && ",$FORMAT," != *",$ada,"* ]] && continue
     timeout 1500 godot --path . --rendering-driver opengl3 --fixed-fps 60 --resolution "$boy" --position 0,0 -- \
-      --windowed --sessiz --god --bolum "$bolum" $arg --input "$HAM/girdi_$ad.txt" \
+      --windowed --sessiz --god --dil ${DIL_:-tr} $([[ $arg == *--kosu* ]] || echo --bolum $bolum) $arg --input "$HAM/girdi_$ad.txt" \
       --magaza-goruntu "$HAM/$ada" --magaza-ad "$ad" --magaza-kare "$kare" --frames $((kare + 30)) </dev/null >"$HAM/log_${ad}_${ada}.txt" 2>&1 || true
     grep -h "SCRIPT ERROR" "$HAM/log_${ad}_${ada}.txt" && echo "HATA: $ad $ada" || true
   done

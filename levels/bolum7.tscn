@@ -2,13 +2,6 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_o6h5m"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_4gmuu"]
-[ext_resource type="Texture2D" path="res://assets/orman/bg/orman_gok.png" id="3_ebap2"]
-[ext_resource type="Texture2D" path="res://assets/orman/bg/orman_uzak.png" id="4_8k6ga"]
-[ext_resource type="Texture2D" path="res://assets/orman/bg/orman_orta.png" id="5_ovoh4"]
-[ext_resource type="Texture2D" path="res://assets/orman/bg/bataklik_gok.png" id="6_cu5nw"]
-[ext_resource type="Texture2D" path="res://assets/orman/bg/bataklik_harabe.png" id="7_6dlac"]
-[ext_resource type="Texture2D" path="res://assets/orman/bg/lab_duvar.png" id="8_eos7x"]
-[ext_resource type="Texture2D" path="res://assets/orman/bg/lab_tup.png" id="9_ryh2h"]
 [ext_resource type="TileSet" path="res://assets/orman/tiles.tres" id="10_mw4m5"]
 [ext_resource type="Texture2D" path="res://assets/cevre/cevre.png" id="11_6xete"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="12_4h6re"]
@@ -26,52 +19,9 @@ hava = "yaprak 0:92; yagmur 92:168"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=708402683]
+[node name="ArkaPlan" type="Node" parent="." unique_id=708402683]
 script = ExtResource("2_4gmuu")
 metadata/bolgeler = [["orman", 0], ["bataklik", 1472], ["lab", 2688]]
-
-[node name="Orman Gok" type="Sprite2D" parent="ArkaPlan" unique_id=711312796]
-texture = ExtResource("3_ebap2")
-centered = false
-metadata/hiz = Vector2(0, 0)
-metadata/bolge = "orman"
-
-[node name="Orman Uzak" type="Sprite2D" parent="ArkaPlan" unique_id=719613232]
-texture = ExtResource("4_8k6ga")
-centered = false
-metadata/hiz = Vector2(0.1, 0.05)
-metadata/bolge = "orman"
-
-[node name="Orman Orta" type="Sprite2D" parent="ArkaPlan" unique_id=1135235209]
-texture = ExtResource("5_ovoh4")
-centered = false
-metadata/hiz = Vector2(0.25, 0.12)
-metadata/bolge = "orman"
-
-[node name="Bataklik Gok" type="Sprite2D" parent="ArkaPlan" unique_id=1144203066]
-texture = ExtResource("6_cu5nw")
-centered = false
-metadata/hiz = Vector2(0, 0)
-metadata/bolge = "bataklik"
-
-[node name="Bataklik Harabe" type="Sprite2D" parent="ArkaPlan" unique_id=1563721033]
-position = Vector2(0, 64)
-texture = ExtResource("7_6dlac")
-centered = false
-metadata/hiz = Vector2(0.12, 0.06)
-metadata/bolge = "bataklik"
-
-[node name="Lab Duvar" type="Sprite2D" parent="ArkaPlan" unique_id=1167635514]
-texture = ExtResource("8_eos7x")
-centered = false
-metadata/hiz = Vector2(0.15, 0.08)
-metadata/bolge = "lab"
-
-[node name="Lab Tup" type="Sprite2D" parent="ArkaPlan" unique_id=789889307]
-texture = ExtResource("9_ryh2h")
-centered = false
-metadata/hiz = Vector2(0.3, 0.15)
-metadata/bolge = "lab"
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=1440542851]
 position = Vector2(0, 6)

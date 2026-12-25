@@ -67,7 +67,7 @@ func _physics_process(_delta: float) -> void:
 		# (kenardan girmeyen düşman oyuncuya "yoktan var olmuş" görünür).
 		if not _gorulen.has(id):
 			_gorulen[id] = true
-			if not e.tur in ["flying_capsule", "weapon_item", "grenade", "kaya_tasi", "shockwave", "tank_mermisi", "akbaba_fuze", "kiris", "dal", "kutuk", "nehir_mayini", "zehir_gazi", "elektrik_zemin", "gaz_bacasi", "alev_jeti", "kulube"]:
+			if not e.tur in ["flying_capsule", "weapon_item", "grenade", "kaya_tasi", "shockwave", "tank_mermisi", "akbaba_fuze", "patron_hamle", "kiris", "dal", "kutuk", "nehir_mayini", "zehir_gazi", "elektrik_zemin", "gaz_bacasi", "alev_jeti", "kulube"]:
 				_dogumlar.append(f)
 
 				var ep: Vector2 = e.global_position - d.cam
@@ -75,7 +75,7 @@ func _physics_process(_delta: float) -> void:
 					_bildir(d, "ekranda_belirdi", e, "ekran x=%d y=%d" % [int(ep.x), int(ep.y)], 0)
 		if not d.ekranda(e.global_position, -4.0):
 			continue
-		if e.tur in ["flying_capsule", "weapon_item", "grenade", "kaya_tasi", "shockwave", "tank_mermisi", "akbaba_fuze", "kiris", "dal", "kutuk", "nehir_mayini", "zehir_gazi", "elektrik_zemin", "gaz_bacasi", "alev_jeti", "kulube", "soldier_generator", "grenade_generator"]:
+		if e.tur in ["flying_capsule", "weapon_item", "grenade", "kaya_tasi", "shockwave", "tank_mermisi", "akbaba_fuze", "patron_hamle", "kiris", "dal", "kutuk", "nehir_mayini", "zehir_gazi", "elektrik_zemin", "gaz_bacasi", "alev_jeti", "kulube", "soldier_generator", "grenade_generator"]:
 			continue
 		ekrandakiler.append(e)
 	while not _dogumlar.is_empty() and _dogumlar[0] < f - 60:

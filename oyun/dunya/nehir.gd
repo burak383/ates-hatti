@@ -14,7 +14,6 @@ const DERIN := Color("1d3d3a")
 const ORTA := Color("2c5c52")
 const ACIK := Color("4f8c74")
 const PARLAK := Color("9fd8b8")
-const KOPUK := Color("e6f6ee")
 const HD := preload("res://oyun/dunya/nehir64.gdshader")
 
 var dunya
@@ -81,7 +80,7 @@ class SelaleHD extends Node2D:
 	func _process(_d: float) -> void:
 		queue_redraw()
 	func _draw() -> void:
-		if Ayar.evren != 64 or n.selale_x > n.dunya.cam.x + Dunya.VIEW.x + 16.0:
+		if n.selale_x > n.dunya.cam.x + Dunya.VIEW.x + 16.0:
 			return
 		var sx: float = n.selale_x
 		var y: float = n.y
@@ -100,71 +99,6 @@ class SelaleHD extends Node2D:
 
 
 func _draw() -> void:
-	if Ayar.evren == 64:
-		_hd_ciz()
-		return
-	var cam: Vector2 = dunya.cam
-	var x0 := floorf(cam.x / 16.0) * 16.0 - 16.0
-	var x1 := cam.x + Dunya.VIEW.x + 16.0
-	var dip := cam.y + Dunya.VIEW.y + 8.0
-	var x := x0
-	while x < x1:
-		# İskelenin üstündeki yürünebilir şerit kalır, altı suya gömülür.
-		# Yalnız ön katman. su_var() ve düşme denetimi aynen kalır.
-		if on and x >= selale_x - 21.0 * 16.0 and x < selale_x and not su_var(x + 8.0):
-			_arka_ciz(x, dip)
-			_on_ciz(x, dip)
-		elif su_var(x + 8.0):
-			if on:
-				_on_ciz(x, dip)
-			else:
-				_arka_ciz(x, dip)
-		x += 16.0
-	if not on and selale_x < x1 and selale_x + 200.0 > x0:
-		_selale(dip)
+	_hd_ciz()
 
 
-func _arka_ciz(x: float, dip: float) -> void:
-	draw_rect(Rect2(x, y, 16, dip - y), DERIN)
-	draw_rect(Rect2(x, y, 16, 5), ORTA)
-	# akıntı çizgileri: nehirle birlikte sağa akar
-	for k in 3:
-		var yy := y + 8.0 + k * 9.0
-		var kay := fmod(_t * (22.0 + k * 9.0) + k * 37.0, 48.0)
-		var bx := floorf((x - kay) / 48.0) * 48.0 + kay
-		while bx < x + 16.0:
-			var a := maxf(bx, x)
-			var b := minf(bx + 14.0 - k * 3.0, x + 16.0)
-			if b > a:
-				draw_rect(Rect2(a, yy + (k % 2), b - a, 1), ORTA if k else ACIK)
-			bx += 48.0
-
-
-func _on_ciz(x: float, dip: float) -> void:
-	var renk := ORTA
-	renk.a = 0.55
-	draw_rect(Rect2(x, y + 3, 16, dip - y - 3), renk)
-	# yüzeyde kıpırdayan parlak çizgi ve köpük
-	for i in 16:
-		var px := x + i
-		var dy := roundf(sin(px * 0.21 + _t * 3.2) * 1.2)
-		var c := PARLAK if int(px + _t * 30.0) % 11 < 6 else ACIK
-		draw_rect(Rect2(px, y + 1 + dy, 1, 1), c)
-		if int(px * 7.0 + floorf(_t * 6.0) * 13.0) % 29 == 0:
-			draw_rect(Rect2(px, y + dy, 2, 1), KOPUK)
-
-
-func _selale(dip: float) -> void:
-	var sx := selale_x
-	# şelalenin kenarı: köpüklü dudak, sonra aşağı dökülen su perdesi
-	draw_rect(Rect2(sx - 6, y - 1, 10, 4), KOPUK)
-	draw_rect(Rect2(sx, y + 2, 120, dip - y), Color(0.12, 0.24, 0.24, 0.9))
-	for i in 60:
-		var lx := sx + 2 + i * 2
-		var uz := 10.0 + fmod(i * 7.3, 13.0)
-		var bas := fmod(_t * 160.0 + i * 23.0, dip - y + uz) + y - uz
-		draw_rect(Rect2(lx, maxf(bas, y + 2), 1, uz), PARLAK if i % 3 else KOPUK)
-	# sis
-	for i in 9:
-		var r := 8.0 + fmod(i * 5.1, 9.0) + sin(_t * 2.0 + i) * 2.0
-		draw_circle(Vector2(sx + 6 + i * 13, dip - 10 - fmod(i * 7.0, 14.0)), r, Color(0.9, 0.97, 1.0, 0.22))

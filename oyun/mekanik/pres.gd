@@ -42,13 +42,13 @@ func kur() -> void:
 	Sprites.mekanik_ver(_bas, "pres_bas")
 	_bas.centered = false
 	add_child(_bas)
-	if Ayar.evren == 64:      # tavan bağlantısı: ekranın üstünden gelen iki kiriş ve plaka
-		var baglanti := Node2D.new()
-		baglanti.draw.connect(func():
-			for x in [4, 24]:
-				CizHD.levha(baglanti, Rect2(x, -96, 4, 96), Color("6d7894"), Color("3a4260"), 0.4)
-			CizHD.levha(baglanti, Rect2(0, -5, 32, 7), Color("8f9bbb"), Color("454e6e"), 1.2))
-		add_child(baglanti)
+	# tavan bağlantısı: ekranın üstünden gelen iki kiriş ve plaka
+	var baglanti := Node2D.new()
+	baglanti.draw.connect(func():
+		for x in [4, 24]:
+			CizHD.levha(baglanti, Rect2(x, -96, 4, 96), Color("6d7894"), Color("3a4260"), 0.4)
+		CizHD.levha(baglanti, Rect2(0, -5, 32, 7), Color("8f9bbb"), Color("454e6e"), 1.2))
+	add_child(baglanti)
 	_alan = tehlike(Rect2(3, 0, 26, BAS_H + 2), "pres")
 
 

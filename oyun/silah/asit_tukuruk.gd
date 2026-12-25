@@ -16,6 +16,7 @@ var sahip = null               # yükleme sürerken sahibi ölürse damla söner
 
 func kur(d, v: Vector2, k: String) -> void:
 	super.kur(d, v, k)
+	set_meta("oz", Oz.ZEHIR)
 	_sprite.visible = false
 	_parlak.visible = false
 	for c in get_children():

@@ -28,13 +28,11 @@ func _ready() -> void:
 		var s = IskeletSerit.olustur(klasor,k,1.0,Vector2(k/2,190 if i in [3,5] else k-1))
 		p.add_child(s)
 		s.sola = false
-		for mod in [64,8,64,16,64,32,64]:
-			Ayar.evren = mod
-			for durum in ["Idle","Walk","Attack","Jump","Death","Idle"]:
-				s.goster(durum,0)
-				if s._zirh_no != ((i+8) if mod == 64 else -1) or not s.visible or s._poli.texture == null:
-					hata += 1
-				say += 1
+		for durum in ["Idle","Walk","Attack","Jump","Death","Idle"]:
+			s.goster(durum,0)
+			if s._zirh_no != i+8 or not s.visible or s.govde_dokusu() == null:
+				hata += 1
+			say += 1
 		s.parlat_bolge(p.parcalar[0],Rect2(60,34,25,18),0.1)
 		s.parlat_bolge(p.parcalar[0],Rect2(),0)
 	print("HD07 ",say," hata=",hata)

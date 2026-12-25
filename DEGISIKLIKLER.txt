@@ -1,3 +1,334 @@
+v12.57 Çizilmiş kahramanlar, patronlar ve ufuklar
+Mobil yapı 146.
+- Hayalet, Mühendis ve Kızıl Muhafız baştan çizildi: koşu, nişan, merdiven, su, düşüş ve yaralanma karelerinin hepsi kendilerine ait. Ana menü, hazırlık ekranı, mağaza ve konuşma portreleri de yeni çizimi gösterir.
+- Demir Komiser, Ağır Muhafız, İki Ayaklı, Kovan Zihni, Biyo Çekirdek ve Tohum Kovanı saldırı, korunma, yaralanma ve yıkılma pozlarını yeni çizimlerle oynar. Demir Komiser'in tüfeği kırılınca yumruğa geçer.
+- Tırpan savurma, kanca, sarsılma ve yıkılma karelerini yeni çizimlerle oynar.
+- 23, 24 ve 27. bölümlerin patronları (Kuşatma Yürüteci, Yıldırım Topu, İlk Zihin) kendi gövdelerine kavuştu.
+- 22–27. bölümlerin arka planları yeni çizimlerdir; sefer haritası ve hikâye panelleri de onları kullanır.
+- Çevrimiçi protokol AH1257: birlikte oynamak için iki tarafta da 12.57 gerekir.
+
+v12.56 Rusça
+Mobil yapı 145.
+- Oyun Rusça da oynanabiliyor: menüler, hikâye, telsiz, 3. perde, bölüm düzenleyici ve ağ ekranları (2183 metin). Toplam on bir dil.
+- Kiril harfleri için açık lisanslı Sofia Sans Condensed yazı tipi eklendi (22 KB).
+- Mağaza sayfası metni Rusça eklendi.
+
+v12.55 İspanyolca ve İtalyanca
+Mobil yapı 144.
+- Oyun İspanyolca ve İtalyanca da oynanabiliyor (dil başına 2183 metin). Toplam on dil oldu.
+- Demir Zihin, Kızıl ve Mavi adları İngilizce metinlerde de tek biçimde yazılıyor: Iron Mind, Red, Blue.
+- Mağaza sayfası metinleri İspanyolca ve İtalyanca eklendi.
+
+v12.54 Arapça
+Mobil yapı 143.
+- Oyun Arapça oynanabiliyor: menüler, hikâye, telsiz, 3. perde, bölüm düzenleyici ve ağ ekranları (2183 metin).
+- Yazı sağdan sola dizilir, harfler doğru birleşir; hikâye ve telsiz metni sağa yaslanır.
+- Açık lisanslı Changa yazı tipi eklendi (27 KB).
+- Ağ ekranındaki karakter adı bütün dillerde çevriliyor.
+- Mağaza sayfası metni Arapça eklendi.
+
+v12.53 Almanca ve Fransızca
+Mobil yapı 142.
+- Oyun artık Almanca ve Fransızca da konuşuyor: menüler, hikâye, telsiz, eğitim, 3. perde ve bölüm düzenleyici (dil başına 2183 metin).
+- AYARLAR > OYUN > DİL altından seçilir; telefonun dili bunlardan biriyse oyun kendiliğinden o dilde açılır.
+- Mağaza sayfası metinleri Almanca ve Fransızca eklendi.
+
+v12.52 Bölüm düzenleyici
+Mobil yapı 141.
+- MODLAR > BİRLİKTE > BÖLÜM DÜZENLEYİCİ: kendi bölümünü parmakla, fareyle, klavyeyle ya da kolla yap.
+- 19 tema, 18 patron, 15 ara patron; düşman, düzenek, eşya ve süsler. Yüz adım geri alma.
+- Tek dokunuşla baştan ya da baktığın yerden dene, duraklatınca aynı yere dön.
+- Denetim geçilemeyen yeri gösterir, dokununca oraya gider.
+- Bölümünü bir kez bitir, kodunu arkadaşına gönder. En çok 20 bölüm saklanır.
+- Üç hazır örnek, dört adımlık yardım, iki yeni başarım. Beş dilde.
+
+v12.51 3. perde: Öteki Dünya
+Mobil yapı 140.
+- Altı yeni bölüm: Kırık Ufuk, Ters Şehir, Fırtına Hattı, Asılı Adalar, Işıksız Kuyu ve Sıfır Noktası.
+- 21. bölümü bitiren doğrudan 3. perdeye girer, eski kayıtlar korunur.
+- On iki uyanmış patron, yeni saldırı birleşimleriyle. Final iki aşamalı: İlk Zihin ve Birleşen Zihin.
+- Yeni düzenekler: ardından çöken köprü, şalterli kapılar, düşük yerçekimi, ışıldakla ilerlenen karanlık bölüm.
+- Üçüncü sefer haritası, yeni hikâye panelleri, telsiz konuşmaları ve yeni bir son.
+- Yirmi iki yeni müzik parçası, üç yeni başarım, altı yeni araç görevi.
+- Beş dilde tam çeviri.
+- Çizim istekleri docs/PERDE3_CIZIMLERI.md içinde; oyun onlar olmadan da tamam.
+- Çevrimiçi protokol AH1251: birlikte oynamak için iki tarafta da 12.51 gerekir.
+
+v12.50 Yayına hazırlık denetimi
+Mobil yapı 139.
+- Yayın hazırlık listesi: sıradaki adımlar, gerçek telefon denemesi ve yayın günü (docs/YAYIN_HAZIRLIK.md).
+- Tepegöz'ün göz ışını saldırı biterken bir an ters açılıyordu, artık yumuşakça sönüyor.
+- Test botu 21 bölümü tek oturumda dört ayrı turda hatasız bitirdi: kolay (15 ölüm), normal (69), zor (80), iki kişilik (80).
+- Sekiz zırhlı ve büyük patronun hareketlerine yeniden bakıldı; görünüm, eşli oyun ve geçiş testleri temiz.
+- Kod ve anahtar taraması yapıldı; kullanılmayan kod silindi, mola menüsü sınaması güncellendi.
+
+v12.49 Mağaza hazırlığı
+Mobil yapı 138.
+- Mağaza sayfası metinleri Türkçe, İngilizce, Portekizce, Japonca ve Korece (docs/MAGAZA_SAYFASI.md).
+- Sekiz yeni mağaza görüntüsü, iki dilde; telefon, iPhone ve iPad boylarında.
+- Yatay tanıtım videosu: dokuz sahne, 23 saniye. Betiği araclar/magaza/tanitim içinde.
+- Kapalı test planı: davet iletisi, 14 günlük deneme çizelgesi ve anket (docs/KAPALI_TEST.md).
+- Mağaza görüntüsü alınırken aradaki kareler çizilmez; tek görüntü 6 dakika yerine yarım dakikada çıkar.
+- README yenilendi: yeni resimler, bütün modlar ve kahramanlar.
+
+v12.48 Portekizce, Japonca, Korece
+Mobil yapı 137.
+- Üç yeni dil: Portekizce, Japonca ve Korece. Menüler, hikâye, telsiz ve ipuçları çevrildi.
+- İlk açılışta oyun telefonun dilini seçer. AYARLAR > OYUN > DİL satırından değiştirilir.
+- Japonca ve Korece yazı bit görünümlerinde de keskin kalır.
+
+v12.47 Kaydın yeni telefona taşınır
+Mobil yapı 136.
+- AYARLAR > OYUN > KAYIT: bulut yedeği ve 15 dakikalık taşıma koduyla yeni telefona geçiş. Bulut, sunucu açılınca çalışır.
+- Satın almalar sunucuda da doğrulanabilir. Mağazadan alınan kalıcı ürünler yedeğe girmez, mağazadan geri yüklenir.
+- Çevrimiçi protokol AH1247: birlikte oynamak için iki tarafta da 12.47 gerekir.
+
+v12.46 Fotoğraf modu
+Mobil yapı 135.
+- Duraklatma menüsünde FOTOĞRAF MODU: gösterge kalkar; yakınlaştır, kaydır, görünümü (HD, 32, 16, 8 bit) ve rengi seç.
+- Tek dokunuşla 4K resim. Bilgisayarda Resimler klasörüne, Android'de galeriye yazılır ve paylaşılır. iPhone'da ekran 6 saniye temiz
+  kalır, telefonun kendi ekran görüntüsü alınır.
+- Duraklatma menüsü oyun koluyla da gezilir.
+
+v12.45 Kopan oyun kaldığı yerden sürer
+Mobil yapı 134.
+- Çevrimiçi oyunda bağlantı kopunca oyun durur, bağlantı gelince kaldığı yerden sürer. 30 saniyede dönmeyen arkadaşının ardından
+  görevi tek başına bitirebilirsin.
+- Sekiz hazır mesaj: klavyede T, oyun kolunda sol çubuğa bas, dokunmatikte üç nokta düğmesi.
+- İki cihazın dünyası düzeltme gerekmeden birebir aynı kalır.
+- Çevrimiçi protokol AH1245: birlikte oynamak için iki tarafta da 12.45 gerekir.
+
+v12.44 Rastgele koşu
+Mobil yapı 133.
+- Yeni mod: RASTGELE KOŞU. On rastgele oda, her odadan sonra yeni bir güç. Tek canın var, ölünce baştan başlarsın.
+- 37 güç: mermilerin yakar, dondurur, yıldırım düşürür, duvardan seker. Aynı takımdan üç kat toplayınca ek güç açılır.
+- Her odadan sonra iki kapı: çatışma, baskın, karanlık, fırtına, yarış ya da hazine. 15 ara patron ve 20 büyük patrondan her koşuda başkaları çıkar.
+- İki oyuncu birlikte oynayabilir. Koşu sonunda oda, süre, puan ve tohum görünür, en iyi koşun saklanır.
+- Çevrimiçi protokol AH1244: birlikte oynamak için iki tarafta da 12.44 gerekir.
+
+v12.43 Günün koşusu ve dünya sıralaması
+Mobil yapı 132.
+- GÜNÜN KOŞUSU (MODLAR > YARIŞ): herkes aynı bölümü, silahı ve kahramanı oynar. Günde 5 hak.
+- Dünya, arkadaş ve kendi sıran görünür; dünün ilk üçünü izleyebilirsin.
+- Gönderilen her puan oyunun girdi kaydıyla gelir ve yeniden oynatılarak denetlenir. Dünya listesi sunucu açılınca başlar.
+- Çevrimiçi protokol AH1243: birlikte oynamak için iki tarafta da 12.43 gerekir.
+
+v12.42 Resimli mağaza, almadan dene
+Mobil yapı 131.
+- Mağaza resimli kartlarla açılır: yetenekler ve kahramanlar ayrı sekmede, kredin sağ üstte.
+- Karta basınca ürünün sayfası gelir: ne işe yaradığı, fiyatı ve DENE düğmesi.
+- DENE: yeteneği ya da kilitli kahramanı 60 saniye ücretsiz oynarsın, sonra mağazaya dönersin.
+
+v12.41 Kızıl Muhafız
+Mobil yapı 130.
+- Kızıl Muhafız ibikli miğferli, iri omuzluklu ve enerji kılıçlı. SELECT + ATEŞ kılıcı savurur, gelen mermileri söndürür.
+- Kısa menzilli saçma atar, atılınca askerleri devirir, biraz yavaş koşar.
+- Mağazadan krediyle de alınabilir, çevrimiçi oyunda seçilebilir.
+- Çevrimiçi protokol AH1241: birlikte oynamak için iki tarafta da 12.41 gerekir.
+
+v12.40 Mühendis
+Mobil yapı 129.
+- Mühendis artık sarı baretli, gözlüklü ve büyük sırt çantalı. İkiz perçin tabancası yay çizerek atar.
+- SELECT + ATIL (dokunmatikte SİLAH + ATIL) 8 saniye ateş eden bir taret kurar, 20 saniyede bir.
+- Çevrimiçi protokol AH1240: birlikte oynamak için iki tarafta da 12.40 gerekir.
+
+v12.39 Hayalet
+Mobil yapı 128.
+- Hayalet artık kapüşonlu, kısa pelerinli ve parlayan vizörlü. Susturuculu tüfeği düşmanı delip geçer.
+- Atılınca 1,2 saniye görünmez olur, ilk atışı 3 kat vurur. Kalbi 1 azdır.
+- HAZIRLIK sayfasında kahramanın silahı, yeteneği ve can, hız, güç çubukları görünür.
+- Çevrimiçi protokol AH1239: birlikte oynamak için iki tarafta da 12.39 gerekir.
+
+v12.38 Yedi patron yeniden canlandı
+Mobil yapı 127.
+- Demir Komiser, Ağır Muhafız ve İki Ayaklı yürürken dizini büker, ayağı kaymaz; saldırıdan önce gerilir, sonra toparlanır.
+- Kovan Zihni, Biyo Çekirdek ve Tohum Kovanı nabız gibi atar, vurulunca irkilir, ölürken söner.
+- Silahlar her atışta geri teper. Parçası kırılan patron sersemler.
+- Tırpan'ın savurması daha akıcı. Demir Komiser ve Tırpan biraz daha dayanıklı.
+- Çevrimiçi protokol AH1238: birlikte oynamak için iki tarafta da 12.38 gerekir.
+
+v12.37 Dokunmatik kontrol kaçırmaz
+Mobil yapı 126.
+- Düğmenin hemen dışına düşen parmak da o düğmeyi basar, isabet alanı elinin alışkanlığına göre hafifçe kayar. Benzetimde yanlış ya da
+  boşa giden dokunuş binde 38'den binde 7'ye indi.
+- Dokunma titreşimi: düğmeye basınca ve soğutma işareti yeşile gelince parmakta kısa tık (AYARLAR > KONTROL: KAPALI, HAFİF, GÜÇLÜ).
+- Eğitimde istenen düğmenin çevresinde halka parlar.
+- Tablette düğmeler artık ekranla birlikte büyümez, parmağa göre kalır.
+- Menüde üst üste binen ikinci geri düğmesi kalktı. TEŞHİS raporu boşa giden dokunuşları da sayar.
+
+v12.36 Isı ve sektirme oynayarak öğrenilir
+Mobil yapı 125.
+- Eğitime iki ders eklendi: gelen mermiyi atılarak geri göndermek ve kilitlenen silahı yeşilde soğutmak. Görevin yanında kahraman
+  hareketi kendi kendine gösterir. Alıştırma mermisi can yakmaz, ilk soğutmada işaret yarı hızda döner.
+- HAZIRLIK sayfasında seçilen kahramanın özel atışı küçük bir sahnede oynar.
+- Trendeki sinyal kirişi artık oyuncunun bastığı yüksekliğe iner. Platformda duran da yatarak kurtulur; önceden kaçış yoktu.
+- İngilizcede duraklatma menüsündeki ve bölüm adındaki Türkçe kalan yazılar çevrildi.
+- Çevrimiçi protokol AH1236: birlikte oynamak için iki tarafta da 12.36 gerekir.
+
+v12.35 Resimli mod kartları, sekiz ayrı kıyafet
+Mobil yapı 124.
+- MODLAR sayfasındaki on bir kart oyunun kendi sahneleri ve patronlarıyla yeniden kuruldu.
+- Sekiz kahraman artık yalnız pelerininden değil zırhından da tanınır: Hayalet koyu zırhlı ve ışıklı kenarlı, Mühendis sarı zırhlı,
+  Kamuflaj desenli, Öncü-07 siyah zırhlı ve beyaz vizörlü, Kızıl Muhafız koyu kızıl, Mor Muhafız mor çelik.
+- Aynı kıyafet menüde, hazırlıkta, oyunda, portrelerde ve göstergede görünür. Kilitli kahraman koyu gölge olarak durur.
+
+v12.34 Yeni menü düzeni
+Mobil yapı 123.
+- Ana menüde büyük OYNA düğmesi, altında MODLAR, AĞ OYUNU, EN İYİLER ve MAĞAZA. Arkadan sisin içinde bir patron gölgesi geçer, her
+  açılışta başka patron.
+- MODLAR resimli kartlarla üç gruba ayrıldı: Hikâye, Yarış, Birlikte. On üç satırlık liste kalktı.
+- AYARLAR beş sekme: Oyun, Kontrol, Görüntü, Ses, Işık. Dokunmatik ayarların hepsi Kontrol sekmesinde.
+- HAZIRLIK sayfasında kahraman büyük, seçilen rengiyle durur.
+- EN İYİLER artık boş açılmaz: kariyer özeti, 21 bölümün notları, puanlar ve başarımlar.
+- Meydan okuma görevleri liste oldu; madalyan ve süren yanında yazar.
+- Her ekrana ana menüden en çok iki dokunuşla varılır. Düğmeler ilk dokunuşta çalışır, para harcayanlar önce açıklamasını gösterir.
+
+v12.33 Denge: 13, 17 ve 19. bölüm, kum püskürmesi
+Mobil yapı 122.
+- 13, 17 ve 19. bölüm fazla zordu. Kolay ve normalde: patlayan sporlar dört çapraz mermi atar, tam altı ve yanı güvenlidir; zehirli gaz
+  daha kısa kalır; sinyal kirişi daha erken haber verir; Ele Geçmiş Avcı ve Kaf Kapısı'nın saldırıları arasında daha çok boşluk var.
+- Zor mod değişmedi.
+- Kum Solucanı ve Şahmeran yerden çıkarken ve dalarken köşeli kum topakları ve toz bulutu saçar.
+- Çevrimiçi protokol AH1233: birlikte oynamak için iki tarafta da 12.33 gerekir.
+
+v12.32 Telefon ölçümü ve çökme kaydı
+Mobil yapı 121.
+- Oyun her bölümün akıcılığını, belleğini, ısınmasını ve pil kullanımını cihazda ölçer.
+- Oyun beklenmedik biçimde kapanırsa bir sonraki açılışta söyler; hangi bölümde ve hangi hatayla kapandığı kayda geçer.
+- Yeni TEŞHİS sayfası: ölçüm özeti, raporu e-postayla gönderme ve kopyalama. Hiçbir bilgi kendiliğinden gönderilmez, raporda ad ve
+  kayıt yoktur.
+- Telefon aşırı ısınırsa oyun 60 kareye ve düşük kaliteye iner. Bellek azalınca çizim tamponları küçülür.
+
+v12.31 Dört görünümde aynı çizim: HD, 32, 16 ve 8 bit
+Mobil yapı 120.
+- 8, 16 ve 32 bit görünümler artık eski çizimleri kullanmaz. HD görüntü 426x240 piksele iner, renk sayısı azalır: aynı patron, aynı
+  asker, aynı arka plan, aynı hareket. 32 bitte kanal başına 32 ton, 16 ve 8 bitte oyunun kendi renk tablosu kullanılır.
+- Menü, savaş göstergesi, harita, hikâye ve duraklatma ekranı da aynı süzgeçten geçer. Bit görünümlerinde yazılar okunaklı piksel
+  yazı tipine döner.
+- Ayarlardaki seçenek GÖRÜNÜM adını aldı. Çevrimiçi oyunda her oyuncu kendi görünümünü seçebilir.
+- DÜŞÜK kalite ve pil tasarrufu HD çizimi iki kat çözünürlükte gösterir, eskisi gibi bulanık ve pikselli değil.
+- Bitiş sahnesi, kontrol ekranı ve satın alma ekranının arkası HD çizime geçti.
+- Yalnız eski görünümlerin kullandığı kod ve resimler çıkarıldı: yaklaşık 2.400 satır kod ve 180 resim.
+- Jenerikte panelden taşan yazı düzeldi.
+- Çevrimiçi protokol AH1231: birlikte oynamak için iki tarafta da 12.31 gerekir.
+
+v12.30 Yeni ana menü, İngilizce isim, nişan alan namlular
+Mobil yapı 119.
+- Ana menü yeniden çizildi: metal logo, çizilmiş levhalar, canlı radar, pelerini rüzgârda dalgalanan asker. Aynı levhalar Ayarlar,
+  Özel Modlar, Hazırlık, Mağaza, En İyiler ve duraklatma ekranında da var. Askerin rengi seçilen kahramana uyar.
+- Oyunun İngilizce adı: Line of Fire. Menüdeki logo dile göre değişir; telefonda simgenin altındaki ad Türkçede Ateş Hattı, öteki
+  dillerde Line of Fire olur. 8, 16 ve 32 bit görünümlerde aynı logonun piksel hâli kullanılır.
+- Yazılar temizlendi: kenar yumuşatma harflerin köşelerini ve İ, Ö, Ü noktalarını bozuyordu. Menü simgeleri 4K'da keskin.
+- Makine patronların namluları artık bükülmez, kendi ekseninde döner ve oyuncuyu izler: Yörünge Lazeri, Buzul Tankı, Ağır Muhafız,
+  Avcı Gemisi, Ele Geçmiş Avcı, İki Ayaklı ve Lokomotif. Havan atışında namlu kalkar, ışın namlunun doğrultusunda çıkar, namlusu
+  kırılan patronun topu düşer.
+- Lokomotif çatısındaki taretten ateş eder; hücumda tekerleri raydan kalkmaz. Paletli gövdeler giderken öne yatmaz.
+- Düzeltme: Kum Solucanı ve Şahmeran tükürdükten sonra yere girerken bir süre başsız görünüyordu. Artık çıktıkları delikten geri
+  kayarlar. Tükürük boğazdan çıkar, ağız son mermiler çıkmadan kapanmaz.
+- Denge: birkaç saniyede biten patron savaşları uzadı (Ana Yengeç, Buzul Tankı, Kar Mekaniği, Karakoncolos, Kovan Çekirdeği).
+  Üçüncü seviye silah artık patronu birkaç saniyede eritmez: bir parça oyuncu başına saniyede en çok 24 can kaybeder.
+  Ele Geçmiş Avcı ve Kaf Kapısı'nın canı biraz azaldı.
+- Çizilmiş pozlara geçen patronların eski HD çizimleri paketten çıkarıldı.
+- 8, 16 ve 32 bit görünümler klasik çizimleri korur.
+- Çevrimiçi protokol AH1230: birlikte oynamak için iki tarafta da 12.30 gerekir.
+
+v12.29 Beş patron daha yeniden çizildi
+Mobil yapı 118.
+- Bataklık Yaratığı, Su Anası, Ana Yengeç, Dev Salyangoz ve Arçura yeni çizimleriyle hareket eder. Albastı, Bataklık Yaratığı'nın
+  yeni çizimini kendi soluk rengiyle kullanır.
+- Bataklık Yaratığı sürünür, saldırırken arka ayakları üstünde kalkıp ağzını açar. Su Anası kollarını toplar, kaldırır ve
+  savurur. Ana Yengeç yan yan yürür, kıskaçlarını yere vurur. Dev Salyangoz boğazını şişirip tükürür, gerilip toplanarak ilerler.
+  Arçura kollarını göğsünde toplar, sonra öne ya da göğe uzatır.
+- Atışlar ağızdan, kıskacın, kolun ve elin ucundan çıkar.
+- Beklerken de soluk alırlar: kollar ve gövde yavaşça açılıp kapanır.
+- 8, 16 ve 32 bit görünümler klasik çizimleri korur.
+- Çevrimiçi protokol AH1229: birlikte oynamak için iki tarafta da 12.29 gerekir.
+
+v12.28 Akıcı patronlar, ara kareler, daha akıllı düşmanlar
+Mobil yapı 117.
+- Sekiz patronun yürüyüşü ve saldırıları yeniden çizildi: Karakoncolos, Tepegöz, Demir Zihin, Kurbağa Kral, Yürüyen Kovan, Kovan
+  Muhafızı, Kar Mekaniği ve Son Muhafız. Her patronun ayrı çizilmiş dokuz ile on üç ana pozu var; pozların arası ekran hızında
+  hesaplanır. Atışlar uzanmış yumruktan, toptan ve üç dişli mızrağın ucundan çıkar.
+- Öteki iskeletli patronlar da yumuşadı: kollar ve baş gövdeyi geriden izler, patron oyuncuya bakar, koşarken eğilir, inerken çöker.
+- Kare kare çizilmiş patronlar (Kaya, Tırpan, Zehir Tankı, Kovan Çekirdeği) kareler arasında kayarak hareket eder.
+- Askerler, nişancılar ve makineler için her poz geçişine iki ara kare eklendi.
+- Düşmanlar daha akıllı; zorluk yükseldikçe artar. Askerler durup nişan alır, mermiden atlar. Keskin nişancı önünü görmeden ateş
+  etmez, yer değiştirir. Dronlar kaçar ve iki yandan gelir. Yengeçler sırayla saldırır.
+- Patronlar saldırıyı duruma göre seçer: uzaklığa, zıplayana ve uzun süre aynı yerde durana göre. İşe yarayan saldırıyı öne
+  alır, aynı biçimi üst üste tekrarlamaz, ara sıra önünüzü keserek ateş eder.
+- Düzeltme: çevrimiçi hesap silme, sunucu eski kimliği reddettiğinde yarıda kalmıyor.
+- Düzeltme: patronların atış noktası ekran hızına göre azıcık kayabiliyordu; artık her ekranda aynı.
+- 8, 16 ve 32 bit görünümler klasik çizimleri korur.
+- Çevrimiçi protokol AH1228: birlikte oynamak için iki tarafta da 12.28 gerekir.
+
+v12.27 Yeni savaş göstergesi, çizim bitkiler, yeni yazı tipi
+Mobil yapı 116.
+- HD görünümde savaş göstergesi baştan yapıldı: metal çerçeveli portre, bölmeli can, silah seviyesi ve yedek silah.
+- Isının artık ayrı göstergesi var: termometre, on altı bölme, yüzde ve buhar. Silah kilitlenince yeşil soğutma penceresi hem çubukta
+  hem oyuncunun çevresindeki halkada görünür, basılacak tuş yanında yazar.
+- Patron çubuğu bölmeli; adın yanında faz (1/3, 2/3, 3/3), patronun mermi özü ve kırılacak faz kalkanları bulunur. Rengi patronun
+  özüne uyar: zehir yeşil, ateş turuncu, buz mavi, elektrik mor.
+- Kombo ve aşırı güç bildirimi eklendi.
+- Kaktüsler, sabır otu, çam, kuru ağaç ve mercan yeniden çizildi (dokuz bölüm). Çamlar rüzgârda eğilir, buzulda karlıdır; kaktüsler
+  vurulunca kendi parçalarına ayrılır.
+- Hikâye: bataklıktaki çekirdek ölürken göğe bir ışık fırlatır; sahne ormandan bulutlara, oradan Yörünge İstasyonu'na yükselir.
+- Yazı tipi Saira oldu. Eskisi 4K'da keskindi ama satırlara sığması için yüzde yirmi kadar yana geriliyordu; yenisi gerilmeden sığar.
+- Düzeltme: Çelik Dev, Kara Akbaba, Zehir Tankı ve Giga-Drake'in adı can çubuğunun üstünde görünmüyordu.
+- 8, 16 ve 32 bit görünümler klasik göstergeyi, bitkileri ve piksel yazıyı korur.
+- Oynanış ve zorluk değişmedi: test botu 21 bölümü normal, kolay ve iki oyunculu ayarda hatasız bitirdi.
+- Çevrimiçi protokol AH1227: birlikte oynamak için iki tarafta da 12.27 gerekir.
+
+v12.26 Bütün patronlara özel saldırı, bölüme göre mermi
+Mobil yapı 115.
+- On yedi patrona 25 yeni özel saldırı:
+  Kovan Çekirdeği (iki yandan gelip kapanan kıskaçlar; altına çeken kara delik), Kovan Zihni (boşluğu yeşil alana denk gelen
+  halkalar; yukarıdan saplanan bacaklar), Demir Zihin (gidip dönen roket yumruk; lazer ızgarası), Su Anası (yerden çıkıp devrilen
+  kol; dev dalga), Tohum Kovanı (dikenli bitkiye dönüşen tohumlar; peşine takılan arı sürüsü), Arçura (yer altından gelen kök;
+  rüzgârla savrulan yapraklar), Kovan Muhafızı (kaybolup yanında beliren darbe; iki direk arasında ark), Tepegöz (kıpırdayanı yakan
+  bakış; ritimli deprem), Buzul Tankı (havada dağılan mermi), Hücumbotu (sudan fırlayan torpidolar), Yürüyen Kovan (çatlamadan
+  vurulması gereken keseler), Ana Yengeç (köpükler), Kar Mekaniği (büyüyen kar topu), Bataklık Yaratığı ve Albastı (zehir
+  birikintileri), Dev Salyangoz (asit hortumu), Avcı Gemisi (zemini dikiş gibi tarayan atış), Son Muhafız (yolunu yakan hamle).
+- Mermiler patrona ve bölüme göre değişir. Buz kısa süre yavaşlatır, zehir atışı seyrekleştirir, ateş silahı ısıtır, elektrik
+  silahı bir an kilitler. Zehirli mermi dalgalanır, ateşli mermi hızlanır, elektrikli mermi zikzak çizer. Gülle, roket ve damlalar
+  da patronun özüne uyar.
+- Saldırı nesneleri, mermiler, dokunaç, bacak, dalga, ateş, zehir birikintisi ve kara delik yeniden çizildi.
+- Kurbağa Kral'ın dili artık ağzından çıkar: boğazı şişer, kırmızı koni yönü gösterir, dil kıvrılarak döner. On beş patronun atış
+  noktaları da çizimdeki ağız, göz ve namlulara göre düzeltildi.
+- Bu on yedi patronun her saldırısının kendi hazırlık ve vuruş pozu, molada kendine özgü hareketi ve kendi sesi var; yarı canda kükrerler.
+- Yerdeki uyarılar HD görünümde üçgen işaretli tehlike alanı olarak çizilir.
+- Düzeltme: 12.25'te Kovan Çekirdeği'nin kol hareketi uyarı sırasında değil atış anında başlıyordu.
+- Çevrimiçi: uygunsuz oyuncu adları süzülür, oyuncu engellenirken bildirilebilir. Ağ ve çevrimiçi ekranların tamamı İngilizceye çevrildi.
+- Zorluk aynı: test botu 21 bölümü dört ayarda bitirdi; on üç bölümdeki toplam ölüm eski sürümle denk.
+- Çevrimiçi protokol AH1226: birlikte oynamak için iki tarafta da 12.26 gerekir.
+
+v12.25 Dokuz patrona özel saldırılar
+Mobil yapı 114.
+- Birbirinin aynısı olan dokuz patronun her birine iki özel saldırı eklendi, ortak saldırıların payı azaldı:
+  Biyo-Çekirdek (havada asılı kalıp kalbe geri çekilen hücreler; tüplerden seken büyük hücreler),
+  Yörünge Lazeri (güverteye inen tarama ışını; nişan alıp gökten inen ışın),
+  Kaf Kapısı (kapıdan çıkan ışık duvarları; irisin çevresinde dönüp fırlayan mühürler),
+  Lokomotif (geri çekilip arenanın yarısını ezen hamle; bacadan yuvarlanan kor kömürler),
+  Kurbağa Kral (dil; yaba vurunca yerden çıkan su sütunları),
+  Karakoncolos (yerden söküp fırlattığı, kristale dağılan kaya; ekranın üstüne sıçrayıp gölgesiyle izleme),
+  İki Ayaklı (kurulan mayınlar; yürüyerek püskürttüğü alev),
+  Ele Geçmiş Avcı (altında yanıp sönen ışın perdesi; süzülen, vurulabilen sporlar),
+  Savaş Gemisi (gövdeden paralel salvolar; ekranı boydan geçen, tek boşluklu bomba halısı).
+- Bu patronların her saldırısının kendi hazırlık ve vuruş pozu, HD görünümde kendi mermisi, on yeni sesi var. Yarı canda
+  kükreyip evre değiştirirler; yürüyen üç ara patron molada yer tutar.
+- Bütün veri tabanlı patronlarda vuruş hareketi artık merminin çıktığı ana denk gelir, seri atışta gövde geri teper.
+- Zorluk aynı: test botunun üç tohumda dokuz bölümdeki toplam ölümü eski sürümle denk.
+- Çevrimiçi protokol AH1225: birlikte oynamak için iki tarafta da 12.25 gerekir.
+
+v12.24 Mağaza güvenliği
+Mobil yapı 113.
+- Kayıt dosyaları imzalanır. Telefonda elle değiştirilen kayıtta ilerleme ve ayarlar kalır; kredi, krediyle alınanlar ve
+  satın alma bilgisi kullanılmaz (satın alımlar mağazadan geri yüklenir). Önceki sürümün imzasız kaydı da böyle sayılır.
+- Günlük, haftalık ve yerel görevlerin kredisi telefonda sunucu tarihiyle doğrulanır; cihazın saatini değiştirerek kredi
+  toplanamaz. İnternet yoksa görev oynanır, kredi için bağlanınca yeniden oynanır.
+- Çevrimiçi: hesap başına bir arkadaş kodu ve bir açık oda (veritabanı kuralları 23.12.2026'da dağıtıldı).
+- Hesap silme formu: aynı adresten saatte 3, toplam günde 300 başvuru.
+- Çevrimiçi protokol değişmedi (AH1221). Oda kurmak ve yeni arkadaş kodu almak için 12.24 gerekir.
+
 v12.23 Yeni uzaylı ve taretler
 Mobil yapı 112.
 - 7. bölümün uzaylısı HD görünümde yeniden çizildi: altı karelik koşu, atılmadan önce çömelme ve sıçrama.

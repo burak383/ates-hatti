@@ -1,14 +1,177 @@
+# 12.57 · Kullanıcının çizimleri: on patron, üç kahraman, altı ufuk
+
+Kaynak çizimler: araclar/grafik/hd_oto/poz/kaynak (patronlar), kahraman (A..D sayfaları), nano1251/ufuk_NN.jpg. Hepsi önce sr.py ile 4 kat büyütülüp bir klasöre konur, betikler o klasörü okur.
+
+- Patron: `poz.py AD KLASÖR`. Çizilmiş pozlu altı patronun (komiser, muhafiz, iki_ayakli, kovan_zihni, biyo_cekirdek, tohum_kovani) gövdesi "kati", yürüyüşü çoğunda hâlâ kesilmiş kukladır; ilk parça kopunca adı ~ ile biten diziler oynar. Büyük atlas AD_2.webp'ye taşar. Tırpan: tirpan_cizim.py şerit karelerini değiştirir, kutular özgün şeritten okunur.
+- 3. perdenin üç patronu (kusatma_yuruteci, yildirim_topu, ilk_zihin) iskeletini, kutularını ve saldırılarını eski patrondan alır, çizimi `IskeletSerit.cizim_adi` ile kendi atlasıdır (`Uyanis.uyandir`'in son değeri). Tablodaki `es` eski kutu ve namlu noktalarını yeni çizime taşır.
+- Kahraman: `kahraman_atlas.py KİMLİK KLASÖR` dört atlası, menü resmini (assets/hd/menu/asker_<kimlik>.webp) ve portreyi yazar. Sayfalar komandonun atlasıyla aynı kadrajdadır; kareyi aşan namlu sıkıştırılır.
+- Ufuk 22–27: `perde3.py ufuk KLASÖR`, sonra `harita` ve `panel`.
+
+# 12.48 · Diller
+
+Diller Dil.ADLAR'da; metin assets/dil/<dil>.json içinde Türkçesiyle aranır, yoksa İngilizcesi. Betikte `if Dil.ingilizce()` yazma: tek metin `Dil.cevir("...")`, iki dilli tablo `Dil.iki(tr, en)`. Yeni metinden sonra `python3 araclar/metin/dil_kaynak.py` her dilde eksik sayısını yazar, `DIL DOSYA` eksikleri çıkarır, `--al DIL DOSYA` çeviriyi denetleyip ekler. ja ya da ko değişince `araclar/grafik/yazi_cjk.py` çalıştır. Satır bölme yalnız `Yazi.sar` ile. Denetim: testler/menu_tur.tscn her dilde.
+
+# 12.47 · Bulut kaydı ve satın alma
+
+game/yedek.gd (Yedek.topla, Yedek.uygula: kayda alan eklenince sınırıyla ikisine de ekle), game/kayit_sayfasi.gd (menü kimliği "kayit"), firebase/worker kasa.mjs ve satin.mjs. Satın alınan kalıcı ürün yedeğe girmez. Uçlar, gizli değişkenler ve testler: docs/SUNUCU.md; oyun merkezi: docs/PLATFORM_SKOR.md. Test: testler/yedek.tscn, testler/satin.tscn, firebase/worker içinde node testleri.
+
+# 12.46 · Fotoğraf modu
+
+game/foto.gd (FotoModu): mola menüsünden açılır, bütün girdi Ekran._input'tan ona gider, oyunun durumuna dokunmaz. Yakınlaştırma vp.global_canvas_transform iledir. Android kaydı MediaStore, iPhone'da sistem yolu yok. Test pencere ister: testler/foto.tscn `-- --bolum 5 --god --sessiz [--cikti KLASOR]`.
+
+# 12.45 · Kopma ve birebir dünya
+
+Eşli oyun birebir tekrarlanır: dünya fizik adımında, boş World2D'de kurulur; bekleme kararı yalnız FizikKapisi'nden verilir. Oynanışta duvar saati ve SceneTreeTimer kullanma, sayaç adım içinde azalsın. Oynanış değişince iki süreçli testler/kopma.tscn (docs/AG_1245.md): `ortak=50 fark=0 düzeltme=0` vermeli.
+
+# 12.44 · Rastgele koşu
+
+oyun/kosu: kosu.gd akış (Main.kosu, oyun_modu "kosu"), oda.gd oda türleri ve kapı (Dunya.mevzi), gucler.gd güç tablosu, kosu_guc.gd etkiler (Dunya.gucler, öteki modlarda null), etki.gd yanma/donma, secim.gd kart ve kapı ekranı, ozet.gd koşu sonu. Odalar kesitler.json'dan kurulur (bölüm metinleri pakete girmez); bölüm metni değişince `python3 araclar/kosu_kesit.py` (`--denetle`), sonra testler/kosu.tscn. Yeni güç: gucler.gd TABLO satırı, kosu_guc.gd kancası, en.json, testler/kosu_guc.gd. Oda zorluğu Ayar.oda_deger ile yazılır, koşu bitince boşaltılır. Seçimler tohum üreteçlerinden gelir. Deneme: --kosu TOHUM [--kosu-oda K] [--kosu-guc ad,ad] [--kosu-tur baskin]; botla --test-botu --kosu TOHUM --hiz 8.
+
+# 12.43 · Günün koşusu
+
+game/gun_kosu.gd (GununKosusu, Main.gun_kosu, menü kimliği "gunkosu"), game/siralama.gd liste, firebase/worker/kosu.mjs sunucu. Koşu girdi kaydıyla birebir tekrarlanır; denge sınırları gun_kosu.gd ve worker/kosu_kural.mjs içindedir, birlikte değiştir. Oynanış değişince testler/gun_kosu.tscn. Sunucuyu kurma ve günlük denetim (araclar/kosu_denetle.py): docs/SUNUCU.md.
+
+# 12.42 · Mağaza
+
+Mağaza kartları kart.py ile üretilir (y_<yetenek>, kahraman). Karta basınca `BaslikEkrani.urun` ürünüyle "urun" sayfası açılır. DENE `Meydan.deneme(urun)` koşusudur: Magaza.deneme ve Gorunum.deneme yalnız o koşuda doludur, `_show_title` boşaltır; kredi, madalya ve rekor yazılmaz. Fiyatı olan kahramanın `fiyat` alanı vardır. Test: testler/magaza.tscn `-- --menu --sessiz --god`.
+
+# 12.39 · Kahramanlar
+
+Kahraman verisi `Kahraman.LISTE`: silah, kalp, hız, bekleme (`ara`), pelerin boyu, parçalar. Listede olmayan görünüm Mavi gibi oynar. Parçalar `KahramanParca.guncelle(sprite, kim, kare, sol)` ile takılır; kare adı harf + sıra (k komando, a kosu10, n nisan12, t tirman05, m0 menü askeri). Üretim (araclar/grafik/hd_oto): kahraman_capa.py, kahraman_parca.py pelerin, kahraman_parca.py parca; poz sayfası testler/kahraman.tscn `-- --resim KLASOR`. Parçalar komandonun kızıl/gri/mavi paletinde boyanır, rengi Gorunum.giydir verir; kahraman `hd.giy(id)` ile değişir. Kendi çizimi gelince assets/hd/kahraman/<id>_<atlas>.png yeter. Patronda `op(o)` görünmez oyuncunun son görülen yeridir: yalnız nişanda kullan, değme denetiminde global_position. SilahVerisi: `dusus` yay, `omur` menzil.
+
+# 12.38 · Kesilmiş kukla patronlar
+
+Altı patron yeni çizim olmadan, var olan HD çizimden kesilen parçalarla oynar: poz/<ad>.json içinde `dur.katman` parçaları tanımlar (k, kes, dol, cikar, kaynak, kaydir, kopuk), öteki pozlar `aci` ile yazılır (kemik -> [derece, x, y, boy]), `temel` hepsine eklenir. `ik` tabanı yerde tutar, dizi PozOrgu._bacak hesaplar; `yuruyus` sekiz adımı üretir. Ara hareketler: "Topar", "Sersem", "inis", "<hareket>!" (geri tepme). Önizleme: `poz.py AD KLASOR --bak X.jpg [pozlar]`; "UZAK" yazarsa ayak yetişmiyor. Çizim ölçüsü değişince `es` noktalarını düzelt. Parça kutusu gövde kenarına ulaşmalı. Tırpan'ın çizilmiş kareleri: tirpan_cizim.py; DURUS yalnız görüntüdür. Test: testler/poz38.tscn.
+
+# 12.37 · Dokunmatik
+
+`Dokunmatik._hangi` parmağın bastığı düğmeyi seçer: YAKALA kenar payı, `_kayma` alışılmış sapma (çizim yerinde kalır). Birim en çok MM_EN_COK milimetredir. `Dokunmatik.vurgu` eğitimin istediği denetimi parlatır, `_tikla` titreşimi Ayar.dokunma_titresim'e bakar. Test: testler/mobil.tscn (komutlar testler/mobil.ps1 içinde); dokunuş hatası binde 10'u aşmamalı.
+
+# 12.36 · Eğitim ve gösteri
+
+Eğitim görevleri `EgitimGorevleri.GOREVLER` sırasındadır. `sektir` ve `sogut` görevlerinde `Tanitim` (game/tanitim.gd) yanda gösteri oynatır; yeni gösteri SURE tablosuna ve _draw'a eklenir. Alıştırma mermisi `alistirma` metasını taşır, can yakmaz. `Tabanca.alistirma` yalnız soğutma görevinde açıktır. Test: `godot --headless --path . --fixed-fps 60 res://testler/egitim.tscn -- --bolum 1 --egitim --sessiz`.
+
+Kiriş (kiris.gd) yüksekliğini en yakın oyuncunun ayağından alır. Kaçışı olmayan tehlike yazma: her zeminde yatarak ya da zıplayarak kurtulma yolu kalmalı.
+
+# 12.35 · Kartlar ve kahraman kıyafetleri
+
+Mod kartları araclar/grafik/hd_oto/kart.py ile oyunun kendi çizimlerinden kurulur (`python3 kart.py [ad...]`); kullanıcı kart çizerse aynı adla assets/hd/kart'a konur. Kahramanların kıyafeti Gorunum.KIYAFET tablosudur (pelerin, zırh, kumaş, vizör, desen); game/kahraman.gdshaderinc boyar, `Gorunum.giydir(malzeme, id)` verir. Menüdeki büyük asker, oyundaki kahraman, portreler ve gösterge aynı tabloyu kullanır. Yeni kahraman çiziminde kızıl pelerin ve omuz, gri zırh, mavi vizör kuralına uyulursa sekiz renk kendiliğinden çalışır.
+
+# 12.34 · Menü düzeni
+
+game/baslik.gd: `_sayfa_verisi` sayfanın düğmelerini, `_yerlesim` yerlerini verir; `_sec` işi, `_degistir` oklu değeri yapar. Yeni sayfa: BASLIKLAR + GERI_SAYFA + _sayfa_verisi. Yeni mod: MODLAR ve MOD_AD'a kart, assets/hd/kart/<kimlik>.webp (araclar/grafik/hd_oto/kart.py), ACIKLAMA'ya açıklama. Ayarlar tablosu game/ayar_tablosu.gd (AyarTablosu.T ve sekmeler). `izgara` sayfalarda dört yönde gezilir, satir -1 sekme şerididir. Her ekrana ana menüden en çok iki dokunuş: bunu bozma.
+
+testler/menu_tur.tscn bütün sayfaları gezer, taşan ve çakışan yazıyı bulur, çevirisi eksik metni yazar: `godot --headless --path . --fixed-fps 60 res://testler/menu_tur.tscn -- --menu --sessiz --dil en` (pencereyle ve `--cikti KLASOR` ile fotoğraf). Diller Dil.ADLAR'da; assets/dil/<dil>.json, olmayan metin İngilizceye düşer.
+
+# 12.33 · Denge
+
+Hedef: normal modda bot her bölümde ortalama 2 ile 5 kez ölür. 12.33'te yumuşayanlar (yalnız KOLAY ve NORMAL; ZOR eski değerinde): spor patlaması dört çapraz mermi (düz şeritler güvenli), bataklık gazı kısa kalır, sinyal kirişi 84 kare önceden uyarır, Ele Geçmiş Avcı'nın sporu ve canı, Kaf Kapısı'nın halka aralığı. Kum ve toprak parçası: Parcacik türü 6 (dönen köşeli topak).
+
+# 12.32 · Telefon ölçümü ve çökme kaydı
+
+game/telefon_olcum.gd (TelefonOlcum, Ekran kurar): her bölümün hızı, uzun karesi, belleği, ısısı ve pili user://olcum.json içinde (son 40). user://oturum.json `acik: true` kalmışsa geçen oturum yarıda kapanmıştır; motor hataları son_hatalar.txt'ye anında yazılır (Logger). Hiçbir şey kendiliğinden gönderilmez, rapor TEŞHİS sayfasından yollanır. Denemek için `--teshis` (XDG_DATA_HOME ile ayrı klasörde), çökme: süreci kill -9 ile kapat. Android ısı durumu 3 ve üstündeyse EkranHizi.sicak: 60 Hz ve DÜŞÜK kalite. Android okuması JavaClassWrapper iledir, gerçek telefonda denenmedi.
+
+# 12.31 · Bit görünümleri HD görüntüden
+
+Oyun ve arayüz her zaman HD çizilir. `Ayar.evren_modu` (64, 32, 16, 8) yalnız ekran süzgecidir: game/ekran.gd `_bit_kur` HD görüntüyü 426x240 piksele, game/bit.gdshader renkleri assets/hd/palet_16.png ve palet_8.png tablolarına indirir (araclar/grafik/hd_oto/palet.py). Ayrı retro çizim yolu yoktur, yeni çizim kodu da yazma. Eski kareler (sprites.png) isabet maskesi, siper ölçüsü ve çapa için okunur. Bit görünümünde yazılar piksel yazı tipine geçer: Yazi Jersey, HudHD.yaz küçük boyda Tiny5.
+
+Görünüm çevrimiçi kurallardan çıktı, iki oyuncu farklı görünümde oynayabilir. DÜŞÜK kalite de HD çizimi 2 kat çözünürlükte gösterir. ArkaPlan düğümü yalnız bölge sınırlarını taşır (ışık geçişi); arka planı evren_derinlik.gd çizer. Bilgi ekranlarının arkası CizHD.fon.
+
+# 12.53–12.56 · Diller
+
+Diller Dil.ADLAR içinde; metinler assets/dil/<dil>.json. Yeni metin: Türkçesini koda, İngilizcesini en.json'a yaz, `araclar/metin/dil_kaynak.py DIL DOSYA` eksikleri verir, `--al` biçimini denetleyip ekler. Sonra testler/menu_tur.tscn ile o dilde taşan yazı var mı bak.
+Rusça ve Arapça harfler piksel atlasta yoktur; ölçü Yazi._vektor ile yazı tipinden (kiril.ttf, arapca.ttf) alınır, retro görünümde de HD çizilir.
+Arapça: Yazi.arapca(satır) doğruysa satır parçalara bölünüp sağdan sola dizilir, harfleri motor birleştirir. Metni harf harf açan kod `substr` yerine Yazi.ilk kullanmalı (Arapça satır bütün gelir). Paragraf yaslaması Yazi.Hiza ile elle verilir (telsiz_kutusu, hikaye_ekrani). Kök yerleşim soldan sağa sabittir (project.godot), denetim metinleri RLI/PDI ile sarılır.
+
+# 12.52 · Bölüm düzenleyici
+
+oyun/duzen: DuzenVeri model ve kod, DuzenListe izin listesi, DuzenDepo user://bolumler (en çok 20), DuzenDenet yol araması, DuzenOturum oyunla bağ (Main.duzen, oyun_modu "duzen"), Duzenleyici ekran. Ayrıntı docs/DUZENLEYICI.md.
+- Dışarıdan gelen bölüm yalnız `DuzenVeri.metinden` ile okunur; DuzenListe'de olmayan değer geçmez. Var olan harfin anlamını değiştirme, eski kodlar bozulur; biçim değişirse SURUM ve KOD_BASI artar.
+- Oyuncu bölümünde Skor.etkin ve Magaza.etkin kapalıdır: kredi, rekor, başarım yok. Yeni ödül ekleyen bunu korusun.
+- Paylaşma koşulu dizin.cfg'deki imzalı bölüm özetidir; ad özete girmez.
+- BolumYapici'de karo kuralı değişirse DuzenDunya._hucre de değişir. Yeni düşman ya da düzenek: PALET, AD, gerekirse EK_TUR; sonra testler/duzen_simge.tscn (pencere ister) ve hd_oto/duzen_simge.py.
+- Test: `godot --headless --path . --fixed-fps 60 res://testler/duzen.tscn -- --menu --sessiz --windowed --pencere 852x480 [--botsuz] [--cikti KLASOR]`
+
+# 12.51 · 3. perde
+
+Bölüm sayısı Hikaye.SON (27); 21 yalnız maratonda ve 2. perde sonunda sabittir. Bölümler araclar/bolum/perde3_tasarla.py ile yazılır, sonra `--bolum-yap`. Bölüm başlıkları (çöken köprü, şalterli kapı, düşük yerçekimi, karanlık, bölge) oyun/dunya/perde3.gd ve oyun/mekanik/salter_kapi.gd içinde. Uyanmış patronlar (ara_uy_*, boss_uy_*) var olan patronun gövdesini kullanır: ad, renk, can ve saldırı sırası oyun/dusman/patron/uyanis.gd tablosunda. Ufuk, panel ve harita3 resimleri araclar/grafik/hd_oto/perde3.py ile bileştirilir; harita simgeleri resme gömülüdür, YER3 değişirse yeniden üret. Yeni metin: `araclar/metin/dil_kaynak.py` eksikleri sayar, Japonca ve Korece değişince yazi_cjk.py yazı tiplerini yeniler. Test: testler/perde3.tscn (`-- --sessiz --god`).
+
+# 12.30 · Çizilmiş ana menü, iki dilde isim
+
+Menü çizimleri kullanıcının: araclar/grafik/hd_oto/nano1230 (menu.jpg yazılı, menu_bos.jpg yazısız, menu_en.jpg İngilizce logo; 1344x756, 426x240 birimle aynı kadraj). `menu1230.py [logolar|asker|ana]` assets/hd/menu dosyalarını (9 piksel = 1 birim) ve assets/baslik_tr.png, baslik_en.png piksel logolarını üretir. Levhalar dokuz parçalıdır: `BaslikEkrani.Cizim.ciz(düğüm, "satir"|"secili"|"yarim"|"kutu", dikdörtgen)`; HD'de yeni panel çizerken bunu kullan. Logo `_logo_sec` ile dile ve görünüme göre seçilir.
+
+Uygulama adı: project.godot `config/name` "Line of Fire", `name_localized` tr "Ateş Hattı". iPhone Türkçe adı ancak assets/dil/uygulama_tr.po kayıtlıysa yazar, silme. Pencere başlığını Dil.denetimler ayarlar.
+
+canvas_item gölgelendiricide fragment içindeki COLOR dokuyla çarpılmış gelir; renk katmak için vertex'te bir varying'e al, yoksa resim koyulaşır. Kenar yumuşatma (hd2d.gdshader) FXAA 3.11'dir: harf ve nokta bozulursa önce buraya bak.
+
+# 12.30 · Katı parçalar: nişan alan namlular
+
+IskeletSerit "katı parça": iskelet.json'da kemiğin "parca" kutuları örgüden ayrılır, gövdenin altına bükülmeden çizilir ve kemiğin ekseninde (konum) döner. Parçanın yerini aldığı eski kemiğin ağırlığı 0'dır. Tablo: araclar/grafik/hd_oto/pozlar.py PARCA (eksen, kutular, açı aralığı, bağlı hasar parçası, eş kemik); betik kemikleri ve itişlerini iskelet.json'a yazar. Kutuyu namlunun gerçek dış çizgisine göre kes, altında gövde çizimi varsa kesme: yerinde delik kalır (Kaf Kapısı).
+
+Açı: `serit.nisan` INF ise parça oyuncuyu izler, sayıysa o dereceyi tutar (VeriPatronu.NAMLU_ACISI, saldırı değişince sıfırlanır). Yeni yatay ya da kavisli saldırı eklenince tabloya satır ekle. Namlu noktası kutunun içinde kalmalı ki yuzey_nokta parçayla dönsün. Yörünge Lazeri'nin ışını namlu ekseninden hesaplanır (_tarama_yer).
+
+Kum Solucanı ve Şahmeran dik çıkışta `iz` dizisini geri sararak girer (DERIN: başın görünmediği derinlik). Patron süreleri: `d.jsonl` içindeki `patronlar[].sure`; normal modda botun ara patronu 6, bölüm sonu patronunu 8 saniyeden kısa sürede bitirmesi az candır. Bir parçanın saniyede alacağı hasar PatronParcasi.PAY ve PAY_HIZI ile sınırlıdır (oyuncu başına 24): patron yine de çabuk bitiyorsa can ekle.
+
+# 12.28–12.29 · Çizilmiş patron pozları, ara kareler, düşman zekâsı
+
+Patron gövdesi üç yolla canlanır:
+- Çizilmiş poz (game/poz_orgu.gd, on üç patron): araclar/grafik/hd_oto/poz/<ad>.json pozların eklem noktalarını ve hareket sıralarını tutar; `poz.py <ad> SAYFA_KLASORU` assets/hd/poz/<ad>.json ve .webp üretir (sayfalar önce sr.py ile 4 kat büyütülür; atlas 4096 pikseli aşarsa `piksel` küçült). JSON alanları poz.py başında yazılı. `namlu`: o pozda atışın çıktığı kemik; oyun kodu VeriPatronu._atis ile sorar. Elleri gövdesinin önündeki poz `bitisik` olmalı. `bolge` (poz.py bolgele) her örgü köşesinin hangi kemiğe ait olduğunu silüetten bulur; bir parça yanlış kemikle gidiyorsa önce eklem noktalarını düzelt. Sıra bütün pozlarda aynı olmalı. Silah `ek` kemiğidir, ele tutunduğu yerden döner. İnsan biçimli olmayan patron kendi `iskelet` tablosunu verir (en çok 16 kemik). `resim` alanı olan poz başka pozun çizimini kendi eklem noktalarına büker: tek çizimden yürüyüş ve soluk böyle yapılır. `dongu`: başa dönen diziler. PozOrgu.BENZER: aynı çizimi kullanan soluk ikiz (Albastı). Yeni atlasın .import dosyasında compress/mode=1, lossy_quality=0.92, mipmaps/generate=true olmalı.
+- İskelet (game/iskelet_serit.gd): poz 60 Hz fizik adımında hesaplanır (_poz_adimi), _process yalnız ara değer verir. Namluyu veya kutuyu etkileyen hiçbir şeyi _process'e koyma: çevrimiçi oyun kopar. testler/iskelet_esit.tscn iki ayrı --fixed-fps ile aynı özeti vermeli.
+- Kare şeridi (game/serit.gd): <şerit>_akis.png iki kare arasındaki hareketi taşır (akis.py, RIFE ister), serit_akis.gdshader kaydırır. Şerit değişirse haritayı yeniden üret.
+
+Düşman ara kareleri: ara_kare.py -> *_ara.webp, game/ara_kare.gd. Atlas kendi boyunu size override ile özgün ölçüde bildirir; düğümün scale değerine dokunma.
+
+Zekâ: Ayar zorluk tablosunda "zeka" (kolay 0,35, normal 0,7, zor 1), oyun/dusman/takim.gd (ongoru, kacis, goruyor). Patron seçimi PatronTemel._uygun_saldiri ve DURUM tablosu: yeni saldırıya [en yakın, en uzak, havadaki oyuncuya uygunluk, durana uygunluk] satırı ekle. Tek düşman görmek için testler/dusman_sahne.tscn.
+
+# 12.27 · HD savaş göstergesi, çizim bitkiler, yazı tipi
+
+HD gösterge oyun/arayuz/hud_hd.gd (HudHD): oyuncu kümesi, Isi, Halka (oyuncunun çocuğu), Puan, Kombo, Patron. Gosterge.Ust yalnız veriyi taşır; `Ust.hd_yenile` kümeyi besler. Durağan levhalar `_anahtar` değişince çizilir, yeni bir değer eklersen anahtara da ekle. Küme 144 birimden geniş olmamalı (patron çubuğu orada başlar). Çizgileri HudHD.cizgi, yay ve daire ile çiz: draw_polyline'ın yumuşatması oyun birimindedir, 4K'da bulanır. Test ve fotoğraf: testler/hud_hd.tscn (--patron-basi, --ara-basi, --iki-oyuncu, --dokunmatik-test, --cikti KLASOR).
+
+Bitkiler: araclar/grafik/hd_oto/bitki.py -> assets/hd/dekor (8 piksel = 1 birim). cevre64.gd `_bitki` ve Dekor09 (kırılan kaktüs) kullanır; rüzgâr, kar ve mor mercan bitki_hd.gdshader içinde.
+
+Yazı: HD_CAP yazı tipinin büyük harf oranıdır; yazı tipi değişirse güncelle ve satır genişliği oranını ölç (harfler yatay gerilmemeli).
+
+Hikâye panelinde `"yukselis": true` game/sahne/yukselis.gd sahnesini kurar.
+
+# 12.26 · Bütün patronların özel saldırıları, mermi özleri
+
+Özel saldırısı olan patron sayısı 26. Yeni saldırı 12.25 bölümündeki düzenle yazılır; kalan sıra bitti.
+
+Mermi özü: oyun/silah/oz.gd (YOK, BUZ, ZEHIR, ATES, ELEKTRIK). PATRON tablosu patronun, TEMA tablosu bölümün mermisini, GULLE ve ROKET ortak mermilerin resmini verir. Etki yalnız isabette, Oyuncu._etkilen içinde uygulanır; vuran alanın "oz" metası okunur. Yeni tema veya patron eklenince tabloya satır ekle. Etki oyuncunun atılmasını veya zıplamasını kesmemeli: 12. bölümün krateri gibi yerlerde haksız ölüm olur (test botu "YOL BULUNAMADI" der).
+
+Çizimler kullanıcının: araclar/grafik/hd_oto/nano1226/*.jpg. nano1226.py hamle atlasını ve assets/hd/saldiri çizimlerini (8 piksel = 1 birim, Hamle.buyuk), kurbaga_dil.py dil sahnesini üretir. hamle.py yalnız hücrelerin yerini ve ölçüsünü verir; önce o, sonra nano1226.py çalışır.
+
+Atış noktası: `patron_saldiri.tscn -- --izgara` patronun üstüne nokta() koordinatlarını ve namluları çizer; yeni nokta buradan okunur. Kemiğe bağlı ek resim IskeletSerit.kemige_tak, çizim anındaki yer kemik_yeri. Hamle çizimi _process içinde istenir, yoksa bir önceki poza bağlanır.
+
+İtme ve çekme: Hamle.itme, Dunya.patron_itme üstünden rüzgâr gibi işler.
+
+Ağ ekranlarının Label, Button ve LineEdit metinleri motorun çeviri yolundan en.json'a bakar (Dil.denetimler); yeni metnin İngilizcesini en.json'a ekle. Başka oyuncunun adı ekrana yalnız AdSuz.goster ile yazılır (App Store 1.2: süzme, bildirme, engelleme).
+
+# 12.25 · Patronların özel saldırıları
+
+Dokuz patronun (biyo_cekirdek, yorunge_lazeri, asansor_kapisi, lokomotif, kurbaga_kral, kristal_dev, iki_ayakli, ele_gecmis_avci, savas_gemisi) özel saldırıları kendi betiğindedir: `_ad()` + `_hazirlan` / `_vurus` / `_end_act`. Saldırı nesneleri `hamle(yer, {özellik: değer})` ile doğan oyun/dusman/patron/hamle.gd'dir (uçma, sekme, uyarı süresi, ışın, vurulabilirlik; `is_adi` doluysa saldırı bitince söner). Resimleri araclar/grafik/hd_oto/hamle.py, mermi görünümü oyun/silah/oz.gd.
+
+Poz: iskelet.json `hazirla_<saldırı>` ve `saldiri_<saldırı>` (araclar/grafik/hd_oto/pozlar.py yazar; `tut`: saldırı sürerken kalan pay). Poz yoksa ortak `saldiri` kullanılır. 60 dereceyi aşan kol dönüşü örgüyü bozar.
+
+Yeni saldırı eklenince: oyun/bot/pilot.gd `_ozel_dodge`, araclar/on_yukleme_uret.py (saldırı adı "kaya", "mayin" gibi doku klasörü adı olmasın), Yerel.SURUM. Görmek için: `DISPLAY=:99 godot --path . res://testler/patron_saldiri.tscn -- --windowed --bolum 7 --patron-basi|--ara-basi --god --sessiz --saldirilar nefes,hucre --her 12 --cikti KLASOR [--ofke] [--varyant N] [--evren 16]`.
+
+# 12.24 · Mağaza güvenliği
+
+Kayit.cfg_kaydet dosyanın sonuna imza yazar; telefonda (Kayit.imza_zorunlu) imzası tutmayan dosyada kredi ve satın alma alanları kullanılmaz (Kayit.guvenli). Yeni para değeri taşıyan alan eklersen aynı denetimden geçir. Tarihli görev kredisi telefonda sunucu tarihiyle doğrulanır (main._odul_gecerli, Kayit.gunu_tutar). Test: testler/kayit_700.gd.
+
+Firebase: hesap başına bir arkadaş kodu ve bir oda. Kod `players/uid/code` ile, oda `owner/uid` ile aynı işlemde yazılır (bulut830.toplu). Kural değişince `firebase emulators:exec --only database,auth --project demo-ates830 "python3 test_rules.py"` (firebase/ içinde; Java 21 ile firebase-tools 14) ve testler/siltest.tscn `-- --firebase-test --lan-dene` çalıştır.
+
 # 12.21 · 4K çizimler ve geniş arka planlar
 
 Ölçü: ekran 426x240 birim, 4K = 9 kat. Yeni HD çizim en az 8 piksel/birim olmalı. `Ayar.cozunurluk` iç çözünürlüğü (Ekran.ic, en çok 9, telefonda 6) seçer; test: `--cozunurluk 4k`. OTOMATİK + YÜKSEK kalite bilgisayarda pencerenin 1,5 katını çizer (hızlı ekran görüntüsü için `--kalite orta`). Oyun alanı 16:9 kalır, oran seçeneği yalnız pencereyi değiştirir. hd2d.gdshader `kenar` kenar basamaklarını yumuşatır.
 
-Üretim (araclar/grafik/hd_oto, torch gerekir, bkz. sr.py): `buyut.py kare|serit|karo|ufuk|mermi`, sonra bir kez `buyut.py iki DOSYA...` (yerinde 2 kat; ikinci kez çalıştırma), sonra `cila.py` (kenar eritme, duman ve toz; şeffaflığı her çalışmada azaltır, bir kez çalıştır), en son `mekanik.py`, `dekor.py` ve `nano1222.py` (7. bölümün uzaylısı, taret, lazer taret, yumurta taret; nano1222/ çizimlerinden). `nisan.py` komandonun nişan karelerini (nisan12), `nehir.py` 8. bölüm nesnelerini, `harita.py NO RESİM` sefer haritalarını büyütür (yeni harita gelince işaretler ve yollar HaritaEkrani YER1_HD, YER2_HD ve ROTA1_HD, ROTA2_HD içinde). Atlas iki katına çıkınca onu kullanan bölge tabloları da iki katına çıkar (hd_komando RECTS, konvoy KES_HD, tekne, zirhli_arac, takip, gecis_sinematik, p16/tablo.json ölçeği). zirh05 atlasları UV ile okunur, değişmez.
+Üretim (araclar/grafik/hd_oto, torch gerekir, bkz. sr.py): `buyut.py kare|serit|karo|ufuk|mermi`, sonra bir kez `buyut.py iki DOSYA...` (yerinde 2 kat; ikinci kez çalıştırma), sonra `cila.py` (kenar eritme, duman ve toz; şeffaflığı her çalışmada azaltır, bir kez çalıştır), en son `mekanik.py`, `dekor.py` ve `nano1222.py` (7. bölümün uzaylısı, taret, lazer taret, yumurta taret; nano1222/ çizimlerinden). `nisan.py` komandonun nişan karelerini (nisan12), `nehir.py` 8. bölüm nesnelerini, `harita.py NO RESİM` sefer haritalarını büyütür (yeni harita gelince işaretler ve yollar HaritaEkrani YER1, YER2 ve ROTA1, ROTA2 içinde). Atlas iki katına çıkınca onu kullanan bölge tabloları da iki katına çıkar (hd_komando RECTS, konvoy KES_HD, tekne, zirhli_arac, takip, gecis_sinematik, p16/tablo.json ölçeği). zirh05 atlasları UV ile okunur, değişmez.
 
 Arka plan: `genis.py NN YENI.png` Nano Banana ile sağa genişletilmiş resmi eskisiyle hizalayıp assets/hd/ufuk/NN.jpg yazar (promptlar docs/ARKA_PLAN_PROMPTLARI.md). Yalnız `CizHD.ufuk` ile yükle. hd_manzara.gdshader görünen payı resmin oranından hesaplar.
 
 Image olarak içe aktarılan dokular CizHD.doku ile yüklenir (mip'li, telefonda yarı ölçü; bilgisayarda `--telefon-doku` ile dene, `--bellek-rapor F` ölçer). Yeni HD jpg/png `load()` ile Image bekleniyorsa .import dosyasında importer="image" olmalı. Karo: assets/hd/karo, karo_hd() 18 piksellik dolgulu atlası dolgusuz HD sayfaya eşler. İsabet maskeleri her görünümde özgün PNG'den okunur (Serit.maske), HD dokudan okuma.
 
-Çevrimiçi oyun adım adım eşlidir: oynanışı etkileyen kod yalnız Yerel.KURALLAR içindeki ayarlara bakabilir (evren_modu da bunlardan biri), görsel rastgelelik Parcacik.rng kullanır. Oynanış değişince Yerel.SURUM artmalı. Oyuncu mermisi her görünümde KOMANDO_NAMLU noktasından hesaplanır; Tabanca.HD64_NAMLU yalnız çizimi kaydırır.
+Çevrimiçi oyun adım adım eşlidir: oynanışı etkileyen kod yalnız Yerel.KURALLAR içindeki ayarlara bakabilir (evren_modu bunlardan değildir: her oyuncu kendi görünümünü seçer), görsel rastgelelik Parcacik.rng kullanır. Oynanış değişince Yerel.SURUM artmalı. Oyuncu mermisi her görünümde KOMANDO_NAMLU noktasından hesaplanır; Tabanca.HD64_NAMLU yalnız çizimi kaydırır.
 
 Zemin çizgisi karo tepesinin 6 altındadır; 16'ya yuvarlanan nesnelerin çizimi 10 yukarı alınır (alev_jeti, elektrik_zemin, gaz_bacasi).
 
@@ -16,7 +179,7 @@ EkranHizi.sinir(): hedef ekran hızına eşitse sınırlayıcı kapalıdır (dik
 
 # 12.20 · Piksel kalmayan HD
 
-game/piksel_hd.gd (autoload PikselHD) HD görünümde malzemesi olmayan bütün 2B düğümlere piksel_hd.gdshader verir; TileMapLayer için karo=16 sürümü. Yeni özel gölgelendirici yazarsan HD'de texture() yerine game/piksel_hd.gdshaderinc içindeki piksel_hd() çağır. `material == null` denetleyen kod PikselHD.malzeme değerini de boş saymalı. Yeni _draw kodunda HD için game/ciz_hd.gd (CizHD.levha, isik, pul, bulut) kullan, draw_rect piksel desenleri retro görünümde kalsın. Sıvılar oyun/dunya/sivi64.gdshaderinc içinde.
+game/piksel_hd.gd (autoload PikselHD) malzemesi olmayan bütün 2B düğümlere piksel_hd.gdshader verir; TileMapLayer için karo=16 sürümü. Yeni özel gölgelendirici yazarsan HD'de texture() yerine game/piksel_hd.gdshaderinc içindeki piksel_hd() çağır. `material == null` denetleyen kod PikselHD.malzeme değerini de boş saymalı. Yeni _draw kodunda game/ciz_hd.gd (CizHD.levha, isik, pul, bulut) kullan.Sıvılar oyun/dunya/sivi64.gdshaderinc içinde.
 
 Hikâye panelleri: araclar/grafik/hd_oto/hikaye.py, v545/kaynak içindeki 2172 piksellik çizimlerden assets/hd/hikaye üretir; eski komandoyu siler, kosu10 atlasındaki yeni komandoyu koyar. _m.png maskesinin R kanalı MAVİ, G kanalı KIZIL rolünün boyalı yerleridir (game/sahne/zirh20.gdshader). Panel ölçüsü set_size_override ile 406x144 kalır.
 
@@ -36,7 +199,7 @@ assets/hd/oto/oto.json HD kareleri listeler: anahtar -> [çapa x, çapa y, geni�
 
 # 12.14 · HD sahneler
 
-HD kamyon gövdesi ve ön paneli geçiş sinematiğinde birlikte oynar. Kum Solucanı ve Şahmeran dönüş noktaları boss_kum_solucani.gd içinde tanımlıdır. Dekor eşlemesi cevre64.gd içindedir. 8, 16 ve 32 bit modlarında klasik çizimler kullanılır.
+HD kamyon gövdesi ve ön paneli geçiş sinematiğinde birlikte oynar. Kum Solucanı ve Şahmeran dönüş noktaları boss_kum_solucani.gd içinde tanımlıdır. Dekor eşlemesi cevre64.gd içindedir.
 
 # 12.13 · Savaş ekranı ve kadraj
 
@@ -78,11 +241,11 @@ Dron, örümcek robot, bombacı, ayakta ve siperde nişancı için oyun/dusman/h
 
 HD piyade katmanı oyun/dusman/asker.gd içinde. assets/hd/piyade.png atlasında (zırhlı asker; ölüm kareleri dusme05 ve olum10 ile aynı karakter olmalı) ölçek sabit, ayak çapaları EKSEN ve TABAN dizilerinde. Çarpışma kapsülünü çizime göre büyütme. Eski ölüm kareleri retro geçitler için korunuyor. Patron istihbarat armaları ve oyuncu portresi oyun/arayuz/gosterge.gd içinde. testler/hd_piyade.tscn dosyasını --headless ile çalıştır. Demir Komiser, Kar Mekaniği ve Son Muhafız HD iskelet kaplaması kullanıyor. 12.12 sürümünde İki Ayaklı, Ağır Muhafız, Kovan Muhafızı ve Avcı Gemisi de yenilendi. Kalan patronlar eski gövdeleri kullanıyor.
 
-Godot 4.8. Ana giriş game/main.gd, simülasyon oyun/dunya/dunya.gd. Görünüm evreni yalnızca menü tercihiyle seçilir; bölüm içinde geçiş yoktur. Eşli paylaşım game/ortak_paylasim.gd ve game/yerel.gd üzerinden yürür. Fizik 60 Hz kalmalı. Kayıt veya ağ kurallarını değiştirirken docs/MAGAZA_1190.md dosyasını oku. Test botunu kolay modda 1–21 tek oturumda da çalıştır. Bölümleri gruplamak silah devrini değiştirir. Denetim eşiklerini koru.
+Godot 4.8. Ana giriş game/main.gd, simülasyon oyun/dunya/dunya.gd. Eşli paylaşım game/ortak_paylasim.gd ve game/yerel.gd üzerinden yürür. Fizik 60 Hz kalmalı. Kayıt veya ağ kurallarını değiştirirken docs/MAGAZA_1190.md dosyasını oku. Test botunu kolay modda 1–21 tek oturumda da çalıştır. Bölümleri gruplamak silah devrini değiştirir. Denetim eşiklerini koru.
 
-# Ateş Hattı 12.23 • Claude başlangıç rehberi
+# Ateş Hattı 12.57 • Claude başlangıç rehberi
 
-Godot 4.8 stable, mobil yapı 112. [Ana dal](https://github.com/vturkman/ates-hatti/tree/master). Türkçe yanıt ver. Önce docs/UC_EVREN.md, docs/EVREN_1000.md, docs/AG_840.md, docs/AG_830.md, docs/AG_820.md, docs/DEVIR_800.md ile DEGISIKLIKLER.txt başına bak. Kullanıcı yeni karakter çizimlerini onaylamadan görselleri değiştirme. Ana dalı geçmişi koruyarak güncelle.
+Godot 4.8 stable, mobil yapı 146. [Ana dal](https://github.com/vturkman/ates-hatti/tree/master). Türkçe yanıt ver. Önce docs/UC_EVREN.md, docs/EVREN_1000.md, docs/AG_840.md, docs/AG_830.md, docs/AG_820.md, docs/DEVIR_800.md ile DEGISIKLIKLER.txt başına bak. Kullanıcı yeni karakter çizimlerini onaylamadan görselleri değiştirme. Ana dalı geçmişi koruyarak güncelle.
 
 ## Başlatma
 
@@ -115,7 +278,7 @@ Sürüm değişirse `project.godot`, `game/main.gd`, `export_presets.cfg` içind
 | Where | What |
 |---|---|
 | game/main.gd | entry, modes (hikaye/arcade/meydan), scene flow |
-| game/baslik.gd | main menu, subpages (Plakalar/SecimSeridi/Kutu), shop entry |
+| game/baslik.gd, ayar_tablosu.gd, menu_kart.gd | main menu, subpages, settings table, mode cards |
 | game/ayar.gd, dil.gd, erisim.gd | settings/save, TR/EN texts, light sensitivity (Erisim.sakin()) |
 | game/sprites.gd | atlas + override layer `ust` (assets/v57/sprite + capalar.json, assets/v543/*) |
 | game/gorunum.gd | player palette skins (silah_boya.gdshader) |
@@ -153,4 +316,4 @@ ESKI_ONCU07 (Gorunum; Öncü-07 = Mavi palet varyantı, true = eski o7_* çizimi
 
 game/sahne/portre13.gd oyuncu seçimini senaryo rolüyle eşleştirir. assets/hd/portre13.png, özgün küçük portreler referans alınarak üretilen 3×2 konuşmacı atlasıdır. Son hücre oyuncu rengine boyanır. testler/portre13.tscn tüm ikilileri ve 21 bölümün telsiz satırlarını denetler. Kalan görsel işler docs/HD_1213.md dosyasında.
 
-HD yazı katmanı game/yazi.gd içinde Barlow Condensed Bold kullanır. Lisansı assets/yazi/Barlow-OFL.txt içindedir. Yazı ölçüleri Jersey düzeniyle uyumlu kalır. game/ikon13.gd HD menü simgelerini çizer. 8, 16 ve 32 bit modlar Jersey piksel yazılarını ve özgün ikonları korur.
+HD yazı katmanı game/yazi.gd içinde Saira Semi Condensed Bold (12.27 öncesi Barlow Condensed), savaş göstergesi Saira Condensed Bold kullanır. Lisansı assets/yazi/Saira-OFL.txt içindedir. Yazı ölçüleri Jersey düzeniyle uyumlu kalır. game/ikon13.gd HD menü simgelerini çizer. 8, 16 ve 32 bit görünümlerde Jersey, savaş göstergesinin küçük yazılarında Tiny5 kullanılır.

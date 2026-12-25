@@ -125,6 +125,7 @@ func _denetle() -> void:
 	Ayar.seri_kosu = false
 	dene(is_equal_approx(Oyuncu.kosu_hizi(), 60.0), "klasik")
 	Ayar.seri_kosu = true
+	_isabet(pad)
 	var x: float = p.global_position.x
 	var kareler := {}
 	var pozlar := {}
@@ -149,7 +150,7 @@ func _denetle() -> void:
 			var u: Sprite2D = p.gorunum.sprite
 			if a.texture != u.texture or u.region_rect.end.y != a.region_rect.position.y or a.region_rect.end.y != a.texture.get_height():
 				kayip += 1
-		if Ayar.evren==64 and p.gorunum.hd and p.gorunum.hd.visible:
+		if p.gorunum.hd and p.gorunum.hd.visible:
 			var fig:Sprite2D=p.gorunum.hd
 			if fig.texture==null or not Rect2(Vector2.ZERO,fig.texture.get_size()).encloses(fig.region_rect) or fig.modulate.a<.9:
 				kayip+=1
@@ -165,10 +166,7 @@ func _denetle() -> void:
 	dene(p.global_position.x > x + 30.0, "konum değişti")
 	dene(pozlar.size() == 5, "beş atılma pozu")
 	dene(havada and atildi and p.sola, "zıplama, atılma ve dönüş")
-	if Ayar.evren==64:
-		dene(hd_kare.size()>=6,"HD atlasında altı farklı görünür poz")
-	else:
-		dene(ayrik>0,"bağımsız gövde ve bacak")
+	dene(hd_kare.size()>=6,"HD atlasında altı farklı görünür poz")
 	dene(kareler.size() >= 6 and kayip == 0 and Sprites.eksik.is_empty(), "görünür animasyon")
 	if OS.get_cmdline_user_args().has("kizil"):
 		dene(pozlar.keys().all(func(k): return k.begins_with("km_atil_")), "özgün Kızıl atılma kareleri")
@@ -230,6 +228,40 @@ func _denetle() -> void:
 		dene(Ayar.kredi == bakiye + 500, "tekrarlanan kimlik tek teslimat")
 	print("MOBIL ", say - hata, "/", say, " hata=", hata)
 	get_tree().quit(1 if hata else 0)
+
+
+## 12.37: parmak hatası dağılımıyla 3000 dokunuş. Hata: basılan düğme istenen değil ya da hiç düğme yok.
+func _isabet(pad: Dokunmatik) -> void:
+	var ates: Array = pad._kontrol.ates
+	var dis: Vector2 = ates[0] + Vector2(ates[1] + pad._u * 0.45, 0)
+	dene(pad._hangi(dis, false) == "" and pad._hangi(dis, true) == "ates", "yakına düşen parmak")
+	dene(pad._hangi(pad._dinlenme_merkezi() + Vector2(pad._stick_r * 1.1, 0), true) == "", "yön kolunun yanı düğme değil")
+	pad._kayma.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1237
+	var hata_ := [0, 0]
+	for i in 3000:
+		var id: String = Dokunmatik.EYLEMLER[i % 3]
+		var c: Array = pad._kontrol[id]
+		# baş parmak hep aynı yöne (alta ve içe) biraz kaçık basar
+		var nokta: Vector2 = c[0] + Vector2(rng.randfn(-0.30, 0.42), rng.randfn(0.25, 0.42)) * pad._u
+		if pad._guvenli.has_point(nokta):
+			hata_[1] += int(pad._hangi(nokta, true) != id)
+			var eski := ""
+			var en := INF
+			for k in Dokunmatik.EYLEMLER:
+				var d: float = nokta.distance_to(pad._kontrol[k][0])
+				if d <= pad._kontrol[k][1] * 1.2 and d < en:
+					en = d
+					eski = k
+			hata_[0] += int(eski != id)
+	print("DOKUNUS HATASI binde eski ", hata_[0] / 3.0, " yeni ", hata_[1] / 3.0)
+	dene(hata_[1] < hata_[0] * 0.5 and hata_[1] < 30, "kaçan dokunuş binde 10'un altında")
+	pad._dpi = 264      # tablet: 1024x768 pencere 98 x 74 mm
+	pad._yerlestir()
+	dene(pad._u <= 8.5 * 264 / 25.4 + 0.1, "tablette düğme sınırı")
+	pad._dpi = 0
+	pad._yerlestir()
 
 
 func _panel_tikla(pad: Dokunmatik, id: String) -> void:

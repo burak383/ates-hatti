@@ -75,7 +75,8 @@
 			"aci": 90,
 			"bas_ofset": -6,
 			"uzunluk": 28,
-			"etki": 10
+			"etki": 10,
+			"agirlik": 0
 		},
 		{
 			"ad": "bacak_s",
@@ -98,6 +99,31 @@
 			"aci": 75,
 			"uzunluk": 16,
 			"etki": 11
+		},
+		{
+			"ad": "namlu",
+			"ebeveyn": "govde",
+			"konum": [
+				72,
+				55
+			],
+			"aci": 0,
+			"uzunluk": 20,
+			"etki": 1,
+			"agirlik": 0,
+			"parca": [
+				[
+					74,
+					48,
+					88,
+					62
+				]
+			],
+			"aralik": [
+				-20,
+				18
+			],
+			"hasar": 0
 		}
 	],
 	"hareket": {
@@ -251,7 +277,12 @@
 			"kol_r": {
 				"rot": -8.0,
 				"x": 2.0
-			}
+			},
+			"namlu": [
+				{
+					"x": 2.0
+				}
+			]
 		},
 		"isabet": {
 			"kalca": {
@@ -345,6 +376,222 @@
 				"y": -7.0,
 				"rot": -10.0
 			}
+		},
+		"hazirla_alev": {
+			"govde": {
+				"rot": -7,
+				"x": -3
+			},
+			"kol_r": {
+				"rot": 14,
+				"x": -5
+			},
+			"namlu": [
+				{
+					"x": -5
+				}
+			]
+		},
+		"saldiri_alev": {
+			"govde": {
+				"rot": 8,
+				"x": 3
+			},
+			"kol_r": {
+				"rot": -4,
+				"x": 5
+			},
+			"namlu": [
+				{
+					"x": 5
+				}
+			]
+		},
+		"yuru2": {
+			"govde": {
+				"rot": 7,
+				"x": 2
+			},
+			"kol_r": {
+				"rot": -3,
+				"x": 4
+			},
+			"namlu": [
+				{
+					"x": 4
+				}
+			]
+		},
+		"hazirla_ates": {
+			"govde": {
+				"rot": 3
+			},
+			"kol_r": {
+				"x": 4
+			},
+			"namlu": [
+				{
+					"x": 4
+				}
+			]
+		},
+		"saldiri_ates": {
+			"govde": {
+				"rot": -6,
+				"x": -3
+			},
+			"kol_r": {
+				"rot": -4,
+				"x": -9
+			},
+			"kule": {
+				"rot": -3
+			},
+			"namlu": [
+				{
+					"x": -9
+				}
+			]
+		},
+		"hazirla_yelpaze": {
+			"kule": {
+				"rot": -10
+			},
+			"govde": {
+				"rot": -6
+			}
+		},
+		"saldiri_yelpaze": {
+			"kule": {
+				"rot": 10,
+				"x": 2,
+				"y": -2
+			},
+			"govde": {
+				"rot": 9
+			},
+			"kol_s": {
+				"rot": -14
+			},
+			"kol_r": {
+				"rot": -14
+			}
+		},
+		"hazirla_sicra": {
+			"kalca": {
+				"y": 10
+			},
+			"govde": {
+				"rot": 6,
+				"sy": -0.1
+			},
+			"bacak_s": {
+				"rot": 20,
+				"sy": -0.4
+			},
+			"bacak_r": {
+				"rot": -20,
+				"sy": -0.4
+			}
+		},
+		"hazirla_hucum": {
+			"kalca": {
+				"x": -4,
+				"y": 3
+			},
+			"govde": {
+				"rot": 13
+			},
+			"kol_r": {
+				"rot": -10,
+				"x": -4
+			},
+			"namlu": [
+				{
+					"x": -4
+				}
+			]
+		},
+		"hazirla_kukre": {
+			"kalca": {
+				"y": 8
+			},
+			"govde": {
+				"rot": 6,
+				"sy": -0.08
+			},
+			"bacak_s": {
+				"rot": 16,
+				"sy": -0.3
+			},
+			"bacak_r": {
+				"rot": -16,
+				"sy": -0.3
+			}
+		},
+		"saldiri_kukre": {
+			"kalca": {
+				"y": -3
+			},
+			"govde": {
+				"rot": -12,
+				"sx": 0.05,
+				"sy": 0.06
+			},
+			"kule": {
+				"rot": -10,
+				"y": -4
+			},
+			"kol_s": {
+				"rot": -26
+			},
+			"kol_r": {
+				"rot": -26
+			}
+		},
+		"hazirla_dose": {
+			"kalca": {
+				"y": 6
+			},
+			"govde": {
+				"rot": 9,
+				"sy": -0.06
+			},
+			"kule": {
+				"rot": 6
+			},
+			"bacak_s": {
+				"rot": 12,
+				"sy": -0.25
+			},
+			"bacak_r": {
+				"rot": -12,
+				"sy": -0.25
+			}
+		},
+		"saldiri_dose": {
+			"kalca": {
+				"y": -3
+			},
+			"govde": {
+				"rot": -14,
+				"x": -2,
+				"sy": 0.05
+			},
+			"kule": {
+				"rot": -12,
+				"y": -6
+			},
+			"kol_s": {
+				"rot": -12
+			},
+			"kol_r": {
+				"rot": -16
+			}
 		}
+	},
+	"tut": {
+		"saldiri_alev": 0.7,
+		"saldiri_kukre": 0.7
 	}
 }

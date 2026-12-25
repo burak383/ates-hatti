@@ -35,15 +35,12 @@ func _ready() -> void:
 	var sp := Sprite2D.new()
 	add_child(sp)
 	var vitrin = preload("res://game/sahne/vitrin13.gd")
-	for n in [64,16,64,8,64,32,64]:
-		Ayar.evren=n
-		dene(vitrin.goster(sp,"mavi",8)==(n==64),"vitrin")
-		dene(sp.get_node("VitrinHD").visible==(n==64),"eski kare")
+	dene(vitrin.goster(sp,"mavi",8),"vitrin")
+	dene(sp.get_node("VitrinHD").visible,"vitrin karesi")
 	o.global_position.x=d.cam.x+20
 	d.bolum_bitti()
 	for i in 12:
 		await get_tree().physics_frame
-	dene(Ayar.evren==64,"zafer seçili HD görünümünü korur")
 	dene(o.global_position.x>=d.cam.x+35,"sol")
 	o.global_position.x=d.cam.x+Dunya.VIEW.x-20
 	for i in 12:

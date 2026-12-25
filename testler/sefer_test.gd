@@ -14,6 +14,7 @@ func _denetle() -> void:
 		oyun._show_title("modlar")
 	var menu = oyun.screen
 	menu._sayfa_kur("modlar")
+	menu._sekme_sec(1)
 	dene("savun" in menu.ids and "tur" in menu.ids,"Özel Modlar menüsünde iki sefer")
 	var onceki:int = Ayar.acik_bolum
 	Ayar.acik_bolum = 20
@@ -76,6 +77,8 @@ func _denetle() -> void:
 			o.can.kalan = maxi(1,o.can.en_cok-1)
 			await bekle(3)
 			kanit = mevzi.mola>0 and o.can.kalan==o.can.en_cok
+		if kanit:
+			o.can.kalan = o.can.en_cok      # duran oyuncu son dalgayı görsün
 		await get_tree().physics_frame
 	dene(kanit,"Dalga erken temizlenince can yenileme")
 	dene(dalgalar==8 and turler.size()==4 and uyari>=8*Sefer.HABER and en_cok<=4,"8 dalga, 4 birlik, doğuş işaretleri ve sınır")

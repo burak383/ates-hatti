@@ -2,8 +2,33 @@
 ## Sırayı sahne ağacı belirler. Duvar saatini ve ortak rastgele üreteci kullanma.
 extends RefCounted
 
-static func goruyor(kim, p:Vector2) -> bool:
-	var bas: Vector2 = kim.global_position-Vector2(0,5)
+static func zeka() -> float:
+	return float(Ayar.d("zeka"))
+
+
+## 12.28: oyuncunun `sure` saniye sonra olacağı yer (gövde ortası). Kolayda daha az, zorda tam öngörü.
+static func ongoru(kim, o, sure: float, en_cok := 56.0) -> Vector2:
+	return kim.hedef_noktasi(o)+Vector2(clampf(o.velocity.x*sure*zeka(),-en_cok,en_cok),0)
+
+
+## 12.28: gövdeye `sure` saniye içinde değecek düz mermiden kaçış yönü; tehlike yoksa sıfır.
+static func kacis(kim, yaricap: float, sure := 0.3) -> Vector2:
+	for o in kim.dunya.oyuncular:
+		for m in kim.get_tree().get_nodes_in_group("oyuncu_mermisi_%d" % o.no):
+			if not m is Mermi or m.dunya!=kim.dunya or m.bekle>0 or m.is_queued_for_deletion() or m.hiz.length_squared()<6400:
+				continue
+			var uzak: Vector2 = kim.global_position-m.global_position
+			var t: float = uzak.dot(m.hiz)/m.hiz.length_squared()
+			if t<=0 or t>sure:
+				continue
+			var iska: Vector2 = uzak-m.hiz*t
+			if iska.length()<yaricap:
+				return iska.normalized() if iska.length()>1 else m.hiz.orthogonal().normalized()
+	return Vector2.ZERO
+
+
+static func goruyor(kim, p:Vector2, kayma := 0.0) -> bool:
+	var bas: Vector2 = kim.global_position+Vector2(kayma,-5)
 	var n := ceili(bas.distance_to(p)/8.)
 	for i in range(1,n):
 		if kim.dunya.fizik.kod_px(bas.lerp(p,float(i)/n)) in [2,3]:

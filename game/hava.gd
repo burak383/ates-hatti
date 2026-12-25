@@ -21,6 +21,7 @@ extends CanvasLayer
 
 var level
 var tur := "kar"
+var bora := false
 var simsek := false             # yağmurda şimşek ve gök gürültüsü
 var araliklar: Array = []      # [x0, x1] in pixels; empty = everywhere
 var parca: Array = []           # [x, y, vx, vy, phase, size, colour index]
@@ -36,7 +37,7 @@ static func cephe(kare: float, faz: float) -> float:
 func _hava11() -> void:
 	hamle = 0.0
 	savrulma = 0.0
-	if Ayar.evren != 64 or Erisim.sakin() or tur in ["tipi","firtina"]:
+	if Erisim.sakin() or tur in ["tipi","firtina"]:
 		return
 	var an := float(level.frame)
 	if ProjectSettings.get_setting("physics/common/physics_interpolation",false):
@@ -85,6 +86,9 @@ func kur(lv, tanim: String) -> void:
 			araliklar.append([float(p[k].get_slice(":", 0)) * 16.0, float(p[k].get_slice(":", 1)) * 16.0])
 		elif p[k] == "simsek":
 			simsek = true
+	if tur == "bora":      # 12.51: yağmurlu fırtına; rüzgârı kum fırtınası gibi iter
+		bora = true
+		tur = "firtina"
 	rng.seed = 11 + hash(tanim) % 97
 	var n: int = {"kar": 90, "kum": 70, "yaprak": 26, "kivilcim": 40, "yagmur": 150, "tipi": 130, "firtina": 150}.get(tur, 60)
 	for i in n:
@@ -163,7 +167,7 @@ func guc() -> float:
 
 
 func _seyrek() -> float:
-	return 1.0-hamle if Ayar.evren == 64 and not Erisim.sakin() else 0.0
+	return 1.0-hamle if not Erisim.sakin() else 0.0
 
 
 func _process(delta: float) -> void:
@@ -184,7 +188,7 @@ func _process(delta: float) -> void:
 		Ses.ortam_duzey("tipi", linear_to_db(maxf(g, 0.001)))
 		if esinti > 0.5 and not _tipi_ipucu and level.get("hud") != null:
 			_tipi_ipucu = true
-			level.hud.not_goster("KUM FIRTINASI! RÜZGÂR SENİ GERİ İTİYOR" if tur == "firtina" \
+			level.hud.not_goster("BORA! RÜZGÂR SENİ GERİ İTİYOR" if bora else "KUM FIRTINASI! RÜZGÂR SENİ GERİ İTİYOR" if tur == "firtina" \
 					else "TİPİ! RÜZGÂR SENİ GERİ İTİYOR")
 	if duruyor:
 		return
@@ -278,12 +282,12 @@ class Cizim extends Node2D:
 
 	func _draw() -> void:
 		if hava.tur == "tipi" or hava.tur == "firtina":
-			_tipi(hava.tipi_esinti(), Hava.RENK[hava.tur])
+			_tipi(hava.tipi_esinti(), Hava.RENK["yagmur" if hava.bora else hava.tur])
 			return
 		var a := hava.guc()
 		if a <= 0.0:
 			return
-		if hava.hamle>0.0 and Ayar.evren==64 and not Erisim.sakin():
+		if hava.hamle>0.0 and not Erisim.sakin():
 			_sis(a*hava.hamle)
 		a *= 1.0 - 0.39*hava._seyrek()
 		var renk: Array = Hava.RENK.get(hava.tur, Hava.RENK.kar)
@@ -382,7 +386,7 @@ class Cizim extends Node2D:
 		if a <= 0.0:
 			return
 		# perde: rüzgârın geldiği sağ yanda daha kalın (uzak görünmez)
-		var perde := Hava.FIRTINA_PERDE if hava.tur == "firtina" else Hava.TIPI_PERDE
+		var perde := Hava.YAGMUR_PERDE if hava.bora else Hava.FIRTINA_PERDE if hava.tur == "firtina" else Hava.TIPI_PERDE
 		var kat := 1.25 if hava.tur == "firtina" else 1.0
 		var sol := perde
 		sol.a = Hava.TIPI_PERDE_SOL * a * kat

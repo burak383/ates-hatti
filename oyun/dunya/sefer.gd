@@ -26,23 +26,23 @@ var kutu
 
 static func gorev(id:String) -> Dictionary:
 	if id=="tur":
-		return {"id":"tur","ad":"BOSS RUSH" if Dil.ingilizce() else "PATRON MARATONU",
+		return {"id":"tur","ad":Dil.cevir("PATRON MARATONU"),
 			"bolum":1,"bas":"patron","hedef":"patron","silah":"Y","seviye":3,"adet":21,
 			"sure":[480,840,2100]}
-	return {"id":"savun","ad":"LAST STAND" if Dil.ingilizce() else "SON MEVZİ",
+	return {"id":"savun","ad":Dil.cevir("SON MEVZİ"),
 		"bolum":1,"bas":0,"hedef":"savun","silah":"Y","seviye":2,"sure":[102,132,200]}
 
 
 static func bilgi(id:String) -> String:
 	var g := gorev(id)
 	if id=="tur" and Ayar.acik_bolum<21:
-		return "21 bosses in a row.\nReach stage 21 first." if Dil.ingilizce() else "21 patron arka arkaya.\nÖnce 21. bölüme ulaş."
+		return Dil.cevir("21 patron arka arkaya.\nÖnce 21. bölüme ulaş.")
 	var yazi:String = g.ad
 	if Ayar.madalyalar.has(id):
 		yazi += "   "+Meydan.sure_yazi(Ayar.madalyalar[id].sure)
 	if id=="tur":
-		return yazi+"\n"+("21 bosses. New weapons, one clock." if Dil.ingilizce() else "21 patron, değişen silahlar, tek sayaç.")
-	return yazi+"\n"+("Survive 8 waves. Clear early to heal." if Dil.ingilizce() else "8 dalgaya dayan. Erken temizle, can yenile.")
+		return yazi+"\n"+Dil.cevir("21 patron, değişen silahlar, tek sayaç.")
+	return yazi+"\n"+Dil.cevir("8 dalgaya dayan. Erken temizle, can yenile.")
 
 
 static func arena() -> Node2D:
@@ -60,9 +60,9 @@ func kur(dunya) -> void:
 
 func durum() -> String:
 	var sayac := ceili((mola if mola>0 else maxi(0,SAVAS-sure))/60.)
-	var etiket := "WAVE" if Dil.ingilizce() else "DALGA"
+	var etiket := Dil.cevir("DALGA")
 	if mola>0:
-		etiket = "READY" if Dil.ingilizce() else "HAZIR"
+		etiket = Dil.cevir("HAZIR")
 	return "%s %d/8   %d" % [etiket,dalga+1,sayac]
 
 

@@ -10,10 +10,10 @@ Bir bölümü oynamanın iki yolu var:
 
  1) Godot OLMADAN (sadece oyun ve Not Defteri):
     Oyunun (AtesHatti.exe) yanına "bolumler" adında bir klasör aç, dosyanı
-    oraya bolum22.txt (veya bolum23.txt ...) adıyla koy. Oyun açılırken bu
-    dosyayı okur. Aynı numarada bir bölüm zaten varsa (1-21) seninki onun
+    oraya bolum28.txt (veya bolum29.txt ...) adıyla koy. Oyun açılırken bu
+    dosyayı okur. Aynı numarada bir bölüm zaten varsa (1-27) seninki onun
     yerine geçer. Hızlı deneme için oyunu şöyle başlatabilirsin:
-        AtesHatti.exe -- --bolum 22
+        AtesHatti.exe -- --bolum 28
 
  2) Godot editörüyle:
     Dosyayı projedeki levels/ klasörüne koy, sonra menüden
@@ -97,6 +97,17 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                                uzay     : ic, dis, cekirdek
                                cekirdek : inis, koridor, cekirdek
                              (tren temasında bölge yok; manzara hep akar.)
+  coken: 47:59 141:169       (12.51) bu sütunlardaki '-' platformlar çöken
+                             köprüdür: basılan parça düşer, sonra sırayla
+                             komşuları düşer. Bir süre sonra geri gelir;
+                             oyuncu yeniden doğunca da onarılır.
+  kapi: 65:12:4>68:8         (12.51) şalterli kapı. sütun:satır:boy (en üst
+                             kare ve kaç kare indiği) > şalterin
+                             sütunu:satırı. Şaltere dokununca ya da ateş
+                             edince kapı açılır.
+  karanlik: 194:220          (12.51) bu sütunlar arasında ortalık kararır,
+                             yalnız fener, namlu ışığı ve parlak nesneler
+                             görünür.
   hava: kar 0:100 140:262    (v2.0) bölümün üstüne yağan hava: kar, kum
                              (savrulan kum), yaprak (düşen yapraklar),
                              kivilcim (uçuşan kıvılcımlar) ya da yagmur
@@ -106,6 +117,8 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                              "başlangıç:bitiş" sütun aralıkları yazılırsa
                              sadece o sütunlar arasında yağar; yazılmazsa
                              bütün bölümde.
+                             12.51 BORA: "bora 60:76" o sütunlarda
+                             yağmurlu, geri iten rüzgâr estirir.
                              v5.2 TİPİ: "tipi 18:44 64:96" o sütunlarda
                              arada bir hafif tipi estirir (4 s sakin, 1 s
                              kopar, 2 s eser): kar yana savrulur, görüş
@@ -373,6 +386,9 @@ dusman satırıyla yeni harf tanımlama: "dusman: harf = tür sayı"
                      boss_kovan_cekirdegi, boss_kovan_zihni
     12-21. bölümlerin haritaları araclar/bolum/asama2_bolumler.py ile
     çizildi (C F O Z X K I Q P A harfleri yukarıdaki yaratıklar).
+    22-27. bölümlerin (3. perde) haritaları
+    araclar/bolum/perde3_tasarla.py ile çizildi: haritayı orada değiştir,
+    metin dosyası yeniden üretilir.
   v5.3 türleri (nehir bölümü, "tekne:" satırıyla):
     kutuk 0          nehrin üstüne alçaktan devrilmiş gövde: güverte
                      hizasında durur, tekne geçerken üstünden zıplanır

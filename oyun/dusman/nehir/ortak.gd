@@ -37,6 +37,6 @@ static func resim(yol: String) -> Sprite2D:
 
 ## v12.19: HD görünümde assets/hd/oto/nehir_<ad>.png, diğer görünümlerde özgün resim.
 static func doku_ver(s: Sprite2D, yol: String) -> void:
-	var hd: Texture2D = Sprites.oto_doku("nehir_" + yol.get_file().get_basename()) if Ayar.evren == 64 else null
+	var hd: Texture2D = Sprites.oto_doku("nehir_" + yol.get_file().get_basename())
 	s.texture = hd if hd != null else load(yol)
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if hd != null else CanvasItem.TEXTURE_FILTER_PARENT_NODE

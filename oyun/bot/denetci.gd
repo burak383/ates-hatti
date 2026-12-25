@@ -255,6 +255,7 @@ func _patron_bak(level, f: int) -> void:
 	if pb != null and is_instance_valid(pb) and pb.hp > 0:
 		if pb != _patron:
 			_patron = pb
+			_patron_olu_kare = -1      # iki aşamalı patron: yenisi doğdu
 			_patron_ara = str(pb.tur).begins_with("ara_")
 			_patron_hp = pb.hp
 			_patron_hp_kare = f

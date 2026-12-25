@@ -440,7 +440,7 @@ oynar.
 
 TEST BOTU
 ---------
-Bot, oyunu senin yerine 21 bölümün hepsinde baştan sona oynar; oynarken
+Bot, oyunu senin yerine 27 bölümün hepsinde baştan sona oynar; oynarken
 gördüğü hataları ekran görüntüsüyle not eder ve sonunda bir rapor açar.
 Başlatmak için:
   * TEST_BOTU.bat         4 kat hızlı, pencerede, sessiz (~15 dakika)

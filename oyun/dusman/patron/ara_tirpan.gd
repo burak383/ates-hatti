@@ -17,6 +17,15 @@ const FLIGHT := 64.0
 ## araclar/grafik/v554/patron.py). Kırmızı savurma izi karelerden silindi, oyun kendi izini çizer (_iz).
 ## Tırpan savurma = Attack / WalkAttack (sweep, walk), üç dişli kanca = Attack3 (shards), öfkede Hasar.
 const KARE_KLASOR := "res://assets/v554/patron/tirpan"
+## 12.38: karelerin üstüne binen ağırlık (öne yaslanma, çömelme): vurmadan geriye çekilir, vururken öne atılır,
+## bitince yaylanarak toparlanır. Sayı: hareketin karesi, listenin sonu tutulur.
+const DURUS := {
+	"Prepare": [Vector2(0.04, 0.05), Vector2(-0.1, 0.0), Vector2(-0.13, 0.03)],
+	"Attack": [Vector2(-0.17, 0.0), Vector2(-0.08, 0.02), Vector2(0.1, 0.07), Vector2(0.11, 0.08), Vector2(0.05, 0.04), Vector2.ZERO],
+	"Prepare3": [Vector2(-0.05, 0.03), Vector2(-0.13, 0.07), Vector2(-0.15, 0.08)],
+	"Attack3": [Vector2(-0.05, 0.05), Vector2(0.12, 0.0), Vector2(0.12, 0.02), Vector2(0.1, 0.03), Vector2(0.04, 0.02), Vector2.ZERO],
+	"WalkAttack": [Vector2(-0.07, 0.0), Vector2(-0.07, 0.0), Vector2(0.09, 0.05), Vector2(0.09, 0.05), Vector2(0.04, 0.02), Vector2.ZERO],
+	"Prepare2": [Vector2(-0.04, 0.17)], "Jump": [Vector2(0.1, -0.1)], "Fall": [Vector2(-0.05, -0.07)], "Death": [Vector2(0.0, 0.0)]}
 
 var target_x := 0.0
 var mark: ColorRect
@@ -29,7 +38,8 @@ func _kur() -> void:
 	boss_adi = "TIRPAN"
 	serit = kare_serit_kur(KARE_KLASOR)
 	add_child(serit)
-	hp_taban = 80
+	serit.ara = {"Attack": 1, "WalkAttack": 1}
+	hp_taban = 105
 	puan = 7000
 	govde = Rect2(-58, -100, 140, 100)    # v5.54: yeni, geniş örümcek (görünür 147x100)
 	gorunur_kutu = Rect2(-61, -100, 147, 100)    # v5.36: mermi isabeti görünür gövdeyle örtüşür (araclar/kutu_denetim.gd)
@@ -252,6 +262,8 @@ func kutu_cizimi() -> Array:
 
 ## v5.54: savurma izi: bıçak aşağı inerken (Attack / WalkAttack kare 2-3) yay görünür, sonra söner.
 func _ciz_patron() -> void:
+	var l: Array = DURUS.get(anim, [Vector2(0.02 * sin(dunya.frame * 0.06), 0.012 * sin(dunya.frame * 0.12))])
+	serit.durus = l[anim_i % l.size() if anim_loop else mini(anim_i, l.size() - 1)]
 	super._ciz_patron()
 	var k := -1
 	if evre == 1 and (anim == "Attack" or anim == "WalkAttack"):

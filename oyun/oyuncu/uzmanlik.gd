@@ -6,7 +6,7 @@ extends RefCounted
 const TAKIM := {
 	"komando": ["Lazer • 3 izli fişek","Laser • 3 tracers","Beni takip et!","Follow me!"],
 	"hayalet": ["Güdümlü • Atılma yenile","Homing • Dash reset","İzimi kaybettirdim.","They lost me."],
-	"muhendis": ["Roket • Ekip soğutma","Rockets • Team cooling","Devreler temiz.","All clear."],
+	"muhendis": ["Taret • Ekip soğutma","Turret • Team cooling","Taret kuruldu!","Turret up!"],
 	"mavi": ["Lazer • 1 sn kalkan","Laser • 1s shield","Kalkan bende!","Covering you!"],
 	"kamuflaj": ["Güdümlü • 1 sn koruma","Homing • 1s cover","Beni görmedin.","Never saw me."],
 	"mor": ["Şimşek • Ekip kalkanı","Arc • Team shield","Arkamda kal.","Stay behind me."],
@@ -16,7 +16,7 @@ const TAKIM := {
 
 static func tanim(id: String) -> String:
 	var d: Array = TAKIM.get(id,TAKIM["mavi"])
-	return str(d[1 if Dil.ingilizce() else 0])
+	return Dil.iki(d[0], d[1])
 
 static func uygula(o, id: String) -> void:
 	match id:
@@ -45,6 +45,6 @@ static func uygula(o, id: String) -> void:
 		_:
 			o.kalkan = maxf(o.kalkan,1.0)
 	var d: Array = TAKIM.get(id,TAKIM["mavi"])
-	var metin := str(d[3 if Dil.ingilizce() else 2])
+	var metin := Dil.iki(d[2], d[3])
 	o.dunya.yazi(metin,o.global_position - Vector2(0,40),Gorunum.isik_rengi(o.no))
 	o.queue_redraw()

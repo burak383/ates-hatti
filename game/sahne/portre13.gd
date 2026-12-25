@@ -7,11 +7,10 @@ static var _paneller := {}
 ## HD görünümde panelin 1624x576 sürümü; oyun ölçüsü (406x144) korunur. Yoksa özgün resim döner.
 static func panel_doku(yol:String) -> Texture2D:
 	var ad := yol.get_file().get_basename().trim_prefix("k_")
-	if Ayar.evren==64:
-		for a in [ad, ad.trim_suffix("_en")]:
-			var hd := _hd_resim(a+".jpg")
-			if hd:
-				return hd
+	for a in [ad, ad.trim_suffix("_en")]:
+		var hd := _hd_resim(a+".jpg")
+		if hd:
+			return hd
 	return load(yol) if ResourceLoader.exists(yol) else null
 
 static func _hd_resim(dosya:String) -> Texture2D:
@@ -26,7 +25,7 @@ static func _hd_resim(dosya:String) -> Texture2D:
 	_paneller[dosya] = t
 	return t
 
-const YUZ := {"KOMUTAN":0, "ALBAY AKSOY":0, "GENERAL DEMİRTAŞ":1, "DEMİRTAŞ?":2, "DEMİR ZİHİN":3, "BİLİNMEYEN SİNYAL":4, "KOVAN":4, "KIZIL":5, "MAVİ":5}
+const YUZ := {"KOMUTAN":0, "ALBAY AKSOY":0, "GENERAL DEMİRTAŞ":1, "DEMİRTAŞ?":2, "DEMİR ZİHİN":3, "BİLİNMEYEN SİNYAL":4, "KOVAN":4, "KIZIL":5, "MAVİ":5, "NÖBETÇİ":5}
 
 # Senaryo rolü sabit kalır. Seçilen kostüm ve görünen ad aynı oyuncudan gelir.
 static func kim(rol:String, iki:bool) -> String:
@@ -50,6 +49,10 @@ static func ad(rol:String, iki:bool) -> String:
 	return isim
 
 static func doku(rol:String) -> AtlasTexture:
+	if rol == "NÖBETÇİ":
+		var n := AtlasTexture.new()
+		n.atlas = load("res://assets/hd/portre_nobetci.png")
+		return n
 	if not YUZ.has(rol):
 		return null
 	var a := AtlasTexture.new()
@@ -67,13 +70,15 @@ static func goster(sp:Sprite2D, tex:Texture2D, id:String, boy:Vector2) -> void:
 	if not tex:
 		return
 	sp.centered = false
-	sp.scale = boy/tex.get_size()
+	var ozel := Kahraman.portre(id)      # 12.39: kendi silüeti olan kahraman kendi portresiyle konuşur
+	if ozel:
+		sp.texture = ozel
+	sp.scale = boy/sp.texture.get_size()
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	if not id.is_empty():
+	if not id.is_empty() and not ozel:
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://oyun/oyuncu/hd_komando.gdshader")
-		m.set_shader_parameter("ton",Color(HD.COLOURS.get(id,"ff392b")))
-		m.set_shader_parameter("ozgun",id=="kizil")
+		Gorunum.giydir(m,id)
 		sp.material=m
 
 # Konuşma kutusundan ayrı, tam panel çizimlerindeki zırhların sınırları.
@@ -91,12 +96,10 @@ const KIZIL := {
 	"magara_yumurta":Vector4(78,54,121,128), "meteor_yagmuru":Vector4(23,44,64,131),
 	"ana_gemi":Vector4(76,92,100,133), "zihin_yuz":Vector4(68,72,136,144),
 	"son_safak":Vector4(26,40,87,103), "son2_safak":Vector4(94,42,128,127),
-	"general_koltuk":Vector4(0,20,47,112)
+	"general_koltuk":Vector4(0,20,47,112), "uyuyanlar":Vector4(285,54,328,128)
 }
 
 static func panel(sp: Sprite2D, resim: String, iki: bool, konusan := "") -> void:
-	if Ayar.evren != 64:
-		return
 	sp.material = null
 	var maske := _hd_resim(resim+"_m.png")
 	if maske:

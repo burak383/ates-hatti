@@ -104,7 +104,7 @@ func _physics_process(_delta: float) -> void:
 func _draw() -> void:
 	for a in _aktif:
 		var kare: int = int(a[6]) - int(a[5])        # 0 = ilk kare
-		if Ayar.evren == 64 and BOY_HD.has(a[2]):
+		if BOY_HD.has(a[2]):
 			var hucre := _atlas06().get_size() / 4.0
 			var alev: bool = a[2] == "alev"
 			var asama := mini(3,roundi(3.0 * kare / maxi(1,int(a[6]) - 1)))
@@ -145,10 +145,7 @@ func _isin(m: Vector2, eksen: float, sapma_derece: float, boy: float, renk: Colo
 
 
 func _nokta(p: Vector2, c: Color) -> void:
-	if Ayar.evren == 64:
-		draw_circle(p, 0.7, c, true, -1.0, true)
-	else:
-		draw_rect(Rect2(p.floor(), Vector2.ONE), c)
+	draw_circle(p, 0.7, c, true, -1.0, true)
 
 
 func _cizim(m: Vector2, ea: float, kimlik: String, renk: Color, sev: int, kare: int, toplam: int) -> void:

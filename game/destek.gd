@@ -62,22 +62,11 @@ func _draw() -> void:
 	for d in direkler:
 		var x: float = d[0]
 		var h: float = d[2] - d[1]
-		if Ayar.evren == 64:
-			if not ahsap:
-				for y in range(int(d[1]) + 6, int(d[2]) - 4, 12):
-					CizHD.levha(self, Rect2(x - 2.4, y - 0.6, 6.8, 2.0), acik, koyu, 0.6, koyu.darkened(0.5), 0.3)
-			var k := koyu.darkened(0.45)
-			draw_polygon(PackedVector2Array([Vector2(x - 1.2, d[1]), Vector2(x + 0.4, d[1]), Vector2(x + 3.2, d[1]), Vector2(x + 3.2, d[2]), Vector2(x + 0.4, d[2]), Vector2(x - 1.2, d[2])]),
-				PackedColorArray([orta, acik.lightened(0.12), koyu, koyu, acik.lightened(0.12), orta]))
-			for q in [x - 1.2, x + 3.2]:
-				draw_line(Vector2(q, d[1]), Vector2(q, d[2]), k, 0.5, true)
-			continue
-		draw_rect(Rect2(x - 1, d[1], 4, h), koyu)
-		draw_rect(Rect2(x, d[1], 2, h), orta)
-		draw_rect(Rect2(x, d[1], 1, h), acik)
 		if not ahsap:
-			# cross braces every 12 px
-			var y: float = d[1] + 6
-			while y < d[2] - 4:
-				draw_rect(Rect2(x - 2, y, 6, 1), koyu)
-				y += 12
+			for y in range(int(d[1]) + 6, int(d[2]) - 4, 12):
+				CizHD.levha(self, Rect2(x - 2.4, y - 0.6, 6.8, 2.0), acik, koyu, 0.6, koyu.darkened(0.5), 0.3)
+		var k := koyu.darkened(0.45)
+		draw_polygon(PackedVector2Array([Vector2(x - 1.2, d[1]), Vector2(x + 0.4, d[1]), Vector2(x + 3.2, d[1]), Vector2(x + 3.2, d[2]), Vector2(x + 0.4, d[2]), Vector2(x - 1.2, d[2])]),
+			PackedColorArray([orta, acik.lightened(0.12), koyu, koyu, acik.lightened(0.12), orta]))
+		for q in [x - 1.2, x + 3.2]:
+			draw_line(Vector2(q, d[1]), Vector2(q, d[2]), k, 0.5, true)

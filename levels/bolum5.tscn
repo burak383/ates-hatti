@@ -2,13 +2,6 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_d1onm"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_06iar"]
-[ext_resource type="Texture2D" path="res://assets/buzul/bg/kar_gok.png" id="3_w3qux"]
-[ext_resource type="Texture2D" path="res://assets/buzul/bg/kar_dag.png" id="4_8garq"]
-[ext_resource type="Texture2D" path="res://assets/buzul/bg/kar_kaya.png" id="5_h012s"]
-[ext_resource type="Texture2D" path="res://assets/buzul/bg/kar_agac.png" id="6_xo8g8"]
-[ext_resource type="Texture2D" path="res://assets/buzul/bg/us_duvar.png" id="7_jn5je"]
-[ext_resource type="Texture2D" path="res://assets/buzul/bg/pist_gok.png" id="8_epilw"]
-[ext_resource type="Texture2D" path="res://assets/buzul/bg/pist_hangar.png" id="9_wrodl"]
 [ext_resource type="TileSet" path="res://assets/buzul/tiles.tres" id="10_q1d8d"]
 [ext_resource type="Texture2D" path="res://assets/cevre/cevre.png" id="11_a0xh0"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="12_qxr6m"]
@@ -25,56 +18,9 @@ hava = "kar 0:100 140:262; tipi 18:44 64:96 162:190 204:238"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=25044661]
+[node name="ArkaPlan" type="Node" parent="." unique_id=25044661]
 script = ExtResource("2_06iar")
 metadata/bolgeler = [["kar", 0], ["us", 1584], ["pist", 2272]]
-
-[node name="Kar Gok" type="Sprite2D" parent="ArkaPlan" unique_id=2109766653]
-texture = ExtResource("3_w3qux")
-centered = false
-metadata/hiz = Vector2(0, 0)
-metadata/bolge = "kar"
-
-[node name="Kar Dag" type="Sprite2D" parent="ArkaPlan" unique_id=2111140243]
-position = Vector2(0, 52)
-texture = ExtResource("4_8garq")
-centered = false
-metadata/hiz = Vector2(0.05, 0.03)
-metadata/bolge = "kar"
-
-[node name="Kar Kaya" type="Sprite2D" parent="ArkaPlan" unique_id=1114797385]
-position = Vector2(0, 104)
-texture = ExtResource("5_h012s")
-centered = false
-metadata/hiz = Vector2(0.14, 0.08)
-metadata/bolge = "kar"
-
-[node name="Kar Agac" type="Sprite2D" parent="ArkaPlan" unique_id=23173732]
-position = Vector2(0, 92)
-texture = ExtResource("6_xo8g8")
-centered = false
-metadata/hiz = Vector2(0.3, 0.15)
-metadata/bolge = "kar"
-
-[node name="Us Duvar" type="Sprite2D" parent="ArkaPlan" unique_id=1148956851]
-texture = ExtResource("7_jn5je")
-centered = false
-metadata/hiz = Vector2(0.3, 0.3)
-metadata/bolge = "us"
-metadata/dikey = true
-
-[node name="Pist Gok" type="Sprite2D" parent="ArkaPlan" unique_id=1466500034]
-texture = ExtResource("8_epilw")
-centered = false
-metadata/hiz = Vector2(0, 0)
-metadata/bolge = "pist"
-
-[node name="Pist Hangar" type="Sprite2D" parent="ArkaPlan" unique_id=1253794750]
-position = Vector2(0, 84)
-texture = ExtResource("9_wrodl")
-centered = false
-metadata/hiz = Vector2(0.1, 0.05)
-metadata/bolge = "pist"
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=476762125]
 position = Vector2(0, 6)

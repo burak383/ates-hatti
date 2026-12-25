@@ -13,12 +13,13 @@ const HALKA := 9               # body rings
 const ARA := 44.0              # halka aralığı (halka 68 birim: kesik yüzünü komşusu örter). Her görünümde aynı: eşli oyun buna dayanır
 const OLCEK := 2.0
 const ATLA_SURE := 120         # frames of a leap
+const DERIN := 150.0           # dik duran başın kumun altında kaldığı derinlik
 
 var kap: ColorRect             # clips the worm at the sand
 var on := "solucan"            # v4.0: the sprites' prefix (Şahmeran: "sahmeran")
 var bas: Sprite2D
 var halkalar: Array = []
-## v12.14: HD evrende (Ayar.evren == 64) Kum Solucanı için yeni HD çizimler.
+## v12.14: Kum Solucanı için yeni HD çizimler.
 ## [çapa x, çapa y, doku pikseli başına 1x dünya pikseli]. Retro evrenler eski kareleri kullanır.
 const HD_DIZIN := "res://assets/hd/%s/%s.png"
 const HD := {
@@ -33,9 +34,7 @@ const HD := {
 	"sahmeran_kuyruk": [32.0, 280.0, 0.056]}
 var _hd_doku := {}
 var _eklemler: Array[Sprite2D] = []
-var _son_hd := false
 var kuyruk: Sprite2D
-var kum: Sprite2D
 var iz: Array = []             # the head's path, newest first (points ~2 px apart)
 var yon := Vector2.RIGHT       # where the head points
 var agiz := 0
@@ -75,15 +74,11 @@ func _kur() -> void:
 		ek.hide()
 		ek.modulate = Color(0.74,0.75,0.83)
 		_eklemler.append(ek)
-	kum = _spr()
 	kuyruk = _spr()
 	for i in HALKA:
 		halkalar.append(_spr())
-	if Ayar.evren == 64:
-		kap.move_child(kuyruk, -1)      # kuyruk son halkanın kesik yüzünü örter
+	kap.move_child(kuyruk, -1)      # kuyruk son halkanın kesik yüzünü örter
 	bas = _spr()
-	if Ayar.evren != 64:
-		kap.move_child(bas, halkalar[0].get_index())      # retro başın kesik boynunu ilk halka örter
 
 
 func _spr() -> Sprite2D:
@@ -239,7 +234,7 @@ func _tukur() -> void:
 			var x := px + (150.0 if px < (x_min + x_max) / 2.0 else -150.0)
 			x = clampf(x, x_min + 20, x_max - 20)
 			_p0 = Vector2(x, floor_y + 70)
-			_bas_git(Vector2(x, floor_y + 90))
+			_bas_git(Vector2(x, floor_y + DERIN))
 			iz = [pos]
 			t = _warn(40)
 			_kum_patlat(x)
@@ -248,6 +243,8 @@ func _tukur() -> void:
 			t -= 1
 			if t % 10 == 0:
 				_kum_patlat(_p0.x)
+			if t < 18:                 # kumun altında yükselir; baş uyarı bitmeden görünmez
+				_bas_git(pos.move_toward(Vector2(_p0.x, floor_y + 90), 3.4))
 			if t <= 0:
 				adim = 2
 				dunya.ses("punch")
@@ -268,7 +265,7 @@ func _tukur() -> void:
 			t += 1
 			if t % 30 == 12:
 				if cene.canli():
-					var from := pos + Vector2(yon.x * 40, 10)
+					var from := pos + Vector2(yon.x * 62, 12)      # boğazın içi
 					var ana: float = (op(p) + Vector2(0, -10) - from).angle() if p else PI
 					var n := int(_a("yelpaze", "adet", 5))
 					for i in n:
@@ -278,16 +275,22 @@ func _tukur() -> void:
 				else:
 					dunya.ses("punch")
 				_kalan -= 1
-				if _kalan <= 0:
-					adim = 4
+			if _kalan <= 0 and t % 30 == 29:      # son mermiler ağızdan çıkmadan kapanmaz
+				adim = 4
 		4:
-			# down into the sand, the body following it
-			_bas_git(pos + Vector2(0, 3.0))
-			yon = Vector2(0, 1)
+			# 12.30: çıktığı delikten geri kayar, baş en son gömülür (iz geri sarılır)
+			while iz.size() > 1 and pos.distance_to(iz[0]) < 2.4:
+				iz.pop_front()
+			pos = pos.move_toward(iz[0], 2.4)
+			yon = yon.lerp(Vector2(signf(yon.x) * 0.35, -1).normalized(), 0.06)
 			agiz = 0
-			if not _gorunur():
-				_bas_git(Vector2(pos.x, floor_y + 90))
+			if pos.y >= floor_y + DERIN - 2.0:
 				iz = [pos]
+				t = 35
+				adim = 5
+		5:
+			t -= 1
+			if t <= 0:
 				_end_act()
 
 
@@ -400,29 +403,23 @@ func _ciz_patron() -> void:
 	# the clip: everything above the sand
 	var top: float = dunya.cam.y - 400.0
 	kap.position = Vector2(dunya.cam.x - 300.0, top)
-	kap.size = Vector2(Dunya.VIEW.x + 600.0, floor_y + (2.0 if Ayar.evren == 64 else 9.0) - top)
+	kap.size = Vector2(Dunya.VIEW.x + 600.0, floor_y + (2.0) - top)
 	var o := kap.position
 	# body: tail first so the head is drawn on top
 	_koy(kuyruk, on + "_kuyruk", _izde(ARA * HALKA - 10.0) - o, _halka_yeri(HALKA - 1))
-	if on == "sahmeran" and Ayar.evren == 64:      # çizimdeki kuyruk yukarı kıvrık: eksenini gövdeye hizala
+	if on == "sahmeran":      # çizimdeki kuyruk yukarı kıvrık: eksenini gövdeye hizala
 		kuyruk.rotation += -0.24 if kuyruk.flip_v else 0.24
 	for i in range(HALKA - 1, -1, -1):
 		var c := _halka_yeri(i)
-		# HD halkalar yolu izleyerek döner; retro halkalar düz kalır.
-		_koy(halkalar[i], on + "_govde_%d" % (i & 1), c - o, _izde(ARA * i) if Ayar.evren == 64 and HD.has(on + "_govde_0") else Vector2.ZERO)
-		if on == "sahmeran" and Ayar.evren == 64 and i >= HALKA - 3:      # gövde kuyruğa doğru incelir
+		_koy(halkalar[i], on + "_govde_%d" % (i & 1), c - o, _izde(ARA * i) if HD.has(on + "_govde_0") else Vector2.ZERO)
+		if on == "sahmeran" and i >= HALKA - 3:      # gövde kuyruğa doğru incelir
 			halkalar[i].scale *= 0.93 - 0.13 * (i - HALKA + 3)
 	var key := on + ("_bas_%d" % agiz if cene.canli() else "_bas_x")
 	_hd(bas, key, yon.x < 0 if absf(yon.x) > 0.2 or act != "dalis" else _p1.x < _p0.x)
 	bas.position = pos - o
 	bas.rotation = yon.angle()
-	# Doku, çapa ve ölçek bir arada değişir. Önceki fiziğin pozu karışmasın.
-	var hd := Ayar.evren == 64
 	for i in _eklemler.size():
 		var ek := _eklemler[i]
-		if not hd:
-			ek.hide()
-			continue
 		var a := pos if i == 0 else _izde(ARA*i)
 		var b := _izde(ARA*(i+1))
 		var uzak := a.distance_to(b)
@@ -436,30 +433,13 @@ func _ciz_patron() -> void:
 		ek.scale = Vector2((uzak+16.0)/ek.texture.get_width(),46.0/ek.texture.get_height())
 		if ilk:
 			ek.reset_physics_interpolation()
-	var gecis := hd != _son_hd
-	if gecis:
-		_son_hd = hd
-		bas.reset_physics_interpolation()
-		kuyruk.reset_physics_interpolation()
-		for halka in halkalar:
-			halka.reset_physics_interpolation()
 	# sand bursting out
 	if _kum_t >= 0:
-		if hd and is_instance_valid(Parcacik.aktif):
-			kum.hide()
-			if _kum_t == 0 or (gecis and _kum_t < 10):
-				_kum_hd()
-		else:
-			Sprites.show(kum, "kum_%d" % mini(3, _kum_t >> 2))
-			kum.position = Vector2(_kum_x, floor_y + 9.0) - o
-			kum.rotation = 0
-			if gecis or _kum_t == 0:
-				kum.reset_physics_interpolation()
+		if _kum_t == 0 and is_instance_valid(Parcacik.aktif):
+			_kum_hd()
 		_kum_t += 1
 		if _kum_t > 20:
 			_kum_t = -1
-	else:
-		kum.visible = false
 	for pp in parcalar:
 		pp.position = kutu_dunya(kutu[pp]).get_center() - global_position
 		pp.tick(dunya, global_position)
@@ -473,10 +453,10 @@ func _koy(s: Sprite2D, key: String, p: Vector2, arka: Vector2) -> void:
 	s.position = p
 	if arka != Vector2.ZERO:
 		s.rotation = (p + kap.position - arka).angle()
-		if Ayar.evren == 64 and key.begins_with("sahmeran_govde"):      # kesik yüz kuyruğa baksın, arkadaki halka örtsün
+		if key.begins_with("sahmeran_govde"):      # kesik yüz kuyruğa baksın, arkadaki halka örtsün
 			s.rotation += PI
 		# HD dokuda ışık hep üstten kalsın: sola dönen parçayı dikeyde çevir.
-		if HD.has(key) and Ayar.evren == 64 and cos(s.rotation) < 0.0:
+		if HD.has(key) and cos(s.rotation) < 0.0:
 			var t: Texture2D = s.texture
 			s.flip_v = true
 			s.offset.y = HD[key][1] - t.get_height()
@@ -486,7 +466,7 @@ func _koy(s: Sprite2D, key: String, p: Vector2, arka: Vector2) -> void:
 
 # HD dokuyu aynı dünya boyutunda ve aynı dönüş noktasıyla göster.
 func _hd(s: Sprite2D, key: String, ters := false) -> void:
-	if Ayar.evren != 64 or not HD.has(key):
+	if not HD.has(key):
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
 		s.scale = Vector2(OLCEK, OLCEK)
 		Sprites.show(s, key, false, ters)
@@ -507,15 +487,17 @@ func _hd(s: Sprite2D, key: String, ters := false) -> void:
 	s.scale = Vector2.ONE * OLCEK * c[2]
 
 
-# Sabit açılar ve ömürler oyun simülasyonunun rastgele sayı dizisini değiştirmez.
+## Kum püskürmesi: köşeli topaklar yelpaze gibi saçılıp düşer, altından toz bulutu yayılır. Sabit açılar ve ömürler
+## oyun simülasyonunun rastgele sayı dizisini değiştirmez.
 func _kum_hd() -> void:
 	var merkez := Vector2(_kum_x, floor_y - 1.0)
-	var renk := Color("7fd1c3") if on == "sahmeran" else Color("efb36b")
-	var n := 3 if Erisim.sakin() else 9
+	var renk := Color("7fd1c3") if on == "sahmeran" else Color("d9a05c")
+	var n := 5 if Erisim.sakin() else 17
 	for i in n:
 		var u := 2.0 * i / float(n - 1) - 1.0
-		var p := merkez + Vector2(10.0 * u, 0)
-		var v := Vector2(u * 1.65, -1.7 - float((i * 5) % 7) * 0.26)
-		Parcacik.aktif._ekle(p, v, 15 + i % 6, renk, 3, 1.4 + (i % 3) * 0.5)
-		if i % 2 == 0:
-			Parcacik.aktif._ekle(p, v * 0.28, 21, Color(renk, 0.48), 2, 5.5)
+		var hiz := 2.1 + float((i * 5) % 7) * 0.34
+		Parcacik.aktif._ekle(merkez + Vector2(14.0 * u, 0), Vector2(u * 1.7, -hiz * (1.0 - 0.45 * absf(u))), 26 + i * 7 % 13,
+				renk.darkened(0.12 * (i % 3)), 6, 1.5 + float((i * 3) % 5) * 0.55)
+	for i in (3 if Erisim.sakin() else 7):
+		var u := i / 3.0 - 1.0
+		Parcacik.aktif._ekle(merkez + Vector2(16.0 * u, -3.0), Vector2(u * 0.7, -0.35 - 0.2 * (i % 2)), 34 + i * 3, Color(renk.lightened(0.25), 0.42), 2, 8.0 + 2.0 * (i % 3))

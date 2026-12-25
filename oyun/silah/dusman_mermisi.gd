@@ -8,6 +8,8 @@ var dunya
 var hiz := Vector2.ZERO
 var kaynak := "mermi"            # kimin attığı (bot raporu)
 var gumus := false
+var oz := Oz.YOK
+var gor: Array                   # görünüşü: Oz tablosunun satırı
 var _t := 0
 var _parlak: Sprite2D
 var _sprite: Sprite2D
@@ -20,6 +22,7 @@ func kur(d, v: Vector2, k: String) -> void:
 	collision_layer = Katman.bit(Katman.DUSMAN_VURUS)
 	collision_mask = Katman.bit(Katman.ZEMIN)
 	set_meta("sebep", k + " mermisi")
+	gor = Oz.bul(k, d.tema)
 	var cs := CollisionShape2D.new()
 	var sh := CircleShape2D.new()
 	sh.radius = 2.5
@@ -30,15 +33,25 @@ func kur(d, v: Vector2, k: String) -> void:
 	add_child(_sprite)
 	_parlak = Parlak.sprite()
 	add_child(_parlak)
-	body_entered.connect(func(_b): queue_free())
+	body_entered.connect(_soner)
+
+
+func _soner(_b) -> void:
+	Parcacik.kor(global_position, 3, Oz.RENK[oz])
+	queue_free()
 
 
 var _kenar := Vector2.INF
 func _draw() -> void:
+	if _t > 4 and _kendi():
+		Hamle.goster(self, gor[0], Vector2.ZERO, gor[1], hiz.angle())
 	if _kenar.is_finite():
 		var yon := signf(hiz.x)
 		for k in 4:
 			CizHD.blok(self,Rect2(_kenar+Vector2(-yon*k,-k),Vector2(2,2*k+1)),Color("ffba54"))
+
+func _kendi() -> bool:
+	return not gumus and Parlak.ac()
 
 func _physics_process(delta: float) -> void:
 	var yer: Vector2 = global_position-dunya.cam
@@ -50,7 +63,9 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 	_t += 1
 	if _t > 4:
-		position += hiz * delta
+		position += Oz.yol(oz, _t, hiz, delta)
+		if oz != Oz.YOK and _t % 7 == 0 and Ayar.kalite > 0:
+			Parcacik.kor(global_position, 1, Oz.RENK[oz])
 		if kaynak=="boss_asansor_kapisi" and is_instance_valid(dunya.patron) and dunya.patron.has_method("plaka_tutar") and dunya.patron.plaka_tutar(global_position):
 			queue_free()
 			return
@@ -58,17 +73,20 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	if _t <= 4:
-		if Ayar.evren == 64:      # namluda büyüyen parıltı
-			Parlak.goster(_parlak, "dusman_gumus" if gumus else "dusman")
-			_parlak.scale = Vector2.ONE * (0.5 + 0.25 * _t)
-		else:
-			Sprites.show(_sprite, "e_02_2")
-			_parlak.visible = false
+		# namluda büyüyen parıltı
+		Parlak.goster(_parlak, "dusman_gumus" if gumus else "dusman")
+		_parlak.scale = Vector2.ONE * (0.5 + 0.25 * _t)
 		return
-	if Parlak.ac():
+	if _kendi():
+		_parlak.visible = false
+		if _t == 5:
+			Hamle.gorunum(self)
+			queue_redraw()
+	elif Parlak.ac():
 		_sprite.visible = false
 		Parlak.goster(_parlak, "dusman_gumus" if gumus else "dusman")
 		_parlak.scale = Vector2.ONE * (1.0 + 0.12 * sin(_t * 0.6))
 	else:
 		_parlak.visible = false
 		Sprites.show(_sprite, "e_%02x_%d" % [50 if gumus else 49, (_t >> 2) & 3])
+		_sprite.modulate = Oz.RENK[oz] if oz != Oz.YOK else Color.WHITE

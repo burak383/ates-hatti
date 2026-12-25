@@ -13,133 +13,56 @@ extends RefCounted
 ## background and enemy colours. Header line "tema: fabrika".
 const TEMALAR := {
 	"gunbatimi": {"tiles": "res://assets/tiles.tres", "json": "res://assets/tiles.json",
-		"bg": "res://assets/bg", "dusman": "e", "sus_renk": Color(0.93, 0.85, 0.93),
-		"katman": [["gok", 0, 0.0, 0.0], ["daglar", 118, 0.12, 0.1], ["tepeler", 150, 0.3, 0.25]]},
-	"fabrika": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
-		"bg": "res://assets/fabrika/bg", "dusman": "f", "sus_renk": Color(0.8, 0.72, 0.68),
-		"katman": [["gok", 0, 0.0, 0.0], ["daglar", 100, 0.15, 0.1], ["tepeler", 140, 0.35, 0.25]]},
-	# v1.4: city skylines (CraftPix "City Backgrounds" pack the player added),
-	# steel tiles of the factory, ordinary red robots
-	"sehir1": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
-		"bg": "res://assets/sehir/sehir1", "dusman": "", "sus_renk": Color(0.73, 0.77, 0.85),
-		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.18, 0.09], ["4", -84, 0.3, 0.15], ["5", -84, 0.42, 0.2]]},
-	"sehir2": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
-		"bg": "res://assets/sehir/sehir2", "dusman": "", "sus_renk": Color(0.86, 0.81, 0.82),
-		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.15, 0.08], ["4", -84, 0.24, 0.12], ["5", -84, 0.33, 0.16], ["6", -84, 0.42, 0.2]]},
-	"sehir3": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
-		"bg": "res://assets/sehir/sehir3", "dusman": "", "sus_renk": Color(0.79, 0.84, 0.85),
-		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.18, 0.09], ["4", -84, 0.3, 0.15], ["5", -84, 0.42, 0.2]]},
-	"sehir4": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
-		"bg": "res://assets/sehir/sehir4", "dusman": "", "sus_renk": Color(0.89, 0.83, 0.82),
-		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.15, 0.08], ["4", -84, 0.24, 0.12], ["5", -84, 0.33, 0.16], ["7", -84, 0.42, 0.2]]},
-	"sehir5": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
-		"bg": "res://assets/sehir/sehir5", "dusman": "", "sus_renk": Color(0.74, 0.81, 0.86),
-		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.18, 0.09], ["4", -84, 0.3, 0.15], ["5", -84, 0.42, 0.2]]},
-	"sehir6": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
-		"bg": "res://assets/sehir/sehir6", "dusman": "", "sus_renk": Color(0.95, 0.87, 1.0),
-		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.15, 0.08], ["4", -84, 0.24, 0.12], ["5", -84, 0.33, 0.16], ["6", -84, 0.42, 0.2]]},
-	"sehir7": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
-		"bg": "res://assets/sehir/sehir7", "dusman": "", "sus_renk": Color(0.88, 0.83, 0.87),
-		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.18, 0.09], ["4", -84, 0.3, 0.15], ["5", -84, 0.42, 0.2]]},
-	"sehir8": {"tiles": "res://assets/fabrika/tiles.tres", "json": "res://assets/fabrika/tiles.json",
-		"bg": "res://assets/sehir/sehir8", "dusman": "", "sus_renk": Color(0.78, 0.81, 0.84),
-		"katman": [["1", -84, 0.0, 0.0], ["2", -84, 0.06, 0.04], ["3", -84, 0.18, 0.09], ["4", -84, 0.3, 0.15], ["5", -84, 0.42, 0.2]]},
-	# v1.7: level 3 "Proje Magma" - red canyon, the base's steel shaft and the
-	# lava reactor. Layers name the part of the level they belong to (the
-	# header line "bolgeler: kanyon 0, saft 100, reaktor 170" gives the
-	# columns where each part starts); "true" = the layer repeats up and down.
+		"dusman": "e", "sus_renk": Color(0.93, 0.85, 0.93)},
 	# v3.6: level 2 in the CraftPix "Industrial Zone" pack (32-px plates cut
 	# into quarters: "karo32" picks the quarter from the cell's parity)
 	"demir": {"tiles": "res://assets/demir/tiles.tres", "json": "res://assets/demir/tiles.json",
-		"bg": "res://assets/demir/bg", "dusman": "f", "sus_renk": Color(0.78, 0.76, 0.9), "karo32": true,
-		"katman": [["gok", -84, 0.0, 0.0], ["1", -84, 0.04, 0.03], ["2", -84, 0.1, 0.06], ["3", -84, 0.18, 0.09],
-			["4", -84, 0.27, 0.13], ["5", -84, 0.36, 0.17]]},
+		"dusman": "f", "sus_renk": Color(0.78, 0.76, 0.9), "karo32": true},
 	"magma": {"tiles": "res://assets/magma/tiles.tres", "json": "res://assets/magma/tiles.json",
-		"bg": "res://assets/magma/bg", "dusman": "m", "sus_renk": Color(0.95, 0.72, 0.66),
-		"katman": [["kanyon_gok", 0, 0.0, 0.0, "kanyon"], ["kanyon_mesa", 96, 0.08, 0.05, "kanyon"],
-			["kanyon_us", 150, 0.25, 0.12, "kanyon"],
-			["saft_duvar", 0, 0.2, 0.2, "saft", true], ["saft_kiris", 0, 0.45, 0.45, "saft", true],
-			["reaktor_doku", 0, 0.15, 0.15, "reaktor", true], ["reaktor_isik", 120, 0.0, 0.0, "reaktor"]]},
+		"dusman": "m", "sus_renk": Color(0.95, 0.72, 0.66)},
 	# v1.9: level 4 "Neon Şehir" - rooftops at night ("Cyberpunk City 2" pack
 	# the player added), the face of the tower being climbed, the stormy top.
 	# Its big props are animated neon signs and roof tanks (NEON_SUSLAR).
 	"neon": {"tiles": "res://assets/neon/tiles.tres", "json": "res://assets/neon/tiles.json",
-		"bg": "res://assets/neon/bg", "dusman": "n", "sus_renk": Color.WHITE, "suslar": "neon",
-		"katman": [["cati_gok", -80, 0.0, 0.13, "cati"], ["cati_uzak", 80, 0.05, 0.03, "cati"],
-			["cati_orta", 80, 0.15, 0.08, "cati"], ["cati_on", 80, 0.35, 0.16, "cati"],
-			["kule_cephe", 0, 0.3, 0.3, "kule", true], ["kule_kablo", 0, 0.55, 0.55, "kule", true],
-			["zirve_gok", -80, 0.0, 0.13, "zirve"], ["zirve_sehir", 136, 0.04, 0.03, "zirve"]]},
+		"dusman": "n", "sus_renk": Color.WHITE, "suslar": "neon"},
 	# v2.0: levels 5-10 (araclar/grafik/karolar_v2.py, arkaplan_v2.py); each
 	# front has its own soldiers (dusmanlar_v2.py)
 	"buzul": {"tiles": "res://assets/buzul/tiles.tres", "json": "res://assets/buzul/tiles.json",
-		"bg": "res://assets/buzul/bg", "dusman": "k", "sus_renk": Color(0.86, 0.92, 1.0),
-		"katman": [["kar_gok", 0, 0.0, 0.0, "kar"], ["kar_dag", 52, 0.05, 0.03, "kar"],
-			["kar_kaya", 104, 0.14, 0.08, "kar"], ["kar_agac", 92, 0.3, 0.15, "kar"],
-			["us_duvar", 0, 0.3, 0.3, "us", true],
-			["pist_gok", 0, 0.0, 0.0, "pist"], ["pist_hangar", 84, 0.1, 0.05, "pist"]]},
+		"dusman": "k", "sus_renk": Color(0.86, 0.92, 1.0)},
 	"col": {"tiles": "res://assets/col/tiles.tres", "json": "res://assets/col/tiles.json",
-		"bg": "res://assets/col/bg", "dusman": "c", "sus_renk": Color(1.0, 0.93, 0.85),
-		"katman": [["col_gok", 0, 0.0, 0.0, "col"], ["col_kaya", 40, 0.12, 0.06, "col"],
-			["rafineri_gok", 0, 0.0, 0.0, "rafineri"], ["rafineri_kule", 52, 0.16, 0.08, "rafineri"],
-			["depo_boru", 0, 0.3, 0.3, "depo", true],
-			["avlu_gok", 0, 0.0, 0.0, "avlu"], ["avlu_kaya", 40, 0.12, 0.06, "avlu"]]},
+		"dusman": "c", "sus_renk": Color(1.0, 0.93, 0.85)},
 	"orman": {"tiles": "res://assets/orman/tiles.tres", "json": "res://assets/orman/tiles.json",
-		"bg": "res://assets/orman/bg", "dusman": "o", "sus_renk": Color(0.85, 0.95, 0.82),
-		"katman": [["orman_gok", 0, 0.0, 0.0, "orman"], ["orman_uzak", 0, 0.1, 0.05, "orman"],
-			["orman_orta", 0, 0.25, 0.12, "orman"],
-			["bataklik_gok", 0, 0.0, 0.0, "bataklik"], ["bataklik_harabe", 64, 0.12, 0.06, "bataklik"],
-			["lab_duvar", 0, 0.15, 0.08, "lab"], ["lab_tup", 0, 0.3, 0.15, "lab"]]},
+		"dusman": "o", "sus_renk": Color(0.85, 0.95, 0.82)},
 	"tren": {"tiles": "res://assets/tren/tiles.tres", "json": "res://assets/tren/tiles.json",
-		"bg": "res://assets/tren/bg", "dusman": "t", "sus_renk": Color(1.0, 0.9, 0.86),
-		"katman": [["tren_gok", 0, 0.0, 0.0, "", false, 0.15], ["tren_bulut_uzak", 6, 0.0, 0.02, "", false, 0.35],
-			["tren_bulut", 22, 0.0, 0.03, "", false, 0.7], ["tren_tepe", 80, 0.0, 0.05, "", false, 1.2],
-			["tren_direk", 92, 0.0, 0.1, "", false, 5.0], ["tren_ray", 218, 0.0, 0.0, "", false, 7.0]]},
+		"dusman": "t", "sus_renk": Color(1.0, 0.9, 0.86)},
 	"uzay": {"tiles": "res://assets/uzay/tiles.tres", "json": "res://assets/uzay/tiles.json",
-		"bg": "res://assets/uzay/bg", "dusman": "u", "sus_renk": Color(0.9, 0.95, 1.0),
-		"katman": [["ic_duvar", 0, 0.2, 0.1, "ic"],
-			["dis_gok", 0, 0.0, 0.0, "dis"], ["dis_yildiz", 0, 0.03, 0.02, "dis"],
-			["dis_gezegen", 0, 0.06, 0.04, "dis"],
-			["cekirdek_duvar", 0, 0.15, 0.08, "cekirdek"], ["cekirdek_on", 64, 0.35, 0.15, "cekirdek"]]},
+		"dusman": "u", "sus_renk": Color(0.9, 0.95, 1.0)},
 	"cekirdek": {"tiles": "res://assets/cekirdek/tiles.tres", "json": "res://assets/cekirdek/tiles.json",
-		"bg": "res://assets/cekirdek/bg", "dusman": "z", "sus_renk": Color(1.0, 0.85, 0.88),
-		"katman": [["inis_gok", 0, 0.0, 0.0, "inis"], ["inis_kale", 0, 0.08, 0.04, "inis"],
-			["inis_on", 0, 0.2, 0.1, "inis"],
-			["koridor_duvar", 0, 0.12, 0.06, "koridor"], ["koridor_yapi", 64, 0.25, 0.12, "koridor"],
-			["cekirdek_isik", 0, 0.1, 0.1, "cekirdek", true]]},
+		"dusman": "z", "sus_renk": Color(1.0, 0.85, 0.88)},
 	# v3.5, 2. aşama "İstila" (levels 11-20): araclar/grafik/asama2_temalar.py;
 	# the soldiers are the hive's infected (set "x", eye-wasps as drones)
 	"dusus": {"tiles": "res://assets/dusus/tiles.tres", "json": "res://assets/dusus/tiles.json",
-		"bg": "res://assets/dusus/bg", "dusman": "x", "sus_renk": Color(0.7, 0.6, 0.6),
-		"katman": [["dusus_gok", 0, 0.0, 0.0], ["dusus_meteor", 0, 0.02, 0.01, "", false, 0.25], ["dusus_dag", 100, 0.06, 0.03], ["dusus_orman", 126, 0.15, 0.08]]},
+		"dusman": "x", "sus_renk": Color(0.7, 0.6, 0.6)},
 	"karantina": {"tiles": "res://assets/karantina/tiles.tres", "json": "res://assets/karantina/tiles.json",
-		"bg": "res://assets/karantina/bg", "dusman": "x", "sus_renk": Color(0.75, 0.72, 0.85),
-		"katman": [["karantina_gok", 0, 0.0, 0.0], ["karantina_uzak", 98, 0.06, 0.03], ["karantina_bina", 96, 0.15, 0.08], ["karantina_kovan", 92, 0.15, 0.08]]},
+		"dusman": "x", "sus_renk": Color(0.75, 0.72, 0.85)},
 	"kanal": {"tiles": "res://assets/kanal/tiles.tres", "json": "res://assets/kanal/tiles.json",
-		"bg": "res://assets/kanal/bg", "dusman": "x", "sus_renk": Color(0.75, 0.82, 0.7),
-		"katman": [["kanal_duvar", 0, 0.2, 0.1], ["kanal_boru", 10, 0.35, 0.15]]},
+		"dusman": "x", "sus_renk": Color(0.75, 0.82, 0.7)},
 	"batik": {"tiles": "res://assets/batik/tiles.tres", "json": "res://assets/batik/tiles.json",
-		"bg": "res://assets/batik/bg", "dusman": "x", "sus_renk": Color(0.75, 0.9, 0.95),
-		"katman": [["batik_su", 0, 0.05, 0.02], ["batik_kaya", 0, 0.2, 0.1]]},
+		"dusman": "x", "sus_renk": Color(0.75, 0.9, 0.95)},
 	"magara": {"tiles": "res://assets/magara/tiles.tres", "json": "res://assets/magara/tiles.json",
-		"bg": "res://assets/magara/bg", "dusman": "x", "sus_renk": Color(0.85, 0.75, 0.95),
+		"dusman": "x", "sus_renk": Color(0.85, 0.75, 0.95),
 
-		"sus_ozel": { "buz_kaya": Color(0.34, 0.25, 0.47), "kaya_buyuk": Color(0.55, 0.45, 0.68) },
-		"katman": [["magara_bg", 0, 0.05, 0.03], ["magara_orta", 64, 0.2, 0.1]]},
+		"sus_ozel": { "buz_kaya": Color(0.34, 0.25, 0.47), "kaya_buyuk": Color(0.55, 0.45, 0.68) }},
 	"yaban": {"tiles": "res://assets/yaban/tiles.tres", "json": "res://assets/yaban/tiles.json",
-		"bg": "res://assets/yaban/bg", "dusman": "x", "sus_renk": Color(0.8, 0.95, 0.8),
-		"katman": [["yaban_gok", 0, 0.04, 0.02], ["yaban_uzak", 0, 0.12, 0.06], ["yaban_orta", 0, 0.25, 0.12]]},
+		"dusman": "x", "sus_renk": Color(0.8, 0.95, 0.8)},
 	"kalinti": {"tiles": "res://assets/kalinti/tiles.tres", "json": "res://assets/kalinti/tiles.json",
-		"bg": "res://assets/kalinti/bg", "dusman": "x", "sus_renk": Color(1.0, 0.9, 0.8),
-		"katman": [["kalinti_gok", 0, 0.0, 0.0], ["kalinti_uzak", 70, 0.05, 0.03], ["kalinti_kule", 80, 0.1, 0.05], ["kalinti_orta", 92, 0.18, 0.08]]},
+		"dusman": "x", "sus_renk": Color(1.0, 0.9, 0.8)},
 	"asansor": {"tiles": "res://assets/asansor/tiles.tres", "json": "res://assets/asansor/tiles.json",
-		"bg": "res://assets/asansor/bg", "dusman": "x", "sus_renk": Color(0.85, 0.9, 1.0),
-		"katman": [["asansor_gok", 0, 0.0, 0.0], ["asansor_yildiz", 0, 0.02, 0.02], ["asansor_gezegen", 0, 0.05, 0.04], ["asansor_kablo", 0, 0.3, 0.3, "", true]]},
+		"dusman": "x", "sus_renk": Color(0.85, 0.9, 1.0)},
 	"anagemi": {"tiles": "res://assets/anagemi/tiles.tres", "json": "res://assets/anagemi/tiles.json",
-		"bg": "res://assets/anagemi/bg", "dusman": "x", "sus_renk": Color(0.9, 0.75, 0.95),
-		"katman": [["anagemi_duvar", 0, 0.15, 0.1], ["anagemi_yapi", 64, 0.3, 0.15]]},
+		"dusman": "x", "sus_renk": Color(0.9, 0.75, 0.95)},
 	"kalp": {"tiles": "res://assets/kalp/tiles.tres", "json": "res://assets/kalp/tiles.json",
-		"bg": "res://assets/kalp/bg", "dusman": "x", "sus_renk": Color(1.0, 0.7, 0.75),
-		"katman": [["kalp_duvar", 0, 0.1, 0.05], ["kalp_damar", 0, 0.2, 0.1], ["kalp_yapi", 64, 0.3, 0.15]]},
+		"dusman": "x", "sus_renk": Color(1.0, 0.7, 0.75)},
 }
 ## Big props of the neon theme (v1.9): the same letters as the trees and
 ## rocks of the other themes; the 4th value is the number of frames of an
@@ -342,6 +265,9 @@ func _make_scene(name: String) -> Node2D:
 	root.set("yercekimi", str(info.get("yercekimi", "")))
 	# v5.3: "tekne: 42 120:54 dur:262" - river level ridden on a boat
 	root.set("tekne", str(info.get("tekne", "")))
+	# 12.51: çöken köprü, şalterli kapı, karanlık (oyun/dunya/perde3.gd)
+	for k in ["coken", "kapi", "karanlik"]:
+		root.set(k, str(info.get(k, "")))
 	var cam := PackedVector2Array()
 	for item in str(info.get("kamera", "")).split(" ", false):
 		if item.contains(":"):
@@ -718,11 +644,11 @@ func _place_back(layer: TileMapLayer, x: int, y: int) -> void:
 		_put(layer, x, y, "kapi_" + row + col)
 
 
-func _background() -> CanvasLayer:
-	var bg := CanvasLayer.new()
+func _background() -> Node:
+	var bg := Node.new()
 	bg.name = "ArkaPlan"
 	bg.set_script(load("res://game/arka_plan.gd"))
-	# parts of the level: "bolgeler: kanyon 0, saft 100, reaktor 170"
+	# bölümün bölgeleri: "bolgeler: kanyon 0, saft 100, reaktor 170"
 	var zones := []
 	for item in str(info.get("bolgeler", "")).split(",", false):
 		var parts := item.strip_edges().split(" ", false)
@@ -730,21 +656,4 @@ func _background() -> CanvasLayer:
 			zones.append([parts[0], int(parts[1]) * 16])
 	if not zones.is_empty():
 		bg.set_meta("bolgeler", zones)
-	for l in tema.katman:
-		var path: String = tema.bg.path_join("%s.png" % l[0])
-		if not ResourceLoader.exists(path):
-			continue
-		var s := Sprite2D.new()
-		s.name = str(l[0]).capitalize()
-		s.texture = load(path)
-		s.centered = false
-		s.position = Vector2(0, l[1])
-		s.set_meta("hiz", Vector2(l[2], l[3]))
-		if l.size() > 4:
-			s.set_meta("bolge", l[4])
-		if l.size() > 5 and l[5]:
-			s.set_meta("dikey", true)
-		if l.size() > 6:
-			s.set_meta("kayma", float(l[6]))
-		bg.add_child(s)
 	return bg

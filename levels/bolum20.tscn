@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_ollb7"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_y34im"]
-[ext_resource type="Texture2D" path="res://assets/anagemi/bg/anagemi_duvar.png" id="3_aer21"]
-[ext_resource type="Texture2D" path="res://assets/anagemi/bg/anagemi_yapi.png" id="4_f7qem"]
 [ext_resource type="TileSet" path="res://assets/anagemi/tiles.tres" id="5_5ilyd"]
 [ext_resource type="Script" path="res://game/enemy_spawn.gd" id="6_371ht"]
 
@@ -18,19 +16,8 @@ dusman_seti = "x"
 camera_autoscroll = PackedVector2Array()
 camera_stops = PackedVector2Array()
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=1830329331]
+[node name="ArkaPlan" type="Node" parent="." unique_id=1830329331]
 script = ExtResource("2_y34im")
-
-[node name="Anagemi Duvar" type="Sprite2D" parent="ArkaPlan" unique_id=1440602626]
-texture = ExtResource("3_aer21")
-centered = false
-metadata/hiz = Vector2(0.15, 0.1)
-
-[node name="Anagemi Yapi" type="Sprite2D" parent="ArkaPlan" unique_id=1224543691]
-position = Vector2(0, 64)
-texture = ExtResource("4_f7qem")
-centered = false
-metadata/hiz = Vector2(0.3, 0.15)
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=1657440917]
 position = Vector2(0, 6)

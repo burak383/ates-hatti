@@ -4,7 +4,7 @@ extends RefCounted
 const SURE := 32
 
 static func ciz(o: Node2D, id: String, kare: int, sol: bool) -> void:
-	if kare < 0 or kare >= SURE or Ayar.evren != 64 or Erisim.sakin() or Erisim.yumusak() or Erisim.isik_kisik():
+	if kare < 0 or kare >= SURE or Erisim.sakin() or Erisim.yumusak() or Erisim.isik_kisik():
 		return
 	var t := float(kare)/SURE
 	var a := 0.82 * (1.0-smoothstep(0.35,1.0,t))

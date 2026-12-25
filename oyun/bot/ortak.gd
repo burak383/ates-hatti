@@ -32,6 +32,8 @@ static func mermiler(dunya) -> Array:
 static func hiz(e) -> Vector2:
 	if e is DusmanMermisi:
 		return e.hiz / 60.0
+	if e is Hamle:
+		return e.v
 	if e is PatronTemel:
 		return e.vel
 	return e.velocity / 60.0

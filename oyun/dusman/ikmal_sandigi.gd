@@ -167,8 +167,7 @@ func oldu() -> void:
 
 func _ciz() -> void:
 	super._ciz()
-	if Ayar.evren == 64:
-		sprite.hide()
+	sprite.hide()
 
 
 func _sandik_hd() -> void:
@@ -198,8 +197,7 @@ func _sandik_hd() -> void:
 
 
 func _draw() -> void:
-	if Ayar.evren == 64:
-		_sandik_hd()
+	_sandik_hd()
 	var bilgi: Array = SilahIkon.KUTU.get(tur_no, ["normal", Color.WHITE])
 	var renk: Color = bilgi[1]
 	if _durus == "balon":
@@ -215,14 +213,13 @@ func _draw() -> void:
 	var isik := Color(1.0, 0.25, 0.2) if _kilitli else Color(0.35, 1.0, 0.45)
 	if not _kilitli or Erisim.bit(_t, 3) == 0:
 		CizHD.blok(self,Rect2(-2, -14, 4, 2), isik)
-	# içindeki modülün hologramı (titreyerek)
-	if Ayar.evren == 64 or (_t >> 2) % 7 != 0:
-		var hy := -30.0 + sin(_t * 0.09) * 1.5
-		draw_colored_polygon(PackedVector2Array([Vector2(-3, -15), Vector2(3, -15), Vector2(10, hy + 6), Vector2(-10, hy + 6)]),
-			Color(renk, 0.22))
-		draw_circle(Vector2(0, hy), 8.0, Color(0.03, 0.02, 0.06, 0.6))
-		draw_arc(Vector2(0, hy), 8.0, 0, TAU, 16, Color(renk, 0.8), 1.0)
-		SilahIkon.ciz(self, bilgi[0], Vector2(-4.5, hy - 4.5), renk.lightened(0.2), 1.0, false)
+	# içindeki modülün hologramı
+	var hy := -30.0 + sin(_t * 0.09) * 1.5
+	draw_colored_polygon(PackedVector2Array([Vector2(-3, -15), Vector2(3, -15), Vector2(10, hy + 6), Vector2(-10, hy + 6)]),
+		Color(renk, 0.22))
+	draw_circle(Vector2(0, hy), 8.0, Color(0.03, 0.02, 0.06, 0.6))
+	draw_arc(Vector2(0, hy), 8.0, 0, TAU, 16, Color(renk, 0.8), 1.0)
+	SilahIkon.ciz(self, bilgi[0], Vector2(-4.5, hy - 4.5), renk.lightened(0.2), 1.0, false)
 	if _kilitli:
 		Gosterge.Mini.yaz(self, "-", Vector2(-2, -24), Color(1.0, 0.3, 0.25), 1, false)
 

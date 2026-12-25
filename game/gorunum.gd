@@ -20,8 +20,29 @@ const LISTE := [
 	{"id": "kamuflaj", "ad": "KAMUFLAJ", "onek": "pg", "palet": "kamuflaj", "kilit": "magaza", "fiyat": 600},
 	{"id": "mor", "ad": "MOR MUHAFIZ", "onek": "pg", "palet": "mor", "kilit": "bitir"},
 	{"id": "oncu07", "ad": "ÖNCÜ-07", "onek": "o7" if ESKI_ONCU07 else "pg", "palet": "" if ESKI_ONCU07 else "oncu07", "kilit": "magaza", "fiyat": 900},
-	{"id": "kizil", "ad": "KIZIL MUHAFIZ", "onek": "km", "palet": "", "kilit": "zor"},
+	{"id": "kizil", "ad": "KIZIL MUHAFIZ", "onek": "km", "palet": "", "kilit": "zor", "fiyat": 1500},
 ]
+
+## 12.35: kıyafet renkleri (game/kahraman.gdshaderinc): pelerin ve omuz, açık zırh, koyu kumaş, vizör, desen. Alfa: boyanın gücü.
+const KIYAFET := {
+	"komando": {"ton": Color("2c81d5"), "zirh": Color("c9b48e80"), "kumas": Color("4e5a6cb0"), "vizor": Color("ffb347")},
+	"hayalet": {"ton": Color("0f6f78"), "zirh": Color("3d4c5af0"), "kumas": Color("20303cff"), "vizor": Color("3dfff0"), "hale": Color("27dddfc0")},
+	"muhendis": {"ton": Color("e08a1e"), "zirh": Color("f2b83cd0"), "kumas": Color("5b5148c0"), "vizor": Color("ff7a2a")},
+	"mavi": {"ton": Color("187eff")},
+	"kamuflaj": {"ton": Color("8fae52"), "zirh": Color("a3a26af0"), "kumas": Color("56603cd0"), "vizor": Color("ffc24a"), "leke": 1.0},
+	"mor": {"ton": Color("9a4df0"), "zirh": Color("6f6390e0"), "kumas": Color("3f3560d0"), "vizor": Color("ffd84a")},
+	"oncu07": {"ton": Color("f66c1e"), "zirh": Color("4a4d55f0"), "kumas": Color("26272cd0"), "vizor": Color("ffffff")},
+	"kizil": {"ton": Color("e0201c"), "zirh": Color("5a4a4ce0"), "kumas": Color("3a2428d0"), "vizor": Color("ff4a3a")},
+	"cizim": {"ton": Color(1, 1, 1, 0)},      # kendi renkleriyle çizilmiş kahraman: boya yok
+}
+
+
+static func giydir(m: ShaderMaterial, id: String) -> void:
+	var k: Dictionary = KIYAFET.get(id, KIYAFET.mavi)
+	for ad in ["ton", "zirh", "kumas", "vizor", "hale"]:
+		m.set_shader_parameter(ad, k.get(ad, Color(1, 1, 1, 0)))
+	m.set_shader_parameter("leke", k.get("leke", 0.0))
+
 
 ## Doğuş ışık sütunu ve atılma hayaletlerinin rengi: [ışık, hayalet] ("ikinci": iki oyuncu aynı MAVİ'deyse P2).
 const ISIK := {
@@ -139,6 +160,10 @@ static func bul(id: String) -> Dictionary:
 	return LISTE[sira("mavi")]
 
 
+## 12.42: DENE koşusunda satın alınmadan giyilen kahraman
+static var deneme := ""
+
+
 static func sira(id: String) -> int:
 	for i in LISTE.size():
 		if LISTE[i].id == id:
@@ -161,14 +186,17 @@ static func kilit_yazisi(id: String) -> String:
 		"bitir":
 			return "OYUNU BİR KEZ BİTİR" + (" YA DA MAĞAZA" if Satin.gerekli() else "")
 		"zor":
-			return "OYUNU ZOR'DA BİTİR" + (" YA DA MAĞAZA" if Satin.gerekli() else "")
+			return "OYUNU ZOR'DA BİTİR YA DA MAĞAZA"
 	return ""
 
 
 ## Oyuncu `no` (1 / 2) için etkin görünüm: seçili kimlik (kilitliyse MAVİ).
 static func secili(no: int) -> String:
+	if deneme != "" and no == 1:
+		return deneme
 	var id := str(Ayar.gorunum[clampi(no - 1, 0, 1)])
-	return id if ISIK.has(id) and id!="ikinci" and acik_mi(id) else "mavi"
+	# Çevrimiçinde kahramanı iki cihaz da mesajdan alır: buradaki kilide bakılsa iki oyun ayrılırdı.
+	return id if ISIK.has(id) and id!="ikinci" and (Kayit.ag_aktif or acik_mi(id)) else "mavi"
 
 
 ## {id, onek, palet, ikinci, ton}: iki oyuncu aynı görünümdeyse ikincisinin tonu otomatik farklıdır
@@ -213,7 +241,7 @@ static func boya_uygula(m: ShaderMaterial, no: int) -> void:
 
 ## Verilen görünüm kimliğinin paletini yazar (KARAKTER SEÇ önizlemesi için de).
 static func boya_id(m: ShaderMaterial, id: String, ton := 0.0, ikinci := false, palet_acik := true) -> void:
-	m.set_shader_parameter("evren", Ayar.evren)
+	m.set_shader_parameter("evren", 64)
 	m.set_shader_parameter("ikinci", ikinci)
 	m.set_shader_parameter("ton_kaydir", ton)
 	var tablo: Array = PALETLER.get(str(bul(id).palet), [])
@@ -283,10 +311,10 @@ static func portre(no: int) -> Texture2D:
 	return tex
 
 
-## Mağazadan görünüm satın alma. Dönüş: "alindi", "yetmez", "zaten", "" (mağazadan alınmaz).
+## Mağazadan görünüm satın alma (`fiyat`ı olanlar). Dönüş: "alindi", "yetmez", "zaten", "" (mağazadan alınmaz).
 static func satin_al(id: String) -> String:
 	var g := bul(id)
-	if str(g.kilit) != "magaza":
+	if not g.has("fiyat"):
 		return ""
 	if id in Ayar.gorunum_acik or Satin.karakterler_acik():
 		return "zaten"

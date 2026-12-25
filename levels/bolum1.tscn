@@ -2,9 +2,6 @@
 
 [ext_resource type="Script" path="res://game/level.gd" id="1_8ujlu"]
 [ext_resource type="Script" path="res://game/arka_plan.gd" id="2_2mmex"]
-[ext_resource type="Texture2D" path="res://assets/bg/gok.png" id="3_amj4b"]
-[ext_resource type="Texture2D" path="res://assets/bg/daglar.png" id="4_mcw2r"]
-[ext_resource type="Texture2D" path="res://assets/bg/tepeler.png" id="5_v1x5k"]
 [ext_resource type="TileSet" path="res://assets/tiles.tres" id="6_rj03i"]
 [ext_resource type="Texture2D" path="res://assets/cevre/cevre.png" id="7_ghkje"]
 [ext_resource type="Texture2D" path="res://assets/cevre/kaya_kucuk.png" id="8_bneyk"]
@@ -23,25 +20,8 @@ allow_scroll_down = false
 camera_autoscroll = PackedVector2Array(784, 272, 1232, 192, 2160, 160)
 camera_stops = PackedVector2Array()
 
-[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=957117386]
+[node name="ArkaPlan" type="Node" parent="." unique_id=957117386]
 script = ExtResource("2_2mmex")
-
-[node name="Gok" type="Sprite2D" parent="ArkaPlan" unique_id=1188641657]
-texture = ExtResource("3_amj4b")
-centered = false
-metadata/hiz = Vector2(0, 0)
-
-[node name="Daglar" type="Sprite2D" parent="ArkaPlan" unique_id=57320170]
-position = Vector2(0, 118)
-texture = ExtResource("4_mcw2r")
-centered = false
-metadata/hiz = Vector2(0.12, 0.1)
-
-[node name="Tepeler" type="Sprite2D" parent="ArkaPlan" unique_id=2109901593]
-position = Vector2(0, 150)
-texture = ExtResource("5_v1x5k")
-centered = false
-metadata/hiz = Vector2(0.3, 0.25)
 
 [node name="Arka" type="TileMapLayer" parent="." unique_id=1197522549]
 position = Vector2(0, 6)

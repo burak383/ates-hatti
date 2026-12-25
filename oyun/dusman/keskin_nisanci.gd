@@ -40,7 +40,6 @@ var _ates_t := 0         # v5.39: atıştan beri geçen kare (0: atış animasyo
 var _bas_x := 0.0        # doğduğu x; yer değiştirmenin merkezi
 var _hedef_x := INF      # INF: yürümüyor
 var _sarjor := 0
-const Takim := preload("res://oyun/dusman/takim.gd")
 var _geri_adim := 0
 var _yuru_t := 0         # yürümenin kalan karesi (en çok 70)
 
@@ -116,17 +115,28 @@ func davran(delta: float) -> void:
 	_bekle -= 1
 	if _bekle > 0:
 		return
+	if o and not Takim.goruyor(self, hedef_noktasi(o)):
+		# 12.28: duvara sıkmaz; menzilinde oyuncuyu gören bir yer varsa oraya geçer, yoksa bekler.
+		_bekle = 12
+		if _hd and is_on_floor():
+			for x in [-MENZIL, -MENZIL / 2, MENZIL / 2, MENZIL]:
+				var kay: float = _bas_x + x - global_position.x
+				if absf(kay) > 4 and Takim.goruyor(self, hedef_noktasi(o), kay) and Takim.guvenli(self, signf(kay), absf(kay)):
+					_hedef_x = _bas_x + x
+					_yuru_t = 70
+					break
+		return
 	if not dunya.ates_sirasi(self):
 		_bekle = 6
 		return
 	var n: Vector2 = (ATES_NAMLU_SET.get(dunya.dusman_seti, ATES_NAMLU) if _ates_seti else HD_NAMLU) if _hd else NAMLU[f]
 	if _nisan_poz >= 0:
 		n = NISAN_NAMLU_SET[dunya.dusman_seti][_nisan_poz]
-	if _hd and Ayar.evren == 64:
+	if _hd:
 		n = HD64_NAMLU[_nisan_poz]
 	if sol:
 		n.x = -n.x
-	var m := nisanla_ates(global_position + n, 3)
+	var m := nisanla_ates(global_position + n, 3, _kalan % 2 == 0)
 	_tepme = 4 if m else 0
 	if m and _ates_seti:
 		_ates_t = 1

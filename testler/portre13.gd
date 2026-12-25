@@ -16,7 +16,6 @@ func _ready() -> void:
 	var eski := Ayar.gorunum.duplicate()
 	var once := Gorunum.tum_acik
 	Gorunum.tum_acik = true
-	Ayar.evren = 64
 	for a in Gorunum.LISTE:
 		Ayar.gorunum[0] = a.id
 		var rol := "KIZIL" if a.id=="kizil" else "MAVİ"
@@ -31,7 +30,7 @@ func _ready() -> void:
 		var tex := P.doku(rol)
 		dene(tex.get_width()>=256 and tex.get_height()>=256)
 		dene(Rect2(Vector2.ZERO,tex.atlas.get_size()).encloses(tex.region))
-	for n in range(1,22):
+	for n in range(1,28):
 		for kip in ["giris","cikis"]:
 			for s in TelsizKutusu.bolum_satirlari(n,kip,true):
 				if s.kim!="":

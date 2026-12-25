@@ -1,7 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
 uniform sampler2D sahne : hint_screen_texture, filter_nearest, repeat_disable;
-uniform bool arsiv;
 uniform bool ucuz;
 uniform float su[28];
 uniform float kay;
@@ -13,11 +12,7 @@ vec3 parlak(vec2 uv) {
 }
 void fragment(){
 	vec3 c = textureLod(sahne, SCREEN_UV, 0.0).rgb;
-	if(arsiv) {
-		// Sabit palet. Mermi ve platform kenarlarÃ„Â± ÃƒÂ¶zgÃƒÂ¼n ÃƒÂ§ÃƒÂ¶zÃƒÂ¼nÃƒÂ¼rlÃƒÂ¼kte kalÃ„Â±r.
-		vec3 basamak = vec3(5.,5.,4.);
-		c = floor(clamp(c*vec3(1.04,1.01,1.07),0.,1.)*basamak+0.5)/basamak;
-	} else {
+	{
 		vec2 p=SCREEN_UV*vec2(426.,240.);
 		vec2 x=vec2(SCREEN_PIXEL_SIZE.x,0.);
 		vec2 y=vec2(0.,SCREEN_PIXEL_SIZE.y);

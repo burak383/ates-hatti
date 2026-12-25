@@ -60,14 +60,24 @@ static func hazirla(g:Dictionary,gun:int) -> Dictionary:
 			sonuc.aciklama = "%s • Tankı yen."%sonuc.silah
 	if g.id=="arti":
 		sonuc.silah = "Y"
+		if Ayar.acik_bolum>=Hikaye.SON:      # 3. perdenin sonuna gelen bütün hikâyeyi oynar; süreleri ayrı tutulur
+			sonuc.merge({"id":"arti27","adet":Hikaye.SON,"sure":[2700,3860,6950],"aciklama":"27 bölüm, her etapta yeni silah ve süre sınırı."},true)
 	return sonuc
 
 static func sec(i:int) -> Dictionary:
 	return hazirla(LISTE[i],floori(Time.get_unix_time_from_system()/86400.0))
 
+## 12.42: mağazadaki ürünü 60 saniye dene (y_<yetenek> ya da g_<kahraman>). Madalya, kredi ve rekor yok.
+static func deneme(urun: String) -> Dictionary:
+	var g := {"id": "dene", "ad": "DENEME", "bolum": 1, "bas": 0, "hedef": 999, "sure": [60, 60, 60], "aciklama": "", "urun": urun}
+	if urun in ["y_saglam", "y_miras", "y_sogutucu"]:
+		g.silah = "H"
+		g.seviye = 2
+	return g
+
 static func kilit(g:Dictionary) -> int:
-	if g.id=="arti" and not "mor" in Ayar.gorunum_acik:
-		return 22
+	if g.id in ["arti","arti27"]:      # 2. perde bitince
+		return Hikaye.perde_son(2)+1
 	return maxi(g.bolum,g.get("adet",1))
 
 # Madalya harfleri: A altın, G gümüş, B bronz.
@@ -90,11 +100,13 @@ static func sure_yazi(kare: int) -> String:
 # Görev başında gösterilen kural yazısı.
 static func kural_yazi(g: Dictionary) -> String:
 	if g.id=="savun":
-		return "SURVIVE 8 WAVES" if Dil.ingilizce() else "8 DALGAYA DAYAN"
+		return Dil.cevir("8 DALGAYA DAYAN")
 	if g.has("hat"):
-		return "3 ERA LOCKS" if Dil.ingilizce() else "ÜSTTE ÜÇ ÇAĞ KİLİDİ"
+		return Dil.cevir("ÜSTTE ÜÇ ÇAĞ KİLİDİ")
 	if g.id=="diren":
 		return "45 SN DAYAN"
+	if g.id=="dene":
+		return "60 SN DENE"
 	if g.id=="usta":
 		return "ATEŞ ETME • VURULMA"
 	if g.has("adet"):

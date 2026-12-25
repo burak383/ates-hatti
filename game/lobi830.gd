@@ -17,6 +17,7 @@ var bas := 0
 func _ready() -> void:
 	l = get_parent()
 	add_child(f)
+	Sunucu.f = f
 
 func _process(_dt:float) -> void:
 	var simdi := Time.get_ticks_msec()
@@ -135,7 +136,7 @@ func liste(t:String, s:int) -> void:
 		if oturum!=n:
 			return
 		var y := 166+52*i
-		var ad:String = SEMBOL[clampi(int(p.get("avatar",0)),0,5)]+" "+p.name if p is Dictionary else "Oyuncu"
+		var ad:String = SEMBOL[clampi(int(p.get("avatar",0)),0,5)]+" "+AdSuz.goster(p.name) if p is Dictionary else "Oyuncu"
 		if t=="links":
 			ad += (("  •  Oyunda" if p is Dictionary and p.get("game",false) else "  •  Çevrimiçi") if p is Dictionary and absf(Time.get_unix_time_from_system()-float(p.at)/1000.0)<90 else "  •  Çevrimdışı") if iki else "  •  Bekliyor"
 		l._yazi(ad,Rect2(26,y,400,45),17)
@@ -149,10 +150,10 @@ func liste(t:String, s:int) -> void:
 			l._dugme("ENGELİ AÇ",Rect2(641,y,190,44),engel.bind(k,false))
 		elif t=="son":
 			l._dugme("İSTEK GÖNDER",Rect2(435,y,192,44),istek.bind(k))
-			l._dugme("ENGELLE",Rect2(641,y,190,44),engel.bind(k,true))
+			l._dugme("ENGELLE",Rect2(641,y,190,44),engel_sor.bind(t,k,ad))
 		else:
 			l._dugme("SİL" if t=="links" else "RED",Rect2(633,y,85,44),kaldir.bind(t,k))
-			l._dugme("ENGEL",Rect2(726,y,105,44),engel.bind(k,true))
+			l._dugme("ENGEL",Rect2(726,y,105,44),engel_sor.bind(t,k,ad))
 		i += 1
 	if s>0:
 		l._dugme("‹ ÖNCEKİ",Rect2(26,335,240,44),liste.bind(t,s-3))
@@ -251,7 +252,7 @@ func kur(kim:String,herkes:=false) -> void:
 				var p = await f.oku("players/"+veri)
 				if n!=oturum:
 					return
-				var ad:String = SEMBOL[clampi(int(p.get("avatar",0)),0,5)]+" "+p.name if p is Dictionary else "Oyuncu"
+				var ad:String = SEMBOL[clampi(int(p.get("avatar",0)),0,5)]+" "+AdSuz.goster(p.name) if p is Dictionary else "Oyuncu"
 				l._yazi(ad+" katılmak istiyor.",Rect2(26,230,406,46),20)
 				l._dugme("KABUL ET",Rect2(26,296,390,55),func(): kabul = true,true)
 				l._dugme("REDDET",Rect2(440,296,390,55),menu)
@@ -361,6 +362,7 @@ func profil() -> void:
 	l._dugme("ENGELLENENLER",Rect2(435,270,395,52),liste.bind("blocks",0))
 	l._dugme("MENÜ",Rect2(26,335,390,46),menu)
 	l._dugme("HESABI SİL",Rect2(435,335,395,46),sil_onay)
+	l.bilgi.text = "Adın öteki oyunculara görünür. Hakaret ve uygunsuz ad yasaktır."
 
 func sil_onay() -> void:
 	ekran("ÇEVRİMİÇİ HESABI SİL")
@@ -396,12 +398,27 @@ func kaydet() -> void:
 	if ad.length()<2:
 		l.bilgi.text = "En az iki karakter gir."
 		return
+	if not AdSuz.temiz(ad):
+		l.bilgi.text = "Bu ad kullanılamaz. Başka bir ad seç."
+		return
 	f.ad = ad
 	f.sakla()
 	var n := oturum
 	var ok := await f.nabiz()
 	if n==oturum:
 		menu("Profilin kaydedildi." if ok else f.hata)
+
+func engel_sor(t:String,k:String,ad:String) -> void:
+	oturum += 1
+	ekran("OYUNCUYU ENGELLE")
+	l._yazi(ad,Rect2(26,123,800,42),21)
+	l._yazi("Seni bir daha bulamaz, istek ve davet gönderemez.",Rect2(26,174,800,42),19)
+	l._dugme("VAZGEÇ",Rect2(26,274,255,54),liste.bind(t,0),true)
+	l._dugme("ENGELLE",Rect2(300,274,255,54),engel.bind(k,true))
+	l._dugme("BİLDİR VE ENGELLE",Rect2(574,274,257,54),func():
+		AdSuz.bildir(k,ad)
+		engel(k,true))
+	l.bilgi.text = "Bildirim: "+AdSuz.DESTEK
 
 func engel(k:String,acik:bool) -> void:
 	var n := oturum
@@ -432,7 +449,7 @@ func genel(s:=0) -> void:
 				a.append(k)
 	var i := 0
 	for k in a.slice(s,s+4):
-		l._dugme("%s   •   BÖLÜM %d   ›   KATIL"%[d[k].name,d[k].level],Rect2(26,120+53*i,805,46),katil.bind(k,""))
+		l._dugme("%s   •   BÖLÜM %d   ›   KATIL"%[AdSuz.goster(d[k].name),d[k].level],Rect2(26,120+53*i,805,46),katil.bind(k,""))
 		i += 1
 	if s>0:
 		l._dugme("‹ ÖNCEKİ",Rect2(26,338,245,44),genel.bind(s-4))
@@ -541,24 +558,32 @@ func dogrudan(n:int,yol:String) -> bool:
 		await get_tree().process_frame
 	return false
 
-func aktar(n:int,son:int) -> bool:
-	if f.test:
+# `cabuk`: sunucuya iki kez ulaşılamazsa bırakır (kurtarma başka yolu dener); eşi beklerken bırakmaz.
+func aktar(n:int,son:int,cabuk:=false) -> bool:
+	if f.test and not OS.get_cmdline_user_args().has("--sunucu-adres"):
 		return false
-	while oturum==n and Time.get_ticks_msec()<son:
+	var red := 0
+	while oturum==n and Time.get_ticks_msec()<son and not (cabuk and red>1):
 		if kanal:
 			kanal.close()
-		if not await f.oturum() or oturum!=n:
+		if await f.oturum() and oturum==n:
+			var w := Aktar.new()
+			kanal = w
+			red += 1
+			if w.kur(ev,oda,f.token):
+				while n==oturum and Time.get_ticks_msec()<son:
+					w.poll()
+					if w.hazir and not w.hata:
+						return true
+					if w.ws.get_ready_state()==WebSocketPeer.STATE_OPEN:
+						red = 0
+					if w.get_connection_status()==MultiplayerPeer.CONNECTION_DISCONNECTED:
+						break
+					await get_tree().process_frame
+		elif oturum!=n or not cabuk:
 			return false
-		var w := Aktar.new()
-		kanal = w
-		if w.kur(ev,oda,f.token):
-			while n==oturum and Time.get_ticks_msec()<son:
-				w.poll()
-				if w.hazir and not w.hata:
-					return true
-				if w.get_connection_status()==MultiplayerPeer.CONNECTION_DISCONNECTED:
-					break
-				await get_tree().process_frame
+		else:
+			red += 1
 		await get_tree().create_timer(1.0).timeout
 	return false
 
@@ -585,7 +610,7 @@ func hazirlik(kazandi:bool) -> void:
 		l._dugme("BÖLÜM ›",Rect2(298,217,248,53),bolum_sec)
 		l._dugme("ZORLUK ›",Rect2(558,217,272,53),zor_sec)
 		l._dugme("TEKRAR OYNA" if tur>0 else "GÖREVİ BAŞLAT",Rect2(295,294,255,58),baslat,true).name = "Basla"
-		if kazandi and l.bolum<21:
+		if kazandi and l.bolum<Hikaye.SON:
 			l._dugme("SONRAKİ BÖLÜM",Rect2(561,294,268,58),ileri)
 	l._dugme("HAZIRIM",Rect2(26,294,257,58),hazir_degistir,true).name = "Hazir"
 	l.bilgi.text = ("Cloudflare • " if aktarim else "P2P • ")+"İki oyuncu da hazır olduğunda ev sahibi başlatır."
@@ -599,7 +624,7 @@ func hazirlik(kazandi:bool) -> void:
 	duyur()
 
 func ileri() -> void:
-	if kazanildi and l.bolum<21 and not Satin.kilitli(l.bolum+1):
+	if kazanildi and l.bolum<Hikaye.SON and not Satin.kilitli(l.bolum+1):
 		l.bolum += 1
 		kazanildi = false
 		l.panel.get_node("Basla").text = "DEVAM ET"
@@ -611,7 +636,7 @@ func ileri() -> void:
 
 func bolum_sec() -> void:
 	var yeni:int = l.bolum+1
-	l.bolum = yeni if yeni<=mini(Ayar.acik_bolum,21) and not Satin.kilitli(yeni) else 1
+	l.bolum = yeni if yeni<=mini(Ayar.acik_bolum,Hikaye.SON) and not Satin.kilitli(yeni) else 1
 	kazanildi = false
 	hazirim = false
 	diger_hazir = false
@@ -667,11 +692,11 @@ func ekip_adim(an:int) -> void:
 		if not d[0] is String or not d[1] is float or not d[2] is bool or not d[3] is float or not d[4] is float:
 			continue
 		son_girdi = an
-		diger_ad = d[0].left(16)
+		diger_ad = AdSuz.goster(d[0])
 		diger_kisi = clampi(int(d[1]),0,2)
 		var ayni:bool = l.bolum==int(d[3]) and zorluk==int(d[4])
 		if not ev and not ayni:
-			l.bolum = clampi(int(d[3]),1,21)
+			l.bolum = clampi(int(d[3]),1,Hikaye.SON)
 			zorluk = clampi(int(d[4]),0,2)
 			hazirim = otomatik
 			duyur()
@@ -700,18 +725,69 @@ func oyuna() -> void:
 	if ev:
 		l._baglandi(2)
 
+# Kopan oyunu sürdürür. İki taraf aktarma sunucusunda bir iki saniyede buluşur; sunucuya ulaşılamıyorsa doğrudan bağlantı
+# yeni tanımlarla (rooms/<oda>/yeni) baştan kurulur. Oyuncu çıkana ya da tek başına sürene kadar denenir.
 func kurtar(n:int) -> void:
-	var son := Time.get_ticks_msec()+30000
-	var ok := await aktar(n,son)
-	if n!=oturum:
+	while n==oturum and l.donuyor:
+		aktarim = await aktar(n,Time.get_ticks_msec()+60000,true)
+		if n!=oturum:
+			return
+		if not aktarim and not await yeniden(n):
+			continue
+		if n!=oturum:
+			return
+		l.ag = kanal
+		kanal = null
+		l.devam_et()
 		return
-	if not ok:
-		l.bitir("30 saniye içinde bağlantı geri gelmedi.",false)
-		return
-	aktarim = true
-	l.ag = kanal
-	kanal = null
-	l.devam_et()
+
+var yeni_no := 0.0
+
+func yeniden(n:int) -> bool:
+	if OS.has_feature("android") and not OS.has_feature("64"):
+		await get_tree().create_timer(1.0).timeout
+		return false
+	var es := Es.new()
+	var son := Time.get_ticks_msec()+20000
+	var bakis := 0
+	var yol := "rooms/"+oda+"/yeni"
+	if not es.kur(ev,f.test):
+		await get_tree().create_timer(1.0).timeout
+		return false
+	kanal = es
+	var no := float(Crypto.new().generate_random_bytes(4).decode_u32(0)) if ev else 0.0
+	var yollandi := false
+	var alindi := false
+	while n==oturum and Time.get_ticks_msec()<son and not es.hata:
+		if not yollandi and es.hazir() and (ev or alindi):
+			if not (await f.yaz(yol,{"no":no,"offer":es.tanim()}) if ev else await f.yaz(yol+"/answer",es.tanim())) or n!=oturum:
+				break
+			yollandi = true
+			yeni_no = no
+		if not alindi and (yollandi or not ev):
+			var cevap := await f.istek(yol)
+			if n!=oturum or not cevap.ok:      # internet yok: önce aktarma yeniden denensin
+				break
+			var v = cevap.data
+			if v is Dictionary and (v.get("no")==no and v.has("answer") if ev else v.get("no",yeni_no)!=yeni_no and not v.has("answer")):
+				no = v.no
+				if not es.al(v.answer if ev else v.offer):
+					break
+				alindi = true
+			else:
+				await get_tree().create_timer(0.5).timeout
+		if alindi and yollandi and es.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED:
+			return true
+		if not ev and yollandi and Time.get_ticks_msec()>bakis:
+			bakis = Time.get_ticks_msec()+1500
+			if await f.oku(yol+"/no")!=no:       # ev sahibi yeni tanım yazdı, eskisini bekleme
+				break
+		es.poll()
+		await get_tree().process_frame
+	es.close()
+	if n==oturum:
+		await get_tree().create_timer(0.5).timeout
+	return false
 
 func oda_cek(yol:String) -> void:
 	await RenderingServer.frame_post_draw

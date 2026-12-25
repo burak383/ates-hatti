@@ -21,7 +21,7 @@ var veri := {}
 var zaman := 0
 
 static func _d(tr: String,en: String) -> String:
-	return en if Dil.ingilizce() else tr
+	return Dil.iki(tr, en)
 
 static func bugun() -> int:
 	return floori(Time.get_unix_time_from_system()/86400.0)
@@ -152,7 +152,7 @@ func _yenile() -> void:
 	_y(0,_d("GÜNLÜK GÖREVLER","DAILY MISSIONS"),76,9,MAVI,135)
 	_y(1,Time.get_date_string_from_unix_time(g.yerel_gun*86400)+" UTC",348,9,GRI,135)
 	_y(2,"<",33,40,MAVI)
-	_y(3,"%d / 3   •   %s   •   %d SN"%[tip+1,g.ad,g.sure[2]] if not Dil.ingilizce() else "%d / 3   •   %s   •   %d S"%[tip+1,g.ad,g.sure[2]],213,34,SARI,291)
+	_y(3,"%d / 3   •   %s   •   %d SN"%[tip+1,g.ad,g.sure[2]],213,34,SARI,291)
 	_y(4,g.aciklama,213,49,Color.WHITE,298)
 	_y(5,">",393,40,MAVI)
 	_y(6,_d("BU CİHAZ","THIS DEVICE")+"   •   "+str(g.oyuncular)+"P   •   "+Dil.cevir(Ayar.ad()),213,71,MAVI)

@@ -23,6 +23,7 @@ const TANIM := {
 	"ilk_kan": {"ad": "İLK HURDA", "aciklama": "Makine ordusu ilk kaybını verdi.", "simge": "normal"},
 	"asama1": {"ad": "FİŞİ ÇEKTİK", "aciklama": "Demir Zihin artık düşünemiyor.", "simge": "lazer", "gizli": true},
 	"asama2": {"ad": "KOVAN DAĞILDI", "aciklama": "İstilaya son noktayı koydun.", "simge": "sahin", "gizli": true},
+	"perde3": {"ad": "NÖBET DEVRALINDI", "aciklama": "Öteki Dünya'yı da uyandırdın.", "simge": "sahin", "gizli": true},
 	"alisveris": {"ad": "ALIŞVERİŞ TERAPİSİ", "aciklama": "Savaşın da bir maliyeti var.", "simge": "hizli_ates"},
 	"silahsiz": {"ad": "SİLAHSIZLANDIRMA", "aciklama": "Patronu parçalarına ayırdın.", "simge": "roket"},
 	"bes_parca": {"ad": "BEŞ PARÇA, TEK SIR", "aciklama": "Saklanan bütün izleri buldun.", "simge": "lazer", "gizli": true},
@@ -76,7 +77,11 @@ const TANIM := {
 	"zor": {"ad": "ZOR YOLDAN", "aciklama": "ZOR zorlukta bir bölüm bitir.", "simge": "alev"},
 	"puan100k": {"ad": "YÜZ BİN", "aciklama": "Bir oyunda 100.000 puan topla.", "simge": "hizli_ates"},
 	"puan500k": {"ad": "YARIM MİLYON", "aciklama": "Bir oyunda 500.000 puan topla.", "simge": "hizli_ates"},
+	"ilk_zihin": {"ad": "ZİHNE KARŞI YALIN AYAK", "aciklama": "İlk Zihin'i iki aşamada da hiç vurulmadan yen.", "simge": "kalkan"},
+	"karanlik": {"ad": "GÖZÜ KARANLIĞA ALIŞIK", "aciklama": "Işıksız Kuyu'yu en az A notuyla bitir.", "simge": "lazer"},
 	"zirve": {"ad": "ZİRVEDE", "aciklama": "En iyiler listesinde 1. ol.", "simge": "sahin"},
+	"duzen_yap": {"ad": "MİMAR", "aciklama": "Kendi bölümünü yap ve bitir.", "simge": "kalkan"},
+	"duzen_paylas": {"ad": "SIRA SENDE", "aciklama": "Bir bölümünü paylaş.", "simge": "gudumlu"},
 }
 
 ## Steam entegrasyonu YOK; ileride başarım kimliklerini Steamworks adlarına eşlemek için.
@@ -84,6 +89,9 @@ const STEAM := {
 	"ilk_kan": "ACH_ILK_KAN",
 	"asama1": "ACH_ASAMA1",
 	"asama2": "ACH_ASAMA2",
+	"perde3": "ACH_PERDE3",
+	"ilk_zihin": "ACH_ILK_ZIHIN",
+	"karanlik": "ACH_KARANLIK",
 	"alisveris": "ACH_ALISVERIS",
 	"silahsiz": "ACH_SILAHSIZ",
 	"bes_parca": "ACH_BES_PARCA",
@@ -138,10 +146,12 @@ const STEAM := {
 	"puan100k": "ACH_PUAN100K",
 	"puan500k": "ACH_PUAN500K",
 	"zirve": "ACH_ZIRVE",
+	"duzen_yap": "ACH_DUZEN_YAP",
+	"duzen_paylas": "ACH_DUZEN_PAYLAS",
 }
 
 const SILAH_SAYISI := 8              # normal hariç: H Y L A G R Z B
-const BOLUM_SAYISI := 21
+const BOLUM_SAYISI := Hikaye.SON
 const SILAH_ID := {1: "s_hizli", 2: "s_yayilim", 3: "s_lazer", 4: "s_alev", 5: "s_gudumlu", 6: "s_roket",
 	7: "s_simsek", 8: "s_sekme"}
 const DRON_ID := ["dron_s", "dron_k", "dron_a"]
@@ -193,6 +203,8 @@ static func kontrol(s, ad: String, veri) -> Array:
 		"siralama":
 			if int(veri) == 1:
 				ac.append("zirve")
+		"duzen_yap", "duzen_paylas":
+			ac.append(ad)
 		"harcama":
 			ac.append("alisveris")
 		"silahsiz":
@@ -243,8 +255,14 @@ static func kontrol(s, ad: String, veri) -> Array:
 				ac.append("nehir")
 				if int(v.get("nehir", 1)) == 0:
 					ac.append("kuru_ayak")
-			if n == 11:
+			if n == Hikaye.perde_son(1):
 				ac.append("asama1")
+			if n == 26 and str(v.get("derece", "")) in ["A", "S"]:
+				ac.append("karanlik")
+			if n == Hikaye.SON:
+				ac.append("perde3")
+				if v.get("son_patron_hasarsiz", false):
+					ac.append("ilk_zihin")
 			if int(ist.get("vurulma", 1)) == 0:
 				ac.append("hasarsiz")
 			if v.get("patron_hasarsiz", false):

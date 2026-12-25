@@ -31,7 +31,7 @@ const MEKANIK := ["asansor", "yatay_platform", "bant", "pres"]
 ## v5.4: derecenin "öldürülen / doğan" oranına girmeyenler (mermiler, süsler, engeller)
 const SAYILMAZ := ["grenade", "shockwave", "tank_mermisi", "akbaba_fuze", "kaya_tasi", "kutuk", "dal",
 	"kulube", "weapon_item", "flying_capsule", "zehir_gazi", "gaz_bacasi", "alev_jeti", "elektrik_zemin",
-	"kiris", "soldier_generator", "grenade_generator"]
+	"kiris", "soldier_generator", "grenade_generator", "patron_hamle"]
 
 # v5.19: bölüm açılırken betikleri henüz sahnede olmasa da önceden yüklenen
 # türler (ilk doğuşta yükleme takılması olmasın; ayrıca bkz. OnYukleyici).
@@ -71,6 +71,8 @@ func sogutma_basardi(o) -> void:
 	if not Ayar.isi_sistemi or tamam:
 		return
 	ustalik += 1
+	if gucler:
+		gucler.sogudu(o)
 	if ustalik % 3 != 0:
 		yazi("SOĞUTMA %d/3" % (ustalik % 3), o.global_position + Vector2(0,-56), Color("8ae0ff"))
 		return
@@ -82,6 +84,9 @@ func sogutma_basardi(o) -> void:
 		hud.not_goster("ÜST GEÇİT AÇILDI  +300" if ustalik == 3 and gecit_sayisi > 0 else "USTALIK KALKANI  +300")
 
 
+var coken := ""                     # 12.51 başlıkları (perde3.gd)
+var kapi := ""
+var karanlik := ""
 var tekne_tanim := ""               # v5.3: "tekne: 42 120:54 dur:262" (nehir bölümü)
 var tekne: Tekne = null             # nehirde binilen tekne
 var nehir: Nehir = null             # nehrin suyu (çizim + düşme sınırı)
@@ -141,6 +146,7 @@ var _kalabalik := 0                 # o karedeki ekranda bulunan kalabalık tür
 var dogan := 0                      # v5.4: doğan (öldürülebilir) düşman sayısı (derece için)
 var nehre_dusme := 0                # v5.5: başarımlar için
 var _patron_vurulma := -1           # patron gelince kaç kez vurulmuştu
+var _son_patron_vurulma := -1       # aynısı, yalnız bölüm sonu patronu için
 var hit_log: FileAccess = null      # --vurulma-log
 
 
@@ -169,11 +175,11 @@ const PARCA_YUKSEK := 76.0
 
 # v5.28: ZIRHLI ARAÇ. Bölüm no -> aracın konum oranı (_arac_yerlestir, düz bir
 # zemin arar). arac_etkin test botu için kapatılır.
-const ARAC_BOLUM := { 2: 0.14, 6: 0.1, 9: 0.22, 13: 0.12, 17: 0.08, 18: 0.1, 20: 0.18 }
+const ARAC_BOLUM := { 2: 0.14, 6: 0.1, 9: 0.22, 13: 0.12, 17: 0.08, 18: 0.1, 20: 0.18, 24: 0.1, 27: 0.16 }
 static var arac_etkin := true
 
 # v5.29: ARKA PLAN HEDEFİ (ArkaTopcu). Bölüm no -> kulelerin konum oranları.
-const ARKA_HEDEF_BOLUM := { 6: [0.3, 0.68], 7: [0.4], 13: [0.45], 17: [0.35, 0.7], 18: [0.3, 0.72] }
+const ARKA_HEDEF_BOLUM := { 6: [0.3, 0.68], 7: [0.4], 13: [0.45], 17: [0.35, 0.7], 18: [0.3, 0.72], 23: [0.3, 0.7], 25: [0.4] }
 
 # v5.21: ARCADE puan çarpanı. carpan_acik iken puan_ekle puanı çarpanla
 # büyütür; düşman öldükçe CARPAN_ADIM artar (en çok CARPAN_SINIR), oyuncu
@@ -189,6 +195,7 @@ var meydan := { }
 var meydan_neden := ""
 var yan_hat
 var mevzi
+var gucler: KosuGuc = null          # RASTGELE KOŞU: alınan güçler (öteki modlarda null)
 var _maraton_iskele := INF
 
 
@@ -234,6 +241,17 @@ func _zemin_v554_uygula() -> void:
 		var td2 := tiles.get_cell_tile_data(c)
 		adlar[c] = str(td2.get_custom_data("ad")) if td2 else ""
 	tiles.tile_set = ts
+	_banka = banka
+	_banka_sid = sid
+	_banka_doldur(hucreler, adlar)
+
+
+var _banka := {}      # v554 dolgu plakaları (boş: bölümün zemini eski atlasta)
+var _banka_sid := 0
+
+
+## `hucreler`in dolgu karolarını bankadan seçer; `adlar` o sütunlardaki bütün karoların adı.
+func _banka_doldur(hucreler: Array, adlar: Dictionary) -> void:
 	for c in hucreler:
 		var bilgi := _zemin_sinif(adlar[c])
 		if bilgi.is_empty():
@@ -247,11 +265,11 @@ func _zemin_v554_uygula() -> void:
 				d += 1
 				yy -= 1
 			satir = (d - 1) & 1
-		var liste: Array = banka[bilgi[0]]
+		var liste: Array = _banka[bilgi[0]]
 		var plaka: Array = liste[_zemin_hash(c.x >> 1, c.y - satir, 1 if bilgi[0] == "k" else 0) % liste.size()]
 		var kol: int = (c.x & 1) if bilgi[1] == 2 else bilgi[1]
 		var hc2: Array = plaka[satir * 2 + kol]
-		tiles.set_cell(c, sid, Vector2i(int(hc2[0]), int(hc2[1])))
+		tiles.set_cell(c, _banka_sid, Vector2i(int(hc2[0]), int(hc2[1])))
 
 
 static func _zemin_dolgu_adi(ad: String) -> bool:
@@ -288,7 +306,7 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 	name = "Dunya"
 	for ozellik in ["bolum_adi", "alt_baslik", "muzik", "boss_muzik", "tema", "dusman_seti", "end_x",
 			"allow_scroll_down", "asit", "hava", "kaygan", "yercekimi", "start_lives",
-			"camera_autoscroll", "camera_stops"]:
+			"camera_autoscroll", "camera_stops", "coken", "kapi", "karanlik"]:
 		if ozellik in sahne:
 			set(ozellik, sahne.get(ozellik))
 	if "tekne" in sahne:
@@ -319,12 +337,6 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 	var arka := get_node_or_null("Arka") as CanvasItem
 	if arka:
 		arka.modulate = Color(0.72, 0.7, 0.78)
-		# v5.37: iç mekân tuğla duvarının sert dikey kenarı kırık kenara çevrilir (yalnız görsel)
-		# v5.38: demir ve cekirdek temalarında duvar karoları SD dokusuyla örtülür (kırık kenar
-		# cekirdek'te doku renkleriyle ArkaDoku içinden çizilir); doku yoksa eski yol
-		# HD görünümde ikisinin yerini duvar64.gdshader alır (Cevre64._duvar)
-		if Ayar.evren != 64 and not (tema in ["demir", "cekirdek"] and ArkaDoku.uygula(arka as TileMapLayer, tema)):
-			ArkaKenar.uygula(arka as TileMapLayer)
 	fizik.oku(tiles, get_node_or_null("Lav") as TileMapLayer, tir)
 	gw = fizik.gw
 	gh = fizik.gh
@@ -395,10 +407,11 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 	fiz.name = "Fizik"
 	add_child(fiz)
 	fizik.kur(fiz, asit)
-	for sira in fizik.titrek_siralari():
+	for sira in Perde3.parcala(self, fizik.titrek_siralari()):
 		var tp := TitrekPlatform.new()
 		tp.kur(self, sira)
 		fiz.add_child(tp)
+	Perde3.kur(self, fiz)
 	aktorler = Node2D.new()
 	aktorler.name = "Aktorler"
 	add_child(aktorler)
@@ -456,11 +469,6 @@ func _ready() -> void:
 	# Oyunun kendi seçtiği yerleşimler (bölüm dosyaları değişmedi).
 	_siperleri_yerlestir()
 	preload("res://oyun/dunya/cevre64.gd").new().kur(self)
-	var ufuk = preload("res://oyun/dunya/ufuk.gd").new()
-	ufuk.name = "Ufuk"
-	ufuk.d = self
-	ufuk.z_index = -2
-	add_child(ufuk)
 	if DisplayServer.get_name()!="headless":
 		cevre_izleri = preload("res://oyun/dunya/izler.gd").new()
 		cevre_izleri.kur(self)
@@ -473,9 +481,13 @@ func _ready() -> void:
 		mevzi = preload("res://oyun/dunya/sefer.gd").new()
 		add_child(mevzi)
 		mevzi.kur(self)
+	elif gucler:
+		mevzi = KosuOda.new()
+		add_child(mevzi)
+		mevzi.kur(self)
 	_arac_yerlestir()
 	_arka_hedef_yerlestir()
-	if meydan.is_empty() and bolum_no>=1 and bolum_no<=21:
+	if meydan.is_empty() and bolum_no>=1 and bolum_no<=Hikaye.SON:
 		var takip = preload("res://oyun/dunya/takip.gd").new()
 		takip.d = self
 		takip.name = "Takip"
@@ -489,6 +501,7 @@ func _ready() -> void:
 		add_child(isik)
 		isik.kur(self)
 		add_child(Parcacik.new())
+	Perde3.isik(self)
 	if not tirmanma.is_empty():
 		var md := Merdivenler.new()
 		add_child(md)
@@ -506,7 +519,7 @@ func _ready() -> void:
 	# hava: birden çok tür ";" ile ("yaprak 0:92; yagmur 92:168")
 	for tanim in hava.split(";", false):
 		if tanim.strip_edges() != "":
-			if tanim.strip_edges().begins_with("tipi") or tanim.strip_edges().begins_with("firtina"):
+			if tanim.strip_edges().begins_with("tipi") or tanim.strip_edges().begins_with("firtina") or tanim.strip_edges().begins_with("bora"):
 				_tipi_kur(tanim.strip_edges())
 			var hv := Hava.new()
 			add_child(hv)
@@ -521,7 +534,7 @@ func _ready() -> void:
 		var eg := EgitimGorevleri.new()
 		hud.add_child(eg)
 		eg.kur(self)
-	Ses.studyo.ortam(bolum_no,Ayar.evren)
+	Ses.studyo.ortam(bolum_no,Ayar.evren_modu)
 	Ses.song(muzik)
 	Isitma.yap(self)       # v5.62: ilk kullanımda takılma yapan ses / doku / ışık yüklemeleri bölüm başında
 
@@ -569,7 +582,7 @@ func donma(kare: int, neden := "", siradan := false) -> void:
 	if siradan:
 		# v5.62: telefonda sıradan ölüm donması yok: hızlı ardışık atışlarda (art arda ölümler) görüntü
 		# her ~10 karede 2 kare donup kayma takılıyordu; ekran hızı yüksekken daha da belirgin.
-		if (OS.has_feature("mobile") or Dokunmatik.kullanilabilir()) and not OS.has_environment("ATES_ESKI_DONMA"):
+		if (Kayit.ag_aktif or OS.has_feature("mobile") or Dokunmatik.kullanilabilir()) and not OS.has_environment("ATES_ESKI_DONMA"):
 			return
 		if pf - _siradan_son < SIRADAN_ARA or donma_kare > 0:
 			return
@@ -648,6 +661,8 @@ func _physics_process(delta: float) -> void:
 	_bot_us = Time.get_ticks_usec() - simdi
 	for i in oyuncular.size():
 		var g: Girdi = girdiler[i]
+		if FotoModu.aktif:
+			continue
 		if g.yeni_basildi(Girdi.START):
 			if oyuncular[i].canli():
 				duraklat(not duraklatildi)
@@ -668,7 +683,7 @@ func _physics_process(delta: float) -> void:
 	kamera.guncelle(delta)
 	_dusmanlari_dogur()
 	_bayraklari_isle()
-	if frame == 320 and meydan.is_empty() and bolum_no == 1 and hud and Ayar.isi_sistemi and ustalik < 3:
+	if frame == 320 and meydan.is_empty() and bolum_no == 1 and hud and Ayar.isi_sistemi and ustalik < 3 and not egitim:
 		hud.not_goster("YEŞİLDE ATEŞ ET  •  3 SOĞUTMA İLE ÜST GEÇİT")
 	if frame == 170 and ipucu != "" and hud:
 		hud.not_goster(ipucu)
@@ -857,6 +872,8 @@ func meydan_bitir(basari: bool, neden := "") -> void:
 ## Oyuncu vuruldu (test botu raporu).
 func oyuncu_vuruldu(o, sebep: String, olumcul: bool) -> void:
 	vurulma += 1
+	if is_instance_valid(patron) and patron is PatronTemel and patron.evre == 1:
+		patron.isabet_etti()
 	carpan = 1.0    # ARCADE: vurulunca çarpan x1'e döner
 	GeriBildirim.oyuncu_vuruldu(self, o, olumcul)    # v5.32: sarsıntı + titreşim
 	donma(4, "oyuncu_vuruldu")                       # v5.35: 4 karelik donma
@@ -881,6 +898,14 @@ func isinla(nokta: Vector2, o = null) -> void:
 	o._konum_tazele()
 	o.dm.gec("oyun")
 	kamera.baslat(Vector2(nokta.x - Kamera.TAKIP_X, nokta.y - 18.0 - Kamera.UST))
+
+
+## Mola menüsünün düğmesi: devam, foto, menu
+func mola_sec(id: String) -> void:
+	if id == "foto":
+		FotoModu.ac(get_viewport().get_parent(), self)
+	else:
+		mola_bitir(id == "menu")
 
 
 func mola_bitir(menuye: bool) -> void:
@@ -957,6 +982,11 @@ func sonraki_icin() -> Dictionary:
 ## v5.5: patronla dövüşüldü ve o sırada hiç vurulmadı mı?
 func patron_hasarsiz() -> bool:
 	return _patron_vurulma >= 0 and vurulma == _patron_vurulma
+
+
+## 12.51: yalnız bölüm sonu patronunda (iki aşamalıysa ikisinde de).
+func son_patron_hasarsiz() -> bool:
+	return _son_patron_vurulma >= 0 and vurulma == _son_patron_vurulma
 
 
 ## v5.33: oyuncu `no`'nun sayacını artırır (atis, isabet, oldurulen, vurulma, olum).
@@ -1183,6 +1213,8 @@ func dusman_mermisi(p: Vector2, hiz: Vector2, kaynak: String, gumus := false) ->
 	m.position = p
 	m.kur(self, hiz * Ayar.mermi_carpani(), kaynak)
 	m.gumus = gumus
+	m.oz = Oz.YOK if gumus else m.gor[2]
+	m.set_meta("oz", m.oz)
 	m.add_to_group("dusman_mermisi")
 	aktorler.add_child.call_deferred(m)
 	return m
@@ -1211,11 +1243,12 @@ static func nisanli_hiz(from: Vector2, hedef: Vector2, sinif: int) -> Vector2:
 	return Vector2(v.x * signf(d.x if d.x != 0 else 1.0), v.y * signf(d.y if d.y != 0 else 1.0))
 
 
-func en_yakin_oyuncu(p: Vector2):
+## `gorunen`: görünmez oyuncular (Hayalet) sayılmaz.
+func en_yakin_oyuncu(p: Vector2, gorunen := false):
 	var en = null
 	var mesafe := INF
 	for o in oyuncular:
-		if not o.canli():
+		if not o.canli() or gorunen and o.gorunmez > 0.0:
 			continue
 		var d: float = o.global_position.distance_squared_to(p)
 		if d < mesafe:
@@ -1272,6 +1305,8 @@ func patron_geldi(b) -> void:
 	Olcum.bellek(bolum_no, "patron", frame)
 	if _patron_vurulma < 0:
 		_patron_vurulma = vurulma
+	if _son_patron_vurulma < 0 and b.tur.begins_with("boss_"):
+		_son_patron_vurulma = vurulma
 	for e in get_tree().get_nodes_in_group("dusman"):
 		if e != b and not e.patron and not e.olu and not e.can.zirhli and not e.has_method("al"):
 			e.patla()
@@ -1329,8 +1364,7 @@ func ara_patron_bitti(b) -> void:
 func patlama(p: Vector2, buyuk := false, arac := false) -> void:
 	if cevre_izleri!=null:
 		cevre_izleri.patla(p,buyuk)
-	if buyuk and has_node("Ufuk"):
-		get_node("Ufuk").sars(p)
+	if buyuk:
 		for yol in get_tree().get_nodes_in_group("ust_gecit"):
 			yol.darbe(p)
 	var e := Patlama.new()
@@ -1446,6 +1480,8 @@ func puan_ekle(n: int) -> void:
 	puan += n
 	if carpan_acik and carpan >= Dunya.CARPAN_SINIR:
 		Skor.olay("carpan5")
+	if gucler:
+		return                          # koşuda tek can var, puan can vermez
 	var adim := Ayar.ekstra_can()
 	for i in puan / adim - once / adim:
 		ses("extra_life")
@@ -1550,8 +1586,13 @@ func tipi_k(x: float) -> float:
 	return g
 
 
+var patron_itme := Callable()      # 12.26: patronun iten / çeken alanı (hamle.gd `itme`)
+
+
 ## Rüzgârın oyuncuya kattığı yatay hız (px/s, eksi = sola).
 func ruzgar(x: float, kare: int, yerde: bool) -> float:
+	if patron_itme.is_valid():
+		return patron_itme.call(x)
 	if tipi_bolge.is_empty():
 		return 0.0
 	var g := tipi_guc(kare)

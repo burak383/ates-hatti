@@ -1,14 +1,17 @@
-## v4.0: the game's languages. The scripts are written in Turkish; with
-## English chosen (AYARLAR > DİL / LANGUAGE) every text drawn by Yazi passes
-## through `cevir`: the exact text from assets/dil/en.json, else a pattern
-## ("BÖLÜM %d", "%s PATLADI!": the %s part is translated too), else line by
-## line, else a comma list item by item. A text not found stays Turkish.
+## Oyunun dilleri. Betikler Türkçe yazılır; başka dil seçiliyse Yazi'nin çizdiği her metin `cevir`den geçer:
+## assets/dil/<dil>.json içinde birebir metin, yoksa kalıp ("BÖLÜM %d", "%s PATLADI!": %s de çevrilir), yoksa satır satır,
+## yoksa virgüllü liste öğe öğe. Dilde olmayan metin İngilizcesiyle, o da yoksa Türkçe kalır (`eksik` listesine girer).
 class_name Dil
 extends RefCounted
 
+## Seçilebilir diller; Ayar.dil -> menüde görünen ad.
+const ADLAR := {"tr": "TÜRKÇE", "en": "ENGLISH", "de": "DEUTSCH", "fr": "FRANÇAIS", "es": "ESPAÑOL", "it": "ITALIANO", "pt": "PORTUGUÊS", "ja": "日本語", "ko": "한국어", "ru": "РУССКИЙ", "ar": "العربية"}
+
 static var _tablo := {}
 static var _desenler: Array = []       # [RegEx, key, english]
-static var _yuklu := false
+static var _yuklu := ""               # tablodaki dil
+static var eksik := {}                 # çevirisi bulunamayan metinler (yalnız editörde toplanır, testler/menu_tur.gd yazar)
+static var _cikan := {}                # çeviri sonucu: yeniden sorulursa eksik sayılmaz
 
 ## v5.53: dokunmatik denetimler görünürken ipuçları klavye/kol tuşları yerine ekrandaki
 ## düğmeleri anlatır. Dokunmatik katman (Dokunmatik) görünürlüğü değişince `dokunmatik_ayarla`
@@ -85,20 +88,18 @@ static func _dok(s: String) -> String:
 
 
 static func _yukle() -> void:
-	_yuklu = true
-	var yol := "res://assets/dil/en.json"
-	if not FileAccess.file_exists(yol):
-		return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(yol))
-	if not d is Dictionary:
-		return
-	_tablo = d
-	for k in d:
+	_yuklu = Ayar.dil
+	_tablo = {}
+	_desenler = []
+	for d in ["en", Ayar.dil]:
+		var j = JSON.parse_string(FileAccess.get_file_as_string("res://assets/dil/%s.json" % d))
+		if j is Dictionary:
+			_tablo.merge(j, true)
+	for k in _tablo:
 		if "%d" in k or "%s" in k:
-			var desen := "^" + _kacir(k).replace("%d", "(-?\\d+)").replace("%s", "(.+?)") + "$"
 			var r := RegEx.new()
-			if r.compile(desen) == OK:
-				_desenler.append([r, k, d[k]])
+			if r.compile("^" + _kacir(k).replace("%d", "(-?\\d+)").replace("%s", "(.+?)") + "$") == OK:
+				_desenler.append([r, k, _tablo[k]])
 
 
 static func _kacir(s: String) -> String:
@@ -111,6 +112,51 @@ static func _kacir(s: String) -> String:
 	return out
 
 
+## 12.26: Label, Button ve LineEdit metinleri (ağ ekranları) motorun çeviri yolundan dil tablosuna bakar.
+class Ceviri extends Translation:
+	func _get_message(kaynak: StringName, _baglam: StringName) -> StringName:
+		var r := Dil._cevir(String(kaynak))
+		if Ayar.dil == "ar" and r != String(kaynak):
+			r = "\u2067" + r + "\u2069"          # denetimler soldan sağa dizilir, içindeki cümle sağdan sola
+		return &"" if r == String(kaynak) else StringName(r)
+
+
+static var _ceviri: Ceviri
+
+
+static func denetimler() -> void:
+	if _ceviri:
+		TranslationServer.remove_translation(_ceviri)
+	_ceviri = Ceviri.new()
+	_ceviri.locale = Ayar.dil
+	TranslationServer.add_translation(_ceviri)
+	TranslationServer.set_locale(Ayar.dil)
+	# seçim sayfasında bütün dillerin adı okunur: iki yazı da yedekte durur, seçili dil önce
+	var yedek: Array[Font] = []
+	for d: String in (["ko", "ja"] if Ayar.dil == "ko" else ["ja", "ko"]):
+		yedek.append(load("res://assets/yazi/cjk_%s.otf" % d))
+	yedek.append(load("res://assets/yazi/kiril.ttf"))
+	yedek.append(load("res://assets/yazi/arapca.ttf"))
+	for f: Font in [Yazi.HD_FONT, Gosterge.HUD_FONT, HudHD.F_PIKSEL, ThemeDB.fallback_font]:
+		f.fallbacks = yedek
+	DisplayServer.window_set_title("Ateş Hattı" if turkce() else "Line of Fire")
+
+
+## Japonca, Korece, Arapça ve Rusça: yazı her görünümde HD çizilir, harfleri assets/yazi/cjk_<dil>.otf, arapca.ttf ve kiril.ttf taşır (araclar/grafik/yazi_cjk.py).
+static func genis() -> bool:
+	return Ayar.dil in ["ja", "ko", "ar", "ru"]
+
+
+## Cihazın dili bizde varsa o, yoksa İngilizce.
+static func cihaz() -> String:
+	var d := OS.get_locale_language()
+	return d if ADLAR.has(d) else "en"
+
+
+static func turkce() -> bool:
+	return Ayar.dil == "tr"
+
+
 static func ingilizce() -> bool:
 	return Ayar.dil == "en"
 
@@ -120,6 +166,8 @@ static func cevir(s: String) -> String:
 	if s == "":
 		return s
 	var r := _cevir(s)
+	if OS.has_feature("editor") and r != s:
+		_cikan[r] = true
 	if dokunmatik:
 		return r
 	if "\n" in r:
@@ -130,12 +178,22 @@ static func cevir(s: String) -> String:
 	return TusIpucu.uygula(r)
 
 
+## 12.48: iki dilli tablolar (telsiz, hat adları, final): Türkçesi anahtardır; öteki dillerin tablosunda yoksa İngilizcesi.
+static func iki(tr: String, en: String) -> String:
+	if turkce():
+		return tr
+	if ingilizce():
+		return en
+	var c := _cevir(tr)
+	return c if c != tr else en
+
+
 static func _cevir(s: String) -> String:
 	if dokunmatik:
 		s = _dok(s)
-	if not ingilizce():
+	if turkce():
 		return s
-	if not _yuklu:
+	if _yuklu != Ayar.dil:
 		_yukle()
 	if _tablo.has(s):
 		return _tablo[s]
@@ -188,4 +246,6 @@ static func _cevir(s: String) -> String:
 			ogeler[j] = c
 		if degisti2:
 			return ", ".join(ogeler)
+	if OS.has_feature("editor") and s.length() > 2 and s.to_lower() != s.to_upper() and not _cikan.has(s):
+		eksik[s] = true
 	return s

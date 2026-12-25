@@ -315,7 +315,9 @@
   },
   "boss_kanal_yiyici": {
    "klasor": [],
-   "aile": []
+   "aile": [
+    "solucan"
+   ]
   },
   "boss_kovan_cekirdegi": {
    "klasor": [
@@ -386,10 +388,107 @@
    "aile": [],
    "kare": 154
   },
-  "kaya_tasi": {
+  "ara_uy_avci": {
    "klasor": [
-    "res://assets/craftpix/iri"
+    "res://assets/v57/patron/avci_gemisi"
    ],
+   "aile": [],
+   "kare": 176
+  },
+  "ara_uy_kapici": {
+   "klasor": [
+    "res://assets/v57/patron/kovan_muhafizi"
+   ],
+   "aile": [],
+   "kare": 146
+  },
+  "ara_uy_firtina": {
+   "klasor": [
+    "res://assets/v57/patron/savas_gemisi"
+   ],
+   "aile": [],
+   "kare": 200
+  },
+  "ara_uy_gok": {
+   "klasor": [
+    "res://assets/v57/patron/karakoncolos"
+   ],
+   "aile": [],
+   "kare": 134
+  },
+  "ara_uy_salyangoz": {
+   "klasor": [
+    "res://assets/v57/patron/dev_salyangoz"
+   ],
+   "aile": [
+    "salyangoz"
+   ],
+   "kare": 136
+  },
+  "ara_uy_taht": {
+   "klasor": [
+    "res://assets/v57/patron/son_muhafiz"
+   ],
+   "aile": [],
+   "kare": 146
+  },
+  "boss_uy_tepegoz": {
+   "klasor": [
+    "res://assets/v57/patron/tepegoz"
+   ],
+   "aile": [],
+   "kare": 188
+  },
+  "boss_uy_yurutec": {
+   "klasor": [
+    "res://assets/v57/patron/yuruyen_kovan"
+   ],
+   "aile": [],
+   "kare": 154,
+   "poz": "kusatma_yuruteci"
+  },
+  "boss_uy_yildirim": {
+   "klasor": [
+    "res://assets/v57/patron/yorunge_lazeri"
+   ],
+   "aile": [],
+   "kare": 248,
+   "poz": "yildirim_topu"
+  },
+  "boss_uy_arcura": {
+   "klasor": [
+    "res://assets/v57/patron/arcura"
+   ],
+   "aile": [],
+   "kare": 176
+  },
+  "boss_uy_karanlik": {
+   "klasor": [
+    "res://assets/v57/patron/derin_kraken"
+   ],
+   "aile": [],
+   "kare": 208
+  },
+  "boss_uy_zihin": {
+   "klasor": [
+    "res://assets/v57/patron/demir_zihin",
+    "res://assets/v57/patron/demir_zihin_hasar",
+    "res://assets/v57/patron/kovan_zihni"
+   ],
+   "aile": [],
+   "kare": 208,
+   "poz": "ilk_zihin"
+  },
+  "boss_uy_birlesen": {
+   "klasor": [
+    "res://assets/v57/patron/kovan_zihni",
+    "res://assets/v57/patron/kovan_zihni_hasar"
+   ],
+   "aile": [],
+   "kare": 208
+  },
+  "kaya_tasi": {
+   "klasor": [],
    "aile": []
   },
   "shockwave": {
@@ -405,6 +504,10 @@
    "aile": [
     "akbaba"
    ]
+  },
+  "patron_hamle": {
+   "klasor": [],
+   "aile": []
   },
   "kutuk": {
    "klasor": [],

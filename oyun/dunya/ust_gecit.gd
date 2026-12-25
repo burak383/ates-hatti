@@ -172,47 +172,4 @@ func _hd_ciz() -> void:
 
 
 func _draw() -> void:
-	if Ayar.evren==64:
-		_hd_ciz()
-		return
-	if kisa:
-		# Duvar arkasında açılan ikmal odası, giriş alttan tek yönlü.
-		draw_rect(Rect2(0,-47,genislik,47),Color("101630be"))
-		for x in [0,genislik-5]:
-			draw_rect(Rect2(x,-47,5,47),Color("27425b"))
-			draw_rect(Rect2(x,-46,2,46),Color("678b97"))
-		draw_rect(Rect2(0,-48,genislik,3),LACIVERT)
-		draw_rect(Rect2(26,-45,44,1),TURKUAZ)
-		for j in 4:
-			draw_rect(Rect2(10+j*6,-32,4,3),Color("ffcc65") if not alindi else LACIVERT)
-	draw_rect(Rect2(0,0,genislik,7),LACIVERT)
-	draw_rect(Rect2(0,0,genislik,2),TURKUAZ)
-	for x in range(0, genislik, 16):
-		draw_rect(Rect2(x,6,2,5),Color("192f43"))
-		draw_rect(Rect2(x+1,4,1,1),Color("e1eafb"))
-		if x % 48 == 0:
-			for h in range(9):
-				var u := x + 2 + int(h/3)
-				draw_rect(Rect2(u,7+h,1,1), Color("477548") if dunya.bolum_no%3==1 else Color("304157"))
-				if h in [3,7] and dunya.bolum_no%3==1:
-					draw_rect(Rect2(u-2,7+h,3,2),Color("72ac58"))
-		draw_rect(Rect2(x+1,2,14,3),Color("31586a"))
-		draw_rect(Rect2(x+2,2,7,1),Color("abfff1"))
-		draw_rect(Rect2(x+4,6,8,2),Color("126674"))
-		draw_rect(Rect2(x+5,6,6,1),TURKUAZ)
-	if catlak>=0:
-		for x in range(4,genislik,16):
-			for b in range(1+(36-catlak)/5):
-				draw_rect(Rect2(x+int(b/2)%2,b,2,1),LACIVERT)
-	for x in [10,19]:
-		for i in 5:
-			draw_rect(Rect2(x+i,-6+i,2,2),TURKUAZ)
-			draw_rect(Rect2(x-i,-6+i,2,2),TURKUAZ)
-	if not alindi:
-		for i in range(-7,8):
-			var w := 7-absi(i)
-			draw_rect(Rect2(genislik-32-w,-14+i,2*w+1,1),LACIVERT)
-			if w > 1:
-				draw_rect(Rect2(genislik-31-w,-14+i,2*w-1,1),Color("ffb640"))
-		draw_rect(Rect2(genislik-33,-17,2,7),Color.WHITE)
-		draw_rect(Rect2(genislik-35,-15,6,2),Color.WHITE)
+	_hd_ciz()

@@ -29,6 +29,12 @@
 ## (f = adım çevrimi başına katsayı), "c" ölümde çökme ilerlemesi (0..1),
 ## "y" ölümde yalpa (sin(t) x çökmenin ortasında en güçlü). k yoksa: f varsa
 ## "t", yoksa "s" ("olum" pozunda "c").
+##
+## 12.30: katı parça. Kemiğin "parca" kutuları [x0, y0, x1, y1] örgüden ayrılır, gövdenin
+## altına çizilir ve bükülmeden kemiğin ekseninde döner: namlu, çatal, taret başı. "aralik": en az ve en çok
+## açı (derece); parça bu aralıkta oyuncuya ya da `nisan` açısına döner. "hasar": bağlı parçanın sırası;
+## parça yok olunca namlu düşer.
+## Tabloları araclar/grafik/hd_oto/pozlar.py (PARCA) yazar.
 class_name IskeletSerit
 extends Serit
 
@@ -76,10 +82,44 @@ var _haz_poz := "hazirla"
 var _sald_t := 99.0             # saldırı başlayalı beri süre
 var _sald_tut := 0.0
 var _isabet_h := 0.0
-var _isabet_artik := 0.0
 var _isabet_v := 0.0
 var _son_parla := 0
 var _olum_t := 0.0
+var _sag := 0                   # duran parça sayısı: azalınca gövde sersemler
+
+var _sald_a := 0.0
+
+# 12.28: son iki 60 Hz pozu (dönüş, x, y, sx, sy; kemik sayısı kadar) ve ikincil hareket
+const DONUS := 7                # sağa sola dönüş süresi (kare)
+const BAKIS := {"bas": 0.24, "kafa": 0.14, "kule": 0.16, "goz": 0.12, "yuz": 0.08, "burun": 0.08, "kubbe": 0.05, "beyin": 0.05}
+## yumuşak kemikler: adın başı -> [yay, sönüm, savrulma]
+const YUMUSAK := {"anten": [130.0, 5.0, 0.9], "boynuz": [160.0, 6.0, 0.8], "dal": [150.0, 9.0, 0.5], "dok": [140.0, 9.0, 0.6],
+	"alt": [120.0, 8.0, 0.6], "etek": [200.0, 10.0, 0.4], "lob": [260.0, 14.0, 0.4], "kuyruk": [130.0, 8.0, 0.6], "uc": [220.0, 14.0, 0.5],
+	"yumruk": [420.0, 24.0, 0.4], "kol": [420.0, 25.0, 0.35], "tufek": [600.0, 34.0, 0.2], "kanat": [320.0, 14.0, 0.25],
+	"bas": [520.0, 30.0, 0.25], "kafa": [520.0, 30.0, 0.2], "mizrak": [420.0, 20.0, 0.3], "lamba": [200.0, 7.0, 0.6]}
+var _poz_simdi: PackedFloat32Array
+var _poz_once: PackedFloat32Array
+var _ivme := Vector2.ZERO       # bu karedeki hız değişimi (birim/kare)
+var _ivme_v := Vector2.ZERO
+var _bakis := 0.0
+var _egim := 0.0
+var _egim_kemik := 0
+var _egim_k := 1.0
+var _donus := 0
+var _son_sola := -1
+var nisan := INF                 # katı parçaların tutacağı açı (derece, öne ve aşağı artı); INF: oyuncuyu izle
+var _aralik: PackedVector2Array  # kemik başına açı sınırı (radyan); ZERO: nişan almaz
+var _nisan: PackedFloat32Array
+var _ezme := 0.0
+var _ezme_once := 0.0
+var _ezme_v := 0.0
+var _bakis_k: PackedFloat32Array
+var _yay_k: PackedFloat32Array
+var _yay_c: PackedFloat32Array
+var _yay_it: PackedFloat32Array
+var _yay_x: PackedFloat32Array
+var _yay_v: PackedFloat32Array
+var _yonler: PackedVector2Array
 
 # kemik başına birikim
 var _r: PackedFloat32Array
@@ -111,7 +151,8 @@ static func isit(folder: String, frame_size: int) -> void:
 	var t := Olcum.basla()
 	var s := IskeletSerit.new(folder, frame_size, 1.0, Vector2.ZERO)
 	s._kur_dugumler()
-	s._orgu(_dizin(folder))
+	if not PozOrgu.var_mi(folder):
+		s._orgu(_dizin(folder))
 	s.free()
 	Olcum.bitir("ISIT orgu " + folder.get_file(), t, 0.5)
 
@@ -191,12 +232,24 @@ func _kemikleri_kur() -> void:
 		_kemik_mutlak.append(h)
 		_ebeveyn_i.append(_kemik_ad.find(ebeveyn) if ebeveyn != "" and bul.has(ebeveyn) else -1)
 		mutlak.append(h)
-	var n := _kemikler.size()
-	_r.resize(n)
-	_px.resize(n)
-	_py.resize(n)
-	_sx.resize(n)
-	_sy.resize(n)
+		var aci := deg_to_rad(float(k.get("aci", 90.0)))
+		_yonler.append(Vector2(cos(aci), sin(aci)))
+		_bakis_k.append(BAKIS.get(k["ad"], 0.0))
+		var ar: Array = k.get("aralik", [0.0, 0.0])
+		_aralik.append(Vector2(deg_to_rad(ar[0]), deg_to_rad(ar[1])))
+		var yay := [0.0, 0.0, 0.0]
+		for on_ek in YUMUSAK:
+			if str(k["ad"]).begins_with(on_ek):
+				yay = YUMUSAK[on_ek]
+		_yay_k.append(yay[0])
+		_yay_c.append(yay[1])
+		_yay_it.append(yay[2])
+		if k["ad"] in ["govde", "gogus"] and ebeveyn != "":
+			_egim_kemik = _kemikler.size() - 1
+		if k["ad"] == "palet":
+			_egim_k = 0.0           # raydaki ve paletli gövde öne yatmaz
+	for dizi in [_r, _px, _py, _sx, _sy, _yay_x, _yay_v, _nisan]:
+		dizi.resize(_kemikler.size())
 
 
 func _pozlari_derle() -> void:
@@ -236,8 +289,12 @@ func _pozlari_derle() -> void:
 const ZIRH := preload("res://game/zirh05.gd")
 var _zirh: Node2D
 var _zirh_no := -1
-var _hd08 := false
 var _kabartma: ShaderMaterial
+var _takili := false            # kemiğe takılı düğüm var
+var boya := Color.TRANSPARENT   # 12.51: uyanmış patronun gövde rengi (a: karışım payı, 0: özgün renk)
+var boya_isik := Color.WHITE
+var cizim_adi := ""            # 12.57: iskeleti ve kutuları eskisinden alan patronun kendi çizimi (assets/hd/poz/<ad>)
+var _cizim: PozOrgu             # 12.28: çizilmiş pozları olan patronun HD gövdesi
 
 ## Geçerli klasörün Idle karesinden örgüyü ve kemik ağırlıklarını kurar.
 func _yukle(k: String) -> void:
@@ -252,14 +309,33 @@ func _yukle(k: String) -> void:
 	elif once >= 0:
 		_zirh.kapat()
 		_poli.material = null
-	_hd08 = Ayar.evren == 64
+	var poz := cizim_adi if cizim_adi else k
+	if _cizim and not is_same(PozOrgu.oku(poz), _cizim.v):      # hasarlı klasör aynı kuklayı sürdürür
+		_cizim.queue_free()
+		_cizim = null
+	if _cizim == null and _zirh_no >= 0 and PozOrgu.var_mi(poz):
+		_cizim = PozOrgu.new()
+		_ic.add_child(_cizim)
+		_ic.move_child(_cizim, _poli.get_index())
+		_cizim.kur(poz, _kemik_ad, capa.x)
+		for p in _isik.values():
+			p.hide()
+	_poli.visible = _cizim == null
+	for dizi in [_kb_bas, _kb_bit, _kb_etki, _kb_ag, _kb_parca, _agirlik_onb]:
+		dizi.clear()
 	if _zirh_no < 0:
-		if _hd08 and not _kabartma:
+		if not _kabartma:
 			_kabartma = ShaderMaterial.new()
 			_kabartma.shader = preload("res://game/kabartma08.gdshader")
-		_poli.material = _kabartma if _hd08 else null
-	_poli.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if _hd08 or _veri.get("filtre", "dogrusal") == "dogrusal" else CanvasItem.TEXTURE_FILTER_NEAREST
+		_poli.material = _kabartma
+	_poli.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if boya.a > 0.0:
+		for m in [_poli.material] + (_cizim._gor.map(func(g): return g.material) if _cizim else []):
+			m.set_shader_parameter("uyanis", Vector4(boya.r, boya.g, boya.b, boya.a))
+			m.set_shader_parameter("uyanis_isik", Vector3(boya_isik.r, boya_isik.g, boya_isik.b))
 	anim = ""
+	if _cizim:
+		return
 	var o := _orgu(k)
 	if o.is_empty():
 		_poli.polygon = PackedVector2Array()
@@ -292,12 +368,12 @@ func _isik_donat(p: Polygon2D) -> void:
 		p.add_bone(p.get_path_to(_kemikler[i]), o["agirlik"][i])
 
 
-## HD patron atlasının dosya adı (ZIRH.tip sırası).
+## HD patron atlasının dosya adı (ZIRH.tip sırası). Çizilmiş pozu olan patronlar PozOrgu'dan çizilir.
 static func atlas_adi(tip: int) -> String:
 	if tip >= 17:
 		return ["doga09","arac09","zihin09"][(tip-17)/4]
 	if tip >= 8:
-		return "kovan07" if tip >= 12 and tip < 16 else "organik07"
+		return "kovan07"
 	return "patron06" if tip >= 4 else "zirh05"
 
 
@@ -329,43 +405,50 @@ func _orgu(k: String) -> Dictionary:
 
 
 func _orgu_uret(img: Image, tex: Texture2D, tam := false) -> Dictionary:
+	_kemik_sabitleri()
 	var g := int(_veri.get("izgara", 8))
 	var w := img.get_width()
 	var h := img.get_height()
-	var nx := ceili(float(w) / g)
-	var ny := ceili(float(h) / g)
-	var idx := PackedInt32Array()
-	idx.resize((nx + 1) * (ny + 1))
-	idx.fill(-1)
+	var xs := range(0, w, g) + [w]
+	var ys := range(0, h, g) + [h]
 	var pts := PackedVector2Array()
 	var polys: Array = []
-	for cy in ny:
-		for cx in nx:
-			if not tam and not _hucre_dolu(img, cx * g, cy * g, g):
+	var satir: Array[PackedFloat32Array] = []      # köşe -> kemik ağırlıkları
+	# katı parçalar önce: gövdenin altında kalırlar
+	for q in _kb_parca:
+		var k: Rect2 = q[0]
+		if _kati(k.position + Vector2(-1, 1)) < 0:
+			k = k.grow_side(SIDE_LEFT, 3.0)      # gövdenin altına uzanır: dönünce dipte boşluk açılmaz
+		var n := pts.size()
+		pts.append_array([k.position, Vector2(k.end.x, k.position.y), Vector2(k.position.x, k.end.y), k.end])
+		polys.append_array([PackedInt32Array([n, n + 1, n + 2]), PackedInt32Array([n + 1, n + 3, n + 2])])
+		for i in 4:
+			satir.append(_tek_kemik(q[1]))
+		xs.append_array([q[0].position.x, k.end.x])
+		ys.append_array([k.position.y, k.end.y])
+	xs.sort()
+	ys.sort()
+	var idx := {}
+	for cy in ys.size() - 1:
+		for cx in xs.size() - 1:
+			var yer := Rect2(xs[cx], ys[cy], xs[cx + 1] - xs[cx], ys[cy + 1] - ys[cy])
+			if not yer.has_area() or not tam and not _hucre_dolu(img, xs[cx], ys[cy], g) or _kati(yer.get_center()) >= 0:
 				continue
-			var koseler := [Vector2i(cx, cy), Vector2i(cx + 1, cy), Vector2i(cx, cy + 1), Vector2i(cx + 1, cy + 1)]
 			var v: Array = []
-			for q in koseler:
-				var s: int = q.y * (nx + 1) + q.x
-				if idx[s] < 0:
-					idx[s] = pts.size()
-					pts.append(Vector2(mini(q.x * g, w), mini(q.y * g, h)))
-				v.append(idx[s])
+			for q in [yer.position, Vector2(yer.end.x, yer.position.y), Vector2(yer.position.x, yer.end.y), yer.end]:
+				if not idx.has(q):
+					idx[q] = pts.size()
+					pts.append(q)
+					satir.append(_yumusak_agirlik(q))
+				v.append(idx[q])
 			polys.append(PackedInt32Array([v[0], v[1], v[2]]))
 			polys.append(PackedInt32Array([v[1], v[3], v[2]]))
-	var nb: int = _veri.get("kemikler", []).size()
-	var duz := PackedFloat32Array()
-	duz.resize(pts.size() * nb)
-	for vi in pts.size():
-		var wv := _agirlik_hesapla(pts[vi])
-		for bi in nb:
-			duz[vi * nb + bi] = wv[bi]
 	var agirlik: Array = []
-	for bi in nb:
+	for bi in _kb_etki.size():
 		var w_k := PackedFloat32Array()
 		w_k.resize(pts.size())
 		for vi in pts.size():
-			w_k[vi] = duz[vi * nb + bi]
+			w_k[vi] = satir[vi][bi]
 		agirlik.append(w_k)
 	return {"pts": pts, "uv": pts.duplicate(), "polys": polys, "tex": tex, "agirlik": agirlik}
 
@@ -384,14 +467,14 @@ static func _hucre_dolu(img: Image, x0: int, y0: int, g: int) -> bool:
 
 ## Patronun her karedeki çağrısı: şerit adı seçilen DURUM'u belirler (Idle,
 ## Walk, Attack, Death; başka ad Idle sayılır). Kare numarası kullanılmaz.
-func goster(ad: String, _i: int) -> void:
+func goster(ad: String, _i: int, _pay := 0.0, _dongu := true) -> void:
 	_kur_dugumler()
 	if not _hazir:
 		visible = false
 		return
-	if klasor != _klasor_son or _hd08 != (Ayar.evren == 64):
+	if klasor != _klasor_son:
 		_yukle(klasor)
-	if _poli.texture == null:
+	if _poli.texture == null and _cizim == null:
 		visible = false
 		return
 	visible = true
@@ -415,6 +498,9 @@ func goster(ad: String, _i: int) -> void:
 	elif ad.begins_with("Prepare") or ad == "Aim":
 		d = "Hazirla"
 		_haz_poz = "hazirla" + ad.trim_prefix("Prepare")
+		if _durum != "Hazirla" and not _poz.has(_haz_poz):
+			var ters := "saldiri" + ad.trim_prefix("Prepare")      # poz yoksa bu saldırının tersi tutulur
+			_sald_poz = ters if _poz.has(ters) else "saldiri"
 		if ad == "Aim":
 			_haz_poz = "nisan" if _poz.has("nisan") else "hazirla"
 	_yuru_sald = yuru_sald
@@ -430,8 +516,26 @@ func goster(ad: String, _i: int) -> void:
 		_durum = d
 	if d == "Attack":
 		_sald_poz = sald_poz
-	_kok.scale = Vector2(-kat if sola else kat, kat)
 	_kok.position = gorsel_ofset    # v5.35: saldırı telegrafı titremesi (yalnız görsel katman)
+
+
+func govde_dokusu() -> Texture2D:
+	return PozOrgu.doku(_cizim.v.dosya) if _cizim else _poli.texture
+
+
+func poz_var(ad: String) -> bool:
+	_kur_dugumler()
+	return _poz.has(ad) or (_cizim != null and _cizim.dizi_var(ad.replace("hazirla_", "Prepare_").replace("saldiri_", "Attack_")))
+
+
+## 12.25: aynı saldırıda art arda atışlar: vuruş baştan oynar (geri tepme).
+func tekme() -> void:
+	if _cizim:
+		_cizim.tekme()
+	if _cizim and _durum == "Attack":
+		_ezme_v -= 0.8
+	if _durum == "Attack" and _sald_tut < 0.4 and _sald_t > float(_veri.get("saldiri_hazirlik", 0.2)) + 0.1:
+		_sald_t = float(_veri.get("saldiri_hazirlik", 0.2)) + float(_veri.get("saldiri_vurus", 0.08)) * 0.6
 
 
 func _physics_process(_delta: float) -> void:
@@ -441,72 +545,79 @@ func _physics_process(_delta: float) -> void:
 	if p == null:
 		return
 	var k := p.global_position
-	var dx := (k - _son_konum).length()
+	var hiz := k - _son_konum
 	_son_konum = k
-	if dx < 40.0:
-		_hiz = lerpf(_hiz, dx * 60.0, 0.25)
+	if hiz.length() < 40.0:
+		_hiz = lerpf(_hiz, hiz.length() * 60.0, 0.25)
+		_ivme = (hiz - _ivme_v).limit_length(6.0)
+		_ivme_v = hiz
+	else:
+		_ivme = Vector2.ZERO
+	if _son_sola != int(sola):
+		_donus = 0 if _son_sola < 0 or _durum == "Death" else DONUS
+		_son_sola = int(sola)
+	_donus = maxi(0, _donus - 1)
+	if _ivme.y < -2.0 and hiz.y < 0.5 and _durum != "Death":      # düşerken durdu: indi
+		_ezme_v -= 1.6
+	_ezme_once = _ezme
+	_ezme_v += (-420.0 * _ezme - 22.0 * _ezme_v) / 60.0
+	_ezme = clampf(_ezme + _ezme_v / 60.0, -0.12, 0.08)
 	# isabet: patronun gövde / parça parlaması yeni başladıysa yay tekmelenir
 	var parla := int(p.get("_parla")) if p.get("_parla") != null else 0
 	var parcalar = p.get("parcalar")
 	if parcalar is Array:
+		var sag := 0
 		for pp in parcalar:
 			parla = maxi(parla, int(pp.flash))
+			sag += int(pp.canli())
+		if _cizim and sag < _sag and _durum != "Death":
+			_cizim.oyna("Sersem")
+		_sag = sag
 	if parla > _son_parla and _durum != "Death":
 		_isabet_v = clampf(_isabet_v + float(_veri.get("isabet_itis", 30.0)), -50.0, 50.0)
 	_son_parla = parla
 	if _zirh_no >= 0 and parcalar is Array and parcalar.size() >= 2:
 		_zirh.guncelle(parcalar, _durum == "Death")
+		if _cizim and parcalar[0].hp <= 0:
+			_cizim.kop()
+	if visible:
+		_poz_adimi()
 
 
-func _process(delta: float) -> void:
-	if not _hazir or not visible:
-		return
-	# Sabit pozda goster() tekrar çağrılmadan da evren değişebilir.
-	if _hd08 != (Ayar.evren == 64):
-		var eski_anim := anim
-		_yukle(klasor)
-		anim = eski_anim
-	delta = minf(delta, 0.05)
-	_t += delta
+## 12.28: poz oyunun 60 Hz adımında hesaplanır; namlular ve vuruş kutuları ekran hızından bağımsızdır
+## (çevrimiçi oyunda iki cihaz aynı pozu görür). _process yalnız son iki pozun arasını çizer.
+func _poz_adimi() -> void:
+	const ADIM := 1.0 / 60.0
 	var p := get_parent()
-	var havada: bool = bool(p.get("air")) if p != null and p.get("air") != null else false
-	var ham_hiz := maxf(_hiz, 0.0)
+	var ofkeli: bool = p is PatronTemel and p.ofke_evresi()
+	_t += ADIM * (1.35 if ofkeli else 1.0)      # öfkede soluk hızlanır
+	var havada: bool = bool(p.get("air")) if p.get("air") != null else false
 
 	# --- adım fazı (yürümede hıza bağlı)
 	var adim_px := float(_veri.get("adim_px", 40.0))
-	var taban := float(_veri.get("adim_taban", 0.7))
-	if _durum == "Walk":
-		_adim += maxf(ham_hiz / adim_px, taban) * delta
-	elif ham_hiz > 8.0:
-		_adim += ham_hiz / adim_px * delta
+	if _cizim and _cizim.v.adim > 0.0:      # kesilmiş kukla: ayak yerde kaymasın diye adım yolu izler
+		_adim += _ivme_v.x * (-1.0 if sola else 1.0) / _cizim.v.adim
+	elif _durum == "Walk":
+		_adim += maxf(_hiz / adim_px, float(_veri.get("adim_taban", 0.7))) * ADIM
+	elif _hiz > 8.0:
+		_adim += _hiz / adim_px * ADIM
 
 	# --- durum ağırlıkları (üstel yumuşatma, 0.1-0.25 sn)
-	_w_yuru = _yaklas(_w_yuru, 1.0 if _durum == "Walk" else 0.0, delta, 0.12)
-	_w_hava = _yaklas(_w_hava, 1.0 if havada and _durum != "Death" else 0.0, delta, 0.09)
-	_w_olum = _yaklas(_w_olum, 1.0 if _durum == "Death" else 0.0, delta, 0.15)
-	_w_hazir = _yaklas(_w_hazir, 1.0 if _durum == "Hazirla" else 0.0, delta, 0.1 if _durum == "Hazirla" else 0.06)
-	_w_yuru2 = _yaklas(_w_yuru2, 1.0 if _durum == "Walk" and _yuru_sald else 0.0, delta, 0.12)
+	_w_yuru = _yaklas(_w_yuru, 1.0 if _durum == "Walk" else 0.0, ADIM, 0.12)
+	_w_hava = _yaklas(_w_hava, 1.0 if havada and _durum != "Death" else 0.0, ADIM, 0.09)
+	_w_olum = _yaklas(_w_olum, 1.0 if _durum == "Death" else 0.0, ADIM, 0.15)
+	_w_hazir = _yaklas(_w_hazir, 1.0 if _durum == "Hazirla" else 0.0, ADIM, 0.1 if _durum == "Hazirla" else 0.06)
+	_w_yuru2 = _yaklas(_w_yuru2, 1.0 if _durum == "Walk" and _yuru_sald else 0.0, ADIM, 0.12)
 	if _durum == "Death":
-		_olum_t += delta
+		_olum_t += ADIM
 
 	# --- saldırı skaleri: geriye yaslan, öne it, sönümlü dön
-	_sald_t += delta
-	var a := _saldiri_degeri(delta)
-	if _zirh_no >= 0:
-		# Görsel katman kemik / vuruş kutusu hesabına karışmaz.
-		_zirh.hamle11(_durum, a, maxf(_w_hazir, _w_yuru2), _t)
+	_sald_t += ADIM
+	_sald_a = _saldiri_degeri(ADIM)
 
 	# --- isabet yayı
-	var kn := float(_veri.get("isabet_yay", 900.0))
-	var sn := float(_veri.get("isabet_sonum", 18.0))
-	# 60 Hz referans adımını koru. Ara görüntülerde yalnız kalan süreyi örnekle.
-	_isabet_artik += delta
-	const ADIM := 1.0 / 60.0
-	while _isabet_artik >= ADIM - 0.00000001:
-		_isabet_v += (-kn * _isabet_h - sn * _isabet_v) * ADIM
-		_isabet_h += _isabet_v * ADIM
-		_isabet_artik = maxf(0.0, _isabet_artik - ADIM)
-	var darbe := _isabet_h + _isabet_artik * (_isabet_v - (kn*_isabet_h + sn*_isabet_v)*ADIM)
+	_isabet_v += (-float(_veri.get("isabet_yay", 900.0)) * _isabet_h - float(_veri.get("isabet_sonum", 18.0)) * _isabet_v) * ADIM
+	_isabet_h += _isabet_v * ADIM
 
 	# --- ölüm ilerlemesi
 	var ol_sure := maxf(0.2, float(_veri.get("olum_sure", 1.5)))
@@ -521,25 +632,110 @@ func _process(delta: float) -> void:
 		_sx[i] = 0.0
 		_sy[i] = 0.0
 	var diri := 1.0 - _w_olum
-	var kal := 1.0 - _w_yuru
-	_ekle(_poz["bekle"], kal * diri, c, u)
-	_ekle(_poz["yuru"], _w_yuru * diri, c, u)
-	_ekle(_poz["hava"], _w_hava * diri, c, u)
-	_ekle(_poz[_sald_poz], a * diri, c, u)
-	if _w_hazir > 0.001:
+	var pozlu := float(_cizim == null)          # çizilmiş pozlarda hareketi çizim taşır, iskelet yalnız nefes ve isabet ekler
+	_ekle(_poz["bekle"], (1.0 - _w_yuru) * diri * (1.25 if ofkeli else 1.0), c, u)
+	_ekle(_poz["yuru"], _w_yuru * diri * pozlu, c, u)
+	_ekle(_poz["hava"], _w_hava * diri * pozlu, c, u)
+	_ekle(_poz[_sald_poz], _sald_a * diri * pozlu, c, u)
+	if _w_hazir > 0.001 and _cizim == null:
 		if _poz.has(_haz_poz):
 			_ekle(_poz[_haz_poz], _w_hazir * diri, c, u)
 		else:
 			_ekle(_poz[_sald_poz], -_w_hazir * diri, c, u)
-	_ekle(_poz.get("yuru2", []), _w_yuru2 * diri, c, u)
-	_ekle(_poz["isabet"], clampf(darbe, -1.5, 1.5) * diri, c, u)
-	_ekle(_poz["olum"], _w_olum, c, u)
-	for i in _kemikler.size():
-		var b := _kemikler[i]
-		b.position = _kemik_dinlenme[i] + Vector2(_px[i], _py[i])
-		b.rotation = _r[i]
-		b.scale = Vector2(1.0 + _sx[i], 1.0 + _sy[i])
+	_ekle(_poz.get("yuru2", []), _w_yuru2 * diri * pozlu, c, u)
+	_ekle(_poz["isabet"], clampf(_isabet_h, -1.5, 1.5) * diri, c, u)
+	_ekle(_poz["olum"], _w_olum * pozlu, c, u)
+	_ikincil(p, diri, ADIM)
+	if _cizim:
+		_cizim.adim(anim, havada, _adim, _r, _px, _py, _sx, _sy)
+	_poz_once = _poz_simdi
+	_poz_simdi = _r + _px + _py + _sx + _sy
+	if _poz_once.is_empty():
+		_poz_once = _poz_simdi
 	_skin_kirli = true
+
+
+## 12.28: ikincil hareket. Baş ve kule oyuncuya döner, gövde gidiş yönüne eğilir; kol, anten, kuyruk gibi
+## yumuşak kemikler pozu yayla izler: geç kalkar, biraz aşar, patron durunca ya da yere inince savrulur.
+func _ikincil(p: Node, diri: float, adim: float) -> void:
+	var yon := -1.0 if sola else 1.0
+	var o = p.en_yakin_oyuncu() if p is Dusman else null
+	var bakis := 0.0
+	if o != null and _durum != "Death":
+		var d: Vector2 = o.global_position + Vector2(0, -18) - (p as Node2D).global_position - Vector2(0, -capa.y * kat * 0.6)
+		bakis = clampf(atan2(d.y, maxf(absf(d.x), 40.0)), -1.0, 1.0)
+	_bakis = _yaklas(_bakis, bakis, adim, 0.18)
+	_egim = _yaklas(_egim, clampf(_ivme_v.x * yon * 0.03, -0.08, 0.08), adim, 0.12)
+	_r[_egim_kemik] += _egim * _egim_k * diri
+	for i in _kemikler.size():
+		if _aralik[i] != Vector2.ZERO:
+			_nisanla(p, i, o, yon, adim)
+			continue
+		_r[i] += _bakis * _bakis_k[i] * diri
+		if _yay_k[i] <= 0.0:
+			continue
+		var tork := (_yonler[i].y * _ivme.x * yon - _yonler[i].x * _ivme.y) * _yay_it[i]
+		_yay_v[i] += tork + (_yay_k[i] * (_r[i] - _yay_x[i]) - _yay_c[i] * _yay_v[i]) * adim
+		_yay_x[i] += _yay_v[i] * adim
+		_r[i] = _yay_x[i]
+
+
+## Katı parçayı açısına döndürür. Ebeveynlerin eğimi düşülür: gövde sallanırken namlu hedefte kalır.
+func _nisanla(p: Node, i: int, o: Node2D, yon: float, adim: float) -> void:
+	var hedef := 0.0
+	var bagli := int(_veri["kemikler"][i].get("hasar", -1))
+	if _durum == "Death" or bagli >= 0 and p is PatronTemel and not p.parcalar[bagli].canli():
+		hedef = 0.35
+	elif is_finite(nisan):
+		hedef = deg_to_rad(nisan)
+	elif o != null:
+		var d: Vector2 = o.global_position + Vector2(0, -18) - (p as Node2D).global_position
+		var mil := (_kemik_mutlak[i] - capa) * kat
+		hedef = atan2(d.y - mil.y, maxf(d.x * yon - mil.x, 10.0))
+	_nisan[i] = _yaklas(_nisan[i], clampf(hedef, _aralik[i].x, _aralik[i].y), adim, 0.12 if is_inf(nisan) else 0.05)
+	var ust := 0.0
+	var e := _ebeveyn_i[i]
+	while e >= 0:
+		ust += _r[e]
+		e = _ebeveyn_i[e]
+	_r[i] = _nisan[i] - ust
+	var geri := Vector2(_px[i], _py[i]).rotated(_r[i])      # geri tepme namlunun ekseninde
+	_px[i] = geri.x
+	_py[i] = geri.y
+
+
+func _process(_delta: float) -> void:
+	if not _hazir or not visible:
+		return
+	if _poz_simdi.is_empty():
+		return
+	if _zirh_no >= 0:
+		# Görsel katman kemik / vuruş kutusu hesabına karışmaz.
+		_zirh.hamle11(_durum, _sald_a, maxf(_w_hazir, _w_yuru2), _t)
+	var f := Engine.get_physics_interpolation_fraction() if get_tree().physics_interpolation else 1.0
+	var n := _kemikler.size()
+	if _cizim:
+		if _takili:
+			for i in n:      # kemiğe takılı düğümler çizimle birlikte gitsin
+				var g := _cizim.kemik(_kemik_ad[i], _kemik_mutlak[i], f)
+				var e := _ebeveyn_i[i]
+				_kemikler[i].transform = _kemikler[e].get_relative_transform_to_parent(_iskelet).affine_inverse() * g if e >= 0 else g
+		_cizim.ciz(f, _zirh.kaplama, clampf(maxf(_w_hazir * 0.6, absf(_sald_a)), 0.0, 1.0) if _durum != "Death" else 0.0)
+		n = 0
+	for i in n:
+		var b := _kemikler[i]
+		b.position = _kemik_dinlenme[i] + Vector2(_ara(i + n, f), _ara(i + n * 2, f))
+		b.rotation = _ara(i, f)
+		b.scale = Vector2(1.0 + _ara(i + n * 3, f), 1.0 + _ara(i + n * 4, f))
+	# dönüş ve iniş: yalnız görüntü. Dönerken gövde daralıp yeni yöne açılır, inişte ezilip toparlanır.
+	var d := clampf((_donus - f) / DONUS, 0.0, 1.0)
+	var en := lerpf(1.0, 0.3, sin(PI * d))
+	var ez := lerpf(_ezme_once, _ezme, f)
+	_kok.scale = Vector2((-kat if sola != (d > 0.5) else kat) * en * (1.0 - ez * 0.6), kat * (1.0 + ez))
+
+
+func _ara(i: int, f: float) -> float:
+	return lerpf(_poz_once[i], _poz_simdi[i], f)
 
 
 func _ekle(poz: Array, k: float, c: float, u: float) -> void:
@@ -582,8 +778,11 @@ func _saldiri_degeri(delta: float) -> float:
 		var sn := float(_veri.get("saldiri_sonum", 6.5))
 		var fr := float(_veri.get("saldiri_yay", 15.0))
 		a = 1.15 * exp(-sn * tau) * cos(fr * tau)
-		var hedef := float(_veri.get("saldiri_tut", 0.25)) if _durum == "Attack" else 0.0
+		var tut: Dictionary = _veri.get("tut", {})          # 12.25: saldırının kendi tutma payı
+		var hedef := float(tut.get(_sald_poz, _veri.get("saldiri_tut", 0.25))) if _durum == "Attack" else 0.0
 		_sald_tut = _yaklas(_sald_tut, hedef, delta, 0.15)
+		if tut.has(_sald_poz):
+			a *= 1.0 - _sald_tut          # tutulan poz aşılmasın
 		a += _sald_tut
 		if tau > 1.5 and absf(_sald_tut) < 0.003:
 			_sald_t = 99.0
@@ -600,6 +799,9 @@ static func _yaklas(x: float, hedef: float, delta: float, tau: float) -> float:
 ## resmindeki parça kutusu; `guc` 0 ise parlama kapanır.
 func parlat_bolge(sahip: Object, r: Rect2, guc: float) -> void:
 	if not _hazir or _poli == null:
+		return
+	if _cizim:
+		_cizim.parlat(sahip, r, guc)
 		return
 	var p: Polygon2D = _isik.get(sahip)
 	if p == null:
@@ -640,6 +842,7 @@ var _kb_bas: Array[Vector2] = []
 var _kb_bit: Array[Vector2] = []
 var _kb_etki := PackedFloat32Array()
 var _kb_ag := PackedFloat32Array()
+var _kb_parca: Array = []            # [kutu, kemik sırası]
 
 
 func _kemik_sabitleri() -> void:
@@ -654,11 +857,33 @@ func _kemik_sabitleri() -> void:
 		_kb_bit.append(bas + yon * float(k.get("uzunluk", 10.0)))
 		_kb_etki.append(maxf(1.0, float(k.get("etki", 16.0))))
 		_kb_ag.append(float(k.get("agirlik", 1.0)))
+		for b in k.get("parca", []):
+			_kb_parca.append([Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]), _kb_ag.size() - 1])
+
+
+## Noktayı içine alan katı parçanın kemiği, yoksa -1.
+func _kati(v: Vector2) -> int:
+	for q in _kb_parca:
+		if q[0].has_point(v):
+			return q[1]
+	return -1
+
+
+func _tek_kemik(bi: int) -> PackedFloat32Array:
+	var w := PackedFloat32Array()
+	w.resize(_kb_etki.size())
+	w[bi] = 1.0
+	return w
 
 
 ## Bir kare resmi noktasının kemik ağırlıkları (toplamı 1): örgü köşeleriyle aynı formül.
 func _agirlik_hesapla(v: Vector2) -> PackedFloat32Array:
 	_kemik_sabitleri()
+	var kati := _kati(v)
+	return _tek_kemik(kati) if kati >= 0 else _yumusak_agirlik(v)
+
+
+func _yumusak_agirlik(v: Vector2) -> PackedFloat32Array:
 	var nb := _kb_etki.size()
 	var w := PackedFloat32Array()
 	w.resize(nb)
@@ -680,11 +905,17 @@ func _skin_hesapla() -> void:
 	cur.resize(n)
 	_skin.resize(n)
 	for i in n:
-		var yerel := _kemikler[i].transform
+		var yerel := Transform2D(_r[i], Vector2(1.0 + _sx[i], 1.0 + _sy[i]), 0.0, _kemik_dinlenme[i] + Vector2(_px[i], _py[i]))
 		var e := _ebeveyn_i[i]
 		cur[i] = (cur[e] * yerel) if e >= 0 else yerel
 		_skin[i] = cur[i] * Transform2D(0.0, _kemik_mutlak[i]).affine_inverse()
 	_skin_kirli = false
+
+
+## 12.28: `ad` hareketinin çizilmiş pozunda namlu varsa (uzanmış yumruk) onun, yoksa `v` noktasının yeri.
+func namlu_nokta(v: Vector2, ad: String) -> Vector2:
+	var y := _cizim.namlu(ad) if _cizim else Vector2.INF
+	return y if y.is_finite() else yuzey_nokta(v)
 
 
 ## Kemiğin DÜNYA dönüşümü (ekleminin yeri, dönüşü, ölçeği; aynalama dahil).
@@ -693,6 +924,20 @@ func kemik_donusum(ad: String) -> Transform2D:
 	if i < 0 or not _hazir:
 		return get_global_transform()
 	return _kemikler[i].get_global_transform()
+
+
+## 12.26: kare resmi uzayında yerleştirilmiş düğümü kemiğe takar; kemikle birlikte döner.
+func kemige_tak(ad: String, d: Node2D) -> void:
+	var i := _kemik_ad.find(ad)
+	d.position -= _kemik_mutlak[i]
+	d.z_index = 1
+	_kemikler[i].add_child(d)
+	_takili = true
+
+
+## Kare resmindeki `v` noktasının, yalnız bu kemiği izleyen dünya yeri (çizim anında).
+func kemik_yeri(ad: String, v: Vector2) -> Vector2:
+	return kemik_donusum(ad) * (v - _kemik_mutlak[_kemik_ad.find(ad)])
 
 
 ## Sağa bakan kare resmindeki `v` noktası, çizimin yüzeyine bağlanınca: kare resmi uzayında.
@@ -704,6 +949,8 @@ func yuzey_nokta(v: Vector2) -> Vector2:
 func yuzey_ham(v: Vector2) -> Vector2:
 	if not _hazir or _kemikler.is_empty():
 		return v
+	if _cizim:
+		return _cizim.yuzey(v)
 	if _skin_kirli:
 		_skin_hesapla()
 	var anahtar := Vector2i(roundi(v.x * 2.0), roundi(v.y * 2.0))

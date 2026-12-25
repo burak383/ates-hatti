@@ -20,7 +20,6 @@ var _halat := 0
 var _emir := 0
 var _yas := 0
 
-const Takim := preload("res://oyun/dusman/takim.gd")
 var _tut := 0
 var _siper := false
 var _saglik_hedefi
@@ -28,15 +27,27 @@ var _atlama := 0
 var _uyardi := false
 var _uyari := 0
 var _telsiz := 0
+# 12.28: bazı askerler durup nişan alır, yanından geçilince geri döner, önden gelen mermiyi zıplayıp savuşturur
+const NISAN := 30
+const NAMLU := Vector2(17, -11)
+var _atici := false
+var _nisan := 0
+var _mermi := 0
+var _ates_ara := 40
+var _ates_iz := 0
+var _dondu := false
+var _savustu := false
 
 func _birlik() -> void:
 	_yas += 1
 	_emir = maxi(0,_emir-1)
 	_telsiz = maxi(0,_telsiz-1)
 	_uyari = maxi(0,_uyari-1)
+	_ates_ara = maxi(0,_ates_ara-1)
 	if _havada or not is_on_floor():
 		_tut = 0
 		_atlama = 0
+		_nisan = 0
 		return
 	if _atlama>0:
 		_atlama -= 1
@@ -45,6 +56,8 @@ func _birlik() -> void:
 			if not dunya.yol_dolu(self,1.0 if _sag() else -1.0,37) and not test_move(global_transform,Vector2.UP*52):
 				attrs |= 2
 				_zipla(DUVAR)
+		return
+	if _nisan>0:
 		return
 	if _tut>0:
 		_tut -= 1
@@ -70,6 +83,21 @@ func _birlik() -> void:
 	if not _uyardi and dx>18 and dx<62 and dy<34:
 		_uyardi = true
 		_uyari = 16
+	if not _dondu and _yas>40 and dx<-70 and dx>-190 and dy<30:
+		_dondu = true
+		if randf()<0.5*Takim.zeka() and Takim.guvenli(self,-yon,40):
+			attrs ^= 1
+			_yuz()
+			return
+	if not _savustu and Takim.tehdit(self)*yon<0:
+		_savustu = true
+		if randf()<0.35*Takim.zeka() and not test_move(global_transform,Vector2.UP*40):
+			_zipla(ZIPLA)
+			return
+	if _atici and _ates_ara==0 and dx>78 and dx<210 and dy<26 and Takim.goruyor(self,hedef_noktasi(o)):
+		_nisan = NISAN
+		_mermi = 2 if Ayar.zorluk==Ayar.ZOR else 1
+		return
 	if _kullandi:
 		return
 	match rol:
@@ -102,7 +130,26 @@ func _birlik() -> void:
 				_atlama = 10
 				_uyari = 0
 
+## Durup nişan alır, namlusu parlayınca atar, sonra koşusuna döner.
+func _nisan_al() -> void:
+	_nisan -= 1
+	_ates_iz = maxi(0,_ates_iz-1)
+	queue_redraw()
+	if _nisan>0:
+		return
+	_mermi -= 1
+	if _mermi>=0 and dunya.ates_sirasi(self) and nisanla_ates(global_position+NAMLU*Vector2(1 if _sag() else -1,1),2,_mermi==0):
+		_ates_iz = 5
+	else:
+		_mermi = -1
+	_nisan = 14 if _mermi>=0 else 0
+	if _mermi<0:
+		_ates_ara = ates_arasi(150)
+
+
 func _isaret() -> void:
+	if _nisan>0 and _nisan<15 and _mermi>0:
+		CizHD.blok(self,Rect2(NAMLU*Vector2(1 if _sag() else -1,1)-Vector2(1.5,1.5),Vector2(3,3)),Color("ffcb65") if _nisan>6 else Color("ff7835"))
 	var yon := 1.0 if _sag() else -1.0
 	if _uyari>0 or _atlama>0:
 		Takim.hamle_isareti(self,yon,maxi(_uyari,_atlama))
@@ -216,6 +263,7 @@ func kur() -> void:
 		var tip := posmod(floori(global_position.x/16)+dunya.bolum_no*3,11)
 		if tip in [1,2,3,4,5]:
 			rol = tip
+		_atici = rol in [Rol.PIYADE,Rol.KOMUTAN] and randf()<0.6*Takim.zeka()
 		if rol==Rol.HALAT:
 			var yakin = en_yakin_oyuncu()
 			if yakin and absf(yakin.global_position.x-global_position.x)>118 and not test_move(global_transform,Vector2.UP*54):
@@ -247,7 +295,9 @@ func davran(delta: float) -> void:
 	_birlik()
 	if rol!=Rol.PIYADE or son_isaret or _uyari>0:
 		queue_redraw()
-	if _tut>0 or _atlama>0:
+	if _nisan>0:
+		_nisan_al()
+	if _tut>0 or _atlama>0 or _nisan>0:
 		kod = 0x1c
 		yuru(0,0,delta)
 		return
@@ -351,7 +401,7 @@ func _ciz() -> void:
 	super._ciz()
 	if _piyade:
 		_piyade.hide()
-	if Ayar.evren != 64 or olu or not sprite.visible or _dusus_t >= 0.0:
+	if olu or not sprite.visible or _dusus_t >= 0.0:
 		return
 	if _piyade == null:
 		_piyade = Sprite2D.new()
@@ -371,12 +421,21 @@ func _ciz() -> void:
 		n = 8 if vy < -0.60 else (9 if vy < -0.20 else (10 if vy < 0.20 else 11))
 	elif _darbe_kare > 0:
 		n = 15
+	elif _ates_iz > 2 and Erisim.flas_kademe() == Erisim.FLAS_NORMAL:
+		n = 14
 	elif _tut > 0 or _atlama > 0 or absf(velocity.x) < 5.0:
 		n = 13
-	var x := floori(n % 4 * 313.5)
-	var y := floori(floori(n / 4.0) * 313.5)
-	_piyade.region_rect = Rect2(x, y, 313, 313)
-	_piyade.offset = Vector2(x - EKSEN[n], y - TABAN[n])
+	var ara := AraKare.sec(_piyade, "piyade_%d" % n)
+	_piyade.texture = AraKare.atlas("piyade") if ara else HD_PIYADE
+	if ara:
+		var c: Array = AraKare.tablo["piyade"].capa
+		_piyade.region_rect = AraKare.hucre("piyade", ara[1])
+		_piyade.offset = -Vector2(c[0], c[1])
+	else:
+		var x := floori(n % 4 * 313.5)
+		var y := floori(floori(n / 4.0) * 313.5)
+		_piyade.region_rect = Rect2(x, y, 313, 313)
+		_piyade.offset = Vector2(x - EKSEN[n], y - TABAN[n])
 	_piyade.position = Vector2(0, 15)
 	var ters_dondu := (_piyade.scale.x > 0) != _sag()
 	_piyade.scale = Vector2(0.12 if _sag() else -0.12, 0.12)

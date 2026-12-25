@@ -61,7 +61,7 @@ static func yukle() -> Dictionary:
 
 
 static func _dilli(sat: Array) -> String:
-	return str(sat[2]) if Dil.ingilizce() and sat.size() > 2 else str(sat[1])
+	return Dil.iki(str(sat[1]), str(sat[2])) if sat.size() > 2 else str(sat[1])
 
 
 ## Bir bölümün girişi ("giris") ya da çıkışı ("cikis"). Çıkışta L11'de ARA SAHNE anlatımı konuşmalardan
@@ -73,8 +73,8 @@ static func bolum_satirlari(bolum: int, kip: String, iki: bool) -> Array:
 		out.append(_satir(sat, iki))
 	if kip == "cikis" and bolum == 11 and v.has("ara11"):
 		out.append(_anlatim(v["ara11"]))
-	if kip == "cikis" and bolum == 21 and v.has("final21"):
-		out.append(_anlatim(v["final21"]))
+	if kip == "cikis" and v.has("final%d" % bolum):      # perde sonları: 21, 27
+		out.append(_anlatim(v["final%d" % bolum]))
 	return out
 
 
@@ -86,14 +86,14 @@ static func gizli_satirlari(iki: bool) -> Array:
 
 
 static func _anlatim(sat: Array) -> Dictionary:
-	return {"kim": "", "ad": "", "metin": str(sat[1]) if Dil.ingilizce() and sat.size() > 1 else str(sat[0]), "portre": null, "egik": true}
+	return {"kim": "", "ad": "", "metin": Dil.iki(str(sat[0]), str(sat[1])) if sat.size() > 1 else str(sat[0]), "portre": null, "egik": true}
 
 
 static func _satir(sat: Array, iki: bool) -> Dictionary:
 	var kim := str(sat[0])
 	if kim == "":
 		return _anlatim([sat[1], sat[2] if sat.size() > 2 else sat[1]])
-	if Ayar.evren == 64 and Portre.YUZ.has(kim):
+	if Portre.YUZ.has(kim):
 		var id := Portre.kim(kim,iki)
 		return {"kim":kim, "ad":gorunen_ad(kim) if id.is_empty() else Portre.ad(kim,iki), "metin":_dilli(sat), "portre":Portre.doku(kim), "id":id, "egik":false}
 	return {"kim": kim, "ad": gorunen_ad(kim), "metin": _dilli(sat), "portre": portre_al(kim, iki), "egik": false}
@@ -121,7 +121,7 @@ static func komutan_portresi() -> Texture2D:
 ## v5.45: veri dosyasındaki "KOMUTAN" ekranda ALBAY AKSOY (EN: COL. AKSOY) görünür.
 static func gorunen_ad(kim: String) -> String:
 	if kim == "KOMUTAN":
-		return "COL. AKSOY" if Dil.ingilizce() else "ALBAY AKSOY"
+		return Dil.cevir("ALBAY AKSOY")
 	return kim
 
 
@@ -179,7 +179,7 @@ func _satiri_ac() -> void:
 	boy = Vector2.ONE*24 if s.has("id") and _gen>=170 else PORTRE
 	Portre.goster(yuz,_portre,str(s.get("id","")),boy)
 	var ic := _gen - 16.0 - (boy.x + 8.0 if _portre != null else 0.0)
-	_rows = _sar(str(s.metin), int(ic))
+	_rows = Yazi.sar(str(s.metin), ic)
 	_ad_y.text = str(s.ad)
 	_ad_y.scale.x = minf(1.0,ic / maxf(1.0,float(Yazi.width_of(_ad_y.text))))
 	_ad_y.color = RENK_KONUSAN.get(str(s.kim), Color.WHITE)
@@ -206,21 +206,6 @@ func _yerles() -> void:
 			_sol = x0
 			_gen = x1 - x0
 			_max = MAX_SATIR_DOKUNMATIK
-
-
-static func _sar(s: String, genis: int) -> Array:
-	var out: Array = []
-	var satir := ""
-	for kelime in s.split(" "):
-		var dene: String = kelime if satir == "" else satir + " " + kelime
-		if satir != "" and Yazi.width_of(dene) > genis:
-			out.append(satir)
-			satir = kelime
-		else:
-			satir = dene
-	if satir != "":
-		out.append(satir)
-	return out
 
 
 func _physics_process(_delta: float) -> void:
@@ -269,14 +254,18 @@ func _yazilari_guncelle() -> void:
 	var yaz_sure := maxf(1.0, float(_sure) * 0.55)
 	var kalan := int(ceil(float(_toplam_harf()) * clampf(float(_t) / yaz_sure, 0.0, 1.0)))
 	var ust := ALT - _kutu_yuk() + 17.0
-	_ad_y.position = Vector2(_metin_x(), ALT - _kutu_yuk() + 4.0)
+	var sag := Yazi.arapca("".join(_rows))
+	var x := _sol + _gen - 8.0 if sag else _metin_x()
+	_ad_y.hiza = Yazi.Hiza.SAG if sag else Yazi.Hiza.SOL
+	_ad_y.position = Vector2(x, ALT - _kutu_yuk() + 4.0)
 	for j in _max:
 		var y: Yazi = _yaz[j]
-		y.position = Vector2(_metin_x(), ust + j * SATIR_ADIM)
+		y.hiza = _ad_y.hiza
+		y.position = Vector2(x, ust + j * SATIR_ADIM)
 		if j < _rows.size():
 			var s: String = _rows[j]
 			var g := mini(kalan, s.length())
-			y.text = s.substr(0, g)
+			y.text = Yazi.ilk(s, g)
 			kalan -= g
 		else:
 			y.text = ""

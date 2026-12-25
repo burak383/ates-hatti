@@ -31,6 +31,9 @@ func kur() -> void:
 	dunya.ses("door")
 
 
+var _seri := 0
+
+
 func davran(delta: float) -> void:
 	_t += 1
 	var tk = dunya.tekne
@@ -60,15 +63,12 @@ func davran(delta: float) -> void:
 			nisanla_ates(agiz, 2)
 			_ates = ates_arasi(80)
 		else:
-			for k in 3:
-				_seri.call_deferred(agiz, k * 8)
+			_seri = 17                 # sekiz adım arayla üç atış
 			_ates = ates_arasi(110)
-
-
-func _seri(agiz: Vector2, gecikme: int) -> void:
-	await get_tree().create_timer(gecikme / 60.0, false).timeout
-	if is_instance_valid(self) and not olu:
-		nisanla_ates(global_position + Vector2(-34, -20), 2)
+	if _seri > 0:
+		_seri -= 1
+		if _seri % 8 == 0:
+			nisanla_ates(global_position + Vector2(-34, -20), 2)
 
 
 func oldu() -> void:

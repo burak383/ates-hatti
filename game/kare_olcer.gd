@@ -148,7 +148,6 @@ func _exit_tree() -> void:
 	var s20 := 0
 	var s10 := 0
 	var sm := 0.0
-	var smax := 0.0
 	var fz := 0.0
 	for k in _kareler:
 		var m: float = k[1]

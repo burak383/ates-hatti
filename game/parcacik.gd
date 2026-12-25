@@ -123,34 +123,40 @@ class DumanKat extends Node2D:
 				var c: Color = q[4]
 				var t: float = float(q[2]) / float(q[3])
 				c.a *= t
-				if Ayar.evren == 64:
-					CizHD.bulut(self, q[0], q[6] * 1.45, c)
-				else:
-					draw_circle(q[0], q[6], c)
+				CizHD.bulut(self, q[0], q[6] * 1.45, c)
 			elif q[5] == 4:
 				# v5.35: kare metal parça
 				var c4: Color = q[4]
 				c4.a = minf(1.0, float(q[2]) / float(q[3]) * 2.2)
 				var b4: float = q[6]
-				if Ayar.evren == 64:
-					var u4 := Vector2.from_angle(float(q[3] - q[2]) * 0.4 + b4 * 5.0) * b4 * 0.72
-					var o4 := u4.orthogonal()
-					draw_polygon(PackedVector2Array([q[0] - u4, q[0] + o4 * 0.6, q[0] + u4 * 0.85, q[0] - o4 * 0.75]),
-						PackedColorArray([c4, Color(c4.lightened(0.35), c4.a), c4, Color(c4.darkened(0.45), c4.a)]))
-				else:
-					draw_rect(Rect2(q[0] - Vector2(b4, b4) * 0.5, Vector2(b4, b4)), c4)
+				var u4 := Vector2.from_angle(float(q[3] - q[2]) * 0.4 + b4 * 5.0) * b4 * 0.72
+				var o4 := u4.orthogonal()
+				draw_polygon(PackedVector2Array([q[0] - u4, q[0] + o4 * 0.6, q[0] + u4 * 0.85, q[0] - o4 * 0.75]),
+					PackedColorArray([c4, Color(c4.lightened(0.35), c4.a), c4, Color(c4.darkened(0.45), c4.a)]))
 			elif q[5] == 5:
 				# v5.35: vida: dönen ince çubuk
 				var c5: Color = q[4]
 				c5.a = minf(1.0, float(q[2]) / float(q[3]) * 2.2)
 				var d5 := Vector2.from_angle(float(q[3] - q[2]) * 0.55 + float(q[6]) * 3.0) * (float(q[6]) * 0.5)
 				draw_line(q[0] - d5, q[0] + d5, c5, 1.0)
+			elif q[5] == 6:
+				# 12.33: kum ve toprak topağı: dönen köşeli parça, üstü aydınlık
+				var c6: Color = q[4]
+				c6.a = minf(1.0, float(q[2]) / 8.0)
+				var don := float(q[3] - q[2]) * 0.16 + float(q[6]) * 7.0
+				var kose := PackedVector2Array()
+				var ton := PackedColorArray()
+				for k in 6:
+					var y := Vector2.from_angle(don + k * TAU / 6.0) * float(q[6]) * (0.75 + 0.35 * float((k * 7 + int(q[6] * 10.0)) % 5) / 4.0)
+					kose.append(q[0] + y)
+					ton.append(Color(c6.lightened(0.3) if y.y < 0.0 else c6.darkened(0.35), c6.a))
+				draw_polygon(kose, ton)
 			elif q[5] == 3:
 				# v5.32: organik isabet tozu: küçük, kısa ömürlü, normal karışım
 				var c3: Color = q[4]
 				var t3: float = float(q[2]) / float(q[3])
 				c3.a = minf(1.0, t3 * 1.6)
-				draw_circle(q[0], q[6] * (0.6 + 0.4 * t3), c3, true, -1.0, Ayar.evren == 64)
+				draw_circle(q[0], q[6] * (0.6 + 0.4 * t3), c3, true, -1.0, true)
 
 
 func _ready() -> void:
@@ -189,7 +195,7 @@ func _physics_process(_delta: float) -> void:
 				q[6] += 0.08
 			3:
 				q[1] = q[1] * 0.86 + Vector2(0, 0.1)
-			4, 5:
+			4, 5, 6:
 				q[1] = q[1] * 0.97 + Vector2(0, 0.17)
 		i += 1
 	queue_redraw()
@@ -206,8 +212,8 @@ func _draw() -> void:
 				draw_line(q[0], q[0] - q[1] * 1.6, c, q[6])
 			1:
 				c.a = t * 0.9
-				draw_circle(q[0], q[6] * (0.5 + 0.5 * t), c, true, -1.0, Ayar.evren == 64)
-			2, 3, 4, 5:
+				draw_circle(q[0], q[6] * (0.5 + 0.5 * t), c, true, -1.0, true)
+			2, 3, 4, 5, 6:
 				duman_var = true
 	if duman_var:
 		# smoke is not additive: draw it through a normal-blend child

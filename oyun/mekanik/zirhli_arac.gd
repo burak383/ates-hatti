@@ -409,13 +409,7 @@ func _kirilma_ciz() -> void:
 
 func _yeni_cizim(renk: Color) -> void:
 	_govde.position = Vector2.ZERO
-	_palet_hd.visible = Ayar.evren==64
-	if _palet_hd.visible:
-		_hd_govde()
-	else:
-		_govde.region_filter_clip_enabled = false
-		_govde.scale = Vector2.ONE
-		_govde.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_hd_govde()
 	_kule.position = Vector2.ZERO
 	if _olu:
 		_kule.visible = false

@@ -26,7 +26,7 @@ const ISIT := ["res://oyun/dusman/patron/parca_parlama.gdshader", "res://oyun/du
 	"res://oyun/oyuncu/silah_boya.gdshader",
 	# v12.20: HD görünümün gölgelendiricileri
 	"res://game/piksel_hd.gdshader", "res://game/piksel_hd_topla.gdshader", "res://game/zirh05.gdshader",
-	"res://game/iskelet_parlama.gdshader", "res://game/kabartma08.gdshader", "res://game/evren_figuru.gdshader",
+	"res://game/iskelet_parlama.gdshader", "res://game/kabartma08.gdshader",
 	"res://oyun/oyuncu/hd_komando.gdshader", "res://oyun/dusman/kabuk.gdshader", "res://oyun/dusman/bulasik.gdshader",
 	"res://oyun/dusman/patron/kaya_vurus.gdshader", "res://oyun/dunya/maske64.gdshader", "res://oyun/dunya/zemin64.gdshader",
 	"res://oyun/dunya/yaprak64.gdshader", "res://oyun/dunya/lav64.gdshader", "res://oyun/dunya/nehir64.gdshader",
@@ -35,7 +35,7 @@ const ISIT := ["res://oyun/dusman/patron/parca_parlama.gdshader", "res://oyun/du
 ## v12.20: her bölümde kullanılan HD atlaslar. İlk ateş / ölüm / patlama karesinde diskten okunup
 ## 20-60 ms takılıyordu; açılışta arka planda yüklenip bellekte kalır (yalnız HD görünümde).
 const HD_KALICI := ["komando", "nisan12", "kosu10", "tirman05", "olum10", "dusme05", "efekt06", "efekt06_silah",
-	"ikmal07", "nobet", "mekanik", "piyade", "portre13", "arac06", "armalar"]
+	"ikmal07", "nobet", "mekanik", "piyade", "portre13", "arac06", "armalar", "kahraman/parca"]
 const OTO := "res://assets/hd/oto/"
 const P16 := "res://assets/hd/p16/"
 var _serit_yer := {}            # HD şerit dosyası -> özgün şerit yolu (Serit önbelleği anahtarı)
@@ -135,6 +135,10 @@ func _process(_delta: float) -> void:
 				_oto_sira.append([y.get_file().get_basename(), r])
 			elif _kalici_yollar.has(y):
 				kalici.append(r)
+				if y.ends_with("_ara.webp"):
+					_sicak.append(AraKare.atlas(y.get_file().trim_suffix("_ara.webp")))
+			elif y.begins_with("res://assets/hd/poz/"):
+				_sicak.append(PozOrgu.doku_yolu(y))
 			elif _aktif_dokular.has(y):
 				tutulan.append(r)
 		_bekleyen.remove_at(i)
@@ -197,6 +201,7 @@ func _birak() -> void:
 	_orgu_sira.clear()
 	Serit._cache.clear()
 	Sprites._hd16_doku.clear()
+	PozOrgu.dokular.clear()
 
 
 func _bolum_yukle(turler: Array) -> void:
@@ -210,18 +215,16 @@ func _bolum_yukle(turler: Array) -> void:
 	var yollar: Array[String] = []
 	for k in klasorler:
 		var hd: Array[String] = []
-		if Ayar.evren == 64:
-			_tara("res://assets/hd/serit/" + k.get_file(), hd, ["webp"])
+		_tara("res://assets/hd/serit/" + k.get_file(), hd, ["webp"])
 		for y in hd:
 			_serit_yer[y] = "%s/%s.png" % [k, y.get_file().get_basename()]
 		if hd.is_empty():
 			_tara(k, hd, ["png"])
 		yollar.append_array(hd)
-	if Ayar.evren == 64:
-		for y in _hd_ortak():
-			_kalici_yollar[y] = true
-			yollar.append(y)
-		yollar.append_array(_hd_bolum(gorulen.keys()))
+	for y in _hd_ortak():
+		_kalici_yollar[y] = true
+		yollar.append(y)
+	yollar.append_array(_hd_bolum(gorulen.keys()))
 	for y in yollar:
 		if not _kalici_yollar.has(y):
 			_aktif_dokular[y] = true
@@ -241,9 +244,10 @@ func _bolum_yukle(turler: Array) -> void:
 
 func _hd_ortak() -> Array[String]:
 	var l: Array[String] = []
-	if Ayar.evren == 64:
-		for ad in HD_KALICI:
-			l.append("res://assets/hd/%s.png" % ad)
+	for ad in HD_KALICI:
+		l.append("res://assets/hd/%s.png" % ad)
+	for ad in ["piyade", "nobet", "mekanik"]:
+		l.append("res://assets/hd/%s_ara.webp" % ad)
 	return l
 
 
@@ -256,6 +260,11 @@ func _hd_bolum(turler: Array) -> Array[String]:
 			if f.ends_with(".png"):
 				_p16_ad.append(f.get_basename())
 	var l: Array[String] = []
+	for no in Ayar.oyuncu_sayisi:        # seçilen kahramanın kendi atlasları
+		var kim := Gorunum.secili(no + 1)
+		if Kahraman.LISTE.has(kim):
+			for ad in preload("res://oyun/oyuncu/hd_komando.gd").ATLAS.values():
+				l.append(Kahraman.atlas(kim, ad))
 	var var_olan := {}
 	for a in tablo().aileler:
 		var_olan[a] = a in turler    # yaratıkların cins adı da türlerle birlikte gelir
@@ -263,13 +272,15 @@ func _hd_bolum(turler: Array) -> Array[String]:
 		var v: Dictionary = tablo().turler.get(t, {"klasor": [], "aile": []})
 		for a in v.aile:
 			var_olan[a] = true
+		if v.has("poz"):
+			l.append_array(PozOrgu.yollar(v.poz))
 		for k in v.klasor:
 			if not v.has("kare") or not FileAccess.file_exists(k + "/iskelet.json"):
 				continue
 			_orgu_sira.append([k, int(v.kare)])
 			var tip: int = IskeletSerit.ZIRH.tip(k)
-			if tip >= 0:
-				l.append("res://assets/hd/%s.png" % IskeletSerit.atlas_adi(tip))
+			if tip >= 0 and not (v.has("poz") and k == v.klasor[0]):
+				l.append_array(PozOrgu.yollar(k) if PozOrgu.var_mi(k) else ["res://assets/hd/%s.png" % IskeletSerit.atlas_adi(tip)])
 	var tut := {}
 	for k in _oto_ad:
 		var aile: String = k.get_slice("_", 0)
@@ -277,7 +288,7 @@ func _hd_bolum(turler: Array) -> Array[String]:
 			continue
 		tut[k] = true
 		if not Sprites._oto_doku.has(k):
-			l.append(OTO + k + ".png")
+			l.append(Sprites.oto_yol(k))
 	# Bu bölümde geçmeyen yaratıkların dokuları bırakılır (telefon belleği).
 	for k in Sprites._oto_doku.keys():
 		if not tut.has(k):

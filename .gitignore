@@ -4,3 +4,5 @@ __pycache__/
 *.tmp.wav
 .claude/
 android/
+.wrangler/
+firebase/*-debug.log

@@ -1,14 +1,16 @@
 shader_type canvas_item;
-uniform vec4 ton:source_color;
-uniform bool ozgun;
+// Oyundaki kahraman ve portreleri: kıyafet Gorunum.giydir ile seçilir.
+#include "res://game/kahraman.gdshaderinc"
+uniform float birim = 0.11;        // bir doku pikselinin oyundaki boyu; desen karakterle aynı ölçüde durur
 varying vec4 tint;
-void vertex(){tint=COLOR;}
-void fragment(){
-	vec4 p=texture(TEXTURE,UV);
-	if(!ozgun){
-		float k=smoothstep(.025,.23,p.r-max(p.g,p.b));
-		p.rgb=mix(p.rgb,ton.rgb*p.r+vec3(min(p.b,p.g)*.66),k);
-	}
-	p.rgb=clamp(p.rgb*1.14-.022,0.,1.);
-	COLOR=p*tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
+void fragment() {
+	vec4 p = texture(TEXTURE, UV);
+	p.rgb = kahraman(p.rgb, UV / TEXTURE_PIXEL_SIZE * birim, 1.0);
+	p.rgb = clamp(p.rgb * 1.14 - 0.022, 0.0, 1.0);
+	COLOR = p * tint;
 }

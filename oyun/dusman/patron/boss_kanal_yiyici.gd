@@ -13,5 +13,5 @@ func _kur() -> void:
 	on = "sahmeran"
 	cene.ad = "TAÇ"
 	puan = 20000
-	if Ayar.evren == 64:      # boynun kesik yüzünü ilk halka örter
-		kap.move_child(bas, halkalar[0].get_index())
+	# boynun kesik yüzünü ilk halka örter
+	kap.move_child(bas, halkalar[0].get_index())

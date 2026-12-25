@@ -25,6 +25,8 @@ func kur(dunya) -> void:
 	cizim = Node2D.new()
 	cizim.draw.connect(_buton_ciz)
 	rozet.add_child(cizim)
+	if bag and bag.acik:
+		cizim.position.y = 9       # çevrimiçinde üstte AĞ düğmesi durur
 
 func tus(i: int) -> void:
 	if d.tamam or d.duraklatildi or i < 0 or i > 1 or i >= d.girdiler.size():
@@ -37,8 +39,12 @@ func tus(i: int) -> void:
 		return
 	d.girdiler[i].dokunus |= 1024
 
+# Eşi dönmeyen oyuncu tek başına sürüyor.
+func _tek() -> bool:
+	return bag and bag.yalniz >= 0
+
 func girdi(e: InputEvent, ekran) -> bool:
-	if d.oyuncular.size() < 2 or d.duraklatildi or d.tamam:
+	if d.oyuncular.size() < 2 or _tek() or d.duraklatildi or d.tamam:
 		return false
 	if bag and bag.acik and bag.panel and bag.panel.visible:
 		return false
@@ -49,7 +55,7 @@ func girdi(e: InputEvent, ekran) -> bool:
 		tus(maxi(0,Input.get_connected_joypads().find(e.device)))
 		return true
 	if (e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT)) and e.pressed:
-		if BUTON.has_point(ekran.oyun_noktasi(e.position)):
+		if BUTON.has_point(ekran.oyun_noktasi(e.position)-cizim.position):
 			tus(0 if bag and bag.konuk() else oyuncu)
 			return true
 	return false
@@ -83,7 +89,7 @@ func adim() -> void:
 	if d.oyuncular.size() < 2:
 		return
 	if is_instance_valid(rozet):
-		rozet.visible = not d.duraklatildi and not d.tamam
+		rozet.visible = not d.duraklatildi and not d.tamam and not _tek()
 	for i in d.oyuncular.size():
 		if d.girdiler[i].yeni_basildi(1024):
 			_paylas(i,d.oyuncular[i])

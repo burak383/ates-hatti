@@ -262,6 +262,193 @@
 			"bez": {
 				"sy": -0.3
 			}
+		},
+		"hazirla_hortum": {
+			"govde": {
+				"rot": -3,
+				"x": -3
+			},
+			"bas": {
+				"rot": -14,
+				"x": -7,
+				"y": -2
+			},
+			"boynuz_a": {
+				"rot": -12
+			},
+			"boynuz_b": {
+				"rot": -16
+			},
+			"kabuk": {
+				"rot": -3,
+				"x": -2,
+				"sx": 0.03,
+				"sy": -0.03
+			}
+		},
+		"saldiri_hortum": {
+			"govde": {
+				"rot": 2,
+				"x": 3
+			},
+			"bas": [
+				{
+					"rot": 6,
+					"x": 7,
+					"y": 1
+				},
+				{
+					"rot": 8,
+					"f": 0.5
+				}
+			],
+			"boynuz_a": {
+				"rot": 14
+			},
+			"boynuz_b": {
+				"rot": 18
+			},
+			"kabuk": {
+				"sx": 0.02,
+				"sy": 0.02,
+				"f": 3
+			}
+		},
+		"hazirla_bomba": {
+			"bas": {
+				"rot": 8,
+				"x": -3,
+				"y": 3
+			},
+			"kabuk": {
+				"rot": 4,
+				"y": 2
+			}
+		},
+		"saldiri_bomba": {
+			"bas": {
+				"rot": -15,
+				"x": 5,
+				"y": -4
+			},
+			"boynuz_a": {
+				"rot": 10
+			},
+			"boynuz_b": {
+				"rot": 14
+			},
+			"kabuk": {
+				"rot": -4
+			}
+		},
+		"hazirla_yelpaze": {
+			"bas": {
+				"rot": -8,
+				"x": -5
+			}
+		},
+		"saldiri_yelpaze": {
+			"bas": {
+				"rot": 10,
+				"x": 8
+			},
+			"boynuz_a": {
+				"rot": -14
+			},
+			"boynuz_b": {
+				"rot": 14
+			},
+			"bez": {
+				"sx": 0.06,
+				"sy": 0.1
+			}
+		},
+		"hazirla_hucum": {
+			"govde": {
+				"x": -5,
+				"y": 1,
+				"sx": -0.06,
+				"sy": 0.06
+			},
+			"bas": {
+				"rot": -6,
+				"x": -8
+			},
+			"kabuk": {
+				"rot": 5,
+				"x": -4
+			}
+		},
+		"saldiri_hucum": {
+			"govde": {
+				"x": 5,
+				"sx": 0.06,
+				"sy": -0.05
+			},
+			"bas": {
+				"rot": 4,
+				"x": 10
+			},
+			"kabuk": {
+				"rot": -6,
+				"x": -4
+			}
+		},
+		"hazirla_kukre": {
+			"bas": {
+				"rot": 10,
+				"x": -5,
+				"y": 3
+			},
+			"kabuk": {
+				"rot": 3,
+				"y": 2
+			}
+		},
+		"saldiri_kukre": {
+			"bas": [
+				{
+					"rot": -14,
+					"x": 4,
+					"y": -4
+				},
+				{
+					"rot": 4,
+					"f": 7
+				}
+			],
+			"boynuz_a": {
+				"rot": 24
+			},
+			"boynuz_b": {
+				"rot": -24
+			},
+			"kabuk": {
+				"rot": -5,
+				"y": -3,
+				"sx": 0.05,
+				"sy": 0.05
+			}
+		},
+		"hazirla_rest": {
+			"boynuz_a": {
+				"rot": 18,
+				"f": 1.2
+			},
+			"boynuz_b": {
+				"rot": 18,
+				"f": 1.5,
+				"faz": 0.3
+			},
+			"bas": {
+				"rot": 5,
+				"f": 0.8
+			}
 		}
+	},
+	"tut": {
+		"saldiri_hortum": 0.95,
+		"saldiri_hucum": 0.7,
+		"saldiri_kukre": 0.8
 	}
 }

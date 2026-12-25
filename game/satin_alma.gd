@@ -23,7 +23,7 @@ var MAGAZA_YOK := "APP STORE'A ULAŞILAMADI" if OS.get_name() == "iOS" else "GOO
 
 ## Ürünler (Play Console'da aynı kimliklerle). varsayilan: fiyat gelmeden gösterilen.
 const URUNLER := {
-	"tam_surum": {"tur": "kalici", "ad": "TAM SÜRÜM", "aciklama": "6. bölümden 21. bölüme kadar her şey açılır.", "varsayilan": "99 TL"},
+	"tam_surum": {"tur": "kalici", "ad": "TAM SÜRÜM", "aciklama": "6. bölümden 27. bölüme kadar her şey açılır.", "varsayilan": "99 TL"},
 	"kredi_500": {"tur": "tuketim", "ad": "500 KREDİ", "kredi": 500, "aciklama": "Mağazada yetenek ve karakter almak için.", "varsayilan": "29,99 TL"},
 	"kredi_1500": {"tur": "tuketim", "ad": "1500 KREDİ", "kredi": 1500, "aciklama": "500'lük pakete göre %28 daha fazla kredi.", "varsayilan": "69,99 TL"},
 	"kredi_4000": {"tur": "tuketim", "ad": "4000 KREDİ", "kredi": 4000, "aciklama": "Bütün mağazaya yeter. En avantajlı paket.", "varsayilan": "149,99 TL"},
@@ -54,10 +54,11 @@ func _ready() -> void:
 	_sahte = args.has("--satin-sahte")
 	if not (_sahte or _test):
 		var c := Kayit.cfg_yukle(KAYIT)
-		if bool(c.get_value("satin", "acik", false)):
-			sahip[TAM] = true
-		for id in Array(c.get_value("satin", "sahip", [])):
-			sahip[str(id)] = true
+		if Kayit.guvenli(c):
+			if bool(c.get_value("satin", "acik", false)):
+				sahip[TAM] = true
+			for id in Array(c.get_value("satin", "sahip", [])):
+				sahip[str(id)] = true
 		_verilen = Array(c.get_value("satin", "verilen", []))
 	if _sahte:
 		for id in URUNLER:
@@ -68,7 +69,7 @@ func _ready() -> void:
 		_eklenti = Engine.get_singleton("AtesHattiOdeme")
 		_eklenti.connect("fiyat", _fiyat_geldi)
 		_eklenti.connect("sahip", _sahip)
-		_eklenti.connect("tuketim", _tuketim)
+		_eklenti.connect("tuketim", _android_tuketim)
 		_eklenti.connect("tuketildi", _tuketildi)
 		_eklenti.connect("bekliyor", _bekliyor)
 		_eklenti.connect("hata", _hata)
@@ -105,12 +106,7 @@ func _ios_olay(e: Dictionary) -> void:
 			if sonuc_ == "ok":
 				if tur == "restore":
 					_ios_geri_bulunan += 1
-				if URUNLER.get(id, {}).get("tur", "") == "tuketim":
-					var islem := str(e.get("transaction_id", ""))
-					_tuketim(id, "ios-" + islem if not islem.is_empty() else "")
-				else:
-					if _sahip(id, true):
-						_ios.finish_transaction(id)
+				_ios_teslim(id, str(e.get("transaction_id", "")), str(e.get("jws", "")))
 			elif sonuc_ == "completed":
 				mesgul = false
 				durum = "SATIN ALIMLAR YÜKLENDİ" if _ios_geri_bulunan > 0 else "SATIN ALIM BULUNAMADI"
@@ -123,6 +119,34 @@ func _ios_olay(e: Dictionary) -> void:
 					_hata(-100, str(e.get("error", "")))
 				if id != "":
 					_ios.finish_transaction(id)
+
+
+func _ios_teslim(id: String, islem: String, jws: String) -> void:
+	if await _gecersiz({"magaza": "apple", "urun": id, "islem": islem, "jws": jws}):
+		_ios.finish_transaction(id)
+	elif URUNLER.get(id, {}).get("tur", "") == "tuketim":
+		_tuketim(id, "ios-" + islem if not islem.is_empty() else "")
+	elif _sahip(id, true):
+		_ios.finish_transaction(id)
+
+
+## 12.47: satın almayı sunucu mağazaya sorar. Yalnız mağaza "geçersiz" derse ya da işlem başka hesapta kullanılmışsa true;
+## internet yoksa, sunucu kurulmadıysa ya da mağaza cevap vermediyse cihazdaki mağaza cevabına uyulur, ödeyen oyuncu beklemez.
+func _gecersiz(g: Dictionary) -> bool:
+	var r := await Sunucu.istek("/satin/dogrula", g)
+	if not r.ok or str(r.get("durum", "")) != "gecersiz":
+		return false
+	mesgul = false
+	durum = "SATIN ALMA DOĞRULANAMADI"
+	push_warning("satın alma geçersiz: %s" % str(g.urun))
+	degisti.emit()
+	sonuc.emit("hata", str(g.urun))
+	return true
+
+
+func _android_tuketim(id: String, token: String) -> void:
+	if not await _gecersiz({"magaza": "google", "urun": id, "token": token}):
+		_tuketim(id, token)
 
 
 func _baglan() -> void:

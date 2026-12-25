@@ -85,8 +85,8 @@ func ortam(n: int, bit: int) -> void:
 	if not hazir:
 		return
 	zon = bit
-	var derin := n in [14,15,16,18,20,21]
-	var kapali := n in [2,3,5,10,11,19]
+	var derin := n in [14,15,16,18,20,21,25,26,27]
+	var kapali := n in [2,3,5,10,11,19,23]
 	yanki.room_size = 0.72 if derin else 0.43
 	yanki.wet = 0.19 if derin else (0.11 if kapali else 0.0)
 	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index(ALAN),0,derin or kapali)
@@ -128,7 +128,7 @@ func kritik(db: float) -> void:
 func oku(sahip: int, kisi: String, yazi: String) -> bool:
 	if not hazir or not Ayar.telsiz_sesi or Ayar.ses_efekt <= 0 or not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		return false
-	var sesler := DisplayServer.tts_get_voices_for_language("en" if Dil.ingilizce() else "tr")
+	var sesler := DisplayServer.tts_get_voices_for_language(Ayar.dil)
 	if sesler.is_empty() or yazi.strip_edges().is_empty():
 		return false
 	var karakter := kisi in ["KIZIL","MAVİ","MAVI"]

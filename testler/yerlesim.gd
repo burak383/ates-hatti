@@ -30,7 +30,7 @@ func _initialize() -> void:
 	var son := Vector3i.ZERO
 	var toplam := Vector2i.ZERO
 	var f := FileAccess.open(OS.get_cmdline_user_args()[-1], FileAccess.WRITE)
-	for n in range(1,22):
+	for n in range(1,28):
 		var s = load("res://levels/bolum%d.tscn"%n).instantiate()
 		var fizik := FizikKurucu.new()
 		fizik.oku(s.get_node("Tiles"),s.get_node_or_null("Lav"),s.get_meta("tirmanma",[]))

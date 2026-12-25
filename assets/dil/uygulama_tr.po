@@ -1,0 +1,9 @@
+# Uygulamanın telefonda görünen adı. Türkçe dışındaki dillerde project.godot'taki "Line of Fire" kullanılır;
+# iPhone paketi Türkçe adı ancak burada kayıtlı bir tr çevirisi varsa yazar.
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Line of Fire"
+msgstr "Ateş Hattı"

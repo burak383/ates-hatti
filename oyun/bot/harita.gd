@@ -25,6 +25,7 @@ var dunya
 var dugumler := {}
 var ceza := {}
 var hedef_x := 0.0
+var ara_hedef := Vector2.INF      # 12.51: önce varılacak yer (kapalı kapının şalteri); INF: bölüm sonu
 var yasak: Array = []
 var sim_sayisi := 0
 var ayrintili := false
@@ -321,7 +322,15 @@ func _titrek_geri(eski: Array) -> void:
 
 # ----------------------------------------------------------------- arama --
 
+func _vardi(k: int) -> bool:
+	if ara_hedef.is_finite():
+		return absf(dugumler[k].x - ara_hedef.x) < 9.0 and absf(dugumler[k].y - ara_hedef.y) < 12.0
+	return dugumler[k].x >= hedef_x
+
+
 func _h(k: int) -> float:
+	if ara_hedef.is_finite():
+		return absf(ara_hedef.x - dugumler[k].x) * 60.0 / Oyuncu.kosu_hizi()
 	return maxf(0.0, hedef_x - dugumler[k].x) * 60.0 / Oyuncu.kosu_hizi()
 
 
@@ -329,7 +338,7 @@ func yol(bas: int, en_cok := 40000) -> Array:
 	var rota := _ara(bas, en_cok)
 	# Hızlı koşuda dar platforma farklı bir kalkış açısı gerekebilir.
 	# İkinci denemede ilave hamleleri de aynı fizik motoruyla doğrula.
-	if rota.is_empty() and not ayrintili and dugumler[bas].x < hedef_x:
+	if rota.is_empty() and not ayrintili and not _vardi(bas):
 		ayrintili = true
 		for d in dugumler.values():
 			d.kenar = null
@@ -338,7 +347,7 @@ func yol(bas: int, en_cok := 40000) -> Array:
 
 
 func _ara(bas: int, en_cok: int) -> Array:
-	if dugumler[bas].x >= hedef_x:
+	if _vardi(bas):
 		return []
 	var g := {bas: 0.0}
 	var geldi := {}
@@ -352,7 +361,7 @@ func _ara(bas: int, en_cok: int) -> Array:
 			continue
 		kapali[k] = true
 		n += 1
-		if dugumler[k].x >= hedef_x:
+		if _vardi(k):
 			var out := []
 			while geldi.has(k):
 				out.push_front(geldi[k][1])

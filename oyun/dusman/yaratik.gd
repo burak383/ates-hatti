@@ -151,11 +151,14 @@ func davran(delta: float) -> void:
 						hiz = 56.0
 				elif o:
 					sola = op.x < global_position.x
-					if absf(op.x - global_position.x) <= 56 and absf(op.y - global_position.y) < 34:
+					var ux: float = absf(op.x - global_position.x)
+					if ux < 78 and _suru_saldiriyor():
+						hiz = -30.0 if ux < 62 else 0.0      # 12.28: sırasını bekler, üst üste binmez
+					elif ux <= 56 and absf(op.y - global_position.y) < 34:
 						_yk_tel = YENGEC_TELGRAF
 					else:
 						hiz = 48.0
-				yuru(-1.0 if sola else 1.0, hiz, delta, 15.0, G)
+				yuru(-1.0 if sola == (hiz >= 0.0) else 1.0, absf(hiz), delta, 15.0, G)
 		SICRAYAN:
 			_sc_uzak = (op - global_position).length() if o else 9999.0
 			if _havada:
@@ -165,7 +168,8 @@ func davran(delta: float) -> void:
 					sola = op.x < global_position.x        # v5.43: bakış oyuncuya döner (yalnız çizim)
 				yuru(0.0, 0.0, delta, 15.0, G)
 				if o and _t > 70 and absf(op.x - global_position.x) < 160:
-					_zipla(op, clampf(absf(op.x - global_position.x) / 40.0, 0.8, 2.4) * 60.0, -264.0)
+					var h := Takim.ongoru(self, o, 0.5)
+					_zipla(h, clampf(absf(h.x - global_position.x) / 40.0, 0.8, 2.4) * 60.0, -264.0)
 		KURBAGA:
 			_tuk_bekle -= 1
 			if not _ucus(delta):
@@ -187,7 +191,8 @@ func davran(delta: float) -> void:
 					_evre = 24
 					_t = 0
 				elif o and absf(op.x - global_position.x) < 140 and _t > 80:
-					_zipla(op, clampf(absf(op.x - global_position.x) / 36.0, 1.0, 2.6) * 60.0, -228.0)
+					var h := Takim.ongoru(self, o, 0.45)
+					_zipla(h, clampf(absf(h.x - global_position.x) / 36.0, 1.0, 2.6) * 60.0, -228.0)
 				else:
 					if o:
 						sola = op.x < global_position.x
@@ -270,6 +275,14 @@ func _yumurta_dogur(o, op: Vector2) -> void:
 		_cocuklar.append(c)
 
 
+func _suru_saldiriyor() -> bool:
+	for e in get_tree().get_nodes_in_group("dusman"):
+		if e != self and e is Dusman and e.tur == "yaratik" and e.cins == YENGEC and e.dunya == dunya and not e.olu:
+			if (e._yk_tel > 0 or e._yk_sald > 0) and absf(e.global_position.x - global_position.x) < 100:
+				return true
+	return false
+
+
 ## Havadaysa düşer, inince durur. Uçuyorsa true.
 func _ucus(delta: float) -> bool:
 	if not _havada:
@@ -301,6 +314,13 @@ func _solucan(o, op: Vector2) -> void:
 				add_to_group("hedef")
 				dunya.ses("dive")
 				sola = op.x < global_position.x
+			elif o and _t > 60 and absf(op.x - global_position.x) < 190 and absf(op.y - global_position.y) < 30:
+				# 12.28: toprağın altından oyuncuya yaklaşır; kabaran toz yerini belli eder.
+				var yon := signf(op.x - global_position.x)
+				if Takim.guvenli(self, yon, 10):
+					global_position.x += yon * 0.6 * Takim.zeka()
+					if _t % 9 == 0:
+						Parcacik.kivilcim(global_position + Vector2(0, 14), Vector2.UP, 2, Color(0.62, 0.5, 0.36))
 		1:
 			if _t >= 20:
 				_evre = 2
@@ -346,7 +366,7 @@ func _balik(o, op: Vector2, delta: float) -> void:
 		_havada = true
 		_bl_t = 0
 		_gizli(false)
-		velocity = Vector2(clampf((op.x - global_position.x) / 60.0, -1.8, 1.8) * 60.0, -312.0)
+		velocity = Vector2(clampf((Takim.ongoru(self, o, 0.6).x - global_position.x) / 60.0, -1.8, 1.8) * 60.0, -312.0)
 		Parcacik.kivilcim(global_position, Vector2.UP, 8, Color(0.7, 0.9, 1.0))
 		dunya.ses("creature_jump")
 
@@ -354,8 +374,10 @@ func _balik(o, op: Vector2, delta: float) -> void:
 func _spor_patla() -> void:
 	if _sc_olum >= 0:
 		return
-	for k in 6:
-		dunya.dusman_mermisi(global_position, Vector2.from_angle(k * TAU / 6.0 + 0.3) * 72.0, "spor")
+	# dört çapraz mermi: düz şeritler (tam altı, yanı) güvenli kalır; zorda altı yöne saçılır
+	var zor := Ayar.zorluk == Ayar.ZOR
+	for k in (6 if zor else 4):
+		dunya.dusman_mermisi(global_position, Vector2.from_angle(k * TAU / 6.0 + 0.3 if zor else k * PI / 2.0 + PI / 4.0) * 72.0, "spor")
 	if not olu:
 		olu = true
 		dunya.puan_ekle(puan)
@@ -411,7 +433,7 @@ func _ciz() -> void:
 			Parcacik.kivilcim(global_position + Vector2(0, 2), Vector2.UP, 5, Color(0.55, 1.0, 0.35))
 		kod_attr = 0x40 if sola else 0
 		super._ciz()
-		if Ayar.evren == 64 and i == sure.size() - 1:
+		if i == sure.size() - 1:
 			sprite.self_modulate.a = 1.0 - float(t) / sure[i]      # son karede birden yok olmaz, söner
 		return
 	if _yk_olum >= 0:
@@ -557,8 +579,8 @@ func _goster() -> void:
 				k = "yengec_yuru_%d" % (int(_yk_f / YENGEC_ADIM) % 8)
 			else:
 				k = "yengec_%d" % ((_t >> 2) % 4)
-			if Ayar.evren == 64:      # beklerken nefes alır
-				sprite.scale.y = 1.0 + (0.03 * sin(_t * 0.1) if _yk_x == global_position.x else 0.0)
+			# beklerken nefes alır
+			sprite.scale.y = 1.0 + (0.03 * sin(_t * 0.1) if _yk_x == global_position.x else 0.0)
 			_yk_x = global_position.x
 		SICRAYAN: k = _sc_kare()
 		AHTAPOT:

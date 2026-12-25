@@ -58,6 +58,8 @@ static var yengec_kapali := false
 ## Aynı yengeçe en çok bu kadar kare eğilip ateş eder (vurulamayan yengeçte takılmasın).
 const YENGEC_BEKLE := 400
 var _yengec_sure := {}
+var _yengec_top := 0          # 12.28: aynı yerde yengeçlere harcanan toplam kare (yumurta kümesi durmadan yavru çıkarır)
+var _yengec_x := 0.0
 var _gecit_sayisi := 0
 
 
@@ -82,6 +84,8 @@ func girdi(d) -> int:
 	_frame = f
 	_last = _karar(d)
 	var p = _oyuncu(d) if d != null and is_instance_valid(d) else null
+	if p != null and harita != null and yapilan == null and p.dm.ad == "oyun" and p.is_on_floor() and not d.tamam:
+		_last = _yetenek(d, p, _last)
 	if p != null and p.tabanca.kilit > 0.0:
 		# kilitli silah: ateşi bırak, işaret pencerenin ortasına gelince bir kez bas
 		_last &= ~B
@@ -92,6 +96,41 @@ func girdi(d) -> int:
 	_onceki_b = (_last & B) != 0
 	_onceki_a = (_last & A) != 0
 	return _last
+
+
+## 12.39: kahramanın kendi yeteneğini tehlike yaklaşınca kullanır (insan oyuncu gibi).
+func _yetenek(d, p, bits: int) -> int:
+	match p.kahraman.get("kimlik"):
+		"hayalet":
+			if d.frame - p.gizli_son < Kahraman.GIZLI_ARA or p.atil_bekleme > 0.0 or p.suda or _onceki_a or _kiris_geliyor(d, p) or not _tehdit(d, p, 90.0):
+				return bits
+			for yon in ([LEFT, RIGHT] if BotOrtak.patron_var(d) else [RIGHT, LEFT]):
+				var f := harita.oyuncudan(p)
+				var guvenli := f.oyna([[0, yon | DASH], [1, 0]], 40) > 0 and absf(f.global_position.y - p.global_position.y) < 10.0
+				var x := f.global_position.x
+				var y := f.global_position.y
+				harita.birak()
+				if guvenli and (BotOrtak.patron_var(d) or x >= harita.hedef_x or not harita.yol(harita.dugum(x, y)).is_empty()):
+					return yon | DASH
+		"muhendis":
+			if d.frame - p.aktif_son >= Kahraman.bekleme("muhendis") and p.girdi.simdi & DASH == 0 and _tehdit(d, p, 170.0):
+				return Girdi.SELECT | DASH
+		"kizil":
+			if not _onceki_b and d.frame - p.dipcik_son >= Kahraman.KILIC_ARA and not p.dalgin() and _tehdit(d, p, 44.0):
+				return (bits & (LEFT | RIGHT)) | Girdi.SELECT | B
+			# saçma uzağa gitmez: patrona yaklaş
+			if BotOrtak.patron_var(d) and p.silah_no == Silahlar.NORMAL and bits & (LEFT | RIGHT | DOWN | A | DASH) == 0:
+				var fark: float = (d.patron.hedef_nokta() if d.patron.has_method("hedef_nokta") else d.patron.pos).x - p.global_position.x
+				if absf(fark) > 110.0:
+					return bits | (RIGHT if fark > 0.0 else LEFT)
+	return bits
+
+
+## `r` içinde vurulabilir düşman ya da düşman mermisi var mı?
+func _tehdit(d, p, r: float) -> bool:
+	var pp := BotOrtak.op(p)
+	return BotOrtak.mermiler(d).any(func(m): return m.global_position.distance_to(pp) < r) \
+		or BotOrtak.dusmanlar(d).any(func(e): return e.vurulabilir() and e.global_position.distance_to(pp) < r)
 
 
 func _karar(d) -> int:
@@ -110,6 +149,7 @@ func _karar(d) -> int:
 		plan = []
 		yapilan = null
 		_pencere_bakildi.clear()
+	_salter_bak(d)
 	var p = _oyuncu(d)
 	if not p.canli():
 		yapilan = null
@@ -123,6 +163,12 @@ func _karar(d) -> int:
 	if d.tekne != null and d.tekne.gidiyor(d.frame):
 		son_ilerleme = t
 		return _tekne_karar(d, p)
+	if d.gucler and d.mevzi.dovus():          # RASTGELE KOŞU: kilitli kapı, baskın dalgaları
+		son_ilerleme = t
+		plan = []
+		if yapilan == null or p.is_on_floor():
+			yapilan = null
+			return d.mevzi.bot(p, _en_yakin(d, BotOrtak.op(p)), t)
 	if p.global_position.x >= harita.hedef_x:
 		son_ilerleme = t
 		return pilot.karar(d)
@@ -130,18 +176,22 @@ func _karar(d) -> int:
 		son_ilerleme = t
 		return DOWN | (B if t & 2 else 0)
 	# v5.53: kısa boylu yengeç: ayakta ateş üstünden geçer; yakında yengeç varsa eğilip ateş eder
-	if not yengec_kapali and p.is_on_floor() and yapilan == null:
+	if not yengec_kapali and p.is_on_floor() and yapilan == null and (_yengec_top < 900 or absf(p.global_position.x - _yengec_x) > 48.0):
 		var yg = _yakin_yengec(d, p)
 		if yg != null:
 			var yid: int = yg.get_instance_id()
 			_yengec_sure[yid] = int(_yengec_sure.get(yid, 0)) + 1
+			if absf(p.global_position.x - _yengec_x) > 48.0:
+				_yengec_x = p.global_position.x
+				_yengec_top = 0
+			_yengec_top += 1
 			son_ilerleme = t
 			# Yön + aşağı çapraz koşudur. Önce dön, sonra gerçekten çömel.
 			var solda: bool = yg.global_position.x < p.global_position.x
 			if p.sola != solda:
 				return LEFT if solda else RIGHT
 			return DOWN | (B if t & 2 else 0)
-	if t - son_ilerleme > 360 and t % 15 == 0 and yapilan == null and not _onceki_a and p.is_on_floor():
+	if t - son_ilerleme > 360 and t % 15 == 0 and not harita.ara_hedef.is_finite() and yapilan == null and not _onceki_a and p.is_on_floor():
 		_alternatif_sicra(p)
 	var bits := _yuru(d, p)
 	bits = _savas(d, p, bits)
@@ -152,6 +202,21 @@ func _karar(d) -> int:
 		print("BOT bekliyor dur=%s akt=%d pc=%s fizik=%s bits=%d plan0=%s p=%s v=%s bekle=%d" % [str(d.duraklatildi), d.aktorler.process_mode, str(p.can_process()), str(p.is_physics_processing()), bits, str([plan[0].tip, plan[0].get("kalkis", -1), plan[0].to]) if not plan.is_empty() else "-",
 			str(p.global_position), str(p.velocity), _bekle])
 	return bits
+
+
+## 12.51: yolu kesen ilk kapalı kapının şalteri ara hedeftir.
+func _salter_bak(d) -> void:
+	var yer := Vector2.INF
+	var en := INF
+	for k in d.get_tree().get_nodes_in_group("salter_kapi"):
+		if k.dunya == d and not k.acik and k.position.x < en:
+			en = k.position.x
+			yer = k.salter
+	if yer != harita.ara_hedef:
+		harita.ara_hedef = yer
+		en_iyi_kalan = INF
+		if yapilan == null:
+			plan = []
 
 
 func _kiris_geliyor(d, p) -> bool:
@@ -196,6 +261,12 @@ func _yuru(d, p) -> int:
 	if yapilan != null:
 		return _hamle_devam(d, p)
 	if p.dm.ad == "merdiven":
+		# yukarı ateş ederken merdivene tutundu: sıradaki iş tırmanmaksa sürdür
+		for i in mini(2, plan.size()):
+			if plan[i].tip == "tirman" and absf(plan[i].kalkis - p.global_position.x) < 8.0:
+				yapilan = {"e": plan[i], "k": 0, "bas": plan_bas}
+				plan = plan.slice(i)
+				return plan[0].yon
 		return A
 	if not p.is_on_floor():
 		if not plan.is_empty() and plan[0].tip == "dus":

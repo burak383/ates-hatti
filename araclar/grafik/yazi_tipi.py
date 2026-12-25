@@ -25,7 +25,7 @@ FONTS = {
     'kucuk': ('Jersey10-Regular.ttf', 18 + 2 / 3),
     'buyuk': ('Jersey15-Regular.ttf', 27),
 }
-CHARS = ''.join(chr(c) for c in range(32, 127)) + 'ÇĞİÖŞÜçğıöşüÂâÎîÛû°·•'
+CHARS = ''.join(chr(c) for c in range(32, 127)) + 'ÇĞİÖŞÜçğıöşüÂâÎîÛû°·•ÄßäÉÈÊËÀÏÔÙŒéèêëàïôùœÑñÁÍÓÚáíóú¿¡ÃÕãõ«»„“”’–—…ŸÿẞÌìÒò'
 
 
 def build(name, file, size):

@@ -61,6 +61,10 @@ var _kalan := 0
 var _hedefler: Array = []
 var _giris_x := 0.0
 var _tekrar := 0    # saldırı biçimlerinin ek sayacı (tekrar / ikinci tur bayrağı)
+var sesi := ""                    # 12.25: patronun kendi sesi; doluysa yarı canda _kukre ile evre değiştirir
+var gezinti := 0.0                # molada oyuncuya göre yer tutarken yürüme hızı (px/kare)
+var suzul := Vector2(30, 8)       # uçan patronun moladaki salınımı
+var _kukredi := false
 
 
 ## Bir silah: ad, can (zorluğun patron_can'ı ile çarpılır), resimdeki kutu
@@ -88,9 +92,8 @@ func kur() -> void:
 	_isin = ColorRect.new()
 	_isin.top_level = true
 	_isin.visible = false
-	if Ayar.evren == 64:
-		_isin.material = ShaderMaterial.new()
-		_isin.material.shader = preload("res://oyun/dusman/patron/isin.gdshader")
+	_isin.material = ShaderMaterial.new()
+	_isin.material.shader = preload("res://oyun/dusman/patron/isin.gdshader")
 	add_child(_isin)
 	_isin_alan = tehlike(Rect2(0, 0, 1, 1), tur + ":lazer")
 	_isin_alan.top_level = true
@@ -99,6 +102,7 @@ func kur() -> void:
 		m.top_level = true
 		m.color = Color("ff4040")
 		m.size = Vector2(24, 3)
+		Hamle.isaret(m)
 		m.visible = false
 		add_child(m)
 		_isaretler.append(m)
@@ -168,18 +172,105 @@ func face_player() -> void:
 
 
 func _play(name: String, speed := 6, loop := true) -> void:
-	if serit and Serit.doku(serit.klasor, name) == null:
+	if serit is IskeletSerit and name in ["Attack", "Prepare"]:
+		name += "_" + act             # saldırının kendi pozu: iskelet.json "saldiri_<ad>", "hazirla_<ad>"
+	elif name != "WalkAttack" and serit and Serit.doku(serit.klasor, name) == null:
 		name = "Idle"
 	super._play(name, speed, loop)
 
 
+## 12.25: patronun özel saldırı nesnesi (bkz. hamle.gd). Düşman sınırı doluysa null.
+func hamle(p: Vector2, ozellik: Dictionary) -> Hamle:
+	var h = dunya.dogur("patron_hamle", p)
+	if h:
+		h.sahip = self
+		for k in ozellik:
+			h.set(k, ozellik[k])
+	return h
+
+
+## Zeminde yalnız haber veren iz.
+func izle(x: float, sure: int, genis: float, c: Color, guvenli := false) -> Hamle:
+	return hamle(Vector2(x, floor_y), {"gecer": true, "uyari": 9999, "omur": sure, "ciz": _iz_ciz.bind(genis, float(sure), c, guvenli)})
+
+
+func _iz_ciz(h: Hamle, genis: float, sure: float, c: Color, guvenli: bool) -> void:
+	Hamle.iz(h, Vector2.ZERO, genis, clampf(h.yas / sure, 0.0, 1.0), c, guvenli)
+
+
+## Görünmeyen, kısa süre vuran alan (patlama, darbe).
+func darbe(p: Vector2, kutu_: Rect2, sure := 8) -> void:
+	hamle(p, {"gecer": true, "omur": sure, "kutu": kutu_})
+
+
+func ekranda_x(x: float, pay := 14.0) -> float:
+	return clampf(x, dunya.cam.x + pay, dunya.cam.x + Dunya.VIEW.x - pay)
+
+
+## Saldırının ilk adımı: oyuncuya dön, haber ver, hazırlık pozunu al. Sayaç `t`, sonraki adım 1.
+func _hazirlan(kare: int, ses := "") -> void:
+	face_player()
+	t = _warn(kare)
+	_play("Prepare", 6)
+	if ses != "":
+		dunya.ses(ses)
+	adim = 1
+
+
+## Vuruş pozu; aynı saldırının sonraki atışlarında geri tepme.
+func _vurus() -> void:
+	_play("Attack", 6)
+	if serit is IskeletSerit:
+		serit.tekme()
+
+
+## Hücum, sıçrama ve dalıştan önce gövdenin gerilmesi (yalnız pozu olan patronda).
+func _gerin() -> void:
+	_play("Prepare" if serit is IskeletSerit and serit.poz_var("hazirla_" + act) else "Idle", 4)
+
+
+func oyuncu_x() -> float:
+	var o = en_yakin_oyuncu()
+	return o.global_position.x if o else pos.x
+
+
+## Yarı canda bir kez: patron kendi sesiyle kükrer, bu sürede savunmasızdır.
+func _kukre() -> void:
+	match adim:
+		0:
+			_hazirlan(14, sesi)
+		1:
+			t -= 1
+			if t <= 0:
+				_vurus()
+				dunya.salla(0.3)
+				var m := _vurus_govde().get_center()
+				HDIsik.parla(m, Color(1.0, 0.75, 0.5), 2.6, 26, 1.8)
+				Parcacik.kor(m, 16)
+				adim = 2
+				t = 34
+		2:
+			t -= 1
+			if t <= 0:
+				_end_act()
+
+
 # Her yeni saldırıda biçim sayacı sıfırlanır.
 func _next_act() -> void:
+	if sesi != "" and not _kukredi and phase2():
+		_kukredi = true
+		_devam = ""
+		act = "kukre"
+		act_no += 1
+		adim = 0
+		return
 	var ikinci: bool = not _devam.is_empty() and not queue.is_empty() and queue[0] == _devam
 	_devam = ""
 	if warn:
 		warn.text = "!"
+	_sirayla = ikinci
 	super._next_act()
+	_sirayla = false
 	_tekrar = 0
 	if ikinci:
 		# Devam hamlesinde hızlandırılmış varyant ve ek mermi yok.
@@ -222,7 +313,15 @@ func _a(act_: String, k: String, v):
 	return ayar.get(act_, {}).get(k, v)
 
 
+## 12.30: yatay ya da kavisli atışlarda namlunun tuttuğu açı (derece); öteki saldırılarda namlu oyuncuyu izler.
+const NAMLU_ACISI := {"lazer": 0.0, "parcali": 0.0, "perde": 0.0, "alev": 7.0, "bomba": -20.0, "komur": -20.0, "yorunge": -14.0}
+var _nisan_act := ""
+
+
 func _fight() -> void:
+	if act != _nisan_act and serit is IskeletSerit:
+		_nisan_act = act
+		serit.nisan = NAMLU_ACISI.get(act, INF)
 	if ucan and act == "rest":
 		if warn_t > 0:
 			warn_t -= 1
@@ -234,13 +333,24 @@ func _fight() -> void:
 		if o:
 			var ox: float = o.global_position.x
 			hedef = clampf(ox + (90.0 if ox < (x_min + x_max) / 2.0 else -90.0), x_min, x_max)
-		pos.x = move_toward(pos.x, hedef + sin(_sway) * 30.0, hiz * 0.6)
-		pos.y = move_toward(pos.y, floor_y + ucus_y + sin(_sway * 2.0) * 8.0, 1.0)
+		pos.x = move_toward(pos.x, hedef + sin(_sway) * suzul.x, hiz * 0.6)
+		pos.y = move_toward(pos.y, floor_y + ucus_y + sin(_sway * 2.0) * suzul.y, 1.0)
 		t -= 1
 		if t <= 0:
 			_next_act()
 		return
+	var yuruyor := false
+	if gezinti > 0.0 and act == "rest" and not air and t > 10:
+		var hedef := clampf(oyuncu_x() + (112.0 if pos.x > oyuncu_x() else -112.0), x_min, x_max)
+		yuruyor = absf(hedef - pos.x) > 8.0
+		if yuruyor:
+			pos.x = move_toward(pos.x, hedef, gezinti)
 	super._fight()
+	if act == "rest" and not air:
+		if yuruyor:
+			_play("Walk", 6)
+		elif t > 14 and t < 46 and act_no % 2 == 0 and serit is IskeletSerit and serit.poz_var("hazirla_rest"):
+			_play("Prepare", 6)      # molada kendine özgü bir hareket (iskelet.json "hazirla_rest")
 
 
 # ------------------------------------------------------------ geometri --
@@ -249,6 +359,10 @@ func nokta(v: Vector2) -> Vector2:
 	# v5.36: iskeletli patronda nokta çizimin yüzeyine bağlıdır (kemiklerle gider)
 	if serit is IskeletSerit:
 		v = (serit as IskeletSerit).yuzey_nokta(v)
+	return _kareden(v)
+
+
+func _kareden(v: Vector2) -> Vector2:
 	var d := (v - serit.capa) * serit.kat
 	if facing_left:
 		d.x = -d.x
@@ -266,7 +380,12 @@ func kutu_dunya(r: Rect2) -> Rect2:
 
 
 func _namlu(pp: PatronParcasi) -> Vector2:
-	return nokta(namlu[pp])
+	return _atis(namlu[pp])
+
+
+## Atışın çıktığı yer: çizilmiş pozun kendi namlusu (uzanmış yumruk, mızrak ucu), yoksa `v` noktası.
+func _atis(v: Vector2) -> Vector2:
+	return _kareden((serit as IskeletSerit).namlu_nokta(v, anim)) if serit is IskeletSerit else nokta(v)
 
 
 # ------------------------------------------------------------ saldırılar --
@@ -299,7 +418,7 @@ func _ates() -> void:
 		0:
 			face_player()
 			t = _warn(34)
-			_play("Attack", 6)
+			_play("Prepare", 6)
 			_kalan = int(_a("ates", "sayi", 6)) + (2 if phase2() else 0)
 			_tekrar = _kalan
 			adim = 1
@@ -310,10 +429,13 @@ func _ates() -> void:
 				t = 0
 		2:
 			t -= 1
+			if varyant == 1 and serit is IskeletSerit:      # süpürme: namlu mermiyle birlikte kayar
+				serit.nisan = rad_to_deg(lerpf(-0.55, 0.35, 1.0 - float(_kalan - 1) / maxf(_tekrar - 1, 1)))
 			if t <= 0:
 				if not pp.canli():
 					_end_act()
 					return
+				_vurus()
 				var from := _namlu(pp)
 				match varyant:
 					1:
@@ -338,7 +460,7 @@ func _ates() -> void:
 							dunya.dusman_mermisi(from,yon,tur)
 							dunya.yonlu_ses("enemy_fire",global_position.x)
 						else:
-							nisanla_ates(from,sinif)
+							nisanla_ates(from,sinif,_kalan % 3 == 0)      # 12.28: her üç mermiden biri önünü keser
 				_kalan -= 1
 				t = int(_a("ates", "ara", 9)) * (2 if varyant == 2 else 1)
 				if varyant == 1:
@@ -353,7 +475,7 @@ func _yelpaze() -> void:
 		0:
 			face_player()
 			t = _warn(36)
-			_play("Attack", 6)
+			_play("Prepare", 6)
 			_kalan = int(_a("yelpaze", "tekrar", 3)) + (1 if varyant == 2 else 0)
 			adim = 1
 		1:
@@ -362,9 +484,10 @@ func _yelpaze() -> void:
 				if not pp.canli():
 					_end_act()
 					return
+				_vurus()
 				var from := _namlu(pp)
 				var o = en_yakin_oyuncu()
-				var ana: float = (op(o) + Vector2(0, -12) - from).angle() if o else (PI if facing_left else 0.0)
+				var ana: float = (Takim.ongoru(self, o, 0.5 if phase2() else 0.0) + Vector2(0, -12) - from).angle() if o else (PI if facing_left else 0.0)
 				var n := int(_a("yelpaze", "adet", 5))
 				var aci := float(_a("yelpaze", "aci", 0.22))
 				var v := float(_a("yelpaze", "v", 1.6)) * Ayar.mermi_ayari() * 60.0
@@ -406,7 +529,7 @@ func _fuze() -> void:
 		0:
 			face_player()
 			t = _warn(int(_a("fuze", "uyari", 40)))
-			_play("Attack", 6)
+			_play("Prepare", 6)
 			var aralik := float(_a("fuze", "bosluk", 46.0))
 			_kalan = int(_a("fuze", "sayi", 3)) + (1 if phase2() and aralik <= 46.0 else 0)
 			if aralik > 46.0:
@@ -447,7 +570,9 @@ func _fuze() -> void:
 					_isaretleri_sakla()
 					_end_act()
 					return
+				_vurus()
 				var r = dunya.dogur("akbaba_fuze", _namlu(pp), 0)
+				Oz.giydir(r, tur, dunya.tema, Oz.ROKET)
 				if r:
 					r.velocity = Vector2(1.6 * (-1.0 if facing_left else 1.0), -2.4) * 60.0
 					r.hedef = _hedefler[_hedefler.size() - _kalan]
@@ -470,7 +595,7 @@ func _bomba() -> void:
 		0:
 			face_player()
 			t = _warn(34)
-			_play("Attack", 6)
+			_play("Prepare", 6)
 			_kalan = int(_a("bomba", "sayi", 3)) + (1 if phase2() else 0) + (2 if varyant == 2 else 0)
 			_tekrar = _kalan
 			adim = 1
@@ -481,6 +606,7 @@ func _bomba() -> void:
 					_end_act()
 					return
 				var o = en_yakin_oyuncu()
+				_vurus()
 				var from := _namlu(pp)
 				# k: bombanın oyuncuya göre kayma sırası ((k - 1) * 30 px). Biçim 1
 				# tersten, biçim 2 üçlü döngüde ve rastgele sapmayla düşürür
@@ -490,8 +616,9 @@ func _bomba() -> void:
 					k = _kalan - 2
 				elif varyant == 2:
 					k = (_tekrar - _kalan) % 3 + randi_range(-1, 1)
-				var to := Vector2((o.global_position.x if o else pos.x) + (k - 1) * 30.0, floor_y)
+				var to := Vector2((Takim.ongoru(self, o, 0.35, 36.0).x if o else pos.x) + (k - 1) * 30.0, floor_y)
 				var b = dunya.dogur("tank_mermisi", from, 0)
+				Oz.giydir(b, tur, dunya.tema, Oz.GULLE)
 				if b:
 					var fl := 40.0 + k * 6
 					b.velocity = Vector2((to.x - from.x) / fl, (to.y - from.y) / fl - 0.5 * 0.14 * fl) * 60.0
@@ -501,7 +628,7 @@ func _bomba() -> void:
 
 
 func _isin_yer(kal: float) -> void:
-	var b := kal * 3.0 if Ayar.evren == 64 else kal      # HD: ışığın halesi
+	var b := kal * 3.0      # HD: ışığın halesi
 	_isin.size = Vector2(Dunya.VIEW.x, b)
 	_isin.position = Vector2(dunya.cam.x, _isin_y - (b / 2.0 if b > 1.0 else 0.0))
 
@@ -512,7 +639,7 @@ func _lazer() -> void:
 		0:
 			face_player()
 			t = _warn(30)
-			_play("Attack", 6)
+			_play("Prepare", 6)
 			var alcak: bool = _a("lazer", "alcak", false) if not phase2() else (act_no % 2 == 0)
 			# Yeni biçimlerde ışının hizası (göğüs / ayak) rastgele seçilir; yat /
 			# zıpla kararı önceden bilinemez.
@@ -532,6 +659,7 @@ func _lazer() -> void:
 					_isin.visible = false
 					_end_act()
 					return
+				_vurus()
 				adim = 2
 				t = int(_a("lazer", "sure", 34))
 				dunya.ses("charge")
@@ -557,7 +685,7 @@ func _hucum() -> void:
 		0:
 			face_player()
 			t = _warn(int(_a("hucum", "uyari", 36)))
-			_play("Idle", 4)
+			_gerin()
 			adim = 1
 		1:
 			t -= 1
@@ -609,9 +737,9 @@ func _sicra() -> void:
 		0:
 			face_player()
 			var o = en_yakin_oyuncu()
-			target_x = clampf(o.global_position.x if o else pos.x, x_min, x_max)
+			target_x = clampf(Takim.ongoru(self, o, 0.5).x if o else pos.x, x_min, x_max)
 			t = _warn(int(_a("sicra", "uyari", 30)))
-			_play("Idle", 4)
+			_gerin()
 			_isaret_goster([target_x])
 			# Biçim 1 (ÇİFT SIÇRAYIŞ): _tekrar = 2 ikinci bir sıçrayış hakkı demektir;
 			# biçim 2 daha uzun (62 kare) havada kalır, şok dalgaları %25 hızlıdır.
@@ -657,11 +785,12 @@ func _cagir() -> void:
 	match adim:
 		0:
 			t = _warn(40)
-			_play("Attack", 6)
+			_play("Prepare", 6)
 			adim = 1
 		1:
 			t -= 1
 			if t <= 0:
+				_vurus()
 				var n := 0
 				for e in get_tree().get_nodes_in_group("dusman"):
 					if e.tur == yardimci and not e.olu:
@@ -682,7 +811,7 @@ func _yagmur() -> void:
 	match adim:
 		0:
 			t = _warn(52 if dunya.bolum_no==19 else 36)
-			_play("Attack", 6)
+			_play("Prepare", 6)
 			var o = en_yakin_oyuncu()
 			var px: float = o.global_position.x if o else pos.x
 			_hedefler = []
@@ -713,8 +842,11 @@ func _yagmur() -> void:
 			for m in _isaretler:
 				m.modulate.a = 0.4 + 0.6 * float(Erisim.bit(dunya.frame, 2))
 			if t <= 0:
+				_vurus()
 				for x in _hedefler:
 					var r = dunya.dogur(yagmur_tur, Vector2(x, dunya.cam.y - 10), yagmur_attrs)
+					if yagmur_attrs == 3:      # sıvı damla: patronun kendi mermisi
+						Oz.giydir(r, tur, dunya.tema)
 					if r:
 						r.velocity = Vector2(0, 120.0)
 				_isaretleri_sakla()
@@ -744,6 +876,7 @@ func _dalis() -> void:
 		0:
 			face_player()
 			t = _warn(int(_a("dalis", "uyari", 34)))
+			_gerin()
 			adim = 1
 			_tekrar = 1 if varyant == 2 else 0
 			target_x = x_min if facing_left else x_max
@@ -752,6 +885,7 @@ func _dalis() -> void:
 			pos.y = move_toward(pos.y, floor_y + ucus_y - 20, 1.0)
 			if t <= 0:
 				adim = 2
+				_vurus()
 				dunya.ses("dive")
 		2:
 			pos.x = move_toward(pos.x, target_x, hiz * 2.4)
@@ -906,7 +1040,7 @@ func _start_death() -> void:
 	var y := pos.y
 	super._start_death()
 	for e in get_tree().get_nodes_in_group("dusman"):
-		if e != self and e.tur in ["akbaba_fuze", "tank_mermisi", "drone"]:
+		if e != self and e.tur in ["akbaba_fuze", "tank_mermisi", "drone", "patron_hamle"]:
 			e.queue_free()
 	if son:
 		explosions_left = 24
@@ -962,7 +1096,7 @@ func _die() -> void:
 func _ciz_patron() -> void:
 	super._ciz_patron()
 	for pp in parcalar:
-		pp.position = (nokta(kopuk[pp]) if kopuk.has(pp) and not pp.canli() and Ayar.evren == 64 else kutu_dunya(kutu[pp]).get_center()) - pos
+		pp.position = (nokta(kopuk[pp]) if kopuk.has(pp) and not pp.canli() else kutu_dunya(kutu[pp]).get_center()) - pos
 		pp.tick(dunya, pos)
 		pp.parlat_serit(serit, kutu[pp])
 		if HDIsik.hd():

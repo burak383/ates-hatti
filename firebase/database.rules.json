@@ -5,7 +5,7 @@
     "players": {
       "$u": {
         ".read": "auth != null",
-        ".write": "auth != null && auth.uid == $u",
+        ".write": "auth != null && auth.uid == $u && (!data.hasChild('code') || newData.child('code').val() == data.child('code').val() || newData.parent().parent().child('codes').child(data.child('code').val()).val() != auth.uid)",
         ".validate": "newData.hasChildren(['name','at'])",
         "name": {
           ".validate": "newData.isString() && newData.val().length <= 16 && newData.val().length > 0"
@@ -17,7 +17,7 @@
           ".validate": false
         },
         "code": {
-          ".validate": "newData.isString() && newData.val().matches(/^[A-F0-9]{8}$/) && root.child('codes').child(newData.val()).val() == auth.uid"
+          ".validate": "newData.isString() && newData.val().matches(/^[A-F0-9]{8}$/) && newData.parent().parent().parent().child('codes').child(newData.val()).val() == auth.uid"
         },
         "avatar": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
@@ -58,7 +58,7 @@
     "rooms": {
       "$code": {
         ".read": "auth != null && (data.child('host').val() == auth.uid || data.child('guest').val() == auth.uid)",
-        ".write": "(auth != null && $code.matches(/^[0-9]{6}$/) && ((!newData.exists() && data.child('host').val() == auth.uid) || ((!data.exists() || (data.child('at').val() <= now - 300000 && (!data.hasChild('ticket') || data.child('at').val() <= now - 7200000))) && newData.child('host').val() == auth.uid && newData.child('at').val() == now && !newData.hasChild('guest') && !newData.hasChild('offer') && !newData.hasChild('answer') && !newData.hasChild('ticket')))) || (auth != null && !newData.exists() && (data.child('guest').val() == auth.uid))",
+        ".write": "(auth != null && $code.matches(/^[0-9]{6}$/) && ((!newData.exists() && data.child('host').val() == auth.uid) || ((!data.exists() || (data.child('at').val() <= now - 300000 && (!data.hasChild('ticket') || data.child('at').val() <= now - 7200000))) && newData.child('host').val() == auth.uid && newData.child('at').val() == now && newData.parent().parent().child('owner').child(auth.uid).val() == $code && !newData.hasChild('guest') && !newData.hasChild('offer') && !newData.hasChild('answer') && !newData.hasChild('ticket')))) || (auth != null && !newData.exists() && (data.child('guest').val() == auth.uid))",
         ".validate": "newData.hasChildren(['host','at'])",
         "host": {
           ".validate": "newData.isString()"
@@ -83,6 +83,23 @@
         "ticket": {
           ".write": "auth != null && data.parent().child('at').val() > now - 300000 && data.parent().child('host').val() == auth.uid && data.parent().hasChild('guest') && !data.exists()",
           ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{64}$/)"
+        },
+        "yeni": {
+          ".write": "auth != null && data.parent().child('at').val() > now - 7200000 && data.parent().hasChild('ticket') && data.parent().child('host').val() == auth.uid && newData.exists() && !newData.hasChild('answer')",
+          ".validate": "newData.hasChildren(['no','offer'])",
+          "no": {
+            ".validate": "newData.isNumber()"
+          },
+          "offer": {
+            ".validate": "newData.isString() && newData.val().length <= 24000"
+          },
+          "answer": {
+            ".write": "auth != null && data.parent().parent().child('at').val() > now - 7200000 && data.parent().parent().child('guest').val() == auth.uid && data.parent().hasChild('offer') && !data.exists()",
+            ".validate": "newData.isString() && newData.val().length <= 24000"
+          },
+          "$etc": {
+            ".validate": false
+          }
         }
       },
       ".indexOn": [
@@ -103,7 +120,7 @@
     "codes": {
       "$key": {
         ".read": "auth != null",
-        ".write": "(auth != null && $key.matches(/^[A-F0-9]{8}$/) && !data.exists() && newData.val() == auth.uid && !root.child('players').child(auth.uid).hasChild('code')) || (auth != null && !newData.exists() && (data.val() == auth.uid))"
+        ".write": "(auth != null && $key.matches(/^[A-F0-9]{8}$/) && !data.exists() && newData.val() == auth.uid && newData.parent().parent().child('players').child(auth.uid).child('code').val() == $key) || (auth != null && !newData.exists() && (data.val() == auth.uid))"
       },
       ".indexOn": [
         ".value"
@@ -125,11 +142,18 @@
           ".validate": "newData.isString() && newData.val().length <= 16 && newData.val().length > 0"
         },
         "level": {
-          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 21"
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 27"
         },
         "$etc": {
           ".validate": false
         }
+      }
+    },
+    "owner": {
+      "$u": {
+        ".read": "auth != null && auth.uid == $u",
+        ".write": "auth != null && auth.uid == $u && (!data.exists() || newData.val() == data.val() || newData.parent().parent().child('rooms').child(data.val()).child('host').val() != auth.uid)",
+        ".validate": "newData.isString() && newData.val().matches(/^[0-9]{6}$/) && newData.parent().parent().child('rooms').child(newData.val()).child('host').val() == auth.uid"
       }
     }
   }

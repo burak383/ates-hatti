@@ -33,7 +33,6 @@ const SEG_N := 36                  # enough to reach back into the lava
 const SEG_ARA := 13.0
 const KAFA_KUTU := Rect2(-18, -16, 36, 32)
 
-# (temelde) var boss_adi := "GİGA-DRAKE"
 # (temelde) var max_hp := 1
 # (temelde) var parcalar: Array = []
 var p_roket: PatronParcasi
@@ -74,6 +73,7 @@ var tukur_say := 0
 func kur() -> void:
 	_eski_kur()
 	patron = true
+	boss_adi = "GİGA-DRAKE"
 	no_player_hit = true
 	puan = 20000
 	yere_otur(-3.0)
@@ -597,7 +597,7 @@ func _govde_vurdu(rel: Vector2, r: float) -> bool:
 func _dokunur(p) -> bool:
 	if evre != 1:
 		return false
-	var rel: Vector2 = op(p) + Vector2(0, 6) - pos
+	var rel: Vector2 = p.global_position + Vector2(0, -18) + Vector2(0, 6) - pos
 	if _kafa_gorunur() and KAFA_KUTU.grow(-4).has_point(rel - _yol_nokta(bas_s)):
 		return true
 	if _govde_vurdu(rel, 14.0):
@@ -717,8 +717,8 @@ func _ciz_patron() -> void:
 		var hh := 4 if p_ejder.flash > 0 else heat
 		Sprites.show(kafa, "drake_bas_%d_%d" % [agiz, hh])
 		kafa.position = _yol_nokta(bas_s).floor()
-		if Ayar.evren == 64:      # lava dalarken önünde kesilmez, eriyerek batar
-			kafa.modulate.a = clampf((2.0 - kafa.position.y) / 24.0, 0.0, 1.0) if absf(kafa.position.x - HAVUZ_X) < 30.0 else 1.0
+		# lava dalarken önünde kesilmez, eriyerek batar
+		kafa.modulate.a = clampf((2.0 - kafa.position.y) / 24.0, 0.0, 1.0) if absf(kafa.position.x - HAVUZ_X) < 30.0 else 1.0
 	for i in govde_sp.size():
 		var s: Sprite2D = govde_sp[i]
 		var arc := bas_s - (i + 1) * SEG_ARA
