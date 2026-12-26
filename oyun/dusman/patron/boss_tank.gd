@@ -51,36 +51,19 @@ const TOP_DUMAN := Vector2(-48, -76)
 const GAZ_DUMAN := Vector2(40, -104)
 const FUZE_DUMAN := Vector2(-6, -108)
 
-# (temelde) var serit: Serit
 var mask := PackedByteArray()
-# (temelde) var max_hp := 1
 var home_x := 0.0
-# (temelde) var queue: Array = []
-# (temelde) var act := ""
-# (temelde) var last_act := ""
-# (temelde) var act_no := 0
-# (temelde) var adim := 0
-# (temelde) var t := 0
 var aim_time := 0
 var capa := Vector2.ZERO        # frame anchor (from kutular.json)
 var kare_boyu := 192
 var atildi := false
 var flash_t := 0
 var volley := 0
-# (temelde) var anim := "Drive"
-# (temelde) var anim_i := 0
-# (temelde) var anim_t := 0
-# (temelde) var anim_speed := 6
-# (temelde) var anim_loop := true
 var shots_left := 0
 var pod_acik := false
 var gas = null
-# (temelde) var warn: Yazi
-# (temelde) var warn_t := 0
 var flash: Sprite2D
-# (temelde) var explosions_left := 0
 var angry := false
-# (temelde) var parcalar: Array = []
 var p_top: PatronParcasi
 var p_gaz: PatronParcasi
 var p_fuze: PatronParcasi
@@ -90,7 +73,7 @@ func kur() -> void:
 	_eski_kur()
 	patron = true
 	boss_adi = "ZEHİR TANKI"
-	var k := float(Ayar.d("patron_can"))
+	var k := can_kati()
 	p_top = PatronParcasi.new("TOP", maxi(4, roundi(TOP_HP * k)))
 	p_gaz = PatronParcasi.new("GAZ", maxi(4, roundi(GAZ_HP * k)))
 	p_fuze = PatronParcasi.new("FÜZE", maxi(3, roundi(FUZE_HP * k)))
@@ -125,8 +108,6 @@ func kur() -> void:
 	warn.position = Vector2(-8, -146)
 	warn.visible = false
 	add_child(warn)
-
-
 
 
 func phase2() -> bool:
@@ -172,14 +153,6 @@ func _play(name: String, speed := 6, loop := true) -> void:
 func _baslat(name: String, speed: int, loop := false) -> void:
 	anim = ""
 	_play(name, speed, loop)
-
-
-## Frames the warning before an attack lasts (a bit longer on easy).
-func _warn(frames: int) -> int:
-	var n := roundi(frames * lerpf(1.0, float(Ayar.d("ates_arasi")), 0.5))
-	warn_t = n
-	dunya.ses("charge")
-	return n
 
 
 func _roll_in() -> void:

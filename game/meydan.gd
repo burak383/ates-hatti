@@ -103,6 +103,8 @@ static func kural_yazi(g: Dictionary) -> String:
 		return Dil.cevir("8 DALGAYA DAYAN")
 	if g.has("hat"):
 		return Dil.cevir("ÜSTTE ÜÇ ÇAĞ KİLİDİ")
+	if g.id=="idman":
+		return Dil.cevir("PATRON İDMANI")
 	if g.id=="diren":
 		return "45 SN DAYAN"
 	if g.id=="dene":

@@ -401,7 +401,7 @@ func _can_bitti() -> void:
 			dunya.oyuncular[_son_vuran-1].tabanca.seri_ekle()
 		# v5.21 ARCADE: her öldürme puan çarpanını yükseltir (vurulunca x1'e döner).
 		dunya.carpan =minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
-		Skor.olay("dusman")
+		Skor.olay("dusman", govde_kutu.get_meta("sebep", tur) if govde_kutu else tur)
 		if Skor.etkin:
 			if _son_vuran >= 1 and _son_vuran <= dunya.oyuncular.size() and dunya.oyuncular[_son_vuran - 1].yatiyor():
 				Skor.olay("yatarak_oldur")

@@ -32,9 +32,12 @@ func _process(_dt:float) -> void:
 	var an := Time.get_ticks_msec()
 	if ekip:
 		ekip_adim(an)
-	elif an>bak and sayfa.begins_with("ÇEVRİMİÇİ"):
+	elif an>bak and sayfa=="ARKADAŞLAR":
 		bak = an+5000
-		bildirim(oturum)
+		tazele(oturum)
+	elif an>bak and sayfa=="LOBİ":
+		bak = an+5000
+		_lobi_tazele(oturum)
 	if an>sonraki and f.uid!="" and sayfa!="giris":
 		sonraki = an+40000
 		f.nabiz()
@@ -52,11 +55,19 @@ func iptal() -> void:
 	kanal = null
 	oda = ""
 	ev = false
+	if sayfa=="LOBİ":
+		ekran("")
 	sayfa = ""
 	beklenen = ""
 	kabul = false
 
+func kokte() -> bool:
+	return sayfa in ["LOBİ","ARKADAŞLAR"]
+
 func ekran(ad:String) -> void:
+	if sayfa=="LOBİ" and ad!="LOBİ" and gorunur_an>0:
+		gorunur_an = 0
+		f.sil("lobi/"+f.uid)
 	sayfa = ad
 	l._temizle()
 	l._yazi(ad,Rect2(26,65,770,34),21,l.TURKUAZ)
@@ -71,55 +82,303 @@ func ac() -> void:
 	if n!=oturum:
 		return
 	if not ok:
+		l.cevrimdisi = true
 		l._hata(f.hata)
 		return
+	l.cevrimdisi = false
 	sonraki = Time.get_ticks_msec()+40000
 	menu()
+
+## Menüden girilen kök sayfa: AĞ OYUNU lobiyi, ARKADAŞLAR listeyi açar. Alt sayfalar buraya döner.
+var lobide := true
 
 func menu(m:="") -> void:
 	if OS.has_feature("editor") and m!="":
 		print("LOBI ",m)
 	iptal()
-	ekran("ÇEVRİMİÇİ   /   "+SEMBOL[f.avatar]+"  "+f.ad+"   •   "+f.kodum)
-	l._dugme("PROFİL",Rect2(663,60,166,44),profil)
-	l._dugme("ODA KUR",Rect2(26,116,254,56),kur.bind(""),true)
-	l._dugme("HIZLI OYUN",Rect2(302,116,252,56),hizli_oyun)
-	l._dugme("ARKADAŞ KODUM",Rect2(576,116,255,56),func():
-		DisplayServer.clipboard_set(f.kodum if f.kodum!="" else f.uid)
-		l.bilgi.text = "Oyuncu kimliğin kopyalandı. Arkadaşına özel mesajla gönder.")
-	alan = l._alan("6 haneli oda kodu",Rect2(26,188,323,54),6)
-	l._dugme("YAPIŞTIR",Rect2(362,188,192,54),davet_yapistir)
-	l._dugme("KOD İLE KATIL",Rect2(576,188,255,54),func(): katil(alan.text.strip_edges()),true)
-	l._dugme("ARKADAŞLARIM",Rect2(26,259,254,56),liste.bind("links",0))
-	l._dugme("İSTEKLER",Rect2(302,259,252,56),liste.bind("requests",0))
-	l._dugme("DAVETLERİM",Rect2(576,259,255,56),liste.bind("invites",0))
-	l._dugme("AÇIK ODALAR",Rect2(576,326,255,50),genel)
-	l._yazi("Bölüm %d    •    %s    •    Doğrudan WebRTC"%[l.bolum,l._ad()],Rect2(26,331,804,42),17)
-	l.bilgi.text = m if m!="" else "Hızlı oyun ilk arkadaş davetine katılır. Kimliğin bu cihazda saklanır."
+	if lobide:
+		_lobi_kur()
+	else:
+		_dost_kur()
+	l.bilgi.text = m
+	bak = 0
+	tam_bak = 0
 
-func hizli_oyun() -> void:
-	var n := oturum
-	var d = await f.oku("invites/"+f.uid)
+func _kaydirma(r:Rect2) -> VBoxContainer:
+	var kay := ScrollContainer.new()
+	kay.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	l._yer(kay,r)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kay.add_child(v)
+	return v
+
+func _bosalt(v:VBoxContainer) -> void:
+	for c in v.get_children():
+		v.remove_child(c)
+		c.queue_free()
+
+func _bos_yazi(v:VBoxContainer,metin:String,en:float) -> void:
+	var y:Label = l._yazi(metin,Rect2(0,0,en,110),17,l.SOLUK,v)
+	y.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	y.custom_minimum_size = Vector2(en,110)
+
+func _ozel_ad(y:Label) -> Label:      # oyuncu adı çevrilmez
+	y.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	return y
+
+## Lobi: solda katılınabilecek odalar, sağda şu an bu sayfada bekleyen oyuncular.
+var odalar_v:VBoxContainer
+var kisiler_v:VBoxContainer
+var lobi_oda := []             # [kod, ad, bölüm]
+var lobi_kisi := []            # [kimlik, ad]
+var engelli := {}
+var gorunur_an := 0
+
+func _lobi_kur() -> void:
+	ekran("LOBİ")
+	l._dugme("PROFİL",Rect2(560,10,150,42),profil)
+	odalar_v = _kaydirma(Rect2(26,100,516,208))
+	l._yazi("OYUNCULAR",Rect2(566,65,266,34),21,l.TURKUAZ)
+	kisiler_v = _kaydirma(Rect2(566,100,266,208))
+	l._dugme("HEMEN OYNA",Rect2(26,320,268,58),hemen,true)
+	l._dugme("ODA AÇ",Rect2(304,320,168,58),kur.bind("",true))
+	l._dugme("ODA KODU",Rect2(482,320,170,58),kod_sayfa)
+	l._dugme("AYNI WI-FI",Rect2(662,320,170,58),l.yerel_ag)
+	_lobi_ciz()
+
+func _lobi_ciz() -> void:
+	_bosalt(odalar_v)
+	_bosalt(kisiler_v)
+	for o in lobi_oda:
+		var s:Panel = _satir(odalar_v,496,56,false)
+		_ozel_ad(l._yazi(o[1],Rect2(14,3,300,30),19,Color.WHITE,s))
+		l._yazi("BÖLÜM %d"%o[2],Rect2(14,29,300,24),14,l.TURKUAZ,s)
+		l._dugme("KATIL",Rect2(336,6,150,44),katil.bind(o[0],""),true,s)
+	if lobi_oda.is_empty():
+		_bos_yazi(odalar_v,"Açık oda yok.\nHEMEN OYNA'ya dokun, odan burada herkese görünsün.",496)
+	for k in lobi_kisi:
+		var b:Button = l._dugme(k[1],Rect2(0,0,246,42),oyuncu_sayfa.bind(k[0],k[1]),false,kisiler_v)
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	if lobi_kisi.is_empty():
+		_bos_yazi(kisiler_v,"Lobide başka oyuncu yok.",246)
+
+func _lobi_tazele(n:int) -> void:
+	var an := Time.get_ticks_msec()
+	if an>=gorunur_an:
+		gorunur_an = an+40000
+		engelli = {}
+		var e = await f.oku("blocks/"+f.uid)
+		if e is Dictionary:
+			engelli = e
+		if n!=oturum:
+			return
+		await f.yaz("lobi/"+f.uid,{"name":f.ad,"avatar":f.avatar,"at":{".sv":"timestamp"}})
+		if n!=oturum:      # sayfa bu arada kapandı
+			f.sil("lobi/"+f.uid)
+			return
+	var oda_d = await f.oku("public")
 	if n!=oturum:
 		return
-	if d is Dictionary and not d.is_empty():
-		var k:String = d.keys()[0]
-		davet_al(k,d[k])
-	else:
-		l.bilgi.text = "Bekleyen davet yok. Oda kurabilir veya kod girebilirsin."
+	var kisi_d = await f.oku("lobi")
+	if n!=oturum:
+		return
+	var simdi := Time.get_unix_time_from_system()*1000.0
+	var o := []
+	if oda_d is Dictionary:
+		for k in oda_d:
+			if float(oda_d[k].at)>simdi-290000:
+				o.append([k,AdSuz.goster(oda_d[k].name),int(oda_d[k].level)])
+	var p := []
+	if kisi_d is Dictionary:
+		for k in kisi_d:
+			if k!=f.uid and not engelli.has(k) and float(kisi_d[k].at)>simdi-90000:
+				p.append([k,_isim(kisi_d[k])])
+	p.sort_custom(func(a,b): return a[1].naturalnocasecmp_to(b[1])<0)
+	if o!=lobi_oda or p!=lobi_kisi or tam_bak==0:
+		tam_bak = 1
+		lobi_oda = o
+		lobi_kisi = p
+		_lobi_ciz()
 
+func _isim(p) -> String:
+	return SEMBOL[clampi(int(p.get("avatar",0)),0,5)]+"  "+AdSuz.goster(p.name) if p is Dictionary else "Oyuncu"
+
+## Bekleyen oda varsa ona katılır, yoksa oda açıp bekler.
+func hemen() -> void:
+	if lobi_oda.is_empty():
+		kur("",true)
+	else:
+		katil(lobi_oda[0][0])
+
+func oyuncu_sayfa(k:String,ad:String) -> void:
+	oturum += 1
+	ekran("OYUNCU KARTI")
+	_ozel_ad(l._yazi(ad,Rect2(26,108,800,50),28))
+	l._dugme("ARKADAŞ EKLE",Rect2(26,206,804,62),istek.bind(k),true)
+	l._dugme("ENGELLE",Rect2(26,286,804,56),engel_sor.bind(menu,k,ad))
+
+## Arkadaşlar: davet ve istekler en üstte.
+func _dost_kur() -> void:
+	ekran("ARKADAŞLAR")
+	l._dugme("+  ARKADAŞ EKLE",Rect2(584,64,248,62),ekle_sayfa,true)
+	l._dugme("SON OYNANANLAR",Rect2(584,138,248,56),liste.bind("son",0))
+	l._dugme("ENGELLENENLER",Rect2(584,204,248,56),liste.bind("blocks",0))
+	l._dugme("PROFİL",Rect2(584,270,248,56),profil)
+	satirlar = _kaydirma(Rect2(26,106,540,268))
+	_satirlari_ciz()
+
+func _satir(v:VBoxContainer,en:float,boy:float,parlak:bool) -> Panel:
+	var s := Panel.new()
+	s.custom_minimum_size = Vector2(en,boy)
+	s.add_theme_stylebox_override("panel",l._stil(Color("12233c"),l.ALTIN if parlak else Color("2b4364")))
+	v.add_child(s)
+	return s
+
+var satirlar:VBoxContainer
+var dostlar := []            # [sıra, tür, kimlik, ad, durum, oda]
+var dost_imza := ""
+var tam_bak := 0
+const EN_COK_DOST := 40
+
+## Davet ve istekler beş saniyede bir, arkadaşların durumu yirmi saniyede bir sorulur.
+func tazele(n:int) -> void:
+	var gelen := {}
+	for dal in ["invites","requests"]:
+		var r := await f.istek(dal+"/"+f.uid)
+		if n!=oturum:
+			return
+		if not r.ok:
+			l.bilgi.text = f.hata
+			return
+		gelen[dal] = r.data if r.data is Dictionary else {}
+	var imza := JSON.stringify([gelen.invites,gelen.requests.keys()])
+	var an := Time.get_ticks_msec()
+	if imza==dost_imza and an<tam_bak:
+		return
+	var link = await f.istek("links/"+f.uid)
+	if n!=oturum or not link.ok:
+		return
+	tam_bak = an+20000
+	if imza!=dost_imza and not gelen.invites.is_empty() and OS.has_feature("mobile"):
+		Input.vibrate_handheld(75)
+	dost_imza = imza
+	var kisi := {}
+	for k in gelen.invites:
+		kisi[k] = "davet"
+	for k in gelen.requests:
+		kisi.get_or_add(k,"istek")
+	if link.data is Dictionary:
+		for k in link.data.keys().slice(0,EN_COK_DOST):
+			kisi.get_or_add(k,"dost")
+	var yeni := []
+	var kalan := [kisi.size()]
+	for k in kisi:
+		_kisi_oku(k,kisi[k],gelen.invites.get(k,""),yeni,kalan)      # hepsi aynı anda
+	while kalan[0]>0:
+		await get_tree().process_frame
+	if n!=oturum:
+		return
+	yeni.sort_custom(func(a,b): return a[0]<b[0] if a[0]!=b[0] else a[3].naturalnocasecmp_to(b[3])<0)
+	if yeni!=dostlar or satirlar.get_child_count()==0:
+		dostlar = yeni
+		_satirlari_ciz()
+
+func _kisi_oku(k:String,tur:String,kod:String,yeni:Array,kalan:Array) -> void:
+	var p = await f.oku("players/"+k)
+	var ad:String = "Oyuncu"
+	if p is Dictionary:
+		ad = _isim(p)
+	var sira := 0
+	var yazi := "Seni oyuna çağırıyor"
+	if tur=="istek":
+		sira = 1
+		yazi = "Arkadaş olmak istiyor"
+	elif tur=="dost":
+		if await f.oku("links/"+k+"/"+f.uid)!=true:
+			tur = "bekle"
+			sira = 5
+			yazi = "Onay bekleniyor"
+		elif not p is Dictionary or absf(Time.get_unix_time_from_system()-float(p.at)/1000.0)>90:
+			sira = 4
+			yazi = "Çevrimdışı"
+		else:
+			sira = 3 if p.get("game",false) else 2
+			yazi = "Oyunda" if sira==3 else "Çevrimiçi"
+	yeni.append([sira,tur,k,ad,yazi,kod])
+	kalan[0] -= 1
+
+func _satirlari_ciz() -> void:
+	_bosalt(satirlar)
+	if dostlar.is_empty():
+		if tam_bak>0:
+			_bos_yazi(satirlar,"Henüz arkadaşın yok.\nARKADAŞ EKLE'ye dokun, kodunu gönder ya da onunkini yaz.",520)
+		return
+	for d in dostlar:
+		var s := _satir(satirlar,520,60,d[0]<2)
+		_ozel_ad(l._yazi(d[3],Rect2(14,4,250,30),19,Color.WHITE,s))
+		l._yazi(d[4],Rect2(14,31,250,24),14,l.TURKUAZ if d[0]<4 else l.SOLUK,s)
+		match d[1]:
+			"davet":
+				l._dugme("KATIL",Rect2(276,8,150,44),davet_al.bind(d[2],d[5]),true,s)
+				l._dugme("×",Rect2(434,8,76,44),kaldir.bind("invites",d[2]),false,s)
+			"istek":
+				l._dugme("KABUL",Rect2(276,8,150,44),onayla.bind(d[2]),true,s)
+				l._dugme("×",Rect2(434,8,76,44),kaldir.bind("requests",d[2]),false,s)
+			"dost":
+				l._dugme("DAVET ET",Rect2(276,8,150,44),kur.bind(d[2],false,d[3]),true,s)
+				l._dugme("•••",Rect2(434,8,76,44),dost_sayfa.bind(d),false,s)
+			_:
+				l._dugme("•••",Rect2(434,8,76,44),dost_sayfa.bind(d),false,s)
+
+func dost_sayfa(d:Array) -> void:
+	oturum += 1
+	ekran("ARKADAŞ")
+	_ozel_ad(l._yazi(d[3],Rect2(26,108,800,50),28))
+	l._yazi(d[4],Rect2(26,156,800,30),17,l.SOLUK)
+	if d[1]=="dost":
+		l._dugme("OYUNA DAVET ET",Rect2(26,206,804,62),kur.bind(d[2],false,d[3]),true)
+	l._dugme("ARKADAŞLIKTAN ÇIKAR",Rect2(26,286,394,56),kaldir.bind("links",d[2]))
+	l._dugme("ENGELLE",Rect2(436,286,394,56),engel_sor.bind(menu,d[2],d[3]))
+
+## Tek sayfada iki yön: kodunu ver ya da onunkini yaz.
+func ekle_sayfa() -> void:
+	oturum += 1
+	ekran("ARKADAŞ EKLE")
+	l._yazi("SENİN KODUN",Rect2(26,112,390,28),16,l.SOLUK)
+	l._yazi(f.kodum if f.kodum!="" else "…",Rect2(26,142,390,72),44,l.ALTIN)
+	l._dugme("KODU KOPYALA",Rect2(26,224,390,58),func():
+		DisplayServer.clipboard_set(f.kodum if f.kodum!="" else f.uid)
+		l.bilgi.text = "Kodun kopyalandı. Arkadaşına gönder.")
+	l._yazi("ARKADAŞININ KODU",Rect2(440,112,390,28),16,l.SOLUK)
+	alan = l._alan("8 haneli kod",Rect2(440,146,270,58),64)
+	l._dugme("YAPIŞTIR",Rect2(718,146,112,58),func(): alan.text = DisplayServer.clipboard_get().strip_edges().left(64))
+	l._dugme("İSTEK GÖNDER",Rect2(440,224,390,58),func(): istek(alan.text.strip_edges()),true)
+	l.bilgi.text = "Birinizin kodu yazması yeter. Öteki KABUL'e dokununca arkadaş olursunuz."
+
+## Arkadaş olmadan bir kerelik oyun: oda kur ya da kod yaz.
+func kod_sayfa(kod:="") -> void:
+	oturum += 1
+	ekran("ODA KODU")
+	l._yazi("ODA KUR, KODU SÖYLE",Rect2(26,112,390,28),16,l.SOLUK)
+	l._dugme("ODA KUR",Rect2(26,146,390,58),kur.bind(""),true)
+	l._yazi("KODU YAZ, KATIL",Rect2(440,112,390,28),16,l.SOLUK)
+	alan = l._alan("6 haneli oda kodu",Rect2(440,146,270,58),6)
+	alan.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	alan.text = kod
+	l._dugme("YAPIŞTIR",Rect2(718,146,112,58),davet_yapistir)
+	l._dugme("KOD İLE KATIL",Rect2(440,224,390,58),func(): katil(alan.text.strip_edges()),true)
+	l.bilgi.text = "Katılınca karşı oyuncu IP adresini görebilir."
+
+## PROFİL altındaki iki liste: engellenenler ve son oynananlar.
 func liste(t:String, s:int) -> void:
 	oturum += 1
 	var n := oturum
-	ekran({"blocks":"ENGELLENENLER","son":"SON OYNANANLAR","links":"ARKADAŞLARIM","requests":"ARKADAŞLIK İSTEKLERİ","invites":"OYUN DAVETLERİ"}[t])
-	l._dugme("MENÜ",Rect2(669,61,161,40),menu)
-	if t=="links":
-		alan = l._alan("Arkadaş kimliği",Rect2(26,110,415,45),64)
-		l._dugme("YAPIŞTIR",Rect2(450,110,155,45),func(): alan.text = DisplayServer.clipboard_get().strip_edges().left(64))
-		l._dugme("İSTEK GÖNDER",Rect2(617,110,214,45),ekle,true)
+	ekran("ENGELLENENLER" if t=="blocks" else "SON OYNANANLAR")
+	l._dugme("PROFİL",Rect2(669,61,161,40),profil)
 	l.bilgi.text = "Yükleniyor…"
 	var r:Dictionary = {"ok":true,"data":f.son_esler}
-	if t!="son":
+	if t=="blocks":
 		r = await f.istek(t+"/"+f.uid)
 	if oturum!=n:
 		return
@@ -128,54 +387,35 @@ func liste(t:String, s:int) -> void:
 	if t=="son":
 		a.sort_custom(func(x,y): return d[x]>d[y])
 	var i := 0
-	for k in a.slice(s,s+3):
+	for k in a.slice(s,s+4):
 		var p = await f.oku("players/"+k)
-		var iki := false
-		if t=="links":
-			iki = await f.oku("links/"+k+"/"+f.uid)==true
 		if oturum!=n:
 			return
-		var y := 166+52*i
-		var ad:String = SEMBOL[clampi(int(p.get("avatar",0)),0,5)]+" "+AdSuz.goster(p.name) if p is Dictionary else "Oyuncu"
-		if t=="links":
-			ad += (("  •  Oyunda" if p is Dictionary and p.get("game",false) else "  •  Çevrimiçi") if p is Dictionary and absf(Time.get_unix_time_from_system()-float(p.at)/1000.0)<90 else "  •  Çevrimdışı") if iki else "  •  Bekliyor"
+		var y := 116+53*i
+		var ad:String = _isim(p)
 		l._yazi(ad,Rect2(26,y,400,45),17)
-		if t=="links" and iki:
-			l._dugme("DAVET ET",Rect2(435,y,192,44),kur.bind(k),true)
-		elif t=="requests":
-			l._dugme("KABUL",Rect2(435,y,192,44),onayla.bind(k),true)
-		elif t=="invites":
-			l._dugme("KATIL",Rect2(435,y,192,44),davet_al.bind(k,d[k]),true)
 		if t=="blocks":
 			l._dugme("ENGELİ AÇ",Rect2(641,y,190,44),engel.bind(k,false))
-		elif t=="son":
-			l._dugme("İSTEK GÖNDER",Rect2(435,y,192,44),istek.bind(k))
-			l._dugme("ENGELLE",Rect2(641,y,190,44),engel_sor.bind(t,k,ad))
 		else:
-			l._dugme("SİL" if t=="links" else "RED",Rect2(633,y,85,44),kaldir.bind(t,k))
-			l._dugme("ENGEL",Rect2(726,y,105,44),engel_sor.bind(t,k,ad))
+			l._dugme("ARKADAŞ EKLE",Rect2(435,y,192,44),istek.bind(k))
+			l._dugme("ENGELLE",Rect2(641,y,190,44),engel_sor.bind(liste.bind(t,0),k,ad))
 		i += 1
 	if s>0:
-		l._dugme("‹ ÖNCEKİ",Rect2(26,335,240,44),liste.bind(t,s-3))
-	l._dugme("YENİLE",Rect2(308,335,240,44),liste.bind(t,0))
-	if s+3<a.size():
-		l._dugme("SONRAKİ ›",Rect2(590,335,240,44),liste.bind(t,s+3))
+		l._dugme("‹ ÖNCEKİ",Rect2(26,335,240,44),liste.bind(t,s-4))
+	if s+4<a.size():
+		l._dugme("SONRAKİ ›",Rect2(590,335,240,44),liste.bind(t,s+4))
 	l.bilgi.text = ("%d kayıt"%a.size() if r.ok else f.hata)
 
 func istek(k:String) -> void:
 	var n := oturum
+	l.bilgi.text = "Gönderiliyor…"
 	var ok := await f.arkadas(k)
-	if n==oturum:
-		menu("İstek gönderildi." if ok else f.hata)
-
-func ekle() -> void:
-	var n := oturum
-	var ok := await f.arkadas(alan.text.strip_edges())
-	if n==oturum:
-		if ok:
-			liste("links",0)
-		else:
-			l.bilgi.text = f.hata
+	if n!=oturum:
+		return
+	if ok:
+		menu("İstek gönderildi.")
+	else:
+		l.bilgi.text = f.hata
 
 func onayla(k:String) -> void:
 	var n := oturum
@@ -190,13 +430,13 @@ func kaldir(t:String,k:String) -> void:
 	else:
 		await f.sil(t+"/"+f.uid+"/"+k)
 	if n==oturum:
-		liste(t,0)
+		menu()
 
 func davet_al(k:String,kod:String) -> void:
 	f.sil("invites/"+f.uid+"/"+k)
 	katil(kod,k)
 
-func kur(kim:String,herkes:=false) -> void:
+func kur(kim:String,herkes:=false,kisi_ad:="") -> void:
 	if l.bolum>Ayar.acik_bolum or Satin.kilitli(l.bolum):
 		l.bilgi.text = "Önce bölümü aç."
 		return
@@ -222,11 +462,13 @@ func kur(kim:String,herkes:=false) -> void:
 			menu(f.hata)
 			return
 	ekran(("AÇIK ODA" if herkes else "ÖZEL ODA")+"    /    BÖLÜM %d"%l.bolum)
-	l._yazi(kod,Rect2(26,125,410,85),50,l.ALTIN)
-	l._dugme("KODU KOPYALA",Rect2(440,138,390,59),func(): DisplayServer.clipboard_set(kod))
-	l._dugme("DAVET BAĞLANTISI",Rect2(440,207,390,47),func():
-		DisplayServer.clipboard_set(DAVET+kod)
-		l.bilgi.text = "Davet bağlantısı kopyalandı.")
+	if kim!="":      # arkadaş daveti: kodla işi yok
+		ekran("OYUNA DAVET")
+		_ozel_ad(l._yazi(kisi_ad,Rect2(26,130,800,60),34,l.ALTIN))
+		l._yazi("Arkadaşın KATIL'a dokununca oyun kurulur.",Rect2(26,196,800,40),19)
+		l._dugme("VAZGEÇ",Rect2(26,286,390,56),menu)
+	else:
+		_kod_goster(kod)
 	l.bilgi.text = "Konuk bekleniyor. Oda 5 dakika açık kalır."
 	if kim!="":
 		var ok := await f.yaz("invites/"+kim+"/"+f.uid,kod)
@@ -256,6 +498,8 @@ func kur(kim:String,herkes:=false) -> void:
 				l._yazi(ad+" katılmak istiyor.",Rect2(26,230,406,46),20)
 				l._dugme("KABUL ET",Rect2(26,296,390,55),func(): kabul = true,true)
 				l._dugme("REDDET",Rect2(440,296,390,55),menu)
+				if OS.has_feature("mobile"):
+					Input.vibrate_handheld(75)
 				l.bilgi.text = "Doğrudan bağlantıda eşler birbirinin IP adresini görebilir."
 				while not kabul and n==oturum and Time.get_ticks_msec()-bas<290000:
 					await get_tree().process_frame
@@ -266,6 +510,15 @@ func kur(kim:String,herkes:=false) -> void:
 		await get_tree().create_timer(1.5).timeout
 	if n==oturum:
 		menu("Oda süresi doldu.")
+
+func _kod_goster(kod:String) -> void:
+	l._yazi(kod,Rect2(26,125,410,85),50,l.ALTIN)
+	l._dugme("KODU KOPYALA",Rect2(440,138,390,59),func():
+		DisplayServer.clipboard_set(kod)
+		l.bilgi.text = "Kod kopyalandı.")
+	l._dugme("DAVET BAĞLANTISI",Rect2(440,207,390,47),func():
+		DisplayServer.clipboard_set(DAVET+kod)
+		l.bilgi.text = "Davet bağlantısı kopyalandı.")
 
 func katil(kod:String,kim:="") -> void:
 	if not RegEx.create_from_string("^[0-9]{6}$").search(kod):
@@ -295,7 +548,6 @@ const SEMBOL := ["★","◆","▲","☀","✚","●"]
 const Aktar = preload("res://game/aktar840.gd")
 const DAVET := "https://ates-hatti.ateshatti-58578.workers.dev/join/"
 var rakip := ""
-var yeni_davet := 0
 var bak := 0
 var son_link := 0
 var bekleyen_link := ""
@@ -309,6 +561,7 @@ var son_girdi := 0
 var son_bildirim := 0
 var tur := 0
 var kazanildi := false
+var ilerledi := false
 var aktarim := false
 var otomatik := false
 var hazir_etiket:Label
@@ -331,24 +584,12 @@ func baglanti_kontrol(an:int) -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://invite840.txt"))
 	if bekleyen_link!="" and not is_instance_valid(l.ana.dunya) and is_instance_valid(l.ana.screen) and not l.acik:
 		l.ac()
-		ac()
 	elif bekleyen_link!="" and l.durum=="liste":
 		ac()
-	elif bekleyen_link!="" and sayfa.begins_with("ÇEVRİMİÇİ"):
-		alan.text = bekleyen_link
+	elif bekleyen_link!="" and kokte():
+		kod_sayfa(bekleyen_link)
 		bekleyen_link = ""
 		l.bilgi.text = "Davet kodu alındı. Katılmak için KOD İLE KATIL'a dokun."
-
-func bildirim(n:int) -> void:
-	var d = await f.oku("invites/"+f.uid)
-	if n==oturum and d is Dictionary and not d.is_empty() and not ekip and oda=="":
-		if yeni_davet!=hash(d):
-			yeni_davet = hash(d)
-			l.bilgi.text = "● Yeni oyun davetin var! Davetlerim ekranını aç."
-			if OS.has_feature("mobile"):
-				Input.vibrate_handheld(75)
-	elif n==oturum:
-		yeni_davet = 0
 
 func profil() -> void:
 	oturum += 1
@@ -408,12 +649,12 @@ func kaydet() -> void:
 	if n==oturum:
 		menu("Profilin kaydedildi." if ok else f.hata)
 
-func engel_sor(t:String,k:String,ad:String) -> void:
+func engel_sor(vazgec:Callable,k:String,ad:String) -> void:
 	oturum += 1
 	ekran("OYUNCUYU ENGELLE")
 	l._yazi(ad,Rect2(26,123,800,42),21)
 	l._yazi("Seni bir daha bulamaz, istek ve davet gönderemez.",Rect2(26,174,800,42),19)
-	l._dugme("VAZGEÇ",Rect2(26,274,255,54),liste.bind(t,0),true)
+	l._dugme("VAZGEÇ",Rect2(26,274,255,54),vazgec,true)
 	l._dugme("ENGELLE",Rect2(300,274,255,54),engel.bind(k,true))
 	l._dugme("BİLDİR VE ENGELLE",Rect2(574,274,257,54),func():
 		AdSuz.bildir(k,ad)
@@ -432,31 +673,6 @@ func engel(k:String,acik:bool) -> void:
 		await f.sil(yol)
 	if n==oturum:
 		liste("blocks",0)
-
-func genel(s:=0) -> void:
-	oturum += 1
-	var n := oturum
-	ekran("AÇIK ODALAR")
-	l._dugme("ODA YAYINLA",Rect2(430,60,230,46),kur.bind("",true),true)
-	l._dugme("MENÜ",Rect2(670,60,160,46),menu)
-	var d = await f.oku("public")
-	if n!=oturum:
-		return
-	var a := []
-	if d is Dictionary:
-		for k in d:
-			if float(d[k].at)>Time.get_unix_time_from_system()*1000-290000:
-				a.append(k)
-	var i := 0
-	for k in a.slice(s,s+4):
-		l._dugme("%s   •   BÖLÜM %d   ›   KATIL"%[AdSuz.goster(d[k].name),d[k].level],Rect2(26,120+53*i,805,46),katil.bind(k,""))
-		i += 1
-	if s>0:
-		l._dugme("‹ ÖNCEKİ",Rect2(26,338,245,44),genel.bind(s-4))
-	l._dugme("YENİLE",Rect2(305,338,245,44),genel)
-	if a.size()>s+4:
-		l._dugme("SONRAKİ ›",Rect2(580,338,250,44),genel.bind(s+4))
-	l.bilgi.text = "Açık oda yok." if a.is_empty() else "Katılınca karşı oyuncu IP adresini görebilir."
 
 func davet_yapistir() -> void:
 	var k := link_kodu(DisplayServer.clipboard_get().strip_edges())
@@ -594,6 +810,7 @@ func hazirlik(kazandi:bool) -> void:
 	l.ekran.dokunmatik.hide()
 	l.ana.process_mode = Node.PROCESS_MODE_DISABLED
 	kazanildi = kazandi
+	ilerledi = false
 	ekip = true
 	if OS.has_feature("editor"):
 		print("READY ROOM ",ev," relay ",aktarim)
@@ -609,11 +826,12 @@ func hazirlik(kazandi:bool) -> void:
 	if ev:
 		l._dugme("BÖLÜM ›",Rect2(298,217,248,53),bolum_sec)
 		l._dugme("ZORLUK ›",Rect2(558,217,272,53),zor_sec)
-		l._dugme("TEKRAR OYNA" if tur>0 else "GÖREVİ BAŞLAT",Rect2(295,294,255,58),baslat,true).name = "Basla"
+		l._dugme("GÖREVİ BAŞLAT",Rect2(26,294,520 if kazandi and l.bolum<Hikaye.SON else 804,58),hazir_degistir,true).name = "Basla"
 		if kazandi and l.bolum<Hikaye.SON:
 			l._dugme("SONRAKİ BÖLÜM",Rect2(561,294,268,58),ileri)
-	l._dugme("HAZIRIM",Rect2(26,294,257,58),hazir_degistir,true).name = "Hazir"
-	l.bilgi.text = ("Cloudflare • " if aktarim else "P2P • ")+"İki oyuncu da hazır olduğunda ev sahibi başlatır."
+	else:
+		l._dugme("HAZIRIM",Rect2(26,294,804,58),hazir_degistir,true).name = "Hazir"
+	l.bilgi.text = ("Arkadaşın HAZIRIM'a dokununca görev kendiliğinden başlar." if ev else "HAZIRIM'a dokun. Görevi ev sahibi başlatır.")
 	otomatik = OS.has_feature("editor") and OS.get_cmdline_user_args().has("--lan-dene")
 	if otomatik:
 		hazirim = true
@@ -627,8 +845,8 @@ func ileri() -> void:
 	if kazanildi and l.bolum<Hikaye.SON and not Satin.kilitli(l.bolum+1):
 		l.bolum += 1
 		kazanildi = false
-		l.panel.get_node("Basla").text = "DEVAM ET"
-		hazirim = false
+		ilerledi = true
+		hazirim = true
 		diger_hazir = false
 		duyur()
 	else:
@@ -667,7 +885,10 @@ func duyur() -> void:
 func goster() -> void:
 	hazir_etiket.text = f.ad+("   ✓" if hazirim else "   …")+"       /       "+diger_ad+("   ✓" if diger_hazir else "   …")
 	bilgi_etiket.text = "BÖLÜM %d     •     %s     •     EŞ   %s"%[l.bolum,Ayar.ADLAR[zorluk],l.TIPLER[diger_kisi].to_upper()]
-	l.panel.get_node("Hazir").text = "HAZIR  ✓" if hazirim else "HAZIRIM"
+	if ev:
+		l.panel.get_node("Basla").text = "ARKADAŞIN BEKLENİYOR…" if hazirim else "TEKRAR OYNA" if tur>0 and not ilerledi else "GÖREVİ BAŞLAT"
+	else:
+		l.panel.get_node("Hazir").text = "HAZIR  ✓" if hazirim else "HAZIRIM"
 
 func ekip_adim(an:int) -> void:
 	if an-son_girdi>12000 or kanal.get_connection_status()==MultiplayerPeer.CONNECTION_DISCONNECTED:
@@ -702,13 +923,10 @@ func ekip_adim(an:int) -> void:
 			duyur()
 		diger_hazir = d[2] and (ayni or not ev)
 		goster()
-	if otomatik and ev and hazirim and diger_hazir:
+	if ev and hazirim and diger_hazir:
 		baslat()
 
 func baslat() -> void:
-	if not hazirim or not diger_hazir:
-		l.bilgi.text = "İki oyuncunun da HAZIRIM düğmesine dokunması gerekiyor."
-		return
 	kanal.put_packet("B".to_ascii_buffer())
 	oyuna()
 

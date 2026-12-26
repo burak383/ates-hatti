@@ -1,10 +1,110 @@
+# 12.77 · Son denetim
+
+Kör Salyangoz'un uyarı süreleri `ayar["hucum"]`, `ayar["hortum"]` içinde. Patron zorluğunu ölçmek için tek bölümü altı tohumla koş; patron başına bir ölümün altı normal modda iyi hedeftir.
+
+# 12.76 · Sadeleştirme
+
+Yedek etiketi: yedek-12.75. Aynı gövdeli işlev ya da kullanılmayan metin eklememek için PatronTemel'e (`_warn`, `can_kati`) bak.
+
+# 12.75 · İdman rekorları
+
+PATRON İDMANI en iyi süresi Skor.sayac "id:<bölüm><ara|patron>" (kare), vurulmadan yenme "idh:..." (DusmanDosyasi.idman_kaydet).
+
+# 12.74 · Kayıt güvenliği
+
+Kayit nesne taşıyan cfg dosyasını (`Object(`, `Resource(`) çözmeden reddeder. Kullanıcı verisi yalnız Kayit üzerinden okunur ve yazılır. JSON'dan gelen sayı ondalıklıdır (`1 in [1.0]` yanlış): dizi sayaçları Skor.sayac_oku ile okunur.
+
+# 12.73 · Başarım bildirimi
+
+BasarimBildirimi patron kartı ya da ipucu şeridi varken bekler (Gosterge.mesgul). _process ile yer değiştiren arayüz düğümünde fizik ara değerlemesini kapat, yoksa görünür olduğu ilk karede (0,0)'dan kayar.
+
+# 12.72 · Taşmayan yazılar
+
+testler/ceviri.tscn oyun içi tek satır yazıların (patron kartı, notlar, öğütler, başarımlar) genişliğini on bir dilde ölçer ("TAŞAN" satırı hatadır). Patron kartı uzun satırı küçültür; uçan yazı göstergenin altına yükselmez.
+
+# 12.71 · Arka duvar, bayraktan devam
+
+İç mekân duvarı ("duvar" karosu) ortak gri çizimden gelir: tas_duvar_doku (doğa temaları), metal_duvar_doku (SANAYI), izgara; duvar64.gdshader temanın kendi duvar rengine boyar. Üretim: araclar/grafik/hd_oto/duvar.py.
+
+Devam eden oyuncunun zemini bayrağın kendi katından aranır (Dunya._test_ust); Oyuncu._dogus_yap ayağı zemine gömülüyse yukarı alır. testler/surdur.tscn adım 2 her bölümün her bayrağından devam eder. Görsel tarama: testler/tarama.tscn (her bölümden fotoğraf).
+
+# 12.70 · Takılmasız doku hazırlığı
+
+HD görüntülerin küçültme ve mip üretimi `CizHD.isle` ile arka iş parçacığında biter (OnYukleyici kuyruğu), ana iş parçacığı yalnız dokuyu kurar. Başka düşmanın içinden çıkan yaratık (BULASIK, yumurta, yürüyen kovan) bölümün tür listesine eklenmeli, yoksa ilk doğduğu karede 30 ms takılır. Ölçüm: `--kare-csv` içinde ms - bot_ms; bölüm ortasında 16 ms üstü kare olmamalı.
+
+# 12.69 · Ses sınırlayıcı
+
+Studyo.kur ana hatta AudioEffectHardLimiter kurar (tavan -0,5 dB): müzik -11 LUFS, sekiz efekt üst üste binince tepe kesiliyordu. Ses kaydı ve ölçümü: `--write-movie X.avi` ile bot koşusu, tepe 1,0 olan örnek kalmamalı. Yeni ses dosyası: müzik -12 ile -10,5 LUFS arası.
+
+# 12.68 · Renk görüşü, mermi halkası
+
+AYARLAR > GÖRME (eski IŞIK sekmesi, kimliği hâlâ "isik"). Renk düzeltmesi son görüntüde yapılır: hd2d.gdshader `goz` (0 kapalı), hem oyun hem arayüz katmanında. Mermi halkası DusmanMermisi.Halka; yeni düşman mermisi DusmanMermisi'nden türemiyorsa halkayı kendi eklemeli.
+
+# 12.67 · Tuş atama
+
+Tuşların tek kaynağı game/tuslar.gd: `Tuslar.klavye` ve `Tuslar.kol` (eylem -> tuş listesi; ilk tuş ipuçlarında görünür). Ayar yükler, `uygula()` InputMap'i kurar; TusIpucu ve iki kişilik okuma (Main._oyuncu_tuslari) aynı tabloyu okur. Atanan tuş başka eylemdeyse iki eylem yer değiştirir, hiçbir eylem tuşsuz kalmaz. Ekran yazısında tuş adı yazma, {jump} gibi işaret kullan. Test: testler/tuslar.tscn.
+
+# 12.66 · Düşman dosyası, karne
+
+EN İYİLER > DÜŞMANLAR sayfası DusmanDosyasi.DOSYA tablosundan ([düzenleyicideki harf, türler]) kurulur; simge DuzenSimge'den gelir. Öğüt, düşmanın betiğindeki gerçek davranışa uymalı. Sayaçlar Skor.sayac içinde: "av:<tür>", "dus:<tür>" (patronda "tür@bölüm"), "patron", "t:<sure|olum|vurulma|atis|isabet>"; Dunya sahneden çıkarken Skor.oyunu_say yazar. Hepsi bulut yedeğindedir.
+
+# 12.65 · Ölüm ipucu, patron idmanı
+
+game/dusman_dosyasi.gd: `bilgi(sebep, bölüm)` ölüm sebebini (Oyuncu.vur) [ad, öğüt] yapar; `Dunya.dusuren` ve `Dunya.ogut`, `Main._dusuren_yaz` kullanır. Yeni düşman, tuzak ya da patron eklenince DUSMAN / PATRON tablosuna satır ekle. PATRON İDMANI da PATRON tablosundan kurulur (meydan görevi, kimliği "idman"): madalya, kredi ve rekor vermez. Test: testler/idman.tscn (53 patronun hepsi).
+
+Patron canı `PatronTemel.can_kati()` ile çarpılır (zorluk, iki kişide 1,6 kat). Yeni patronda doğrudan Ayar.d("patron_can") okuma.
+
+# 12.64 · Takılana yardım
+
+Main._olum_yerleri hikâyede ölüm yerlerini tutar, Dunya.takildi aynı 200 pikselde üçüncü ölümden sonra true olur, Oyuncu._dogus_yap fazla kalp ve koruma verir. ZOR, TEK VURUŞ, bot ve öteki modlarda kapalıdır; ağ oyununda bölüm başında boşalır (iki taraf eşit kalmalı). Yedek.topla `yer` alanında Surdur kaydını taşır (Marshalls, nesne kabul etmez). Bölüm sayısı sınırı için Hikaye.SON kullan. Test: testler/surdur.tscn.
+
+# 12.63 · DEVAM ET ve 120 Hz
+
+game/surdur.gd (Surdur) hikâyede kalınan yeri imzalı user://surdur.cfg içinde tutar. Yazan yerler main.gd: `_yer_yaz` (bölüm başı, kontrol noktası, bölüm sonu, oyun bitti), `yer_birak` (menü, arka plan, kapanış: yalnız can ve silah güncellenir, can artmaz). Açan `_yer_ac`. Arcade, meydan okuma, koşu, düzenleyici, ağ oyunu ve bot yazmaz. Bölüm sayıları `tasinan.ist` ile taşınır (Dunya.SAYILAR); derece ya da krediyi etkileyen yeni sayaç eklenirse oraya da yaz. Test: testler/surdur.tscn (iki adım, komutu dosyanın başında).
+
+iPhone çizicisi Metal'dir (Mobile): export_presets.cfg içindeki iki iOS ayarının `additional_plist_content` alanı `godot_cmdline` ile `--rendering-method mobile` verir. OpenGL (Compatibility) ProMotion ekranda 120'ye çıkamıyordu. Metal açılamazsa motor OpenGL'e döner; proje ayarı bu yüzden gl_compatibility kalmalı. Yeni gölgelendirici iki çizicide de denenir: `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json godot --rendering-method mobile ...` (mesa-vulkan-drivers).
+
+Tank: SELECT ile inilir (dokunmatikte düğme mor çıkış okuna döner), merdivenin önünde YUKARI tutunca doğrudan merdivene geçilir. Merdivendeki oyuncuya KOLAY ve NORMAL'de piyade ateş etmez, tepeye varan 1,2 sn korunur. Test: testler/arac_merdiven.tscn.
+
+EkranHizi.kis_dene telefonda 90/120 Hz tutmayınca Ekran.ic'i düşürür; `_androidden_iste` ekran kipini ister (gerçek cihazda denenmedi). FPS göstergesi: `[hedef / ekran Hz, çizim yüksekliği]`.
+
+# 12.61 · Lobi ve arkadaşlar
+
+Ana menüde iki giriş: "lan" (AĞ OYUNU) `Yerel.ac()` ile LOBİ, "arkadas" `Yerel.ac(true)` ile ARKADAŞLAR sayfasını açar (`Lobi830.lobide`). Lobi `_lobi_tazele` ile `public` (açık odalar) ve `lobi` (bekleyen oyuncular) düğümlerini okur; oyuncu kendini 40 sn'de bir `lobi/<uid>` altına yazar, sayfadan çıkınca siler, 90 sn'den eski kayıt gösterilmez. `lobi` kuralı firebase/database.rules.json içindedir ve canlıya ayrıca yüklenir; yüklü değilse liste boş kalır, oyun bozulmaz. Arkadaş sayfası `tazele`: davet ve istek 5 sn, durum 20 sn. Oturum açılamazsa (`cevrimdisi`) ilk sayfa yerel ağdır (`yerel_ag`).
+
+Hazır odasında ev sahibi GÖREVİ BAŞLAT'a basınca hazır sayılır, konuk hazır olunca oyun kendiliğinden başlar; ağ iletileri değişmedi. Düğmeler LevhaStil ile menünün levhalarını kullanır.
+
+Dokunuş `Yerel.girdi` içinde elle işlenir: liste düğmesi parmak kalkınca basar, sürükleme listeyi kaydırır. iOS klavyesini açarken imleç yeri mutlaka verilir (`virtual_keyboard_show` son değişkenleri), yoksa klavye yazıyı silemez.
+
+Test: testler/lobi_foto.tscn (her dilde sığma, fotoğraf, parmakla kaydırma), testler/lobi_iki.tscn (iki süreç, gerçek sunucu; emülatörde `--firebase-test --lan-dene ev /tmp --lobi-kural` yalnız oyuncu listesini sınar), firebase/test_rules.py. App Store inceleme metni 12.57'nin yolunu (NETWORK PLAY > ONLINE) anlatır; yeni yapı incelemeye giderse güncelle.
+
+Oyun simgesi: araclar/grafik/hd_oto/simge.py, nano1262/simge.jpg çiziminden bütün platformların simgesini üretir (12.62).
+
+Windows paketi: `application/modify_resources` açık kalmalı, yoksa exe Godot simgesiyle çıkar.
+
+# 12.60 · iPhone'da dokunuş gecikmesi
+
+`window/ios/hide_home_indicator` kapalı kalmalı: açıkken iOS, kenar hareketlerini erteleme ayarını (suppress_ui_gesture) yok sayar ve ekran kenarındaki dokunuşu bekletir; yön kolu ve ateş düğmesi oradadır. `testler/dokunus_hizi.tscn` dokunuştan yürüme, zıplama, ateş ve atılmaya geçen fizik karesini ölçer (yürüme, zıplama ve ateş 1, atılma en çok 2).
+
+Yeni ekran yazısından sonra `testler/ceviri.tscn` çalıştır: ayarların bütün değerlerini ve betiklerdeki Türkçe metinleri on dilde arar (Türkçe harfi olmayan sözcükleri betikte göremez). Japonca ya da Korece değişince yazi_cjk.py.
+
+# 12.59 · Piksel taraması, trenin geri dönüşü
+
+`testler/piksel_tara.tscn` bot oynarken görünen her dokunun birim başına piksel sayısını ölçer; yeni çizim eklenince ilgili bölümde çalıştır (komut dosyanın başında, "PIKSEL TARA hata=0" olmalı). Kodla çizilenleri ölçemez, CIZIM satırları olarak listeler.
+
+Tuş ve kol simgeleri, tren tekeri, piston kolu: araclar/grafik/hd_oto/parca59.py. Simge yalnız TusIpucu.ciz ile çizilir. İnce geçitlerin (fizik kodu 1) altını cevre64.gd Kiris çizer, eski karo maskelenir. TrenVagon alt satırı bölümün boyundan bulur ve aktörlerin hemen altındadır.
+
+# 12.58 · Sabit yön kolu, çizilmiş eşyalar
+
+Telefonda yön kolu varsayılan olarak sabittir (`kol_sabit` kaydı; eski `sabit_kol` okunmaz). Dokunmatik iOS'ta titreşim motorunu 600 karede bir açık tutar. Düşen eşyalar: esya.py -> assets/hd/esya.webp, sıra çanta, kask, kredi. poz.py `govde`: elle verilen gövde sınırı; `yerine`: çizimde ayrı olmayan kemik eşiyle gider (yazılmazsa o kemik gövdede kalır ve hızlı harekette parça koparır).
+
 # 12.57 · Kullanıcının çizimleri: on patron, üç kahraman, altı ufuk
 
 Kaynak çizimler: araclar/grafik/hd_oto/poz/kaynak (patronlar), kahraman (A..D sayfaları), nano1251/ufuk_NN.jpg. Hepsi önce sr.py ile 4 kat büyütülüp bir klasöre konur, betikler o klasörü okur.
 
 - Patron: `poz.py AD KLASÖR`. Çizilmiş pozlu altı patronun (komiser, muhafiz, iki_ayakli, kovan_zihni, biyo_cekirdek, tohum_kovani) gövdesi "kati", yürüyüşü çoğunda hâlâ kesilmiş kukladır; ilk parça kopunca adı ~ ile biten diziler oynar. Büyük atlas AD_2.webp'ye taşar. Tırpan: tirpan_cizim.py şerit karelerini değiştirir, kutular özgün şeritten okunur.
 - 3. perdenin üç patronu (kusatma_yuruteci, yildirim_topu, ilk_zihin) iskeletini, kutularını ve saldırılarını eski patrondan alır, çizimi `IskeletSerit.cizim_adi` ile kendi atlasıdır (`Uyanis.uyandir`'in son değeri). Tablodaki `es` eski kutu ve namlu noktalarını yeni çizime taşır.
-- Kahraman: `kahraman_atlas.py KİMLİK KLASÖR` dört atlası, menü resmini (assets/hd/menu/asker_<kimlik>.webp) ve portreyi yazar. Sayfalar komandonun atlasıyla aynı kadrajdadır; kareyi aşan namlu sıkıştırılır.
+- Kahraman: `kahraman_atlas.py KİMLİK KLASÖR` dört atlası, menü resmini (assets/hd/menu/asker_<kimlik>.webp) ve portreyi yazar. Sayfalar komandonun atlasıyla aynı kadrajdadır; kareyi aşan namlu sıkıştırılır. Kızıl yeniden üretilince ardından `kizil_kilic.py` çalıştır: savururken sırttaki kılıcı silen yamalar.
 - Ufuk 22–27: `perde3.py ufuk KLASÖR`, sonra `harita` ve `panel`.
 
 # 12.48 · Diller
@@ -243,9 +343,9 @@ HD piyade katmanı oyun/dusman/asker.gd içinde. assets/hd/piyade.png atlasında
 
 Godot 4.8. Ana giriş game/main.gd, simülasyon oyun/dunya/dunya.gd. Eşli paylaşım game/ortak_paylasim.gd ve game/yerel.gd üzerinden yürür. Fizik 60 Hz kalmalı. Kayıt veya ağ kurallarını değiştirirken docs/MAGAZA_1190.md dosyasını oku. Test botunu kolay modda 1–21 tek oturumda da çalıştır. Bölümleri gruplamak silah devrini değiştirir. Denetim eşiklerini koru.
 
-# Ateş Hattı 12.57 • Claude başlangıç rehberi
+# Ateş Hattı 12.77 • Claude başlangıç rehberi
 
-Godot 4.8 stable, mobil yapı 146. [Ana dal](https://github.com/vturkman/ates-hatti/tree/master). Türkçe yanıt ver. Önce docs/UC_EVREN.md, docs/EVREN_1000.md, docs/AG_840.md, docs/AG_830.md, docs/AG_820.md, docs/DEVIR_800.md ile DEGISIKLIKLER.txt başına bak. Kullanıcı yeni karakter çizimlerini onaylamadan görselleri değiştirme. Ana dalı geçmişi koruyarak güncelle.
+Godot 4.8 stable, mobil yapı 166. [Ana dal](https://github.com/vturkman/ates-hatti/tree/master). Türkçe yanıt ver. Önce docs/UC_EVREN.md, docs/EVREN_1000.md, docs/AG_840.md, docs/AG_830.md, docs/AG_820.md, docs/DEVIR_800.md ile DEGISIKLIKLER.txt başına bak. Kullanıcı yeni karakter çizimlerini onaylamadan görselleri değiştirme. Ana dalı geçmişi koruyarak güncelle.
 
 ## Başlatma
 

@@ -32,8 +32,6 @@ const NAMLU := Vector2(-53, 27)
 const POD := Vector2(-5, 13)
 const LAMBA := Vector2(-11, 23)
 
-# (temelde) var max_hp := 1
-# (temelde) var parcalar: Array = []
 var p_top: PatronParcasi
 var p_fuze: PatronParcasi
 var p_isik: PatronParcasi
@@ -44,22 +42,11 @@ var s_top: Sprite2D
 var s_fuze: Sprite2D
 var s_isik: Sprite2D
 var isik: Isik
-# (temelde) var warn: Yazi
-# (temelde) var warn_t := 0
 var cizgi: ColorRect
-# (temelde) var floor_y := 0.0
-# (temelde) var x_min := 0.0
-# (temelde) var x_max := 0.0
 var home_x := 0.0
 var hedef_x := 0.0
 var yon := -1.0                 # -1 facing left
 var donus := 0
-# (temelde) var queue: Array = []
-# (temelde) var act := ""
-# (temelde) var last_act := ""
-# (temelde) var act_no := 0
-# (temelde) var adim := 0
-# (temelde) var t := 0
 var tt := 0                     # frames since it appeared
 var shots := 0
 var targets: Array = []
@@ -67,7 +54,6 @@ var sweep := 0.0
 var kilit := 0
 var lock_x := 0.0
 var swoop_dir := -1.0
-# (temelde) var explosions_left := 0
 var spin := 0.0
 
 
@@ -95,7 +81,7 @@ func kur() -> void:
 	_eski_kur()
 	patron = true
 	boss_adi = "KARA AKBABA"
-	var k := float(Ayar.d("patron_can"))
+	var k := can_kati()
 	p_top = PatronParcasi.new("TOP", maxi(4, roundi(TOP_HP * k)))
 	p_fuze = PatronParcasi.new("FÜZE", maxi(4, roundi(FUZE_HP * k)))
 	p_isik = PatronParcasi.new("PROJEKTÖR", maxi(4, roundi(ISIK_HP * k)))
@@ -145,17 +131,8 @@ func kur() -> void:
 	add_child(cizgi)
 
 
-
-
 func phase2() -> bool:
 	return hp * 2 <= max_hp
-
-
-func _warn(frames: int) -> int:
-	var n := roundi(frames * lerpf(1.0, float(Ayar.d("ates_arasi")), 0.5))
-	warn_t = n
-	dunya.ses("charge")
-	return n
 
 
 ## A box given for facing left, for the current facing, in the world.

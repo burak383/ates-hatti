@@ -842,7 +842,7 @@ func _bas(id: String) -> void:
 			_liste_ofs += -6 if id == "hust" else 6
 			_sorun_listesi()
 		"ad_rastgele":
-			_alan.text = ["DEMİR", "KIZIL", "SON", "GİZLİ", "KAYIP", "DERİN"].pick_random() + " " + ["GEÇİT", "KALE", "VADİ", "ÜS", "HAT", "TÜNEL"].pick_random()
+			_alan.text = (["IRON", "RED", "LAST", "HIDDEN", "LOST", "DEEP"].pick_random() + " " + ["PASS", "FORT", "VALLEY", "BASE", "LINE", "TUNNEL"].pick_random()) if not Dil.turkce() else ["DEMİR", "KIZIL", "SON", "GİZLİ", "KAYIP", "DERİN"].pick_random() + " " + ["GEÇİT", "KALE", "VADİ", "ÜS", "HAT", "TÜNEL"].pick_random()
 		"ad_tamam":
 			o.veri.ad = DuzenVeri.ad_temizle(_alan.text)
 			o.kirli = true

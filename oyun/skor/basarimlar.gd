@@ -176,12 +176,15 @@ static func kontrol(s, ad: String, veri) -> Array:
 	match ad:
 		"dusman":
 			var n: int = s._say("dusman")
+			s._say("av:" + str(veri))
 			if n >= 1:
 				ac.append("ilk_kan")
 			if n >= 100:
 				ac.append("yuz_dusman")
 			if n >= 1000:
 				ac.append("bin_dusman")
+		"patron":
+			s._say("patron")
 		"sandik":
 			if s._say("sandik") >= 50:
 				ac.append("sandik")

@@ -125,8 +125,8 @@ func _process(delta: float) -> void:
 				if m > 20.0:
 					uzun += 1
 			var ort := top / maxf(1.0, _pencere.size())
-			_etiket.text = "%d FPS  %.1f ms  en uzun %.1f  >20ms: %d  [%d Hz, fizik %d]" % [
-				roundi(1000.0 / maxf(0.1, ort)), ms, en, uzun, EkranHizi.hedef_hz(), Engine.physics_ticks_per_second]
+			_etiket.text = "%d FPS  %.1f ms  en uzun %.1f  >20ms: %d  [%d / %d Hz, %dp]" % [
+				roundi(1000.0 / maxf(0.1, ort)), ms, en, uzun, EkranHizi.hedef_hz(), roundi(DisplayServer.screen_get_refresh_rate()), Ekran.ic * 240]
 			var g := Ekran.guvenli_alan(Vector2(get_viewport().get_visible_rect().size))
 			_etiket.position = g.position + Vector2(8, 4)
 			_bg.position = _etiket.position - Vector2(6, 2)

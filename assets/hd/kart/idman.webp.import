@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://o6mggdw0520b"
-path="res://.godot/imported/pelerin_n.png-bccc8190faf4286b58200e3f380975d4.ctex"
+uid="uid://dpd838di8uqbw"
+path="res://.godot/imported/idman.webp-2d43c850c443f0fd8f82eb764c373756.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hd/kahraman/pelerin_n.png"
-dest_files=["res://.godot/imported/pelerin_n.png-bccc8190faf4286b58200e3f380975d4.ctex"]
+source_file="res://assets/hd/kart/idman.webp"
+dest_files=["res://.godot/imported/idman.webp-2d43c850c443f0fd8f82eb764c373756.ctex"]
 
 [params]
 
@@ -40,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

@@ -209,8 +209,10 @@ func _kizil(d, h, m) -> void:
 	dene(not is_instance_valid(e) or e.olu or e.can.kalan <= can - Kahraman.KILIC_HASAR, "kılıç 3 kat vurur")
 	await _bekle(2)
 	dene(get_tree().get_nodes_in_group("dusman_mermisi").filter(func(x): return not x.is_queued_for_deletion() and x.global_position.x > yer.x and x.global_position.distance_to(yer) < 50.0).is_empty(), "kılıç mermi söndürür")
+	dene(h.gorunum.hd.material.get_shader_parameter("kilic_yok"), "savururken kılıç sırtta değil")
 	dene(not Kahraman.kilic(h), "kılıç bekleme süresi")
 	await _bekle(30)
+	dene(not h.gorunum.hd.material.get_shader_parameter("kilic_yok"), "kılıç sırta döner")
 	var e2 = d.dogur("soldier", h.global_position + Vector2(40, -15))
 	await _bekle(2)
 	h.sola = false

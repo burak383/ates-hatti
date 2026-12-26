@@ -145,7 +145,7 @@ void fragment() {
 ## seçim değişince kırmızı plaka 2-3 karede yumuşakça kayar.
 
 ## Ana menü satırı -> ikon
-const IKON_SATIR := {"modlar": "yildiz", "lan": "ag", "enler": "kupa", "magaza": "para", "ayar": "disli", "kontrol": "kumanda", "hakkinda": "liste", "cikis": "guc"}
+const IKON_SATIR := {"modlar": "yildiz", "lan": "ag", "arkadas": "kisiler", "enler": "kupa", "magaza": "para", "ayar": "disli", "kontrol": "kumanda", "hakkinda": "liste", "cikis": "guc"}
 const CELIK_YAZI := Color("ebe5d8")
 const PH := 24.0                 # düğme yüksekliği
 const LOGO_Y := 33.0             # logonun merkezi
@@ -168,7 +168,7 @@ class Cizim:
 		"kutu": [Vector4(330, 130, 330, 110), Vector4(3, 2.2, 3, 0.6)]}
 	static var _s := {}
 
-	static func ciz(c: CanvasItem, ad: String, r: Rect2, renk := Color.WHITE) -> void:
+	static func stil(ad: String) -> StyleBoxTexture:
 		if not _s.has(ad):
 			var sb := StyleBoxTexture.new()
 			var k: Vector4 = LEVHA[ad][0]
@@ -178,7 +178,10 @@ class Cizim:
 			sb.texture_margin_right = k.z
 			sb.texture_margin_bottom = k.w
 			_s[ad] = sb
-		var kutu: StyleBoxTexture = _s[ad]
+		return _s[ad]
+
+	static func ciz(c: CanvasItem, ad: String, r: Rect2, renk := Color.WHITE) -> void:
+		var kutu := stil(ad)
 		kutu.modulate_color = renk
 		var t: Vector4 = LEVHA[ad][1]
 		r = r.grow_individual(t.x, t.y, t.z, t.w)
@@ -701,20 +704,23 @@ func _gradyan(a: Color, b: Color, r: Rect2) -> Sprite2D:
 ## Yeni sayfa: _sayfa_verisi'ne ekle. Yeni mod: MODLAR tablosuna kart, _sec'e iş ekle.
 const MODLAR := [
 	["hikaye", "HİKÂYE", ["atlas", "gunluk", "arcade", "konvoy", "hatlar", "arti"]],
-	["yaris", "YARIŞ", ["kosu", "gunkosu", "meydanlar", "tur", "savun"]],
+	["yaris", "YARIŞ", ["kosu", "gunkosu", "meydanlar", "idman", "tur", "savun"]],
 	["birlikte", "BİRLİKTE", ["iki", "lan", "duzen"]]]
 const MOD_AD := {"kosu": "RASTGELE KOŞU", "gunkosu": "GÜNÜN KOŞUSU", "atlas": "BÖLÜM HARİTASI", "gunluk": "GÜNLÜK GÖREVLER", "arcade": "ARCADE", "konvoy": "ARAÇ GÖREVLERİ", "hatlar": "GİZLİ HATLAR",
-	"arti": "YENİ OYUN +", "meydanlar": "MEYDAN OKUMA", "tur": "PATRON MARATONU", "savun": "SON MEVZİ", "iki": "AYNI EKRANDA", "lan": "AĞ OYUNU", "duzen": "BÖLÜM DÜZENLEYİCİ"}
+	"arti": "YENİ OYUN +", "meydanlar": "MEYDAN OKUMA", "idman": "PATRON İDMANI", "tur": "PATRON MARATONU", "savun": "SON MEVZİ", "iki": "AYNI EKRANDA", "lan": "AĞ OYUNU", "duzen": "BÖLÜM DÜZENLEYİCİ"}
 ## 12.42: mağaza: karta basınca ürün sayfası (urun) açılır; orada denenir, alınır, takılır.
 const MAGAZA := [["yetenek", "YETENEKLER"], ["kahraman", "KAHRAMANLAR"]]
 static var urun := ""               # ürün sayfasındaki ürün: y_<yetenek> ya da g_<kahraman>
 const BASLIKLAR := {"ayar": "AYARLAR", "modlar": "MODLAR", "hazir": "HAZIRLIK", "enler": "EN İYİLER", "magaza": "MAĞAZA", "kontrol": "TUŞLAR",
-	"hakkinda": "HAKKINDA", "teshis": "TEŞHİS", "uyari": "IŞIK UYARISI", "meydanlar": "MEYDAN OKUMA", "hatlar": "GİZLİ HATLAR"}
+	"hakkinda": "HAKKINDA", "teshis": "TEŞHİS", "uyari": "IŞIK UYARISI", "meydanlar": "MEYDAN OKUMA", "hatlar": "GİZLİ HATLAR", "idman": "PATRON İDMANI"}
+const IDMAN := [["patron", "PATRONLAR"], ["ara", "ARA PATRONLAR"]]
+var _tus_bekle := false
+var idman_g := []                  # seçilen patron: DusmanDosyasi.idman satırı
 ## Geri dönülen sayfa ve orada seçili olacak düğme
 const GERI_SAYFA := {"modlar": ["ana", "modlar"], "ayar": ["ana", "ayar"], "hazir": ["ana", "oyna"], "enler": ["ana", "enler"], "magaza": ["ana", "magaza"],
 	"kontrol": ["ana", "kontrol"], "hakkinda": ["ana", "hakkinda"], "teshis": ["hakkinda", "teshis"], "meydanlar": ["modlar", "meydanlar"],
-	"hatlar": ["modlar", "hatlar"], "urun": ["magaza", ""]}
-const ENLER := [["kariyer", "KARİYER"], ["puan", "PUANLAR"], ["basarim", "BAŞARIMLAR"]]
+	"hatlar": ["modlar", "hatlar"], "idman": ["modlar", "idman"], "urun": ["magaza", ""]}
+const ENLER := [["kariyer", "KARİYER"], ["puan", "PUANLAR"], ["basarim", "BAŞARIMLAR"], ["dosya", "DÜŞMANLAR"]]
 ## Dokunuşla hemen çalışmayan, önce açıklaması okunan satırlar (para harcanır)
 const ONAYLI := ["premium", "al"]
 
@@ -772,8 +778,12 @@ class GeriPlaka extends Node2D:
 		y.cerceve = false
 		y.golge = true
 		add_child(y)
+		Dil.izle(queue_redraw)
 
 	func _draw() -> void:
+		var y: Yazi = get_child(0)      # uzun dillerde (ZURÜCK, INDIETRO) yazı düğmeye sığar
+		y.scale = Vector2.ONE * minf(1.0, 34.0 / maxf(1.0, Yazi.width_of(y.text)))
+		y.position.y = ALAN.position.y + 10.0 - 5.0 * y.scale.y
 		BaslikEkrani.Cizim.ciz(self, "yarim", ALAN)
 		var m := ALAN.position + Vector2(11, 10)
 		HudHD.cizgi(self, PackedVector2Array([m + Vector2(3, -4), m + Vector2(-2, 0), m + Vector2(3, 4)]), Color("ffd98f"), 1.8)
@@ -811,8 +821,11 @@ class KrediPlaka extends Node2D:
 func _sayfa_verisi(ad: String) -> Array:
 	match ad:
 		"ana":
-			var s := [["oyna", "OYNA"], ["modlar", "MODLAR"], ["lan", "AĞ OYUNU"], ["enler", "EN İYİLER"], ["magaza", "MAĞAZA"],
-				["ayar", "AYARLAR"], ["kontrol", "TUŞLAR"], ["hakkinda", "HAKKINDA"]]
+			var s := [["oyna", "OYNA"], ["modlar", "MODLAR"], ["magaza", "MAĞAZA"], ["lan", "AĞ OYUNU"], ["arkadas", "ARKADAŞLAR"],
+				["enler", "EN İYİLER"], ["ayar", "AYARLAR"], ["kontrol", "TUŞLAR"], ["hakkinda", "HAKKINDA"]]
+			if not Surdur.al().is_empty():      # 12.63: yarım kalan oyun
+				s[0][1] = "YENİ OYUN"
+				s.push_front(["devam", "DEVAM ET"])
 			return s if MOBIL else s + [["cikis", "ÇIKIŞ"]]
 		"modlar":
 			return MODLAR[sekme][2].map(func(k: String) -> Array: return [k, MOD_AD[k]])
@@ -825,6 +838,8 @@ func _sayfa_verisi(ad: String) -> Array:
 			return s + [["baslat", "BAŞLA"]]
 		"meydanlar":
 			return range(Meydan.LISTE.size() - 1).map(func(i: int) -> Array: return ["m_%d" % i, str(Meydan.LISTE[i].ad)])
+		"idman":
+			return range(DusmanDosyasi.idman(sekme == 0).size()).map(func(i: int) -> Array: return ["i_%d" % i, DusmanDosyasi.idman(sekme == 0)[i][2]])
 		"hatlar":
 			return range(3).map(func(i: int) -> Array: return ["h_%d" % i, str(YanHat.HATLAR[i].ad)])
 		"magaza":
@@ -835,6 +850,8 @@ func _sayfa_verisi(ad: String) -> Array:
 			return [["dene", "DENE"], ["al", ""]]
 		"hakkinda":
 			return [["teshis", "TEŞHİS"]] + ([] if MOBIL else [["testbotu", "TEST BOTU"]])
+		"kontrol":
+			return [] if Dil.dokunmatik else Tuslar.ADLAR.keys().map(func(e: String) -> Array: return ["t_" + e, Tuslar.ADLAR[e]]) + [["t_", "VARSAYILANA DÖN"]]
 		"teshis":
 			return [["rapor_gonder", "RAPORU GÖNDER"], ["rapor_kopya", "RAPORU KOPYALA"]]
 		"uyari":
@@ -866,7 +883,7 @@ func _sayfa_kur(ad: String) -> void:
 		bilgi.position.y = 209
 		ipucu.kur([["{start}", Color("ffc060"), "BAŞLA"]])
 		return
-	sekmeler = {"modlar": MODLAR, "magaza": MAGAZA, "enler": ENLER, "ayar": AyarTablosu.sekmeler(Dokunmatik.kullanilabilir(), MOBIL)}.get(ad, [])
+	sekmeler = {"modlar": MODLAR, "idman": IDMAN, "magaza": MAGAZA, "enler": ENLER, "ayar": AyarTablosu.sekmeler(Dokunmatik.kullanilabilir(), MOBIL)}.get(ad, [])
 	sekme = clampi(_sekme_son.get(ad, 0), 0, maxi(0, sekmeler.size() - 1))
 	var satirlar := _sayfa_verisi(ad)
 	# panel
@@ -918,7 +935,8 @@ func _sayfa_kur(ad: String) -> void:
 			jenerik_t = 0
 			_icerik_goster()
 		"kontrol":
-			_kontrol_yazilari(p.x + 12.0, p.y + 22.0)
+			if Dil.dokunmatik:
+				_kontrol_yazilari(p.x + 12.0, p.y + 22.0)
 		"teshis":
 			_teshis_yazilari(p.x + 16.0, p.y + 22.0)
 		"uyari":
@@ -934,10 +952,13 @@ func _yerlesim(ad: String, n: int, p: Vector2) -> void:
 	gor = n
 	match ad:
 		"ana":
-			satir_rect.append(Rect2(98, 90, 230, 42))
+			var yarim := int(not Surdur.al().is_empty())
+			satir_rect.append(Rect2(98, 90, 230 - yarim * 82, 42))
+			if yarim:
+				satir_rect.append(Rect2(248, 90, 80, 42))
 			for i in 4:
 				satir_rect.append(Rect2(98 + (i % 2) * 116, 137 + (i / 2) * 27, 114, 24))
-			var m := n - 5
+			var m := n - 5 - yarim
 			for i in m:
 				satir_rect.append(Rect2(15 + i * (315.0 / m), 199, 315.0 / m - 2.0, 20))
 		"modlar", "magaza":
@@ -1004,7 +1025,7 @@ func _satir_ekle(i: int, s: Array) -> void:
 	d.cerceve = false
 	d.hiza = Yazi.Hiza.SAG
 	degerler.append(d)
-	if s[0] == "oyna":
+	if i == 0 and s[0] in ["oyna", "devam"]:
 		et.boyut = Yazi.BUYUK
 	var ek: Array = []
 	if s[0] in ["muzik", "efekt"]:
@@ -1057,15 +1078,20 @@ func _yerlestir() -> void:
 		etiketler[i].visible = gorunur
 		degerler[i].visible = gorunur
 		var ikonlu: bool = plaka_veri.ikon[i] != ""
-		if ids[i] == "oyna":
+		if ids[i] == "devam":
+			etiketler[i].scale = Vector2.ONE * minf(1.0, (rc.size.x - 44.0) / maxf(1.0, Yazi.width_of(etiketler[i].text, Yazi.BUYUK)))
+			etiketler[i].position = rc.position + Vector2(34, 7)
+			degerler[i].position = rc.position + Vector2(34.0 + Yazi.width_of(degerler[i].text), 27)
+		elif ids[i] == "oyna" and i == 0:
 			etiketler[i].position = rc.position + Vector2(34, 13)
 			degerler[i].position = Vector2(rc.end.x - 22, rc.position.y + 16)
 		else:
 			var orta := rc.position.y + rc.size.y * 0.5
 			var yer := rc.size.x - (32.0 if ikonlu else 24.0) - (Yazi.width_of(degerler[i].text) + 12.0 if degerler[i].text != "" else 0.0)
 			var k := minf(1.0, yer / maxf(1.0, Yazi.width_of(etiketler[i].text)))
-			if sayfa == "ana" and i > 4:      # alt sıranın yazıları aynı boyda
-				for j in range(5, ids.size()):
+			var alt := 5 + int(ids[0] == "devam")
+			if sayfa == "ana" and i >= alt:      # alt sıranın yazıları aynı boyda
+				for j in range(alt, ids.size()):
 					k = minf(k, yer / maxf(1.0, Yazi.width_of(etiketler[j].text)))
 			etiketler[i].scale = Vector2.ONE * k
 			etiketler[i].position = Vector2(rc.position.x + (24.0 if ikonlu else 14.0), roundf(orta - 5.0 * k))
@@ -1209,7 +1235,7 @@ const YAPRAK := 5                  # bir yapraktaki başarım
 func _yaprak_sayisi() -> int:
 	if sayfa == "hakkinda":
 		return JENERIK.size()
-	return [1, PUAN_LISTE.size(), ceili(Basarimlar.TANIM.size() / float(YAPRAK))][sekme]
+	return [2, PUAN_LISTE.size(), ceili(Basarimlar.TANIM.size() / float(YAPRAK)), ceili(DusmanDosyasi.DOSYA.size() / float(YAPRAK))][sekme]
 
 
 func _icerik_goster() -> void:
@@ -1229,7 +1255,10 @@ func _icerik_goster() -> void:
 		return
 	match sekmeler[sekme][0]:
 		"kariyer":
-			_kariyer(p.x + 18.0, ust)
+			if alt_sayfa == 0:
+				_kariyer(p.x + 18.0, ust)
+			else:
+				_karne(p.x + 18.0, ust)
 		"puan":
 			_yazi(PUAN_LISTE[alt_sayfa][1], Vector2(p.x + 16, ust), SARI, icerik)
 			var l: Array = Skor.liste(PUAN_LISTE[alt_sayfa][0])
@@ -1262,6 +1291,49 @@ func _icerik_goster() -> void:
 				_yazi("???" if gizli else str(b.ad), Vector2(p.x + 42, y), SARI if acik else Color(0.78, 0.72, 0.9), icerik)
 				var ac := _yazi("???" if gizli else str(b.aciklama), Vector2(p.x + 42, y + 12), DEGER if acik else Color(0.62, 0.58, 0.72), icerik)
 				ac.scale = Vector2.ONE * 0.85
+		"dosya":
+			for i in mini(YAPRAK, DusmanDosyasi.DOSYA.size() - alt_sayfa * YAPRAK):
+				var s: Array = DusmanDosyasi.DOSYA[alt_sayfa * YAPRAK + i]
+				var b: Array = DusmanDosyasi.DUSMAN[s[1]]
+				var av := DusmanDosyasi.sayi(s, "av:")
+				var dus := DusmanDosyasi.sayi(s, "dus:")
+				var y := ust + 13 + i * 25
+				var r := DosyaResmi.new()
+				r.oge = s[0]
+				r.acik = av + dus > 0
+				r.position = Vector2(p.x + 14, y)
+				icerik.add_child(r)
+				_yazi(b[0] if r.acik else "???", Vector2(p.x + 50, y), SARI if r.acik else Color(0.78, 0.72, 0.9), icerik)
+				if r.acik:
+					var say := _yazi("VURDUN %d   DÜŞÜRDÜ %d" % [av, dus] if av > 0 else "DÜŞÜRDÜ %d" % dus, Vector2(p.x + 396, y), DEGER, icerik)
+					say.hiza = Yazi.Hiza.SAG
+					say.scale = Vector2.ONE * 0.85
+				var og := _yazi(b[1] if r.acik else "Karşılaşınca açılır.", Vector2(p.x + 50, y + 12), Color(0.8, 0.8, 0.9) if r.acik else Color(0.62, 0.58, 0.72), icerik)
+				og.scale = Vector2.ONE * minf(0.85, 346.0 / maxf(1.0, Yazi.width_of(og.text)))
+
+
+## KARİYER'in ikinci yaprağı: bütün oyunların toplamı.
+func _karne(x: float, y: float) -> void:
+	var t := func(k: String) -> int: return int(Skor.sayac.get(k, 0))
+	var dk: int = t.call("t:sure") / 3600
+	var satirlar := [["Oynama süresi", Dil.cevir("%d sa %d dk") % [dk / 60, dk % 60]], ["Yenilen patron", str(t.call("patron"))], ["Can kaybı", str(t.call("t:olum"))],
+		["Alınan vuruş", str(t.call("t:vurulma"))], ["Atılan mermi", str(t.call("t:atis"))],
+		["İsabet", ("%%%d" if Dil.turkce() else "%d%%") % roundi(100.0 * t.call("t:isabet") / maxf(1.0, t.call("t:atis")))], ["Seni en çok düşüren", DusmanDosyasi.bas_belasi()]]
+	for i in satirlar.size():
+		_yazi(satirlar[i][0], Vector2(x, y + 16 + i * 15), SOLUK, icerik)
+		_yazi(satirlar[i][1] if satirlar[i][1] != "" else "-", Vector2(x + 372, y + 16 + i * 15), SARI, icerik).hiza = Yazi.Hiza.SAG
+
+
+## Düşman simgesi; karşılaşılmamışsa siyah gölge.
+class DosyaResmi extends Node2D:
+	var oge := ""
+	var acik := false
+
+	func _draw() -> void:
+		CizHD.levha(self, Rect2(0, 0, 32, 23), Color("2a3450"), Color("171d30"), 1.5, Color("4a5a80"), 0.6)
+		if not acik:
+			self_modulate = Color(0.25, 0.25, 0.35)
+		DuzenSimge.ciz(self, oge, null, Rect2(2, 1.5, 28, 20))
 
 
 ## KARİYER: ilk açılışta da dolu görünen kişisel özet.
@@ -1373,22 +1445,15 @@ func _atlas_kapat(i: int) -> void:
 	_guncelle()
 
 ## TUŞLAR: dokunmatikte ekran düğmeleri, değilse klavye ve oyun kolu yan yana.
-const TUSLAR := [["Hareket, tırmanma", "Yön tuşları", "Sol çubuk"], ["Zıpla", "Z", "A / Y"], ["Ateş", "X", "X"], ["Sürekli ateş", "V", "B"],
-	["Atıl", "C / Boşluk", "LB / RB"], ["Silah değiştir", "Shift", "View"], ["Aşırı yükleme", "Shift basılı", "View basılı"],
-	["Başla, duraklat", "Enter", "Menu"]]
+const TUS_BILGI := {"down": "Yat; suda dal; zıpla ile köprüden in.", "select": "Basılı tut: aşırı yükleme.", "turbo": "Basılı tut: silah kendi hızında ateş eder.",
+	"dash": "Atılırken mermilerin içinden geçersin.", "": "Bütün tuşları ilk haline getirir."}
 const DOKUNMALAR := [["Hareket, tırmanma", "Sol taraftaki kol"], ["Ateş", "ATEŞ, basılı tut"], ["Zıpla", "ZIPLA"], ["Atıl", "ATIL"], ["Silah değiştir", "SİLAH"],
 	["Aşırı yükleme", "SİLAH basılı"], ["Duraklat", "Üstteki DURAKLAT"]]
 
 func _kontrol_yazilari(x: float, y: float) -> void:
-	var l: Array = DOKUNMALAR if Dil.dokunmatik else TUSLAR
-	if not Dil.dokunmatik:
-		_yazi("KLAVYE", Vector2(x + 150, y), SARI, sayfa_kok)
-		_yazi("OYUN KOLU", Vector2(x + 275, y), SARI, sayfa_kok)
-		y += 17
-	for i in l.size():
-		_yazi(l[i][0], Vector2(x, y + i * 16.0), Color.WHITE, sayfa_kok)
-		for k in range(1, l[i].size()):
-			_yazi(l[i][k], Vector2(x + 25 + 125 * k, y + i * 16.0), SOLUK, sayfa_kok)
+	for i in DOKUNMALAR.size():
+		_yazi(DOKUNMALAR[i][0], Vector2(x, y + i * 16.0), Color.WHITE, sayfa_kok)
+		_yazi(DOKUNMALAR[i][1], Vector2(x + 150, y + i * 16.0), SOLUK, sayfa_kok)
 	_yazi("Aşağı: yat  •  suda aşağı: dal  •  aşağı + zıpla: köprüden in", Vector2(ORTA, kutu.position.y + kutu.boyut.y - 18), Color("bfe8c8"), sayfa_kok).hiza = Yazi.Hiza.ORTA
 
 
@@ -1419,7 +1484,7 @@ const UYARI_SATIRLARI := [
 	"Baş dönmesi, görme bozukluğu, kas seğirmesi ya da bilinç",
 	"kaybı hissedersen oyunu hemen bırak ve doktoruna danış.",
 	"Işığa duyarlıysan EPİLEPSİ GÜVENLİ MOD'u şimdi açabilirsin;",
-	"ayarlar sonra da AYARLAR > IŞIK bölümünde durur.",
+	"ayarlar sonra da AYARLAR > GÖRME bölümünde durur.",
 ]
 
 
@@ -1454,9 +1519,20 @@ func _deger(id: String) -> String:
 				return "%d. BÖLÜM" % Meydan.kilit(g)
 			var e: Dictionary = Ayar.madalyalar.get(g.id, {})
 			return "%s  %s" % [Dil.cevir(Meydan.MADALYA_AD[str(e.m)]), Meydan.sure_yazi(int(e.sure))] if e else "YENİ"
+		"t_":
+			var e := id.substr(2)
+			if e == "":
+				return ""
+			return "YENİ TUŞA BAS" if e == Tuslar.bekleyen else TusIpucu.satir(e)
+		"i_":
+			return DusmanDosyasi.idman_yazisi(DusmanDosyasi.idman(sekme == 0)[int(id.substr(2))])
 		"h_":
 			return "" if YanHat.acik(int(id.substr(2))) else "KİLİTLİ"
 	match id:
+		"devam":
+			return "%d. BÖLÜM" % Surdur.al().n
+		"oyna" when ids[0] == "devam":
+			return ""
 		"oyna", "bolum":
 			return ("%d. BÖLÜM" if id == "oyna" else "< %d >") % (level_i + 1)
 		"zorluk":
@@ -1472,12 +1548,12 @@ func _deger(id: String) -> String:
 const ACIKLAMA := {
 	"gunkosu": "Herkesle aynı koşu, tek dünya listesi. Günde 5 hak.",
 	"dene": "60 saniye ücretsiz dene, sonra buraya dönersin.", "al": "Krediyi bölüm bitirerek ve madalya kazanarak toplarsın.",
-	"modlar": "Bölüm haritası, günlük görevler, meydan okuma ve ötekiler.", "lan": "Wi-Fi veya internet üzerinden birlikte oyna.",
+	"modlar": "Bölüm haritası, günlük görevler, meydan okuma ve ötekiler.", "lan": "Lobiye gir: açık odaları ve bekleyen oyuncuları gör.", "arkadas": "Arkadaş ekle, davet et, birlikte oyna.",
 	"enler": "Kariyerin, en yüksek puanlar ve başarımlar.", "ayar": "Oyun, kontrol, görüntü, ses ve ışık.", "kontrol": "Tuşlar ve hareketler.",
 	"kayit": "Bulut yedeği ve yeni telefona taşıma.", "tuslar": "Tuşlar ve hareketler.", "hakkinda": "Yapımcılar, lisanslar ve teşhis.", "cikis": "Oyundan çık.",
-	"atlas": "İki perdede görev seç, en iyi notunu gör.", "gunluk": "Günün üç görevi ve bu cihazdaki en iyi dereceler.",
+	"atlas": "Üç perdede görev seç, en iyi notunu gör.", "gunluk": "Günün üç görevi ve bu cihazdaki en iyi dereceler.",
 	"arcade": "Hikâyesiz, 27 bölüm arka arkaya. Vurulmadan öldürdükçe çarpan büyür.", "konvoy": "Sekiz araç görevi. Tek kişi veya yerel sürücü ve nişancı.",
-	"hatlar": "Bölümler arasında üç gizli geçit.", "meydanlar": "Kısa görevler. Süreye göre altın, gümüş, bronz.",
+	"hatlar": "Bölümler arasında üç gizli geçit.", "idman": "Karşılaştığın patronla tek başına çalış. Kredi ve madalya yok.", "meydanlar": "Kısa görevler. Süreye göre altın, gümüş, bronz.",
 	"iki": "İki kişi aynı ekranda. İkinci oyuncu kol ya da I J K L + U O P.", "baslat": "Seçimlerinle göreve çık.",
 	"kisi": "2: aynı ekranda birlikte. 1P: oklar + Z X C   2P: I J K L + U O P (ya da kollar)",
 	"testbotu": "Bot oyunu senin yerine baştan sona oynar ve bulduğu hataları raporlar.", "teshis": "Cihazında ölçülen hız ve bellek; sorun raporu.",
@@ -1495,6 +1571,10 @@ func _aciklama(id: String) -> String:
 			return "%s\nKREDİ %d, TAKILI %d / %d" % [str(Magaza.bul(id.substr(2)).aciklama), Ayar.kredi, Ayar.yetenek_takili.size(), Magaza.TAKILI_SINIR]
 		"m_":
 			return str(_meydan(id).aciklama)
+		"t_":
+			return TUS_BILGI.get(id.substr(2), "Değiştirmek için seç, sonra yeni tuşa bas.") if Tuslar.bekleyen == "" else "ESC: vazgeç"
+		"i_":
+			return level_adlari[DusmanDosyasi.idman(sekme == 0)[int(id.substr(2))][0] - 1]
 		"h_":
 			return YanHat.bilgi(int(id.substr(2)))
 	match id:
@@ -1509,6 +1589,8 @@ func _aciklama(id: String) -> String:
 			return "Kazandığın krediyle kalıcı yetenek ve karakter al.\nKREDİ %d" % Ayar.kredi
 		"premium":
 			return "Tam sürüm, kredi paketleri ve tüm karakterler.\nÖdeme App Store ile." if OS.get_name() == "iOS" else "Tam sürüm, kredi paketleri ve tüm karakterler.\nÖdeme Google Play ile."
+		"devam":
+			return level_adlari[Surdur.al().n - 1] if Surdur.al().n <= level_adlari.size() else ""
 		"oyna", "bolum":
 			return level_adlari[level_i] if level_i < level_adlari.size() else ""
 		"zorluk":
@@ -1562,7 +1644,7 @@ func _guncelle() -> void:
 		acik = _urun_uyari
 		_urun_uyari = ""
 	bilgi.text = _tek_satir(acik)
-	bilgi.scale = Vector2.ONE * minf(1.0, 340.0 / maxf(1.0, Yazi.width_of(bilgi.text)))
+	bilgi.scale = Vector2.ONE * minf(1.0, 322.0 / maxf(1.0, Yazi.width_of(bilgi.text)))
 	bilgi.position.y = 227
 	_onizleme_guncelle()
 
@@ -1622,6 +1704,12 @@ func _physics_process(_delta: float) -> void:
 	held = now
 	hit |= dokunma_hit      # v5.52: dokunma / fare tıklaması
 	dokunma_hit = 0
+	if _tus_bekle:      # yeni tuş geldi (Tuslar.olay): basılı tuş menüyü oynatmasın diye bırakılması beklenir
+		if Tuslar.bekleyen == "" and now == 0:
+			_tus_bekle = false
+			Ses.play("menu")
+			_guncelle()
+		return
 	if is_instance_valid(_atlas):
 		_atlas.tus(hit)
 		return
@@ -1718,6 +1806,9 @@ func tikla(p: Vector2) -> bool:
 		_atlas.tikla(p)
 		return true
 	if cikis > 0 or t < 12:
+		return true
+	if _tus_bekle:
+		Tuslar.bekleyen = ""
 		return true
 	if sayfa == "giris":
 		if t > 20:
@@ -1822,6 +1913,17 @@ func _sec(id: String) -> void:
 			meydan_i = int(id.substr(2))
 			_basla("meydan")
 			return
+		"t_":
+			if id == "t_":
+				Tuslar.sifirla()
+			Tuslar.bekleyen = id.substr(2)
+			_tus_bekle = Tuslar.bekleyen != ""
+			_guncelle()
+			return
+		"i_":
+			idman_g = DusmanDosyasi.idman(sekme == 0)[int(id.substr(2))]
+			_basla("idman")
+			return
 		"h_":
 			hat_i = int(id.substr(2))
 			if YanHat.acik(hat_i):
@@ -1831,10 +1933,12 @@ func _sec(id: String) -> void:
 			return
 	Ses.play("menu")
 	match id:
-		"modlar", "enler", "magaza", "ayar", "kontrol", "hakkinda", "teshis", "meydanlar", "hatlar":
+		"modlar", "enler", "magaza", "ayar", "kontrol", "hakkinda", "teshis", "meydanlar", "hatlar", "idman":
 			_sayfa_kur(id)
 		"tuslar":
 			_sayfa_kur("kontrol")
+		"devam":
+			_basla("devam")
 		"oyna", "iki":
 			if id == "iki":
 				Ayar.oyuncu_sayisi = 2
@@ -1847,7 +1951,7 @@ func _sec(id: String) -> void:
 			gunluk_ac()
 		"gunkosu":
 			gun_kosu_ac()
-		"lan", "kayit", "konvoy", "premium", "testbotu", "cikis", "duzen":
+		"lan", "arkadas", "kayit", "konvoy", "premium", "testbotu", "cikis", "duzen":
 			secim.emit(id)
 		"dene":
 			_basla("dene")
@@ -1889,6 +1993,9 @@ func _kilitli_secili() -> bool:
 
 
 func _geri() -> void:
+	if Tuslar.bekleyen != "":
+		Tuslar.bekleyen = ""
+		return
 	if is_instance_valid(_atlas):
 		_atlas_kapat(-1)
 		return

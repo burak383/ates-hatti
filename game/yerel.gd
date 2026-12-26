@@ -2,7 +2,7 @@ extends CanvasLayer
 # Yerel iki oyunculu tek görev. Ağdan nesne, kaynak veya RPC alınmaz.
 const PORT := 38721
 const BUL := 38722
-const SURUM := "AH1257"
+const SURUM := "AH1277"
 const TIPLER := ["komando","hayalet","muhendis","kizil"]
 const BOY := Vector2(858,442)
 const TURKUAZ := Color("5ce7ce")
@@ -11,6 +11,7 @@ const SOLUK := Color("afc4df")
 var ekran
 var ana
 var acik := false
+var cevrimdisi := false      # çevrimiçi oturum açılamadı: ilk sayfa yerel ağ
 var durum := "kapali"
 var panel := Control.new()
 var kok := Control.new()
@@ -103,6 +104,8 @@ func _ready() -> void:
 	add_child(kok)
 	kok.size = BOY
 	kok.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kok.theme = Theme.new()
+	kok.theme.default_font = Yazi.HD_FONT
 	kok.add_child(panel)
 	panel.size = BOY
 	panel.hide()
@@ -157,14 +160,14 @@ func _yer(c:Control,r:Rect2,ust=null) -> void:
 	c.position = r.position
 	c.size = r.size
 
-func _yazi(txt:String,r:Rect2,boy:=19,c:=Color.WHITE) -> Label:
+func _yazi(txt:String,r:Rect2,boy:=19,c:=Color.WHITE,ust=null) -> Label:
 	var l := Label.new()
 	l.text = txt
 	l.add_theme_font_size_override("font_size",boy)
 	l.add_theme_color_override("font_color",c)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.clip_text = true
-	_yer(l,r)
+	_yer(l,r,ust)
 	return l
 
 func _dugme(txt:String,r:Rect2,fn:Callable,vurgu:=false,ust=null) -> Button:
@@ -173,9 +176,14 @@ func _dugme(txt:String,r:Rect2,fn:Callable,vurgu:=false,ust=null) -> Button:
 	b.clip_text = true
 	b.custom_minimum_size.y = r.size.y
 	b.add_theme_font_size_override("font_size",19)
-	b.add_theme_stylebox_override("normal",_stil(Color("ad3223") if vurgu else Color("182b48"),ALTIN if vurgu else Color("375478")))
-	for stil in ["hover","pressed","focus"]:
-		b.add_theme_stylebox_override(stil,_stil(Color("284168"),TURKUAZ))
+	var levha := "secili" if vurgu else "yarim"
+	b.add_theme_stylebox_override("normal",LevhaStil.yap(levha))
+	for stil in ["hover","pressed"]:
+		b.add_theme_stylebox_override(stil,LevhaStil.yap(levha,Color(1.45,1.4,1.3)))
+	b.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	b.add_theme_color_override("font_color",Color("fff1cf") if vurgu else Color("dfe6f2"))
+	b.add_theme_color_override("font_outline_color",Color("0a0f1acc"))
+	b.add_theme_constant_override("outline_size",3)
 	b.pressed.connect(fn)
 	_yer(b,r,ust)
 	return b
@@ -196,8 +204,11 @@ func _temizle(baslik:="ATEŞ HATTI    /    AĞ OYUNU") -> void:
 		panel.remove_child(c)
 		c.queue_free()
 	var taban := Panel.new()
-	taban.add_theme_stylebox_override("panel",_stil(Color("081120fa"),Color("557595")))
+	taban.add_theme_stylebox_override("panel",_stil(Color("060c17"),Color("060c17")))
 	_yer(taban,Rect2(Vector2.ZERO,BOY))
+	var cerceve := Panel.new()
+	cerceve.add_theme_stylebox_override("panel",LevhaStil.yap("kutu"))
+	_yer(cerceve,Rect2(8,50,BOY.x-16,338))
 	_yazi(baslik,Rect2(26,10,600,40),24,ALTIN)
 	_dugme("GERİ",Rect2(720,10,112,42),geri)
 	bilgi = _yazi("",Rect2(25,390,810,43),16,SOLUK)
@@ -207,7 +218,8 @@ func _sayfa(notum:="") -> void:
 	uzak = false
 	tunel = false
 	_temizle()
-	_dugme("ÇEVRİMİÇİ",Rect2(488,8,210,44),lobi.ac,true)
+	if cevrimdisi:
+		_dugme("ÇEVRİMİÇİ",Rect2(488,8,210,44),lobi.ac,true)
 	_yazi("01   ODA KUR",Rect2(26,60,325,32),19,TURKUAZ)
 	isim = _alan("Oda adı",Rect2(26,100,345,46),18)
 	isim.text = "Tim "+str(_kod()).right(3)
@@ -229,7 +241,7 @@ func _sayfa(notum:="") -> void:
 	_dugme("KATIL   ›",Rect2(623,273,209,49),_sec,true)
 	_dugme("DOĞRUDAN IP",Rect2(402,330,211,45),_internet)
 	_dugme("VPN İLE ODA",Rect2(623,330,209,45),_vpn,true)
-	bilgi.text = notum if notum!="" else "Arkadaş, davet ve oda kodu için ÇEVRİMİÇİ seç."
+	bilgi.text = notum if notum!="" else "Aynı WI-FI'daki odalar burada görünür."
 	odalar.clear()
 	_listele()
 	duyuru = PacketPeerUDP.new()
@@ -257,7 +269,8 @@ func _degistir() -> void:
 func _kod() -> String:
 	return "%06d"%(Crypto.new().generate_random_bytes(4).decode_u32(0)%1000000)
 
-func ac() -> void:
+func ac(arkadaslar:=false) -> void:
+	lobi.lobide = not arkadaslar
 	if acik:
 		return
 	acik = true
@@ -268,6 +281,11 @@ func ac() -> void:
 	panel.show()
 	secili = maxi(0,TIPLER.find(Gorunum.secili(1)))
 	_olcek()
+	lobi.ac()
+
+## Çevrimiçi ana sayfadan AYNI WI-FI; internet yoksa ilk sayfa budur.
+func yerel_ag() -> void:
+	_kapat()
 	_sayfa()
 
 static func ozel(a:String) -> bool:
@@ -1013,8 +1031,13 @@ func _kapat() -> void:
 func _hata(metin:String) -> void:
 	if OS.has_feature("editor"):
 		print("NETWORK ",metin)
+	var bulutta:bool = lobi.oda!="" and lobi.f.uid!=""
 	_kapat()
-	_sayfa(metin)
+	if bulutta:
+		durum = "bulut"
+		lobi.menu(metin)
+	else:
+		_sayfa(metin)
 
 func bitir(metin:String, bildir:=true,odada:=false) -> void:
 	if not evde() and not konuk():
@@ -1024,6 +1047,7 @@ func bitir(metin:String, bildir:=true,odada:=false) -> void:
 		_bosalt()
 	ekran.dokunmatik._hepsini_birak()
 	yalniz = -1
+	var bulutta:bool = lobi.oda!=""
 	if odada:
 		kalite.hide()
 		lobi.kanal = ag
@@ -1062,6 +1086,9 @@ func bitir(metin:String, bildir:=true,odada:=false) -> void:
 	panel.show()
 	if odada:
 		lobi.hazirlik(metin=="clear")
+	elif bulutta:
+		durum = "bulut"
+		lobi.menu(metin)
 	else:
 		_sayfa(metin)
 
@@ -1076,8 +1103,16 @@ func geri() -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		DisplayServer.virtual_keyboard_hide()
 	var once := durum
+	var ilk:bool = lobi.kokte() or lobi.sayfa=="giris"
 	_kapat()
-	if once not in ["liste","kayit"]:
+	if once=="bulut" and not ilk:
+		durum = "bulut"
+		lobi.menu()
+		return
+	if once=="liste" and not cevrimdisi:
+		lobi.ac()
+		return
+	if once not in ["liste","kayit","bulut"]:
 		_sayfa()
 		return
 	panel.hide()
@@ -1087,6 +1122,27 @@ func geri() -> void:
 	ana.process_mode = Node.PROCESS_MODE_INHERIT
 	ekran.dokunmatik.show()
 	ekran.dokunmatik._hepsini_birak()
+
+# Dokunmatikte liste kaydırma (fare öykünmesi kapalı olduğundan elle).
+var _kay:ScrollContainer
+var _kay_parmak := 0
+var _kay_bas := Vector2.ZERO
+var _kay_tasi := false
+
+func _kaydirmada(b:Node) -> bool:
+	while b!=panel:
+		if b is ScrollContainer:
+			return true
+		b = b.get_parent()
+	return false
+
+func _bas_dugme(b:Button) -> void:
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		DisplayServer.virtual_keyboard_hide()
+	if b is OptionButton:
+		b.show_popup()
+	else:
+		b.pressed.emit()
 
 func girdi(e:InputEvent) -> bool:
 	if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
@@ -1100,24 +1156,46 @@ func girdi(e:InputEvent) -> bool:
 		if kopma.tikla(p):
 			return true
 		if panel.visible:
+			_kay = null
+			for s in panel.find_children("*","ScrollContainer",true,false):
+				if s.get_global_rect().has_point(p):
+					_kay = s
+					_kay_parmak = e.index
+					_kay_bas = p
 			for b in panel.find_children("*","Button",true,false):
 				if b.is_visible_in_tree() and not b.disabled and b.get_global_rect().has_point(p):
-					if b.get_parent()==liste and not liste.get_parent().get_global_rect().has_point(p):
+					if _kay and _kay.is_ancestor_of(b):      # listede: parmak kalkınca, kaydırmadıysa
+						return true
+					if _kay==null and _kaydirmada(b):
 						continue
-					if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
-						DisplayServer.virtual_keyboard_hide()
-					if b is OptionButton:
-						b.show_popup()
-					else:
-						b.pressed.emit()
+					_bas_dugme(b)
 					return true
+			if _kay:
+				return true
 			for l in panel.find_children("*","LineEdit",true,false):
 				if l.get_global_rect().has_point(p):
 					l.grab_focus()
 					l.caret_column = l.text.length()
-					if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
-						DisplayServer.virtual_keyboard_show(l.text,l.get_global_rect(),DisplayServer.KEYBOARD_TYPE_PASSWORD if l.secret else DisplayServer.KEYBOARD_TYPE_DEFAULT,l.max_length)
+					if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):      # imleç sonda açılmazsa iPhone'da silme tuşu işlemez
+						DisplayServer.virtual_keyboard_show(l.text,l.get_global_rect(),DisplayServer.KEYBOARD_TYPE_PASSWORD if l.secret else l.virtual_keyboard_type as DisplayServer.VirtualKeyboardType,l.max_length,l.text.length())
 					return true
+	if panel.visible and is_instance_valid(_kay) and "index" in e and e.index==_kay_parmak:
+		if e is InputEventScreenDrag:
+			var y:float = _kay_bas.y-e.position.y
+			if _kay_tasi or absf(y)>12.0:
+				_kay_tasi = true
+				_kay.scroll_vertical += roundi(-e.relative.y/kok.scale.y)
+			return true
+		if e is InputEventScreenTouch and not e.pressed:
+			var s:ScrollContainer = _kay
+			_kay = null
+			if not _kay_tasi:
+				for b in s.find_children("*","Button",true,false):
+					if b.is_visible_in_tree() and not b.disabled and b.get_global_rect().has_point(_kay_bas):
+						_bas_dugme(b)
+						break
+			_kay_tasi = false
+			return true
 	if panel.visible:
 		return false
 	if konuk():

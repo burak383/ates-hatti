@@ -34,13 +34,10 @@ const ACTIONS := {
 	"start": Girdi.START, "select": Girdi.SELECT, "fire": Girdi.ATES, "jump": Girdi.ZIPLA,
 	"dash": Girdi.ATIL, "turbo": Girdi.TURBO | Girdi.ATES,
 }
-## Default gamepad buttons (SDL / Xbox layout): A or Y jump, X fire, B turbo
-## fire (v2.0, like the NES turbo buttons), LB or RB (or a trigger) dash.
-const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 const Sefer := preload("res://oyun/dunya/sefer.gd")
 const YanHat := preload("res://oyun/dunya/yan_hat.gd")
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v12.57"
+const SURUM := "v12.77"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var yerel
@@ -97,7 +94,6 @@ func _ready() -> void:
 	add_child(bildirim)
 	Skor.basarim_acildi.connect(bildirim.ekle)
 	Skor.basarim_acildi.connect(func(t: Dictionary) -> void: _bolum_basarim.append(t))
-	_setup_input()
 	if not OS.has_feature("editor") and not OS.has_feature("mobile") and not args.has("windowed") and not args.has("input") and Ayar.tam_ekran:
 		get_window().mode = Window.MODE_FULLSCREEN
 	if args.has("bolum-yap"):
@@ -300,7 +296,51 @@ func _kosu_baslat(tohum := 0) -> void:
 
 func _start_level() -> void:
 	_bolum_basarim.clear()
+	_yer_yaz(level_i, resume.x if resume.get("level", -1) == level_i else -1.0, carry)
 	_yeni_motor()
+
+
+## 12.63: DEVAM ET yalnız tek başına oynanan hikâyede (aynı ekranda iki kişi de olur).
+func _yer_tutulur() -> bool:
+	return oyun_modu == "hikaye" and bot == null and not (yerel and yerel.acik)
+
+
+func _yer_yaz(i: int, x: float, tasinan: Dictionary) -> void:
+	if _yer_tutulur() and i < levels.size():
+		Surdur.yaz({"n": levels[i].n, "x": x, "tasinan": tasinan.duplicate(true), "haklar": continues, "devamli": devam_kullanildi,
+			"zorluk": Ayar.zorluk, "kisi": Ayar.oyuncu_sayisi, "tek_vurus": Ayar.tek_vurus})
+
+
+## Bölümden çıkılıyor, uygulama kapanıyor ya da arka plana geçiyor.
+func yer_birak() -> void:
+	if _yer_tutulur() and is_instance_valid(dunya) and not dunya.oyuncular.is_empty():
+		Surdur.ayril(dunya.sonraki_icin())
+
+
+func _yer_ac() -> void:
+	var d := Surdur.al()
+	var i := levels.find_custom(func(b: Dictionary) -> bool: return b.n == d.get("n"))
+	if i < 0:
+		_show_title()
+		return
+	oyun_modu = "hikaye"
+	level_i = i
+	carry = d.tasinan.duplicate(true)
+	continues = d.haklar
+	devam_kullanildi = d.devamli
+	Ayar.zorluk = d.zorluk
+	Ayar.oyuncu_sayisi = d.kisi
+	Ayar.tek_vurus = d.tek_vurus
+	Ayar.kaydet()
+	await _kontrol_goster()
+	if d.x < 0.0:
+		_bolume_git(i)
+	elif not await _kilit_ac(d.n):
+		_show_title()
+	else:
+		resume = {"level": i, "x": d.x}
+		await _karart()
+		_start_level()
 
 
 # --------------------------------------------------- bölümü açmak ----
@@ -311,6 +351,9 @@ var perde: Perde
 
 ## v5 motoru: bölümü yeniden yazılan motorda (oyun/) açar. Taşınan can /
 ## silah / puan, kontrol noktasından devam, eğitim ve ipucu eski bölümle aynı.
+var _olum_bolum := 0
+var _olum_yerleri := []
+
 func _yeni_motor() -> void:
 	_clear_screen()
 	_bolumu_kapat()
@@ -342,6 +385,11 @@ func _yeni_motor() -> void:
 	if TelefonOlcum.ornek:
 		TelefonOlcum.ornek.bolum_basla(d.n, oyun_modu)
 	dunya.tasinan = carry
+	if oyun_modu == "hikaye" and bot == null:
+		if _olum_bolum != d.n or yerel and yerel.acik:      # ağ oyununda iki taraf aynı sayıyla başlar
+			_olum_bolum = d.n
+			_olum_yerleri = []
+		dunya.olum_yerleri = _olum_yerleri
 	if oyun_modu == "arcade":
 		# Çarpan bölümler arasında taşınır.
 		dunya.carpan_acik = true
@@ -360,10 +408,13 @@ func _yeni_motor() -> void:
 		args.erase("x")
 	elif resume.get("level", -1) == level_i and oyun_modu != "meydan":
 		dunya.test_x = float(resume.x) - 72.0
+	Gosterge.Mola12.yeniden = oyun_modu == "meydan" and not meydan_g.has("adet") and meydan_g.id != "dene" and not (yerel and yerel.acik)
 	dunya.kur(sahne, _iki_oyuncu(), [_read_input, _read_input2])
 	if DusenEsya.test_modu and bot == null:
 		DusenEsya.test_yerlestir(dunya)
-	dunya.kontrol_noktasi.connect(func(x): resume = {"level": level_i, "x": x})
+	dunya.kontrol_noktasi.connect(func(x):
+		resume = {"level": level_i, "x": x}
+		_yer_yaz(level_i, x, dunya.burasi_icin()))
 	dunya.egitim = Ayar.egitim and not Ayar.egitim_bitti and not bot and not pilot \
 			and script_steps.is_empty() and not args.has("sahnesiz") and not args.has("magaza-goruntu") or args.has("egitim")
 	if not dunya.egitim and not resume.has("x"):
@@ -529,7 +580,12 @@ func _on_finished(result: String) -> void:
 		duzen.bitti(result)
 		return
 	if result == "menu":
+		yer_birak()
 		_show_title()
+		return
+	if result == "yeniden":
+		await _karart()
+		_start_level()
 		return
 	# Meydan okuma: karne yok, görev sonuç ekranı.
 	if oyun_modu == "meydan" and meydan_g.id == "dene":
@@ -607,6 +663,9 @@ func _on_finished(result: String) -> void:
 		resume = {}
 		if level_i + 1 < levels.size():
 			Ayar.bolum_acildi(levels[level_i + 1].n)
+			_yer_yaz(level_i + 1, -1.0, carry)
+		else:
+			Surdur.sil()
 		Yedek.oto()        # 12.47: çevrimiçi hesabı olan oyuncunun yedeği
 		await _wait_frames(136 if not _sahnesiz() else 300)
 		if not _sahnesiz():
@@ -876,7 +935,7 @@ func _show_title(sayfa := "") -> void:
 	for i in levels.size():
 		if levels[i].n <= Ayar.acik_bolum:
 			pickable = i
-	level_i = clampi(level_i, 0, pickable)
+	level_i = pickable if ilk_baslik else clampi(level_i, 0, pickable)
 	var b := BaslikEkrani.new()
 	b.input_source = _read_input
 	b.pickable = pickable
@@ -930,6 +989,9 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 	if ne=="gunkosu":
 		GununKosusu.menuden(self, b.gun_kosu_secim)
 		return
+	if ne == "devam":
+		_yer_ac()
+		return
 	if ne=="konvoy":
 		_clear_screen()
 		var filo := preload("res://game/konvoy.gd").new()
@@ -941,8 +1003,8 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 	if ne=="duzen":
 		DuzenOturum.ac(self)
 		return
-	if ne=="lan" and yerel:
-		yerel.ac()
+	if ne in ["lan","arkadas"] and yerel:
+		yerel.ac(ne=="arkadas")
 		return
 	if ne=="kayit" and yerel:
 		yerel.kayit.ac()
@@ -979,13 +1041,13 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 		await _karart()
 		_kosu_baslat()
 		return
-	if ne in ["hat","meydan","tur","savun","dene"]:
+	if ne in ["hat","meydan","tur","savun","dene","idman"]:
 		oyun_modu = "meydan"
 		seri_kare = 0
 		if ne in ["tur","savun"]:
 			meydan_g = Sefer.gorev(ne)
 		else:
-			meydan_g = YanHat.gorev(b.hat_i) if ne=="hat" else (Meydan.deneme(b.urun) if ne=="dene" else Meydan.sec(b.meydan_i))
+			meydan_g = DusmanDosyasi.idman_gorevi(b.idman_g) if ne == "idman" else YanHat.gorev(b.hat_i) if ne=="hat" else (Meydan.deneme(b.urun) if ne=="dene" else Meydan.sec(b.meydan_i))
 		Ayar.kaydet()
 		for i in levels.size():
 			if levels[i].n == int(meydan_g.bolum):
@@ -994,7 +1056,7 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 			_show_title()
 			return
 		carry = { }
-		if ne != "dene":
+		if not ne in ["dene", "idman"]:
 			await _kontrol_goster()
 		await _karart()
 		_start_level()
@@ -1103,6 +1165,8 @@ func arka_plana_gecti() -> void:
 		return
 	if yerel and (yerel.evde() or yerel.konuk()) and yerel.yalniz<0:
 		return             # eşli oyun tek tarafta durmaz; dönünce bağlantı kaldığı adımdan sürer
+	if not dunya.tamam:
+		yer_birak()
 	if not dunya.tamam and not dunya.duraklatildi:
 		dunya.duraklat(true)
 
@@ -1125,6 +1189,13 @@ func menu_tikla(p: Vector2) -> bool:
 	return false
 
 
+## Son düşüren düşman ve ondan kaçmanın yolu.
+func _dusuren_yaz(kok: Node, y: float) -> void:
+	if is_instance_valid(dunya) and not dunya.dusuren.is_empty():
+		_text(kok, "DÜŞÜREN: %s" % Dil.cevir(dunya.dusuren[0]), Vector2(ORTA, y), Color("ffb48a"))
+		_text(kok, dunya.dusuren[1], Vector2(ORTA, y + 14), Color("d6cdee"))
+
+
 func _game_over() -> void:
 	var root := Node2D.new()
 	var dim := ColorRect.new()
@@ -1135,6 +1206,13 @@ func _game_over() -> void:
 	layer.layer = 20
 	layer.add_child(root)
 	var score: int = dunya.puan if dunya and is_instance_valid(dunya) else int(carry.get("score", 0))
+	if _yer_tutulur():      # bu ekranda çıkan oyuncu da bir devam hakkı harcamış olur
+		if continues == 0:
+			Surdur.sil()
+		else:
+			_yer_yaz(level_i, resume.x if resume.get("level", -1) == level_i else -1.0, {})
+			Surdur.al().merge({"haklar": maxi(continues - 1, -1), "devamli": true}, true)
+			Surdur.yaz(Surdur.al())
 	# v5.5: puan en iyiler listesine giriyorsa önce adını yaz (devam edince puan sıfırlanır)
 	var ulasilan: int = levels[level_i].n if level_i < levels.size() else 1
 	if not bot:
@@ -1143,6 +1221,7 @@ func _game_over() -> void:
 		await _rekor(score, ulasilan)
 	_text(root, "OYUN BİTTİ", Vector2(ORTA, 78), Color("ff6a5a"), true)
 	_text(root, "PUAN %d" % score, Vector2(ORTA, 112), Color("fff2a0"))
+	_dusuren_yaz(root, 162)
 	var hint: Yazi
 	if continues < 0:
 		hint = _text(root, "START: DEVAM", Vector2(ORTA, 140))
@@ -1283,7 +1362,12 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 	layer.add_child(root)
 	dim.color.a = 0.93
 	_text(root, str(meydan_g.ad), Vector2(ORTA, 62), Color("d6cdee"))
-	if basari:
+	if basari and meydan_g.id == "idman":      # madalya ve kredi yok
+		_text(root, "PATRON YENİLDİ", Vector2(ORTA, 78), Color("8cf0a0"), true)
+		_text(root, Dil.cevir("SÜRE %s   VURULMA %d") % [Meydan.sure_yazi(kare), dunya.vurulma], Vector2(ORTA, 112), Color("fff2a0"))
+		if DusmanDosyasi.idman_kaydet(meydan_g, kare, dunya.vurulma):
+			_text(root, "YENİ REKOR!", Vector2(ORTA, 128), Color("ffb060"))
+	elif basari:
 		if meydan_g.has("yerel_gun"):
 			var sonuc_gun := Gunluk1160.kaydet(meydan_g,kare,dunya.puan,dunya.vurulma)
 			_text(root,sonuc_gun,Vector2(ORTA,35),Color("77e6ec"))
@@ -1310,6 +1394,7 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 	else:
 		_text(root, "GÖREV BAŞARISIZ", Vector2(ORTA, 78), Color("ff6a5a"), true)
 		_text(root, neden, Vector2(ORTA, 112), Color("fff2a0"))
+		_dusuren_yaz(root, 128)
 	var hint := _text(root, "START: YENİDEN DENE    SELECT: MENÜ", Vector2(ORTA, 160))
 	screen = layer
 	add_child(layer)
@@ -1339,7 +1424,7 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 			if meydan_g.has("yerel_gun"):
 				_gunluk_sayfa()
 			else:
-				_show_title()
+				_show_title("idman" if meydan_g.id == "idman" else "")
 			return
 
 
@@ -1387,55 +1472,6 @@ func _pressed_start() -> bool:
 
 # -------------------------------------------------------------- input ----
 
-func _setup_input() -> void:
-	var keys := {"right": [KEY_RIGHT], "left": [KEY_LEFT], "down": [KEY_DOWN], "up": [KEY_UP],
-		"jump": [KEY_Z], "fire": [KEY_X], "start": [KEY_ENTER], "select": [KEY_BACKSLASH, KEY_SHIFT],
-		"dash": [KEY_C, KEY_SPACE], "turbo": [KEY_V]}
-	var pad := _load_pad_config()
-	var dpad := {"right": JOY_BUTTON_DPAD_RIGHT, "left": JOY_BUTTON_DPAD_LEFT,
-		"down": JOY_BUTTON_DPAD_DOWN, "up": JOY_BUTTON_DPAD_UP}
-	for action in ACTIONS:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action, 0.5)
-		for k in keys[action]:
-			var ev := InputEventKey.new()
-			ev.physical_keycode = k
-			InputMap.action_add_event(action, ev)
-		var buttons: Array = pad.get(action, [])
-		if dpad.has(action):
-			buttons = [dpad[action]]
-		for b in buttons:
-			var jb := InputEventJoypadButton.new()
-			jb.button_index = b
-			jb.device = -1
-			InputMap.action_add_event(action, jb)
-	var axes := {"right": [JOY_AXIS_LEFT_X, 1.0], "left": [JOY_AXIS_LEFT_X, -1.0],
-		"down": [JOY_AXIS_LEFT_Y, 1.0], "up": [JOY_AXIS_LEFT_Y, -1.0],
-		"dash": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "dash2": [JOY_AXIS_TRIGGER_LEFT, 1.0]}
-	for action in axes:
-		var jm := InputEventJoypadMotion.new()
-		jm.axis = axes[action][0]
-		jm.axis_value = axes[action][1]
-		jm.device = -1
-		InputMap.action_add_event(action.trim_suffix("2"), jm)
-
-
-## kontroller.cfg next to the game (or in the project) remaps gamepad buttons:
-## [gamepad] jump="0,3"  fire="2"  turbo="1"  start="6"  select="4"  dash="9,10"
-## (Godot / SDL button numbers)
-func _load_pad_config() -> Dictionary:
-	var out := DEFAULT_PAD.duplicate(true)
-	var cfg := ConfigFile.new()
-	for path in [OS.get_executable_path().get_base_dir().path_join("kontroller.cfg"), "res://kontroller.cfg"]:
-		if cfg.load(path) == OK:
-			for action in out:
-				if cfg.has_section_key("gamepad", action):
-					var v := str(cfg.get_value("gamepad", action))
-					out[action] = Array(v.split(",", false)).map(func(n): return int(n))
-			break
-	return out
-
-
 ## v5.44: telsiz konuşmaları yalnız hikâye modunda (test bayrağı --telsiz-test botta / arcade'de de açar).
 func _telsiz_acik() -> bool:
 	if args.has("magaza-goruntu"):
@@ -1453,32 +1489,25 @@ func _iki_oyuncu() -> bool:
 	return Ayar.oyuncu_sayisi == 2 or args.has("iki-oyuncu")
 
 
-## v3.6 co-op: the buttons of one player when two play: player 1 the
-## keyboard's arrows / Z X C V and the first gamepad, player 2 I J K L /
-## U O P Y and the second gamepad.
-const TUSLAR_2P := [
-	{"right": KEY_RIGHT, "left": KEY_LEFT, "down": KEY_DOWN, "up": KEY_UP, "jump": KEY_Z, "fire": KEY_X,
-		"dash": KEY_C, "turbo": KEY_V, "start": KEY_ENTER, "select": KEY_BACKSLASH},
-	{"right": KEY_L, "left": KEY_J, "down": KEY_K, "up": KEY_I, "jump": KEY_U, "fire": KEY_O,
-		"dash": KEY_P, "turbo": KEY_Y, "start": KEY_7, "select": KEY_8},
-]
-var _pad_ayar := {}
+## İki kişi oynarken bir oyuncunun tuşları: 1P klavyede kendi tuşları (Tuslar) ve ilk kol, 2P aşağıdaki tuşlar ve ikinci kol.
+const TUSLAR_2P := {"right": [KEY_L], "left": [KEY_J], "down": [KEY_K], "up": [KEY_I], "jump": [KEY_U], "fire": [KEY_O],
+	"dash": [KEY_P], "turbo": [KEY_Y], "start": [KEY_7], "select": [KEY_8]}
 
 
 func _oyuncu_tuslari(i: int) -> int:
 	var bits := 0
-	for action in TUSLAR_2P[i]:
-		if Input.is_physical_key_pressed(TUSLAR_2P[i][action]):
-			bits |= ACTIONS[action]
+	var tablo: Dictionary = TUSLAR_2P if i == 1 else Tuslar.klavye
+	for action in tablo:
+		for k in tablo[action]:
+			if Input.is_physical_key_pressed(k):
+				bits |= ACTIONS[action]
 	if i == 0:
 		bits |= Dokunmatik.bitler      # v5.52: dokunmatik düğmeler yalnız 1. oyuncuyu sürer
 	var pads := Input.get_connected_joypads()
 	if i < pads.size():
 		var dev: int = pads[i]
-		if _pad_ayar.is_empty():
-			_pad_ayar = _load_pad_config()
-		for action in _pad_ayar:
-			for b in _pad_ayar[action]:
+		for action in Tuslar.kol:
+			for b in Tuslar.kol[action]:
 				if Input.is_joy_button_pressed(dev, b):
 					bits |= ACTIONS[action]
 		var dp := {JOY_BUTTON_DPAD_RIGHT: Girdi.SAG, JOY_BUTTON_DPAD_LEFT: Girdi.SOL,
@@ -1774,6 +1803,8 @@ func _physics_process(_delta: float) -> void:
 			_mod_yazi.text = "%s  %s" % [Meydan.sure_yazi(dunya.frame+seri_kare), Dil.cevir(Meydan.MADALYA_AD[m])]
 			if meydan_g.id=="tur":
 				_mod_yazi.text = "%d/%d   "%[meydan_g.bolum,meydan_g.adet] + _mod_yazi.text
+			elif meydan_g.id == "idman":
+				_mod_yazi.text = Meydan.sure_yazi(dunya.frame)
 			elif meydan_g.id=="dene":
 				_mod_yazi.text = "DENEME: %d SN" % ceili(kalan / 60.0)
 			_mod_yazi.color = Color("ff6a5a") if kalan < 600 and Erisim.bit(frame, 3) else Meydan.MADALYA_RENK[m]

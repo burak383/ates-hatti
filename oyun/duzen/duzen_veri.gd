@@ -21,7 +21,7 @@ static var hata := ""              # metinden / koddan neden boş döndü
 static var _izin: Array[RegEx] = []
 static var _bant: RegEx
 
-var ad := "BÖLÜMÜM"
+var ad := "BÖLÜMÜM" if Dil.turkce() else "MY LEVEL"
 var ayar := {"tema": "gunbatimi", "muzik": "", "hava": "", "zorluk": 1, "patron": "boss_tank", "ara": "ara_kaya", "asit": false, "hafif": false}
 var zemin: Array[String] = []
 var arka: Array[String] = []

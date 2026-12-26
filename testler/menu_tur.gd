@@ -18,6 +18,9 @@ func _ready() -> void:
 	var b = ekran.vp.get_child(0).screen
 	b.pickable = 20
 	b.level_i = 6
+	Skor.sayac = {"dusman": 321, "patron": 14, "t:sure": 1234567, "t:olum": 41, "t:vurulma": 230, "t:atis": 9120, "t:isabet": 4410, "av:soldier": 210, "av:sniper": 64,
+		"dus:sniper": 9, "dus:gaz": 4, "dus:boss_drake@3": 11, "av:kurbaga": 12, "av:turret": 30, "av:drone": 8, "id:1patron": 1460, "idh:1patron": 1}
+	Ayar.acik_bolum = 21
 	for i in range(b.level_adlari.size(), Hikaye.SON):
 		b.level_adlari.append("BÖLÜM %d" % (i + 1))
 	for sayfa in ["ana", "urun g_kamuflaj", "urun y_kalp"] + b.BASLIKLAR.keys():
@@ -36,6 +39,11 @@ func _ready() -> void:
 						b.kaydir(b.gor)
 					await _bekle(9)
 					await _denetle(b, "%s_%d_%d_%d" % [sayfa, s, y, k])
+	Surdur._okundu = true      # yarım kalan oyun: DEVAM ET ve YENİ OYUN
+	Surdur._k = {"n": 12, "x": 1.0, "tasinan": {}}
+	b._sayfa_kur("ana")
+	await _bekle(9)
+	await _denetle(b, "ana_devam")
 	if not Dil.turkce():
 		for k in Dil.eksik:
 			print("EKSİK | ", k.c_escape())
@@ -62,7 +70,7 @@ func _denetle(b, ad: String) -> void:
 	for i in b.etiketler.size():      # düğmenin adı ile değeri üst üste binmesin
 		var e: Yazi = b.etiketler[i]
 		var d: Yazi = b.degerler[i]
-		if e.visible and d.text != "" and e.position.x + Yazi.width_of(e.text, e.boyut) * e.scale.x > d.position.x - Yazi.width_of(d.text) - 2.0:
+		if e.visible and d.text != "" and absf(e.position.y - d.position.y) < 9.0 and e.position.x + Yazi.width_of(e.text, e.boyut) * e.scale.x > d.position.x - Yazi.width_of(d.text) - 2.0:
 			hata += 1
 			print("ÇAKIŞTI ", ad, " | ", e.text, " | ", d.text)
 	if cikti != "" and DisplayServer.get_name() != "headless":

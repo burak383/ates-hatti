@@ -350,6 +350,8 @@ Kontrol noktaları: bölüm içindeki bayrakların yanından geçince bayrak
 kalkar. Canların bitip "devam" dersen bölüm başından değil, geçtiğin son
 bayraktan başlarsın.
 
+Tuşlar menüdeki TUŞLAR sayfasından değişir: satırı seç, yeni tuşa ya da kol
+düğmesine bas.
 Kendi yaptığın kol yanlış tuşlara basıyorsa kontroller.cfg dosyasındaki
 numaraları değiştir (dosyanın içinde açıklama var). Atılma tuşu (dash)
 ve can puanı da aynı dosyada. Ses, mermi ve görüntü ayarlarını artık ana

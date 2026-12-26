@@ -27,7 +27,8 @@ static func topla() -> Dictionary:
 	return {"s": 1, "uid": Sunucu.f.uid, "acik_bolum": Ayar.acik_bolum, "dereceler": Ayar.dereceler, "rekorlar": Ayar.bolum_rekorlari,
 		"madalyalar": Ayar.madalyalar, "kredi": Ayar.kredi, "islemler": Ayar.kredi_islemleri.slice(-200), "parcalar": Ayar.parcalar,
 		"finaller": Ayar.finaller, "alinan": Ayar.yetenek_alinan, "takili": Ayar.yetenek_takili, "gorunum_acik": Ayar.gorunum_acik,
-		"egitim_bitti": Ayar.egitim_bitti, "basarim": Skor._acik, "sayac": Skor.sayac, "skorlar": Skor._skorlar}
+		"egitim_bitti": Ayar.egitim_bitti, "basarim": Skor._acik, "sayac": Skor.sayac, "skorlar": Skor._skorlar,
+		"yer": Marshalls.variant_to_base64(Surdur.al())}      # tür ve anahtarlar JSON'da bozulmasın
 
 
 static func ozet() -> Dictionary:
@@ -67,11 +68,11 @@ static func uygula(d: Dictionary) -> bool:
 	Ayar.acik_bolum = clampi(int(d.get("acik_bolum", 1)), 1, Hikaye.SON)
 	Ayar.dereceler = {}
 	for k in _sozluk(d, "dereceler"):
-		if int(k) in range(1, 22) and str(d.dereceler[k]) in ["S", "A", "B", "C"]:
+		if int(k) in range(1, Hikaye.SON + 1) and str(d.dereceler[k]) in ["S", "A", "B", "C"]:
 			Ayar.dereceler[int(k)] = str(d.dereceler[k])
 	Ayar.bolum_rekorlari = {}
 	for k in _sozluk(d, "rekorlar"):
-		if int(k) in range(1, 22):
+		if int(k) in range(1, Hikaye.SON + 1):
 			Ayar.bolum_rekorlari[int(k)] = clampi(int(d.rekorlar[k]), 0, 9999999)
 	Ayar.madalyalar = {}
 	for k in _sozluk(d, "madalyalar"):
@@ -92,11 +93,9 @@ static func uygula(d: Dictionary) -> bool:
 	for k in _sozluk(d, "basarim"):
 		if Basarimlar.TANIM.has(k):
 			Skor._acik[k] = int(d.basarim[k])
-	var sayac := _sozluk(d, "sayac")
-	Skor.sayac = {}
-	for k in sayac:
-		Skor.sayac[k] = int(sayac[k]) if sayac[k] is float else sayac[k]
+	Skor.sayac = Skor.sayac_oku(d.get("sayac"))
 	Skor._skorlar = _dizi(d, "skorlar", func(k): return k is Dictionary and k.has("puan"))
+	Surdur.koy(Marshalls.base64_to_variant(d.yer) if d.get("yer") is String and d.yer != "" else {})
 	Skor._skorlari_kaydet()
 	Skor._basarimlari_kaydet()
 	return Ayar.kaydet()

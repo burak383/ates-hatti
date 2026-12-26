@@ -25,6 +25,13 @@ static func ciz(c:CanvasItem, ad:String, p:Vector2, renk:Color) -> void:
 			for r in [5.6,3.4]:
 				HudHD.yay(c,o+y*3.2,r,-PI*.77,-PI*.23,renk,1.4)
 			HudHD.daire(c,o+y*2.6,1.35,renk)
+		"kisiler":
+			for k in [[Vector2(2.6,-.6),.82],[Vector2(-1.6,0),1.0]]:
+				HudHD.daire(c,o+k[0]+Vector2(0,-2.9)*k[1],2.0*k[1],renk)
+				var v := PackedVector2Array()
+				for i in 13:
+					v.append(o+k[0]+Vector2(0,4.6*k[1])+Vector2.from_angle(PI+i*PI/12)*Vector2(3.9,4.4)*k[1])
+				c.draw_colored_polygon(v,renk if k[1]==1.0 else renk.darkened(.35))
 		"liste":
 			for i in [-3.2,0.0,3.2]:
 				c.draw_rect(Rect2(o+Vector2(-5.2,i-1.05),Vector2(2.4,2.1)),renk)

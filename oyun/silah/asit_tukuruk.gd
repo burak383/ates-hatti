@@ -70,9 +70,17 @@ func _draw() -> void:
 		if yukleme < 1.0 and not Erisim.sakin():
 			r += sin(_t * 0.5) * 0.4
 		# uyarı halkası: yükleme ilerledikçe daha belirgin
-		draw_arc(Vector2.ZERO, r + 2.5, 0.0, TAU, 14, Color(ORTA.r, ORTA.g, ORTA.b, 0.25 + 0.5 * yukleme), 1.0)
+		draw_arc(Vector2.ZERO, r + 2.5, 0.0, TAU, 32 if HDIsik.hd() else 14, Color(ORTA.r, ORTA.g, ORTA.b, 0.25 + 0.5 * yukleme), 1.0)
+		if HDIsik.hd():
+			_damla(Vector2.ZERO, r)
+			return
 	else:
 		var d := -hiz.normalized() if hiz.length() > 1.0 else Vector2.ZERO
+		if HDIsik.hd():
+			_damla(d * 13.0 + Vector2(0, 1), 1.1)
+			_damla(d * 7.5, 1.8)
+			_damla(Vector2.ZERO, r, d)
+			return
 		draw_circle((d * 7.0).round(), 1.6, Color(KOYU.r, KOYU.g, KOYU.b, 0.9))
 		draw_circle((d * 7.0).round(), 1.0, ORTA)
 		draw_circle((d * 12.0 + Vector2(0, 1)).round(), 1.2, Color(KOYU.r, KOYU.g, KOYU.b, 0.8))
@@ -80,3 +88,16 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, r + 1.2, KOYU)
 	draw_circle(Vector2.ZERO, r, ORTA)
 	draw_circle(Vector2(-r * 0.3, -r * 0.35), maxf(0.8, r * 0.38), ACIK)
+
+
+## Parlak asit damlası; `kuyruk` yönünde sivrilir.
+func _damla(o: Vector2, r: float, kuyruk := Vector2.ZERO) -> void:
+	CizHD.bulut(self, o, r * 2.4, Color(ORTA, 0.38))
+	var p := PackedVector2Array()
+	for i in 32:
+		var v := Vector2.from_angle(i * TAU / 32.0)
+		p.append(o + v * r * (1.0 + 0.9 * pow(maxf(0.0, v.dot(kuyruk)), 4.0)))
+	CizHD.cokgen(self, p, ACIK.lerp(ORTA, 0.45), Color(0.13, 0.48, 0.08), KOYU, minf(0.9, r * 0.3))
+	CizHD.bulut(self, o + Vector2(r * 0.15, r * 0.35), r * 0.75, Color(ACIK, 0.55))
+	draw_circle(o + Vector2(-r, -r) * 0.36, r * 0.24, Color(0.97, 1.0, 0.86, 0.95), true, -1.0, true)
+	draw_circle(o + Vector2(r * 0.38, -r * 0.1), r * 0.1, Color(0.97, 1.0, 0.86, 0.8), true, -1.0, true)

@@ -311,6 +311,7 @@ func aractan_in(zipla: bool) -> void:
 	velocity = Vector2(0.0, ZIPLA * 0.85 if zipla else 0.0)
 	zipliyor = zipla
 	koruma = maxf(koruma, 1.0)
+	_ozel_tusu = true      # inerken basılan SELECT silah değiştirmesin
 
 
 # "arac" durumunun giriş / her kare / çıkış kancaları.
@@ -372,6 +373,9 @@ func _dogus_yap() -> void:
 	var cam: Vector2 = dunya.cam
 	var y: float = cam.y + 96.0 + 18.0
 	var x: float = cam.x + 72.0 - float(int(cam.x) & 15) + (24.0 if no == 2 else 0.0)
+	for i in 3:      # kamera zemine tam oturan yerde ayak zeminin içinde kalırdı: yer dolu sanılıp oyuncu ileri taşınıyordu
+		if not _bos_mu(x, y):
+			y -= 4.0
 	if _cukur_kurtar and dunya.kamera.guvenli_x >= 0.0:
 		var geri := clampf(dunya.kamera.guvenli_x - 20.0, cam.x + 24.0, cam.x + Dunya.VIEW.x - 32.0)
 		if _guvenli_inis(geri, y, false):
@@ -414,6 +418,13 @@ func _dogus_yap() -> void:
 			# Arena kaybından sonra normal ve zorda bir ek karşı hamle.
 			if Ayar.zorluk in [Ayar.NORMAL, Ayar.ZOR]:
 				can.kur(_kalp_sayisi()+1)
+	if yeni_can and dunya.takildi():
+		can.kur(_kalp_sayisi() + 1)
+		koruma += 1.5
+		if dunya.hud:
+			dunya.hud.not_goster("YARDIM: FAZLADAN ZIRH")
+	elif yeni_can and dunya.hud and dunya.ogut() != "":
+		dunya.hud.not_goster(dunya.ogut())
 	if dunya.gucler and yeni_can:
 		dunya.gucler.dogdu(self)
 	_konum_tazele()
@@ -809,6 +820,8 @@ func _merdiven_fizik(_delta: float) -> void:
 	global_position.y += adim
 	if adim != 0.0:
 		merdiven_adim += 1
+	if adim < 0.0 and not _merdiven_var(ayak + Vector2(0, -30)):
+		koruma = maxf(koruma, 1.2)      # tepede bekleyen düşman son basamakta düşürmesin
 
 
 # ------------------------------------------------------- vurulma ----

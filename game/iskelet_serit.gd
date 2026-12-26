@@ -965,15 +965,3 @@ func yuzey_ham(v: Vector2) -> Vector2:
 		if w[i] > 0.0005:
 			r += (_skin[i] * v) * w[i]
 	return r
-
-
-## Bu noktaya en çok etki eden kemiğin adı (denetim / hata ayıklama).
-func baskin_kemik(v: Vector2) -> String:
-	if not _hazir:
-		return ""
-	var w := _agirlik_hesapla(v)
-	var en := 0
-	for i in w.size():
-		if w[i] > w[en]:
-			en = i
-	return _kemik_ad[en]

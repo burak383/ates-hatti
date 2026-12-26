@@ -44,7 +44,10 @@ static func izle() -> void:
 	if hedef_hz() != _hz:      # pencere başka ekrana geçti ya da telefon hızını değiştirdi
 		_hz = hedef_hz()
 		sifirla()
-	if fark.y < 500 or fark.y > 3000 or Ayar.ekran_hizi != 0 or not DisplayServer.window_is_focused():
+	if fark.y < 500 or fark.y > 3000 or not DisplayServer.window_is_focused():
+		return
+	if OS.has_feature("mobile") and bolen == 1 and kis_dene(fark.x * 1000.0 / fark.y, minf(hedef_hz(), DisplayServer.screen_get_refresh_rate()), Ekran.ic) \
+			or Ayar.ekran_hizi != 0:
 		return
 	var hedef := hedef_hz() / float(bolen)
 	_az = _az + 1 if fark.x * 1000.0 / fark.y < hedef * 0.93 else 0
@@ -53,9 +56,42 @@ static func izle() -> void:
 		bolen += 1
 
 
+## 12.63: telefonda 90 ve 120 Hz tutmuyorsa çizim çözünürlüğü adım adım iner (en az 3 kat, 1278x720). En altta da hız
+## artmadıysa engel çizim yükü değildir: çözünürlük geri gelir ve bir daha denenmez. Deneme sürüyorsa true.
+static var kis := 0
+static var _kis_az := 0
+static var _kis_ilk := 0.0
+static var _kis_bitti := false
+
+static func kis_dene(hiz: float, hedef: float, kat: int) -> bool:
+	if _kis_bitti or hedef < 89.0 or hiz >= hedef * 0.9 or (kis == 0 and kat <= 3):
+		_kis_az = 0
+		return false
+	_kis_az += 1
+	if _kis_az >= 3:
+		_kis_az = 0
+		if kis == 0:
+			_kis_ilk = hiz
+		if kat > 3:
+			kis += 1
+		else:
+			_kis_bitti = true
+			if hiz < _kis_ilk * 1.15:
+				kis = 0
+	return true
+
+
+## Görüntü bütçesi, çözünürlük denemesi bitene kadar kaliteye dokunmaz.
+static func kis_suruyor() -> bool:
+	return _kis_az > 0
+
+
 static func sifirla() -> void:
 	bolen = 1
 	_az = 0
+	kis = 0
+	_kis_az = 0
+	_kis_bitti = false
 
 
 static func uygula() -> void:
@@ -65,7 +101,35 @@ static func uygula() -> void:
 	var a := OS.get_cmdline_args()
 	if a.has("--fixed-fps") or a.has("--disable-vsync"):
 		return
+	_androidden_iste()
 	if DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_ENABLED:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
 	if Engine.max_fps != sinir():
 		Engine.max_fps = sinir()
+
+
+static var _istenen := -1
+
+## 12.63: Android birçok telefonda istemeyen oyunu 60 Hz'de tutar. Ekranın aynı çözünürlükteki kiplerinden istenen hızı
+## aşmayan en hızlısı pencereye yazılır; OTOMATİK 120'ye kadar ister.
+static func _androidden_iste() -> void:
+	var hz: int = 60 if sicak or (Ayar.pil and Ayar.ekran_hizi == 0) else (HZ[Ayar.ekran_hizi] if Ayar.ekran_hizi > 0 else 120)
+	if hz == _istenen or not Engine.has_singleton("AndroidRuntime"):
+		return
+	_istenen = hz
+	var rt = Engine.get_singleton("AndroidRuntime")
+	var ac = rt.getActivity()
+	if ac == null:
+		return
+	ac.runOnUiThread(rt.createRunnableFromGodotCallable(func() -> void:
+		var ekran = ac.getWindowManager().getDefaultDisplay()
+		var simdi = ekran.getMode()
+		var sec = null
+		for m in ekran.getSupportedModes():
+			if m.getPhysicalWidth() == simdi.getPhysicalWidth() and m.getPhysicalHeight() == simdi.getPhysicalHeight() \
+					and m.getRefreshRate() < hz + 1.0 and (sec == null or m.getRefreshRate() > sec.getRefreshRate()):
+				sec = m
+		if sec:
+			var ozellik = ac.getWindow().getAttributes()
+			ozellik.preferredDisplayModeId = sec.getModeId()
+			ac.getWindow().setAttributes(ozellik)))

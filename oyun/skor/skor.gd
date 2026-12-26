@@ -141,7 +141,23 @@ func _basarimlari_yukle() -> void:
 	var d = Kayit.json_yukle(BASARIM_DOSYA)      # v1 ve v2 aynı alanlar (acik, sayac); v2 + kayit_surumu
 	if d is Dictionary:
 		_acik = d.get("acik", {})
-		sayac = d.get("sayac", {})
+		sayac = sayac_oku(d.get("sayac"))
+
+
+## JSON bütün sayıları ondalıklı getirir; `1 in [1.0]` yanlıştır: aynı silah her açılışta yeniden sayılırdı.
+static func sayac_oku(d) -> Dictionary:
+	var out := {}
+	for k in (d if d is Dictionary else {}):
+		if d[k] is float or d[k] is int:
+			out[str(k).left(40)] = int(d[k])
+		elif d[k] is Array:
+			var l := []
+			for x in d[k].slice(0, 64):
+				x = int(x) if x is float else x
+				if not x in l:
+					l.append(x)
+			out[k] = l
+	return out
 
 
 func _basarimlari_kaydet() -> void:
@@ -177,6 +193,22 @@ func _ac(id: String) -> void:
 func _say(ad: String, artis := 1) -> int:
 	sayac[ad] = int(sayac.get(ad, 0)) + artis
 	return int(sayac[ad])
+
+
+## 12.66 KARNE: biten ya da bırakılan her oyunun sayıları. `once`: DEVAM ET ile gelen, daha önce sayılmış pay.
+func oyunu_say(ist: Dictionary, once: Dictionary) -> void:
+	if not etkin or Kayit.yazma_kapali():
+		return
+	for k in ["sure", "olum", "vurulma", "atis", "isabet"]:
+		_say("t:" + k, maxi(0, int(ist[k]) - int(once.get(k, 0))))
+	_basarimlari_kaydet()
+
+
+## Oyuncuyu düşüren: tür, patronda "tür@bölüm" (aynı patron bölüme göre başka ad taşır).
+func dustu(sebep: String, bolum: int) -> void:
+	if etkin:
+		var t := sebep.trim_suffix(" mermisi").get_slice(":", 0)
+		_say("dus:" + (t if DusmanDosyasi.DUSMAN.has(t) else "%s@%d" % [t, bolum]))
 
 
 ## Oyundan gelen olaylar. Hangi olayın hangi başarımı açtığı Basarimlar'da.

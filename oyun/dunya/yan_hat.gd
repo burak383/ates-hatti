@@ -142,6 +142,9 @@ func _draw() -> void:
 		if i<3 and i>say:
 			c = Color("9a92ae")
 		var an:float = 0.0 if Erisim.sakin() else d.frame/22.0
+		if HDIsik.hd():
+			_kilit_hd(p,c,an,i<3 and i>=say)
+			continue
 		for k in [-1,1]:
 			var x:float = p.x+15*k
 			draw_rect(Rect2(x-3,p.y+10,6,12),KENAR)
@@ -161,3 +164,33 @@ func _draw() -> void:
 			for k in 2:
 				var v := p+Vector2(k*6-6+sin(an)*2,0)
 				draw_polyline(PackedVector2Array([v-Vector2(4,5),v,v-Vector2(4,-5)]),c,2)
+
+
+## Kapı direkleri ışıklı; kapalıyken dönen kilit göbeği, açıkken ilerleme okları.
+func _kilit_hd(p: Vector2, c: Color, an: float, kapali: bool) -> void:
+	var ust := Color(0.44, 0.47, 0.62)
+	var alt := Color(0.14, 0.15, 0.25)
+	if kapali:
+		CizHD.bulut(self, p, 26.0, Color(c, 0.22))
+	for k in [-1, 1]:
+		var x: float = p.x + 15.0 * k
+		CizHD.isik(self, Vector2(x, p.y + 9), Vector2(x, p.y - 14), c, 1.4)
+		CizHD.levha(self, Rect2(x - 3.4, p.y + 9, 6.8, 13), ust, alt, 1.6)
+		CizHD.levha(self, Rect2(x - 1.7, p.y + 11, 3.4, 7.6), c.lightened(0.45), c.darkened(0.3), 1.2, KENAR, 0.4)
+		CizHD.levha(self, Rect2(x - 3.4, p.y - 18, 6.8, 5), ust, alt, 1.6)
+		CizHD.levha(self, Rect2(x - 1.9, p.y - 16.6, 3.8, 2), c.lightened(0.5), c, 0.9, KENAR, 0.3)
+	if kapali:
+		var o := p + Vector2(0, -2 + 2 * sin(an))
+		draw_circle(o, 9.6, KENAR, true, -1.0, true)
+		draw_circle(o, 8.8, alt, true, -1.0, true)
+		for k in 4:
+			var aci := k * PI / 2.0 + an * 0.5
+			draw_arc(o, 6.9, aci, aci + 1.1, 16, Color(c, 0.3), 3.4, true)
+			draw_arc(o, 6.9, aci, aci + 1.1, 16, c.lightened(0.2), 1.7, true)
+		draw_arc(o, 3.8, 0.0, TAU, 32, Color(c, 0.55), 0.6, true)
+		CizHD.levha(self, Rect2(o - Vector2(2, 2), Vector2(4, 4)), c.lightened(0.6), c, 1.0, KENAR, 0.4)
+		return
+	for k in 2:
+		var v := p + Vector2(k * 6 - 6 + sin(an) * 2, 0)
+		CizHD.isik(self, v - Vector2(4, 5), v, c, 1.6)
+		CizHD.isik(self, v, v - Vector2(4, -5), c, 1.6)

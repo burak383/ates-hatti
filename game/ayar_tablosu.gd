@@ -52,6 +52,8 @@ const T := {
 	"sarsinti": ["EKRAN SARSINTISI", "ozel", "", "Patlamalarda ve vurulunca ekranın sarsılması.\nKAPALI: ekran hiç oynamaz"],
 	"donma": ["KISA DONMA", "ac", "donma", "Düşman ölümünde, vurulunca ve patron yıkılınca\nekran 2-10 kare donar. KAPALI: hiç donmaz."],
 	"parlak": ["PARLAK IŞIKLAR", "ac", "parlak_kisik", "KISIK: namlu, patlama ve ışık parlaması ile\nparıltı (bloom) daha sönük.", ["NORMAL", "KISIK"]],
+	"renk": ["RENK GÖRÜŞÜ", "sec", "renk_gorusu", "Renkleri ayırt etmeyi kolaylaştırır.", ["NORMAL", "KIRMIZI ZAYIF", "YEŞİL ZAYIF", "MAVİ ZAYIF"]],
+	"halka": ["MERMİ HALKASI", "ac", "mermi_cerceve", "Düşman mermilerinin çevresine siyah beyaz halka çizer."],
 	"arka": ["ARKA PLAN EFEKTLERİ", "ac", "arka_sakin", "SAKİN: şimşek, elektrikli zemin, neon ve alarm\nışıkları sabit ya da çok yavaş.", ["NORMAL", "SAKİN"]],
 }
 ## Sayı aralığı: en az, en çok, adım, yazılışı
@@ -71,7 +73,7 @@ static func sekmeler(dokunmatik: bool, mobil: bool) -> Array:
 		["kontrol", "KONTROL", ["tuslar", "otoates", "titresim"] + (DOKUNMATIK if dokunmatik else [])],
 		["goruntu", "GÖRÜNTÜ", goruntu],
 		["ses", "SES", ["muzik", "efekt", "telses"]],
-		["isik", "IŞIK", ["epimod", "flas", "yanip", "sarsinti", "donma", "parlak", "arka"]]]
+		["isik", "GÖRME", ["renk", "halka", "epimod", "flas", "yanip", "sarsinti", "donma", "parlak", "arka"]]]
 
 
 static func ad(id: String) -> String:
@@ -82,6 +84,10 @@ static func aciklama(id: String) -> String:
 	match id:
 		"profil":
 			return ["Sekiz yönlü kol ve ayrı ateş tuşu.", "Ateşi sürükle. Koşarken geriye nişan al.", "Hedef desteği ve otomatik ateş."][Ayar.hedefleme]
+		"ekranhizi":
+			var hz := roundi(DisplayServer.screen_get_refresh_rate())
+			if hz > 1 and EkranHizi.HZ[Ayar.ekran_hizi] > hz + 1:
+				return "Ekran şu an %d Hz: oyun daha hızlı çizilemez.\n" % hz + ("Düşük güç modunu ve telefonun ekran ayarını denetle." if OS.has_feature("mobile") else "Windows ekran ayarından yenileme hızını yükselt.")
 		"kalite":
 			if Ayar.pil:
 				return "Az efekt. Otomatik hız en çok 60 Hz.\nElle seçilen hız değişmez."
@@ -163,6 +169,7 @@ static func _degis(id: String, adim: int) -> void:
 			var l: Array = Dil.ADLAR.keys()
 			Ayar.dil = l[wrapi(l.find(Ayar.dil) + adim, 0, l.size())]
 			Dil.denetimler()
+			Ayar.girdi_degisti.emit()      # ekranda kalan yazılar da (GERİ gibi) yeni dile geçer
 		"egitim":
 			Ayar.egitim = Ayar.egitim_bitti or not Ayar.egitim      # tamamlanmışsa baştan açılır
 			Ayar.egitim_bitti = false

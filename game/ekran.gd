@@ -259,9 +259,10 @@ func _pencere_olc() -> void:
 ## Fits the game picture into the window, centred, keeping 16:9.
 var _hd := false
 var _bit := 64
+var _kis := 0
 
 func _process(_delta: float) -> void:
-	if _hd != Ayar.hd_etkin() or _bit != Ayar.evren_modu:
+	if _hd != Ayar.hd_etkin() or _bit != Ayar.evren_modu or _kis != EkranHizi.kis:
 		_yerlestir()
 
 ## 12.31: 32, 16 ve 8 bit görünüm: oyun ve arayüz yine HD çizilir, bu görüntü alanı onları 426x240 piksele ve az renge indirir.
@@ -285,6 +286,7 @@ func _bit_kur() -> void:
 func _yerlestir() -> void:
 	_hd = Ayar.hd_etkin()
 	_bit = Ayar.evren_modu
+	_kis = EkranHizi.kis
 	var bitli := _bit < 64
 	if bitli and bit_vp == null:
 		_bit_kur()
@@ -321,6 +323,7 @@ func _yerlestir() -> void:
 		# Masaüstünde YÜKSEK kalite pencereden 1,5 kat büyük çizer: ince dal, çim ve kenarlar basamaksız küçülür.
 		var kat := 1.5 if Ayar.etkin_kalite() == 2 and not OS.has_feature("mobile") else 1.0
 		yeni = clampi(ceili(k * kat - .01), mini(3, yeni), yeni)
+	yeni = maxi(mini(yeni, 3), yeni - _kis)
 	if yeni != ic or vp.size != OYUN * yeni:
 		ic = yeni
 		vp.size = OYUN * ic
@@ -338,6 +341,8 @@ func _yerlestir() -> void:
 	arayuz.position = resim.position
 	mat_ui.set_shader_parameter("kaynak", Vector2(OYUN * ic))
 	mat_ui.set_shader_parameter("olcek", maxf(kalan, 1.0))
+	for m in [mat, mat_ui]:
+		m.set_shader_parameter("goz", Ayar.renk_gorusu)
 	# whole-number scale (720p, 1440p, 4K): plain nearest pixels, exact
 	var tam := absf(kalan - roundf(kalan)) < 0.01
 	arayuz.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if tam else CanvasItem.TEXTURE_FILTER_LINEAR
@@ -381,6 +386,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready():
 		_otomatik_hiz()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree():
+		if vp and vp.get_child_count() > 0 and vp.get_child(0).dunya and not vp.get_child(0).dunya.tamam:
+			vp.get_child(0).yer_birak()
 		Ses.guvenli_cikis()
 		return
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:

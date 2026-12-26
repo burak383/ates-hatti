@@ -26,7 +26,6 @@ const TUFEK_HP := 20
 const SIREN_HP := 14
 const FLIGHT := 52.0
 
-# (temelde) var parcalar: Array = []
 var p_tufek: PatronParcasi
 var p_siren: PatronParcasi
 var siren: Sprite2D
@@ -49,7 +48,7 @@ func _kur() -> void:
 	lock_screen_x = Dunya.VIEW.x - 120.0
 	geri_sicra = 60.0
 	temas = {"kos": [2]}
-	var k := float(Ayar.d("patron_can"))
+	var k := can_kati()
 	p_tufek = PatronParcasi.new("TÜFEK", maxi(4, roundi(TUFEK_HP * k)))
 	p_siren = PatronParcasi.new("SİREN", maxi(3, roundi(SIREN_HP * k)))
 	parcalar = [p_tufek, p_siren]

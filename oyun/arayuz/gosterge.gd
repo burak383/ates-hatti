@@ -412,12 +412,15 @@ func set_paused(on: bool) -> void:
 
 
 class Mola12 extends Node2D:
+	static var yeniden := false      # görevlerde tek tuşla baştan (Main)
 	var satir := 0
 	var dugmeler := [["devam", "DEVAM"], ["foto", "FOTOĞRAF MODU"], ["menu", "ANA MENÜ"]]
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		if Kayit.ag_aktif:      # öteki oyuncu beklerken fotoğraf modu yok
 			dugmeler.remove_at(1)
+		elif yeniden:
+			dugmeler.insert(1, ["yeniden", "YENİDEN BAŞLA"])
 		_yazi("DURAKLATILDI", 12, Color("ffcf7b"))
 		for i in dugmeler.size():
 			_yazi(dugmeler[i][1], alan(i).position.y + 9.0, Color.WHITE)
@@ -509,7 +512,7 @@ func dosya_goster(b) -> void:
 		for i in 3:
 			var y := Yazi.new()
 			y.hiza = Yazi.Hiza.ORTA
-			y.position = Vector2(ORTA, 40 + i * 12)
+			y.position = Vector2(ORTA, 40 + i * 13.5)
 			kart.add_child(y)
 			_kart_satir.append(y)
 	var taraf: String = d[0]
@@ -521,12 +524,14 @@ func dosya_goster(b) -> void:
 	_kart_satir[2].text = ("HEDEF: " + h) if h != "" else ""
 	_kart_satir[2].color = Color("ffe070")
 	var w := 0.0
-	for y in _kart_satir:
-		w = maxf(w, Yazi.width_of(y.text))
+	for y in _kart_satir:      # uzun çeviriler ekrandan taşmasın diye küçülür
+		var en := float(Yazi.width_of(y.text))
+		y.scale = Vector2.ONE * minf(1.0, (W - 32.0) / maxf(1.0, en))
+		w = maxf(w, en * y.scale.x)
 	w = minf(w + 24.0, W - 8.0)
 	var zemin = kart.get_node("Zemin")
 	zemin.position = Vector2(floorf(ORTA - w / 2.0), 36)
-	zemin.boyut = Vector2(w, 40 if h != "" else 28)
+	zemin.boyut = Vector2(w, 47 if h != "" else 32)
 	zemin.queue_redraw()
 	if _arma:
 		_arma.hide()
@@ -578,6 +583,11 @@ func not_goster(t: String) -> void:
 
 func duraklama(acik: bool) -> void:
 	set_paused(acik)
+
+
+## Ekranın üstünde patron kartı ya da yazı şeridi var mı (başarım bildirimi bekler)?
+func mesgul() -> bool:
+	return kurdele.visible or kart != null and kart.visible
 
 
 func uyari(b) -> void:

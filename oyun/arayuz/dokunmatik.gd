@@ -2,7 +2,7 @@
 ## Pencerenin üstünde (Ekran'ın CanvasLayer'ı) çizilir; oyunun kendi girdi
 ## eylemlerine (right/left/down/up, jump, fire, dash, select, start)
 ## Input.action_press / action_release ile bağlanır, oyun mantığına dokunmaz.
-##  * Sol altta kayan joystick (8 yön), sağ altta ATEŞ (büyük) / ZIPLA / ATIL,
+##  * Sol altta yön kolu (8 yön; sabit, ayarla kayan), sağ altta ATEŞ (büyük) / ZIPLA / ATIL,
 ##    sağ üstte DURAKLAT (start) ve SİLAH (select; basılı tut = aşırı yük).
 ##  * Çoklu dokunma: her parmak ayrı bir denetime bağlanır.
 ##  * Yalnız dokunmatik cihazda ya da --dokunmatik-test ile görünür. Kol takılırsa
@@ -322,12 +322,16 @@ func _process(_d: float) -> void:
 		if yesil and not _yesilde:      # soğutma penceresi parmakta da duyulur
 			_tikla(18)
 		_yesilde = yesil
-		if vurgu != "":
+		var aracta: bool = ana.dunya.oyuncular[0].dm.ad == "arac"
+		if vurgu != "" or aracta or _aracta:
 			queue_redraw()
+		_aracta = aracta
 		if kilitli or _isi_ciz:
 			queue_redraw()
 		_isi_ciz = kilitli
 	_kare += 1
+	if _kare % 600 == 1 and Ayar.dokunma_titresim > 0 and Engine.has_singleton("iOS"):
+		Engine.get_singleton("iOS").start_haptic_engine()      # uyuyan titreşim motoru basış anında açılırsa oyun takılır; önceden, arka planda açılır
 	while not _sim.is_empty() and int(_sim[0][0]) <= _kare:
 		var k: Array = _sim.pop_front()
 		var ev: InputEvent
@@ -540,7 +544,7 @@ func _birak(idx: int, iptal := false) -> bool:
 # Basma ve bırakma eşikleri farklıdır. Yatay koşuda küçük dikey sapmalar
 # çömelme, merdiven veya çapraz nişan sayılmaz.
 func _yon(v: Vector2) -> int:
-	var esik: float = ESIK[Ayar.hassasiyet] * _stick_r
+	var esik: float = (maxf(0.09, ESIK[Ayar.hassasiyet] * 0.7) if Ayar.sabit_kol else ESIK[Ayar.hassasiyet]) * _stick_r      # sabit kolda ölü alan küçük
 	# İlk kaçış hareketi daha çabuk başlar. Basılı kolun yönü kendiliğinden değişmez.
 	if _yakin_tehdit and Ayar.hedefleme == 2 and _kol_yonu == 0:
 		esik *= 0.78
@@ -698,6 +702,10 @@ func _simge(id: String, p: Vector2, r: float, c: Color) -> void:
 			for d in [-1, 1]:
 				_cizgi(PackedVector2Array([Vector2(-4,-1.7) * d, Vector2(4,-1.7) * d,
 					Vector2(1,-4.7) * d]), c, 1.5)
+		"in":      # araçtan in
+			_ok(Vector2(0,1.4), Vector2.DOWN, 3.6, c, 1.5)
+			_cizgi(PackedVector2Array([Vector2(0,-5), Vector2(0,2)]), c, 1.5)
+			_cizgi(PackedVector2Array([Vector2(-4,4.6), Vector2(4,4.6)]), c, 1.5)
 		"start":
 			for x in [-3.4, 1.2]:
 				draw_rect(Rect2(x,-4,2.2,8), c)
@@ -767,6 +775,10 @@ func _draw() -> void:
 		var bas: bool = tutulan.has(id) or _hedef == id
 		var simge: String = ("devam" if id == "start" else "menu") if paused and not _duzen else id
 		var renk: Color = CERCEVE[id]
+		var aracta: bool = id == "select" and not paused and not _dunya_yok() and not ana.dunya.oyuncular.is_empty() and ana.dunya.oyuncular[0].dm.ad == "arac"
+		if aracta:
+			simge = "in"
+			_vurgula(c[0], c[1], renk)
 		var r: float = float(c[1]) * (0.94 if bas else 1.0)
 		var soluk := _tehlike.has(id) and not paused and not _duzen
 		_yuz(c[0], r, renk, alfa*0.24 if soluk else alfa, bas and not soluk)
@@ -789,6 +801,7 @@ func _draw() -> void:
 
 # Düğmelerin merkezleri sağ alt köşeden, düğme boyu biriminde saklanır.
 # Solak görünüm sadece çizim / temas sırasında aynalanır.
+var _aracta := false
 var _duzen := false
 var _prova := false
 var _prova_ates := false

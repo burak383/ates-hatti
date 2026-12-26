@@ -75,13 +75,19 @@ static func yazma_kapali() -> bool:
 
 # ------------------------------------------------------------------ yazma --
 
+## Kayıtta yalnız düz değer bulunur. Nesne taşıyan (elden geçmiş, başkasından alınmış) dosya hiç çözülmez: içinden betik çalışabilir.
+static func _nesneli(metin: String) -> bool:
+	var duz := RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"").sub(metin, "", true)
+	return RegEx.create_from_string("\\b(Object|Resource|ExtResource|SubResource)\\s*\\(").search(duz) != null
+
+
 static func _gecerli(metin: String, tur: String) -> bool:
 	if metin.strip_edges() == "":
 		return false
 	if tur == "json":
 		return JSON.parse_string(metin) != null
 	if tur == "cfg":
-		return ConfigFile.new().parse(metin) == OK
+		return not _nesneli(metin) and ConfigFile.new().parse(metin) == OK
 	return true
 
 

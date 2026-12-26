@@ -71,6 +71,7 @@ const PATRON := {
 ## v4.0: the ones that are someone else when met in the 2nd stage
 const ASAMA2 := {
 	"ara_bataklik_yaratigi": ["EFSANE", "Bataklıkların cadısı Albastı, kanalda uyandı."],
+	"ara_avci_gemisi": ["ELE GEÇMİŞ", "Kovan'ın ele geçirdiği avcı gemisi."],
 }
 
 

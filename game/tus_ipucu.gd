@@ -2,8 +2,7 @@
 ## ipucu metinlerindeki "Z / A", "START:", "LB-RB" gibi parçalar simgeli sürümle değişir.
 ##  * Aygıt: Input.get_joy_name / get_joy_guid (ad + SDL GUID üretici kimliği); son kullanılan aygıt
 ##    (tuş basışı -> klavye, kol düğmesi / çubuk -> o kolun stili); kol takılınca kol, çıkınca klavye.
-##  * Düğmeler gerçek eşlemeden: kol için kontroller.cfg / DEFAULT_PAD (main.gd ile aynı), klavye için
-##    InputMap. Kol düğmeleri SDL konumuyla adlandırılır (0 = alt, 1 = sağ, 2 = sol, 3 = üst):
+##  * Düğmeler gerçek eşlemeden: kol için Tuslar. Kol düğmeleri SDL konumuyla adlandırılır (0 = alt, 1 = sağ, 2 = sol, 3 = üst):
 ##    Xbox A B X Y, PlayStation çarpı daire kare üçgen, Switch B A Y X (Nintendo yerleşimi).
 ##  * Simgeler assets/v556/tus/atlas.png (araclar/grafik/v556/tus.py); metinde özel karakterler
 ##    (U+E000 + sıra), Yazi çizer. Klavye tuşu: KAPAK + etiket + KAPAK_SON (Yazi tuş kapağı çizer).
@@ -17,6 +16,7 @@ const KAPAK := ""
 const KAPAK_SON := ""
 const TABAN := 0xE000
 const YOL := "res://assets/v556/tus/"
+const HD := preload("res://assets/hd/tus.webp")
 const STILLER := ["klavye", "xbox", "ps", "switch"]
 
 static var stil := "klavye"
@@ -27,9 +27,6 @@ static var _sira := {}             # simge adı -> kod noktası
 static var _kod_ad := {}           # kod noktası -> ad
 static var _yuklu := false
 static var _onbellek := {}
-static var _pad_cfg := {}
-
-const DEFAULT_PAD := {"jump": [0, 3], "fire": [2], "turbo": [1], "start": [6], "select": [4], "dash": [9, 10]}
 
 ## [regex (TR ve EN), şablon]. Uzun / özel olan önce. {jump} {fire} {turbo} {dash} {start} {select} {ls}
 ## {yukari} {asagi} {sol} {sag} {dpad_yukari} {dpad_asagi}
@@ -93,6 +90,15 @@ static func _yukle() -> void:
 static func hazir() -> bool:
 	_yukle()
 	return texture != null
+
+
+## Simgeyi çizer; HD görünümde aynı yerleşimin 10 katı çözünürlüklü atlası kullanılır (araclar/grafik/hd_oto/parca59.py).
+static func ciz(ci: CanvasItem, r: Rect2, kod: int, alfa: float) -> void:
+	var a := Rect2(simge_alani(kod))
+	if HDIsik.hd():
+		ci.draw_texture_rect_region(HD, r, Rect2(a.position * 10.0, a.size * 10.0), Color(1, 1, 1, alfa))
+	else:
+		ci.draw_texture_rect_region(texture, r, a, Color(1, 1, 1, alfa))
 
 
 ## Simge karakteri mi? (Yazi)
@@ -160,30 +166,14 @@ static func kol_degisti(cihaz: int, bagli: bool) -> void:
 		_stil_ayarla("klavye")
 
 
-static func stil_ayarla_test(s: String) -> void:
-	_yukle()
-	zorla = s
-	stil = s
-	_onbellek.clear()
-	Ayar.girdi_degisti.emit()
-
 
 # ------------------------------------------------------------ eşleme ----
 
-static func _pad_ayar() -> Dictionary:
-	if not _pad_cfg.is_empty():
-		return _pad_cfg
-	var out := DEFAULT_PAD.duplicate(true)
-	var cfg := ConfigFile.new()
-	for path in [OS.get_executable_path().get_base_dir().path_join("kontroller.cfg"), "res://kontroller.cfg"]:
-		if cfg.load(path) == OK:
-			for action in out:
-				if cfg.has_section_key("gamepad", action):
-					var v := str(cfg.get_value("gamepad", action))
-					out[action] = Array(v.split(",", false)).map(func(n): return int(n))
-			break
-	_pad_cfg = out
-	return out
+## Tuslar.uygula: atanan tuşlar ipuçlarında hemen görünür.
+static func tuslar_degisti() -> void:
+	_onbellek.clear()
+	if Ayar:
+		Ayar.girdi_degisti.emit()
 
 
 ## Simge karakteri; atlas yoksa / simge yoksa yedek metin.
@@ -205,11 +195,11 @@ static func _dugme(idx: int) -> String:
 	var t: Dictionary = tablo[stil]
 	if t.has(idx):
 		return _s(t[idx][0], t[idx][1])
-	return "(%d)" % idx
+	return {7: "L3", 8: "R3"}.get(idx, "(%d)" % idx)
 
 
 static func _kol(eylem: String, hepsi := false) -> String:
-	var l: Array = _pad_ayar().get(eylem, [])
+	var l: Array = Tuslar.kol.get(eylem, [])
 	if l.is_empty():
 		return eylem.to_upper()
 	if not hepsi:
@@ -231,20 +221,9 @@ static func _tus_adi(k: int) -> String:
 
 
 static func _klavye(eylem: String) -> String:
-	var tuslar: Array = []
-	if InputMap.has_action(eylem):
-		for ev in InputMap.action_get_events(eylem):
-			if ev is InputEventKey:
-				var k: int = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
-				tuslar.append(k)
-	var k := KEY_X
-	if tuslar.is_empty():
-		k = {"jump": KEY_Z, "fire": KEY_X, "turbo": KEY_V, "dash": KEY_C, "start": KEY_ENTER, "select": KEY_SHIFT}.get(eylem, KEY_X)
-	else:
-		k = tuslar[0]
-		if eylem == "select" and KEY_SHIFT in tuslar:
-			k = KEY_SHIFT
-	return KAPAK + _tus_adi(k) + KAPAK_SON
+	var k: int = Tuslar.klavye[eylem][0]
+	var ok: String = {KEY_LEFT: "sol", KEY_RIGHT: "sag", KEY_UP: "yukari", KEY_DOWN: "asagi"}.get(k, "")
+	return _ok(ok) if ok != "" else KAPAK + _tus_adi(k) + KAPAK_SON
 
 
 static func _ok(yon: String) -> String:
@@ -259,12 +238,12 @@ static func _coz(ad: String) -> String:
 			return _klavye(ad) if stil == "klavye" else _kol(ad, true)
 		"yon":
 			if stil == "klavye":
-				return _ok("sol") + _ok("sag")
+				return _klavye("left") + _klavye("right")
 			return _s("ls", "SOL ÇUBUK") + " / " + _s("dpad_sag", "YÖN")
 		"yukari":
-			return _ok("yukari") if stil == "klavye" else _s("dpad_yukari", "YUKARI")
+			return _klavye("up") if stil == "klavye" else _s("dpad_yukari", "YUKARI")
 		"asagi":
-			return _ok("asagi") if stil == "klavye" else _s("dpad_asagi", "AŞAĞI")
+			return _klavye("down") if stil == "klavye" else _s("dpad_asagi", "AŞAĞI")
 	return ad
 
 
@@ -279,6 +258,12 @@ static func kol_sutunu(sablon: String) -> String:
 	var out := _doldur(sablon)
 	stil = onceki
 	return out
+
+
+## TUŞLAR satırı: klavye tuşu ve kol düğmesi yan yana.
+static func satir(eylem: String) -> String:
+	_yukle()
+	return _klavye(eylem) + "    " + (kol_sutunu("{%s}" % eylem) if Tuslar.kol.has(eylem) else _s("ls", ""))
 
 
 ## Kaynak metinlerde açık işaret: "{jump} {fire} {turbo} {dash} {start} {select} {yon} {yukari} {asagi}".

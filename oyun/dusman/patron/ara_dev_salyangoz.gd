@@ -31,7 +31,7 @@ func _kur() -> void:
 func _hortum() -> void:
 	match adim:
 		0:
-			_hazirlan(44, sesi)
+			_hazirlan(int(_a("hortum", "uyari", 44)), sesi)
 		1:
 			t -= 1
 			if t <= 0:
@@ -47,7 +47,7 @@ func _hortum() -> void:
 				return
 			if t % 24 == 1:
 				dunya.ses("gas")
-			if t % 6 == 0:
+			if t % int(_a("hortum", "ara", 6)) == 0:
 				var k := 0.5 - 0.5 * cos(t * 0.052 + (PI if varyant == 1 else 0.0))      # yakından uzağa, sonra geri
 				var yon := -1.0 if facing_left else 1.0
 				hamle(_namlu(agiz), {"resim": Hamle.SALYA, "boy": 17.0, "r": 4.0, "g": 0.1, "yonlu": true, "omur": 240,

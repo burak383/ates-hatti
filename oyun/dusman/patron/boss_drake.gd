@@ -33,8 +33,6 @@ const SEG_N := 36                  # enough to reach back into the lava
 const SEG_ARA := 13.0
 const KAFA_KUTU := Rect2(-18, -16, 36, 32)
 
-# (temelde) var max_hp := 1
-# (temelde) var parcalar: Array = []
 var p_roket: PatronParcasi
 var p_cek: PatronParcasi
 var p_ejder: PatronParcasi
@@ -47,19 +45,11 @@ var piston_bas: Sprite2D
 var piston_kol: Array = []
 var kafa: Sprite2D
 var govde_sp: Array = []          # serpent segment sprites (the last one is the tail)
-# (temelde) var warn: Yazi
-# (temelde) var warn_t := 0
 var isaretler: Array = []      # red marks on the floor
-# (temelde) var queue: Array = []
-# (temelde) var act := ""
-# (temelde) var adim := 0
-# (temelde) var t := 0
-# (temelde) var act_no := 0
 var lock := 0.0
 var acik := 0.0                 # core shutters: 0 closed .. 1 open
 var piston_x := 0.0             # how far the ram is out (px)
 var ofkeli := false
-# (temelde) var explosions_left := 0
 # the serpent: a path (polyline with arc lengths) and the head's place on it
 var yol: PackedVector2Array = PackedVector2Array()
 var yol_s: PackedFloat32Array = PackedFloat32Array()
@@ -77,7 +67,7 @@ func kur() -> void:
 	no_player_hit = true
 	puan = 20000
 	yere_otur(-3.0)
-	var k := float(Ayar.d("patron_can"))
+	var k := can_kati()
 	if Ayar.zorluk != Ayar.ZOR:
 		k *= 0.84
 	p_roket = PatronParcasi.new("ROKET", maxi(4, roundi(ROKET_HP * k)))

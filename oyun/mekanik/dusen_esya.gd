@@ -14,6 +14,7 @@ class_name DusenEsya
 extends Node2D
 
 enum Tur { SAGLIK, KREDI, KASK }
+const HD_RESIM := preload("res://assets/hd/esya.webp")      # çanta, kask, kredi (araclar/grafik/hd_oto/esya.py)
 
 ## Düşman türleri: yalnız bunlar (normal düşman) eşya bırakır.
 const NORMAL_TUR := ["soldier", "sniper", "sandbag_sniper", "grenade_thrower", "drone", "orumcek_bot",
@@ -142,6 +143,7 @@ static func _dogur(d, t: int, p: Vector2, vx: float, deger_: int, gecikme: int) 
 
 func _ready() -> void:
 	add_to_group("dusen_esya")
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	z_index = 5
 	_toplama = Kutular.alan(Rect2(-11, -11, 22, 22), Katman.TOPLANIR, [])
 	_toplama.set_meta("toplanir", self)
@@ -237,7 +239,13 @@ func _draw() -> void:
 			alfa = lerpf(0.15, 1.0, kalan / YANIP_SON)         # yavaş solma
 		elif (int(kalan * 60.0) >> 3) & 1:
 			alfa = 0.2                                          # sert yanıp sönme (~3,75 Hz)
-	var ad: String = ["saglik", "kask", "kredi"][tur]
+	if HDIsik.hd():
+		var t := float(_t) * 0.05
+		CizHD.bulut(self, Vector2.ZERO, 15.0 + 1.5 * sin(t * 2.0), Color(Color("ffc24a") if tur != Tur.SAGLIK else Color("ff8f86"), 0.34 * alfa))
+		var en := maxf(0.28, absf(cos(t))) if tur == Tur.KREDI and not Erisim.sakin() else 1.0      # kredi kendi çevresinde döner
+		draw_texture_rect_region(HD_RESIM, Rect2(-10.0 * en, -10.4, 20.0 * en, 20), Rect2([Tur.SAGLIK, Tur.KASK, Tur.KREDI].find(tur) * 320, 0, 320, 320), Color(1, 1, 1, alfa))
+		return
+	var ad: String = ["saglik", "kredi", "kask"][tur]
 	var k := (_t / KARE_ADIM) % 4
 	if not Sprites.ust_ciz(self, "esya_%s_%d" % [ad, k], Vector2.ZERO, Color(1, 1, 1, alfa)):
 		draw_circle(Vector2.ZERO, 6.0, Color(1, 0.85, 0.2, alfa))

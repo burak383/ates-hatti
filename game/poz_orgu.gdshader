@@ -16,6 +16,7 @@ uniform vec4 hucre;              // atlas içindeki yer (0..1)
 uniform float gor = 1.0;
 uniform float guc = 0.0;         // saldırı gücü: göğüs çekirdeği ısınır
 uniform vec3 parla = vec3(0.0);  // parçaların vuruş parlaması
+uniform float yirt = 0.24;        // bundan çok gerilen örgü çizilmez (1 / gerilme)
 varying vec4 ton;
 varying vec2 yer;
 varying vec2 yeni;
@@ -75,11 +76,11 @@ void fragment() {
 	float y2 = parla.y * (1.0 - smoothstep(9.0, 17.0, distance(yer, iki)));
 	float y3 = parla.z * (1.0 - smoothstep(9.0, 17.0, distance(yer, uc)));
 	c.rgb = mix(c.rgb, vec3(1.0, 0.93, 0.8), max(max(y1, y2), y3) * 0.7);
-	// Koldan gövdeye uzanan, üç kattan çok gerilmiş örgü parçaları çizilmez.
+	// Koldan gövdeye uzanan, çok gerilmiş örgü parçaları çizilmez.
 	mat2 a = mat2(dFdx(yer), dFdy(yer)) * inverse(mat2(dFdx(yeni), dFdy(yeni)));
 	float iz = dot(a[0], a[0]) + dot(a[1], a[1]);
 	float alan = determinant(a);
 	float dar = sqrt(max(0.0, 0.5 * (iz - sqrt(max(0.0, iz * iz - 4.0 * alan * alan)))));
-	c.a *= gor * smoothstep(0.24, 0.36, dar);
+	c.a *= gor * smoothstep(yirt, yirt * 1.5, dar);
 	COLOR = c * ton;
 }

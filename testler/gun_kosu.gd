@@ -57,7 +57,7 @@ func kos(k: GununKosusu, adim: int, mola: bool) -> Dictionary:
 			for i in 1 + k.kare % 5:
 				await get_tree().process_frame
 			dene(k.kare == son_mola and k.dunya.duraklatildi, "molada kayıt durur")
-			k.dunya.mola_bitir(false)
+			k.dunya.mola_bitir()
 		if not k.izleme and k.kare >= adim:
 			son = ozet(k.dunya)
 			k.dunya.meydan_bitir(false, "test")

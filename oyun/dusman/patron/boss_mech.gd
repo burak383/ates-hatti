@@ -30,22 +30,13 @@ const BODY_BOX := Rect2(-30, -96, 56, 96)
 const CORE_BOX := Rect2(-31, -11, 40, 22)
 const GRAVITY := 0.2
 
-# (temelde) var x_min := 0.0
-# (temelde) var x_max := 0.0
-# (temelde) var max_hp := 1
 var pose := "yuru_0"
 var step_t := 0
 var target_x := 0.0
-# (temelde) var queue: Array = []
 var shots_left := 0
-# (temelde) var air_vel := Vector2.ZERO
-# (temelde) var explosions_left := 0
 var core_sprite: Sprite2D
 var wrecked := false
 var land_y := 0.0
-# (temelde) var warn: Yazi
-# (temelde) var warn_t := 0
-# (temelde) var parcalar: Array = []
 var p_top: PatronParcasi
 var p_roket: PatronParcasi
 var p_reaktor: PatronParcasi
@@ -56,7 +47,7 @@ func kur() -> void:
 	_eski_kur()
 	patron = true
 	boss_adi = "ÇELİK DEV"
-	var k := float(Ayar.d("patron_can"))
+	var k := can_kati()
 	p_top = PatronParcasi.new("TOP", maxi(4, roundi(TOP_HP * k)))
 	p_roket = PatronParcasi.new("ROKET", maxi(4, roundi(ROKET_HP * k)))
 	p_reaktor = PatronParcasi.new("REAKTÖR", maxi(4, roundi(REAKTOR_HP * k)))

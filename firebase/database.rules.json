@@ -149,6 +149,28 @@
         }
       }
     },
+    "lobi": {
+      ".read": "auth != null && query.orderByChild == 'at' && query.limitToLast != null && query.limitToLast <= 30",
+      ".indexOn": [
+        "at"
+      ],
+      "$u": {
+        ".write": "auth != null && auth.uid == $u",
+        ".validate": "newData.hasChildren(['name','avatar','at'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 16 && newData.val().length > 0"
+        },
+        "avatar": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+        },
+        "at": {
+          ".validate": "newData.val() == now"
+        },
+        "$etc": {
+          ".validate": false
+        }
+      }
+    },
     "owner": {
       "$u": {
         ".read": "auth != null && auth.uid == $u",

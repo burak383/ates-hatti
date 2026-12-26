@@ -10,7 +10,6 @@ const ANGLES := [180.0, 205.0, 150.0, 115.0]
 var boss = null
 var broken := false
 var aim := 1
-# (temelde) var explosions_left := 0
 
 
 func kur() -> void:
@@ -63,14 +62,6 @@ func vur(miktar: int, b = null) -> bool:
 		return false
 	return super.vur(miktar, b)
 
-
-func on_destroyed() -> void:
-	broken = true
-	bullets_pass = true
-	no_player_hit = true
-	explosions_left = 4
-	delay = 1
-	dunya.ses("explosion")
 
 
 func _ciz_patron() -> void:

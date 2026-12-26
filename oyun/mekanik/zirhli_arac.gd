@@ -3,7 +3,8 @@
 ## konur. Binmek: yanındayken AŞAĞI, ya da üstüne zıplayıp inmek. İçerideyken
 ## oyuncu görünmez ve vurulmaz; hasarı araç alır (CAN). Kontroller:
 ##   SOL/SAĞ sür · ZIPLA hopla · ATEŞ makineli (namlu YUKARI ile yukarı /
-##   çapraz, AŞAĞI ile çapraz aşağı döner) · ATIL top · AŞAĞI+ZIPLA in.
+##   çapraz, AŞAĞI ile çapraz aşağı döner) · ATIL top · SELECT ya da AŞAĞI+ZIPLA in;
+##   merdivenin önünde YUKARI: inip tırmanır.
 ## Canı bitince oyuncuyu dışarı fırlatır, kısa süre sonra patlar ve
 ## çevresindeki düşmanlara vurur. Ekranın altına düşerse oyuncu da düşer.
 ## Bot koşularında ve meydan okumalarda konmaz (Dunya.arac_etkin).
@@ -47,6 +48,8 @@ var _tepme := 0.0
 var _olu := false
 var _patla_t := 0
 var _bos_t := 999                    # inişten beri geçen kare (hemen geri binmesin)
+var _inen = null                     # inen oyuncu uzaklaşana kadar üstüne düşünce yeniden binmez
+var _merdiven_t := 0
 var _yakin := false                  # binebilecek biri yanında mı (ok işareti)
 var _t := 0
 var _alan: Area2D
@@ -178,9 +181,19 @@ func _sur(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, yx * HIZ, 600.0 * delta)
 	var yer := is_on_floor()
 	# inme: AŞAĞI + ZIPLA
-	if g.basili(Girdi.ASAGI) and g.yeni_basildi(Girdi.ZIPLA):
+	if g.yeni_basildi(Girdi.SELECT) or g.basili(Girdi.ASAGI) and g.yeni_basildi(Girdi.ZIPLA):
 		_in(true)
 		return
+	_merdiven_t = _merdiven_t + 1 if g.basili(Girdi.YUKARI) and yx == 0.0 and not g.basili(Girdi.ATES) else 0
+	if _merdiven_t >= 10:
+		for dx in [0.0, -14.0, 14.0]:
+			if surucu._merdiven_var(global_position + Vector2(dx, -24)):
+				var o = surucu
+				_in(false)
+				o.global_position.x += dx
+				o.dm.gec("merdiven")
+				o.reset_physics_interpolation()
+				return
 	if yer and g.yeni_basildi(Girdi.ZIPLA):
 		velocity.y = ZIPLA
 		dunya.ses("land")
@@ -239,13 +252,15 @@ func _binis_bak() -> void:
 			continue
 		var d: Vector2 = o.global_position - global_position
 		if absf(d.x) > 26.0 or d.y < -46.0 or d.y > 8.0:
+			if o == _inen:
+				_inen = null
 			continue
 		_yakin = true
 		if ilk_not and dunya.hud:
 			ilk_not = false
 			dunya.hud.not_goster("ARACA BİN: AŞAĞI")
 		# yanındayken AŞAĞI ya da üstüne düşerek
-		var ustune: bool = o.velocity.y > 40.0 and d.y < -24.0
+		var ustune: bool = o != _inen and o.velocity.y > 40.0 and d.y < -24.0
 		if o.girdi.yeni_basildi(Girdi.ASAGI) or ustune:
 			_bin(o)
 			return
@@ -257,6 +272,9 @@ func _bin(o) -> void:
 	_namlu = PI if sola else 0.0
 	o.araca_bin(self)
 	Skor.olay("kaplan")
+	_inen = null
+	if dunya.hud:
+		dunya.hud.not_goster("İNMEK İÇİN MOR DÜĞMEYE DOKUN" if Dil.dokunmatik else "SELECT: ARAÇTAN İN")
 	_yakin = false
 	dunya.ses("weapon")
 	dunya.yazi("ÇELİK KAPLAN", global_position + Vector2(0, -48), Color("d8e080"))
@@ -267,6 +285,8 @@ func _in(zipla: bool) -> void:
 	var o = surucu
 	surucu = null
 	_bos_t = 0
+	_inen = o
+	_merdiven_t = 0
 	if o != null and is_instance_valid(o) and o.dm.ad == "arac":
 		o.aractan_in(zipla)
 

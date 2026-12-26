@@ -2,29 +2,29 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3bvg6g6y1rg8"
-path="res://.godot/imported/pelerin_m.png-9a854b907fe9a59082b9646474219cac.ctex"
+uid="uid://bqixias0buv2s"
+path="res://.godot/imported/kizil_nisan12_kilicsiz.png-2ab69fed733c4d074b8cfa886363950e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hd/kahraman/pelerin_m.png"
-dest_files=["res://.godot/imported/pelerin_m.png-9a854b907fe9a59082b9646474219cac.ctex"]
+source_file="res://assets/hd/kahraman/kizil_nisan12_kilicsiz.png"
+dest_files=["res://.godot/imported/kizil_nisan12_kilicsiz.png-2ab69fed733c4d074b8cfa886363950e.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -40,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

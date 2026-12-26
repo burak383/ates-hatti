@@ -17,6 +17,8 @@ func _ready() -> void:
 		l.gecikme = 30
 	await get_tree().create_timer(1).timeout
 	e.vp.get_child(0).screen._sec("lan")
+	if not (args.has("--firebase-test") or args.has("--canli-test")):
+		l.yerel_ag()
 	await get_tree().create_timer(0.3).timeout
 	await cek("liste")
 	var vpn := args.has("--vpn-dene")
@@ -196,7 +198,7 @@ func bulut(sosyal:bool) -> bool:
 					var kim:String = d.keys()[0]
 					if not await f.arkadas(kim,true):
 						return false
-					await b.liste("links",0)
+					await acik_liste(b)
 					await cek("arkadas")
 					print("FRIENDS OK")
 					b.kur(kim)
@@ -246,9 +248,17 @@ func bulut(sosyal:bool) -> bool:
 		var d = await f.oku("invites/"+f.uid)
 		if d is Dictionary and d.has(hedef):
 			print("INVITE OK")
-			await b.liste("invites",0)
+			await acik_liste(b)
 			await cek("davet")
 			b.davet_al(hedef,d[hedef])
 			return true
 		await get_tree().create_timer(0.5).timeout
 	return false
+
+func acik_liste(b) -> void:
+	b.menu()
+	for i in 80:
+		if not b.dostlar.is_empty():
+			break
+		await get_tree().create_timer(0.1).timeout
+	print("LISTE ",b.dostlar.map(func(d): return d[1]+" "+d[4]))

@@ -33,7 +33,16 @@ func kur(d, v: Vector2, k: String) -> void:
 	add_child(_sprite)
 	_parlak = Parlak.sprite()
 	add_child(_parlak)
+	if Ayar.mermi_cerceve:
+		add_child(Halka.new())
 	body_entered.connect(_soner)
+
+
+## AYARLAR > GÖRME > MERMİ HALKASI: her zeminde seçilen mermi.
+class Halka extends Node2D:
+	func _draw() -> void:
+		HudHD.yay(self, Vector2.ZERO, 7.0, 0.0, TAU, Color(0, 0, 0, 0.85), 2.6)
+		HudHD.yay(self, Vector2.ZERO, 7.0, 0.0, TAU, Color.WHITE, 1.2)
 
 
 func _soner(_b) -> void:

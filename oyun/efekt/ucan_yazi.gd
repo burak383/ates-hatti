@@ -29,6 +29,8 @@ func kur(metin: String, renk: Color) -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	position.y -= 18.0 * delta
+	if Dunya.aktif:      # göstergenin altına girmez
+		position.y = maxf(position.y, Dunya.aktif.cam.y + 48.0)
 	if _t > 1.0:
 		modulate.a = maxf(0.0, 1.0 - (_t - 1.0) / 0.5)
 	if _t >= 1.5:

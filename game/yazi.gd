@@ -252,7 +252,7 @@ func _hd_satir(meta:Dictionary, satir:String, y:float, s:float) -> void:
 		if kod>=TusIpucu.TABAN and TusIpucu.simge_mi(kod):
 			var alan := TusIpucu.simge_alani(kod)
 			var dy := floorf((cap-alan.size.y)*.5)*s
-			draw_texture_rect_region(TusIpucu.texture,Rect2(Vector2(x,y+dy),Vector2(alan.size)*s),Rect2(alan),Color(1,1,1,color.a))
+			TusIpucu.ciz(self,Rect2(Vector2(x,y+dy),Vector2(alan.size)*s),kod,color.a)
 			x+=(alan.size.x+1+aralik)*s
 			i+=1
 			continue
@@ -330,8 +330,7 @@ func _draw() -> void:
 						var al := TusIpucu.simge_alani(kod)
 						if pass_i == 2:
 							var dy := floorf((float(meta.cap) - float(al.size.y)) * 0.5) * s
-							draw_texture_rect_region(TusIpucu.texture, Rect2(Vector2(x, y + dy), Vector2(al.size) * s),
-								Rect2(al), Color(1, 1, 1, color.a))
+							TusIpucu.ciz(self, Rect2(Vector2(x, y + dy), Vector2(al.size) * s), kod, color.a)
 						x += (float(al.size.x) + 1.0 + aralik) * s
 					continue
 				var g: Array = _glyph(meta, line[i])
@@ -365,6 +364,10 @@ func _kapak_ciz(meta: Dictionary, line: String, i: int, x: float, y: float, s: f
 	var yuk := (cap + 4.0) * s
 	var a := color.a
 	var dis := Color(0.05, 0.03, 0.09, a)
+	if HDIsik.hd():
+		CizHD.levha(self, Rect2(x, ust, w, yuk), Color(0.59, 0.57, 0.72, a), Color(0.59, 0.57, 0.72, a), 1.6 * s, dis, 0.6 * s)
+		CizHD.levha(self, Rect2(x + 0.5 * s, ust + 0.5 * s, w - s, yuk - 2.2 * s), Color(0.99, 0.99, 1.0, a), Color(0.87, 0.86, 0.93, a), 1.2 * s, Color.TRANSPARENT)
+		return
 	draw_rect(Rect2(x + s, ust, w - 2.0 * s, yuk), dis)
 	draw_rect(Rect2(x, ust + s, w, yuk - 2.0 * s), dis)
 	draw_rect(Rect2(x + s, ust + s, w - 2.0 * s, yuk - 2.0 * s), Color(0.93, 0.92, 0.98, a))

@@ -80,12 +80,21 @@ static func yarim(t: Texture2D) -> Texture2D:
 
 ## 4K çizimleri dokuya çevirir; telefonda bellek için yarı ölçüde.
 static func doku(im: Image) -> ImageTexture:
+	var h: Image = hazir.get(im)
+	hazir.erase(im)
+	return ImageTexture.create_from_image(h if h else isle(im))
+
+
+static var hazir := {}      # Image -> arka iş parçacığında işlenmişi (OnYukleyici)
+
+## Küçültme ve mip üretimi: doku()'nun ağır kısmı, her iş parçacığında çalışır.
+static func isle(im: Image) -> Image:
+	var h: Image = im.duplicate()
 	if telefon:
-		im = im.duplicate()
-		im.shrink_x2()
-	if not im.has_mipmaps():
-		im.generate_mipmaps()          # küçülünce ince çizgiler titremesin
-	return ImageTexture.create_from_image(im)
+		h.shrink_x2()
+	if not h.has_mipmaps():
+		h.generate_mipmaps()          # küçülünce ince çizgiler titremesin
+	return h
 
 
 ## Bölümün geniş arka planı (7680x2304, telefonda yarısı), uzaktan titremesin diye mip'li. `oran` > 0: yalnız sol başı.

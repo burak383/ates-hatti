@@ -1,3 +1,137 @@
+v12.77 Son denetim
+Mobil yapı 166.
+- Işıksız Kuyu'nun ara patronu Kör Salyangoz hücumunu ve asidini daha uzun haber veriyor, yerde daha az leke bırakıyor.
+- Bütün bölümler kolay, normal, zor ve iki kişilik olarak baştan sona yeniden oynandı.
+- Çevrimiçi protokol AH1277: birlikte oynamak için iki tarafta da 12.77 gerekir.
+
+v12.76 Sade kod
+Mobil yapı 165.
+- Kopya işlevler, eski notlar ve çizimi kalmamış dosya kayıtları silindi; oynanış değişmedi.
+
+v12.75 İdman rekorları
+Mobil yapı 164.
+- PATRON İDMANI her patron için en iyi süreni tutar; hiç vurulmadan yendiğin patronun yanında HASARSIZ yazar.
+
+v12.74 Güvenli kayıt
+Mobil yapı 163.
+- Başkasından alınmış, içine komut gizlenmiş bir kayıt dosyası artık hiç açılmıyor.
+- Oyun her açılışta topladığın silahları yeniden sayıyordu, CEPHANELİK başarımı erken açılabiliyordu; sayım düzeldi.
+- Araç görevlerinin rekorları da öteki kayıtlar gibi yedekli ve imzalı yazılıyor.
+- Sunucu kuralları, mağaza, yedek ve kopan bağlantı denemeleri yeniden geçti.
+
+v12.73 Yerinde bildirimler
+Mobil yapı 162.
+- Başarım bildirimi HD levhada; patron kartının ve ipuçlarının üstüne binmiyor, sırasını bekliyor.
+- Bildirim ilk karede ekranın sol üstünde bir an beliriyordu, düzeldi. Uzun başarım adları levhaya sığıyor.
+- 8 ve 16 bit görünümlerde bütün bölümler tek tek gözden geçirildi.
+
+v12.72 Her dilde sığan yazılar
+Mobil yapı 161.
+- Patron tanıtım kartındaki uzun cümleler sekiz dilde ekrandan taşıyordu (41 satır); artık karta sığıyor.
+- Oyuncunun üstünden yükselen yazılar can ve ısı göstergesinin altına girmiyor.
+
+v12.71 Yeni duvarlar, doğru yerden devam
+Mobil yapı 160.
+- 26. bölümün kuyusunda DEVAM ET oyuncuyu kayanın içine bırakıyordu; oyuncu bayrağın kendi katında doğuyor. 27 bölümün bütün bayrakları tek tek denendi.
+- Bazı yerlerde yeniden doğan oyuncu gereksiz yere ileri taşınıyordu, düzeldi.
+- İç mekânların arka duvarı ve havalandırma ızgarası yeniden çizildi: taş duvar ve perçinli sac.
+- Patron uyarısının satırları birbirine değmiyor. 12. bölümdeki Avcı Gemisi artık olmayan bir treni anlatmıyor.
+- Çevrimiçi protokol AH1271: birlikte oynamak için iki tarafta da 12.71 gerekir.
+
+v12.70 Takılmayan savaş
+Mobil yapı 159.
+- 12–21. bölümlerde ele geçirilmiş bir makineden ilk yengeç ya da sıçrayan çıkınca oyun bir an takılıyordu (bilgisayarda 30 ms, telefonda daha uzun). Çizimleri artık bölüm başında arka planda hazırlanıyor.
+- Büyük çizimlerin ekran kartına hazırlanması ikinci işlemci çekirdeğinde yapılıyor.
+
+v12.69 Çatırdamayan ses
+Mobil yapı 158.
+- Kalabalık savaşta müzik ve efektler üst üste binince ses tepeden kesilip çatırdıyordu. Ana hatta sınırlayıcı var: ölçümde kesilen örnek 3928'den sıfıra indi.
+- Kullanılmayan 123 metin on dilden silindi.
+
+v12.68 Renk görüşü ve mermi halkası
+Mobil yapı 157.
+- AYARLAR'daki IŞIK sekmesi GÖRME oldu. RENK GÖRÜŞÜ: kırmızı, yeşil ya da mavi zayıflığı olanlar için bütün görüntünün renkleri ayırt edilir hale gelir.
+- MERMİ HALKASI: düşman mermilerinin çevresine siyah beyaz halka çizer, her zeminde seçilirler.
+
+v12.67 Tuşlarını kendin seç
+Mobil yapı 156.
+- TUŞLAR sayfasında bütün klavye tuşları ve oyun kolu düğmeleri değişir: satırı seç, yeni tuşa bas. Tuş başka işteyse ikisi yer değiştirir, ESC vazgeçer, VARSAYILANA DÖN hepsini geri getirir.
+- Oyundaki bütün ipuçları seçtiğin tuşu gösterir. İki kişilik oyunda birinci oyuncu da kendi tuşlarını kullanır.
+
+v12.66 Düşman dosyası ve karne
+Mobil yapı 155.
+- EN İYİLER sayfasına DÜŞMANLAR sekmesi geldi: 26 düşman ve tuzağın resmi, ondan nasıl kaçılacağı, kaç kez vurduğun ve seni kaç kez düşürdüğü. Karşılaşınca açılır.
+- KARİYER'in ikinci yaprağı bütün oyunların toplamını gösterir: oynama süresi, yenilen patron, can kaybı, alınan vuruş, isabet ve seni en çok düşüren.
+- Ölüm ipuçları düşmanların gerçek davranışına göre düzeltildi.
+
+v12.65 Patron idmanı ve ölüm ipucu
+Mobil yapı 154.
+- PATRON İDMANI (MODLAR > YARIŞ): karşılaştığın 53 patron ve ara patronla tek tek çalış. Kredi ve madalya yok, canın bitince tek tuşla yeniden.
+- Oyun bitince ve görev kaybedilince seni kimin düşürdüğü ve ondan nasıl kaçılacağı yazar. Aynı düşmana arka arkaya iki kez düşen, doğarken öğüdü görür.
+- Görevlerde mola menüsüne YENİDEN BAŞLA geldi.
+- İki kişilik oyunda patronlar bir iki saniyede bitiyordu: iki kişiye karşı 1,6 kat dayanıklılar.
+- Bölüm haritasının açıklaması üç perdeyi söylüyor.
+- Çevrimiçi protokol AH1265: birlikte oynamak için iki tarafta da 12.65 gerekir.
+
+v12.64 Takılana yardım
+Mobil yapı 153.
+- Hikâyede aynı yerde üç kez düşen oyuncu bir fazla kalp ve daha uzun korumayla doğar (KOLAY ve NORMAL). Devam hakkı kullanınca da sürer.
+- DEVAM ET yeri bulut yedeğine ve taşıma koduna eklendi: telefon değişse de kaldığın yer gelir.
+- Yedekten dönünce 22–27. bölümlerin dereceleri ve rekorları kaybolmuyor.
+- Çevrimiçi protokol AH1264: birlikte oynamak için iki tarafta da 12.64 gerekir.
+
+v12.63 Kaldığın yerden devam et
+Mobil yapı 152.
+- Ana menüde DEVAM ET: hikâyede son kontrol noktasından, aynı can, silah, puan ve zorlukla sürer. Menüye dönsen, oyunu kapatsan ya da telefon kapatsa da yerin durur. Yeni oyun ve bölüm seçimi yanındaki YENİ OYUN düğmesinde.
+- Oyun açılınca son açtığın bölüm seçili gelir.
+- Telefonda 90 ve 120 Hz tutmazsa çizim çözünürlüğü kendiliğinden adım adım iner; hız yine artmazsa görüntü eski netliğine döner.
+- iPhone'da oyun artık Metal ile çizilir. Eski OpenGL yolu 120 Hz ekranlarda kareleri bekletiyordu.
+- Tanktan inmek tek düğme: SELECT, telefonda mor düğme. İnen oyuncu tankın üstüne düşünce kendiliğinden yeniden binmez. Merdivenin önünde YUKARI tutunca tanktan inip tırmanır.
+- KOLAY ve NORMAL'de askerler merdivendeki oyuncuya ateş etmez; merdivenin tepesine varınca kısa bir koruma var.
+- Çevrimiçi protokol AH1263: birlikte oynamak için iki tarafta da 12.63 gerekir.
+- Android'de oyun ekranın yüksek yenileme hızını ister.
+- EKRAN HIZI ayarı, ekran seçilen hızdan düşükse bunu ve çözümünü söyler. FPS göstergesi ekranın gerçek hızını ve çizim çözünürlüğünü de yazar.
+
+v12.62 Yeni oyun simgesi
+Mobil yapı 151.
+- Oyunun simgesi yenilendi: çizilmiş mavi komando, küçük boyda da seçilen parlak vizör. Windows, iPhone ve Android'de aynı.
+- Windows paketinde exe kendi simgesini ve sürüm bilgisini taşır.
+
+v12.61 Lobi ve arkadaşlar
+Mobil yapı 150.
+- AĞ OYUNU artık bir lobi: açık odalar solda KATIL düğmesiyle, lobide bekleyen oyuncular sağda görünür. Oyuncunun adına dokununca arkadaş eklenir ya da engellenir.
+- HEMEN OYNA açık odaya katılır, oda yoksa yenisini açar. ODA AÇ, ODA KODU ve AYNI WI-FI alt sırada.
+- Ana menüde AĞ OYUNU yanında ARKADAŞLAR düğmesi: davet ve istekler en üstte, her arkadaşın yanında DAVET ET; ekleme, çıkarma ve engelleme aynı yerde. Arkadaş eklemek tek sayfa: kodunu gönder ya da onunkini yaz.
+- iPhone'da isim silinemiyordu: klavye imleci yazının başında açılıyordu, artık sonunda.
+- Listeler parmakla kaydırılır.
+- Birlikte oynarken ev sahibi bir kez GÖREVİ BAŞLAT'a basar; arkadaşı hazır olunca görev kendiliğinden başlar. Oyundan çıkınca geldiğin sayfaya dönülür.
+- Ağ ekranları ana menünün levhaları ve yazı tipiyle yeniden çizildi.
+
+v12.60 iPhone'da anında tepki
+Mobil yapı 149.
+- iPhone'da ekranın alt kenarındaki yön kolu ve ateş düğmesi dokunuşu beklemeden alır: ana ekran çizgisi gizlenince iOS kenardaki dokunuşu bekletebiliyordu. Çizgi artık soluk görünür, oyundan çıkmak iki kez kaydırmayı ister.
+- Tren bölümlerinde vagon ayrıntıları her karede yeniden çizilmez.
+- Kullanılmayan kodlar çıkarıldı.
+- Dil değişince GERİ düğmesi de yeni dile geçer. Türkçe kalan yaklaşık 55 yazı (eğitim durumu, ayar açıklamaları, araç görevleri, kargo adları, meydan okumalar) on dile çevrildi.
+
+v12.59 Son piksel parçalar, yeniden tren
+Mobil yapı 148.
+- Tuş ve kol simgeleri (klavye, Xbox, PlayStation, Switch) yüksek çözünürlükte çizildi.
+- Zırhlı trenin vagonları yeniden trene benziyor: kapılar, ışıklı pencereler, ikaz kuşağı ve dönen tekerler HD'de zeminin arkasında kalıyordu.
+- İnce geçitlerin altı bütün bölümlerde yeni kirişle çizilir; altındaki eski, kesik karo parçaları kalktı.
+- Yan hatların çağ kilitleri, kurbağanın asit tükürüğü ve Giga Drake'in piston kolu yenilendi.
+- Uzak ışık huzmeleri artık alt kenarında kesilmiyor.
+- Mağazada uzun açıklama sürüm yazısına değmiyor.
+
+v12.58 Yerinde duran yön kolu, çizilmiş eşyalar
+Mobil yapı 147.
+- Telefonda yön kolu artık yerinde durur ve dokunulan yöne hemen döner. Eskiden halkanın dışına basınca ilk dokunuş yön vermiyordu. İsteyen AYARLAR > KONTROL > YÖN KOLU'ndan kayan kola dönebilir.
+- iPhone'da titreşim motoru oyundan önce, arka planda açılır; ilk basışlarda takılma yapmaz.
+- Düşen kredi, kask ve sağlık çantası yüksek çözünürlükte çizildi.
+- Kızıl Muhafız kılıcını savururken sırtındaki kılıç kaybolur.
+- Kovan Zihni'nin kolları hızlı hareketlerde parçalanmaz.
+- Çevrimiçi oyunda iki oyuncu da 12.58 olmalı.
+
 v12.57 Çizilmiş kahramanlar, patronlar ve ufuklar
 Mobil yapı 146.
 - Hayalet, Mühendis ve Kızıl Muhafız baştan çizildi: koşu, nişan, merdiven, su, düşüş ve yaralanma karelerinin hepsi kendilerine ait. Ana menü, hazırlık ekranı, mağaza ve konuşma portreleri de yeni çizimi gösterir.

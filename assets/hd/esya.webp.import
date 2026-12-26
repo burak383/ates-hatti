@@ -2,29 +2,29 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mfgnlwrg64xe"
-path="res://.godot/imported/pelerin_t.png-de622641b078015a07ebba84ff575e68.ctex"
+uid="uid://bgvuq8x2u36o8"
+path="res://.godot/imported/esya.webp-0cca3198c5b5a598944b525f99ec25bb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hd/kahraman/pelerin_t.png"
-dest_files=["res://.godot/imported/pelerin_t.png-de622641b078015a07ebba84ff575e68.ctex"]
+source_file="res://assets/hd/esya.webp"
+dest_files=["res://.godot/imported/esya.webp-0cca3198c5b5a598944b525f99ec25bb.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

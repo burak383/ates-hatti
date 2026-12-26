@@ -24,7 +24,6 @@ const CEKIRDEK_HP := 28     # v3.7: was 16
 const KLASOR := "res://assets/v57/patron/muhafiz"
 const FLIGHT := 50.0
 
-# (temelde) var parcalar: Array = []
 var p_top: PatronParcasi
 var p_cek: PatronParcasi
 var donus := 0
@@ -45,7 +44,7 @@ func _kur() -> void:
 	lock_screen_x = Dunya.VIEW.x - 120.0
 	geri_sicra = 0.0
 	temas = {"hucum": [2]}
-	var k := float(Ayar.d("patron_can"))
+	var k := can_kati()
 	p_top = PatronParcasi.new("TOP", maxi(3, roundi(TOP_HP * k)))
 	p_cek = PatronParcasi.new("ÇEKİRDEK", maxi(4, roundi(CEKIRDEK_HP * k)))
 	parcalar = [p_top, p_cek]

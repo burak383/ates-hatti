@@ -143,9 +143,18 @@ func _process(_delta: float) -> void:
 				tutulan.append(r)
 		_bekleyen.remove_at(i)
 	# Görüntüler ekran kartına bölünerek gönderilir (karede en çok ~3 ms).
+	# Küçültme ve mip üretimi önceden arka iş parçacığında biter: büyük ara kare atlası tek başına 30 ms tutuyordu.
+	for j in range(_oto_sira.size() - 1, maxi(-1, _oto_sira.size() - 5), -1):
+		if _oto_sira[j].size() == 2:
+			_oto_sira[j].append(null)      # sonucun yeri işten önce açılır
+			_oto_sira[j].append(WorkerThreadPool.add_task(_isle.bind(_oto_sira[j])))
 	var t0 := Time.get_ticks_usec()
 	while not _oto_sira.is_empty() and Time.get_ticks_usec() - t0 < 3000:
+		if _oto_sira[-1].size() < 4 or not WorkerThreadPool.is_task_completed(_oto_sira[-1][3]):
+			break
 		var o: Array = _oto_sira.pop_back()
+		WorkerThreadPool.wait_for_task_completion(o[3])
+		CizHD.hazir[o[1]] = o[2]
 		if o[0].begins_with("res://"):
 			Serit._cache[o[0]] = Serit.hd_doku(o[1])
 			_sicak.append(Serit._cache[o[0]])
@@ -153,6 +162,7 @@ func _process(_delta: float) -> void:
 			Sprites.oto_koy(o[0], o[1])
 			if Sprites._oto_doku.has(o[0]):
 				_sicak.append(Sprites._oto_doku[o[0]])
+		CizHD.hazir.erase(o[1])
 	if _bekleyen.is_empty() and _oto_sira.is_empty() and not _orgu_sira.is_empty():
 		var g: Array = _orgu_sira.pop_back()
 		IskeletSerit.isit(g[0], g[1])
@@ -188,8 +198,21 @@ func _exit_tree() -> void:
 	for y in _bekleyen:
 		ResourceLoader.load_threaded_get(y)
 	_bekleyen.clear()
+	_sirayi_bosalt()
 	ornek = null
 	bitti = false
+
+
+static func _isle(o: Array) -> void:
+	o[2] = CizHD.isle(o[1])
+
+
+func _sirayi_bosalt() -> void:
+	for o in _oto_sira:
+		if o.size() == 4:
+			WorkerThreadPool.wait_for_task_completion(o[3])
+	_oto_sira.clear()
+	CizHD.hazir.clear()
 
 
 func _birak() -> void:
@@ -197,7 +220,7 @@ func _birak() -> void:
 	_sicak.clear()
 	_sicak_s.texture = null
 	tutulan.clear()
-	_oto_sira.clear()
+	_sirayi_bosalt()
 	_orgu_sira.clear()
 	Serit._cache.clear()
 	Sprites._hd16_doku.clear()
@@ -206,6 +229,8 @@ func _birak() -> void:
 
 func _bolum_yukle(turler: Array) -> void:
 	_birak()
+	if "yumurta" in turler or "boss_yuruyen_kovan" in turler:      # içlerinden yengeç çıkar
+		turler.append("yengec")
 	var klasorler := {}
 	var gorulen := {}
 	for t in turler:
@@ -265,6 +290,8 @@ func _hd_bolum(turler: Array) -> Array[String]:
 		if Kahraman.LISTE.has(kim):
 			for ad in preload("res://oyun/oyuncu/hd_komando.gd").ATLAS.values():
 				l.append(Kahraman.atlas(kim, ad))
+				if kim == "kizil":
+					l.append(Kahraman.atlas(kim, ad + "_kilicsiz"))
 	var var_olan := {}
 	for a in tablo().aileler:
 		var_olan[a] = a in turler    # yaratıkların cins adı da türlerle birlikte gelir

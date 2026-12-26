@@ -123,6 +123,7 @@ var zafer_kadraji := false
 var god_mode := false
 var dusmansiz := false
 var tasinan := {}                   # önceki bölümden: can, silah, puan
+var _test_ust := 0.0                # test_x zemini bu yükseklikten aşağı aranır (katlı bölümlerde patronun katı)
 var test_x := -1.0                  # --x: kameranın sol kenarı buradan başlar
 var egitim := false                 # eğitim görevleri gösterilsin mi (main karar verir)
 var ipucu := ""                     # bölüm başlayınca bir kez gösterilen ipucu
@@ -370,7 +371,13 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 	for tur_ in ON_YUKLE:
 		DusmanKatalogu.betik(tur_)
 	# v5.53: bölümün patron / düşman dokuları (yalnız kullanılan türlerin klasörleri).
-	OnYukleyici.bolum_icin(_yerler.map(func(y): return y.tur if y.tur != "yaratik" else DusmanKatalogu.betik("yaratik").AD[clampi(int(y.attrs) & 15, 0, 9)]))
+	var cins: Array = DusmanKatalogu.betik("yaratik").AD
+	var turler := _yerler.map(func(y): return y.tur if y.tur != "yaratik" else cins[clampi(int(y.attrs) & 15, 0, 9)])
+	if bolum_no >= Dusman.BULASIK_BOLUM and bolum_no < Hikaye.perde_bas(3):      # ele geçirilmiş makinelerden çıkacak yaratıklar da baştan yüklenir
+		for t in Dusman.BULASIK:
+			if t in turler:
+				turler.append(cins[Dusman.BULASIK[t][0]])
+	OnYukleyici.bolum_icin(turler)
 	var patronlu := _yerler.any(func(y): return y.tur.begins_with("boss_"))
 	if end_x <= 0.0 and not patronlu:
 		end_x = level_size.x - 96.0
@@ -381,15 +388,16 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 		for y in _yerler:
 			if y.tur.begins_with(on_ek):
 				test_x = maxf(0.0, y.pos.x - VIEW.x - 24.0)
-				if meydan.id=="tur":
+				if meydan.id in ["tur", "idman"]:
 					test_x = maxf(0.0,y.pos.x-VIEW.x+50.)
+					_test_ust = maxf(0.0, y.pos.y - 120.0)
 					# Nehirde tekne iskelede bekler, iki oyuncu da kıyıda doğar.
 					for kisim in tekne_tanim.split(" ",false):
 						if kisim.begins_with("dur:"):
 							_maraton_iskele = float(kisim.get_slice(":",1))*16.
 							test_x = maxf(test_x,_maraton_iskele-32.)
 					for diger in _yerler:
-						if not diger.tur.begins_with("boss_") and diger.tur not in MEKANIK:
+						if not diger.tur.begins_with(on_ek) and diger.tur not in MEKANIK:
 							diger.oldu = true
 				break
 	elif not meydan.is_empty() and int(meydan.bas) > 0:
@@ -439,7 +447,10 @@ func _ready() -> void:
 	# PlayerStart eski oyuncu kökünde (ayağın 18 px üstü)
 	var bas := _baslangic
 	if test_x >= 0.0:
-		bas = Vector2(test_x + 72.0, fizik.zemin_y(test_x + 72.0, 0.0) - 18.0 - 2.0)
+		for f in _bayraklar:      # devam: bayrağın kendi katı (26. bölümün kuyusunda üstteki kaya bulunuyordu)
+			if absf(f.x - test_x - 72.0) < 1.0:
+				_test_ust = maxf(0.0, f.sprite.position.y - 24.0)
+		bas = Vector2(test_x + 72.0, fizik.zemin_y(test_x + 72.0, _test_ust) - 18.0 - 2.0)
 	if tekne_tanim != "":
 		_nehir_kur(bas)
 		bas.y = tekne.global_position.y - 18.0 - 2.0
@@ -450,6 +461,11 @@ func _ready() -> void:
 	kamera.make_current()
 	puan = int(tasinan.get("score", 0))
 	bas_puan = puan
+	var ist: Dictionary = tasinan.get("ist", {})      # DEVAM ET: bölümün kontrol noktasına kadarki sayıları
+	for a in SAYILAR:
+		if ist.has(a):
+			set(a, ist[a])
+	_onceki_sure = ist.get("sure", 0)
 	for i in girdiler.size():
 		var o := Oyuncu.new()
 		o.no = i + 1
@@ -514,7 +530,7 @@ func _ready() -> void:
 	if tema == "tren":
 		var tv := TrenVagon.new()
 		add_child(tv)
-		move_child(tv, tiles.get_index() + 1)
+		move_child(tv, aktorler.get_index())      # HD zeminin de üstünde
 		tv.kur(self)
 	# hava: birden çok tür ";" ile ("yaprak 0:92; yagmur 92:168")
 	for tanim in hava.split(";", false):
@@ -540,6 +556,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	Skor.oyunu_say(istatistik(), tasinan.get("ist", {}))
 	if aktif == self:
 		Ses.studyo.ortam(0,16)
 	if donma_log:
@@ -669,7 +686,7 @@ func _physics_process(delta: float) -> void:
 			elif not duraklatildi and not oyuncular[i].oyunda():
 				_can_odunc(oyuncular[i])
 		elif duraklatildi and g.yeni_basildi(Girdi.SELECT):
-			mola_bitir(true)
+			mola_bitir("menu")
 			return
 	if duraklatildi:
 		return
@@ -870,8 +887,30 @@ func meydan_bitir(basari: bool, neden := "") -> void:
 
 
 ## Oyuncu vuruldu (test botu raporu).
+## 12.64 YARDIM: hikâyede aynı yerde üç kez düşen oyuncu bir fazla kalp ve uzun korumayla doğar (KOLAY ve NORMAL). Dizi Main'indir:
+## devam edince de sürer, bölüm değişince boşalır. null: bu oyunda yardım yok.
+var olum_yerleri = null
+var dusuren := []             # [ad, öğüt]: son ölümün sebebi (DusmanDosyasi)
+var _sebepler := []
+
+## Aynı düşmana arka arkaya iki kez düşene doğarken öğüt gösterilir.
+func ogut() -> String:
+	return dusuren[1] if not dusuren.is_empty() and _sebepler.size() > 1 and _sebepler[-1] == _sebepler[-2] else ""
+
+
+func takildi() -> bool:
+	return olum_yerleri != null and Ayar.zorluk != Ayar.ZOR and not Ayar.tek_vurus and not olum_yerleri.is_empty() \
+		and olum_yerleri.filter(func(x): return absf(x - olum_yerleri.back()) < 200.0).size() >= 3
+
+
 func oyuncu_vuruldu(o, sebep: String, olumcul: bool) -> void:
 	vurulma += 1
+	if olumcul:
+		dusuren = DusmanDosyasi.bilgi(sebep, bolum_no)
+		_sebepler.append(sebep.get_slice(":", 0))
+		Skor.dustu(sebep, bolum_no)
+	if olumcul and olum_yerleri != null:
+		olum_yerleri.append(o.global_position.x)
 	if is_instance_valid(patron) and patron is PatronTemel and patron.evre == 1:
 		patron.isabet_etti()
 	carpan = 1.0    # ARCADE: vurulunca çarpan x1'e döner
@@ -900,21 +939,21 @@ func isinla(nokta: Vector2, o = null) -> void:
 	kamera.baslat(Vector2(nokta.x - Kamera.TAKIP_X, nokta.y - 18.0 - Kamera.UST))
 
 
-## Mola menüsünün düğmesi: devam, foto, menu
+## Mola menüsünün düğmesi: devam, yeniden, foto, menu
 func mola_sec(id: String) -> void:
 	if id == "foto":
 		FotoModu.ac(get_viewport().get_parent(), self)
 	else:
-		mola_bitir(id == "menu")
+		mola_bitir("" if id == "devam" else id)
 
 
-func mola_bitir(menuye: bool) -> void:
+func mola_bitir(sonuc := "") -> void:
 	if tamam or not duraklatildi:
 		return
 	duraklat(false)
-	if menuye:
+	if sonuc != "":      # menu ya da yeniden
 		tamam = true
-		bitti.emit("menu")
+		bitti.emit(sonuc)
 
 
 func duraklat(acik: bool) -> void:
@@ -979,6 +1018,18 @@ func sonraki_icin() -> Dictionary:
 	return out
 
 
+const SAYILAR := ["bas_puan", "olum", "oldurulen", "atis", "isabet", "vurulma", "dogan", "nehre_dusme", "oyuncu_ist"]
+var _onceki_sure := 0
+
+## DEVAM ET için: taşınanlar ve bölümün buraya kadarki sayıları.
+func burasi_icin() -> Dictionary:
+	var out := sonraki_icin()
+	out.ist = {"sure": _onceki_sure + frame}
+	for a in SAYILAR:
+		out.ist[a] = get(a).duplicate(true) if get(a) is Dictionary else get(a)
+	return out
+
+
 ## v5.5: patronla dövüşüldü ve o sırada hiç vurulmadı mı?
 func patron_hasarsiz() -> bool:
 	return _patron_vurulma >= 0 and vurulma == _patron_vurulma
@@ -998,7 +1049,7 @@ func oyuncu_say(no: int, anahtar: String) -> void:
 
 ## Bölüm sonu ekranının sayıları.
 func istatistik() -> Dictionary:
-	return {"oyuncular": oyuncu_ist.duplicate(true), "puan": puan - bas_puan, "sure": frame, "olum": olum, "oldurulen": oldurulen,
+	return {"oyuncular": oyuncu_ist.duplicate(true), "puan": puan - bas_puan, "sure": _onceki_sure + frame, "olum": olum, "oldurulen": oldurulen,
 		"atis": atis, "isabet": isabet, "vurulma": vurulma, "dogan": dogan,
 		# hedef süre: bölümün genişliğine göre (kare)
 		"hedef": int((level_size.x / 16.0 * 0.5 + 60.0) * 60.0)}
@@ -1081,6 +1132,8 @@ func cephe_kapali(kim, hedef: Vector2) -> bool:
 func ates_sirasi(kim, bomba := false) -> bool:
 	if not bomba and kim is Dusman:
 		var rakip = kim.en_yakin_oyuncu()
+		if rakip and rakip.dm.ad == "merdiven" and Ayar.zorluk != Ayar.ZOR:
+			return false      # tırmanan oyuncu kendini savunamaz
 		if rakip and cephe_kapali(kim,kim.hedef_noktasi(rakip)):
 			return false
 	if _kayip_say != olum:

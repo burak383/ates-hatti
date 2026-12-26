@@ -20,6 +20,17 @@ uniform float vinyet = 0.21;
 uniform float doygunluk = 1.08;
 uniform float kontrast = 1.025;
 
+uniform int goz = 0;                        // 12.68 RENK GÖRÜŞÜ: 1 kırmızı, 2 yeşil, 3 mavi zayıf
+
+// Machado (2009) ile gözün göremediği renk farkı bulunur, görebildiği kanallara taşınır.
+vec3 renk_gorusu(vec3 c) {
+	mat3 m = goz == 1 ? mat3(vec3(0.152, 0.115, -0.004), vec3(1.053, 0.786, -0.048), vec3(-0.205, 0.099, 1.052))
+		: goz == 2 ? mat3(vec3(0.367, 0.280, -0.012), vec3(0.861, 0.673, 0.043), vec3(-0.228, 0.047, 0.969))
+		: mat3(vec3(1.256, -0.078, 0.005), vec3(-0.077, 0.931, 0.691), vec3(-0.179, 0.148, 0.304));
+	vec3 f = c - m * c;
+	return clamp(c + (goz == 3 ? vec3(f.r + 0.7 * f.b, f.g + 0.7 * f.b, 0.0) : vec3(0.0, f.g + 0.7 * f.r, f.b + 0.7 * f.r)), 0.0, 1.0);
+}
+
 const vec2 YON0[8] = vec2[8](vec2(1.0000, 0.0000), vec2(0.7071, 0.7071), vec2(0.0000, 1.0000), vec2(-0.7071, 0.7071), vec2(-1.0000, 0.0000), vec2(-0.7071, -0.7071), vec2(-0.0000, -1.0000), vec2(0.7071, -0.7071));
 const vec2 YON1[8] = vec2[8](vec2(0.9249, 0.3802), vec2(0.3852, 0.9228), vec2(-0.3802, 0.9249), vec2(-0.9228, 0.3852), vec2(-0.9249, -0.3802), vec2(-0.3852, -0.9228), vec2(0.3802, -0.9249), vec2(0.9228, -0.3852));
 
@@ -95,5 +106,6 @@ void fragment() {
 		c *= 1.0 - vinyet * efekt * smoothstep(0.45, 1.05, d);
 		renk.rgb = c;
 	}
+	if (goz > 0) renk.rgb = renk_gorusu(renk.rgb);
 	COLOR = renk;
 }

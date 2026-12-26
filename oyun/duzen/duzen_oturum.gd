@@ -34,7 +34,7 @@ class Bekci extends Node:
 	func _physics_process(_dt: float) -> void:
 		var d = get_parent()
 		if d.duraklatildi and not d.tamam:
-			d.mola_bitir(true)
+			d.mola_bitir("menu")
 
 
 static func ac(main) -> void:

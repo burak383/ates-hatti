@@ -71,7 +71,7 @@ func _ready() -> void:
 	fm.shader = preload("res://game/hd_manzara.gdshader")
 	_fon.material = fm
 	add_child(_fon)
-	cfg.load(KAYIT)
+	cfg = Kayit.cfg_yukle(KAYIT)
 	for i in 11:
 		var y := Yazi.new()
 		y.hiza = Yazi.Hiza.ORTA
@@ -275,7 +275,7 @@ func _adim(b: int, top: int, yeni: int) -> void:
 		puan += can*250+1000
 		if puan>_rekor() and not Kayit.yazma_kapali():
 			cfg.set_value("ikili" if iki else "tek",str(bolum),puan)
-			cfg.save(KAYIT)
+			Kayit.cfg_kaydet(cfg, KAYIT)
 		_gec(ZAFER)
 		Ses.play("power_up")
 	else:

@@ -45,6 +45,7 @@ func _imza(kok: String) -> bool:
 		f.store_string(bozuk)
 		f.close()
 		ok = ok and not Kayit.guvenli(Kayit.cfg_yukle(yol)) and not Kayit.cfg_yukle(yol).get_sections().is_empty()
+	ok = ok and Kayit._nesneli("a=Object(GDScript)") and Kayit._nesneli('[x]\nb=[1, Resource ("res://a.gd")]') and not Kayit._nesneli('ad="Object(1) \\" Resource("')
 	var g := FileAccess.open(kok+"/baska.cfg",FileAccess.WRITE)
 	g.store_string(metin)
 	g.close()

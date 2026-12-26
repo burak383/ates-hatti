@@ -87,6 +87,10 @@ def meydanlar():
     return z
 def tur():
     z = ufuk(13, .3, .55); koy(z, patron('karakoncolos'), 430, 190, 600, .55, (KZ, 1)); koy(z, patron('son_muhafiz', ters=True), 450, 860, 600, .55, (M, -1)); parla(z, 520, 260, 420, (.35, .15, .9), .55); koy(z, patron('demir_zihin'), 560, 525, 612, .95, (KZ, 1)); return z
+def idman():
+    z = ufuk(2, .4, .5); parla(z, 700, 300, 480, (.2, .4, 1), .6); koy(z, patron('komiser', ters=True), 470, 720, 604, .9, (KZ, -1)); koy(z, asker('mavi', True), 440, 270, 606, 1.0, (T, 1))
+    for r in (150, 105): halka(z, 700, 330, r, (.3, .5, 1), 7)
+    return z
 def savun():
     im = cv2.imread(K+'hikaye/giris_ordu.jpg'); h, w = im.shape[:2]; en = int(h*W/H); z = cv2.resize(im[:, w-en-260:w-260], (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32)/255*.9
     koy(z, asker('yesil', True), 380, 210, 610, 1.0, (KZ, 1)); alev(z, 408, 308, 110); mermi(z, 690, 308, 80); return z

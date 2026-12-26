@@ -40,6 +40,7 @@ func calis(a: PackedStringArray) -> String:
 	Ayar.acik_bolum = 21
 	l.bolum = 3
 	if yol in ["lan", "yalniz-ev", "yalniz-konuk"]:
+		l.yerel_ag()
 		if rol == "ev":
 			l.isim.text = "Bozkır"
 			l.parola.text = "Deneme-235"

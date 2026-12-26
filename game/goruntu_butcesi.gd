@@ -30,7 +30,7 @@ func karar(fps: float, hedef: float, kalite: int, tavan: int) -> int:
 	return kalite
 
 func izle(aktif: bool) -> void:
-	if not aktif or not Ayar.uyarlanir or Ayar.pil or DisplayServer.get_name() == "headless":
+	if not aktif or not Ayar.uyarlanir or Ayar.pil or EkranHizi.kis_suruyor() or DisplayServer.get_name() == "headless":
 		if zaman != 0:
 			sifirla()
 		return

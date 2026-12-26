@@ -70,7 +70,7 @@ var _kukredi := false
 ## Bir silah: ad, can (zorluğun patron_can'ı ile çarpılır), resimdeki kutu
 ## ve namlu.
 func parca(ad: String, can_: int, r: Rect2, agiz := Vector2(-1, -1)) -> PatronParcasi:
-	var k := float(Ayar.d("patron_can"))
+	var k := can_kati()
 	# ikinci aşamada yeniden karşılaşılan bir ara patron orada daha sağlam
 	if dunya and dunya.bolum_no >= 12 and "/ara_" in get_script().resource_path:
 		k *= 1.6

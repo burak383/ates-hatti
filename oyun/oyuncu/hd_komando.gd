@@ -10,6 +10,7 @@ var kim:=""
 ## Atlas harfi -> dosya; kahramanın kendi çizimi Kahraman.atlas ile seçilir.
 const ATLAS := {"k": "komando", "a": "kosu10", "n": "nisan12", "t": "tirman05"}
 var kare := ""       # çizilen karenin adı (harf + sıra)
+var kilic_elde := false
 var _atlas := {}     # harf -> [doku, malzeme]; atılma izi kendi atlasının malzemesini tutar
 
 # Hücre sınırları, ayak çapası ve hedef boy. Atlasın kenar boşlukları çizilmez.
@@ -40,7 +41,10 @@ func _doku(harf: String, n: int) -> Texture2D:
 		m.shader = preload("res://oyun/oyuncu/hd_komando.gdshader")
 		Gorunum.giydir(m, "cizim" if Kahraman.LISTE.has(kim) else kim)
 		_atlas[harf] = [load(Kahraman.atlas(kim, ATLAS[harf])), m]
+		if kim == "kizil":
+			m.set_shader_parameter("kilicsiz", load(Kahraman.atlas(kim, ATLAS[harf] + "_kilicsiz")))
 	material = _atlas[harf][1]
+	material.set_shader_parameter("kilic_yok", kilic_elde)
 	return _atlas[harf][0]
 
 
@@ -118,6 +122,7 @@ func _ready()->void:
 
 func pose(o,anahtar:String,kos:bool,faz:int,renk:Color,adim:int = -1)->void:
 	giy(Gorunum.secili(o.no))
+	kilic_elde = kim == "kizil" and o.get("dipcik_son") != null and o.dunya.frame - o.dipcik_son < KilicSavur.SURE
 	# Kalkan ve silah efekti eski paletin renk çarpanlarını taşır.
 	# HD zırhın portre tonunu koru, yalnız parlaklığı değiştir.
 	var parlak := clampf(renk.v, 1.0, 1.18)

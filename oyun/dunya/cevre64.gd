@@ -260,7 +260,7 @@ func _karo_sayfa(k: TileMapLayer) -> Texture2D:
 	return _sayfalar[yol]
 
 
-## Sıvının ortalama rengi (derin karodan); satır satır ton atlaması olmasın.
+## Sıvının (duvarın) ortalama rengi (derin karodan); satır satır ton atlaması olmasın.
 static func _sivi_tonu(k: TileMapLayer, adlar: Array) -> Color:
 	var kaynak := k.tile_set.get_source(k.tile_set.get_source_id(0)) as TileSetAtlasSource
 	var im := kaynak.texture.get_image()
@@ -301,13 +301,17 @@ func _duvar() -> void:
 		if Rect2i(0, 0, d.gw, d.gh).has_point(c):
 			var v: TileData = arka.get_cell_tile_data(c)
 			var kapi := v != null and str(v.get_custom_data("ad")).begins_with("kapi")
-			im.set_pixelv(c, Color(0.5, 0, 0) if arka.get_cell_atlas_coords(c) in buyuk else (Color(0.85, 0, 0) if kapi else Color.WHITE))
+			var ad := str(v.get_custom_data("ad")) if v else ""
+			im.set_pixelv(c, Color(0.5, 0, 0) if arka.get_cell_atlas_coords(c) in buyuk or (ad == "duvar" and buyuk.is_empty()) else Color(0.65, 0, 0) if ad == "duvar_izgara" else Color(0.85, 0, 0) if kapi else Color.WHITE)
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://oyun/dunya/duvar64.gdshader")
 	m.set_shader_parameter("hucreler", ImageTexture.create_from_image(im))
 	m.set_shader_parameter("karo", _karo_sayfa(arka))
-	if not buyuk.is_empty():
-		m.set_shader_parameter("doku", ImageTexture.create_from_image(load("res://assets/hd/karo/%s_duvar_doku.webp" % d.tema)))
+	var ton := _sivi_tonu(arka, ["duvar"])      # ortak taş ve sac duvar gri çizilidir, temanın kendi duvar rengine boyanır
+	m.set_shader_parameter("ton", ton)
+	m.set_shader_parameter("ortak", 1.0 if buyuk.is_empty() else 0.0)
+	m.set_shader_parameter("doku", CizHD.doku(load("res://assets/hd/karo/%s_duvar_doku.webp" % (d.tema if not buyuk.is_empty() else ("metal" if d.tema in SANAYI else "tas")))))
+	m.set_shader_parameter("izgara", CizHD.doku(preload("res://assets/hd/karo/izgara.webp")))
 	m.set_shader_parameter("kayma", arka.position)
 	arka.material = m
 
@@ -571,6 +575,7 @@ func _bitki(ad:String,p:Vector2,b:Vector2) -> void:
 func _bol(i:int) -> void:
 	var on := Ag.new()
 	var tas := Ag.new()
+	var kiris := Kiris.new()
 	var f = d.fizik
 	for s in dogal_suslar:
 		var b:Vector2 = s.region_rect.size
@@ -627,8 +632,9 @@ func _bol(i:int) -> void:
 				derin = 0.
 				derin_sag = 0.
 				continue
-			if k!=1:
-				alan.set_pixel(x,y,Color.WHITE)
+			alan.set_pixel(x,y,Color.WHITE)
+			if k==1:
+				kiris.yer.append(Vector2(x*16.,y*16.+FizikKurucu.YUZEY))
 			var celik:bool = metal or ad.begins_with("metal") or ad.begins_with("k2_") or ad.begins_with("k3_") or k==1
 			var yy:float = y*16.+FizikKurucu.YUZEY
 			var sol:float = y*16.+FizikKurucu.EGIM_SOL[k-6] if k>=6 else yy
@@ -643,6 +649,12 @@ func _bol(i:int) -> void:
 				_cim(on,Vector2(x*16.,sol),(sag-sol)/16.,x*271+y*5)
 			derin = ds+alt-sol if k!=1 else 0.
 			derin_sag = dg+alt-sag if k!=1 else 0.
+	if kiris.yer:
+		kiris.ahsap = d.tema in ["gunbatimi","orman"]
+		kiris.ton = Color(palet[1])
+		add_child(kiris)
+	else:
+		kiris.free()
 	tas.goster(self,zemin)
 	on.goster(self,yaprak)
 
@@ -680,6 +692,34 @@ func _dekor_koy(tur:String, ayak:Vector2) -> void:
 	# Aynı yerde birden çok karo olsa da tek nesne.
 	s.flip_h = int(ayak.x/16.)%2==1 and ad in ["cali","cali_kuru","kaya","tas"]
 	add_child(s)
+
+## İnce geçidin altı: metalde kafes kiriş, ahşapta tahta başları.
+class Kiris extends Node2D:
+	var yer := PackedVector2Array()
+	var ahsap := false
+	var ton: Color
+
+	func _draw() -> void:
+		var koyu := Color(0.05,0.045,0.08)
+		var ust := Color("8a5f3a") if ahsap else ton.lerp(Color("8a8fa6"),.45)
+		var alt := ust.darkened(.62)
+		for p in yer:
+			if ahsap:
+				CizHD.levha(self,Rect2(p.x-.1,p.y+4.2,16.2,1.6),alt,alt.darkened(.4),.1,koyu,0.)
+				for x in [2.2,10.2]:
+					CizHD.levha(self,Rect2(p.x+x,p.y+4.4,3.6,3.2),ust,alt,.8,koyu,.4)
+					draw_arc(p+Vector2(x+1.8,6.0),.75,0.,TAU,14,Color(alt,.8),.3,true)
+				continue
+			for x in [0.,8.]:
+				var a := p+Vector2(x,4.4)
+				for uc in [[a,a+Vector2(4,4.6)],[a+Vector2(4,4.6),a+Vector2(8,0)]]:
+					draw_line(uc[0],uc[1],koyu,1.7,true)
+					draw_line(uc[0],uc[1],ust.darkened(.25),.9,true)
+			CizHD.levha(self,Rect2(p.x-.1,p.y+8.2,16.2,1.9),ust,alt,.1,koyu,0.)
+			draw_line(p+Vector2(-.1,10.1),p+Vector2(16.1,10.1),koyu,.5,true)
+			for x in [4.,12.]:
+				CizHD.pul(self,p+Vector2(x,9.1),.6,ust.lightened(.3))
+
 
 # Görsel katman, 2x2 karonun çarpışma ve yerleşim verilerine dokunmaz.
 class Sandik14 extends Node2D:

@@ -99,7 +99,7 @@ var dugme_yerleri: Dictionary = {}
 var dokunmatik_boyut := 100     # % (60-130)
 # Hareket hızı fizik kare hızından bağımsızdır.
 var seri_kosu := true
-var sabit_kol := false
+var sabit_kol := true              # 12.58: yön kolu yerinde durur, ilk dokunuş hemen yön verir
 var hassasiyet := 1
 var dokunma_titresim := 1          # 0 kapalı, 1 hafif, 2 güçlü
 var kaydir_ates := true
@@ -177,6 +177,8 @@ var donma := true
 ## v5.62: EKRAN HIZI 0 OTOMATİK / 1 60 / 2 90 / 3 120 (bkz. EkranHizi); FPS GÖSTER: kare süresi göstergesi (KareOlcer)
 var ekran_hizi := 0
 var fps_goster := false
+var renk_gorusu := 0           # 12.68: hd2d.gdshader `goz`: 0 normal, 1 kırmızı, 2 yeşil, 3 mavi zayıf
+var mermi_cerceve := false     # düşman mermisinin çevresinde siyah beyaz halka
 const SARSINTI_ADIM := 25
 const SARSINTI_VARSAYILAN := 50
 const FLAS_ADLARI := ["NORMAL", "AZALTILMIŞ", "KAPALI"]
@@ -197,6 +199,7 @@ static func _adim(db_value: float) -> int:
 ## v5.56: son kullanılan aygıt (klavye / Xbox / PlayStation / Switch) ipucu simgeleri için.
 func _input(e: InputEvent) -> void:
 	TusIpucu.olay(e)
+	Tuslar.olay(e)
 
 
 func _ready() -> void:
@@ -271,7 +274,7 @@ func _ready() -> void:
 		dokunmatik_boyut = clampi(int(cfg.get_value("ayar", "dokunmatik_boyut", dokunmatik_boyut)), 60, 130)
 		dokunmatik_alfa = clampi(int(cfg.get_value("ayar", "dokunmatik_alfa", dokunmatik_alfa)), 15, 80)
 		seri_kosu = bool(cfg.get_value("ayar", "seri_kosu", true))
-		sabit_kol = bool(cfg.get_value("ayar", "sabit_kol", false))
+		sabit_kol = bool(cfg.get_value("ayar", "kol_sabit", true))      # eski "sabit_kol" kaydı okunmaz: herkes sabit kolla başlar
 		dokunma_titresim = clampi(int(cfg.get_value("ayar", "dokunma_titresim", 1)), 0, 2)
 		hassasiyet = clampi(int(cfg.get_value("ayar", "hassasiyet", 1)), 0, 2)
 		oto_kos = bool(cfg.get_value("ayar","oto_kos",false))
@@ -322,6 +325,9 @@ func _ready() -> void:
 		donma = bool(cfg.get_value("ayar", "donma", donma))
 		ekran_hizi = clampi(int(cfg.get_value("ayar", "ekran_hizi", ekran_hizi)), 0, 3)
 		fps_goster = bool(cfg.get_value("ayar", "fps_goster", fps_goster))
+		renk_gorusu = clampi(int(cfg.get_value("ayar", "renk_gorusu", 0)), 0, 3)
+		mermi_cerceve = bool(cfg.get_value("ayar", "mermi_cerceve", false))
+	Tuslar.yukle(cfg.get_value("ayar", "tuslar", {}), cfg.get_value("ayar", "kol", {}))
 	# test options: --zorluk kolay|normal|zor, --karakter 0|1|2 (not saved)
 	var a := Kayit.arglar()      # v5.53: release'te hile bayrakları ayıklanır
 	if a.has("--klasik-tempo"):
@@ -441,7 +447,7 @@ func kaydet() -> bool:
 	cfg.set_value("ayar", "dokunmatik_boyut", dokunmatik_boyut)
 	cfg.set_value("ayar", "dokunmatik_alfa", dokunmatik_alfa)
 	cfg.set_value("ayar", "seri_kosu", seri_kosu)
-	cfg.set_value("ayar", "sabit_kol", sabit_kol)
+	cfg.set_value("ayar", "kol_sabit", sabit_kol)
 	cfg.set_value("ayar", "hassasiyet", hassasiyet)
 	cfg.set_value("ayar", "dokunma_titresim", dokunma_titresim)
 	cfg.set_value("ayar","oto_kos",oto_kos)
@@ -474,9 +480,14 @@ func kaydet() -> bool:
 	cfg.set_value("ayar", "arka_sakin", arka_sakin)
 	cfg.set_value("ayar", "isik_uyarisi_goruldu", isik_uyarisi_goruldu)
 	cfg.set_value("ayar", "titresim", titresim)
+	if Tuslar.degisti_mi():
+		cfg.set_value("ayar", "tuslar", Tuslar.klavye)
+		cfg.set_value("ayar", "kol", Tuslar.kol)
 	cfg.set_value("ayar", "donma", donma)
 	cfg.set_value("ayar", "ekran_hizi", ekran_hizi)
 	cfg.set_value("ayar", "fps_goster", fps_goster)
+	cfg.set_value("ayar", "renk_gorusu", renk_gorusu)
+	cfg.set_value("ayar", "mermi_cerceve", mermi_cerceve)
 	cfg.set_value("gorunum", "secim1", gorunum_kayit[0])
 	cfg.set_value("gorunum", "secim2", gorunum_kayit[1])
 	cfg.set_value("gorunum", "acik", gorunum_acik)

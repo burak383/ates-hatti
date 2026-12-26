@@ -71,7 +71,7 @@ func _draw()->void:
 	# Uzak ışık kolonları, orta düzlem tozu ve ön planda yansıyan camlar.
 	for i in 3:
 		var x := fposmod(i*181.-d.cam.x*.11,540.)-48.
-		draw_colored_polygon(PackedVector2Array([Vector2(x,0),Vector2(x+14,0),Vector2(x-22,200),Vector2(x-62,200)]),Color(a,.055))
+		draw_polygon(PackedVector2Array([Vector2(x,0),Vector2(x+14,0),Vector2(x-22,200),Vector2(x-62,200)]),PackedColorArray([Color(a,.075),Color(a,.075),Color(a,0.),Color(a,0.)]))
 	for i in (16 if Ayar.etkin_kalite()==0 else 42):
 		var z := .28 if i%2==0 else .73
 		var x := fposmod(i*87.-d.cam.x*z-an*z*.24,438.)-6.

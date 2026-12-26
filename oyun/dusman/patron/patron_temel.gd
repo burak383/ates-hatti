@@ -63,7 +63,6 @@ var frame := 0                  # alt sınıfların kendi kare sayaçları için
 var parcalar: Array = []        # vurulup parçalanan silahlar (PatronParcasi)
 # eski düşman tabanlı patronlardan kalan bayraklar (Faz 7'de sadeleşecek)
 var no_player_hit := true
-var bullets_pass := false
 var box := Rect2()
 var firing_delay := 0
 
@@ -84,11 +83,16 @@ var hp: int:
 var eski_tip := false            # eski düşman tabanlı patron (kendi isabet testleri var)
 
 
+## Zorluğun patron canı; iki kişi iki kat ateş ettiği için patron da dayanıklıdır (12.65).
+func can_kati() -> float:
+	return float(Ayar.d("patron_can")) * (1.6 if dunya.oyuncular.size() > 1 else 1.0)
+
+
 func kur() -> void:
 	patron = true
 	puan = 5000
 	_kur()
-	max_hp = maxi(8, roundi(hp_taban * float(Ayar.d("patron_can"))))
+	max_hp = maxi(8, roundi(hp_taban * can_kati()))
 	can.kur(max_hp)
 	kutular(0, Rect2(-1, -1, 2, 2), Rect2(-1, -1, 2, 2))
 	govde_kutu.monitorable = false
@@ -869,6 +873,7 @@ func _start_death() -> void:
 	# v5.44 başarım: 3+ silah parçalı patron, bütün parçaları yok edilerek öldü (SİLAHSIZLANDIRMA)
 	if parcalar.size() >= 3 and parcalar.all(func(q): return not q.canli()):
 		Skor.olay("silahsiz")
+	Skor.olay("patron")
 	DusenEsya.dusur(self)              # v5.43: ara patron kredi saçar / kask bırakır (boss_* hiçbir şey)
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	_olum_hissi()                      # v5.35: donma + flaş

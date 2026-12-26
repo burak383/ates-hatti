@@ -75,6 +75,7 @@ class Poz:
 	var bolge := ""
 	var hedef: Array[Vector2] = []
 	var namlu := Vector2.INF      # doluysa atış bu pozda buradan çıkar (uzanmış yumruğun ucu)
+	var yirt := 0.24             # örgünün yırtıldığı gerilme (gölgelendirici)
 	var bitisik := false         # elleri gövdesinin önünde: çizim ancak poza yakınken bozulmadan görünür
 
 
@@ -164,6 +165,7 @@ static func _derle(ad: String, j: Dictionary) -> Dictionary:
 			p.hedef.append(Vector2(h[0], h[1]))
 		p.resim = k.get("resim", pad)
 		p.bitisik = k.get("bitisik", false)
+		p.yirt = k.get("yirt", 0.24)
 		p.kes = Vector2(k.kopuk[0], k.kopuk[1]) if k.has("kopuk") else s.kopuk if k.has("kat") else Vector2.ZERO
 		if k.get("namlu") is float:          # hasar parçasının yeri (ağız)
 			p.namlu = p.hedef[k.namlu]
@@ -443,6 +445,7 @@ func _giydir(sira: int, resim: String) -> void:
 	m.material.set_shader_parameter("dogru", p.dogru)
 	m.material.set_shader_parameter("hucre", p.hucre)
 	m.material.set_shader_parameter("kopuk", p.kes)
+	m.material.set_shader_parameter("yirt", p.yirt)
 	m.material.set_shader_parameter("bir", p.hedef[0])
 	m.material.set_shader_parameter("iki", p.hedef[1])
 	m.material.set_shader_parameter("uc", p.hedef[-1])

@@ -149,7 +149,7 @@ func istek(yol:String,metot:=HTTPClient.METHOD_GET,veri=null) -> Dictionary:
 	if not await oturum():
 		return {"ok":false,"data":null,"code":0}
 	var url := taban+"/"+yol+".json?"+("ns=demo-ates830-default-rtdb&" if test else "")+"auth="+token.uri_encode()
-	if yol=="public":
+	if metot==HTTPClient.METHOD_GET and yol in ["public","lobi"]:
 		url += "&orderBy=%22at%22&limitToLast=30"
 	var r := await _http(url,metot,JSON.stringify(veri) if veri!=null else "")
 	if not r.ok:
@@ -184,6 +184,7 @@ func hesap_sil() -> bool:
 
 func _hesabi_kaldir() -> bool:
 	var kim := uid
+	await sil("lobi/"+kim)
 	# Dünya sıralamasındaki koşular ve bulut yedeği de silinir; uç hiç kurulmadıysa (404, 503) silinecek kayıt yoktur.
 	for uc in ["/kosu/sil","/yedek/sil"]:
 		if (not test or OS.get_cmdline_user_args().has("--sunucu-adres")) and not int((await Sunucu.istek(uc)).kod) in [200,404,503]:

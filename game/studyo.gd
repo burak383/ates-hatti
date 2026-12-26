@@ -79,6 +79,9 @@ func kur(kok: Node, a: AudioStreamPlayer, b: AudioStreamPlayer) -> void:
 	govde = _ornek(0)
 	cip = _ornek(1)
 	ikaz.stream = _ornek(2)
+	var sinir := AudioEffectHardLimiter.new()      # 12.69: müzik ve sekiz efekt üst üste binince ses kesilip çatırdardı
+	sinir.ceiling_db = -0.5
+	AudioServer.add_bus_effect(0, sinir)
 	hazir = true
 
 func ortam(n: int, bit: int) -> void:

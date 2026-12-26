@@ -60,6 +60,11 @@ func _denetle() -> void:
 	var ates: Vector2 = pad._kontrol.ates[0]
 	var zipla: Vector2 = pad._kontrol.zipla[0]
 	var atil: Vector2 = pad._kontrol.atil[0]
+	Ayar.sabit_kol = true
+	pad._bas(0, m + v * 1.3)
+	dene(Dokunmatik.bitler == Girdi.SAG, "sabit kolda dışarıdan ilk dokunuş hemen yön verir")
+	pad._birak(0)
+	Ayar.sabit_kol = false
 	pad._bas(0, m - v * 0.70)
 	dene(Dokunmatik.bitler == Girdi.SOL, "sol oka anında tepki")
 	pad._surukle(0, m - v * 0.31)

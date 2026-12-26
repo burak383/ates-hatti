@@ -11,8 +11,8 @@ pozlar (x, taban: çapa; kutu: hücre; nokta: eklemler, L ve R resmin iki yanı;
 elleri gövdesinin önünde; namlu: atışın çıktığı kemik ya da hedefin sırası; resim: başka pozun çizimi), iskelet (insan biçimli olmayanın kemikleri), ek (gövde dışı kemikler: silah, anten), es (eski iskelet karesindeki
 nokta -> dur çizimindeki yeri), dizi (oyundaki hareket adı -> [poz, geçiş, bekleme] sırası), dongu (başa dönen diziler), yuru.
 sabit: ayaklar dur pozundaki yerinde kalır, çizim eklemlerinden oraya bükülür. sil: çizimden çıkarılacak çokgen. yok: çizimde
-bulunmayan kemik. bolge: {kemik: çokgen} örgüde bu kemiğe ait yer. etki (pozda): örgü bu çizimde kemiklere bölünürken kullanılan genişlikler. otur: aci pozunda çizimin gövdesi bükülmez, bu kemikten yerine taşınır, yalnız bacaklar bükülür (yuksek: gövde o payda çizimin yüksekliğinde; havada: onlar da bükülmez; otur "yer": çizim olduğu yerde). al: otur'da yalnız bu kemikler çizimden alınır. yalniz: çizimin örgüsü yalnız bu kemiklere bağlanır. ton: false ise renk eşlenmez.
-sert: {kemik: [yarıçap, yukarı kayma]} ekseni çevresinde bükülmeyen parça. kati: örgü köşesi yalnız kendi kemiğiyle döner (true ya da kemik listesi). kopuk: [x, y] o çizimde kopuş çizgisi. ust: "aci"
+bulunmayan kemik. bolge: {kemik: çokgen} örgüde bu kemiğe ait yer. etki (pozda): örgü bu çizimde kemiklere bölünürken kullanılan genişlikler. otur: aci pozunda çizimin gövdesi bükülmez, bu kemikten yerine taşınır, yalnız bacaklar bükülür (yuksek: gövde o payda çizimin yüksekliğinde; havada: onlar da bükülmez; otur "yer": çizim olduğu yerde). al: otur'da yalnız bu kemikler çizimden alınır. yalniz: çizimin örgüsü yalnız bu kemiklere bağlanır. yerine (tabloda): {kemik: eş} 'al' çizimlerinde ayrı çizilmeyen kemik eşiyle birlikte gider. ton: false ise renk eşlenmez.
+sert: {kemik: [yarıçap, yukarı kayma]} ekseni çevresinde bükülmeyen parça. govde: [[elipsler: merkez, yarıçap], çokgen, dirsek yüksekliği] ilk kemiğin sınırı (hücre eni 480 sayılır), dışı öteki kemiklerin. kati: örgü köşesi yalnız kendi kemiğiyle döner (true ya da kemik listesi). kopuk: [x, y] o çizimde kopuş çizgisi. ust: "aci"
 pozunun belden yukarısı bu pozdan. Adının sonunda ~ olan dizi ve yuruyus, ilk parça koptuktan sonra oynar.
 
 12.38: tek çizimden kesilmiş kukla. dur pozunun "katman" listesi çizimi alttan üste parçalara böler:
@@ -84,7 +84,7 @@ def gri_ayikla(im):
     return np.dstack([renk.clip(0, 255), a * 255]).astype(np.uint8)
 
 
-def bolgele(c, eklem, etki, kemik, yer, yok=(), kati=False, sert={}, bolge={}):
+def bolgele(c, eklem, etki, kemik, yer, yok=(), kati=False, sert={}, bolge={}, govde=None):
     """Örgü köşelerinin kemikleri (harf dizisi). Uzaklık silüetin içinden ölçülür; koyu çizgi ve renk değişimi pahalıdır,
     böylece başın yanındaki el başa, bacağın önündeki kol bacağa karışmaz."""
     boy = np.float32(c.shape[1::-1]) / BIRIM
@@ -110,6 +110,24 @@ def bolgele(c, eklem, etki, kemik, yer, yok=(), kati=False, sert={}, bolge={}):
     en = np.argmin(uzak, 0)
     for ad, q in bolge.items():
         en[maske([[[2 * (x - yer[0]), 2 * (y - yer[1])] for x, y in q]], en.shape)] = kemik.index(ad)
+    if govde:                                        # elle verilen gövde sınırının dışında kalan her yer kollarındır
+        elips, cene, dirsek = govde
+        f = w / 480
+        m = np.zeros((h, w), np.uint8)
+        for x, y, rx, ry in elips:
+            cv2.ellipse(m, (int(x * f), int(y * f)), (int(rx * f), int(ry * f)), 0, 0, 360, 1, -1)
+        cv2.fillPoly(m, [np.int32(np.float32(cene) * f)], 1)
+        ks = [i for i, ad in enumerate(kemik) if ad not in yok and i]
+        en = np.where(m > 0, 0, np.array(ks)[np.argmin([uzak[i] for i in ks], 0)])
+        if dirsek:                                   # bu çizginin altında kıskacın iki ucu birlikte döner
+            for i in ks:
+                if kemik[i].startswith('kol'):
+                    en[int(dirsek * f):][en[int(dirsek * f):] == i] = kemik.index('pence' + kemik[i][3:])
+        bos = p[..., 3] <= 90                        # boş köşe en yakın parçayla gider
+        _, et = cv2.distanceTransformWithLabels(bos.astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        tab = np.zeros(et.max() + 1, int)
+        tab[et[~bos]] = en[~bos]
+        en = tab[et]
     nx, ny = np.ceil(boy / IZGARA).astype(int)
     x = np.clip(np.arange(nx + 1) * w / nx, 0, w - 1).astype(int)
     y = np.clip(np.arange(ny + 1) * h / ny, 0, h - 1).astype(int)
@@ -496,7 +514,9 @@ def main():
         c = esle(c, ton) if P.get('ton', True) else c
         c = cv2.copyMakeBorder(c, *[PAY * BIRIM] * 4, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
         poz[pad]['yer'] = [round(sol[0] - PAY, 3), round(sol[1] - PAY, 3)]
-        poz[pad]['bolge'] = bolgele(c, poz[pad]['eklem'], [P.get('etki', {}).get(k.split('_')[0], e) for k, e in zip(kemik, etki)], kemik, np.float32(poz[pad]['yer']), [k for k in kemik if k not in P['yalniz']] if 'yalniz' in P else P.get('yok', ()), P.get('kati', False), T.get('sert', {}), {k: [b(v) for v in q] for k, q in P.get('bolge', {}).items()})
+        poz[pad]['bolge'] = bolgele(c, poz[pad]['eklem'], [P.get('etki', {}).get(k.split('_')[0], e) for k, e in zip(kemik, etki)], kemik, np.float32(poz[pad]['yer']), [k for k in kemik if k not in P['yalniz']] if 'yalniz' in P else P.get('yok', ()), P.get('kati', False), T.get('sert', {}), {k: [b(v) for v in q] for k, q in P.get('bolge', {}).items()}, P.get('govde'))
+        if 'govde' in P:                # kollar gövdeden ayrı: aradaki örgü erken kopar
+            poz[pad]['yirt'] = 0.36
         hucre.append((pad, c))
     for pad, P in T['pozlar'].items():      # 'otur': çizim aci pozunun yerine oturur
         if 'otur' in P:
@@ -508,6 +528,9 @@ def main():
                     C['kuruldu'] = True
                     C['eklem'] = [c if k in P['al'] else [round(v - u, 2) for v, u in zip(e, kay)] for k, c, e in zip(kemik, C['eklem'], poz[pad]['eklem'])]
                 poz[pad].update(hedef=C['hedef'], eklem=[[round(v + u, 2) for v, u in zip(c, kay)] if k in P['al'] else e for k, c, e in zip(kemik, C['eklem'], poz[pad]['eklem'])])
+                for k, y in T.get('yerine', {}).items():
+                    for E in (C['eklem'], poz[pad]['eklem']):
+                        E[kemik.index(k)] = list(E[kemik.index(y)])
                 continue
             E = C['eklem'] if P['otur'] == 'yer' else oturt(C['eklem'], poz[pad]['eklem'], kemik, [] if P.get('havada') else ik, P['otur'], P.get('yuksek', 0))
             poz[pad].update(eklem=E, hedef=C['hedef'])
