@@ -441,14 +441,14 @@ func _olum_hissi() -> void:
 			Parcacik.vurus(p, yon, Isabet.ORGANIK, 10, 1.6)
 			# v5.54: canlı yaratık ölümü: yeşil asit sıçraması (yerde, kan değil)
 			EfektKare.oynat(dunya.efektler, p + Vector2(0, 10), "fx_asit", 8, 4, 0, false, Color(1, 1, 1, 0.95),
-				1.3 if buyuk else 1.0, false, randi() & 1 == 0)
+				1.3 if buyuk else 1.0, false, Parcacik.rng.randi() & 1 == 0)
 		else:
 			Parcacik.parca(p, yon, 12 if buyuk else 8, palet, guc)
 			Parcacik.kivilcim(p, yon, 7 if buyuk else 5, Color(1.0, 0.85, 0.5))
 			# v5.54: robot / makine ölümü: metal parçalanma sprite'ı (Parcacik.parca ile birlikte, ayna rastgele)
 			if tur not in ASKER_TUR:
 				EfektKare.oynat(dunya.efektler, p, "fx_kirik", 8, 3, 0, false, Color.WHITE,
-					1.3 if buyuk else 1.0, false, randi() & 1 == 0)
+					1.3 if buyuk else 1.0, false, Parcacik.rng.randi() & 1 == 0)
 		if tur in DUMANLI_TUR:
 			Parcacik.duman(p + Vector2(0, -4), 3 if buyuk else 2)
 			# v5.54: büyük (taret / örümcek bot / topçu) enkazı: siyah duman sütunu; küçük olanlar (dron) eski puf
@@ -461,7 +461,7 @@ func _olum_hissi() -> void:
 	else:
 		# klasik grafik: parçacık yok; birkaç küçük çarpma karesi saçılır
 		for i in (3 if buyuk else 2):
-			dunya.kivilcim(p + Vector2(randf_range(-9, 9), randf_range(-12, 6)))
+			dunya.kivilcim(p + Vector2(Parcacik.rng.randf_range(-9, 9), Parcacik.rng.randf_range(-12, 6)))
 
 
 # Ele geçirilmiş makinenin içinden Kovan yaratığı çıkar (dunya.dogur ile).

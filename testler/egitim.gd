@@ -56,5 +56,16 @@ func _denetle() -> void:
 	dene(iska == 1 and o.can.kalan == can0, "alıştırma mermisi can yakmaz")
 	dene(sure.get("sektir", 9999) < 700 and sure.get("sogut", 9999) < 900, "sektirme ve soğutma kendi süresinde")
 	dene(not o.tabanca.alistirma, "alıştırma kapanır")
+	await bekle(400)
+	dene(oyun.oyun_modu == "hikaye" and not is_instance_valid(d), "eğitim bitince alan kapanır, bölüme geçilir")
+	oyun.script_steps = []
+	Ayar.egitim_bitti = false
+	oyun._bolume_git(0)
+	await bekle(60)
+	dene(oyun.oyun_modu == "egitim" and oyun.dunya.meydan.id == "egitim", "ilk oyunda önce eğitim açılır")
+	dene(get_tree().get_nodes_in_group("dusman").is_empty(), "eğitimde düşman yok")
+	oyun.dunya.bitti.emit("yeniden")
+	await bekle(60)
+	dene(oyun.oyun_modu == "hikaye" and Ayar.egitim_bitti, "mola menüsünden atlanır")
 	print("EGITIM ", say - hata, "/", say, " hata=", hata)
 	get_tree().quit(1 if hata else 0)

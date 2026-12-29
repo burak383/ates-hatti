@@ -2,7 +2,7 @@ extends CanvasLayer
 # Yerel iki oyunculu tek görev. Ağdan nesne, kaynak veya RPC alınmaz.
 const PORT := 38721
 const BUL := 38722
-const SURUM := "AH1277"
+const SURUM := "AH1279"
 const TIPLER := ["komando","hayalet","muhendis","kizil"]
 const BOY := Vector2(858,442)
 const TURKUAZ := Color("5ce7ce")

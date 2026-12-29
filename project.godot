@@ -9,7 +9,7 @@ config/name="Line of Fire"
 config/name_localized={
 "tr": "Ateş Hattı"
 }
-config/version="12.77"
+config/version="12.80"
 config/description="Ateş Hattı - yandan kaydırmalı aksiyon oyunu"
 run/main_scene="res://game/ekran.tscn"
 config/features=PackedStringArray("4.8")

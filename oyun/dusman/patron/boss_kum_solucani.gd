@@ -48,6 +48,7 @@ var kafa: PatronParcasi
 
 func _kur() -> void:
 	boss_adi = "KUM SOLUCANI"
+	birikim = 0.4
 	son = true
 	puan = 18000
 	giris_tur = "yerinde"
@@ -319,7 +320,7 @@ func vur(miktar: int, b = null) -> bool:
 	for pp in parcalar:
 		if pp.canli() and kutu_dunya(kutu[pp]).has_point(b.global_position) and pos.y < floor_y + 10:
 			if not _acik(pp):
-				Isabet.sekme(dunya)
+				zirh_vur(miktar, b)
 				return true
 			dunya.ses("part_hit")
 			if pp.vur(miktar):
@@ -329,7 +330,7 @@ func vur(miktar: int, b = null) -> bool:
 	for i in HALKA:
 		var c := _halka_yeri(i)
 		if c.y < floor_y + 4 and c.distance_to(b.global_position) < 30.0:
-			Isabet.sekme(dunya)
+			zirh_vur(miktar, b)
 			return true
 	return false
 

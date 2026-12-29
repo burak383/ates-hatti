@@ -53,8 +53,8 @@ func _physics_process(_delta: float) -> void:
 	for g in _govde:
 		g.visible = HDIsik.hd()
 	if HDIsik.hd() and level and level.frame % 9 == 0 and not vagonlar.is_empty():
-		var v: Array = vagonlar[randi() % vagonlar.size()]
-		var tx := float(v[0] * 16 + 18) if randf() < 0.5 else float(v[1] * 16 - 10)
+		var v: Array = vagonlar[Parcacik.rng.randi() % vagonlar.size()]
+		var tx := float(v[0] * 16 + 18) if Parcacik.rng.randf() < 0.5 else float(v[1] * 16 - 10)
 		if absf(tx - level.cam.x - 213.0) < 240.0:
 			Parcacik.kivilcim(Vector2(tx, ALT * 16 + 14), Vector2(-1, -0.3), 3, Color(1.0, 0.8, 0.45))
 

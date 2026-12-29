@@ -283,10 +283,10 @@ func vur(miktar: int, b = null) -> bool:
 	elif not _vurus_govde().has_point(b.global_position):
 		return false
 	if h == null or evre != 1:
-		Isabet.sekme(dunya)        # armour plates
+		zirh_vur(miktar, b)        # armour plates
 		return true
 	dunya.ses("part_hit")
-	if h.vur(1):
+	if h.vur(miktar):
 		_parca_patladi(h)
 	hp = p_tufek.hp + p_siren.hp
 	return true

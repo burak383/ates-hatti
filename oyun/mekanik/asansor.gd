@@ -42,18 +42,18 @@ func adim() -> void:
 	if _bekle > 0:
 		_bekle -= 1
 		if _bekle == 0:
-			ses("lift")
+			motor_sesi("lift")
 	else:
 		position.y += HIZ * _yon
 		if position.y <= _tepe:
 			position.y = _tepe
 			_yon = 1.0
 			_bekle = BEKLE
-			ses("lift_stop")
+			motor_sesi("lift_stop")
 		elif position.y >= _alt:
 			position.y = _alt
 			_yon = -1.0
 			_bekle = BEKLE
-			ses("lift_stop")
+			motor_sesi("lift_stop")
 	_kablo.tepe = _tepe - position.y - 2.0
 	_kablo.queue_redraw()

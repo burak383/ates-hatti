@@ -12,6 +12,7 @@ const SATIRLAR := [
 	["%SON1%", "beyaz"], ["%SON2%", "beyaz"], ["", ""],
 	["%PUAN%", "sari"], ["%RUTBE%", "yesil"], ["", ""], ["", ""],
 	["YAPIM", "baslik2"],
+	["Volkan Türkman", "beyaz"], ["Burak Tüfekçi", "beyaz"], ["", ""],
 	["Oyun tasarımı, kod, bölümler, hikâye,", "soluk"],
 	["şarkıların ve çizimlerin çoğu", "soluk"],
 	["bu oyun için Godot 4 ile yapıldı.", "soluk"], ["", ""],

@@ -88,6 +88,68 @@ func can_kati() -> float:
 	return float(Ayar.d("patron_can")) * (1.6 if dunya.oyuncular.size() > 1 else 1.0)
 
 
+## 12.79: patronun canı en erken kaç saniyede biter [ara patron, bölüm sonu patronu]: güçlü silah patronu
+## birkaç saniyede bitirmesin. Süre canı değil hızı sınırlar; birikmiş pay (birikim) ilk atışları tam sayar.
+const EN_AZ_SURE := {Ayar.KOLAY: [6.0, 10.0], Ayar.NORMAL: [8.0, 13.0], Ayar.ZOR: [9.0, 15.0]}
+const SIZAN := 0.35             # zırha gelen merminin silahlara geçen payı
+var birikim := 0.15             # az görünen patronda (yer altına giren) yüksek
+var _pay := -1.0
+var _pay_kare := 0
+var _kesir := 0.0
+var _sizan := 0.0
+
+
+## Bu isabetin götüreceği can (tam sayı; artan kesir sonraki isabete kalır).
+func hasar_payi(n: int) -> int:
+	var tam := 0.0
+	for pp in parcalar:
+		tam += pp.max_hp
+	if tam <= 0.0:
+		tam = max_hp
+	var ara := "/ara_" in (get_script() as Script).resource_path
+	var hiz: float = tam / (EN_AZ_SURE[Ayar.zorluk][0 if ara else 1] * 60.0)
+	_pay = tam * birikim if _pay < 0.0 else minf(tam * birikim, _pay + hiz * (dunya.frame - _pay_kare))
+	_pay_kare = dunya.frame
+	var d := minf(n, _pay)
+	_pay -= d
+	_kesir += d
+	var sonuc := int(_kesir)
+	_kesir -= sonuc
+	return sonuc
+
+
+## Zırha ya da kırılmış parçaya gelen mermi seker ama boşa gitmez: bir payı en yakın silaha geçer.
+## Kapalı (kilitli) silahı bitiremez, onu ancak doğrudan isabet kırar.
+func zirh_vur(miktar: int, kaynak) -> void:
+	Isabet.sekme(dunya)
+	if not vurulabilir():
+		return
+	_sizan += miktar * SIZAN
+	if _sizan < 1.0:
+		return
+	var n := int(_sizan)
+	_sizan -= n
+	var yer: Vector2 = (kaynak.global_position if kaynak else pos) - pos
+	var h: PatronParcasi = null
+	for pp in parcalar:
+		if not pp.canli() or (h != null and _acik(h) and not _acik(pp)):
+			continue
+		if h == null or (_acik(pp) and not _acik(h)) or pp.position.distance_squared_to(yer) < h.position.distance_squared_to(yer):
+			h = pp
+	if h == null:
+		return
+	if not _acik(h):
+		n = mini(n, h.hp - 1)
+	if n > 0 and h.vur(n):
+		call("_parca_patladi", h)
+	if evre != 2:
+		hp = parcalar.reduce(func(a, pp): return a + pp.hp, 0)
+
+
+func _acik(_pp: PatronParcasi) -> bool:
+	return true
+
+
 func kur() -> void:
 	patron = true
 	puan = 5000
@@ -732,7 +794,7 @@ func vur(miktar: int, _kaynak = null) -> bool:
 		return false
 	dunya.ses(Isabet.ses_hasar(self))
 	if evre == 1:
-		hp -= miktar
+		hp -= hasar_payi(miktar)
 		if _parla_ara <= 0:    # v5.32: parlama kısmi ve sınırlı (Isabet)
 			_parla = Isabet.PARLA_KARE
 			_parla_ara = Isabet.PARLA_ARA

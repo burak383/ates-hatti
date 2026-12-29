@@ -30,7 +30,10 @@ const ISIT := ["res://oyun/dusman/patron/parca_parlama.gdshader", "res://oyun/du
 	"res://oyun/oyuncu/hd_komando.gdshader", "res://oyun/dusman/kabuk.gdshader", "res://oyun/dusman/bulasik.gdshader",
 	"res://oyun/dusman/patron/kaya_vurus.gdshader", "res://oyun/dunya/maske64.gdshader", "res://oyun/dunya/zemin64.gdshader",
 	"res://oyun/dunya/yaprak64.gdshader", "res://oyun/dunya/lav64.gdshader", "res://oyun/dunya/nehir64.gdshader",
-	"res://game/sahne/zirh13.gdshader", "res://game/sahne/zirh20.gdshader", "res://game/hd_manzara.gdshader"]
+	"res://game/sahne/zirh13.gdshader", "res://game/sahne/zirh20.gdshader", "res://game/hd_manzara.gdshader",
+	"res://game/serit_akis.gdshader", "res://game/poz_orgu.gdshader", "res://game/bit.gdshader",
+	"res://oyun/dunya/bitki_hd.gdshader", "res://oyun/dunya/duvar64.gdshader", "res://oyun/dunya/karanlik.gdshader",
+	"res://oyun/dusman/patron/isin.gdshader"]
 
 ## v12.20: her bölümde kullanılan HD atlaslar. İlk ateş / ölüm / patlama karesinde diskten okunup
 ## 20-60 ms takılıyordu; açılışta arka planda yüklenip bellekte kalır (yalnız HD görünümde).

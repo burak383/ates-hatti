@@ -42,6 +42,13 @@ func ac() -> void:
 	_bekle = 2
 
 
+# Simsiyah kalır (ac() gelene kadar); bölüm adı üstünde görünür.
+func tut() -> void:
+	_rect.color.a = 1.0
+	_rect.visible = true
+	_hedef = 1.0
+
+
 # Karartır. Perde zaten karaysa sinyal yine de gelsin diye ertelenmiş
 # (call_deferred) gönderilir; çağıran `await` ile bekliyor olabilir.
 func kapat() -> void:

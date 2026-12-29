@@ -65,11 +65,11 @@ const MASAUSTU := ["cozunurluk", "oran", "tamekran"]
 
 
 ## AYARLAR sayfasının sekmeleri: [kimlik, ad, satırlar]
-static func sekmeler(dokunmatik: bool, mobil: bool) -> Array:
+static func sekmeler(dokunmatik: bool, mobil: bool, molada := false) -> Array:
 	var goruntu := ["evren", "kalite", "grafik", "mermi", "ekranhizi", "cozunurluk", "oran", "tamekran", "olcek", "fpsgoster"]
 	if mobil:
 		goruntu = goruntu.filter(func(k: String) -> bool: return not k in MASAUSTU)
-	return [["oyun", "OYUN", ["dil", "egitim", "telsiz", "isi", "tempo", "dmermi", "tekvurus", "kayit"]],
+	return [["oyun", "OYUN", ["telsiz", "tempo", "dmermi"] if molada else ["dil", "egitim", "telsiz", "isi", "tempo", "dmermi", "tekvurus", "kayit"]],
 		["kontrol", "KONTROL", ["tuslar", "otoates", "titresim"] + (DOKUNMATIK if dokunmatik else [])],
 		["goruntu", "GÖRÜNTÜ", goruntu],
 		["ses", "SES", ["muzik", "efekt", "telses"]],

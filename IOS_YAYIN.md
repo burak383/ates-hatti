@@ -84,7 +84,7 @@ Codemagic derleme sayfasındaki kırmızı adımın günlüğünü (log) kopyala
 ## Mağaza ekran görüntüleri (v5.61)
 
 Oyun, her mağaza biçiminin GERÇEK çözünürlüğünde çizilir (Xvfb :99 + opengl3; büyütülmüş görüntü değil),
-YÜKSEK kalitede, eğitim / telsiz / ipucu kutusu olmadan. 8 an: `araclar/magaza/anlar.txt` (bölüm, `--x` ya da
+YÜKSEK kalitede, eğitim / telsiz / ipucu kutusu olmadan. 10 an: `araclar/magaza/anlar.txt` (bölüm, `--x` ya da
 `--patron-basi`, girdi, kare). Tek komut (yaklaşık 2 saat, yazılım GL; 2 çekirdekte yavaştır):
 
     bash araclar/magaza/magaza_goruntu.sh                      # -> /mnt/user-data/outputs/magaza_goruntuleri/<biçim>/NN.png + ../magaza_ozet.jpg

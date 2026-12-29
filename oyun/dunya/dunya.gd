@@ -118,6 +118,8 @@ var isabet := 0
 var oldurulen := 0
 var olum := 0
 var duraklatildi := false
+var ayarda := false                 # mola menüsünden AYARLAR açık: tuşlar oraya gider
+signal ayar_istendi
 var tamam := false
 var zafer_kadraji := false
 var god_mode := false
@@ -678,7 +680,7 @@ func _physics_process(delta: float) -> void:
 	_bot_us = Time.get_ticks_usec() - simdi
 	for i in oyuncular.size():
 		var g: Girdi = girdiler[i]
-		if FotoModu.aktif:
+		if FotoModu.aktif or ayarda:
 			continue
 		if g.yeni_basildi(Girdi.START):
 			if oyuncular[i].canli():
@@ -939,10 +941,12 @@ func isinla(nokta: Vector2, o = null) -> void:
 	kamera.baslat(Vector2(nokta.x - Kamera.TAKIP_X, nokta.y - 18.0 - Kamera.UST))
 
 
-## Mola menüsünün düğmesi: devam, yeniden, foto, menu
+## Mola menüsünün düğmesi: devam, yeniden, ayar, foto, menu
 func mola_sec(id: String) -> void:
 	if id == "foto":
 		FotoModu.ac(get_viewport().get_parent(), self)
+	elif id == "ayar":
+		ayar_istendi.emit()
 	else:
 		mola_bitir("" if id == "devam" else id)
 
@@ -1441,10 +1445,10 @@ func kivilcim(p: Vector2, renk := Color(1.0, 0.55, 0.3)) -> void:
 func _kivilcim_kare(p: Vector2, mavi := false) -> void:
 	# v5.54: kullanıcının yeni kıvılcımları: mavi enerji (kalkan sekmesi), turuncu (metal), toplamalı
 	if mavi and Sprites.has("fx_mavi_0"):
-		EfektKare.oynat(efektler, p, "fx_mavi", 6, 2, 3, true, Color.WHITE, 1.0, true, randi() & 1 == 0)
+		EfektKare.oynat(efektler, p, "fx_mavi", 6, 2, 3, true, Color.WHITE, 1.0, true, Parcacik.rng.randi() & 1 == 0)
 		return
 	if Sprites.has("fx_turuncu_0"):
-		EfektKare.oynat(efektler, p, "fx_turuncu", 6, 2, 3, true, Color.WHITE, 1.0, true, randi() & 1 == 0)
+		EfektKare.oynat(efektler, p, "fx_turuncu", 6, 2, 3, true, Color.WHITE, 1.0, true, Parcacik.rng.randi() & 1 == 0)
 		return
 	if Sprites.has("isabet_k_0"):
 		EfektKare.oynat(efektler, p, "isabet_k", 6, 1, 3, true)

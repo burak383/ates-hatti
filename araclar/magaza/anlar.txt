@@ -1,10 +1,13 @@
 # ad|bölüm|ek bayraklar|girdi (satırlar ; ile)|yakalama karesi
 # Mağaza görüntüsü anları (bkz. magaza_goruntu.sh). Girdi: "KARE TUŞ+TUŞ"; B = ateş, A = zıpla, RIGHT = sağa yürü.
-01|6|--patron-basi --silah H --seviye 3 --karakter muhendis|0 RIGHT;170 -;180 B|340
-02|21|--patron-basi --silah H --seviye 3|0 RIGHT;170 -;180 B|440
-03|9|--patron-basi --silah L --seviye 3 --karakter hayalet|0 RIGHT;170 -;180 B|340
-04|18|--patron-basi --silah R --seviye 3|0 RIGHT;170 -;180 B|340
-05|1|--kosu 3|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B;400 RIGHT+A+B;410 RIGHT+B;500 RIGHT+A+B;510 RIGHT+B;600 RIGHT+A+B;610 RIGHT+B;700 RIGHT+A+B;710 RIGHT+B|340
-06|17|--x 800 --silah L --seviye 3 --karakter kizil|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B;400 RIGHT+A+B;410 RIGHT+B;500 RIGHT+A+B;510 RIGHT+B;600 RIGHT+A+B;610 RIGHT+B;700 RIGHT+A+B;710 RIGHT+B|240
-07|10|--x 1800 --silah A --seviye 3|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B;400 RIGHT+A+B;410 RIGHT+B;500 RIGHT+A+B;510 RIGHT+B;600 RIGHT+A+B;610 RIGHT+B;700 RIGHT+A+B;710 RIGHT+B|540
-08|5|--patron-basi --silah H --seviye 3|0 RIGHT;170 -;180 B|840
+# App Store en çok 10, Google Play en çok 8 görüntü alır: en güçlüsü önce.
+01|21|--patron-basi --silah H --seviye 3|0 RIGHT;170 -;180 B|440
+02|9|--patron-basi --silah L --seviye 3 --karakter hayalet|0 RIGHT;170 -;180 B|340
+03|6|--patron-basi --silah H --seviye 3 --karakter muhendis|0 RIGHT;170 -;180 B|340
+04|22|--patron-basi --silah H --seviye 3 --karakter kizil|0 RIGHT;170 -;180 B|440
+05|10|--patron-basi --silah H --seviye 3 --karakter kamuflaj|0 RIGHT;150 -;160 B|400
+06|27|--patron-basi --silah L --seviye 3|0 RIGHT;170 -;180 B|440
+07|17|--x 800 --silah L --seviye 3 --karakter kizil|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B;400 RIGHT+A+B;410 RIGHT+B;500 RIGHT+A+B;510 RIGHT+B;600 RIGHT+A+B;610 RIGHT+B;700 RIGHT+A+B;710 RIGHT+B|240
+08|2|--x 795 --silah H --seviye 3|4 DOWN;7 -;12 DOWN;15 -;20 DOWN;23 -;28 DOWN;31 -;36 DOWN;39 -;44 DOWN;47 -;52 DOWN;55 -;60 DOWN;63 -;68 DOWN;71 -;75 LEFT+B;110 RIGHT+B|210
+09|1|--kosu 3|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B;400 RIGHT+A+B;410 RIGHT+B;500 RIGHT+A+B;510 RIGHT+B;600 RIGHT+A+B;610 RIGHT+B;700 RIGHT+A+B;710 RIGHT+B|340
+10|1|--x 200 --silah Y --seviye 3|0 RIGHT+B;100 RIGHT+A+B;110 RIGHT+B;200 RIGHT+A+B;210 RIGHT+B;300 RIGHT+A+B;310 RIGHT+B|330

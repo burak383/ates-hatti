@@ -41,7 +41,7 @@ static func parcala(dunya, p: Vector2, yon: Vector2, n := 12) -> void:
 		Parcacik.kivilcim(p, yon, 6, Color(1.0, 0.85, 0.5))
 	else:
 		for i in 3:
-			dunya.kivilcim(p + Vector2(randf_range(-9, 9), randf_range(-12, 6)))
+			dunya.kivilcim(p + Vector2(Parcacik.rng.randf_range(-9, 9), Parcacik.rng.randf_range(-12, 6)))
 
 
 ## `ana`nin üstünde birkaç saniye süren duman (kararmış gövde tüter).

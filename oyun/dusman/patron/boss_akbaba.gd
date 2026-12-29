@@ -452,10 +452,10 @@ func vur(miktar: int, b = null) -> bool:
 	elif not _dunya(GOVDE).has_point(b.global_position):
 		return false
 	if h == null or not _savasta():
-		Isabet.sekme(dunya)        # the armoured hull
+		zirh_vur(miktar, b)        # the armoured hull
 		return true
 	dunya.ses("part_hit")
-	if h.vur(1):
+	if h.vur(miktar):
 		_parca_patladi(h)
 	hp = 0
 	for pp in parcalar:

@@ -37,7 +37,7 @@ const ACTIONS := {
 const Sefer := preload("res://oyun/dunya/sefer.gd")
 const YanHat := preload("res://oyun/dunya/yan_hat.gd")
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v12.77"
+const SURUM := "v12.80"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var yerel
@@ -271,6 +271,8 @@ func _make_level() -> Node:
 		return Sefer.arena()
 	if oyun_modu=="meydan" and meydan_g.has("hat"):
 		return YanHat.bolum(meydan_g.hat)
+	if oyun_modu == "egitim":
+		return EgitimGorevleri.alan()
 	if oyun_modu == "kosu":
 		return kosu.sahne()
 	if oyun_modu=="duzen":
@@ -347,6 +349,7 @@ func _yer_ac() -> void:
 
 var dunya: Dunya = null
 var perde: Perde
+const BEKLEME_US := 4000000
 
 
 ## v5 motoru: bölümü yeniden yazılan motorda (oyun/) açar. Taşınan can /
@@ -361,6 +364,9 @@ func _yeni_motor() -> void:
 		_message_screen("BÖLÜM BULUNAMADI", "levels/bolum1.tscn yok")
 		return
 	var d: Dictionary = levels[level_i]
+	if args.has("egitim"):
+		args.erase("egitim")
+		oyun_modu = "egitim"
 	var sahne = _make_level()
 	if sahne == null:
 		_message_screen("BÖLÜM %d OKUNAMADI" % d.n, "bolum dosyasini kontrol et")
@@ -372,7 +378,7 @@ func _yeni_motor() -> void:
 	var urun := str(meydan_g.get("urun", "")) if oyun_modu == "meydan" else ""
 	Magaza.deneme = urun.trim_prefix("y_") if urun.begins_with("y_") else ""
 	Gorunum.deneme = urun.trim_prefix("g_") if urun.begins_with("g_") else ""
-	Magaza.etkin = not oyun_modu in ["meydan", "kosu"] and bot == null and not (yerel and yerel.acik)
+	Magaza.etkin = not oyun_modu in ["meydan", "kosu", "egitim"] and bot == null and not (yerel and yerel.acik)
 	Dunya.arac_etkin = bot == null
 	DusenEsya.etkin = bot == null          # v5.43: test botunda eşya düşmez (bot bozulmasın)
 	DusenEsya.test_modu = args.has("dusme-test")
@@ -399,6 +405,10 @@ func _yeni_motor() -> void:
 		dunya.tasinan = { }
 		dunya.meydan = meydan_g.duplicate(true)
 		dunya.meydan["gecen"] = seri_kare
+	elif oyun_modu == "egitim":
+		dunya.egitim = true
+		dunya.tasinan = {}
+		dunya.meydan = {"id": "egitim", "bas": 0, "hedef": "", "sure": [9999, 9999, 9999]}
 	elif oyun_modu == "kosu":
 		kosu.hazirla(dunya)
 	elif oyun_modu == "duzen":
@@ -409,14 +419,13 @@ func _yeni_motor() -> void:
 	elif resume.get("level", -1) == level_i and oyun_modu != "meydan":
 		dunya.test_x = float(resume.x) - 72.0
 	Gosterge.Mola12.yeniden = oyun_modu == "meydan" and not meydan_g.has("adet") and meydan_g.id != "dene" and not (yerel and yerel.acik)
+	Gosterge.Mola12.egitim = oyun_modu == "egitim"
 	dunya.kur(sahne, _iki_oyuncu(), [_read_input, _read_input2])
 	if DusenEsya.test_modu and bot == null:
 		DusenEsya.test_yerlestir(dunya)
 	dunya.kontrol_noktasi.connect(func(x):
 		resume = {"level": level_i, "x": x}
 		_yer_yaz(level_i, x, dunya.burasi_icin()))
-	dunya.egitim = Ayar.egitim and not Ayar.egitim_bitti and not bot and not pilot \
-			and script_steps.is_empty() and not args.has("sahnesiz") and not args.has("magaza-goruntu") or args.has("egitim")
 	if not dunya.egitim and not resume.has("x"):
 		if d.n == 1:
 			dunya.ipucu = "KAÇIŞ: C / LB-RB" + (" / AŞAĞI+ZIPLA" if Ayar.asagi_zipla_atil else "") + " = ATIL"
@@ -436,9 +445,9 @@ func _yeni_motor() -> void:
 			dunya.ipucu = "LAZER IŞINI: YERE YAT, ALTINDAN GEÇER"
 	# Arcade ve meydan okumada eğitim görevleri ve ipuçları gösterilmez.
 	if oyun_modu != "hikaye" or args.has("magaza-goruntu") or (yerel and yerel.acik):
-		dunya.egitim = false
 		dunya.ipucu = ""
 	dunya.bitti.connect(_on_finished)
+	dunya.ayar_istendi.connect(mola_ayar)
 	if hit_log:
 		hit_log.store_line("#bolum,%d" % d.n)
 		dunya.hit_log = hit_log
@@ -497,7 +506,7 @@ func _yeni_motor() -> void:
 						o.silah_seviye = int(meydan_g.get("seviye", 1))
 			if dunya.hud:
 				dunya.hud.not_goster("%s, %s" % [str(meydan_g.ad), Meydan.kural_yazi(meydan_g)])
-	perde.ac()
+	_hazir_olunca_ac()
 	if _telsiz_acik() and not (resume.get("level", -1) == level_i and resume.has("x")):
 		_telsiz_giris(d.n)
 	if bot:
@@ -533,6 +542,30 @@ func _yeni_motor() -> void:
 
 
 ## v5.44: bölüm girişi telsiz konuşması (CanvasLayer, dunya altında; bölümle birlikte kalkar).
+## 12.79: bölümün dokuları yüklenip gölgelendiricileri derlenene kadar oyun perdenin arkasında durur, yoksa
+## telefonda ilk saniyelerde takılıyordu. Eşli oyun, bot ve kare sayan testler beklemez.
+func _hazir_olunca_ac() -> void:
+	if Kayit.ag_aktif or bot or pilot or not script_steps.is_empty() or args.has("magaza-goruntu") or DisplayServer.get_name() == "headless":
+		perde.ac()
+		return
+	var bas := Time.get_ticks_usec()
+	perde.tut()
+	get_tree().paused = true
+	var kare := 0
+	while kare < 8 or not OnYukleyici.bitti and Time.get_ticks_usec() - bas < BEKLEME_US:
+		await get_tree().process_frame
+		kare += 1
+	Olcum.bitir("bolum hazir", bas)
+	get_tree().paused = false
+	perde.ac()
+
+
+## Oyun sırasında ekrana dokunuş: açık telsiz konuşmasını ilerletir ya da geçer.
+func telsiz_tikla(p: Vector2) -> bool:
+	var k = dunya.hud.get_node_or_null("Telsiz") if is_instance_valid(dunya) and dunya.hud else null
+	return k != null and k.tikla(p)
+
+
 func _telsiz_giris(bolum: int) -> void:
 	var l := TelsizKutusu.bolum_satirlari(bolum, "giris", _iki_oyuncu())
 	if l.is_empty():
@@ -545,9 +578,10 @@ func _telsiz_giris(bolum: int) -> void:
 			return false
 		for o in dunya.oyuncular:
 			if o.girdi.yeni_basildi(Girdi.ATES):
-				return true
-		return _pressed_start()
+				return not Dil.dokunmatik      # telefonda ateş edince okunmadan geçmesin, kutuya dokunulur
+		return false
 	k.kur(l)
+	k.name = "Telsiz"
 	dunya.hud.add_child(k)
 	dunya.hud.move_child(k, 0)
 
@@ -578,6 +612,19 @@ func _on_finished(result: String) -> void:
 		return
 	if oyun_modu == "duzen":
 		duzen.bitti(result)
+		return
+	if oyun_modu == "egitim":
+		oyun_modu = "hikaye"
+		if result == "menu":
+			_show_title()
+			return
+		Ayar.egitim_bitti = true       # tamamlandı ya da mola menüsünden atlandı
+		Ayar.kaydet()
+		if result == "clear":
+			await _wait_frames(100)
+		await _karart()
+		_bolumu_kapat()
+		_bolume_git(level_i)
 		return
 	if result == "menu":
 		yer_birak()
@@ -725,6 +772,13 @@ func _bolume_git(i: int) -> void:
 	# v5.58: 5. bölümden sonrası tam sürüm (Android)
 	if not await _kilit_ac(n):
 		_show_title()
+		return
+	# 12.79: ilk oyunda bölümden önce kısa eğitim alanı; bitince _on_finished yine buraya gelir.
+	if oyun_modu == "hikaye" and Ayar.egitim and not Ayar.egitim_bitti and not _sahnesiz() and not pilot \
+			and script_steps.is_empty() and not args.has("magaza-goruntu") and not (yerel and yerel.acik):
+		oyun_modu = "egitim"
+		await _karart()
+		_yeni_motor()
 		return
 	if not _sahnesiz():
 		CizHD.ufuk_hazirla(n)
@@ -1125,8 +1179,33 @@ func esc() -> bool:
 	return geri()
 
 
+## 12.80: mola menüsündeki AYARLAR: başlık ekranının ayar sayfası bölümün üstünde açılır, GERİ molaya döner.
+func mola_ayar() -> void:
+	var kat := CanvasLayer.new()      # bölümün kamerası kaydırmasın
+	kat.layer = 90
+	var b := BaslikEkrani.new()
+	b.molada = true
+	b.input_source = _read_input
+	b.surum = SURUM
+	b.giris_atla = true
+	b.acilis_sayfa = "ayar"
+	b.secim.connect(func(_ne: String) -> void:
+		Ayar.kaydet()
+		screen = null
+		kat.queue_free()
+		for g in dunya.girdiler:      # GERİ tuşu molayı da kapatmasın
+			g.simdi |= Girdi.START | Girdi.SELECT | Girdi.ZIPLA
+		dunya.ayarda = false
+		dunya.hud.show())
+	dunya.ayarda = true
+	dunya.hud.hide()
+	screen = b
+	kat.add_child(b)
+	add_child(kat)
+
+
 func mola_tusu(tus: int) -> bool:
-	if not is_instance_valid(dunya) or not dunya.duraklatildi or dunya.tamam or not dunya.hud:
+	if not is_instance_valid(dunya) or not dunya.duraklatildi or dunya.tamam or not dunya.hud or screen is BaslikEkrani:
 		return false
 	var menu = dunya.hud.durak
 	if tus in [KEY_UP,KEY_DOWN]:
@@ -1173,7 +1252,7 @@ func arka_plana_gecti() -> void:
 
 ## v5.52: dokunma / fare tıklaması (oyun resmi koordinatında) -> açık ekran (başlık menüsü).
 func menu_tikla(p: Vector2) -> bool:
-	if is_instance_valid(dunya) and dunya.duraklatildi and not dunya.tamam and dunya.hud:
+	if is_instance_valid(dunya) and dunya.duraklatildi and not dunya.tamam and dunya.hud and not screen is BaslikEkrani:
 		var secilen: String = dunya.hud.durak.bul(p)
 		if secilen != "":
 			dunya.mola_sec(secilen)

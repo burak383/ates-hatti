@@ -129,6 +129,7 @@ func _physics_process(delta: float) -> void:
 			_gudum(delta)
 			if omur > 1.8:
 				queue_free()
+				return
 		"roket":
 			hiz = hiz.normalized() * minf(ROKET_SON_HIZ, hiz.length() + ROKET_IVME * delta)
 		"sekme":
@@ -359,8 +360,6 @@ func _sek(delta: float) -> bool:
 	var alt: int = fz.kod_px(sonraki + Vector2(0, 3))
 	var on: int = fz.kod_px(sonraki + Vector2(signf(hiz.x) * 3.0, -2))
 	if hiz.y > 0.0 and (alt == 2 or alt == 1 or alt >= 6):
-		if alt == 4:
-			return true
 		_sekis += 1
 		hiz.y = -absf(hiz.y) * 0.62
 		hiz.x *= 0.85

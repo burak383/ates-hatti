@@ -66,3 +66,19 @@ func ses(ad: String) -> void:
 	var s: Vector2 = global_position - dunya.cam
 	if s.x > -genis and s.x < Dunya.VIEW.x + 16 and s.y > -32 and s.y < Dunya.VIEW.y + 32:
 		dunya.ses(ad)
+
+
+## Bir oyuncu şu an bu platformun üstünde mi duruyor?
+func oyuncu_ustunde() -> bool:
+	for o in dunya.oyuncular:
+		if o.canli() and o.is_on_floor() and o.get_last_slide_collision() \
+				and o.get_last_slide_collision().get_collider() == self:
+			return true
+	return false
+
+
+## Asansör / kayan platform motor sesi: yalnız üstünde oyuncu varken
+## (boş platformlar ekranda gidip gelirken sürekli motor sesi gelmesin).
+func motor_sesi(ad: String) -> void:
+	if oyuncu_ustunde():
+		ses(ad)

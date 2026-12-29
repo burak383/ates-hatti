@@ -6,7 +6,7 @@
 ## Konuşan: KOMUTAN (ekranda ALBAY AKSOY, portresi assets/hikaye/portre_aksoy_telsiz.png), MAVİ, KIZIL ya da "" (anlatım: portresiz, italik).
 ## Tek oyuncuda MAVİ ve KIZIL kendi adı ve portresiyle konuşur; iki oyuncuda P1 = MAVİ, P2 = KIZIL
 ## (P1 KIZIL MUHAFIZ ise roller yer değiştirir). Her satır ~1,5 sn + uzunluğu kadar kalır;
-## ATEŞ / START bir sonraki satıra geçirir (oyun içinde `atla_cb`). Oyun duraklatılınca bekler.
+## 12.80: dokunmatikte kutuya dokununca sonraki satır, köşedeki ATLA hepsini geçer. Klavye ve kolda ATEŞ bir sonraki satıra geçirir (oyun içinde `atla_cb`). Oyun duraklatılınca bekler.
 ## `oto` kapalıysa sahip (geçiş sinematiği) her karede adim() çağırır. Erisim: yanıp sönme yok,
 ## kutu yavaşça belirir / söner.
 class_name TelsizKutusu
@@ -31,7 +31,7 @@ static var _veri := {}
 
 var liste: Array = []              # [{kim, ad, metin, portre, egik}]
 var oto := true
-var atla_cb := Callable()          # oyun içinde: bu karede ATEŞ / START yeni basıldı mı
+var atla_cb := Callable()          # oyun içinde: bu karede ATEŞ yeni basıldı mı
 var dunya = null                   # duraklatma için (isteğe bağlı)
 var genislik := 426.0 - 12.0       # kutunun genişliği (geçişte panele değmesin diye daraltılır)
 var baslama_gecikmesi := 60        # oto kipinde ilk satırdan önce
@@ -48,6 +48,8 @@ var _yaz: Array = []
 var _portre: Texture2D = null
 var _gor := 0.0                    # 0..1 kutunun görünürlüğü
 var _bitti := false
+var _dokundu := false
+var _atla_yazi: Yazi               # yalnız dokunmatikte
 var _basladi := false
 
 
@@ -216,8 +218,24 @@ func _physics_process(_delta: float) -> void:
 		if dunya.duraklatildi:
 			_ses_kes()
 			return
-	var atla := atla_cb.is_valid() and bool(atla_cb.call()) and _basladi
+	var atla := _dokundu or atla_cb.is_valid() and bool(atla_cb.call()) and _basladi
+	_dokundu = false
 	adim(atla)
+
+
+func _atla_alani() -> Rect2:
+	return Rect2(_sol + _gen - 45.0, ALT - _kutu_yuk() - 13.0, 45.0, 13.0)
+
+
+## Oyun noktasındaki dokunuş kutuya mı geldi?
+func tikla(p: Vector2) -> bool:
+	if _bitti or not _basladi or not visible:
+		return false
+	if _atla_alani().grow(6).has_point(p):
+		_bitir()
+		return true
+	_dokundu = Rect2(_sol, ALT - _kutu_yuk(), _gen, _kutu_yuk()).has_point(p)
+	return _dokundu
 
 
 ## Bir kare ilerler (geçiş sinematiği her _adim()'de çağırır).
@@ -269,6 +287,16 @@ func _yazilari_guncelle() -> void:
 			kalan -= g
 		else:
 			y.text = ""
+	if Dil.dokunmatik and dunya != null:
+		if _atla_yazi == null:
+			_atla_yazi = Yazi.new()
+			_atla_yazi.hiza = Yazi.Hiza.ORTA
+			_atla_yazi.color = Color("ffe2b0")
+			add_child(_atla_yazi)
+		var c := _atla_alani()
+		_atla_yazi.text = Dil.cevir("ATLA")
+		_atla_yazi.scale = Vector2.ONE * minf(0.8, (c.size.x - 6.0) / maxf(1.0, Yazi.width_of(_atla_yazi.text)))
+		_atla_yazi.position = c.position + Vector2(c.size.x * 0.5, 2.0)
 	queue_redraw()
 
 
@@ -304,6 +332,9 @@ func _draw() -> void:
 	var yuk := _kutu_yuk()
 	var r := Rect2(_sol, ALT - yuk, _gen, yuk)
 	var vurgu: Color = _ad_y.color
+	if _atla_yazi:
+		draw_rect(_atla_alani(), Color(0.02, 0.04, 0.09, 0.88))
+		draw_rect(_atla_alani(), Color("ffb45a", 0.9), false, 1.0)
 	draw_rect(r, Color(0.02, 0.04, 0.09, 0.88))
 	draw_rect(r, Color("5e7398", 0.8), false, 1.0)
 	draw_rect(Rect2(r.position, Vector2(2, yuk)), vurgu)

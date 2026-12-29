@@ -2,13 +2,18 @@
 
 Makineler sınırı geçti. Ateş Hattı birliğinden geriye iki kişi kaldı: sen ve telsizin öteki ucundaki ses. Koş, sekiz yöne nişan al, tam zamanında atıl ve mermiyi geri gönder.
 
-Godot 4.8 ile geliştirilen koş-ve-vur oyunu. Windows, Android ve iOS. Son sürüm ve notları: [Releases](https://github.com/vturkman/ates-hatti/releases).
+Godot 4.8 ile geliştirilen koş-ve-vur oyunu. Windows, Android ve iOS; iPhone ve iPad sürümü App Store'da. Son sürüm ve notları: [Releases](https://github.com/vturkman/ates-hatti/releases).
 
-![Kovan Zihni savaşı](docs/gorsel/r1.jpg)
+![Ana menü](docs/gorsel/menu.jpg)
 
 | | |
 | --- | --- |
-| ![Zırhlı tren](docs/gorsel/r2.jpg) | ![Rastgele koşu](docs/gorsel/r3.jpg) |
+| ![Kovan Zihni](docs/gorsel/01.jpg) | ![Zırhlı tren](docs/gorsel/02.jpg) |
+| ![Kum Solucanı](docs/gorsel/03.jpg) | ![Ayaz Tepegöz, 3. perde](docs/gorsel/04.jpg) |
+| ![Yörünge Lazeri](docs/gorsel/05.jpg) | ![İlk Zihin, son savaş](docs/gorsel/06.jpg) |
+| ![Yaban Orman, Kızıl Muhafız](docs/gorsel/07.jpg) | ![Çelik Kaplan tankı ve helikopter](docs/gorsel/08.jpg) |
+| ![Rastgele koşu](docs/gorsel/09.jpg) | ![Sınır Karakolu](docs/gorsel/10.jpg) |
+| ![Modlar](docs/gorsel/modlar.jpg) | ![Hazırlık](docs/gorsel/hazir.jpg) |
 
 Aynı oyun, dört görünüm. **Ayarlar → Görüntü** içinden HD, 32, 16 ya da 8 bit seçilir; çizim aynı kalır, yalnız ekran pikselleşir.
 
@@ -25,12 +30,14 @@ Aynı oyun, dört görünüm. **Ayarlar → Görüntü** içinden HD, 32, 16 ya 
 - **Kahramanlar:** beş komandoya ek olarak Hayalet (görünmezlik), Mühendis (taret) ve Kızıl Muhafız (enerji kılıcı)
 - **Rastgele koşu:** 10 oda, 37 güç, tek can. Günün koşusu herkese aynı odaları verir
 - **Öteki modlar:** arcade, araç görevleri, meydan okuma, patron maratonu, Son Mevzi, günlük görevler, Yeni Oyun +
-- **İki kişi:** aynı ekranda, yerel ağda ya da internetten. Bağlantı koparsa oyun kaldığı yerden sürer
+- **İki kişi:** aynı ekranda, yerel ağda ya da internetten; arkadaş listesi ve açık lobi. Bağlantı koparsa oyun kaldığı yerden sürer
+- **Devam et:** çıktığın kontrol noktasından sürer
+- **Patron idmanı:** yendiğin patronla yeniden dövüş, en iyi süreni ve hasarsız zaferini tut
 - **Bölüm düzenleyici:** kendi bölümünü yap, bir kez bitir, kodunu arkadaşına gönder
 - **Fotoğraf modu,** 62 başarım, telsizli hikâye
 - **Diller (11):** Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Rusça, Japonca, Korece, Arapça
-- **Kontroller:** oyun kolu (Xbox, PlayStation, Switch), klavye, yeri ve boyu ayarlanan dokunmatik düğmeler
-- **Erişim:** ışık hassasiyeti seçenekleri, kan yok
+- **Kontroller:** oyun kolu (Xbox, PlayStation, Switch), klavye (hepsinin tuşları değiştirilebilir), yeri ve boyu ayarlanan dokunmatik düğmeler
+- **Erişim:** ışık hassasiyeti, renk görüşü ve mermi halkası seçenekleri; kan yok
 
 Dünya sıralaması, bulut kaydı ve çevrimiçi oyun için sunucu gerekir: [docs/SUNUCU.md](docs/SUNUCU.md).
 
@@ -90,6 +97,7 @@ Mimari: [oyun/MIMARI.md](oyun/MIMARI.md) · Sürüm geçmişi: [DEGISIKLIKLER.tx
 
 - **Android:** `export_presets.cfg` içinde Play (`com.burak383.ateshatti`) ve satın almanın kapalı olduğu önizleme (`.onizleme`) profilleri.
 - **iOS:** Codemagic ile TestFlight hattı ([codemagic.yaml](codemagic.yaml)), ayrıntılar [IOS_YAYIN.md](IOS_YAYIN.md) ve [IOS_KILAVUZ.md](IOS_KILAVUZ.md).
+- **Mağaza görüntüleri:** `bash araclar/magaza/magaza_goruntu.sh KLASOR` on anı telefon, iPhone ve iPad ölçülerinde çizer (`DIL_=en` İngilizce). Anlar: [araclar/magaza/anlar.txt](araclar/magaza/anlar.txt).
 - **Mağaza metni ve kontrol listesi:** [docs/MAGAZA_SAYFASI.md](docs/MAGAZA_SAYFASI.md), yayın sırası [docs/YAYIN_HAZIRLIK.md](docs/YAYIN_HAZIRLIK.md), veri beyanı [docs/MAGAZA_1190.md](docs/MAGAZA_1190.md), kapalı test [docs/KAPALI_TEST.md](docs/KAPALI_TEST.md).
 
 Sürüm yükseltirken `project.godot`, `game/main.gd` (`SURUM`), `export_presets.cfg` (sürüm adı ve yapı numarası) ve `DEGISIKLIKLER.txt` başı birlikte güncellenir.
@@ -102,4 +110,4 @@ Her sürüm `vX.YY` adlı dal veya etikette tutulur, `master` en son onaylanan s
 
 *English:* **Line of Fire** is a 2D run-and-gun with giant breakable bosses, 27 levels, a random-run mode, eight heroes and local or online co-op, built with Godot 4.8 for Windows, Android and iOS. Open the project with Godot 4.8, run `godot --headless --path . --import` once, then `godot --path .`.
 
-Bu depo özeldir, tüm hakları saklıdır.
+Yapım: Volkan Türkman ve Burak Tüfekçi. Bu depo özeldir, tüm hakları saklıdır.

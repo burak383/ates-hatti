@@ -350,7 +350,7 @@ func _olum_isle(delta: float) -> void:
 	_patla_t -= 1
 	_flash = 2 if Erisim.bit(_patla_t, 2) else 0
 	if _patla_t % 6 == 0:
-		Parcacik.kivilcim(global_position + Vector2(randf_range(-16, 16), randf_range(-26, -8)), Vector2.UP, 3, Color(1.0, 0.7, 0.3))
+		Parcacik.kivilcim(global_position + Vector2(Parcacik.rng.randf_range(-16, 16), Parcacik.rng.randf_range(-26, -8)), Vector2.UP, 3, Color(1.0, 0.7, 0.3))
 		Parcacik.duman(global_position + Vector2(0, -20), 1, Color(0.2, 0.2, 0.22, 0.8))
 	_yerlestir_cizim()
 	queue_redraw()

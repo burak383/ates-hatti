@@ -6,8 +6,8 @@ const DISARI := ["oyun/bot/", "game/ad_suz.gd", "game/telefon_olcum.gd", "game/t
 const HARF := "[ÇĞİÖŞÜçğıöşü]"
 ## Bu betikler Türkçe ile İngilizceyi yan yana taşır (Dil.iki).
 const IKILI := ["game/gunluk.gd", "game/konvoy.gd", "game/menu_operasyon.gd", "game/sahne/son_frekans.gd", "oyun/oyuncu/uzmanlik.gd"]
-## Yazı değil ya da çevrilmez: harf dizileri, özgün cümlenin aranan parçaları, düzenleyicinin Türkçe ad önerileri.
-const NOTR := ["ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ0123456789-. ", "ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ0123456789 -.!?", "SOĞUTMA %d/3", "< 720P >", "< 1080P >", "bırakıldı", "BÖLÜMÜM", "VADİ", "TÜNEL"]
+## Yazı değil ya da çevrilmez: harf dizileri, özgün cümlenin aranan parçaları, düzenleyicinin Türkçe ad önerileri, kişi adları.
+const NOTR := ["ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ0123456789-. ", "ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ0123456789 -.!?", "SOĞUTMA %d/3", "< 720P >", "< 1080P >", "bırakıldı", "BÖLÜMÜM", "VADİ", "TÜNEL", "Volkan Türkman", "Burak Tüfekçi"]
 var hata := 0
 var _tr := RegEx.create_from_string(HARF)
 

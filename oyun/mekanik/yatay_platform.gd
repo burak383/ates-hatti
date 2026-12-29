@@ -29,16 +29,16 @@ func adim() -> void:
 	if _bekle > 0:
 		_bekle -= 1
 		if _bekle == 0:
-			ses("lift")
+			motor_sesi("lift")
 		return
 	position.x += HIZ * _yon
 	if position.x >= _sag:
 		position.x = _sag
 		_yon = -1.0
 		_bekle = BEKLE
-		ses("lift_stop")
+		motor_sesi("lift_stop")
 	elif position.x <= _sol:
 		position.x = _sol
 		_yon = 1.0
 		_bekle = BEKLE
-		ses("lift_stop")
+		motor_sesi("lift_stop")

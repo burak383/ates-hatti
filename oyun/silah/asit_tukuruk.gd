@@ -44,7 +44,7 @@ func birak(v: Vector2) -> void:
 func _sicra(_b) -> void:
 	if yukleniyor or not is_instance_valid(dunya):
 		return
-	EfektKare.oynat(dunya.efektler, global_position, "fx_asit", 8, 3, 0, false, Color(1, 1, 1, 0.95), 0.9, false, randi() & 1 == 0)
+	EfektKare.oynat(dunya.efektler, global_position, "fx_asit", 8, 3, 0, false, Color(1, 1, 1, 0.95), 0.9, false, Parcacik.rng.randi() & 1 == 0)
 
 
 func _physics_process(delta: float) -> void:

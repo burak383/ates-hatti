@@ -1,3 +1,34 @@
+v12.80 Mola ayarları, sahne geçme
+Mobil yapı 171 (169 + iki düzeltme).
+- Seçili menü düğmesinin sağındaki üç eğik çizgi (///) kaldırıldı (ana menü ve mola menüsü).
+- Asansör ve kayan platformun motor/duruş sesi yalnız üstünde oyuncu varken çalıyor; boş platformlar ekranda gidip gelirken sürekli motor sesi gelmiyordu.
+- Ateş düğmesi yeni çizimle değişti (tüfek ve nişangâh).
+- Oyunu durdurunca AYARLAR açılabiliyor; kapatınca oyun kaldığı yerden sürüyor.
+- Hikâye, harita ve geçiş sahneleri sağ üstteki geçme düğmesiyle ya da ekrana basılı tutarak geçiliyor.
+- Oyun içi konuşmalar kutuya dokununca ilerliyor, ATLA ile tümü geçiliyor; duraklatma ve ateş düğmeleri konuşmayı geçmiyor.
+- TUŞLARI DÜZENLE düğmesi mola menüsünün dışına, sağ alt köşeye taşındı.
+- Oynanış değişmedi; 12.79 ile çevrimiçi oynanabilir.
+
+v12.79 Adil patronlar, eğitim alanı
+Mobil yapı 168.
+- Patronlar her isabetten hasar alıyor: zırha ya da kırılmış parçaya gelen merminin bir payı en yakın silahına geçiyor.
+- Patronlar birkaç saniyede ölmüyor: ara patron en az 6, bölüm sonu patronu en az 10 saniye dayanıyor (zor modda 9 ve 15).
+- Yeni oyuncu önce kısa, düşmansız bir eğitim alanında başlıyor; görevler bitince bölümler açılıyor. Mola menüsünden atlanabilir.
+- Eğitim yazıları ve paneli küçüldü, oyunu kapatmıyor.
+- Bölüm başındaki takılmalar azaldı: çizimler hazır olmadan oyun başlamıyor.
+- Çevrimiçi oyunda iki telefonun görüntü kalitesi farklıyken oyunların ayrışması düzeltildi.
+- Güdümlü mermi süresi dolunca aynı karede vuramıyor; yaylım atışı daha az iş yapıyor.
+- Çevrimiçi protokol AH1279: birlikte oynamak için iki tarafta da 12.79 gerekir.
+- Çevrimiçi protokol AH1279: birlikte oynamak için iki tarafta da 12.79 gerekir.
+
+v12.78 Yeni görüntüler ve mağaza sayfası
+Mobil yapı 167.
+- Yapımcılar ekranında Volkan Türkman ve Burak Tüfekçi yazıyor.
+- README yeni oyun görüntüleriyle yenilendi.
+- Mağaza için on yeni görüntü: Türkçe ve İngilizce, telefon, iPhone ve iPad ölçülerinde.
+- Mağaza açıklaması düzeltildi (27 bölüm, çevrimiçi oyun, saklanan veriler); 11 dilde "Yenilikler" metni eklendi.
+- Oynanış değişmedi; 12.77 ile çevrimiçi oynanabilir.
+
 v12.77 Son denetim
 Mobil yapı 166.
 - Işıksız Kuyu'nun ara patronu Kör Salyangoz hücumunu ve asidini daha uzun haber veriyor, yerde daha az leke bırakıyor.

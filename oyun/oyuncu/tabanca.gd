@@ -301,7 +301,7 @@ func ates() -> void:
 		return
 	var kat := Kahraman.vurus_kati(o)
 	for i in v.adet:
-		if _mermi_sayisi() >= sinir_:
+		if i >= bos:
 			break
 		var a := aci
 		if v.kimlik == "yayilim":

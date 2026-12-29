@@ -314,6 +314,10 @@ func _savasta() -> bool:
 	return evre >= 1 and (evre < 8 or evre == 11)
 
 
+func vurulabilir() -> bool:
+	return not olu and _savasta()
+
+
 func _top() -> float:
 	return float(POZ.get(pose, POZ.yuru_0)[0]) - 40.0
 
@@ -349,10 +353,10 @@ func vur(miktar: int, b = null) -> bool:
 	elif not BODY_BOX.has_point(rel) and not _roket_kutu().has_point(rel) and not _top_kutu().has_point(rel):
 		return false
 	if h == null:
-		Isabet.sekme(dunya)       # bounces off the armour
+		zirh_vur(miktar, b)       # bounces off the armour
 		return true
 	dunya.ses("part_hit")
-	if h.vur(1):
+	if h.vur(miktar):
 		_parca_patladi(h)
 	hp = 0
 	for pp in parcalar:

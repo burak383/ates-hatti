@@ -716,7 +716,10 @@ func _physics_process(_delta: float) -> void:
 	var inp: int = input_source.call() if input_source.is_valid() else 0
 	var basildi := inp & ~_onceki
 	_onceki = inp
-	if basildi & (Girdi.ZIPLA | Girdi.ATES | Girdi.START) and _t > ATLA_SON:
+	if basildi & Girdi.START and _t > ATLA_SON:      # ATLA
+		_bitir()
+		return
+	if basildi & (Girdi.ZIPLA | Girdi.ATES) and _t > ATLA_SON:
 		if _hiz == 1:
 			_hiz = 3
 		else:

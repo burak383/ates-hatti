@@ -15,10 +15,11 @@ func _denetle() -> void:
 	var d = ana.dunya
 	d.duraklat(true)
 	await bekle(5)
-	dene(d.hud.durak.dugmeler.size() == 3, "mola menüsünde fotoğraf")
+	dene(d.hud.durak.dugmeler.size() == 4, "mola menüsünde fotoğraf")
 	if cikti != "":
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg(cikti.path_join("mola.jpg"), 0.9)
+	ana.mola_tusu(KEY_DOWN)
 	ana.mola_tusu(KEY_DOWN)
 	ana.mola_tusu(KEY_ENTER)
 	await bekle(10)

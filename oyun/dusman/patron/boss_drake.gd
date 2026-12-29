@@ -543,6 +543,10 @@ func _kafa_gorunur() -> bool:
 	return p_ejder.canli() and bas_s > 0 and _yol_nokta(bas_s).y < 2.0
 
 
+func _acik(pp: PatronParcasi) -> bool:
+	return pp != p_cek or acik > 0.5
+
+
 func vur(miktar: int, b = null) -> bool:
 	if olu or evre != 1 and evre != 0:
 		return false
@@ -551,23 +555,23 @@ func vur(miktar: int, b = null) -> bool:
 	if _kafa_gorunur() and KAFA_KUTU.grow(10.0 if _destek else (4.0 if Ayar.zorluk == Ayar.KOLAY else 0.0)).has_point(rel - _yol_nokta(bas_s)):
 		h = p_ejder
 	elif _govde_vurdu(rel, 11.0):
-		Isabet.sekme(dunya)
+		zirh_vur(miktar, b)
 		return true
 	elif p_roket.canli() and BAT_KUTU.grow(10.0 if _destek else (5.0 if Ayar.zorluk == Ayar.KOLAY else 0.0)).has_point(rel - BAT):
 		h = p_roket
 	elif p_cek.canli() and acik > 0.5 and CORE_KUTU.grow(10.0 if _destek else (4.0 if Ayar.zorluk == Ayar.KOLAY else 0.0)).has_point(rel):
 		h = p_cek
 	elif rel.x >= 4 and rel.y > -240 and rel.y < 6:
-		Isabet.sekme(dunya)          # the wall, the shutters
+		zirh_vur(miktar, b)          # the wall, the shutters
 		return true
 	else:
 		return false
 	if evre != 1:
-		Isabet.sekme(dunya)
+		zirh_vur(miktar, b)
 		return true
 	_son_isabet = 0
 	dunya.ses("part_hit")
-	if h.vur(1):
+	if h.vur(miktar):
 		_parca_patladi(h)
 	hp = _toplam()
 	return true

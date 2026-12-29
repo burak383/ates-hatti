@@ -3,6 +3,7 @@ extends Node
 #   godot --headless --path . res://testler/kopma.tscn -- --sessiz --baslik-sayfa ana --lan-dene ev|konuk KLASOR --yol YOL [--sure 25]
 # YOL: lan (ENet) | aktar (WebRTC kopar, Cloudflare aktarma sürdürür) | dogrudan (aktarma yok, WebRTC yeniden kurulur)
 #      yalniz-ev | yalniz-konuk (öteki süreç ölür, kalan 30 sn sonra tek başına sürdürür)
+# --gorev N bölümü seçer, --pilli o tarafı DÜŞÜK kalitede oynatır: iki tarafın görüntüsü farklıyken de fark=0 kalmalı (12.79)
 # lan ve yalniz dışında Firebase öykünücüsü ve yerel worker gerekir: --firebase-test --sunucu-adres http://127.0.0.1:8787 (aktar)
 
 const SON_ADIM := 1500
@@ -38,7 +39,9 @@ func calis(a: PackedStringArray) -> String:
 		return "eş gelmedi"
 	l.ac()
 	Ayar.acik_bolum = 21
-	l.bolum = 3
+	l.bolum = int(a[a.find("--gorev") + 1]) if a.has("--gorev") else 3
+	Ayar.uyarlanir = false
+	Ayar.pil = a.has("--pilli")
 	if yol in ["lan", "yalniz-ev", "yalniz-konuk"]:
 		l.yerel_ag()
 		if rol == "ev":
@@ -56,7 +59,7 @@ func calis(a: PackedStringArray) -> String:
 		return "oda kurulamadı: " + l.lobi.f.hata
 	if not await bekle(func(): return l.durum == rol and adim() > 60, 90):
 		return "oyun başlamadı: %s %s" % [l.durum, l.bilgi.text if is_instance_valid(l.bilgi) else ""]
-	print("OYUN ", rol, " ", yol, " aktarım=", l.lobi.aktarim)
+	print("OYUN ", rol, " ", yol, " aktarım=", l.lobi.aktarim, " hd=", Ayar.hd_etkin())
 	oyna = true
 	await bekle(func(): return adim() >= 420, 60)
 	if yol.begins_with("yalniz"):

@@ -16,11 +16,6 @@ var flash := 0
 var flash_ara := 0           # v5.32: parlamanın yeniden tetiklenmesine kalan kare (Isabet)
 var t := 0
 var _son := 0                # HD: patron öleli geçen kare; gövde yanıp erirken alev de söner
-## 12.30: üçüncü seviye silah saniyede 80-140 can götürür, patronu birkaç saniyede bitirirdi. Parça oyuncu başına
-## saniyede en çok 24 can kaybeder; birikmiş pay ilk atışları tam sayar.
-const PAY := 10.0
-const PAY_HIZI := 0.4
-var _pay := PAY
 var patlama_kalan := 0       # explosions still to come after destruction
 var duman: Array = []        # [Sprite2D, world pos, velocity, life, max life]
 var alev: Sprite2D
@@ -57,9 +52,7 @@ func canli() -> bool:
 func vur(n := 1) -> bool:
 	if hp <= 0:
 		return false
-	n = mini(n, ceili(_pay))
-	_pay -= n
-	hp -= mini(hp, n)
+	hp -= mini(hp, (get_parent() as PatronTemel).hasar_payi(n))
 	if flash_ara <= 0:       # v5.32: arka arkaya vuruşlar tek parlamaya birleşir
 		flash = 4
 		flash_ara = Isabet.PARLA_ARA
@@ -74,7 +67,6 @@ func vur(n := 1) -> bool:
 ## explosions. Smoke drifts in the world, not with the boss.
 func tick(dunya, origin: Vector2) -> void:
 	t += 1
-	_pay = minf(PAY, _pay + PAY_HIZI * dunya.oyuncular.size())
 	if flash > 0:
 		flash -= 1
 	if flash_ara > 0:

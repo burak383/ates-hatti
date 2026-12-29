@@ -199,10 +199,6 @@ static func _dovme(c: CanvasItem, r: Rect2, sicak: bool, secili: bool, isik: flo
 	Cizim.ciz(c, "secili", r)
 	var p := r.position
 	var h := r.size.y
-	for i in 3:
-		var x := p.x + r.size.x - 15.0 + i * 4.2
-		c.draw_colored_polygon(PackedVector2Array([Vector2(x + 3.6, p.y + h * 0.28), Vector2(x + 5.2, p.y + h * 0.28),
-				Vector2(x + 1.6, p.y + h * 0.72), Vector2(x, p.y + h * 0.72)]), Color("ffd98f"))
 	c.draw_colored_polygon(PackedVector2Array([p + Vector2(5, h * 0.5 - 3.8), p + Vector2(9.6, h * 0.5), p + Vector2(5, h * 0.5 + 3.8)]), Color("fff3d0"))
 
 ## Sarı-siyah tehlike şeridi (taralı, "/" yönünde), `r` içine.
@@ -715,6 +711,7 @@ const BASLIKLAR := {"ayar": "AYARLAR", "modlar": "MODLAR", "hazir": "HAZIRLIK", 
 	"hakkinda": "HAKKINDA", "teshis": "TEŞHİS", "uyari": "IŞIK UYARISI", "meydanlar": "MEYDAN OKUMA", "hatlar": "GİZLİ HATLAR", "idman": "PATRON İDMANI"}
 const IDMAN := [["patron", "PATRONLAR"], ["ara", "ARA PATRONLAR"]]
 var _tus_bekle := false
+var molada := false                # mola menüsünden açıldı: yalnız AYARLAR, GERİ bölüme döner
 var idman_g := []                  # seçilen patron: DusmanDosyasi.idman satırı
 ## Geri dönülen sayfa ve orada seçili olacak düğme
 const GERI_SAYFA := {"modlar": ["ana", "modlar"], "ayar": ["ana", "ayar"], "hazir": ["ana", "oyna"], "enler": ["ana", "enler"], "magaza": ["ana", "magaza"],
@@ -883,7 +880,7 @@ func _sayfa_kur(ad: String) -> void:
 		bilgi.position.y = 209
 		ipucu.kur([["{start}", Color("ffc060"), "BAŞLA"]])
 		return
-	sekmeler = {"modlar": MODLAR, "idman": IDMAN, "magaza": MAGAZA, "enler": ENLER, "ayar": AyarTablosu.sekmeler(Dokunmatik.kullanilabilir(), MOBIL)}.get(ad, [])
+	sekmeler = {"modlar": MODLAR, "idman": IDMAN, "magaza": MAGAZA, "enler": ENLER, "ayar": AyarTablosu.sekmeler(Dokunmatik.kullanilabilir(), MOBIL, molada)}.get(ad, [])
 	sekme = clampi(_sekme_son.get(ad, 0), 0, maxi(0, sekmeler.size() - 1))
 	var satirlar := _sayfa_verisi(ad)
 	# panel
@@ -2000,6 +1997,9 @@ func _geri() -> void:
 		_atlas_kapat(-1)
 		return
 	Ses.play("menu")
+	if molada and sayfa == "ayar":
+		secim.emit("mola")
+		return
 	if sayfa == "ana":      # imleç ÇIKIŞ'a atlar, oyundan çıkmaz
 		satir = ids.size() - 1
 		_guncelle()

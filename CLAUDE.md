@@ -1,3 +1,27 @@
+# 12.80 · Mola ayarları, sahne geçme, ateş düğmesi
+
+Mola menüsündeki AYARLAR `Main.mola_ayar`: BaslikEkrani `molada` ile yalnız ayar sayfasını açar, açıkken `Dunya.ayarda` tuşları keser. Bölüm içinde değişmemesi gereken ayar AyarTablosu.sekmeler `molada` listesine girmez; ağ oyununda düğme yoktur.
+
+Sahneler (hikâye, harita, geçiş, jenerik): START her zaman bütün sahneyi geçer; dokunmatikte sağ üstteki geçme düğmesi ya da ekrana basılı tutmak (Dokunmatik.TUT). Oyun içi telsiz: kutuya dokunuş sonraki satır, ATLA hepsi (`TelsizKutusu.tikla`); duraklatma düğmesi konuşmayı geçmez. Yön kolunun çevresi kutudan önce gelir. Test: testler/mola.tscn.
+
+Asansör ve kayan platform sesi `HareketliZemin.motor_sesi` ile yalnız üstünde oyuncu varken çalar.
+
+Ateş düğmesi kullanıcının çizimi: araclar/grafik/hd_oto/ates_dugme.py -> assets/hd/arayuz/ates.webp.
+
+# 12.79 · Patron hasarı, eğitim alanı
+
+Patron hasarı tek yerden geçer: `PatronTemel.hasar_payi` canın en erken kaç saniyede biteceğini sınırlar (EN_AZ_SURE; az görünen patronda `birikim` yüksek), `zirh_vur` zırha ya da kırık parçaya gelen merminin SIZAN payını en yakın silaha geçirir. Yeni patronun `vur` işlevi zırhta Isabet.sekme değil zirh_vur çağırmalı, kapanan silahı varsa `_acik` yazmalı: hasarsız isabet kalmamalı.
+
+Eğitim bölümlerde değil, ilk oyundan önce ayrı alandadır (oyun_modu "egitim", `EgitimGorevleri.alan`); `_bolume_git` açar, `_on_finished` seçilen bölüme döner. Test: testler/egitim.tscn `-- --bolum 1 --egitim --sessiz`.
+
+`Main._hazir_olunca_ac`: dokular ve gölgelendiriciler hazır olana dek (en çok 4 sn) oyun perdenin arkasında durur; eşli oyun beklemez.
+
+Eşli oyun: ışık ve parçacık yalnız kaliteye göre açılır (Ayar.hd_etkin), o dallarda global randf/randi kullanma, Parcacik.rng kullan. Test: testler/kopma.tscn, bir tarafa `--gorev 9 --pilli`.
+
+# 12.78 · Mağaza görüntüleri
+
+Mağaza ve README görüntüleri: `araclar/magaza/anlar.txt` (10 an, en güçlüsü önce); menü resimleri `--baslik-sayfa ana|modlar|hazir --pencere-resmi`. README kopyaları docs/gorsel (1280x720). Mağaza metinleri ve sürüm notları docs/MAGAZA_SAYFASI.md. Kişi adları testler/ceviri.gd NOTR listesindedir.
+
 # 12.77 · Son denetim
 
 Kör Salyangoz'un uyarı süreleri `ayar["hucum"]`, `ayar["hortum"]` içinde. Patron zorluğunu ölçmek için tek bölümü altı tohumla koş; patron başına bir ölümün altı normal modda iyi hedeftir.
@@ -343,9 +367,9 @@ HD piyade katmanı oyun/dusman/asker.gd içinde. assets/hd/piyade.png atlasında
 
 Godot 4.8. Ana giriş game/main.gd, simülasyon oyun/dunya/dunya.gd. Eşli paylaşım game/ortak_paylasim.gd ve game/yerel.gd üzerinden yürür. Fizik 60 Hz kalmalı. Kayıt veya ağ kurallarını değiştirirken docs/MAGAZA_1190.md dosyasını oku. Test botunu kolay modda 1–21 tek oturumda da çalıştır. Bölümleri gruplamak silah devrini değiştirir. Denetim eşiklerini koru.
 
-# Ateş Hattı 12.77 • Claude başlangıç rehberi
+# Ateş Hattı 12.80 • Claude başlangıç rehberi
 
-Godot 4.8 stable, mobil yapı 166. [Ana dal](https://github.com/vturkman/ates-hatti/tree/master). Türkçe yanıt ver. Önce docs/UC_EVREN.md, docs/EVREN_1000.md, docs/AG_840.md, docs/AG_830.md, docs/AG_820.md, docs/DEVIR_800.md ile DEGISIKLIKLER.txt başına bak. Kullanıcı yeni karakter çizimlerini onaylamadan görselleri değiştirme. Ana dalı geçmişi koruyarak güncelle.
+Godot 4.8 stable, mobil yapı 171. [Ana dal](https://github.com/vturkman/ates-hatti/tree/master). Türkçe yanıt ver. Önce docs/UC_EVREN.md, docs/EVREN_1000.md, docs/AG_840.md, docs/AG_830.md, docs/AG_820.md, docs/DEVIR_800.md ile DEGISIKLIKLER.txt başına bak. Kullanıcı yeni karakter çizimlerini onaylamadan görselleri değiştirme. Ana dalı geçmişi koruyarak güncelle.
 
 ## Başlatma
 

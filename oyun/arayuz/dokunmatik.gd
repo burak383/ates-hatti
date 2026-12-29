@@ -20,7 +20,7 @@ static var bitler := 0
 const EYLEM_BIT := {"right": Girdi.SAG, "left": Girdi.SOL, "down": Girdi.ASAGI, "up": Girdi.YUKARI,
 	"jump": Girdi.ZIPLA, "fire": Girdi.ATES, "dash": Girdi.ATIL, "select": Girdi.SELECT, "start": Girdi.START}
 
-const CERCEVE := {"ates": Color("ff6a5a"), "zipla": Color("ffc060"), "atil": Color("7fd8ff"),
+const CERCEVE := {"ates": Color("ff9a4a"), "zipla": Color("ffc060"), "atil": Color("7fd8ff"),
 	"select": Color("c9b6ff"), "start": Color("f2ead8")}
 
 const MAVI := Color("86deff")
@@ -292,6 +292,7 @@ var _yakin_tehdit := false
 var _tehlike := {}
 var _tarama_kare := -1
 func _process(_d: float) -> void:
+	_tut_adim()
 	# 120 Hz'de de fizik karesi başına en çok bir yakınlık taraması.
 	var fizik := Engine.get_physics_frames()
 	var tara := fizik-_tarama_kare >= 4
@@ -396,6 +397,8 @@ func _bas(idx: int, p: Vector2) -> bool:
 	if _duraklatildi() and _duzen_bas(idx, p):
 		return true
 	var oyunda := _stick_acik() and not _duzen
+	if oyunda and p.distance_to(_dinlenme_merkezi()) > _stick_r * 1.5 and ana.has_method("telsiz_tikla") and ana.telsiz_tikla(ekran.oyun_noktasi(p)):
+		return true
 	var en_yakin := _hangi(p, oyunda)
 	if en_yakin == "start" and _gecis_sahnesi():
 		_darbe("start")
@@ -427,6 +430,10 @@ func _bas(idx: int, p: Vector2) -> bool:
 	if ana and is_instance_valid(ana.get("screen")) and ana.get("screen").has_meta("konvoy_menu"):
 		return false
 	if not _menu_modu() and (_dunya_yok() or _gecis_sahnesi()):
+		if _gecis_sahnesi():
+			_tut_idx = idx
+			_tut_kare = Engine.get_physics_frames()
+			_tut_yer = p
 		_darbe("jump")
 		return true
 	return false
@@ -516,6 +523,9 @@ func _surukle(idx: int, p: Vector2) -> bool:
 
 
 func _birak(idx: int, iptal := false) -> bool:
+	if idx == _tut_idx:
+		_tut_idx = -1
+		queue_redraw()
 	if _duzen and not _prova:
 		if _tasi == idx:
 			_tasi = -1
@@ -683,15 +693,29 @@ func _ok(p: Vector2, d: Vector2, boy: float, renk: Color, kalinlik: float) -> vo
 	_cizgi(PackedVector2Array([p - o + k, p + o, p - o - k]), renk, kalinlik)
 
 
+const ATES_CIZIM := preload("res://assets/hd/arayuz/ates.webp")
+const TUT := 36                   # sahnede parmağı bu kadar kare basılı tutmak sahneyi geçer
+var _tut_idx := -1
+var _tut_kare := 0
+var _tut_yer := Vector2.ZERO
+
+
+## Sahnede (hikâye, harita, geçiş) basılı tutulan parmak: halka dolunca ATLA.
+func _tut_adim() -> void:
+	if _tut_idx < 0:
+		return
+	if not _gecis_sahnesi():
+		_tut_idx = -1
+	elif Engine.get_physics_frames() - _tut_kare >= TUT:
+		_tut_idx = -1
+		_darbe("start")
+	queue_redraw()
+
+
 func _simge(id: String, p: Vector2, r: float, c: Color) -> void:
 	var u := r * 0.1
 	draw_set_transform(p, 0.0, Vector2(u, u))
 	match id:
-		"ates":
-			# Eğik yıldırım, dışındaki kesik halka ile ana eylemi ayırt eder.
-			var iz := PackedVector2Array([Vector2(0.2,-5.6), Vector2(4.1,-5.6), Vector2(0.7,-0.9),
-				Vector2(3.7,-0.9), Vector2(-2.7,5.8), Vector2(-0.7,0.8), Vector2(-3.9,0.8)])
-			draw_colored_polygon(iz, c)
 		"zipla":
 			_ok(Vector2(0,-1.2), Vector2.UP, 4.35, c, 1.55)
 			_cizgi(PackedVector2Array([Vector2(0,-2.2), Vector2(0,4.6)]), c, 1.6)
@@ -709,6 +733,10 @@ func _simge(id: String, p: Vector2, r: float, c: Color) -> void:
 		"start":
 			for x in [-3.4, 1.2]:
 				draw_rect(Rect2(x,-4,2.2,8), c)
+		"atla":
+			for x in [-4.6, -0.6]:
+				draw_colored_polygon(PackedVector2Array([Vector2(x,-3.8), Vector2(x + 4.0,0), Vector2(x,3.8)]), c)
+			draw_rect(Rect2(3.4,-3.8,1.5,7.6), c)
 		"devam":
 			draw_colored_polygon(PackedVector2Array([Vector2(-2.8,-4.8), Vector2(4.4,0), Vector2(-2.8,4.8)]), c)
 		"menu":
@@ -770,10 +798,14 @@ func _draw() -> void:
 		_yuz(kn, r * 0.348, MAVI, minf(0.9, alfa + 0.19), aktif)
 		draw_circle(kn, r * 0.095, Color(MAVI, alfa + 0.15), true, -1, true)
 	var paused := _duraklatildi()
+	if _tut_idx >= 0:
+		var pay := float(Engine.get_physics_frames() - _tut_kare) / TUT
+		if pay > 0.25:
+			draw_arc(_tut_yer, _u * 0.8, -PI / 2.0, -PI / 2.0 + TAU * pay, 48, Color("ffd08a"), _u * 0.12, true)
 	for id in _gorunen():
 		var c: Array = _kontrol[id]
 		var bas: bool = tutulan.has(id) or _hedef == id
-		var simge: String = ("devam" if id == "start" else "menu") if paused and not _duzen else id
+		var simge: String = ("devam" if id == "start" else "menu") if paused and not _duzen else ("atla" if id == "start" and _gecis_sahnesi() else id)
 		var renk: Color = CERCEVE[id]
 		var aracta: bool = id == "select" and not paused and not _dunya_yok() and not ana.dunya.oyuncular.is_empty() and ana.dunya.oyuncular[0].dm.ad == "arac"
 		if aracta:
@@ -781,7 +813,11 @@ func _draw() -> void:
 			_vurgula(c[0], c[1], renk)
 		var r: float = float(c[1]) * (0.94 if bas else 1.0)
 		var soluk := _tehlike.has(id) and not paused and not _duzen
-		_yuz(c[0], r, renk, alfa*0.24 if soluk else alfa, bas and not soluk)
+		if id == "ates":
+			draw_texture_rect(ATES_CIZIM, Rect2(c[0] - Vector2.ONE * r, Vector2.ONE * r * 2.0), false,
+				Color(1.3, 1.25, 1.2, 1.0) if bas and not soluk else Color(1, 1, 1, alfa * 0.4 if soluk else minf(1.0, alfa + 0.42)))
+		else:
+			_yuz(c[0], r, renk, alfa*0.24 if soluk else alfa, bas and not soluk)
 		if vurgu == id and not paused and not bas:
 			_vurgula(c[0], r, renk)
 		var girdi := _oyuncu_girdisi()
@@ -864,11 +900,13 @@ func _duzen_bitir(kaydet: bool) -> void:
 
 
 func _panel() -> Dictionary:
+	if _menu_modu():
+		return {}
 	var s := _guvenli
 	var h := minf(s.size.y * 0.104, s.size.x * 0.065)
 	var x := s.get_center().x
 	if not _duzen:
-		return {"ac": Rect2(x - 2.30*h, s.position.y + s.size.y * 0.72, 4.6*h, h)}
+		return {"ac": Rect2(s.end - Vector2(4.6, 1.2) * h, Vector2(4.6, 1.0) * h)}      # mola menüsünün dışında, sağ alt köşe
 	var w := minf(s.size.x * 0.18, h * 3.15)
 	var d := {}
 	for i in 5:

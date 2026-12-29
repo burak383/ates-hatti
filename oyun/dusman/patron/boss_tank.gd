@@ -417,6 +417,10 @@ func _hedef(rel: Vector2):
 	return true if f.y >= GOVDE_Y else null
 
 
+func _acik(pp: PatronParcasi) -> bool:
+	return pp != p_fuze or pod_acik
+
+
 func vur(miktar: int, b = null) -> bool:
 	if olu or evre >= 2:
 		return false
@@ -424,10 +428,10 @@ func vur(miktar: int, b = null) -> bool:
 	if h == null:
 		return false
 	if not (h is PatronParcasi) or evre != 1:
-		Isabet.sekme(dunya)          # bounces off the hull
+		zirh_vur(miktar, b)          # bounces off the hull
 		return true
 	dunya.ses("part_hit")
-	if h.vur(1):
+	if h.vur(miktar):
 		_parca_patladi(h)
 	_hp_guncelle()
 	return true

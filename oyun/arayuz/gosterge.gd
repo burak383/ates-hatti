@@ -413,12 +413,15 @@ func set_paused(on: bool) -> void:
 
 class Mola12 extends Node2D:
 	static var yeniden := false      # görevlerde tek tuşla baştan (Main)
+	static var egitim := false
 	var satir := 0
-	var dugmeler := [["devam", "DEVAM"], ["foto", "FOTOĞRAF MODU"], ["menu", "ANA MENÜ"]]
+	var dugmeler := [["devam", "DEVAM"], ["ayar", "AYARLAR"], ["foto", "FOTOĞRAF MODU"], ["menu", "ANA MENÜ"]]
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		if Kayit.ag_aktif:      # öteki oyuncu beklerken fotoğraf modu yok
-			dugmeler.remove_at(1)
+		if Kayit.ag_aktif:      # öteki oyuncu beklerken fotoğraf modu yok, kurallar ortak
+			dugmeler = [dugmeler[0], dugmeler[3]]
+		elif egitim:
+			dugmeler[2] = ["yeniden", "EĞİTİMİ ATLA"]
 		elif yeniden:
 			dugmeler.insert(1, ["yeniden", "YENİDEN BAŞLA"])
 		_yazi("DURAKLATILDI", 12, Color("ffcf7b"))

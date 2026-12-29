@@ -947,7 +947,7 @@ func vur(miktar: int, kaynak = null) -> bool:
 			if h != null:
 				break
 	if h == null or evre != 1:
-		Isabet.sekme(dunya)
+		zirh_vur(miktar, kaynak)
 		return true
 	dunya.ses("part_hit")
 	if h.vur(miktar):
