@@ -1,6 +1,6 @@
 // Mağaza satın almalarının denetimi (saf işlevler; test/satin.test.mjs). Hiçbir anahtar burada durmaz.
 // Workers, verify ve sign içinde KeyObject kabul etmez: anahtarlar PEM verilir.
-import { X509Certificate, verify, sign } from "node:crypto"
+import { X509Certificate, createHash, verify, sign } from "node:crypto"
 
 export const PAKET = "com.burak383.ateshatti"
 export const URUNLER = {tam_surum: "kalici", tum_karakterler: "kalici", kredi_500: "tuketim", kredi_1500: "tuketim", kredi_4000: "tuketim"}
@@ -60,5 +60,8 @@ export async function googleSor(env, urun, token, getir = fetch) {
  if ([400, 404, 410].includes(r.status)) return null
  if (!r.ok) return undefined
  const v = await r.json()
- return v.purchaseState === 0 && v.orderId ? "google-" + v.orderId : null
+ if (v.purchaseState !== 0) return null
+ if (v.orderId) return "google-" + v.orderId
+ // Promosyon koduyla alınan üründe sipariş numarası gelmeyebilir: işlem, belirtecin özetiyle tanınır.
+ return v.purchaseType === 1 ? "google-kod-" + createHash("sha256").update(token).digest("hex") : null
 }

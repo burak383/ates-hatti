@@ -4,8 +4,11 @@ render_mode unshaded;
 uniform vec4 isik[20];
 uniform vec4 fener[2];
 uniform float koyu = 0.0;
+varying vec2 p;
+void vertex() {
+	p = VERTEX;
+}
 void fragment() {
-	vec2 p = UV * vec2(426.0, 240.0);
 	float a = 0.0;
 	for (int i = 0; i < 20; i++) {
 		if (isik[i].w > 0.0) {

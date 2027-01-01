@@ -32,9 +32,11 @@ var omur := 0.0
 var hedef: Node2D = null
 var kay := Vector2.ZERO              # HD: çizim namludan çıkıp yoluna oturur
 var _parlak: Sprite2D
+var _giysi: Sprite2D                 # 13.1: dron gövdesinin mermi resmi
 var _bitti := false
 var _sekis := 0
 var _iz: MermiIzi
+var _renk := Color.WHITE             # iz ve namlu: silahın ya da mağazadan alınan mermi renginin tonu
 const Temas := preload("res://oyun/efekt/temas_izi.gd")
 var _delinen := []
 var _yuzey := Isabet.METAL           # v5.32: patla() kıvılcımının yüzeyi (isabette belirlenir)
@@ -70,6 +72,9 @@ func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
 	cs.shape = _sekil(3.0 if v.tur != "alev" else 6.0)     # v5.62: atış başına yeni Shape yok
 	add_child(cs)
 	_parlak = Parlak.sprite()
+	_renk = Gorunum.ton("b", s.no if s else 0, v.renk)
+	if _renk != v.renk:
+		_parlak.material = Gorunum.ton_malzeme(_renk)
 	add_child(_parlak)
 
 	Parlak.goster(_parlak, v.parlak, hiz)
@@ -78,6 +83,17 @@ func kur(d, s, v: SilahVerisi, yon: Vector2, k: bool, gecikme := 0.0) -> void:
 	body_entered.connect(_yuzeye)
 	visible = bekle <= 0.0
 	monitoring = bekle <= 0.0
+
+
+## 13.1: mermiyi dron gövdesinin resmiyle çizer. `yer`: namlunun mermi başlangıcına uzaklığı.
+func giydir(govde: String, yer: Vector2) -> void:
+	_giysi = DronGovde.mermi(govde)
+	_giysi.rotation = hiz.angle()
+	_giysi.position = yer
+	kay = yer
+	_renk = DronGovde.TUR[govde][2]
+	_parlak.visible = false
+	add_child(_giysi)
 
 
 func _yuzeye(_b: Node) -> void:
@@ -149,11 +165,15 @@ func _physics_process(delta: float) -> void:
 		if _bitti:
 			return
 	if not dunya.ekranda(global_position, 8.0):
+		Kacan.birak(self, hiz, _giysi if _giysi else _parlak)
 		queue_free()
 		return
 	Parlak.goster(_parlak, veri.parlak, hiz)
 	_parlak.position = kay * maxf(0.0, 1.0 - omur * 8.0)
 	_parlak.scale = Vector2.ONE * veri.olcek
+	if _giysi:
+		_giysi.position = _parlak.position
+		_parlak.visible = false      # Parlak.goster yeniden açar
 	if asiri:
 		_parlak.modulate = Color(0.62,1.65,1.58)
 	elif veri.seviye >= 2 and not kizgin:
@@ -168,13 +188,13 @@ func _physics_process(delta: float) -> void:
 	if asiri or veri.seviye >= 2 or veri.tur in ["duz","lazer"] or veri.tur == "gudumlu" or kimlik_izi:
 		if _iz == null:
 			_iz = MermiIzi.new()
-			_iz.renk = veri.renk
+			_iz.renk = _renk
 			_iz.altin = veri.seviye >= 3
 			_iz.boy = IZ_BOY_1.get(veri.tur, 3) if veri.seviye == 1 else (4 if veri.seviye == 2 else 8)
 			_iz.kalin = veri.olcek * (1.0 if veri.seviye == 1 else 2.0)
 			_iz.guc = 0.7 if veri.seviye == 1 else 1.0
 			if asiri or veri.tur == "lazer":
-				_iz.renk = Color("54ffed") if asiri else veri.renk
+				_iz.renk = Color("54ffed") if asiri else _renk
 				_iz.boy = 5 + veri.seviye
 				_iz.kalin = 1.5 + veri.seviye*0.45
 			dunya.efektler.add_child(_iz)
@@ -300,6 +320,8 @@ func patla() -> void:
 					a.vur(1, self)
 	else:
 		_vurus_efekti()
+		if _giysi:
+			Parcacik.kivilcim(global_position, -hiz.normalized(), 5, _renk)
 	queue_free()
 
 

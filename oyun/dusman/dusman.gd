@@ -137,6 +137,9 @@ func _ready() -> void:
 	if not patron and (can.en_cok > 1 or dunya.gucler and not tur in Dunya.SAYILMAZ) and not can.zirhli:
 		can.kur(maxi(1, ceili(can.en_cok * float(Ayar.d("dusman_can")))))
 	_kabuk_yenile()
+	if Ekran.en > Dunya.VIEW.x and not patron and absf(global_position.x - dunya.cam.x - Dunya.VIEW.x / 2.0) > Dunya.VIEW.x / 2.0:
+		modulate.a = 0.0      # geniş resimde kenarda birden belirmesin
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
 	Olcum.bitir("dusman _ready " + tur, _t_olcum, 0.5)
 
 

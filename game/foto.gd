@@ -77,6 +77,7 @@ static func ac(ekran_: Ekran, dunya_: Dunya) -> void:
 		aktif = FotoModu.new()
 		aktif.ekran = ekran_
 		aktif.dunya = dunya_
+		ekran_._yerlestir()      # fotoğraf 16:9 çekilir
 		ekran_.add_child(aktif)
 
 

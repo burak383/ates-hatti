@@ -1,12 +1,7 @@
-# Ateş Hattı v5 motoru (`oyun/`)
+# Ateş Hattı motoru (`oyun/`)
 
-Eski kod (`game/`) NES oyununun kare kare mantığını taklit eder: her şey
-elle çarpışma kodlarına bakar. v5 motoru aynı oyunu Godot'nun kendi
-fizik motoru üzerine yeniden kurar. Bölüm sahneleri (`levels/*.tscn`),
-grafikler, sesler ve ayarlar ortaktır; iki motor yan yana çalışır, yeni
-motor eşitliğe ulaşınca eski kod silinir.
-
-Deneme: `godot --path . -- --yeni-motor --bolum 1`
+Bölümlerde çalışan bütün oyun kodu buradadır; Godot'nun fizik motorunu 60 Hz'te kullanır. `game/` menüleri, hikâyeyi, ayarları,
+sesi ve ekranı yönetir. Bölüm sahneleri `levels/*.tscn`.
 
 ## Katmanlar
 | klasör | içerik |
@@ -16,10 +11,13 @@ Deneme: `godot --path . -- --yeni-motor --bolum 1`
 | `oyuncu/` | Oyuncu (CharacterBody2D, durumlar), OyuncuGorunum (kareler), Tabanca (ateş + ısı) |
 | `silah/` | SilahVerisi (bir silahın sayıları), Silahlar (liste), Mermi, DusmanMermisi |
 | `dusman/` | Dusman (temel), DusmanKatalogu (bölüm adları -> betikler), düşmanlar |
-| `dusman/patron/` | PatronTemel (eski AraPatron), VeriPatronu (veriyle tanımlanan patronlar), PatronParcasi, patron mermileri ve 40 patron |
+| `dusman/patron/` | PatronTemel, VeriPatronu (veriyle tanımlanan patronlar), PatronParcasi, patron mermileri ve patronlar |
 | `mekanik/` | HareketliZemin (AnimatableBody2D: asansör, kayan platform, bant), Pres, TitrekPlatform, SurprizAlan (gizli can / tuzak / yanlış yol bölgesi; bölüm dosyasında `surpriz:`) |
 | `efekt/` | Patlama, UcanYazi |
-| `arayuz/` | Gosterge (bölüm içi HUD), EgitimGorevleri, MiniHud (eski geçici gösterge) |
+| `arayuz/` | Gosterge ve HudHD (bölüm içi gösterge), Dokunmatik, EgitimGorevleri |
+| `duzen/` | bölüm düzenleyici (docs/DUZENLEYICI.md) |
+| `kosu/` | rastgele koşu |
+| `skor/` | rekorlar, başarımlar |
 | `bot/` | Bot (test botu), YolHaritasi (A*), Hayalet (oyuncu hareketinin fizik dünyasındaki kopyası), PatronPilotu, Denetci5 (rapor) |
 
 ## Fizik katmanları (Katman)
@@ -41,20 +39,11 @@ düşmanların kökü eski `pos` ile aynı (ayakta duranların ayağı +15).
 * değişken zıplama: erken bırakılan zıplama alçak kalır (en az 0.1 s sonra)
 * eğimler gerçek çokgen: oyuncu ve askerler eğime oturur, kaymaz
 
-## Fazlar
-1. çekirdek + oyuncu + silahlar + ilk düşmanlar (bölüm 1 oynanır)
-2. kalan sıradan düşmanlar
-3. patronlar ve ara patronlar
-4. mekanikler (asansör, bant, pres, buz, düşük yerçekimi, tren, titrek platform)
-5. HUD, eğitim, ikili oyun, hikâye
-6. test botu
-7. geçiş, eski kodun silinmesi
-
 ## Patronlar
 * `PatronTemel`: ekranı kilitler, saldırıları tek tek "!" ile haber verir,
   kare tabanlı (60 Hz) mantık; `pos` = ayak noktası.
 * `VeriPatronu`: silahlar (`parca()`), saldırı sırası ve ayarlar veriyle;
-  26 patron yalnızca `_kur()` yazar.
+  patronların çoğu yalnızca `_kur()` ve özel saldırılarını yazar.
 * Eski düşman tabanlı patronlar (tank, mech, akbaba, ejder...) `eski_tip`:
   isabeti `vur()` içinde kendi maskeleriyle sınarlar, mermi hedefi bütün
   ekran kadar kaba bir kutudur (mermi her kare yeniden dener).

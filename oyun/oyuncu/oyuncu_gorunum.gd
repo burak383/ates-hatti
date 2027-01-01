@@ -388,6 +388,7 @@ func _silah_boya(o) -> void:
 
 
 const BELIRME := 12     # kare: doğuşta karakterin ışının içinde incecik belirme süresi
+var _zafer: ZaferPozu      # 13.5: bölüm bitince oynayan poz
 var _belir_t := 0
 
 
@@ -561,6 +562,13 @@ func guncelle(_delta: float) -> void:
 	hd.pose(o,son_anahtar,_kos_goster,floori(_kos_kare*8./KOS_KARE),sprite.modulate,_kos if _kos_durum == KOS_KOSUYOR else -1)
 	if suda_yuzuyor:
 		hd.su(SU_YUZEY, sprite.position.y + sprite.offset.y, o.dalgin())
+	if o.dunya.zafer_kadraji and o.canli() and o.dm.ad == "oyun" and not o.suda and (_zafer or o.is_on_floor()):
+		if not _zafer:
+			_zafer = ZaferPozu.new()
+			add_child(_zafer)
+		_zafer.uygula(hd, Gorunum.secili(o.no), _zafer.t + 1, o.sola)
+		if _zafer.t in ZaferPozu.ATIS.get(_zafer.kim, []) and not Erisim.sakin():
+			o.dunya.ses("punch" if _zafer.kim == "kizil" else "enemy_fire")
 	if _belir_t > 0:
 		hd.scale *= Vector2(1.0 - 0.24 * _belir_t / BELIRME,1.0)
 	# Atlas değişince piksel boyu da değişir. Eski ölçeği yeni bölgeye taşıma.
@@ -1213,11 +1221,13 @@ func hayalet() -> void:
 	var kaynak: Sprite2D = hd
 	if not kaynak or not kaynak.visible or kaynak.texture == null:
 		return
-	for g in _hayaletler:
+	for i in _hayaletler.size():
+		var g: Array = _hayaletler[i]
 		if g[1] <= 0:
 			var s: Sprite2D = g[0]
+			var ton := Gorunum.iz_tonu(oyuncu.no, i)
 			s.texture = kaynak.texture
-			s.material = kaynak.material
+			s.material = Gorunum.ton_malzeme(ton, 0.0) if ton.a > 0.0 else kaynak.material
 			s.texture_filter = kaynak.texture_filter
 			s.region_filter_clip_enabled = kaynak.region_filter_clip_enabled
 			s.region_enabled = kaynak.region_enabled

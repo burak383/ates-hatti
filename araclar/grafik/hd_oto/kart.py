@@ -137,9 +137,50 @@ def y_sogutucu():
     z = ufuk(5, .4, .6); tufek(z, 1500, 330, 1660, (1.25, 1.02, .82), (M, 1)); halka(z, 770, 250, 120, (1, .85, .4), 12, -90, 200); halka(z, 770, 250, 120, (.35, .9, .3), 18, 200, 262); return z
 def y_dron():
     z = ufuk(8, .4, .7); koy(z, asker('mavi', True), 430, 330, 606, 1.0, (M, 1)); d = dost_dron(); koy(z, d, 300, 730, 350, 1.05, (M, 1), False); return z
+def y_cevik():
+    z = ufuk(9, .4, .65); parla(z, 640, 420, 480, (1, .7, .3), .45); s = asker('mavi', True)
+    for i, a in ((3, .16), (2, .28), (1, .45)): g = s.copy(); g[..., 3] *= a; koy(z, g, 450, 560-i*105, 604, (1.5, 1.1, .8), None, False)
+    koy(z, s, 450, 560, 604, 1.0, (M, 1))
+    for y, x, b in ((230, 330, 190), (330, 260, 240), (430, 340, 170)): mermi(z, x, y, b, (1, .8, .45))
+    return z
+def y_uzman():
+    z = ufuk(19, .4, .55); parla(z, 520, 300, 520, (1, .6, .25), .6); koy(z, asker('mavi', True), 460, 520, 604, 1.0, (M, 1))
+    halka(z, 520, 330, 236, (1, .75, .3), 12, -90, 210); halka(z, 520, 330, 206, (.6, .4, .2), 4)
+    for i in range(3): mermi(z, 860, 250+i*46, 90, (1, .85, .4))
+    return z
+def y_canta():
+    z = ufuk(6, .3, .6); parla(z, 700, 380, 420, (.4, .9, .4), .6); koy(z, asker('yesil', True), 440, 300, 604, 1.0, (T, 1)); koy(z, cv2.imread(K+'dekor/sandik.png', cv2.IMREAD_UNCHANGED).astype(np.float32)/255, 250, 720, 600, 1.0, (T, -1))
+    parla(z, 720, 272, 260, (.2, .7, .3), .35)
+    for k, r in ((9, (.05, .2, .07)), (0, (.4, .9, .5))): cv2.rectangle(z, (698-k, 206-k), (742+k, 338+k), r, -1, cv2.LINE_AA); cv2.rectangle(z, (654-k, 250-k), (786+k, 294+k), r, -1, cv2.LINE_AA)
+    cv2.rectangle(z, (698, 206), (742, 338), (.4, .9, .5), -1, cv2.LINE_AA); return z
+def y_avci():
+    z = ufuk(13, .5, .5); koy(z, patron('tepegoz', 'kaldir'), 540, 700, 612, .7, (KZ, -1)); koy(z, asker('mavi', True), 420, 230, 606, 1.0, (T, 1)); halka(z, 700, 260, 128, (.3, .4, 1), 9)
+    for a in range(0, 360, 90): c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); cv2.line(z, (int(700+92*c), int(260+92*s_)), (int(700+164*c), int(260+164*s_)), (.4, .5, 1), 9, cv2.LINE_AA)
+    return z
+def y_kazanc():
+    z = ufuk(4, .5, .5); parla(z, 640, 400, 520, (.2, .7, 1), .8); koy(z, asker('altin', True), 440, 270, 604, 1.0, (T, 1))
+    for i, (x, n) in enumerate(((560, 4), (690, 7), (820, 5))):
+        for j in range(n): y = 588-j*34; cv2.ellipse(z, (x, y+14), (62, 21), 0, 0, 360, (.05, .32, .55), -1, cv2.LINE_AA); cv2.ellipse(z, (x, y), (62, 21), 0, 0, 360, (.3, .78, 1), -1, cv2.LINE_AA); cv2.ellipse(z, (x, y), (44, 14), 0, 0, 360, (.12, .52, .82), 4, cv2.LINE_AA)
+    return z
+def esya(i): return cv2.imread(K+'esya.webp', cv2.IMREAD_UNCHANGED)[:, i*320:i*320+320].astype(np.float32)/255
+def y_miknatis():
+    z = ufuk(7, .4, .55); parla(z, 380, 380, 480, (1, .6, .3), .5); koy(z, asker('kizil', True), 450, 300, 604, 1.0, (M, 1))
+    for i in range(4): halka(z, 330, 380, 210+i*95, (1, .7, .35), 9-i*2, -42, 42)
+    for i, x, y, b in ((2, 640, 330, 130), (0, 790, 450, 170), (2, 910, 250, 140)): koy(z, esya(i), b, x, y+b/2, 1.0, None, False)
+    return z
+def y_tilsim():
+    z = ufuk(12, .5, .55); parla(z, 700, 340, 480, (.3, .8, 1), .7); koy(z, asker('yesil', True), 450, 280, 604, 1.0, (T, 1))
+    for i, x, y, b in ((0, 700, 330, 230), (2, 540, 190, 120), (2, 870, 210, 130), (2, 890, 470, 150), (1, 560, 500, 150)): koy(z, esya(i), b, x, y+b/2, 1.0, None, False)
+    return z
+def y_yuva():
+    z = ufuk(16, .5, .4); koy(z, asker('mavi', True), 450, 350, 604, 1.0, (M, 1))
+    for i, (ad, x, y) in enumerate((('y_kalp', 610, 110), ('y_dron', 735, 270), ('y_cevik', 610, 440))):
+        c = (1, .75, .35) if i < 2 else (.35, .8, 1); im = cv2.imread(K+f'kart/{ad}.webp').astype(np.float32)/255; im = cv2.resize(im[:, 208:832], (170, 170), interpolation=cv2.INTER_AREA)
+        m = np.zeros((170, 170), np.float32); cv2.circle(m, (85, 85), 78, 1, -1, cv2.LINE_AA); p = z[y-85:y+85, x-85:x+85]; p[:] = p*(1-m[..., None])+im*m[..., None]*(1.0 if i < 2 else 1.25); halka(z, x, y, 82, c, 9 if i < 2 else 13)
+    return z
 def kahraman():
     z = ufuk(10, .45, .55); parla(z, 520, 420, 520, (.6, .45, .3), .5); return z
-MAGAZA = 'y_kalp y_yedek y_hazir y_saglam y_miras y_sogutucu y_dron kahraman'
+MAGAZA = 'y_kalp y_yedek y_hazir y_saglam y_miras y_sogutucu y_dron y_cevik y_uzman y_canta y_avci y_kazanc y_miknatis y_tilsim y_yuva kahraman'
 
 def duzen():
     z = ufuk(2, .3, .6); im = np.zeros((H, W, 3), np.float32)

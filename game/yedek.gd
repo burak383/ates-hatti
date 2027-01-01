@@ -3,7 +3,7 @@
 ## kalıcı ürünler yedekte yoktur; mağazanın "satın alımları geri yükle" yolundan gelir.
 class_name Yedek
 
-const KREDI_TAVAN := 20000         # bütün mağaza 6000 kredinin altında
+const KREDI_TAVAN := 30000         # bütün mağazanın fiyatından fazla (testler/magaza.gd denetler)
 const ARA := 300000                # otomatik yedek en çok 5 dakikada bir (ms)
 const HARF := "ABCDEFGHJKMNPQRSTUVWXYZ23456789"      # karışan I, L, O, 0, 1 yok
 const KOD_BOY := 12                # 31^12: 59 bit
@@ -26,7 +26,7 @@ static func cihaz() -> String:
 static func topla() -> Dictionary:
 	return {"s": 1, "uid": Sunucu.f.uid, "acik_bolum": Ayar.acik_bolum, "dereceler": Ayar.dereceler, "rekorlar": Ayar.bolum_rekorlari,
 		"madalyalar": Ayar.madalyalar, "kredi": Ayar.kredi, "islemler": Ayar.kredi_islemleri.slice(-200), "parcalar": Ayar.parcalar,
-		"finaller": Ayar.finaller, "alinan": Ayar.yetenek_alinan, "takili": Ayar.yetenek_takili, "gorunum_acik": Ayar.gorunum_acik,
+		"finaller": Ayar.finaller, "alinan": Ayar.yetenek_alinan, "takili": Ayar.yetenek_takili, "gorunum_acik": Ayar.gorunum_acik, "koleksiyon": Ayar.koleksiyon_odul, "dron_tecrube": Ayar.dron_tecrube, "sezon": Ayar.sezon, "etkinlik": Ayar.etkinlik,
 		"egitim_bitti": Ayar.egitim_bitti, "basarim": Skor._acik, "sayac": Skor.sayac, "skorlar": Skor._skorlar,
 		"yer": Marshalls.variant_to_base64(Surdur.al())}      # tür ve anahtarlar JSON'da bozulmasın
 
@@ -85,9 +85,13 @@ static func uygula(d: Dictionary) -> bool:
 			Ayar.kredi_islemleri.append(i)
 	Ayar.parcalar = _dizi(d, "parcalar", func(x): return int(x) in Dunya.PARCA_BOLUM).map(func(x): return int(x))
 	Ayar.finaller = int(d.get("finaller", 0)) & 7
-	Ayar.yetenek_alinan = _dizi(d, "alinan", func(x): return x is String and not Magaza.bul(x).is_empty())
-	Ayar.yetenek_takili = _dizi(d, "takili", func(x): return x in Ayar.yetenek_alinan).slice(0, Magaza.TAKILI_SINIR)
-	Ayar.gorunum_acik = _dizi(d, "gorunum_acik", func(x): return Gorunum.LISTE.any(func(g): return g.id == x))
+	Ayar.yetenek_alinan = _dizi(d, "alinan", func(x): return x is String and Magaza.LISTE.any(func(y): return y.id == x))
+	Ayar.yetenek_takili = _dizi(d, "takili", func(x): return x in Ayar.yetenek_alinan and x != "yuva").slice(0, Magaza.sinir())
+	Ayar.sezon = Sezon.suz_sezon(d.get("sezon"))
+	Ayar.etkinlik = Sezon.suz_etkinlik(d.get("etkinlik"))
+	Ayar.dron_tecrube = Gorunum.tecrube_suz(d.get("dron_tecrube"))
+	Ayar.gorunum_acik = _dizi(d, "gorunum_acik", func(x): return Gorunum.satilik(x) or Gorunum.LISTE.any(func(g): return g.id == x))
+	Ayar.koleksiyon_odul = clampi(int(d.get("koleksiyon", 0)), 0, Magaza.ODUL.size())
 	Ayar.egitim_bitti = bool(d.get("egitim_bitti", false))
 	Skor._acik = {}
 	for k in _sozluk(d, "basarim"):

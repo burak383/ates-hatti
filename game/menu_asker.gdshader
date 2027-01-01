@@ -1,6 +1,7 @@
 shader_type canvas_item;
 // Ana menünün ve HAZIRLIK'ın askeri: pelerin rüzgârda dalgalanır, kıyafet seçilen kahramana uyar.
 #include "res://game/kahraman.gdshaderinc"
+#include "res://game/silah.gdshaderinc"
 uniform sampler2D pelerin : filter_linear;   // 0 gövde .. 1 pelerinin ucu
 uniform float an;
 uniform float acik = 1.0;                    // 0: kilitli kahraman, koyu gölge
@@ -16,6 +17,7 @@ void fragment() {
 	vec2 uv = UV + g * vec2(0.010 * sin(an * 1.9 - UV.x * 9.0), 0.028 * sin(an * 2.3 - UV.x * 11.0 + UV.y * 3.0));
 	vec4 p = texture(TEXTURE, uv);
 	p.rgb = kahraman(p.rgb, UV * vec2(96.0, 99.0), step(UV.y, 0.17));
+	p.rgb = silah_boya(p.rgb, uv, UV * vec2(48.0, 49.5));
 	if (hale.a > 0.0) {
 		float ic = 0.0;
 		for (int i = 0; i < 12; i++) {

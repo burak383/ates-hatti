@@ -99,7 +99,8 @@ func _geri_isinla(d) -> void:
 	var perde := ColorRect.new()
 	perde.color = Color(0, 0, 0, 0)
 	perde.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	perde.set_anchors_preset(Control.PRESET_FULL_RECT)
+	perde.position = Ekran.TAM.position
+	perde.size = Ekran.TAM.size
 	katman.add_child(perde)
 	add_child(katman)
 	var tw := create_tween()

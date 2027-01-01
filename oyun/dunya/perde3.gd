@@ -111,7 +111,7 @@ class Karanlik extends CanvasLayer:
 		layer = 2                       # oyunun üstünde, son renk geçişinin (3) altında
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		var r := ColorRect.new()
-		r.size = Dunya.VIEW
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		malzeme.shader = preload("res://oyun/dunya/karanlik.gdshader")
 		r.material = malzeme
@@ -125,26 +125,27 @@ class Karanlik extends CanvasLayer:
 		visible = k > 0.0
 		if not visible:
 			return
+		var kose := Kamera.kose(d.cam)
 		var l := PackedVector4Array()
 		var f := PackedVector4Array()
 		for o in d.oyuncular:
 			if o.canli():
-				var p: Vector2 = o.global_position - d.cam + Vector2(0, -18)
+				var p: Vector2 = o.global_position - kose + Vector2(0, -18)
 				l.append(Vector4(p.x, p.y, 62.0, 1.0))
 				f.append(Vector4(p.x, p.y, -1.0 if o.sola else 1.0, 1.0))
 		if is_instance_valid(d.patron) and d.patron.evre < 3:
-			var m: Vector2 = d.patron.hedef_dunya().get_center() - d.cam
+			var m: Vector2 = d.patron.hedef_dunya().get_center() - kose
 			l.append(Vector4(m.x, m.y, 118.0, 0.85))
 		for q in lambalar:
-			var p: Vector2 = q - d.cam
-			if p.x > -90.0 and p.x < 516.0 and p.y > -90.0 and p.y < 330.0 and l.size() < 9:
+			var p: Vector2 = q - kose
+			if p.x > -90.0 and p.x < Ekran.en + 90.0 and p.y > -90.0 and p.y < 330.0 and l.size() < 9:
 				l.append(Vector4(p.x, p.y, 92.0, 1.0))
 		for grup in ["oyuncu_mermisi_1", "oyuncu_mermisi_2", "dusman_mermisi", "dusman"]:
 			for e in d.get_tree().get_nodes_in_group(grup):
 				if l.size() >= EN_COK:
 					break
-				var p: Vector2 = e.global_position - d.cam
-				if Rect2(-20, -20, 466, 280).has_point(p) and e.visible:
+				var p: Vector2 = e.global_position - kose
+				if Rect2(-20, -20, Ekran.en + 40, 280).has_point(p) and e.visible:
 					var dusman: bool = grup == "dusman"
 					if dusman and e.patron:
 						continue
@@ -152,11 +153,11 @@ class Karanlik extends CanvasLayer:
 		if HDIsik.aktif:
 			for b in HDIsik.aktif._anlik:
 				if l.size() < EN_COK and b[0].enabled:
-					var p: Vector2 = b[0].position - d.cam
+					var p: Vector2 = b[0].position - kose
 					l.append(Vector4(p.x, p.y, 58.0 * b[0].texture_scale, minf(1.0, b[0].energy)))
 			for s in HDIsik.aktif._sabit:
 				if l.size() < EN_COK and s.enabled:
-					var p: Vector2 = s.position - d.cam
+					var p: Vector2 = s.position - kose
 					l.append(Vector4(p.x, p.y, 74.0 * s.texture_scale, 0.95))
 		l.resize(EN_COK)
 		f.resize(2)

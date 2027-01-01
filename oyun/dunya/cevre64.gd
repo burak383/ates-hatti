@@ -290,6 +290,9 @@ func _duvar() -> void:
 	var arka := d.get_node_or_null("Arka") as TileMapLayer
 	if arka == null:
 		return
+	for y in d.gh:
+		for x in KENAR:
+			arka.set_cell(Vector2i(-1-x,y), arka.get_cell_source_id(Vector2i(0,y)), arka.get_cell_atlas_coords(Vector2i(0,y)))
 	var buyuk: Array = DUZ_DUVAR.get(d.tema, [])
 	# Yokuş karosunun üst yarısı artık saydam: arkasındaki duvar boş kalmasın.
 	for c in d.tiles.get_used_cells():
@@ -464,7 +467,7 @@ func _ortam_isigi(an:float, sakin:bool) -> void:
 	var kisik := Erisim.isik_kisik()
 	var kaynak := HDIsik.aktif
 	if not sakin and not kisik and Ayar.etkin_kalite()>0 and is_instance_valid(kaynak) and kaynak.level == d:
-		var yakin := Rect2(d.cam-Vector2(64,64),Level.VIEW+Vector2(128,128))
+		var yakin := Rect2(Kamera.kose(d.cam)-Vector2(64,64),Vector2(Ekran.en+128,368))
 		for bilgi in kaynak._anlik:
 			var l:PointLight2D = bilgi[0]
 			if not l.enabled or not yakin.has_point(l.position):
@@ -513,20 +516,7 @@ func _kaya(p:Vector2,b:Vector2,buz:bool) -> void:
 		return
 	if not kaya_tonu:
 		kaya_tonu = ShaderMaterial.new()
-		var shader := Shader.new()
-		shader.code = """
-shader_type canvas_item;
-uniform vec3 dip;
-uniform vec3 tepe;
-void fragment(){
-	float l = dot(COLOR.rgb,vec3(.28,.57,.15));
-	float maske = smoothstep(.03,.95,l);
-	vec3 c = mix(dip,tepe,maske);
-	c += tepe * smoothstep(.64,.96,l) * (1.-UV.y)*.36;
-	COLOR.rgb = c*(1.-.36*smoothstep(.58,1.,UV.y));
-}
-"""
-		kaya_tonu.shader = shader
+		kaya_tonu.shader = load("res://oyun/dunya/kaya_tonu.gdshader")
 		kaya_tonu.set_shader_parameter("dip",Vector3(.05,.12,.23) if buz else Vector3(.09,.06,.16))
 		kaya_tonu.set_shader_parameter("tepe",Vector3(.83,.96,1.) if buz else Vector3(.64,.53,.78))
 	var yon := -1. if int(p.x)%2==0 else 1.
@@ -572,6 +562,8 @@ func _bitki(ad:String,p:Vector2,b:Vector2) -> void:
 	move_child(s,0)
 
 
+const KENAR := 4            # karo: (Ekran.EN_COK - 426) / 2 birimi örter
+
 func _bol(i:int) -> void:
 	var on := Ag.new()
 	var tas := Ag.new()
@@ -589,42 +581,43 @@ func _bol(i:int) -> void:
 	for p in fidan:
 		if floori(p.x/256.)==i:
 			_bitki("cam",p,Vector2(22,32))
-	for x in range(i*16,mini((i+1)*16,d.gw)):
+	for x in range(i*16 if i else -KENAR,mini((i+1)*16,d.gw)):
+		var c := maxi(x,0)      # geniş ekranda bölümün solundaki görünen pay ilk sütunun devamıdır
 		var derin := 0.
 		var derin_sag := 0.
 		for y in d.gh:
-			var k:int = f.kod(x,y)
-			var v0:TileData = d.tiles.get_cell_tile_data(Vector2i(x,y))
+			var k:int = f.kod(c,y)
+			var v0:TileData = d.tiles.get_cell_tile_data(Vector2i(c,y))
 			var ad0 := str(v0.get_custom_data("ad")) if v0 else ""
 			if k==0 and ad0.begins_with("rampa"):
 				# Eğimin üstündeki özgün kenar pikselleri; HD yüzeyi zemin64 çizer.
-				alan.set_pixel(x,y,Color.WHITE)
+				alan.set_pixel(c,y,Color.WHITE)
 				derin = 0.
 				derin_sag = 0.
 				continue
 			if ad0 in ["sandik_us","sandik_ss","sandik_as","sandik_sa"]:
-				alan.set_pixel(x,y,Color.WHITE)
+				alan.set_pixel(c,y,Color.WHITE)
 				derin = 0.
 				derin_sag = 0.
 				continue
 			if _dekor_var(ad0) or (ad0 in DEKOR_GIZLE and _dekor_var(ad0.replace("_ust","_alt"))):
 				# v12.14: ana karodaki dekorlar HD çizimle değişir.
-				alan.set_pixel(x,y,Color.WHITE)
-				if DEKOR_HD.has(ad0):
+				alan.set_pixel(c,y,Color.WHITE)
+				if x==c and DEKOR_HD.has(ad0):
 					_dekor_koy(ad0,Vector2(x*16.+8.,y*16.+16.)+d.tiles.position)
 				derin = 0.
 				derin_sag = 0.
 				continue
-			if k not in [1,2,3,4,6,7,8,9,10,11] or f.titrek.has(Vector2i(x,y)):
+			if k not in [1,2,3,4,6,7,8,9,10,11] or f.titrek.has(Vector2i(c,y)):
 				derin = 0.
 				derin_sag = 0.
 				continue
-			var veri:TileData = d.tiles.get_cell_tile_data(Vector2i(x,y))
+			var veri:TileData = d.tiles.get_cell_tile_data(Vector2i(c,y))
 			if not veri:
 				continue
 			var ad:String = str(veri.get_custom_data("ad"))
 			if ad in ["su","su_derin"]:
-				alan.set_pixel(x,y,Color(.25 if ad=="su" else .4,0,0))
+				alan.set_pixel(c,y,Color(.25 if ad=="su" else .4,0,0))
 				derin = 0.
 				derin_sag = 0.
 				continue
@@ -632,7 +625,7 @@ func _bol(i:int) -> void:
 				derin = 0.
 				derin_sag = 0.
 				continue
-			alan.set_pixel(x,y,Color.WHITE)
+			alan.set_pixel(c,y,Color.WHITE)
 			if k==1:
 				kiris.yer.append(Vector2(x*16.,y*16.+FizikKurucu.YUZEY))
 			var celik:bool = metal or ad.begins_with("metal") or ad.begins_with("k2_") or ad.begins_with("k3_") or k==1
@@ -645,7 +638,7 @@ func _bol(i:int) -> void:
 			var dg := 0. if k>=6 else derin_sag
 			var alt := maxf(maxf(sol,sag)+1.,dip)
 			tas.dort(x*16.,sol,sag,alt,ds,dg,1. if celik else 0.)
-			if derin==0. and ot and not celik and f.kod(x,y-1)!=4:
+			if derin==0. and ot and not celik and f.kod(c,y-1)!=4:
 				_cim(on,Vector2(x*16.,sol),(sag-sol)/16.,x*271+y*5)
 			derin = ds+alt-sol if k!=1 else 0.
 			derin_sag = dg+alt-sag if k!=1 else 0.

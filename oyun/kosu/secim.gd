@@ -108,7 +108,7 @@ class Cizim extends Node2D:
 
 	func _draw() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		draw_rect(Rect2(Vector2.ZERO, Level.VIEW), Color(0.02, 0.03, 0.08, minf(0.84, s.t * 0.07) * (0.6 if s.fon > 0 else 1.0)))
+		draw_rect(Ekran.TAM, Color(0.02, 0.03, 0.08, minf(0.84, s.t * 0.07) * (0.6 if s.fon > 0 else 1.0)))
 		KosuSecim.orta(self, Dil.cevir(s.baslik), Vector2(KosuSecim.ORTA, 25), 20, Color("ffe6a6"))
 		KosuSecim.orta(self, s.alt, Vector2(KosuSecim.ORTA, 39), 10, Color("b9c8e6"))
 		for i in s.kartlar.size():

@@ -120,8 +120,8 @@ func _yerlestir() -> void:
 	var carpan := float(Ayar.dokunmatik_boyut) / 100.0
 	# v5.53: birim resmin yüksekliğine göre (iPad 4:3'te alt/üst siyah bant düğmeleri şişirmesin)
 	var taban := minf(_guvenli.size.x, _guvenli.size.y)
-	if ekran != null and ekran.resim != null and ekran.resim.size.y > 1.0:
-		taban = minf(taban, ekran.resim.size.y)
+	if ekran != null and ekran.arayuz != null and ekran.arayuz.size.y > 1.0:
+		taban = minf(taban, ekran.arayuz.size.y)
 	# Sağ üçgen ile üst komutlar ve ortadaki telsiz arasında yer bırak.
 	# 12.37: tablette düğmeler parmağa göre büyür, ekrana göre değil: birim en çok 8,5 mm.
 	_u = clampf(minf(taban * 0.102, MM_EN_COK * _mm()) * carpan, 18.0, minf(204.0, taban * 0.132))
@@ -171,8 +171,8 @@ func _yerlestir() -> void:
 ##  3) yoksa (16:9) sağ üstte, HUD'un hemen altında yan yana.
 func _ust_dugmeler(s: Rect2, u: float, m: float) -> void:
 	var resim := s
-	if ekran != null and ekran.resim != null and ekran.resim.size.x > 1.0:
-		resim = Rect2(ekran.resim.position, ekran.resim.size).intersection(s)
+	if ekran != null and ekran.arayuz != null and ekran.arayuz.size.x > 1.0:
+		resim = Rect2(ekran.arayuz.position, ekran.arayuz.size).intersection(s)
 	var k := resim.size.x / 426.0
 	var ust_bant := resim.position.y - s.position.y
 	var sag_bant := s.end.x - resim.end.x
@@ -217,7 +217,7 @@ func _serit_hesapla() -> void:
 			sol = maxf(sol, c[0].x + c[1])
 		else:
 			sag = minf(sag, c[0].x - c[1])
-	if ekran != null and ekran.resim != null and ekran.resim.size.x > 1.0:
+	if ekran != null and ekran.arayuz != null and ekran.arayuz.size.x > 1.0:
 		serit = Vector2(clampf(ekran.oyun_noktasi(Vector2(sol, 0)).x, 0.0, 426.0),
 			clampf(ekran.oyun_noktasi(Vector2(sag, 0)).x, 0.0, 426.0))
 	else:
@@ -307,7 +307,7 @@ func _process(_d: float) -> void:
 			for e in get_tree().get_nodes_in_group(grup):
 				if o != null and o.global_position.distance_squared_to(e.global_position) < 4900.0:
 					_yakin_tehdit = true
-				var nokta: Vector2 = (e.global_position - ana.dunya.cam) / Vector2(Dunya.VIEW) * ekran.resim.size + ekran.resim.position
+				var nokta: Vector2 = ekran.pencere_noktasi(e.global_position - ana.dunya.cam)
 				for id in EYLEMLER:
 					if _kontrol.has(id) and nokta.distance_to(_kontrol[id][0]) < _kontrol[id][1]*1.35:
 						yakin[id] = true
@@ -873,8 +873,8 @@ func _taslak_uygun() -> bool:
 func _uygun() -> bool:
 	var s := _guvenli
 	var minimum := s.position.x + s.size.x * 0.48
-	if ekran and ekran.resim:
-		minimum = maxf(minimum, s.position.x + 4.39 * _u + 90 * ekran.resim.size.x / 426.0)
+	if ekran and ekran.arayuz:
+		minimum = maxf(minimum, s.position.x + 4.39 * _u + 90 * ekran.arayuz.size.x / 426.0)
 	for id in EYLEMLER:
 		var p: Vector2 = _kontrol[id][0]
 		var r: float = _kontrol[id][1]

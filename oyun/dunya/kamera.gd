@@ -56,12 +56,27 @@ func kur(d) -> void:
 	process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 
 
+## 13.9: geniş ekranda resmin sol kenarı ile oyun alanının (dunya.cam) arası.
+static var kay := 0.0
+
+
+func genislet() -> void:
+	kay = maxf((Ekran.en - Dunya.VIEW.x) / 2.0, dunya.cam.x + Ekran.en - dunya.level_size.x) if Ekran.en > Dunya.VIEW.x else 0.0
+	offset.x = -kay
+
+
+## Ekranın sol üst köşesi (dünya). Yalnız çizim için: kurallar dunya.cam ile yürür.
+static func kose(cam: Vector2) -> Vector2:
+	return Vector2(cam.x - kay, cam.y)
+
+
 func baslat(nokta: Vector2) -> void:
 	dunya.cam = _sinirla(nokta)
 	guvenli_y = dunya.cam.y
 	while _oto_sira < dunya.camera_autoscroll.size() and dunya.camera_autoscroll[_oto_sira].x <= dunya.cam.x:
 		_oto_sira += 1
 	position = dunya.cam
+	genislet()
 	# Bölüm başında ara değerleme eski konumdan süzülmesin.
 	onceki = position
 	cam_onceki = dunya.cam
@@ -175,6 +190,7 @@ func guncelle(delta: float) -> void:
 	# düzensiz adımlar atıp (telefonda ~6,7x büyütmede) basamaklanma yapıyordu. Ekranın iç çözünürlüğü
 	# (SubViewport snap_2d_transforms_to_pixel) konumu zaten ekranın kendi piksel ızgarasına oturtur;
 	# fizik ara değerlemesi ara kareleri düzgün üretir. Sarsıntı (off) tam piksel kalır.
+	genislet()
 	position = (dunya.cam if Ekran.ic > 1 else dunya.cam.floor()) + off
 
 

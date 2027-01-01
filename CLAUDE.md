@@ -1,3 +1,107 @@
+# 13.9 · Geniş telefonda tam ekran
+
+Ekran.en: bölümde çizilen genişlik (16:9'da 426, 20:9'a kadar 534). Kurallar, doğuşlar, patron alanı ve çevrimiçi oyun Dunya.VIEW (426) ile yürür; Ekran.en ve Kamera.kay (resmin sol kenarı ile dunya.cam arası) yalnız çizimde kullanılır, oyun mantığında okuma. Aynı tohumla bot sonucu geniş ve 16:9 ekranda bayt bayt aynı olmalı.
+
+Ekrana bağlı çizim: köşe Kamera.kose(d.cam), genişlik Ekran.en; bütün ekranı örten ColorRect full rect ya da Ekran.TAM. vp içindeki 8 ve üstü CanvasLayer 426 birime göre dizilir, Ekran._ortala ortalar. Gösterge kendi alanındadır: pencere yeri için ekran.arayuz ve oyun_noktasi, dünya noktası için pencere_noktasi; ekran.resim yalnız geniş resimdir. Bölümün solunda görünen 4 karo ilk sütunun kopyasıdır (cevre64 KENAR). Menüler 16:9'dur, kenarlarını kenar.gdshader doldurur. Kacan: alan kenarında biten merminin resmin kenarına kadar süren görüntüsü.
+
+Test: testler/genis.tscn; telefon görünümü: `--pencere 1042x481 --guvenli-alan 53,0,936,458 --dokunmatik-test`.
+
+# 13.8 · Oyun içinde donma yok
+
+oyun/cekirdek/isit.gd: ekran kartı her gölgelendiriciyi çizim türü başına (resim, çizgi, şerit, çokgen, örgü, kemikli gövde; ışıklı ve ışıksız) ayrı derler ve bunu ilk çizildiği karede yapar. Isit hepsini menüde ve bölüm perdesinin arkasında derletir. Yeni gölgelendirici ya da yeni çizim türü (Polygon2D, MeshInstance2D, toplamalı malzeme) gelince TABLO'ya ekle. Malzemeler `_malzemeler` içinde tutulur: bırakılırsa derlenenler silinir. Kodun içinde `Shader.code` ile bölüm gölgelendiricisi yazma, dosya yap.
+
+Denetim (iPhone'un çizicisi): `DISPLAY=:99 godot --path . --rendering-method mobile -- --windowed --test-botu --bolumler 7 --acma --sessiz --kalite orta --kare-csv F`; F içindeki `derleme` sütunu oyun başladıktan sonra artmamalı.
+
+Bölümün şarkıları (patron, öfke, ara patron, bölüm sonu) Ses.bolum_sarkilari ile arka planda yüklenir.
+
+# 13.7.2 · Hata taraması
+
+testler/menu_tur.gd bütün dron gövdelerinin, bir kaplamanın ve bir paketin ürün sayfasını da gezer, sağdaki satırların birbirine değmediğine bakar: ürün metni değişince on bir dilde çalıştır. Aynı ZaferPozu düğümü başka kahramana geçebilir; ona bağlı parçayı (kılıç, taret) `uygula` içinde gizle.
+
+# 13.7.1 · Türkçe metin kuralı
+
+Ekrandaki emir cümlelerinde nesne belirtme ekini alır: "Düşmanı yen", "Patronu yen", "Bölümü bitir". Sayı ya da "bir" gelirse ek almaz: "100 düşman yok et". Metin değişince anahtar on dil dosyasında da değişir.
+
+# 13.7 · Özel günlerde menü
+
+Etkinlik sürerken ana menüde kıvılcım yerine kar ya da konfeti yağar (Sezon.SUS, BaslikEkrani.Kivilcim) ve başladığı bir kez duyurulur (Sezon.duyur, `alinan` 16. bit). Yeni etkinliğe SUS satırı da ekle.
+
+# 13.6 · Sezon yolu ve özel gün görevleri
+
+game/sezon.gd (Sezon) ikisini de tutar, game/sezon_sayfasi.gd çizer (ana menüde SEZON). Olaylar Skor.olay'dan gelir; hak edilen ödülü `Main._sezon` menüde ve bölüm sonunda verir. Sezon UTC takvim ayıdır; adımın puanı `esik`, kredisi KREDI, son adımın ürünü URUN sırasındadır. Yeni etkinlik: ETKINLIK'e satır (tarihler çakışmasın, hediyesi bir raftaki `yol` alanlı ürün), adı on dile. `yol` alanı olan ürün satılmaz; sahip olunmadıkça ve o an kazanılamıyorsa mağazada görünmez. Sayaçlar Ayar.sezon ve Ayar.etkinlik, süzgeçleri suz_sezon ve suz_etkinlik; imzası bozuk kayıtta sıfırlanır. Tarihe bağlı sınamada `Magaza.sabit_gun` ver. Test: testler/sezon.tscn.
+
+# 13.5 · Zafer pozları
+
+oyun/oyuncu/zafer_pozu.gd (ZaferPozu): her kahramanın bölüm sonu pozu, var olan karelerle ve ışıklarla kurulur. `_poz()` kareyi, kaymayı, saydamlığı ve dönüklüğü verir; `_draw` ışıkları çizer; ATIS karelerinde ses çıkar. 136 kare sürer (main bölüm sonunda o kadar bekler), poz ayakta ve yerinde bitmelidir (testler/hd13.gd). OyuncuGorunum `dunya.zafer_kadraji` iken, Tanitim `zaferli` iken oynatır. Yalnız HD görünümde vardır, Erisim.sakin() açıkken yalnız silah kalkar. Yeni kahraman eklenince iki `match` bloğuna satır ekle.
+
+# 13.4 · Seviye atlayan dronlar
+
+`Ayar.dron_tecrube` gövde başına, dron yanındayken yenilen düşmanı sayar (düşman 1, ara patron ve patron 10); yalnız 1. oyuncuda, ağda ve DENE koşusunda değil. Eşikler ve büyüklük DronGovde.TECRUBE ve BUYUME; ışıklar DronGovde.Isik. Seviye yalnız görünüştür: mermi yeri, hızı ve hasarı değişmez. Kayıttan ve yedekten gelen değer Gorunum.tecrube_suz ile süzülür. Ağda seviye 79 numaralı paketin son baytıdır (Gorunum.ag_paketi).
+
+# 13.3 · Silah kaplamaları
+
+Raf `s_` (Gorunum.SILAHLAR, Ayar.silah_renk): tüfek yeni çizim olmadan boyanır. game/silah.gdshaderinc, assets/hd/silah/<atlas>.png maskesinin gösterdiği yeri `ton` (ve `ton2`, `desen`) ile kaplar. Maskeleri araclar/grafik/hd_oto/silah_maske.py üretir; kahraman ya da menü askeri çizimi değişirse yeniden çalıştır, `--bak KLASOR` ile bak. Bir resmin malzemesine `Gorunum.silah_giydir(malzeme, resim yolu, kimlik)`, oyuncunun taktığı `Gorunum.taktigi("s", no)`. Mağaza sekmesi birden çok raf taşıyabilir: `MAGAZA` içinde "sb" tüfek ve mermi, "vd" dron gövdesi ve rengi.
+
+# 13.2 · Ağda görünen kozmetikler, mağaza puanı
+
+Ağ oyununda her cihaz rafların (Gorunum.RAF) seçili sırasını 79 numaralı paketle öteki cihaza yollar: `Gorunum.ag_paketi`, `ag_al`, `Gorunum.ag`. Oyunun hesabı kozmetiğe bakmamalı (testler/kopma.tscn fark=0). RAF'a yeni raf hep SONA eklenir, ürün listelerinde sıra değişmez: numaralar iki sürümün ortak dilidir. Çizim için kahramanı `Gorunum.gorunen(no)` verir ("komando:gece"); oyun kuralı için `Gorunum.secili(no)`.
+
+Puanlama: `Satin.puan_iste` Android'de Google'ın kendi penceresini ister (Satin.PUAN_BOLUM, her biri bir kez; eklentide ReviewManager). iPhone'da kendi penceremizle puan istemek App Store kurallarına aykırı; yalnız HAKKINDA > PUAN VER düğmesi var. Eklenti derlemesi: araclar/odeme_eklentisi/OKU_BENI.txt. Bellek yetmezse gradle'a -Xmx2600m ver.
+
+# 13.1 · Çizilmiş dronlar
+
+Yardımcı dronun gövdesi oyun/oyuncu/dron_govde.gd (DronGovde.TUR: mermi hücresi, mermi boyu, renk, namlu, kare hızı). Çizimler kullanıcının: araclar/grafik/hd_oto/nano131 (dron.jpg uçuş, saldiri.jpg saldırı, mermi.jpg siyah zeminli mermiler; 3x2, aynı sıra). `dron.py [ad...]` atlasları assets/hd/dron'a yazar; kanat çokgenleri KANAT tablosunda, kanat çırpma, pervane ve ışık orada pişirilir. Yeni atlasın .import dosyası: compress/mode=1, lossy_quality=0.92, mipmaps/generate=true.
+
+Mağaza rafı v_ (Gorunum.GOVDELER, Ayar.dron_govde), DRONLAR sekmesinde renklerle birlikte durur (12 kart, dolu). Standart gövde (gv_gozcu) yalnız HD görünümde çizilir, 8/16/32 bit eski dronu kullanır; satın alınan gövde her görünümde çizilir. Mermi `Mermi.giydir` ile yalnız resim ve renk değiştirir: yer, hız ve hasar her gövdede aynı kalmalı. Sesler dron_* (araclar/ses/efektler.py). Bütün satılık raflar `Magaza.TUMU`.
+
+# 13.0 · Mağaza denetimi
+
+Mağazanın kayıttan ve bulut yedeğinden dönüşü: `XDG_DATA_HOME=/tmp/veri_mk godot --headless --path . res://testler/magaza_kayit.tscn -- --sessiz --kayit-dene`. Bütün mağaza 17750 kredi, 40 ürün; normal zorlukta bir hikâye turu yaklaşık 4600 kredi verir. Mağaza sayfasının 13.0 yenilikleri (11 dil) docs/MAGAZA_SAYFASI.md içinde.
+
+# 12.85.4 · Koleksiyon ödülleri
+
+`Magaza.ODUL`: [ürün sayısı, kredi ya da satılmayan ürün]. Verilen ödül sayısı `Ayar.koleksiyon_odul` (kayıtta ve bulut yedeğinde). Mağaza açılınca ve satın alınca `odul_ver` çalışır. Satılmayan ürünün `fiyat` alanı yoktur (efsane, iz_gok). Yeni satılık ürün eklenince ODUL'un son sayısını bütün ürünlerin sayısına eşitle, testler/magaza.gd denetler. Gökkuşağı mermi yalnız yeşil ile mor arasında döner: kızıl ve turuncu düşman mermisidir.
+
+# 12.85.3 · Üçüncü yetenek yuvası, mıknatıs, şans tılsımı
+
+Takılabilen yetenek sayısı `Magaza.sinir()` (2, YETENEK YUVASI alınınca 3). `yuva` satın alınır ama takılmaz. Üründe `"dene"` listesi varsa DENE koşusunda onlar açılır. Mıknatıs ve tılsım oyun/mekanik/dusen_esya.gd içindedir; DENE koşusunda görünsünler diye yalnız o ikisinde eşya düşer (kredi düşmez). Sınamada günün fırsatı `Magaza.sabit_gun` ile sabitlenir. Yetenek listesi 15 karttır (5x3), 16. kart sığmaz.
+
+# 12.85.2 · Fırsatlar, paketler, telsiz sesi
+
+Mağazanın tek kapısı `Magaza`dır ve ürünün tam kimliğini alır (y_ yetenek, p_ paket, g_ kahraman, r_ b_ z_ d_ raf): `bilgi`, `sahip`, `takili`, `fiyat` (indirimli), `indirim`, `al`, `tak`. Fiyatı başka yerden okuma. `gunun()` UTC gününe göre üç fırsat verir; her ürüne sıra gelmesi için liste boyu 7'nin katı olmamalı (testler/magaza.gd denetler). Paket fiyatı sahip olunmayan ürünlerin toplamından hesaplanır. DENE paketin bütün ürünlerini açar (`Magaza.denenen`).
+
+Telsiz sesi motorun metin okumasıdır (project.godot audio/general/text_to_speech). Android'de okuma motoru ancak manifestteki TTS_SERVICE sorgusuyla görünür; onu addons/AtesHattiOdeme dışa aktarmada ekler. Gerçek ses sınaması: testler/telsiz_ses.tscn (ekran ve ses motoru ister, --headless olmaz).
+
+# 12.85.1 · Mağaza rafları: izler ve dronlar
+
+Yalnız görünüşü değiştiren ürünler `Gorunum.RAF` tablosundadır: ön ek -> [Ayar alanı, ürünler] (r_ kıyafet, b_ mermi, z_ atılma izi, d_ dron). Takılı olan `Gorunum.takili("b")`, rengi `Gorunum.ton("b", oyuncu_no, asil)` (2. oyuncuda ve ağda asil), boyaması `Gorunum.ton_malzeme(ton, oz)`. Yeni raf: listeyi yaz (ilki fiyatı 0 olan standart), RAF'a, Ayar alanına (okuma ve yazma), BaslikEkrani.MAGAZA ve RAF_ACIKLAMA'ya ekle, MenuKart ve Tanitim'e resmini koy. DENE koşusunda ürünün tam kimliği `Magaza.deneme` içindedir (y_ dahil). Kahraman çizen kart önce ağaca eklenir, sonra `kur` çağrılır. Ürün sayfasının fotoğrafı: `--baslik-sayfa urun --baslik-urun z_atl_gok`. Plan docs/PLAN_13.md.
+
+# 12.85 · Kısa dokunuşla geçilen çukurlar
+
+Telefonda kısa dokunuş yaklaşık iki kare zıplatır, tam basış üç buçuk kare. Ölümcül çukurun üstündeki köprü zeminden üç kare yukarıdaysa önüne iki kare yükseklikte basamak koy ve köprüyü çukurdan en az üç kare önce başlat. Bot hep tam basar, bunu yakalamaz: testler/kisa_zipla.tscn (yeni yer YER tablosuna, gerçek bayrak sütunundan başlayarak). Bölüm metni değişince `--bolum-yap` bütün sahneleri yeniden yazar; yalnız değişen bölümün .tscn dosyasını bırak. Harita değişikliği Yerel.SURUM artırır.
+
+# 12.84 · Zengin mağaza
+
+Ürün kimliği önekleri: `y_` yetenek (Magaza.LISTE), `g_` kahraman, `r_` kıyafet rengi (Gorunum.RENKLER), `b_` mermi rengi (Gorunum.MERMILER, kimlikler `iz_` ile başlar). Kimlikler bütün Gorunum tablolarında tek olmalı, hepsi `Ayar.gorunum_acik` içinde durur. Mermi rengi `Gorunum.mermi_tonu(oyuncu, özgün)`: yalnız 1. oyuncu, ağda kapalı; kızıl ve turuncu ekleme, düşman mermisiyle karışır. Yeni yetenek: LISTE satırı, `Magaza.var_mi("id")` kancası, kart.py içinde `y_<id>` işlevi, adı ve açıklaması on dile. Mağaza toplamı KREDI_TAVAN'ı (Yedek) geçmesin.
+
+# 12.83 · Dokunmatik sonuç ekranları
+
+Bölüm dışı ekranlarda dokunmatik düğme gerekiyorsa `DokunKatman.kur(kök, [[Rect2, yazı, değer, vurgulu], ...])` kullan (OYUN BİTTİ, görev sonucu, ad girişi, Son Frekans); "DURAKLAT'a bas" yazma. Yazısı boş girdi yalnız dokunma alanıdır. Test: testler/dokun_ekran.tscn.
+
+Otomatik ateş her yerde açık gelir (`seri_atis` anahtarı). `evren_derinlik.gd` UFUK_BAS manzaranın bölüm başındaki yerini kaydırır (7. bölümün bayrağı).
+
+# 12.82 · Promosyon kodu
+
+Ana menü > PROMO KOD: game/promo_sayfasi.gd (Yerel panelinde), `Satin.kod_kullan` mağazanın kod sayfasını açar (`Satin.KOD_ADRES`). Kod oyunda denetlenmez ve listelenmez; ürün olağan satın alma yolundan gelir. Android'de oyuna dönüşte `yenile` çağrılır. Kod oluşturma ve sunucu notu: docs/PROMO_KOD.md. Test: testler/promo.tscn `-- --menu --sessiz --satin-sahte --god`.
+
+Eğitimde silah ısıtma görevi yoktur; ısı sistemi oyunda aynen durur.
+
+# 12.81 · Kahraman renkleri ve belgeler
+
+Komando'nun kıyafeti `Gorunum.RENKLER` (mağazada RENKLER sekmesi, ürün kimliği `r_<renk>`). Seçim `Ayar.renk`, alınanlar `Ayar.gorunum_acik` içinde. Yalnız görünümdür, ağa gitmez. Yeni renk: RENKLER, KIYAFET, ISIK ve VURGU tablolarına birer satır, adı on dile. Bir kahramanın rengini `Gorunum.renk(id)` üzerinden oku; "komando" anahtarı renk tablolarında yoktur. Krediyle satılan her yeni kimliği `Gorunum.satilik` tanımalı (kayıt güvenliği ve yedek buna bakar).
+
+Oyuncuya giden metinler OKU_BENI.txt ve KAYNAKLAR.txt: menü, tuş, yazı tipi, kitaplık ya da müzik değişirse ikisini, HAKKINDA sayfasını (BaslikEkrani.JENERIK) ve jenerik.gd'yi birlikte güncelle. Windows paketine `lisanslar` klasörü girer: addons/webrtc_native/LICENSE.* ve assets/yazi/*OFL.txt. Eski plan ve devir notları docs/arsiv içinde.
+
 # 12.80 · Mola ayarları, sahne geçme, ateş düğmesi
 
 Mola menüsündeki AYARLAR `Main.mola_ayar`: BaslikEkrani `molada` ile yalnız ayar sayfasını açar, açıkken `Dunya.ayarda` tuşları keser. Bölüm içinde değişmemesi gereken ayar AyarTablosu.sekmeler `molada` listesine girmez; ağ oyununda düğme yoktur.
@@ -367,9 +471,9 @@ HD piyade katmanı oyun/dusman/asker.gd içinde. assets/hd/piyade.png atlasında
 
 Godot 4.8. Ana giriş game/main.gd, simülasyon oyun/dunya/dunya.gd. Eşli paylaşım game/ortak_paylasim.gd ve game/yerel.gd üzerinden yürür. Fizik 60 Hz kalmalı. Kayıt veya ağ kurallarını değiştirirken docs/MAGAZA_1190.md dosyasını oku. Test botunu kolay modda 1–21 tek oturumda da çalıştır. Bölümleri gruplamak silah devrini değiştirir. Denetim eşiklerini koru.
 
-# Ateş Hattı 12.80 • Claude başlangıç rehberi
+# Ateş Hattı 13.9 • Claude başlangıç rehberi
 
-Godot 4.8 stable, mobil yapı 171. [Ana dal](https://github.com/vturkman/ates-hatti/tree/master). Türkçe yanıt ver. Önce docs/UC_EVREN.md, docs/EVREN_1000.md, docs/AG_840.md, docs/AG_830.md, docs/AG_820.md, docs/DEVIR_800.md ile DEGISIKLIKLER.txt başına bak. Kullanıcı yeni karakter çizimlerini onaylamadan görselleri değiştirme. Ana dalı geçmişi koruyarak güncelle.
+Godot 4.8 stable, mobil yapı 192. [Ana dal](https://github.com/vturkman/ates-hatti/tree/master). Türkçe yanıt ver. Önce DEGISIKLIKLER.txt başına, işine göre docs/AG_1245.md (ağ), docs/MAGAZA_1190.md (kayıt, veri), docs/DUZENLEYICI.md, docs/SUNUCU.md belgelerine bak. Eski notlar docs/arsiv içinde; bugünkü oyunu anlatmaz. Kullanıcı yeni karakter çizimlerini onaylamadan görselleri değiştirme. Ana dalı geçmişi koruyarak güncelle.
 
 ## Başlatma
 
@@ -438,6 +542,6 @@ ESKI_ONCU07 (Gorunum; Öncü-07 = Mavi palet varyantı, true = eski o7_* çizimi
 
 ## 12.13 HD diyaloglar
 
-game/sahne/portre13.gd oyuncu seçimini senaryo rolüyle eşleştirir. assets/hd/portre13.png, özgün küçük portreler referans alınarak üretilen 3×2 konuşmacı atlasıdır. Son hücre oyuncu rengine boyanır. testler/portre13.tscn tüm ikilileri ve 21 bölümün telsiz satırlarını denetler. Kalan görsel işler docs/HD_1213.md dosyasında.
+game/sahne/portre13.gd oyuncu seçimini senaryo rolüyle eşleştirir. assets/hd/portre13.png, özgün küçük portreler referans alınarak üretilen 3×2 konuşmacı atlasıdır. Son hücre oyuncu rengine boyanır. testler/portre13.tscn tüm ikilileri ve 21 bölümün telsiz satırlarını denetler. Kalan görsel işler docs/arsiv/HD_1213.md dosyasında.
 
 HD yazı katmanı game/yazi.gd içinde Saira Semi Condensed Bold (12.27 öncesi Barlow Condensed), savaş göstergesi Saira Condensed Bold kullanır. Lisansı assets/yazi/Saira-OFL.txt içindedir. Yazı ölçüleri Jersey düzeniyle uyumlu kalır. game/ikon13.gd HD menü simgelerini çizer. 8, 16 ve 32 bit görünümlerde Jersey, savaş göstergesinin küçük yazılarında Tiny5 kullanılır.

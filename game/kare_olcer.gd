@@ -34,7 +34,7 @@ func _ready() -> void:
 	if i >= 0 and i + 1 < a.size():
 		_csv = FileAccess.open(a[i + 1], FileAccess.WRITE)
 		if _csv:
-			_csv.store_line("kare,ms,surec_ms,fizik_ms,dugum,nesne,bolum,gpu_ms,cizim,bot_ms,olay")
+			_csv.store_line("kare,ms,surec_ms,fizik_ms,dugum,nesne,bolum,gpu_ms,cizim,bot_ms,derleme,olay")
 			Olcum.acik = true
 			for v in _gorunumler():
 				RenderingServer.viewport_set_measure_render_time(v, true)
@@ -105,8 +105,8 @@ func _process(delta: float) -> void:
 				elif o[2] != "BOT plan":
 					olay += "%s %.1f;" % [o[2], o[1]]
 			Olcum.olaylar.clear()
-			_csv.store_line("%d,%.3f,%.3f,%.3f,%d,%d,%d,%.3f,%d,%.1f,%s" % [_toplam_kare, ms, surec, fizik, dugum, nesne, Olcum.bolum, gpu,
-					int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), bot, olay])
+			_csv.store_line("%d,%.3f,%.3f,%.3f,%d,%d,%d,%.3f,%d,%.1f,%d,%s" % [_toplam_kare, ms, surec, fizik, dugum, nesne, Olcum.bolum, gpu,
+					int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), bot, int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS)), olay])
 		if _toplam_kare > _isinma:
 			_kareler.append([_toplam_kare, ms, surec, fizik, dugum, nesne])
 	if _goster:

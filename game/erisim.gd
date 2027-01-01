@@ -10,8 +10,7 @@ class_name Erisim
 extends RefCounted
 
 ## EKRAN FLAŞLARI kademeleri.
-const FLAS_NORMAL := 0
-const FLAS_AZALTILMIS := 1
+const FLAS_NORMAL := 0      # 1: azaltılmış
 const FLAS_KAPALI := 2
 ## Büyük ışık flaşlarının (tam ekran perde, patlama ışığı, patron parçası
 ## parlaması) gücü kademeye göre.

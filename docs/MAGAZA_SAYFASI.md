@@ -122,6 +122,164 @@ Le macchine hanno passato il confine. Dell'unità Line of Fire restano due solda
 
 Машины перешли границу. От отряда Line of Fire остались двое: ты и голос в рации. Беги, целься в восемь сторон, делай рывок в нужный миг и отправляй пули обратно. 27 уровней, боссы, которые разваливаются по частям, случайный забег с 37 силами, восемь героев, игра вдвоём по сети и редактор уровней. Первые 5 уровней бесплатны; полная версия открывает все одной покупкой.
 
+# Yenilikler (13.7)
+
+**Türkçe**
+• Sezon yolu: her ay 25 adımlık yeni ödüller
+• Özel gün etkinlikleri ve hediyeleri
+• Tüfek kaplamaları ve seviye atlayan altı dron
+• Her kahramana özel zafer pozu
+• Taktıkların ağ oyununda da görünür
+
+**English**
+• Season path: 25 steps of new rewards every month
+• Special-day events with gifts
+• Rifle skins and six drones that level up
+• A victory pose for every hero
+• Your items now show in online play
+
+**Deutsch**
+• Saisonpfad: jeden Monat 25 Stufen mit neuen Preisen
+• Events an besonderen Tagen mit Geschenken
+• Gewehr-Lackierungen und sechs Drohnen, die aufsteigen
+• Eine Siegerpose für jeden Helden
+• Deine Ausrüstung ist auch online sichtbar
+
+**Français**
+• Parcours de saison : 25 étapes de récompenses chaque mois
+• Événements des jours spéciaux avec cadeaux
+• Revêtements de fusil et six drones qui montent en niveau
+• Une pose de victoire pour chaque héros
+• Tes objets sont visibles en ligne
+
+**Español**
+• Ruta de temporada: 25 pasos con premios nuevos cada mes
+• Eventos de días especiales con regalos
+• Acabados de fusil y seis drones que suben de nivel
+• Una pose de victoria para cada héroe
+• Tus objetos se ven también en línea
+
+**Italiano**
+• Percorso stagionale: 25 tappe di premi nuovi ogni mese
+• Eventi dei giorni speciali con regali
+• Livree per il fucile e sei droni che salgono di livello
+• Una posa di vittoria per ogni eroe
+• I tuoi oggetti si vedono anche online
+
+**Português**
+• Caminho da temporada: 25 etapas de prêmios novos por mês
+• Eventos de dias especiais com presentes
+• Pinturas de fuzil e seis drones que sobem de nível
+• Uma pose de vitória para cada herói
+• Teus itens aparecem também online
+
+**日本語**
+• シーズンの道: 毎月25ステップの新しい報酬
+• 特別な日のイベントとプレゼント
+• ライフルの塗装とレベルアップする6種のドローン
+• ヒーローごとの勝利ポーズ
+• 装備がオンラインでも見える
+
+**한국어**
+• 시즌 여정: 매달 25단계의 새 보상
+• 특별한 날 이벤트와 선물
+• 소총 스킨과 레벨이 오르는 드론 6종
+• 영웅마다 다른 승리 포즈
+• 장착한 아이템이 온라인에서도 보임
+
+**Русский**
+• Путь сезона: 25 шагов с новыми наградами каждый месяц
+• События особых дней с подарками
+• Раскраски винтовки и шесть дронов, которые растут в уровне
+• Победная поза у каждого героя
+• Ваши предметы видны и в сетевой игре
+
+**العربية**
+• مسار الموسم: 25 خطوة بجوائز جديدة كل شهر
+• فعاليات الأيام الخاصة مع هدايا
+• طلاءات للبندقية وستة درونات ترتفع مستوياتها
+• وضعية نصر لكل بطل
+• أغراضك تظهر أيضًا في اللعب عبر الشبكة
+
+# Yenilikler (13.0)
+
+**Türkçe**
+• Mağaza büyüdü: günün fırsatları, indirimli paketler, atılma izleri ve dron renkleri
+• Yeni yetenekler: mıknatıs, şans tılsımı ve üçüncü yetenek yuvası
+• Ürün topladıkça koleksiyon ödülleri
+• Telsiz konuşmaları istersen sesli okunur
+• Dokunmatik kolaylıklar ve düzeltmeler
+
+**English**
+• Bigger shop: daily deals, discounted packs, dash trails and drone colors
+• New perks: magnet, lucky charm and a third perk slot
+• Collection rewards as you gather items
+• Radio talks can be read aloud
+• Easier touch controls and fixes
+
+**Deutsch**
+• Größerer Shop: Tagesangebote, günstige Pakete, Spuren und Drohnenfarben
+• Neue Perks: Magnet, Glücksbringer und ein dritter Perk-Platz
+• Belohnungen für deine Sammlung
+• Funksprüche werden auf Wunsch vorgelesen
+• Einfachere Touch-Steuerung und Korrekturen
+
+**Français**
+• Boutique agrandie : offres du jour, packs à prix réduit, traînées et couleurs de drone
+• Nouveaux atouts : aimant, porte-bonheur et troisième emplacement
+• Récompenses de collection
+• Les dialogues radio peuvent être lus à voix haute
+• Commandes tactiles plus simples et corrections
+
+**Español**
+• Tienda ampliada: ofertas del día, packs con descuento, estelas y colores de dron
+• Nuevas ventajas: imán, amuleto y una tercera ranura
+• Premios por tu colección
+• Los diálogos de radio se pueden leer en voz alta
+• Controles táctiles más fáciles y correcciones
+
+**Italiano**
+• Negozio più grande: offerte del giorno, pacchetti scontati, scie e colori dei droni
+• Nuove abilità: magnete, portafortuna e un terzo slot
+• Premi per la tua collezione
+• I dialoghi radio possono essere letti ad alta voce
+• Comandi touch più semplici e correzioni
+
+**Português**
+• Loja maior: ofertas do dia, pacotes com desconto, rastros e cores de drone
+• Novas vantagens: ímã, amuleto da sorte e um terceiro espaço
+• Prêmios pela sua coleção
+• As conversas de rádio podem ser lidas em voz alta
+• Controles de toque mais fáceis e correções
+
+**日本語**
+• ショップを拡大: 日替わりセール、割引パック、残像とドローンの色
+• 新スキル: マグネット、幸運のお守り、3つ目のスロット
+• 集めるほどもらえるコレクション報酬
+• 無線の会話を音声で読み上げ可能
+• タッチ操作の改善と不具合の修正
+
+**한국어**
+• 더 커진 상점: 오늘의 할인, 할인 팩, 대시 잔상과 드론 색상
+• 새 능력: 자석, 행운의 부적, 세 번째 능력 슬롯
+• 상품을 모으면 받는 컬렉션 보상
+• 무전 대화를 음성으로 들을 수 있음
+• 더 쉬운 터치 조작과 오류 수정
+
+**Русский**
+• Магазин стал больше: акции дня, наборы со скидкой, следы рывка и цвета дрона
+• Новые навыки: магнит, талисман и третий слот
+• Награды за коллекцию
+• Разговоры по рации можно слушать вслух
+• Удобнее сенсорное управление и исправления
+
+**العربية**
+• متجر أكبر: عروض يومية وحزم مخفضة وآثار اندفاع وألوان للدرون
+• قدرات جديدة: مغناطيس وتميمة الحظ وخانة قدرة ثالثة
+• مكافآت كلما جمعت عناصر أكثر
+• يمكن قراءة محادثات اللاسلكي بصوت مسموع
+• تحكم أسهل باللمس وإصلاحات
+
 # Yenilikler (12.80, ilk App Store güncellemesi)
 
 **Türkçe**

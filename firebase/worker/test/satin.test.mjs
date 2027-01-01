@@ -69,6 +69,11 @@ test("Google Play sorgusu", async () => {
  const sahte = (kod, v) => async u => u.includes("oauth2") ? Response.json({access_token: "T"}) : new Response(JSON.stringify(v), {status: kod})
  assert.equal(await googleSor(env, "kredi_500", "t", sahte(200, {purchaseState: 0, orderId: "GPA.1"})), "google-GPA.1")
  assert.equal(await googleSor(env, "kredi_500", "t", sahte(200, {purchaseState: 1, orderId: "GPA.1"})), null)
+ const kod = await googleSor(env, "kredi_500", "t", sahte(200, {purchaseState: 0, purchaseType: 1}))
+ assert.match(kod, /^google-kod-[0-9a-f]{64}$/)                                     // promosyon kodu: sipariş numarası yok
+ assert.notEqual(await googleSor(env, "kredi_500", "u", sahte(200, {purchaseState: 0, purchaseType: 1})), kod)
+ assert.equal(await googleSor(env, "kredi_500", "t", sahte(200, {purchaseState: 1, purchaseType: 1})), null)
+ assert.equal(await googleSor(env, "kredi_500", "t", sahte(200, {purchaseState: 0})), null)
  assert.equal(await googleSor(env, "kredi_500", "t", sahte(404, {})), null)
  assert.equal(await googleSor(env, "kredi_500", "t", sahte(500, {})), undefined)
 })

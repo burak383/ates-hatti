@@ -379,7 +379,7 @@ func kur(sahne: Node, iki_oyuncu: bool, kaynaklar: Array) -> void:
 		for t in Dusman.BULASIK:
 			if t in turler:
 				turler.append(cins[Dusman.BULASIK[t][0]])
-	OnYukleyici.bolum_icin(turler)
+	OnYukleyici.bolum_icin(turler, Ses.bolum_sarkilari(turler, muzik, boss_muzik))
 	var patronlu := _yerler.any(func(y): return y.tur.begins_with("boss_"))
 	if end_x <= 0.0 and not patronlu:
 		end_x = level_size.x - 96.0
@@ -1049,6 +1049,14 @@ func oyuncu_say(no: int, anahtar: String) -> void:
 	if not oyuncu_ist.has(no):
 		oyuncu_ist[no] = {"atis": 0, "isabet": 0, "oldurulen": 0, "vurulma": 0, "olum": 0}
 	oyuncu_ist[no][anahtar] = int(oyuncu_ist[no][anahtar]) + 1
+	if anahtar == "oldurulen":
+		dron_tecrubesi(no, 1)
+
+
+func dron_tecrubesi(no: int, n: int) -> void:
+	for o in oyuncular:
+		if o.no == no and is_instance_valid(o.dron):
+			o.dron.tecrube(n)
 
 
 ## Bölüm sonu ekranının sayıları.
@@ -1691,6 +1699,10 @@ func _bayraklari_isle() -> void:
 						ses("checkpoint")
 						if hud:
 							hud.not_goster("KONTROL NOKTASI")
+						if Magaza.var_mi("canta"):
+							for k in oyuncular:
+								if k.canli():
+									k.can.kalan = mini(k.can.kalan + 1, k.can.en_cok)
 						kontrol_noktasi.emit(f.x)
 						break
 		Sprites.show(f.sprite, "bayrak_%d" % (1 + ((frame >> 3) & 1)) if f.gecildi else "bayrak_0")

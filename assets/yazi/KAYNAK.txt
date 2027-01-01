@@ -21,3 +21,6 @@ sınırlı (arapca.ttf). Lisans: SIL Open Font License 1.1 (Changa-OFL.txt)
 
 Rusça: "Sofia Sans Condensed" (The Sofia Sans Project Authors, https://github.com/lettersoup/Sofia-Sans), ağırlık 750,
 Kiril harfleriyle sınırlı (kiril.ttf). Lisans: SIL Open Font License 1.1 (SofiaSans-OFL.txt)
+
+Japonca, Korece: "Noto Sans CJK" (Adobe, Google), oyundaki harflerle sınırlı (cjk_ja.otf, cjk_ko.otf; araclar/grafik/yazi_cjk.py).
+Lisans: SIL Open Font License 1.1 (NotoSansCJK-OFL.txt)

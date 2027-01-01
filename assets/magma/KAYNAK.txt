@@ -1,26 +1,7 @@
-3. bölüm (Proje Magma) için oyuncunun eklediği paketler. Oyunun kullandığı
-kareler araclar/grafik/kaynak/ içindeki dosyalardan araclar/grafik/
-altındaki Python araçlarıyla üretilir (magma.py, karolar_magma.py,
-arkaplan_magma.py).
+3. bölümün (Proje Magma) karoları. araclar/grafik/karolar_magma.py üretir.
 
-  Kara asker          "Free Assets Soldier Version Four" (Black Soldier)
-                      -> 3. bölümün düşman askerleri
-  Lazer tareti        "Laser Turret Pack" -> lazer_taret
-  Askeri üs           "GB Brawler Tile Set - Military Base" -> kanyonun
-                      arkasındaki üs (gün batımı renklerine boyandı)
-  Canlı doku          "Living Tissue Platform" - Luis Zuno (ansimuz),
-                      ansimuz.com -> canlı doku karoları ve reaktör
-                      arka planı. Kişisel ve ticari kullanım serbest,
-                      paket tek başına dağıtılamaz.
-  Reaperbot, Spidbot, Cyber-Tooth
-                      Emcee Flesher, "Super Dead Gunner" için,
-                      OpenGameArt.org, lisans OGA-BY 3.0 (isim
-                      belirtilmeli) -> pike yapan robot, örümcek robot,
-                      GİGA-DRAKE'in yılanı
+  Canlı doku   "Living Tissue Platform" - Luis Zuno (ansimuz), ansimuz.com.
+               Kişisel ve ticari kullanım serbest, paket tek başına
+               dağıtılamaz.
 
-Diğer her şey (karo düzeni, lav, kalkanlı Ağır Muhafız, GİGA-DRAKE'in
-duvarı, müzikler) bu oyun için çizildi / bestelendi.
-
-v1.8: oyuncunun kırmızı ve mavi asker görünümü de oyuncunun eklediği
-karakter sayfalarından (araclar/grafik/kaynak/oyuncu_kirmizi.png ve
-oyuncu_mavi.png; araclar/grafik/oyuncu_asker.py ile karelere ayrılır).
+Bölümün öteki eski kaynakları ve lisansları: kökteki KAYNAKLAR.txt.

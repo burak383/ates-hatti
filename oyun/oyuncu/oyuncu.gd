@@ -222,7 +222,7 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 	if dunya.frame-aktif_son <= Yetenek12.SURE:
 		queue_redraw()
-	elif (dunya.frame-taktik_son <= 303 or dunya.frame-aktif_son<=Kahraman.bekleme(_salvo_kim)+3) and dunya.frame%3==0:
+	elif (dunya.frame-taktik_son <= 303 or dunya.frame-aktif_son<=_ozel_ara(_salvo_kim)+3) and dunya.frame%3==0:
 		queue_redraw()
 	if atil_koruma > 0.0:
 		atil_koruma -= delta
@@ -711,7 +711,7 @@ func _atil_fizik(_delta: float) -> void:
 		gorunum.hayalet()
 	if dm.sure >= ATIL_SURE or (kayiyor and (is_on_wall() or not is_on_floor())):
 		kayiyor = false
-		atil_bekleme = 0.0 if ikinci_atil else ATIL_BEKLEME * (0.75 if Gorunum.secili(no) == "hayalet" else 1.0)
+		atil_bekleme = 0.0 if ikinci_atil else ATIL_BEKLEME * (0.75 if Gorunum.secili(no) == "hayalet" else 1.0) * (0.5 if Magaza.var_mi("cevik") else 1.0)
 		if ikinci_atil:
 			havada_atildi = false
 			ikinci_atil = false
@@ -1026,10 +1026,15 @@ func _salvo(kod:int, adet:int, yay:float, tam:bool=false) -> void:
 	dunya.ses(Silahlar.al(kod).ses)
 
 
+## Özel yeteneğin dolma süresi (kare).
+func _ozel_ara(id: String) -> int:
+	return int(Kahraman.bekleme(id) * (0.67 if Magaza.var_mi("uzman") else 1.0))
+
+
 func aktif_saldiri(id:String) -> bool:
 	if not canli():
 		return false
-	var kalan: int = Kahraman.bekleme(id)-(dunya.frame-aktif_son)
+	var kalan: int = _ozel_ara(id)-(dunya.frame-aktif_son)
 	if kalan>0:
 		dunya.yazi("%d s"%ceili(kalan/60.0),global_position-Vector2(0,38),Color("ffc676"))
 		return false
@@ -1319,7 +1324,7 @@ func _draw() -> void:
 			var aci := PI if sola else 0.0
 			draw_arc(Vector2(0,-17),16+sure,aci-0.82,aci+0.82,9,Color("ffdc87"),2)
 	var hazir: int = dunya.frame-taktik_son if dunya else 300
-	var ara := Kahraman.bekleme(_salvo_kim)
+	var ara := _ozel_ara(_salvo_kim)
 	if dunya and dunya.frame-aktif_son<ara and canli():
 		Yetenek12.ciz(self,_salvo_kim,dunya.frame-aktif_son,_salvo_sol)
 		CizHD.blok(self,Rect2(-8,-42,16,2),Color("152134"))

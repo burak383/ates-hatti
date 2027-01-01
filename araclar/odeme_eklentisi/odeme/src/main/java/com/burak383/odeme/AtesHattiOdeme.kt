@@ -13,6 +13,7 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.google.android.play.core.review.ReviewManagerFactory
 import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin
 import org.godotengine.godot.plugin.SignalInfo
@@ -31,6 +32,7 @@ import org.godotengine.godot.plugin.UsedByGodot
  *   satin_al(urun_id)
  *   yenile()
  *   tuket(token)
+ *   puan_iste()   13.2: Google'ın kendi puanlama penceresi; göstermeye Google karar verir, sonuç bildirilmez
  *
  * Sinyaller:
  *   fiyat(id: String, fiyat: String)
@@ -59,6 +61,15 @@ class AtesHattiOdeme(godot: Godot) : GodotPlugin(godot), PurchasesUpdatedListene
         SignalInfo("hata", Integer::class.java, String::class.java),
         SignalInfo("iptal"),
     )
+
+    @UsedByGodot
+    fun puan_iste() {
+        val act = activity ?: return
+        val m = ReviewManagerFactory.create(act)
+        m.requestReviewFlow().addOnCompleteListener { t ->
+            if (t.isSuccessful) act.runOnUiThread { m.launchReviewFlow(act, t.result) }
+        }
+    }
 
     private fun liste(csv: String) = csv.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 

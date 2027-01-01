@@ -7,6 +7,7 @@ const EL := Vector2(5, -19)
 const BOY := 6.4             # parça birimi -> oyun birimi
 var t := 0
 var sol := false
+var dik := false              # zafer pozu: kılıç havada durur, savuruş izi yok
 
 
 class Kilic extends Node2D:
@@ -50,6 +51,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	if dik:
+		return
 	var guc := 0.35 if Erisim.sakin() else 0.75
 	var a0 := aci(maxf(0.0, t - 6.0))
 	var a1 := aci(t)

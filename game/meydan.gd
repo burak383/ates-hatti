@@ -70,7 +70,7 @@ static func sec(i:int) -> Dictionary:
 ## 12.42: mağazadaki ürünü 60 saniye dene (y_<yetenek> ya da g_<kahraman>). Madalya, kredi ve rekor yok.
 static func deneme(urun: String) -> Dictionary:
 	var g := {"id": "dene", "ad": "DENEME", "bolum": 1, "bas": 0, "hedef": 999, "sure": [60, 60, 60], "aciklama": "", "urun": urun}
-	if urun in ["y_saglam", "y_miras", "y_sogutucu"]:
+	if urun in ["y_saglam", "y_miras", "y_sogutucu", "p_savas"]:
 		g.silah = "H"
 		g.seviye = 2
 	return g

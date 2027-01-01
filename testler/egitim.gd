@@ -41,21 +41,14 @@ func _denetle() -> void:
 									await bekle(30)
 							elif x < 46.0:
 								b = Girdi.ATIL
-				"sogut":
-					if o.tabanca.kilit > 0.0:
-						dene(o.tabanca.kilit_bas > Tabanca.ISI_KILIT * 1.5, "işaret yavaş") if not sure.has("k") else null
-						sure["k"] = 1
-						b = Girdi.ATES if o.tabanca.isaret() > (o.tabanca.pencere.x + o.tabanca.pencere.y) * 0.5 else 0
-					else:
-						b = Girdi.ATES | Girdi.TURBO
 				"silah": o.silah_no = Silahlar.LAZER
 		oyun.script_held = b
 		await bekle(1)
 	print(sure)
 	dene(e.simdi < 0 and Ayar.egitim_bitti, "bütün görevler biter")
 	dene(iska == 1 and o.can.kalan == can0, "alıştırma mermisi can yakmaz")
-	dene(sure.get("sektir", 9999) < 700 and sure.get("sogut", 9999) < 900, "sektirme ve soğutma kendi süresinde")
-	dene(not o.tabanca.alistirma, "alıştırma kapanır")
+	dene(sure.get("sektir", 9999) < 700, "sektirme kendi süresinde")
+	dene(not sure.has("sogut"), "ısıtma görevi yok")
 	await bekle(400)
 	dene(oyun.oyun_modu == "hikaye" and not is_instance_valid(d), "eğitim bitince alan kapanır, bölüme geçilir")
 	oyun.script_steps = []

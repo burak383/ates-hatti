@@ -128,10 +128,14 @@ func kritik(db: float) -> void:
 	ikaz.volume_db = db - 7.0
 	ikaz.play()
 
+## Bu cihazın seçili dildeki okuma sesleri; yoksa boş.
+func okuma_sesleri() -> PackedStringArray:
+	return DisplayServer.tts_get_voices_for_language(Ayar.dil) if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH) else PackedStringArray()
+
 func oku(sahip: int, kisi: String, yazi: String) -> bool:
-	if not hazir or not Ayar.telsiz_sesi or Ayar.ses_efekt <= 0 or not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+	if not hazir or not Ayar.telsiz_sesi or Ayar.ses_efekt <= 0:
 		return false
-	var sesler := DisplayServer.tts_get_voices_for_language(Ayar.dil)
+	var sesler := okuma_sesleri()
 	if sesler.is_empty() or yazi.strip_edges().is_empty():
 		return false
 	var karakter := kisi in ["KIZIL","MAVİ","MAVI"]

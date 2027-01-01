@@ -1,7 +1,7 @@
 # SD çizim hattı
 
 Stable Diffusion çıktısını oyuna hazır piksel çizime çeviren araçlar.
-Genel durum: proje kökündeki **YENILEME.md**. Temizlik planı: **TEMIZLIK.md**.
+Genel durum: **docs/arsiv/YENILEME.md**. Temizlik planı: **docs/arsiv/TEMIZLIK.md**.
 
 ## Üretim (ev bilgisayarı)
 

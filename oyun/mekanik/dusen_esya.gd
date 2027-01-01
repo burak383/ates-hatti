@@ -36,6 +36,8 @@ const KARE_ADIM := 10                 # parıltı karesi başına fizik karesi (
 const YER_R := 9.0                    # merkezden tabana
 const YERCEKIMI := 520.0
 const SEKME := 0.45
+const ESYA_YETENEK := ["y_miknatis", "y_tilsim"]      # DENE koşusunda görülsün diye eşya düşer
+const MIKNATIS := 96.0                # MIKNATIS yeteneğinin menzili
 const TOPLAMA_GECIKME := 18           # fırlayış bitmeden alınmasın (kare)
 
 ## Test botu için Main kapatır (bot düzeni bozulmasın).
@@ -68,7 +70,7 @@ static func dusur(e) -> void:
 	if e.has_meta("dusurdu"):
 		return                                     # bir düşman iki kez bırakmaz
 	e.set_meta("dusurdu", true)
-	if not d.meydan.is_empty():
+	if not d.meydan.is_empty() and not Magaza.deneme in ESYA_YETENEK:
 		return                                     # meydan okuma: hiçbir şey düşmez
 	var ara: bool = e is PatronTemel and e.tur.begins_with("ara_")
 	if not ara and not (e.tur in NORMAL_TUR):
@@ -104,8 +106,10 @@ static func dusur(e) -> void:
 
 ## Zorluk çarpanlı ihtimal (test modunda neredeyse kesin).
 static func _sans(taban: float) -> bool:
-	if test_modu:
-		return _rng.randf() < 0.9
+	if test_modu or Magaza.deneme != "":
+		return _rng.randf() < (0.9 if test_modu else 0.5)
+	if Magaza.var_mi("tilsim"):
+		taban *= 2.0
 	var c: float = float(ZORLUK_CARPAN[clampi(Ayar.zorluk, 0, 2)])
 	return _rng.randf() < taban * c
 
@@ -164,6 +168,14 @@ func _physics_process(delta: float) -> void:
 
 
 func _adim(delta: float) -> void:
+	if _t >= TOPLAMA_GECIKME and Magaza.var_mi("miknatis"):
+		for o in dunya.oyuncular:
+			var hedef: Vector2 = o.global_position + Vector2(0, -18)
+			if o.canli() and global_position.distance_to(hedef) < MIKNATIS:
+				global_position = global_position.move_toward(hedef, 210.0 * delta)
+				_yerde = false
+				_v = Vector2.ZERO
+				return
 	if _yerde:
 		return
 	_v.y += YERCEKIMI * delta

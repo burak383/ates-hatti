@@ -88,6 +88,9 @@ static func aciklama(id: String) -> String:
 			var hz := roundi(DisplayServer.screen_get_refresh_rate())
 			if hz > 1 and EkranHizi.HZ[Ayar.ekran_hizi] > hz + 1:
 				return "Ekran şu an %d Hz: oyun daha hızlı çizilemez.\n" % hz + ("Düşük güç modunu ve telefonun ekran ayarını denetle." if OS.has_feature("mobile") else "Windows ekran ayarından yenileme hızını yükselt.")
+		"telses":
+			if Ayar.telsiz_sesi and Ses.studyo.hazir and Ses.studyo.okuma_sesleri().is_empty():
+				return "Bu cihazda bu dil için okuma sesi yok.\nCihazın metin okuma ayarından ses indir."
 		"kalite":
 			if Ayar.pil:
 				return "Az efekt. Otomatik hız en çok 60 Hz.\nElle seçilen hız değişmez."
@@ -204,6 +207,8 @@ static func _degis(id: String, adim: int) -> void:
 			var sira := wrapi((2 if Ayar.telsiz_swap else 1) + adim, 0, 3) if Ayar.telsiz_sesi else (2 if adim < 0 else 1)
 			Ayar.telsiz_sesi = sira != 0
 			Ayar.telsiz_swap = sira == 2
+			Ses.studyo.kes(Ses.studyo.okuyan)
+			Ses.studyo.oku(1, "KIZIL", Dil.cevir("Telsiz sesi böyle duyulur."))
 		"epimod":
 			Erisim.mod_ayarla(Erisim.mod() != Erisim.MOD_ACIK)      # KAPALI / ÖZEL -> AÇIK, AÇIK -> KAPALI
 		"flas":

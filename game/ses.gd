@@ -32,6 +32,8 @@ const EFEKT := {
 	"buhar_duduk": "buhar_duduk", "vrak": "vrak", "kukreme": "kukreme", "bip_kur": "mayin_bip",
 	"jet_gecis": "jet_gecis", "su_fiskirma": "su_fiskirma",
 	"bocek_cir": "bocek_cir", "zihin_dalga": "zihin_dalga", "derin_inilti": "derin_inilti", "robot_kukre": "robot_kukre",
+	# 13.1: dron atışları
+	"dron_gozcu": "dron_gozcu", "dron_sahin": "dron_sahin", "dron_ari": "dron_ari", "dron_kure": "dron_kure", "dron_ejder": "dron_ejder", "dron_ufo": "dron_ufo",
 	"agac_gicirti": "agac_gicirti", "dev_kukre": "dev_kukre", "dalga_kabar": "dalga_kabar",
 }
 ## v5.32: her çalışta küçük rastgele perde (+-%5) ve ses düzeyi (+-1 dB) sapması
@@ -190,6 +192,17 @@ func _perde_sec(dosya: String) -> float:
 			break
 	_son_perde[dosya] = p
 	return p
+
+
+## 13.8: bölümde çalabilecek bütün şarkılar; patron çıkınca diskten okumak oyunu 50-250 ms durduruyordu.
+func bolum_sarkilari(turler: Array, muzik: String, patron: String) -> Array[String]:
+	var l: Array[String] = []
+	if not muted:
+		for ad: String in turler + [muzik, patron, patron + OFKE_EK, patron + "_son", "bolum_sonu", "oyun_bitti"]:
+			var y := "res://assets/music/%s.ogg" % ad
+			if ResourceLoader.exists(y) and not y in l:
+				l.append(y)
+	return l
 
 
 ## Starts a song (loops unless `loop` is false). Same song keeps playing.

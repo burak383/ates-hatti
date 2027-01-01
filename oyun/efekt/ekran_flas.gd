@@ -12,8 +12,8 @@ func _ready() -> void:
 	layer = 40
 	_rect = ColorRect.new()
 	_rect.color = Color(1, 1, 1, 0)
-	_rect.position = Vector2(-16, -16)
-	_rect.size = Dunya.VIEW + Vector2(32, 32)
+	_rect.position = Ekran.TAM.position
+	_rect.size = Ekran.TAM.size
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_rect)
 

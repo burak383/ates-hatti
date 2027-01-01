@@ -215,6 +215,7 @@ func dustu(sebep: String, bolum: int) -> void:
 func olay(ad: String, veri = null) -> void:
 	if not etkin:
 		return
+	Sezon.olay(ad)
 	var once := _acik.size()
 	for id in Basarimlar.kontrol(self, ad, veri):
 		_ac(id)

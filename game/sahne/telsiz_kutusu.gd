@@ -160,6 +160,7 @@ static func _ham_sure(s: Dictionary) -> int:
 
 
 var _konusuyor := false
+var _bekle := 0
 func _ses_kes() -> void:
 	if _konusuyor:
 		Ses.studyo.kes(get_instance_id())
@@ -171,6 +172,7 @@ func _exit_tree() -> void:
 func _satiri_ac() -> void:
 	var s: Dictionary = liste[_i]
 	_t = 0
+	_bekle = 0
 	_sure = maxi(60, int(_ham_sure(s) * _k))
 	_ses_kes()
 	if not Ses.muted and Ses.studyo.oku(get_instance_id(),str(s.kim),str(s.metin)):
@@ -186,7 +188,7 @@ func _satiri_ac() -> void:
 	_ad_y.scale.x = minf(1.0,ic / maxf(1.0,float(Yazi.width_of(_ad_y.text))))
 	_ad_y.color = RENK_KONUSAN.get(str(s.kim), Color.WHITE)
 	if not str(s.get("id","")).is_empty():
-		_ad_y.color = Color(Portre.HD.COLOURS[s.id]).lightened(0.4)
+		_ad_y.color = Gorunum.vurgu(s.id).lightened(0.4)
 	for j in _yaz.size():
 		var y: Yazi = _yaz[j]
 		y.color = Color("c8c2e6") if s.egik else Color("f2f0ff")
@@ -249,7 +251,11 @@ func adim(atla := false) -> void:
 		_basladi = true
 		visible = true
 		_satiri_ac()
-	_t += 1
+	# uzun cümle okunurken kutu bekler (en çok 4 saniye); süresi belli sinematikte beklemez
+	if oto and _konusuyor and _bekle < 240 and _t == _sure - 21 and DisplayServer.tts_is_speaking():
+		_bekle += 1
+	else:
+		_t += 1
 	var son := _i >= liste.size() - 1
 	# kutu yavaşça belirir; son satırdan sonra yavaşça söner
 	if _i == 0 and _t <= 20:

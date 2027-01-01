@@ -28,7 +28,7 @@ var _rng := RandomNumberGenerator.new()    # oyunun tohumlu rastgeleliğini bozm
 
 
 ## `d` Dunya, `namlu` namlu ucu (dünya), `aci` nişan açısı (radyan), `v` silah verisi.
-static func ver(d, namlu: Vector2, aci: float, v: SilahVerisi) -> void:
+static func ver(d, namlu: Vector2, aci: float, v: SilahVerisi, no := 0) -> void:
 	if d == null or not is_instance_valid(d) or d.efektler == null:
 		return
 	var n: NamluAlevi = d.efektler.get_node_or_null("NamluAlevi")
@@ -36,8 +36,9 @@ static func ver(d, namlu: Vector2, aci: float, v: SilahVerisi) -> void:
 		n = NamluAlevi.new()
 		n.name = "NamluAlevi"
 		d.efektler.add_child(n)
-	n._ekle(namlu, aci, v)
-	_isik(namlu, v)
+	var renk := Gorunum.ton("b", no, v.renk)
+	n._ekle(namlu, aci, v, renk)
+	_isik(namlu, v, renk)
 	if v.kimlik == "roket":
 		# geri tepme alevi: arkaya doğru sıcak gaz ve duman
 		var arka := -Vector2.from_angle(aci)
@@ -73,19 +74,19 @@ static func dusman(d, namlu: Vector2, aci: float, renk := Color(1.0, 0.55, 0.15)
 
 ## HD ışığı: silaha göre; EKRAN FLAŞLARI ve PARLAK IŞIKLAR ayarlarına uyar
 ## (KAPALI kademede çok hafif, YUMUŞAK açıkken ayrıca kısık).
-static func _isik(namlu: Vector2, v: SilahVerisi) -> void:
+static func _isik(namlu: Vector2, v: SilahVerisi, renk: Color) -> void:
 	var t: Array = ISIK.get(v.kimlik, ISIK["normal"])
 	var guc: float = float(t[1]) * (0.15 + 0.85 * Erisim.flas_carpan())
 	if Erisim.yumusak():
 		guc *= 0.7
-	HDIsik.parla(namlu, v.renk, float(t[0]) * (1.0 + 0.2 * (v.seviye - 1)), int(t[2]) + 2 * (v.seviye - 1), guc)
+	HDIsik.parla(namlu, renk, float(t[0]) * (1.0 + 0.2 * (v.seviye - 1)), int(t[2]) + 2 * (v.seviye - 1), guc)
 
 
-func _ekle(namlu: Vector2, aci: float, v: SilahVerisi) -> void:
+func _ekle(namlu: Vector2, aci: float, v: SilahVerisi, renk: Color) -> void:
 	var sure: int = int(SURE.get(v.kimlik, 2))
 	if Erisim.flas_kademe() == Erisim.FLAS_KAPALI:
 		sure = maxi(1, sure - 1)
-	_aktif.append([namlu, aci, v.kimlik, v.renk, v.seviye, sure, sure])
+	_aktif.append([namlu, aci, v.kimlik, renk, v.seviye, sure, sure])
 	if _aktif.size() > 6:
 		_aktif.remove_at(0)
 	queue_redraw()

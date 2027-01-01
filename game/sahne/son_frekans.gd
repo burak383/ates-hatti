@@ -1,4 +1,4 @@
-## Hikâye kontrollerini devralır. Dokunma ile seçenek değişir, START onaylar.
+## Hikâye kontrollerini devralır. Dokunmatikte satıra dokunmak seçer, ONAYLA düğmesi bitirir.
 ## Seçim sırasında giriş olaylarını ana ekrana geçirme.
 extends HikayeEkrani
 
@@ -85,8 +85,22 @@ func _ready() -> void:
 	aciklama = _satir(165,"",Color("94dfee"))
 	if not kopru:
 		_satir(183,Dil.iki("Paylaşım yap veya 5 zihin parçası topla.", "Share a life or weapon, or find 5 mind fragments."),Color("af97c5"))
-	sayac = _satir(212,Dil.iki("DOKUN: SEÇ   START: ONAYLA", "TAP: SELECT   START: CONFIRM") if Dil.dokunmatik else Dil.iki("YÖN: SEÇ   START: ONAYLA", "MOVE: SELECT   START: CONFIRM"),Color("ffc067"))
+	sayac = _satir(212,Dil.iki("YÖN: SEÇ   START: ONAYLA", "MOVE: SELECT   START: CONFIRM"),Color("ffc067"))
 	_yenile()
+	var satir_alan := range(3 if kopru else 2).map(func(i: int) -> Array: return [Rect2(56, 66 + i * 30, 314, 25), "", i, false])
+	if get_parent() is DokunKatman and get_parent().kur(self, satir_alan + [[Rect2(148, 203, 130, 28), "ONAYLA", -1, true]]):
+		sayac.hide()
+		get_parent().basildi.connect(_dokun)
+
+
+func _dokun(i: int) -> void:
+	if _bitti or _t < 15:
+		return
+	if i < 0:
+		_bitir()
+	else:
+		secim = i
+		_yenile()
 
 func _yenile() -> void:
 	vurgu.position = Vector2(56,66 + secim * 30)

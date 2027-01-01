@@ -37,7 +37,7 @@ const ACTIONS := {
 const Sefer := preload("res://oyun/dunya/sefer.gd")
 const YanHat := preload("res://oyun/dunya/yan_hat.gd")
 const BuilderScript := preload("res://addons/bolum_araci/bolum_yapici.gd")
-const SURUM := "v12.80"
+const SURUM := "v13.9"
 # v5.33: bölüm geçişi tek sinematik sahne (GecisSinematik); true: eski karne + harita ekranları
 const ESKI_GECIS := false
 var yerel
@@ -349,7 +349,7 @@ func _yer_ac() -> void:
 
 var dunya: Dunya = null
 var perde: Perde
-const BEKLEME_US := 4000000
+const BEKLEME_US := 12000000
 
 
 ## v5 motoru: bölümü yeniden yazılan motorda (oyun/) açar. Taşınan can /
@@ -375,9 +375,7 @@ func _yeni_motor() -> void:
 		# Eşli oyun ve günün koşusu boş bir fizik dünyasında başlar: önceki bölümlerin izi çarpışma sırasını değiştirmesin.
 		get_viewport().world_2d = World2D.new()
 	# Mağaza yetenekleri ve zırhlı araç meydan okumada / test botunda kapalıdır.
-	var urun := str(meydan_g.get("urun", "")) if oyun_modu == "meydan" else ""
-	Magaza.deneme = urun.trim_prefix("y_") if urun.begins_with("y_") else ""
-	Gorunum.deneme = urun.trim_prefix("g_") if urun.begins_with("g_") else ""
+	Magaza.deneme = str(meydan_g.get("urun", "")) if oyun_modu == "meydan" else ""
 	Magaza.etkin = not oyun_modu in ["meydan", "kosu", "egitim"] and bot == null and not (yerel and yerel.acik)
 	Dunya.arac_etkin = bot == null
 	DusenEsya.etkin = bot == null          # v5.43: test botunda eşya düşmez (bot bozulmasın)
@@ -486,7 +484,7 @@ func _yeni_motor() -> void:
 		dunya.paylasim.kur(dunya)
 	_mod_yazi = null
 	# REFAKATÇİ DRON (mağaza): her bölüme dronla başla.
-	if Magaza.var_mi("dron"):
+	if Magaza.var_mi("dron") or Magaza.denenen().any(func(u: String) -> bool: return u.left(2) in ["d_", "v_"]):
 		for o in dunya.oyuncular:
 			if o.dron == null:
 				o.dron_al.call_deferred()
@@ -552,9 +550,11 @@ func _hazir_olunca_ac() -> void:
 	perde.tut()
 	get_tree().paused = true
 	var kare := 0
-	while kare < 8 or not OnYukleyici.bitti and Time.get_ticks_usec() - bas < BEKLEME_US:
+	Isit.hizli = true
+	while kare < 8 or not (OnYukleyici.bitti and Isit.bitti) and Time.get_ticks_usec() - bas < BEKLEME_US:
 		await get_tree().process_frame
 		kare += 1
+	Isit.hizli = false
 	Olcum.bitir("bolum hazir", bas)
 	get_tree().paused = false
 	perde.ac()
@@ -667,6 +667,9 @@ func _on_finished(result: String) -> void:
 		var an: int = levels[level_i].n
 		var c: float = dunya.carpan
 		_kredi_ver(Magaza.bolum_kredisi(int(dunya.istatistik().puan)))
+		if not bot and Skor.etkin:
+			Sezon.olay("bolum")
+		_sezon()
 		carry = dunya.sonraki_icin()
 		carry["carpan"] = c
 		await _wait_frames(136)
@@ -705,6 +708,7 @@ func _on_finished(result: String) -> void:
 				"zorluk": Ayar.zorluk, "nehir": dunya.nehre_dusme, "patron_hasarsiz": dunya.patron_hasarsiz(), "son_patron_hasarsiz": dunya.son_patron_hasarsiz(),
 				"puan": int(carry.get("score", 0)), "tek_vurus": Ayar.tek_vurus,
 				"gorunumler": dunya.oyuncular.map(func(o): return Gorunum.secili(o.no))})
+			_sezon()
 			for t in _bolum_basarim:
 				rozetler.append({"tur": "basarim", "ad": str(t.get("ad", ""))})
 		resume = {}
@@ -726,6 +730,8 @@ func _on_finished(result: String) -> void:
 				var sonraki: int = 0 if perde_sonu or level_i + 1 >= levels.size() else levels[level_i + 1].n
 				await _gecis_goster(n, sonraki, ist, int(carry.get("score", 0)), kredi, rozetler)
 				_gecis_oynandi = sonraki > 0
+				if not bot:
+					Satin.puan_iste(n)
 			if n == 11:
 				await _hikaye_goster(Hikaye.SAHNE.get("son", []))
 			elif n == Hikaye.perde_son(2):
@@ -795,7 +801,7 @@ func _bolume_git(i: int) -> void:
 ## camera would move it).
 func _sahne_ekle(node: Node) -> void:
 	_clear_screen()
-	var cl := CanvasLayer.new()
+	var cl := DokunKatman.new()
 	cl.layer = 15
 	cl.add_child(node)
 	screen = cl
@@ -977,9 +983,23 @@ func _level_adi(i: int, derece := true) -> String:
 	return adi
 
 
+## Sezon yolunun ve etkinliğin hak edilen ödülleri (menüde ve bölüm sonunda).
+func _sezon() -> void:
+	if bot or not Skor.etkin or Kayit.ag_aktif:
+		return
+	if Sezon.duyur():
+		bildirim.ekle({"ust": Dil.cevir("ETKİNLİK"), "ad": Dil.cevir(Sezon.etkinlik().ad)})
+		Ayar.kaydet()
+	var l := Sezon.isle()
+	for o: Array in l:
+		bildirim.ekle({"ust": o[0], "ad": o[1]})
+	if not l.is_empty():
+		Ayar.kaydet()
+
+
 func _show_title(sayfa := "") -> void:
 	Magaza.deneme = ""
-	Gorunum.deneme = ""
+	_sezon()
 	_clear_screen()
 	_bolumu_kapat()
 	carry = {}
@@ -1060,8 +1080,8 @@ func _baslik_secim(ne: String, b: BaslikEkrani) -> void:
 	if ne in ["lan","arkadas"] and yerel:
 		yerel.ac(ne=="arkadas")
 		return
-	if ne=="kayit" and yerel:
-		yerel.kayit.ac()
+	if ne in ["kayit","promo"] and yerel:
+		yerel.get(ne).ac()
 		return
 	if ne == "cikis":
 		Ses.guvenli_cikis()
@@ -1275,13 +1295,24 @@ func _dusuren_yaz(kok: Node, y: float) -> void:
 		_text(kok, dunya.dusuren[1], Vector2(ORTA, y + 14), Color("d6cdee"))
 
 
+## Sonuç ekranı açılınca bölümün göstergesi ve telsiz kutusu düğmelerin üstünde kalmasın.
+func _gosterge_gizle() -> void:
+	if not is_instance_valid(dunya):
+		return
+	dunya.hud.hide()
+	var k = dunya.find_child("Telsiz", true, false)
+	if k:
+		k.queue_free()
+
+
 func _game_over() -> void:
 	var root := Node2D.new()
 	var dim := ColorRect.new()
 	dim.color = Color(0.03, 0.02, 0.08, 0.85)
-	dim.size = Level.VIEW
+	dim.position = Ekran.TAM.position
+	dim.size = Ekran.TAM.size
 	root.add_child(dim)
-	var layer := CanvasLayer.new()
+	var layer := DokunKatman.new()
 	layer.layer = 20
 	layer.add_child(root)
 	var score: int = dunya.puan if dunya and is_instance_valid(dunya) else int(carry.get("score", 0))
@@ -1296,13 +1327,19 @@ func _game_over() -> void:
 	var ulasilan: int = levels[level_i].n if level_i < levels.size() else 1
 	if not bot:
 		Skor.olay("oyun_sonu", {"puan": score, "final": false})
+	_gosterge_gizle()
 	if Skor.siraya_girer(score, _mod()):
 		await _rekor(score, ulasilan)
 	_text(root, "OYUN BİTTİ", Vector2(ORTA, 78), Color("ff6a5a"), true)
 	_text(root, "PUAN %d" % score, Vector2(ORTA, 112), Color("fff2a0"))
 	_dusuren_yaz(root, 162)
 	var hint: Yazi
-	if continues < 0:
+	var dokun: Array = [[Rect2(ORTA - 134, 188, 130, 30), "DEVAM", Girdi.START, true], [Rect2(ORTA + 4, 188, 130, 30), "ANA MENÜ", Girdi.SELECT, false]] if continues != 0 \
+			else [[Rect2(ORTA - 65, 188, 130, 30), "ANA MENÜ", Girdi.SELECT, true]]
+	var dugmeli := layer.kur(root, dokun)
+	if dugmeli:
+		hint = _text(root, Dil.cevir("%d HAKKIN VAR") % continues if continues > 0 else "", Vector2(ORTA, 140))
+	elif continues < 0:
 		hint = _text(root, "START: DEVAM", Vector2(ORTA, 140))
 	elif continues > 0:
 		hint = _text(root, "START: DEVAM (%d HAKKIN VAR)" % continues, Vector2(ORTA, 140))
@@ -1315,9 +1352,10 @@ func _game_over() -> void:
 		await get_tree().physics_frame
 		if screen != layer:
 			return
-		hint.visible = (frame >> 4) & 1 == 0
-		if _pressed_start():
-			if continues != 0:
+		hint.visible = dugmeli or (frame >> 4) & 1 == 0
+		var basilan: Variant = layer.al()
+		if _pressed_start() or basilan != null:
+			if continues != 0 and basilan != Girdi.SELECT:
 				devam_kullanildi = true
 				if continues > 0:
 					continues -= 1
@@ -1340,7 +1378,8 @@ func _gizli_son() -> void:
 	var root := Node2D.new()
 	var dim := ColorRect.new()
 	dim.color = Color(0.02, 0.03, 0.08)
-	dim.size = Level.VIEW
+	dim.position = Ekran.TAM.position
+	dim.size = Ekran.TAM.size
 	root.add_child(dim)
 	var layer := CanvasLayer.new()
 	layer.layer = 90
@@ -1431,12 +1470,14 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 	var kare: int = dunya.frame if dunya and is_instance_valid(dunya) else 0
 	kare += seri_kare
 	await _wait_frames(110 if basari else 70)
+	_gosterge_gizle()
 	var root := Node2D.new()
 	var dim := ColorRect.new()
 	dim.color = Color(0.03, 0.02, 0.08, 0.85)
-	dim.size = Level.VIEW
+	dim.position = Ekran.TAM.position
+	dim.size = Ekran.TAM.size
 	root.add_child(dim)
-	var layer := CanvasLayer.new()
+	var layer := DokunKatman.new()
 	layer.layer = 90
 	layer.add_child(root)
 	dim.color.a = 0.93
@@ -1474,7 +1515,8 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 		_text(root, "GÖREV BAŞARISIZ", Vector2(ORTA, 78), Color("ff6a5a"), true)
 		_text(root, neden, Vector2(ORTA, 112), Color("fff2a0"))
 		_dusuren_yaz(root, 128)
-	var hint := _text(root, "START: YENİDEN DENE    SELECT: MENÜ", Vector2(ORTA, 160))
+	var dugmeli := layer.kur(root, [[Rect2(ORTA - 134, 188, 130, 30), "YENİDEN DENE", Girdi.START, true], [Rect2(ORTA + 4, 188, 130, 30), "ANA MENÜ", Girdi.SELECT, false]])
+	var hint := _text(root, "" if dugmeli else "START: YENİDEN DENE    SELECT: MENÜ", Vector2(ORTA, 160))
 	screen = layer
 	add_child(layer)
 	await _wait_frames(30)
@@ -1483,8 +1525,9 @@ func _meydan_sonuc(basari: bool, neden: String) -> void:
 		if screen != layer:
 			return
 		hint.visible = (frame >> 4) & 1 == 0
-		var now := _read_input()
-		if _pressed_start():
+		var basilan: Variant = layer.al()
+		var now: int = _read_input() | (basilan if basilan != null else 0)
+		if _pressed_start() or basilan == Girdi.START:
 			await _karart()
 			if meydan_g.has("yerel_gun") and meydan_g.yerel_gun!=Gunluk1160.bugun():
 				_gunluk_sayfa()

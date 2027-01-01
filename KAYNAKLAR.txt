@@ -1,137 +1,99 @@
-ATEŞ HATTI - DIŞ PAKETLERİN KAYNAKLARI
-=====================================
+ATEŞ HATTI - KAYNAKLAR VE LİSANSLAR
+===================================
+Sürüm 13.9. Oyunun içinde: HAKKINDA sayfası ve bitiş jeneriği.
 
-Oyunun kendi grafikleri, müzikleri ve sesleri sıfırdan yapıldı. Aşağıdakiler
-senin eklediğin paketlerden geliyor:
+Yapım: Volkan Türkman ve Burak Tüfekçi.
 
-1) Patronlar: "Free Factory Boss Enemies Asset Pack for Cyberpunk"
-   CraftPix.net - https://craftpix.net/freebies/
-   Lisans: https://craftpix.net/file-licenses/ (ücretsiz paketler ticari
-   oyunda serbest, isim gerekmez; çizim dosyaları ayrıca dağıtılamaz -
-   bu yüzden proje zip'i satılmaz/paylaşılmaz, yalnız oyun dağıtılır).
-     tank     1. bölüm patronu "Zehir Tankı" (silahları patlayınca
-              görünen hasarlı hâlleri bu çizimlerden üretildi)
-     iri      1. bölüm ara patronu "Kaya"
-     örümcek  2. bölüm ara patronu "Tırpan"
+Karakterler, patronlar, arka planlar, menüler, hikâye sahneleri, şarkıların
+çoğu ve sesler bu oyun için hazırlandı. Aşağıdakiler başkalarının işidir.
 
-2) Ağaçlar ve süsler (v4.0): bu oyun için kodla çizildi
-   (araclar/grafik/cevre_v40.py). Eskiden "FreeEnvironment" paketiydi;
-   lisansı doğrulanamadığı için çıkarıldı.
 
-3) Mermiler: "Assets Free Laser Bullets Pack 2020" ("Sprites - Lasers
-   Bullets 1-66 v2.5") - Wenrexa, https://wenrexa.itch.io/laser2020
-   Lisans: CC0 (ticari kullanım serbest, isim vermek gerekmez).
-   Seçilenler oyun boyutuna küçültüldü. Ana menü > AYARLAR > MERMİLER:
-   KLASİK ile eski mermilere dönülür.
+1) MOTOR VE KİTAPLIKLAR
+-----------------------
+Godot Engine 4.8                MIT            https://godotengine.org
+  Copyright (c) 2014-present Godot Engine contributors.
+  Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+  Motorun içindeki öteki kitaplıklar: https://godotengine.org/license
 
-4) Şehir arka planları: "Free City Backgrounds Pixel Art"
-   CraftPix.net - lisans: https://craftpix.net/file-licenses/
-   Bölüm dosyasında "tema: sehir1" ... "tema: sehir8".
+Çevrimiçi oyun (webrtc-native ve içindekiler):
+  webrtc-native                 MIT            Copyright (c) 2018 Godot Engine
+  libdatachannel, libjuice      MPL 2.0        https://github.com/paullouisageneau
+  libsrtp                       BSD 3          Copyright (c) 2001-2017 Cisco Systems
+  usrsctp                       BSD 3          Copyright (c) 2015 Randall Stewart, Michael Tuexen
+  mbed TLS                      Apache 2.0     https://github.com/Mbed-TLS/mbedtls
+  plog                          MIT            Copyright (c) 2022 Sergey Podobry
+  Tam metinler: Windows paketinde "lisanslar" klasörü, projede
+  addons/webrtc_native/LICENSE.* dosyaları.
 
-5) Yazı tipleri: "Jersey 10" ve "Jersey 15"
-   The Soft Type Project Authors - https://github.com/scfried/soft-type-jersey
-   (Google Fonts). Lisans: SIL Open Font License 1.1, metni
-   yazi_tipi_OFL.txt dosyasında. Oyundaki bütün yazılar.
+Satın alma: Android'de Google Play Billing Library, iPhone'da Apple StoreKit
+(godot-ios-plugins, MIT).
 
-6) 3. bölüm (Proje Magma) paketleri:
-   - (v4.0) 3. bölümün askerleri artık siyah zırhlı CC0 uzay askerleri
-     (aşağıda 9. madde) ve lazer tareti bu oyun için çizildi; eski
-     "Soldier Version Four" ve "Laser Turret Pack" çizimlerinin lisansı
-     doğrulanamadığı için çıkarıldılar.
-   - "Brawler Asset Tile Set - Military Base" - Chasersgaming, CC0
-     (https://opengameart.org/content/brawler-asset-tile-set-military-base-nes):
-     kanyonun arkasındaki düşman üssü (gün batımı renklerine boyandı).
-   - "Living Tissue Platform" - Luis Zuno (ansimuz), https://ansimuz.com
-     Canlı doku karoları ve reaktör arka planı. Kişisel ve ticari kullanım
-     serbest; paket tek başına dağıtılamaz.
-   - Reaperbot, Spidbot, Cyber-Tooth - Emcee Flesher ("Super Dead
-     Gunner" için), OpenGameArt.org, lisans OGA-BY 3.0. Pike yapan robot,
-     örümcek robot ve GİGA-DRAKE'in yılanı.
 
-7) Oyuncu karakteri: KOMANDO (11. madde) ve bu oyun için çizilen KLASİK.
-   (v1.8'deki kırmızı / mavi asker görünümleri v4.0'da çıkarıldı:
-   kaynakları ve lisansları bilinmiyordu.)
+2) YAZI TİPLERİ (hepsi SIL Open Font License 1.1)
+-------------------------------------------------
+Saira Semi Condensed, Saira Condensed   The Saira Project Authors
+Jersey 10, Jersey 15                    The Soft Type Project Authors
+Tiny5                                   The Tiny5 Project Authors
+Changa (Arapça)                         The Changa Project Authors
+Sofia Sans Condensed (Rusça)            The Sofia Sans Project Authors
+Noto Sans CJK (Japonca, Korece)         Adobe, Google
+  Tam metinler: "lisanslar" klasörü, projede assets/yazi/*-OFL.txt ve OFL.txt.
 
-8) 4. bölüm (Neon Şehir, v1.9): "Cyberpunk City 2" - Luis Zuno
-   (ansimuz), https://ansimuz.com. Kişisel ve ticari kullanım serbest,
-   değiştirilebilir ve dağıtılabilir. Çatı ve iskele karoları, şehir
-   arka plan katmanları, neon tabelalar, çatı depoları, robot polisler
-   (ve iki kat büyük ara patron Demir Komiser), yumurta taret ve 4.
-   bölümün şarkısı.
 
-9) 5-10. bölümler (v2.0), OpenGameArt.org'dan - hepsi CC0 (kamu malı;
-   izin ya da isim vermek gerekmez, yine de teşekkürle yazıldı):
-   - "Sideview Sci-Fi - Patreon Collection" - ansimuz
-     https://opengameart.org/content/sideview-sci-fi-patreon-collection
-     Uzay askerleri (her cephe için yeniden boyandı: kar, çöl, orman,
-     tren, uzay, çekirdek askerleri), bataklık yaratıkları ve eşek
-     arıları, patronlar Kar Mekaniği / Son Muhafız (mech), Buzul Tankı,
-     İki Ayaklı, Savaş Gemisi, Bataklık Yaratığı; istasyon, laboratuvar,
-     koridor ve çöl arka planları, bilgisayar aksesuarları.
-   - "Gothicvania Rocky Pass", "Gothicvania Junk Wasteland",
-     "SunnyLand Tall Forest", "Warped Sci-Fi Lab", "Warped Space
-     Shooter", "Warped Vehicles", "MegaBot Areas Pack 1" - ansimuz
-     (arka planlar, Avcı Gemisi, kırmızı avcı uçakları, klonlama tüpleri)
-   - "Dark Winter Background" - dlsxjvb1 (5. bölümün karlı ağaçları)
-   - Müzikler (assets/music): bolum5 "Chiptune: Exploration", bolum6 "Up
-     and Right", bolum7 "Dark Happy World", bolum8 "Cyber Runner Music",
-     bolum9 "Going Up - adventure Chiptune", boss5 "Boss Fight 2" -
-     hepsi ansimuz, CC0. (v3.7: ses seviyeleri eşitlendi, içerik aynı.)
-   Kum Solucanı, Biyo-Çekirdek, Lokomotif, Yörünge Lazeri, Demir Zihin,
-   hikâye kareleri, portreler, dünya haritası, karolar, kuzey ışıkları,
-   bolum10 ve boss_son şarkıları bu oyun için yapıldı.
+3) MÜZİK
+--------
+ansimuz (Luis Zuno), https://ansimuz.com
+  bolum4               "Cyberpunk City 2" paketinin şarkısı
+  bolum5               "Chiptune: Exploration"             CC0
+  bolum6               "Up and Right"                      CC0
+  bolum7               "Dark Happy World"                  CC0
+  bolum8               "Cyber Runner Music"                CC0
+  bolum9               "Going Up - adventure Chiptune"     CC0
+  boss5                "Boss Fight 2"                      CC0
+Öteki bütün şarkılar ve ses efektleri bu oyun için yapıldı (araclar/ses).
 
-10) 11-20. bölümler, 2. aşama "İstila" (v3.5), OpenGameArt.org'dan:
-   CC0 (ansimuz): "Warped Caves" (mağara arka planı, yengeç, sıçrayan,
-   ahtapot), "Underwater Diving Pack" (deniz arka planı, balıklar,
-   mayınlar), "Bulkhead Walls Hangar" (kanallar), "Space Background"
-   (asansör), "Warped Zone 202" (ana gemi), "Industrial Parallax
-   Background" (karantina şehri), "Horror Tile Set", "Sideview Sci-Fi"
-   (alien environment, another world), ayrıca
-   "Desert moon background" (kadim kalıntı göğü ve kanyonlar).
-   Atıf gerektirenler (CC-BY 3.0 / 4.0 ya da OGA-BY 3.0):
-   - "Dark Fantasy Platformer Bestiary" - derleyen Emcee Flesher;
-     çizerler: Stephen Challener (Redshrike), Balmer, Calciumtrice, surt,
-     Evert, Puffalotti, William.Thompsonj. Kullanılanlar: Andromalius
-     (Orman Ruhu), golem (Kristal Dev, Kadim Bekçi), kurbağa adam
-     (kurbağalar, Kurbağa Kral), göz-arı (2. aşamanın dronları),
-     tükürgen salyangoz (salyangozlar, Dev Salyangoz), toprak solucanı.
-     https://opengameart.org/content/dark-fantasy-platformer-bestiary
-   - "Space Merc Redux: Giant Jungle Environment" - Emcee Flesher
-     (ansimuz, surt, KnoblePersona ve Glitch kaynaklarından; yaban orman
-     arka planı). https://opengameart.org/content/space-merc-redux-giant-jungle-environment
-   - "Super Dead Gunner Batch 2" - Emcee Flesher (incelendi).
-     Redshrike'ın istediği atıf: "Stephen Challener (Redshrike), hosted
-     by OpenGameArt.org".
-   Tohum Kovanı, Derin Kraken, Asansör Kapısı, Kovan Çekirdeği, Kovan
-   Zihni, sporlar, yumurtalar, 2. aşama hikâye kareleri, karolar ve
-   "istila" / "boss_kovan" şarkıları bu oyun için yapıldı.
 
-11) v3.6:
-   - "Industrial Zone Tileset" - CraftPix.net 2D Game Assets, OGA-BY 3.0
-     (2. bölüm Demir Fabrika'nın karoları ve arka planı; asansör,
-     konveyör ve pres çizimleri).
-     https://opengameart.org/content/industrial-zone-tileset
-   - "Open Gunner Hero Version 2" - Master484, CC-BY 3.0 (yeni ana
-     karakter KOMANDO: koşu, nişan, yatma, merdiven tırmanma ve ateş).
+4) ÇİZİMLER
+-----------
+Yeni çizimlerin altında, 2-13. sürümlerden kalan küçük kareler hâlâ duruyor:
+isabet maskesi, karo, tabela, mermi ve küçük süs olarak kullanılıyorlar.
+Kaynakları:
+
+İsim belirtmek ZORUNLU olanlar
+  "Open Gunner Hero Version 2" - Master484, CC-BY 3.0
      https://opengameart.org/content/open-gunner-starter-kit
-   - Oyun motoru: Godot Engine 4.7.2 (MIT lisansı).
-   Merdiven, ip, başlık ekranı ve arayüz çizimleri bu oyun için yapıldı.
+  "Industrial Zone Tileset" - CraftPix.net 2D Game Assets, OGA-BY 3.0
+     https://opengameart.org/content/industrial-zone-tileset
+  "Dark Fantasy Platformer Bestiary" - derleyen Emcee Flesher, CC-BY / OGA-BY
+     Çizerler: Stephen Challener (Redshrike), Balmer, Calciumtrice, surt,
+     Evert, Puffalotti, William.Thompsonj.
+     https://opengameart.org/content/dark-fantasy-platformer-bestiary
+  "Space Merc Redux: Giant Jungle Environment" - Emcee Flesher
+     (ansimuz, surt, KnoblePersona ve Glitch kaynaklarından)
+     https://opengameart.org/content/space-merc-redux-giant-jungle-environment
+  "Super Dead Gunner" (Reaperbot, Spidbot, Cyber-Tooth) - Emcee Flesher,
+     OGA-BY 3.0. "Stephen Challener (Redshrike), hosted by OpenGameArt.org"
 
-Godot projesinde her paketin dosyaları assets/craftpix, assets/cevre,
-assets/mermi, assets/sehir, assets/yazi, assets/magma, assets/neon ve assets/v2 (ayrıca her temanın
-kendi klasörü) klasörlerinde (kaynak çizimler araclar/grafik/kaynak altında); aynı adla
-başka bir PNG koyarsan oyun onu kullanır.
+CraftPix.net ücretsiz paketi
+  "Free Factory Boss Enemies Asset Pack for Cyberpunk": yalnız zehirli gaz
+  bulutunun kareleri kaldı (assets/craftpix).
+  Lisans: https://craftpix.net/file-licenses/
+  Oyunda kullanılabilir; çizim dosyaları ayrıca dağıtılamaz.
 
-v3.7) Bu oyun için yapılanlar: kanal, magara, kalinti, ana_gemi,
-   boss_yaratik, boss_derin şarkıları (araclar/ses/muzik.py) ve yeni ses
-   efektleri (carpma, bant, asansor, durak, merdiven, zipla_d, gorev -
-   araclar/ses/efektler.py); temaların zemin kaplamaları ve sıvıları
-   (araclar/grafik/kaplama_v37.py).
+ansimuz (Luis Zuno)
+  "Cyberpunk City 2" (4. bölümün karoları ve tabelaları), "Living Tissue
+  Platform" (canlı doku karoları; paket tek başına dağıtılamaz): kişisel ve
+  ticari kullanım serbest.
+  CC0: "Sideview Sci-Fi", "Warped" dizisi, "Gothicvania", "SunnyLand Tall
+  Forest", "MegaBot Areas", "Underwater Diving", "Bulkhead Walls Hangar",
+  "Space Background", "Industrial Parallax", "Horror Tile Set".
 
-v4.0) Bu oyun için yapılanlar: ağaç / kaya / kaktüs süsleri (cevre_v40.py),
-   3. bölüm lazer tareti (magma.py), Anadolu efsaneleri - Şahmeran'ın başı
-   ve gövdesi, nazar dronları, Tepegöz'ün gözü, Zümrüdüanka (anadolu_v40.py;
-   Tepegöz / Karakoncolos golem, Arçura Andromalius, Albastı bataklık
-   yaratığı, Su Anası ve Kaf Kapısı kendi çizimlerimizden yeniden boyandı),
-   ısı sesleri, İngilizce çeviri.
+CC0 (isim gerekmez, teşekkürle)
+  "Assets Free Laser Bullets Pack 2020" - Wenrexa
+     https://wenrexa.itch.io/laser2020
+  "Brawler Asset Tile Set - Military Base" - Chasersgaming
+  "Dark Winter Background" - dlsxjvb1
+
+Çıkarılanlar: CraftPix şehir arka planları ve patron şeritleri, lisansı
+doğrulanamayan "Soldier Version Four", "Laser Turret Pack" ve
+"FreeEnvironment" paketleri artık oyunda yok.

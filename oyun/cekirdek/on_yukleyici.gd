@@ -4,8 +4,7 @@
 ## altındaki UZANTILAR dosyaları (_tara özyinelemeli gezer). Yükleme
 ## ResourceLoader.load_threaded_* ile ayrı iş parçacığında yürür; sonuçlar
 ## `tutulan`da tutulur ki önbellekten düşüp yeniden yüklenmesinler.
-## Ayrıca ISIT gölgelendiricileri (ilk kullanımda derleme takılması yapanlar)
-## birkaç kare görünmez bir dokuyla çizilerek ısıtılır (v5.20).
+## Gölgelendiricileri Isit ısıtır.
 ## `bitti` hepsi yüklenince true olur.
 ## v5.53: BÖLÜM BAŞINA YÜKLEME (iOS bellek). Açılışta yalnız betikler, sesler,
 ## mermiler ve gölgelendirici ısıtması; patron / düşman dokuları ise Dunya.kur'un
@@ -20,21 +19,6 @@ const KLASORLER := ["res://assets/sfx", "res://assets/mermi"]
 const UZANTILAR := ["png", "wav", "ogg", "gd"]
 
 
-# Patron parçası parlaması, gaz bulutu ve silah boyası: ilk görünüşte bir
-# karelik derleme takılması yapıyorlardı (v5.20).
-const ISIT := ["res://oyun/dusman/patron/parca_parlama.gdshader", "res://oyun/dusman/gaz.gdshader",
-	"res://oyun/oyuncu/silah_boya.gdshader",
-	# v12.20: HD görünümün gölgelendiricileri
-	"res://game/piksel_hd.gdshader", "res://game/piksel_hd_topla.gdshader", "res://game/zirh05.gdshader",
-	"res://game/iskelet_parlama.gdshader", "res://game/kabartma08.gdshader",
-	"res://oyun/oyuncu/hd_komando.gdshader", "res://oyun/dusman/kabuk.gdshader", "res://oyun/dusman/bulasik.gdshader",
-	"res://oyun/dusman/patron/kaya_vurus.gdshader", "res://oyun/dunya/maske64.gdshader", "res://oyun/dunya/zemin64.gdshader",
-	"res://oyun/dunya/yaprak64.gdshader", "res://oyun/dunya/lav64.gdshader", "res://oyun/dunya/nehir64.gdshader",
-	"res://game/sahne/zirh13.gdshader", "res://game/sahne/zirh20.gdshader", "res://game/hd_manzara.gdshader",
-	"res://game/serit_akis.gdshader", "res://game/poz_orgu.gdshader", "res://game/bit.gdshader",
-	"res://oyun/dunya/bitki_hd.gdshader", "res://oyun/dunya/duvar64.gdshader", "res://oyun/dunya/karanlik.gdshader",
-	"res://oyun/dusman/patron/isin.gdshader"]
-
 ## v12.20: her bölümde kullanılan HD atlaslar. İlk ateş / ölüm / patlama karesinde diskten okunup
 ## 20-60 ms takılıyordu; açılışta arka planda yüklenip bellekte kalır (yalnız HD görünümde).
 const HD_KALICI := ["komando", "nisan12", "kosu10", "tirman05", "olum10", "dusme05", "efekt06", "efekt06_silah",
@@ -46,10 +30,8 @@ var _oto_sira: Array = []       # [anahtar, Image]: karede birkaçı dokuya çev
 var _orgu_sira: Array = []      # [klasör, kare ölçüsü]: karede bir patron örgüsü
 var _p16_ad: Array = []
 var _oto_ad: Array = []
-var _isit: Node2D
 var _sicak: Array[Texture2D] = []    # sürücü dokuyu ekran kartına ilk çizimde aktarır: karede biri 2 pikselde çizilir, patron gelince takılmaz
 var _sicak_s := Sprite2D.new()
-var _isit_kare := 0
 
 static var bitti := false
 var _aktif_dokular := {}
@@ -73,21 +55,7 @@ func _ready() -> void:
 			kalici.append(load(y))
 	for k in KLASORLER:
 		_tara(k, yollar)
-	# Isıtma: her gölgelendiriciyle 2x2'lik, neredeyse saydam bir sprite çizilir.
-	_isit = Node2D.new()
-	var img := Image.create(2, 2, false, Image.FORMAT_RGBA8)
-	img.fill(Color(1, 1, 1, 0.02))
-	var doku := ImageTexture.create_from_image(img)
-	for yol in ISIT:
-		var sp := Sprite2D.new()
-		sp.texture = doku
-		sp.centered = false
-		sp.position = Vector2(_isit.get_child_count() * 2, 0)
-		var m := ShaderMaterial.new()
-		m.shader = load(yol)
-		sp.material = m
-		_isit.add_child(sp)
-	add_child(_isit)
+	add_child(Isit.new())      # gölgelendiriciler
 	_sicak_s.centered = false
 	_sicak_s.modulate.a = 0.01
 	add_child(_sicak_s)
@@ -112,12 +80,6 @@ func _tara(klasor: String, liste: Array[String], uzantilar: Array = UZANTILAR) -
 
 
 func _process(_delta: float) -> void:
-	# Isıtma sprite'ları 8 kare sonra kaldırılır.
-	if _isit != null:
-		_isit_kare += 1
-		if _isit_kare > 8:
-			_isit.queue_free()
-			_isit = null
 	# Biten yüklemeleri topla (sürenler sonraki kareye kalır).
 	var i := 0
 	while i < _bekleyen.size():
@@ -174,7 +136,7 @@ func _process(_delta: float) -> void:
 		_sicak_s.scale = Vector2(2, 2) / _sicak_s.texture.get_size()
 	if _bekleyen.is_empty() and _oto_sira.is_empty() and _orgu_sira.is_empty():
 		bitti = true
-		if _isit == null and _sicak_s.texture == null:
+		if _sicak_s.texture == null:
 			set_process(false)
 
 
@@ -183,10 +145,10 @@ func _process(_delta: float) -> void:
 ## Bölümün kullandığı türlerin (Dunya._yerler) betiklerinde adı geçen patron /
 ## craftpix doku klasörlerini arka planda yükler. Önce önceki bölümün kalıntısı
 ## bırakılır.
-static func bolum_icin(turler: Array) -> void:
+static func bolum_icin(turler: Array, sarkilar: Array[String]) -> void:
 	if ornek == null:
 		return
-	ornek._bolum_yukle(turler)
+	ornek._bolum_yukle(turler, sarkilar)
 
 
 ## Bölüm kapanırken: tutulan dokular ve Serit önbelleği bırakılır.
@@ -230,7 +192,7 @@ func _birak() -> void:
 	PozOrgu.dokular.clear()
 
 
-func _bolum_yukle(turler: Array) -> void:
+func _bolum_yukle(turler: Array, sarkilar: Array[String]) -> void:
 	_birak()
 	if "yumurta" in turler or "boss_yuruyen_kovan" in turler:      # içlerinden yengeç çıkar
 		turler.append("yengec")
@@ -240,7 +202,7 @@ func _bolum_yukle(turler: Array) -> void:
 		gorulen[t] = true
 		for k in tablo().turler.get(t, {}).get("klasor", []):
 			klasorler[k] = true
-	var yollar: Array[String] = []
+	var yollar := sarkilar.duplicate()
 	for k in klasorler:
 		var hd: Array[String] = []
 		_tara("res://assets/hd/serit/" + k.get_file(), hd, ["webp"])

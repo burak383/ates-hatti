@@ -72,7 +72,7 @@ class Cizim extends Node2D:
 
 	func _draw() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		draw_rect(Rect2(Vector2.ZERO, Level.VIEW), Color(0.02, 0.03, 0.08, minf(0.86, s.t * 0.05)))
+		draw_rect(Ekran.TAM, Color(0.02, 0.03, 0.08, minf(0.86, s.t * 0.05)))
 		var c := Color("ffd35a") if s.kazandi else Color("ff6a5a")
 		CizHD.bulut(self, Vector2(213, 22), 120.0, Color(c, 0.2))
 		KosuSecim.orta(self, Dil.cevir("KOŞU TAMAMLANDI" if s.kazandi else "KOŞU BİTTİ"), Vector2(213, 28), 22, c)

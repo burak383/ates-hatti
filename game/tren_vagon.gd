@@ -63,8 +63,8 @@ func _draw() -> void:
 	if level == null:
 		return
 	var hd := HDIsik.hd()
-	var sol: float = level.cam.x - 32.0
-	var sag: float = level.cam.x + Level.VIEW.x + 32.0
+	var sol: float = Kamera.kose(level.cam).x - 32.0
+	var sag := sol + Ekran.en + 64.0
 	var f: int = (level.frame >> 1) & 3
 	for i in vagonlar.size():
 		var v: Array = vagonlar[i]

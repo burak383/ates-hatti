@@ -1119,7 +1119,7 @@ func _asker_kare(s: Sprite2D, anahtar: String, ters := false) -> void:
 		n = 12
 	elif "_01_" in anahtar:
 		n = 13
-	if preload("res://game/sahne/vitrin13.gd").goster(s,Gorunum.secili(no),n,ters):
+	if preload("res://game/sahne/vitrin13.gd").goster(s,Gorunum.secili(no),n,ters,36.0,false,0.0,Gorunum.taktigi("s",no)):
 		s.show()
 	else:
 		Sprites.show(s,anahtar,ters)

@@ -165,7 +165,7 @@ func _satir_kur() -> void:
 	Portre.goster(portre,Portre.doku(kisi),id,Vector2(71,71))
 	if not id.is_empty():
 		ad.text = Portre.ad(kisi,iki)
-		ad.color = Color(Portre.HD.COLOURS[id]).lightened(0.4)
+		ad.color = Gorunum.vurgu(id).lightened(0.4)
 	portre_arka.visible = portre.texture != null
 	var x := YAZI_X if portre.texture else KUTU.position.x + 10.0
 	ad.position.x = x

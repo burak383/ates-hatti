@@ -50,6 +50,12 @@ static func ciz(c:CanvasItem, ad:String, p:Vector2, renk:Color) -> void:
 			for i in 10:
 				v.append(o+Vector2.from_angle(i*PI/5-PI/2)*(5.5 if i%2==0 else 2.55))
 			c.draw_colored_polygon(v,renk)
+		"hediye":
+			for r in [Rect2(o + Vector2(-4, -1), Vector2(8, 5.4)), Rect2(o + Vector2(-5, -3.4), Vector2(10, 2.4))]:
+				HudHD.cizgi(c,PackedVector2Array([r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y),r.position]),renk,1.2)
+			HudHD.cizgi(c,PackedVector2Array([o-y*3.4,o+y*4.4]),renk,1.4)
+			for i in [-1,1]:
+				HudHD.yay(c,o+Vector2(i*1.8,-4.8),1.5,0,TAU,renk,1.1)
 		"kupa":
 			HudHD.yay(c,o-y*3,3.4,0,PI,renk,1.6)
 			HudHD.cizgi(c,PackedVector2Array([o-y*3,o+y*4]),renk,1.7)

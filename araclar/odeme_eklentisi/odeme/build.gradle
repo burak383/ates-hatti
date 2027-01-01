@@ -15,4 +15,5 @@ android {
 dependencies {
     compileOnly files('../libs/godot-lib.jar')
     implementation 'com.android.billingclient:billing:9.1.0'
+    implementation 'com.google.android.play:review:2.0.2'
 }

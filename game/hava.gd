@@ -112,12 +112,12 @@ func _ses_adi() -> String:
 
 
 func _yeni(her_yer: bool) -> Array:
-	var x := rng.randf_range(-20, Level.VIEW.x + 20)
+	var x := rng.randf_range(-20, Ekran.en + 20)
 	var y := rng.randf_range(-20, Level.VIEW.y) if her_yer else -8.0
 	match tur:
 		"kum":
 			if not her_yer:
-				x = Level.VIEW.x + 10
+				x = Ekran.en + 10
 				y = rng.randf_range(0, Level.VIEW.y)
 			return [x, y, -rng.randf_range(2.0, 4.5), rng.randf_range(-0.2, 0.3), rng.randf() * TAU, 1, rng.randi_range(0, 2)]
 		"yaprak":
@@ -132,13 +132,13 @@ func _yeni(her_yer: bool) -> Array:
 			var vy: float = [6.5, 5.2, 4.0][k] + rng.randf_range(-0.4, 0.4)
 			if not her_yer:
 				y = rng.randf_range(-30.0, -4.0)
-				x = rng.randf_range(-10.0, Level.VIEW.x + 60.0)
+				x = rng.randf_range(-10.0, Ekran.en + 60.0)
 			return [x, y, vy * YAGMUR_ACI, vy, 0.0, [9.0, 7.0, 5.0][k], k]
 		"tipi", "firtina":
 			# katman: 0 önde (hızlı, uzun), 2 arkada
 			var k := rng.randi_range(0, 2)
 			if not her_yer:
-				x = Level.VIEW.x + rng.randf_range(4.0, 60.0)
+				x = Ekran.en + rng.randf_range(4.0, 60.0)
 				y = rng.randf_range(-10.0, Level.VIEW.y)
 			var vx: float = -[9.0, 7.0, 5.0][k] - rng.randf_range(0.0, 1.5)
 			return [x, y, vx, rng.randf_range(0.4, 1.4), rng.randf() * TAU, [10.0, 7.0, 4.0][k], k]
@@ -194,7 +194,7 @@ func _process(delta: float) -> void:
 		return
 	# hareketler karede değil saniyede (yüksek tazelemeli ekranda da aynı hız)
 	var k := clampf(delta * 60.0, 0.0, 3.0)
-	var cam: Vector2 = level.cam
+	var cam := Kamera.kose(level.cam)
 	var d := (cam - _onceki_cam) * 0.6
 	_onceki_cam = cam
 	if d.length() > 40:
@@ -212,11 +212,11 @@ func _process(delta: float) -> void:
 			# tipide kar da yana savrulur
 			p[0] -= esinti * (3.0 + p[6]) * k
 			p[1] -= esinti * 0.4 * k
-		var cik: bool = p[1] > Level.VIEW.y + 8 or p[1] < -32 or p[0] < -24 or p[0] > Level.VIEW.x + 64
+		var cik: bool = p[1] > Level.VIEW.y + 8 or p[1] < -32 or p[0] < -24 or p[0] > Ekran.en + 64
 		if cik:
 			parca[i] = _yeni(false)
 			if tur == "kar" or tur == "yaprak":
-				parca[i][0] = rng.randf_range(-20, Level.VIEW.x + 40)
+				parca[i][0] = rng.randf_range(-20, Ekran.en + 40)
 	if tur == "yagmur":
 		_sicramalar(k, delta)
 		if simsek:
@@ -237,7 +237,7 @@ func _sicramalar(k: float, delta: float) -> void:
 	var n := floori(_damla_payi)
 	_damla_payi -= n
 	for i in n:
-		var wx: float = level.cam.x + rng.randf_range(0.0, Level.VIEW.x)
+		var wx: float = Kamera.kose(level.cam).x + rng.randf_range(0.0, Ekran.en)
 		var wy: float = f.zemin_y(wx, level.cam.y + rng.randf_range(0.0, 40.0))
 		if wy < INF and wy < level.cam.y + Level.VIEW.y and sicrama.size() < 60:
 			sicrama.append([wx, wy, 0.0, rng.randf_range(0.7, 1.3)])
@@ -334,7 +334,7 @@ class Cizim extends Node2D:
 		var ton := Color("ffe0a0") if hava.tur=="kum" else Color("c0ddfa")
 		var zaman := float(hava.level.frame)/60.0
 		for i in 3:
-			var x := fposmod(227.0*i-zaman*(18.0+i*7.0)-hava.level.cam.x*0.12,Level.VIEW.x+380.0)-190.0
+			var x := fposmod(227.0*i-zaman*(18.0+i*7.0)-hava.level.cam.x*0.12,Ekran.en+380.0)-190.0
 			var y := Level.VIEW.y*(0.25+i*0.29)+sin(zaman+i)*8.0
 			var merkez := Vector2(x,y)
 			var uc := Vector2(185,0)
@@ -348,7 +348,7 @@ class Cizim extends Node2D:
 	func _yagmur(a: float, renk: Array) -> void:
 		var perde := Hava.YAGMUR_PERDE
 		perde.a *= a
-		draw_rect(Rect2(Vector2.ZERO, Level.VIEW), perde)
+		draw_rect(Rect2(0, 0, Ekran.en, 240), perde)
 		var hd := HDIsik.hd() and Ekran.ic > 1
 		# arkadan öne: önce soluk katman
 		for katman in [2, 1, 0]:
@@ -364,7 +364,7 @@ class Cizim extends Node2D:
 				else:
 					# piksel görünüm: kısa dik çizgiler
 					draw_rect(Rect2(floorf(q.x), floorf(q.y), 1, float(p[5]) * 0.6), c)
-		var cam: Vector2 = hava.level.cam
+		var cam := Kamera.kose(hava.level.cam)
 		for s in hava.sicrama:
 			var t: float = s[2] / 0.22
 			var q := Vector2(s[0], s[1]) - cam
@@ -380,7 +380,7 @@ class Cizim extends Node2D:
 				draw_rect(Rect2(floorf(q.x + w), floorf(q.y - h), 1, 1), c)
 		var l := hava.simsek_isigi()
 		if l > 0.0:
-			draw_rect(Rect2(Vector2.ZERO, Level.VIEW), Color(0.85, 0.9, 1.0, l * a))
+			draw_rect(Rect2(0, 0, Ekran.en, 240), Color(0.85, 0.9, 1.0, l * a))
 
 	func _tipi(a: float, renk: Array) -> void:
 		if a <= 0.0:
@@ -392,7 +392,7 @@ class Cizim extends Node2D:
 		sol.a = Hava.TIPI_PERDE_SOL * a * kat
 		var sag := perde
 		sag.a = Hava.TIPI_PERDE_SAG * a * kat
-		var v := Level.VIEW
+		var v := Vector2(Ekran.en, 240)
 		draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(v.x, 0), v, Vector2(0, v.y)]),
 			PackedColorArray([sol, sag, sag, sol]))
 		var hd := HDIsik.hd() and Ekran.ic > 1

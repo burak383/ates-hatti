@@ -1,3 +1,137 @@
+v13.9 Geniş telefonda tam ekran
+Mobil yapı 192.
+- iPhone 13 Pro Max gibi uzun ekranlı telefonlarda bölümler artık bütün ekrana yayılıyor: yanlardaki boş paneller kalktı, resim yüzde 5 büyüdü ve iki yandan daha çok yer görünüyor. Gösterge ve düğmeler çentiğe girmiyor.
+- Menülerde ve tablette resmin sığmadığı kenarlar, resmin bulanık uzantısıyla doluyor.
+- Oyun kuralları, zorluk ve çevrimiçi oyun aynı: düşmanlar herkese aynı yerde çıkıyor.
+
+v13.8 Oyun içinde donma yok
+Mobil yapı 191.
+- iPhone ve Android'de ilk patlamada, ilk mermide, patron çıkınca ve hasar alınca görülen anlık donmalar giderildi: ekran kartının hazırlaması gereken bütün görüntü parçaları artık oyun başlamadan, menüde ve bölüm perdesinin arkasında hazırlanıyor.
+- Patron, öfke ve bölüm sonu müzikleri oyunun ortasında yükleniyordu, oyun 50-250 milisaniye duruyordu. Artık bölüm başlarken arka planda yükleniyor.
+
+v13.7.2 Hata taraması
+Mobil yapı 190.
+- İngilizce, Fransızca ve öteki uzun dillerde dronun açıklaması artık seviye yazısına değmiyor.
+- HAZIRLIK ekranında Kızıl Muhafız'dan başka kahramana geçince kılıcı ekranda kalmıyor.
+
+v13.7.1 Türkçe metin düzeltmesi
+Mobil yapı 189.
+- Etkinlik görevlerinin ve dron açıklamasının Türkçesi düzeltildi: "Düşmanı yen", "Patronu yen", "Bölümü bitir", "Mermiyi sektir".
+
+v13.7 Özel gün etkinlikleri
+Mobil yapı 188.
+- Özel gün etkinliği sürerken ana menüde kar ya da konfeti yağar, etkinlik başlayınca bir kez duyurulur.
+- Mağaza sayfasının "Yenilikler" metni on bir dilde güncellendi.
+
+v13.6 Sezon yolu
+Mobil yapı 187.
+- Ana menüde SEZON: her ay yenilenen 25 adımlık ödül yolu. Düşman, patron, bölüm ve madalya puan verir; adımlar kredi, son adım o ayın satılmayan silah kaplamasını kazandırır. Parayla alınmaz.
+- Yılda yedi özel gün etkinliği (Yeni Yıl, Dostluk Haftası, 23 Nisan, 19 Mayıs, Yaz Festivali, 30 Ağustos, 29 Ekim): üç görev, kredi ve etkinliğe özel bir ürün.
+- Yedisi tüfek kaplaması olmak üzere on bir yeni ödül ürünü. Mermi renkleri ve atılma izleri İZLER sekmesinde birleşti.
+
+v13.5 Zafer pozları
+Mobil yapı 186.
+- Sekiz kahramanın her biri bölüm sonunda kendi zafer pozunu yapar: selam atışı, dumanda kaybolma, konfeti atan taret, enerji sıçrayışı, yaprak girdabı, havada süzülme, işaret fişeği, kılıç selamı.
+- Poz HAZIRLIK ekranında ve mağazada kahramanın sayfasında da oynar. Işık hassasiyeti açıkken yalnız silah kalkar.
+
+v13.4 Seviye atlayan dronlar
+Mobil yapı 185.
+- Yardımcı dron, yanındayken yendiğin düşmanlarla seviye atlar (5 seviye). Büyür, ışıklanır, arkasında iz bırakır; son seviyede altın halka takar. Gücü değişmez.
+- Seviye ve ilerleme çubuğu dronun mağaza sayfasında. Her gövde ayrı gelişir, bulut yedeğine girer, ağ oyununda karşı oyuncu da görür.
+
+v13.3 Silah kaplamaları
+Mobil yapı 184.
+- Mağazanın yeni SİLAH sekmesi: tüfeğe yedi kaplama (buz, zümrüt, menekşe, neon pembe, kamuflaj, kaplan, altın). Bütün kahramanlarda, bütün pozlarda ve ağ oyununda görünür; gücü değişmez.
+- Mermi renkleri de bu sekmede. Buz, neon ve altın takımlarına kendi kaplamaları eklendi.
+- Dar kartlarda indirim rozeti artık fiyatın üstüne binmiyor.
+
+v13.2 Ağda görünen kozmetikler, mağaza puanı
+Mobil yapı 183.
+- Ağ oyununda iki oyuncu birbirinin kıyafetini, mermi rengini, atılma izini ve dronunu görür. Eski sürümle oynayan arkadaş standart görünür.
+- HAKKINDA sayfasına telefonda PUAN VER düğmesi geldi.
+- Android'de 4., 11. ve 21. bölüm bitince Google'ın kendi puanlama penceresi istenir.
+
+v13.1 Çizilmiş dronlar
+Mobil yapı 182.
+- Yardımcı dron yeniden çizildi: pervaneleri döner, atarken geri teper, ışığı yanıp söner.
+- Mağazada beş yeni dron: ARI, ŞAHİN, KÜRE, UFO ve EJDER. Her birinin uçuşu, saldırısı, mermisi ve atış sesi ayrı; hasar ve hız aynı.
+- Dron renkleri yeni gövdelerde de kullanılır. Ürün sayfasında dron büyük ve hareketli görünür.
+- Koleksiyon 45 ürün oldu, GÖKKUŞAĞI mermisi 45 üründe gelir.
+
+v13.0 Büyük mağaza sürümü
+Mobil yapı 181.
+- Mağaza 40 satılık ürün, 5 paket ve 2 ödül ürünüyle tamamlandı: günün fırsatları, atılma izleri, dron renkleri, üç yeni yetenek ve koleksiyon ödülleri.
+- Alınanların kayıt dosyasından ve bulut yedeğinden eksiksiz döndüğü sınandı.
+- Uygulama mağazaları için yenilik metinleri 11 dilde hazırlandı.
+
+v12.85.4 Mağaza: koleksiyon ödülleri
+Mobil yapı 180.
+- Ürün topladıkça ödül: 5, 10, 15 ve 30 üründe kredi, 20 üründe EFSANE kıyafeti, bütün mağazada GÖKKUŞAĞI mermisi. Daha önce alınanlar da sayılır.
+- FIRSATLAR sekmesinin altında koleksiyon çubuğu ve sıradaki ödül.
+- Ödül ürünleri kazanılmadan da 60 saniye denenir.
+
+v12.85.3 Mağaza: üç yeni yetenek
+Mobil yapı 179.
+- YETENEK YUVASI: aynı anda üç yetenek takılır.
+- MIKNATIS: yakındaki sağlık, kredi ve can kaskı oyuncuya gelir.
+- ŞANS TILSIMI: düşmanlar iki kat sık sağlık ve kredi bırakır.
+- Üçü de almadan önce denenir, kart resimleri yeni çizildi.
+
+v12.85.2 Mağaza: günün fırsatları ve paketler, telsiz sesi
+Mobil yapı 178.
+- Mağazada FIRSATLAR sekmesi: her gün değişen üç ürün %30 indirimli.
+- Beş paket %25 indirimli: Başlangıç, Silah Ustası, Buz, Neon ve Altın. Sahip olunan ürünün parası istenmez, takım tek dokunuşla giyilir.
+- 12.85.1'de İZLER ve DRONLAR kartlarına basınca ürün sayfası açılmıyordu, düzeldi.
+- Telsiz sesi Android 11 ve sonrasında telefonun okuma motorunu göremiyordu, pakete gereken bildirim eklendi.
+- TELSİZ SESİ açılınca örnek bir cümle okunur. Cihazda o dilin sesi yoksa ayarda yazar. Uzun cümle okunurken kutu bekler.
+
+v12.85.1 Mağaza: atılma izleri ve dron renkleri
+Mobil yapı 177.
+- Mağazada iki yeni sekme: İZLER (atılınca arkada kalan gölgelerin rengi, gökkuşağı da var) ve DRONLAR (yardımcı dronun rengi).
+- Her ürün almadan önce gösterisiyle görülür ve 60 saniye denenir.
+- Mağaza sekmeleri yazılarına göre genişler, uzun adlar okunur kalır.
+- Renk ürünleri tek tabloda toplandı, kod kısaldı.
+
+v12.85 Geçilebilen çukurlar
+Mobil yapı 176.
+- 6. bölümde kontrol noktasından sonra ilerleyememe düzeltildi: petrol çukurlarının önüne basamak eklendi, köprüler daha erken başlıyor. Zıplama düğmesine kısa dokunmak artık yetiyor.
+- Aynı düzeltme 11. bölümdeki altı çukura da yapıldı.
+- Çevrimiçi protokol AH1285: birlikte oynamak için iki tarafta da 12.85 gerekir.
+
+v12.84 Zengin mağaza
+Mobil yapı 175.
+- Beş yeni yetenek: Çevik Botlar, Uzman, Sahra Çantası, Patron Avcısı, Ganimetçi. Mağazada artık on iki yetenek var.
+- Yeni MERMİLER sekmesi: Buz, Plazma Yeşili, Menekşe, Neon Pembe ve Altın mermi renkleri.
+- Komando için dört yeni kıyafet: Çöl Tozu, Zümrüt, Gül Kurusu, Fırtına.
+- Hepsi oyun içi krediyle alınır ve almadan önce 60 saniye denenebilir.
+- Yetenekler yarış modlarında ve ağ oyununda sayılmaz; 12.79 ve sonrasıyla çevrimiçi oynanabilir.
+
+v12.83 Dokunmatik düzeltmeler
+Mobil yapı 174.
+- Ateşe basılı tutunca seri atış artık her yerde açık geliyor. Eski kayıtlarda da bir kez açılır; AYARLAR > KONTROL'den kapatılabilir.
+- Ad girişi, OYUN BİTTİ, görev sonucu ve son seçim ekranlarına dokunmatik düğmeler geldi; duraklat düğmesine basmak gerekmiyor. Ad, ekran klavyesiyle yazılıyor.
+- 6. bölüm: kum fırtınası yazısı telefonda silah değiştir düğmesinin altında kesilmiyor.
+- 7. bölüm: arka plandaki Türk bayrağı telefonda düğmelerin altında kalmıyor, bölümün başından görünüyor.
+- Oynanış kuralları değişmedi; 12.79 ve sonrasıyla çevrimiçi oynanabilir.
+
+v12.82 Promosyon kodu
+Mobil yapı 173.
+- Ana menüde PROMO KOD (Android ve iPhone): Google Play promosyon kodu ya da App Store teklif kodu yazılır, mağaza onaylar, hediye oyuna gelir.
+- Mağazada kullanılan kodun hediyesi, oyuna dönünce Android'de de hemen gelir.
+- Sunucu, kodla alınan ürünü geçersiz saymıyor.
+- Eğitimden "silahı ısıt" görevi kaldırıldı; dokuz görev kaldı.
+- Oynanış değişmedi; 12.79 ve sonrasıyla çevrimiçi oynanabilir.
+
+v12.81 Kahraman renkleri
+Mobil yapı 172.
+- Komando ile Mavi Komando artık karışmıyor: Komando beyaz pelerinli, Mavi Komando baştan aşağı mavi.
+- Mağazada yeni RENKLER sekmesi: Komando için Klasik Mavi, Turkuaz ve Gece Altını. Almadan önce denenebilir, yalnız görünüm değişir.
+- Seçilen renk menüde, oyunda, hikâye sahnelerinde ve konuşmalarda aynı görünür.
+- OKU_BENI ve KAYNAKLAR baştan yazıldı; HAKKINDA sayfası ve jenerik bugünkü yazı tiplerini, müzikleri ve ağ kitaplıklarını gösteriyor.
+- Ağ kitaplıklarının lisans metinleri pakete eklendi; kullanılmayan iki şarkı çıkarıldı.
+- Eski plan ve devir notları docs/arsiv klasörüne taşındı.
+- Oynanış değişmedi; 12.79 ve 12.80 ile çevrimiçi oynanabilir.
+
 v12.80 Mola ayarları, sahne geçme
 Mobil yapı 171 (169 + iki düzeltme).
 - Seçili menü düğmesinin sağındaki üç eğik çizgi (///) kaldırıldı (ana menü ve mola menüsü).
@@ -18,7 +152,6 @@ Mobil yapı 168.
 - Bölüm başındaki takılmalar azaldı: çizimler hazır olmadan oyun başlamıyor.
 - Çevrimiçi oyunda iki telefonun görüntü kalitesi farklıyken oyunların ayrışması düzeltildi.
 - Güdümlü mermi süresi dolunca aynı karede vuramıyor; yaylım atışı daha az iş yapıyor.
-- Çevrimiçi protokol AH1279: birlikte oynamak için iki tarafta da 12.79 gerekir.
 - Çevrimiçi protokol AH1279: birlikte oynamak için iki tarafta da 12.79 gerekir.
 
 v12.78 Yeni görüntüler ve mağaza sayfası

@@ -157,7 +157,7 @@ func _egik(x: float, w: float, ust: float, alt: float) -> PackedVector2Array:
 
 func yenile() -> void:
 	var nabiz := int(u.nabiz() * 5.0) if u.hp == 1 and u.hp_max > 1 and not Erisim.sakin() else 0
-	var kim := Gorunum.secili(u.no)
+	var kim := Gorunum.gorunen(u.no)
 	if kim != _kim:
 		_kim = kim
 		_yuz_sec(kim)

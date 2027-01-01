@@ -17,6 +17,11 @@ class_name Ekran
 extends Node
 
 const OYUN := Vector2i(426, 240)
+const EN_COK := 534            # 20:9 telefonun tamamı
+const TAM := Rect2(-64, -16, 554, 272)      # 426x240'a göre çizilen karartma ve flaş her genişlikte ekranı kaplar
+
+## 13.9: bölümde çizilen genişlik. 16:9'dan geniş ekranda iki yandan fazlası görünür; oyun kuralları 426 birimde kalır.
+static var en := OYUN.x
 
 var yerel
 var vp: SubViewport
@@ -35,36 +40,21 @@ var dokunmatik: Dokunmatik
 var _cerceve := Cerceve.new()
 var _pencere_secim := Vector2i.ZERO
 
-# Geniş ekranın boş kenarlarına sabit piksel paneller. Oyun ve kontrollerin
-# koordinatları aynı kalır. Boyut değişmedikçe çizim komutları yeniden kurulmaz.
+# Resmin sığmadığı kenarlar: resmin bulanık aynası (kenar.gdshader). Yalnız boş kalan şeritler çizilir.
 class Cerceve extends Node2D:
 	var resim: Rect2
 
+	func _init() -> void:
+		material = ShaderMaterial.new()
+		material.shader = preload("res://game/kenar.gdshader")
+
 	func _draw() -> void:
 		var tam := get_viewport_rect().size
-		var birim := maxf(1, roundf(resim.size.y / 240.0))
-		for sag in [false, true]:
-			var x := resim.end.x if sag else resim.position.x
-			var bos := tam.x - x if sag else x
-			if bos < 8.0 * birim:
-				continue
-			draw_set_transform(Vector2(x, 0), 0.0, Vector2(birim if sag else -birim, birim))
-			var w := ceilf(bos / birim)
-			var h := ceilf(tam.y / birim)
-			draw_rect(Rect2(0, 0, w, h), Color("090e19"))
-			for i in range(-int(h), int(w), 6):
-				var kenar := maxf(0, -i)
-				var son := minf(h, w - i)
-				draw_line(Vector2(i + kenar, kenar), Vector2(i + son, son), Color("0f1623"), 2.0)
-			draw_rect(Rect2(0, 0, 7, h), Color("070a11"))
-			draw_rect(Rect2(1, 0, 4, h), Color("202b3d"))
-			draw_rect(Rect2(1, 0, 1, h), Color("394052"))
-			for y in [0.0, h - 20]:
-				draw_rect(Rect2(1, y, 9, 20), Color("151f2d"))
-				draw_rect(Rect2(1, y + 1, 1, 18), Color("475167"))
-				for j in 3:
-					draw_rect(Rect2(3, y + 5 + j * 4, 4, 2), Color("ae6841"))
-		draw_set_transform(Vector2.ZERO)
+		material.set_shader_parameter("yer", Vector4(resim.position.x, resim.position.y, resim.size.x, resim.size.y))
+		for r: Rect2 in [Rect2(0, 0, resim.position.x, tam.y), Rect2(resim.end.x, 0, tam.x - resim.end.x, tam.y),
+				Rect2(resim.position.x, 0, resim.size.x, resim.position.y), Rect2(resim.position.x, resim.end.y, resim.size.x, tam.y - resim.end.y)]:
+			if r.size.x > 0.0 and r.size.y > 0.0:
+				draw_rect(r, Color.WHITE)
 
 
 func _ready() -> void:
@@ -72,6 +62,9 @@ func _ready() -> void:
 		add_child(TelefonOlcum.new())
 	get_tree().auto_accept_quit = false
 	_ayar_oku()
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is CanvasLayer:
+			_ortala.call_deferred(n))
 	Dil.denetimler()
 	# v5.62 test: --pencere WxH (başsız koşuda 64x64 yerine telefon boyutu; dokunmatik testleri için)
 	var pa := OS.get_cmdline_user_args()
@@ -260,10 +253,22 @@ func _pencere_olc() -> void:
 var _hd := false
 var _bit := 64
 var _kis := 0
+var _bolumde := false
 
 func _process(_delta: float) -> void:
-	if _hd != Ayar.hd_etkin() or _bit != Ayar.evren_modu or _kis != EkranHizi.kis:
+	if _bolumde != _bolum_acik() or _hd != Ayar.hd_etkin() or _bit != Ayar.evren_modu or _kis != EkranHizi.kis:
 		_yerlestir()
+
+
+## Bölümün üstünde açılan menü ve yazı katmanları (8 ve üstü) 426 birime göre dizilir, geniş resimde ortada durur.
+func _ortala(k) -> void:
+	if is_instance_valid(k) and k.layer >= 8 and k.get_viewport() == vp:
+		k.offset.x = (en - OYUN.x) / 2.0
+
+
+func _bolum_acik() -> bool:
+	return vp.get_child_count() > 0 and is_instance_valid(vp.get_child(0).dunya) and FotoModu.aktif == null
+
 
 ## 12.31: 32, 16 ve 8 bit görünüm: oyun ve arayüz yine HD çizilir, bu görüntü alanı onları 426x240 piksele ve az renge indirir.
 var bit_vp: SubViewport
@@ -287,6 +292,7 @@ func _yerlestir() -> void:
 	_hd = Ayar.hd_etkin()
 	_bit = Ayar.evren_modu
 	_kis = EkranHizi.kis
+	_bolumde = _bolum_acik()
 	var bitli := _bit < 64
 	if bitli and bit_vp == null:
 		_bit_kur()
@@ -304,14 +310,22 @@ func _yerlestir() -> void:
 	var alan := guvenli_alan(pencere_tam)
 	var pencere := alan.size
 	var k := minf(pencere.x / OYUN.x, pencere.y / OYUN.y)
-	if sadece_tam and k >= 1.0:
+	en = OYUN.x
+	if _bolumde and _hd and not bitli and not sadece_tam and pencere_tam.x / pencere_tam.y > 1.8:
+		alan = Rect2(alan.position.x, 0, alan.size.x, pencere_tam.y)      # gösterge çentiğe girmez, resim bütün ekrana yayılır
+		k = minf(pencere_tam.y / OYUN.y, alan.size.x / OYUN.x)
+		en = clampi(ceili(pencere_tam.x / k / 2.0) * 2, OYUN.x, mini(EN_COK, int(vp.get_child(0).dunya.level_size.x)))
+	elif sadece_tam and k >= 1.0:
 		k = floorf(k)
 	elif absf(k - roundf(k)) < 0.01:
 		k = roundf(k)
 	var boyut := (Vector2(OYUN) * k).round()
-	resim.size = boyut
-	resim.position = (alan.position + (pencere - boyut) / 2.0).floor()
-	_cerceve.resim = Rect2(resim.position, boyut)
+	arayuz.size = boyut
+	arayuz.position = (alan.position + (alan.size - boyut) / 2.0).floor()
+	resim.size = Vector2(roundf(en * k), boyut.y)
+	resim.position = arayuz.position - Vector2(roundf((resim.size.x - boyut.x) / 2.0), 0)
+	_cerceve.resim = Rect2(resim.position, resim.size)
+	_cerceve.material.set_shader_parameter("resim", resim.texture)
 	_cerceve.queue_redraw()
 	# HD tamponu (426x240'ın katı). Mantıksal koordinatlar, güvenli alan ve fizik değişmez.
 	var yeni := Ayar.ic_azami()
@@ -324,21 +338,26 @@ func _yerlestir() -> void:
 		var kat := 1.5 if Ayar.etkin_kalite() == 2 and not OS.has_feature("mobile") else 1.0
 		yeni = clampi(ceili(k * kat - .01), mini(3, yeni), yeni)
 	yeni = maxi(mini(yeni, 3), yeni - _kis)
-	if yeni != ic or vp.size != OYUN * yeni:
+	var boy := Vector2i(en, OYUN.y)
+	if yeni != ic or vp.size != boy * yeni:
 		ic = yeni
-		vp.size = OYUN * ic
+		vp.size = boy * ic
+		vp.size_2d_override = boy
+		if vp.get_child_count() > 0 and is_instance_valid(vp.get_child(0).dunya):
+			vp.get_child(0).dunya.kamera.genislet()
+		for n in vp.find_children("*", "CanvasLayer", true, false):
+			_ortala(n)
 		arayuz_vp.size = OYUN * ic
 	var kat_ekran := 1 if bitli else ic
 	var kalan := k / float(kat_ekran)
-	mat.set_shader_parameter("kaynak", Vector2(OYUN * kat_ekran))
+	mat.set_shader_parameter("kaynak", Vector2(boy * kat_ekran))
+	mat.set_shader_parameter("oyun", Vector2(boy))
 	mat.set_shader_parameter("olcek", maxf(kalan, 1.0))
 	mat.set_shader_parameter("kenar", 0.0 if bitli else 1.0)
 	mat.set_shader_parameter("efekt", 1.0 if _hd else 0.0)
 	mat.set_shader_parameter("bloom_ac", 1.0 if Ayar.bloom_etkin() else 0.0)
 	# v5.32: PARLAK IŞIKLAR: KISIK bloom'u da kısar (0,38 -> 0,14)
 	mat.set_shader_parameter("bloom_guc", 0.14 if Erisim.isik_kisik() else 0.38)
-	arayuz.size = resim.size
-	arayuz.position = resim.position
 	mat_ui.set_shader_parameter("kaynak", Vector2(OYUN * ic))
 	mat_ui.set_shader_parameter("olcek", maxf(kalan, 1.0))
 	for m in [mat, mat_ui]:
@@ -373,7 +392,12 @@ static func guvenli_alan(pencere: Vector2) -> Rect2:
 
 ## Pencere noktası -> oyun resmi koordinatı (426x240).
 func oyun_noktasi(p: Vector2) -> Vector2:
-	return (p - resim.position) / resim.size * Vector2(OYUN)
+	return (p - arayuz.position) / arayuz.size * Vector2(OYUN)
+
+
+## Bölümdeki noktanın (kameraya göre) penceredeki yeri.
+func pencere_noktasi(p: Vector2) -> Vector2:
+	return resim.position + (p + Vector2(Kamera.kay, 0)) * resim.size.y / OYUN.y
 
 
 ## v5.57: Android geri tuşu ve arka plana geçiş

@@ -112,8 +112,8 @@ static func panel(sp: Sprite2D, resim: String, iki: bool, konusan := "") -> void
 			var tek_kisi := not MAVI.has(resim) or not KIZIL.has(resim)
 			var konu: String = konusan if tek_kisi and konusan in ["MAVİ","KIZIL"] else rol
 			var id := Gorunum.secili(1) if tekli else kim(konu,iki)
-			degisen = degisen or id not in (["mavi","komando"] if rol=="MAVİ" else ["kizil"])
-			z.set_shader_parameter("mavi_ton" if rol=="MAVİ" else "kizil_ton",Color(HD.COLOURS[id]))
+			degisen = degisen or Gorunum.renk(id) not in (["mavi","klasik"] if rol=="MAVİ" else ["kizil"])
+			z.set_shader_parameter("mavi_ton" if rol=="MAVİ" else "kizil_ton",Gorunum.vurgu(id))
 		if degisen:
 			sp.material = z
 		return
@@ -129,5 +129,5 @@ static func panel(sp: Sprite2D, resim: String, iki: bool, konusan := "") -> void
 		var ses: String = konusan if tek_resim and konusan in ["MAVİ","KIZIL"] else rol
 		var id := Gorunum.secili(1) if tek else kim(ses,iki)
 		m.set_shader_parameter(on+"_alan",bolge.get(resim,Vector4.ZERO))
-		m.set_shader_parameter(on+"_ton",Color(HD.COLOURS[id]))
+		m.set_shader_parameter(on+"_ton",Gorunum.vurgu(id))
 	sp.material = m

@@ -251,7 +251,7 @@ func _karart() -> void:
 	kat.layer = -7
 	var r := ColorRect.new()
 	r.color = Color(0.01, 0.01, 0.04, 0.84)
-	r.size = Dunya.VIEW
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kat.add_child(r)
 	d.add_child(kat)

@@ -5,8 +5,8 @@ const RECTS := [
 	[16,646,610,586,332,1216],[650,642,608,584,948,1218],[1288,642,606,576,1560,1208],[1906,642,596,576,2216,1200],
 	[40,1248,532,622,312,1850],[664,1246,520,622,942,1850],[1308,1236,442,632,1554,1850],[1902,1376,580,488,2196,1846],
 	[14,1882,578,496,278,2352],[642,1892,542,572,940,2448],[1194,2084,698,300,1574,2348],[1898,2100,608,318,2204,2368]]
-const COLOURS := {"kizil":"fa252a","mavi":"187eff","komando":"2c81d5","hayalet":"27dddf","muhendis":"ffa92c","kamuflaj":"76ab38","mor":"a85ef6","oncu07":"f66c1e"}
 var kim:=""
+var silah := "sl_asil"
 ## Atlas harfi -> dosya; kahramanın kendi çizimi Kahraman.atlas ile seçilir.
 const ATLAS := {"k": "komando", "a": "kosu10", "n": "nisan12", "t": "tirman05"}
 var kare := ""       # çizilen karenin adı (harf + sıra)
@@ -41,6 +41,7 @@ func _doku(harf: String, n: int) -> Texture2D:
 		m.shader = preload("res://oyun/oyuncu/hd_komando.gdshader")
 		Gorunum.giydir(m, "cizim" if Kahraman.LISTE.has(kim) else kim)
 		_atlas[harf] = [load(Kahraman.atlas(kim, ATLAS[harf])), m]
+		Gorunum.silah_giydir(m, Kahraman.atlas(kim, ATLAS[harf]), silah)
 		if kim == "kizil":
 			m.set_shader_parameter("kilicsiz", load(Kahraman.atlas(kim, ATLAS[harf] + "_kilicsiz")))
 	material = _atlas[harf][1]
@@ -48,9 +49,10 @@ func _doku(harf: String, n: int) -> Texture2D:
 	return _atlas[harf][0]
 
 
-func giy(id: String) -> void:
-	if id != kim:
+func giy(id: String, kaplama := "sl_asil") -> void:
+	if id != kim or kaplama != silah:
 		kim = id
+		silah = kaplama
 		_atlas.clear()
 
 
@@ -121,7 +123,7 @@ func _ready()->void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 func pose(o,anahtar:String,kos:bool,faz:int,renk:Color,adim:int = -1)->void:
-	giy(Gorunum.secili(o.no))
+	giy(Gorunum.gorunen(o.no), Gorunum.taktigi("s", o.no))
 	kilic_elde = kim == "kizil" and o.get("dipcik_son") != null and o.dunya.frame - o.dipcik_son < KilicSavur.SURE
 	# Kalkan ve silah efekti eski paletin renk çarpanlarını taşır.
 	# HD zırhın portre tonunu koru, yalnız parlaklığı değiştir.

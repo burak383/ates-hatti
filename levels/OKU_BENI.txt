@@ -49,12 +49,7 @@ başlıkları altında bölümün haritası. # ile başlayan satırlar açıklam
                              çatıları, mor beton ve çelik, robot polisler,
                              büyük süsler yerine neon tabelalar; lav yerine
                              pembe plazma, titreyen platform yerine
-                             hologram) ya da sehir1 ... sehir8 (8 farklı
-                             şehir manzarası arkada, zemin çelik çatılar,
-                             kırmızı robotlar: sehir1 gece mavisi, sehir2
-                             pembe, sehir3 sisli mavi, sehir4 kızıl,
-                             sehir5 bulutlu gündüz, sehir6 neon mor,
-                             sehir7 pembe akşam, sehir8 yeşilimsi gece).
+                             hologram).
                              v2.0 temaları (5-10. bölümler; her birinin
                              kendi askerleri, karoları ve arka planı var):
                              buzul (kar, buz üssü, pist), col (çöl,

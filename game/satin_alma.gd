@@ -17,6 +17,13 @@ signal sonuc(tur: String, urun: String) ## "acildi", "kredi", "iptal", "bekliyor
 
 const UCRETSIZ_BOLUM := 5
 const KAYIT := "user://satin.cfg"
+## 12.82 promosyon kodu: Google Play promosyon kodları ve App Store teklif kodları (Apple uygulama içi ürünlerde promosyon kodunu bunlarla değiştirdi).
+const KOD_ADRES := {"iOS": "https://apps.apple.com/redeem?ctx=offercodes&id=6846456019&code=", "Android": "https://play.google.com/redeem?code="}
+const KOD_SINIR := 64
+## 13.2: mağazadaki puanlama sayfası (HAKKINDA > PUAN VER)
+const PUAN_ADRES := {"iOS": "https://apps.apple.com/app/id6846456019?action=write-review", "Android": "https://play.google.com/store/apps/details?id=com.burak383.ateshatti"}
+## Bu bölümler bitince Google'ın kendi puanlama penceresi istenir; her biri bir kez. App Store'da yalnız düğme var.
+const PUAN_BOLUM := [4, 11, 21]
 const TAM := "tam_surum"
 const KARAKTERLER := "tum_karakterler"
 var MAGAZA_YOK := "APP STORE'A ULAŞILAMADI" if OS.get_name() == "iOS" else "GOOGLE PLAY'E ULAŞILAMADI"
@@ -26,7 +33,7 @@ const URUNLER := {
 	"tam_surum": {"tur": "kalici", "ad": "TAM SÜRÜM", "aciklama": "6. bölümden 27. bölüme kadar her şey açılır.", "varsayilan": "99 TL"},
 	"kredi_500": {"tur": "tuketim", "ad": "500 KREDİ", "kredi": 500, "aciklama": "Mağazada yetenek ve karakter almak için.", "varsayilan": "29,99 TL"},
 	"kredi_1500": {"tur": "tuketim", "ad": "1500 KREDİ", "kredi": 1500, "aciklama": "500'lük pakete göre %28 daha fazla kredi.", "varsayilan": "69,99 TL"},
-	"kredi_4000": {"tur": "tuketim", "ad": "4000 KREDİ", "kredi": 4000, "aciklama": "Bütün mağazaya yeter. En avantajlı paket.", "varsayilan": "149,99 TL"},
+	"kredi_4000": {"tur": "tuketim", "ad": "4000 KREDİ", "kredi": 4000, "aciklama": "En avantajlı paket.", "varsayilan": "149,99 TL"},
 	"tum_karakterler": {"tur": "kalici", "ad": "TÜM KARAKTERLER", "aciklama": "Kamuflaj, Mor Muhafız, Öncü-07 ve Kızıl Muhafız hemen açılır.", "varsayilan": "79,99 TL"},
 }
 ## Mağaza ekranındaki sıra
@@ -158,6 +165,27 @@ func _baglan() -> void:
 		else:
 			tuketim.append(id)
 	_eklenti.call("baslat", ",".join(kalici), ",".join(tuketim))
+
+
+## Mağazada (kodla ya da başka cihazda) alınan ürün oyuna dönünce gelsin. iPhone'da StoreKit kuyruğu kendisi haber verir.
+func _notification(ne: int) -> void:
+	if ne == NOTIFICATION_APPLICATION_RESUMED and _eklenti != null and not mesgul:
+		_eklenti.call("yenile")
+
+
+func kod_temiz(kod: String) -> String:
+	return RegEx.create_from_string("\\s+").sub(kod, "", true).left(KOD_SINIR)
+
+
+## Mağazanın kod sayfasını açar. Biçimi bozuk kodda false.
+func kod_kullan(kod: String) -> bool:
+	kod = kod_temiz(kod)
+	if RegEx.create_from_string("^[A-Za-z0-9_-]{4,}$").search(kod) == null:
+		return false
+	if _sahte:
+		_tuketim("kredi_500", "kod-" + kod)
+		return true
+	return KOD_ADRES.has(OS.get_name()) and OS.shell_open(KOD_ADRES[OS.get_name()] + kod) == OK
 
 
 ## Satın almalar bu cihazda geçerli mi (Android; testte masaüstü de).
@@ -352,3 +380,14 @@ func _iptal() -> void:
 	durum = ""
 	degisti.emit()
 	sonuc.emit("iptal", "")
+
+
+## Bölüm bitti: sırası geldiyse Google'dan puanlama penceresini ister (göstermeye Google karar verir).
+func puan_iste(bolum: int) -> bool:
+	if bolum not in PUAN_BOLUM or bolum <= Ayar.puan_istendi:
+		return false
+	Ayar.puan_istendi = bolum
+	Ayar.kaydet()
+	if _eklenti:
+		_eklenti.call("puan_iste")
+	return true

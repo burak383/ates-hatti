@@ -96,7 +96,6 @@ var kilit := 0.0
 var kilit_bas := 1.0
 var pencere := Vector2(0.45, 0.61)
 var denendi := false
-var bosaltti := false
 var _son_atis := 99.0
 var _oto := 0.0
 var guc := 0.0
@@ -190,7 +189,6 @@ func _birlesim_at(p:Vector2,aci:float) -> void:
 	birlesim = 0
 
 
-var alistirma := false          # eğitimin soğutma görevi: çabuk ısınır, işaret yarı hızda döner
 var _goruldu := false
 var _tarama := -1
 
@@ -339,7 +337,7 @@ func ates() -> void:
 	GeriBildirim.ates_titresim(o, v.kimlik)    # v5.32: gamepad (silaha göre çok hafif)
 	# v5.35: namlu alevi (piksel + HD ışığı), kovan ve silaha göre geri tepme
 	var yon_v := Vector2.from_angle(deg_to_rad(aci))
-	NamluAlevi.ver(o.dunya, namlu + kay, yon_v.angle(), v)
+	NamluAlevi.ver(o.dunya, namlu + kay, yon_v.angle(), v, o.no)
 	if v.kimlik in KOVANLI:
 		Kovan.at(o.dunya, namlu + kay - yon_v * 7.0 + Vector2(0, -1), -1.0 if o.sola else 1.0, v.kimlik)
 	var tp: Array = TEPME.get(v.kimlik, [1, 2])
@@ -439,11 +437,11 @@ func _isi_ekle(v: SilahVerisi) -> void:
 	if not isi_acik():
 		return
 	_son_atis = 0.0
-	isi += (0.55 if guc > 0 else 1.0) * (2.0 if alistirma else 1.0) * v.isi * (0.67 if Magaza.var_mi("sogutucu") else 1.0) \
+	isi += (0.55 if guc > 0 else 1.0) * v.isi * (0.67 if Magaza.var_mi("sogutucu") else 1.0) \
 		* (oyuncu.dunya.gucler.isi_carpani(oyuncu) if oyuncu.dunya.gucler else 1.0)
 	if isi >= 100.0:
 		isi = 100.0
-		kilit = ISI_KILIT * (2.0 if alistirma else 1.0)
+		kilit = ISI_KILIT
 		kilit_bas = kilit
 		denendi = false
 		var a := randf_range(0.32, 0.62)
@@ -462,7 +460,6 @@ func _bosalt_dene() -> void:
 		isi = 0.0
 		kilit = 0.0
 		_son_atis = 99.0
-		bosaltti = true
 		asiri_guc(2.0)
 		_dalga()
 		oyuncu.dunya.sogutma_basardi(oyuncu)

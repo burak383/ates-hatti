@@ -63,10 +63,10 @@ func _kendi() -> bool:
 	return not gumus and Parlak.ac()
 
 func _physics_process(delta: float) -> void:
-	var yer: Vector2 = global_position-dunya.cam
+	var yer: Vector2 = global_position-Kamera.kose(dunya.cam)
 	var yeni := Vector2.INF
-	if (yer.x < 0 and hiz.x>0) or (yer.x>Dunya.VIEW.x and hiz.x<0):
-		yeni = Vector2(clampf(yer.x,7,Dunya.VIEW.x-7),clampf(yer.y,32,231))-yer
+	if (yer.x < 0 and hiz.x>0) or (yer.x>Ekran.en and hiz.x<0):
+		yeni = Vector2(clampf(yer.x,7,Ekran.en-7),clampf(yer.y,32,231))-yer
 	if yeni!=_kenar:
 		_kenar = yeni
 		queue_redraw()
@@ -79,6 +79,7 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 	if not dunya.ekranda(global_position, 16.0):
+		Kacan.birak(self, hiz, _parlak if _parlak.visible else _sprite)
 		queue_free()
 		return
 	if _t <= 4:

@@ -23,7 +23,7 @@ func _ready() -> void:
 	Ayar.acik_bolum = 21
 	for i in range(b.level_adlari.size(), Hikaye.SON):
 		b.level_adlari.append("BÖLÜM %d" % (i + 1))
-	for sayfa in ["ana", "urun g_kamuflaj", "urun y_kalp"] + b.BASLIKLAR.keys():
+	for sayfa in ["ana", "urun g_kamuflaj", "urun r_turkuaz", "urun b_iz_mor", "urun y_kazanc", "urun y_kalp", "urun s_sl_kaplan", "urun p_altin", "urun d_dr_altin"] + Gorunum.GOVDELER.map(func(g: Dictionary) -> String: return "urun v_" + g.id) + b.BASLIKLAR.keys():
 		if " " in sayfa:
 			b.urun = sayfa.get_slice(" ", 1)
 		b._sayfa_kur(sayfa.get_slice(" ", 0))
@@ -67,6 +67,13 @@ func _denetle(b, ad: String) -> void:
 		if x < 1.0 or x + en > 425.0:
 			hata += 1
 			print("TAŞTI ", ad, " | ", y.text, " | ", roundi(x), "..", roundi(x + en))
+	if b.sayfa == "urun":      # sağdaki satırlar birbirine değmesin
+		var sutun: Array = b.sayfa_kok.get_children().filter(func(y: Node) -> bool: return y is Yazi and y.visible and y.text != "" and y.hiza == Yazi.Hiza.SOL and y.position.x > 170.0 and y.position.y < 160.0)
+		sutun.sort_custom(func(x: Yazi, y: Yazi) -> bool: return x.position.y < y.position.y)
+		for i in range(1, sutun.size()):
+			if sutun[i].position.y - sutun[i - 1].position.y < 13.5:
+				hata += 1
+				print("DEĞDİ ", ad, " | ", sutun[i - 1].text, " | ", sutun[i].text)
 	for i in b.etiketler.size():      # düğmenin adı ile değeri üst üste binmesin
 		var e: Yazi = b.etiketler[i]
 		var d: Yazi = b.degerler[i]

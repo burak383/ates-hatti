@@ -5,7 +5,7 @@ iOS uygulaması yalnızca Mac'te derlenebildiği için derlemeyi **Codemagic**'i
 
 Uygulama bilgileri:
 - Paket kimliği (Bundle ID): `com.burak383.ateshatti`
-- Sürüm: 7.00 (yapı numarasını Codemagic her derlemede kendisi artırır)
+- Sürüm ve yapı numarası: `export_presets.cfg` (her sürümde birlikte yükselir)
 - Satın almalar Android'dekiyle aynı (oyun kodu `game/satin_alma.gd`, iOS'ta StoreKit)
 
 ---
@@ -38,21 +38,7 @@ Uygulama bilgileri:
 
 ## 2. Projeyi GitHub'a koy
 
-Codemagic kodu bir Git deposundan alır.
-
-1. github.com'da yeni bir **özel (private)** depo oluştur, örneğin `ates-hatti`.
-2. `ates-hatti-master.zip`'i bir klasöre çıkar, üzerine `AtesHatti_v5.60_guncelleme.zip`'i çıkar
-   (dosyaların üzerine yazsın).
-3. O klasörde PowerShell'de:
-
-```powershell
-git init
-git add .
-git commit -m "Ateş Hattı v5.60"
-git branch -M main
-git remote add origin https://github.com/burak383/ates-hatti.git
-git push -u origin main
-```
+Codemagic kodu Git deposundan alır: `vturkman/ates-hatti`, dal `master`. Uygulamayı yayımlayan hesabın depoya erişimi olmalı.
 
 ## 3. Codemagic
 

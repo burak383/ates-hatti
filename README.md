@@ -86,10 +86,10 @@ python docs/tam_test.py "C:/Godot/Godot_v4.8-stable_win64_console.exe"
 | `oyun/` | Oyun motoru: oyuncu, silahlar, düşmanlar ve patronlar, dünya/kamera, efektler, HUD, dokunmatik, test botu |
 | `levels/` | 27 bölümün metin haritaları (`bolumN.txt`) ve sahneleri ([biçim](levels/OKU_BENI.txt)) |
 | `assets/` | Grafik, ses, müzik, metinler (`assets/dil/`) |
-| `addons/` | Bölüm aracı ve Android ödeme eklentisi |
+| `addons/` | Bölüm aracı, Android ödeme eklentisi, WebRTC |
 | `testler/` | Otomatik testler |
 | `araclar/` | Grafik, ses, metin ve mağaza görüntüsü üretim araçları |
-| `docs/` | Planlar, raporlar, devir notları |
+| `docs/` | Yayın, sunucu, ağ ve düzenleyici belgeleri; eski notlar `docs/arsiv/` |
 
 Mimari: [oyun/MIMARI.md](oyun/MIMARI.md) · Sürüm geçmişi: [DEGISIKLIKLER.txt](DEGISIKLIKLER.txt) (en yenisi en üstte)
 

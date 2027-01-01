@@ -165,7 +165,7 @@ func kur(lv) -> void:
 	kat.layer = -9
 	kat.name = "Derinlik"
 	var r := ColorRect.new()
-	r.size = Level.VIEW
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	derinlik = ShaderMaterial.new()
 	derinlik.shader = preload("res://game/derinlik.gdshader")
@@ -265,7 +265,7 @@ func _physics_process(_delta: float) -> void:
 		i += 1
 	# static lights only near the screen; they flicker a little
 	var cam: Vector2 = level.cam
-	var ekran := Rect2(cam - Vector2(80, 80), Level.VIEW + Vector2(160, 160))
+	var ekran := Rect2(Kamera.kose(cam) - Vector2(80, 80), Vector2(Ekran.en + 160, 400))
 	var f: int = level.frame
 	for l in _sabit:
 		var acik := ekran.has_point(l.position)

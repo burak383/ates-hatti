@@ -75,7 +75,7 @@ var telsiz_sesi := false
 var telsiz_swap := false
 var ses_efekt := 9
 var mermi_parlak := true  # glowing bullets (false: the old small ones)
-var otomatik_ates := OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--dokunmatik-test") # v2.0: holding fire keeps firing (like holding TURBO)
+var otomatik_ates := true  # basılı tutunca seri atış
 var olcek_tam := false    # whole-number screen scaling only
 # Görsel tercih fizik veya ağ paketlerini etkilemez.
 # 12.31: çizim her görünümde HD'dir; 32, 16 ve 8 bit son görüntünün piksele ve az renge çevrilmiş hâlidir (Ekran, bit.gdshader).
@@ -154,6 +154,17 @@ const KARAKTER_ONEK := ["p", "pg"]
 var gorunum: Array = ["komando", "hayalet"]
 var gorunum_kayit: Array = ["komando", "hayalet"]
 var gorunum_acik: Array = []
+var mermi_renk := "iz_asil"         # oyuncu mermisi (Gorunum.MERMILER)
+var renk := "beyaz"                 # Komando'nun kıyafeti (Gorunum.RENKLER)
+var puan_istendi := 0               # mağaza puanı istenen son bölüm (Satin.PUAN_BOLUM)
+var koleksiyon_odul := 0            # verilen koleksiyon ödülü sayısı (Magaza.ODUL)
+var iz_renk := "atl_asil"           # atılma gölgesi (Gorunum.IZLER)
+var silah_renk := "sl_asil"         # tüfeğin kaplaması (Gorunum.SILAHLAR)
+var sezon := {}                     # sezon yolu (Sezon)
+var etkinlik := {}                  # özel gün etkinliği (Sezon)
+var dron_tecrube := {}              # gövde -> dron yanındayken yenilen düşman (DronGovde.TECRUBE)
+var dron_govde := "gv_gozcu"        # yardımcı dronun gövdesi (Gorunum.GOVDELER)
+var dron_renk := "dr_asil"          # yardımcı dron (Gorunum.DRONLAR)
 ## v1.9.1: enemy bullet speed (AYARLAR > DÜŞMAN MERMİSİ), on top of the
 ## difficulty's mermi_hiz: YAVAŞ, NORMAL (the default, slower than before
 ## v1.9.1) or HIZLI (as fast as up to v1.9)
@@ -234,11 +245,24 @@ func _ready() -> void:
 		gorunum_kayit = [str(cfg.get_value("gorunum", "secim1", "komando")), str(cfg.get_value("gorunum", "secim2", "hayalet"))]
 		gorunum = gorunum_kayit.duplicate()
 		gorunum_acik = Array(cfg.get_value("gorunum", "acik", []))
+		renk = str(cfg.get_value("gorunum", "renk", "beyaz"))
+		mermi_renk = str(cfg.get_value("gorunum", "mermi", "iz_asil"))
+		puan_istendi = int(cfg.get_value("ayar", "puan_istendi", 0))
+		koleksiyon_odul = clampi(int(cfg.get_value("gorunum", "koleksiyon", 0)), 0, Magaza.ODUL.size())
+		iz_renk = str(cfg.get_value("gorunum", "iz", "atl_asil"))
+		silah_renk = str(cfg.get_value("gorunum", "silah", "sl_asil"))
+		sezon = Sezon.suz_sezon(cfg.get_value("gorunum", "sezon", {}))
+		etkinlik = Sezon.suz_etkinlik(cfg.get_value("gorunum", "etkinlik", {}))
+		dron_tecrube = Gorunum.tecrube_suz(cfg.get_value("gorunum", "dron_tecrube", {}))
+		dron_govde = str(cfg.get_value("gorunum", "dron_govde", "gv_gozcu"))
+		dron_renk = str(cfg.get_value("gorunum", "dron", "dr_asil"))
 		if not Kayit.guvenli(cfg):      # elle değiştirilmiş: ilerleme kalır, mağazadan alınanlar sıfırlanır
 			kredi = 0
 			yetenek_alinan = []
 			yetenek_takili = []
-			gorunum_acik = gorunum_acik.filter(func(id): return not Gorunum.LISTE.any(func(g): return g.id == id and g.has("fiyat")))
+			sezon = {}
+			etkinlik = {}
+			gorunum_acik = gorunum_acik.filter(func(id): return not Gorunum.satilik(id))
 		# v5.3: 8. sıraya tekne bölümü girdi; eski kayıtta 8 ve sonrası bir kayar
 		if int(cfg.get_value("oyun", "bolum_duzeni", 1)) < 2 and acik_bolum >= 8:
 			acik_bolum += 1
@@ -310,7 +334,8 @@ func _ready() -> void:
 		if not cfg.has_section_key("ayar", "komando_v36"):
 			karakter = 1
 		mermi_hizi = clampi(int(cfg.get_value("ayar", "mermi_hizi", mermi_hizi)), 0, 2)
-		otomatik_ates = bool(cfg.get_value("ayar", "otomatik_ates", otomatik_ates))
+		# 12.83: her yerde açık gelir. Anahtar değişti ki eski kayıtta kalmış "kapalı" bir kez açılsın; sonra oyuncunun seçimi kalır.
+		otomatik_ates = bool(cfg.get_value("ayar", "seri_atis", true))
 		evren_modu = evren_tercihi(cfg)
 		grafik_hd = bool(cfg.get_value("ayar", "grafik_hd", grafik_hd))
 		sarsinti = clampi(int(cfg.get_value("ayar", "sarsinti", sarsinti)), 0, 100)
@@ -470,7 +495,7 @@ func kaydet() -> bool:
 	cfg.set_value("ayar", "telsiz", telsiz)
 	cfg.set_value("ayar", "dil", dil)
 	cfg.set_value("ayar", "mermi_hizi", mermi_hizi)
-	cfg.set_value("ayar", "otomatik_ates", otomatik_ates)
+	cfg.set_value("ayar", "seri_atis", otomatik_ates)
 	cfg.set_value("ayar", "evren", evren_modu)
 	cfg.set_value("ayar", "grafik_hd", grafik_hd)
 	cfg.set_value("ayar", "sarsinti", sarsinti)
@@ -491,6 +516,17 @@ func kaydet() -> bool:
 	cfg.set_value("gorunum", "secim1", gorunum_kayit[0])
 	cfg.set_value("gorunum", "secim2", gorunum_kayit[1])
 	cfg.set_value("gorunum", "acik", gorunum_acik)
+	cfg.set_value("gorunum", "renk", renk)
+	cfg.set_value("gorunum", "mermi", mermi_renk)
+	cfg.set_value("ayar", "puan_istendi", puan_istendi)
+	cfg.set_value("gorunum", "koleksiyon", koleksiyon_odul)
+	cfg.set_value("gorunum", "iz", iz_renk)
+	cfg.set_value("gorunum", "dron", dron_renk)
+	cfg.set_value("gorunum", "silah", silah_renk)
+	cfg.set_value("gorunum", "dron_tecrube", dron_tecrube)
+	cfg.set_value("gorunum", "sezon", sezon)
+	cfg.set_value("gorunum", "etkinlik", etkinlik)
+	cfg.set_value("gorunum", "dron_govde", dron_govde)
 	return Kayit.cfg_kaydet(cfg, PATH)
 
 

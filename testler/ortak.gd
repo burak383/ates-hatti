@@ -11,7 +11,7 @@ func dene(ok: bool, ad: String) -> void:
 	say += 1
 	if not ok:
 		hata += 1
-	print("OK " if ok else "BASARISIZ ", ad)
+	print("OK " if ok else "HATA ", ad)
 
 func bekle(n: int) -> void:
 	for i in n:

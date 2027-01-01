@@ -47,6 +47,10 @@ func _ready() -> void:
 		var y := _yazi(Vector2(213 - UZUN * 7 + i * 14 + 7, 70), "", Color.WHITE, Yazi.BUYUK)
 		y.hiza = Yazi.Hiza.ORTA
 		_yazi_ad.append(y)
+	if get_parent() is DokunKatman and get_parent().kur(self, _tus_takimi()):      # dokunmatik: ekran klavyesi, liste yerine
+		get_parent().basildi.connect(_tus)
+		_goster()
+		return
 	# en iyiler listesi (yeni kaydın girdiği yer boş görünür)
 	var l: Array = Skor.liste(mod)
 	var sira := l.size()
@@ -68,6 +72,32 @@ func _ready() -> void:
 		_liste_yazi.append([sat, k.get("yeni", false), i])
 	_ipucu = _yazi(Vector2(213, 226), "YUKARI/AŞAĞI: HARF   SAĞ: SONRAKİ   SOL: SİL   START: TAMAM", Color("8a80a0"))
 	_ipucu.hiza = Yazi.Hiza.ORTA
+	_goster()
+
+
+func _tus_takimi() -> Array:
+	var l: Array = []
+	for i in HARFLER.length():
+		l.append([Rect2(16 + (i % 11) * 36, 94 + (i / 11) * 27, 33, 24), "BOŞ" if HARFLER[i] == " " else HARFLER[i], HARFLER[i], false])
+	var son: Rect2 = l[-1][0]
+	l.append([Rect2(son.end.x + 3, son.position.y, 409 - son.end.x - 3, 24), "SİL", "sil", false])
+	l.append([Rect2(148, 205, 130, 28), "TAMAM", "tamam", true])
+	return l
+
+
+func _tus(d: String) -> void:
+	if _bitti:
+		return
+	match d:
+		"sil":
+			_sil()
+		"tamam":
+			_tamam()
+		_:
+			_harf = HARFLER.find(d)
+			_harf_yaz()
+			_imlec = mini(_imlec + 1, UZUN - 1)
+			_harf_esle()
 	_goster()
 
 

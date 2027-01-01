@@ -32,6 +32,7 @@ var dunya
 var oyuncu
 var _t := 0
 var _sprite: Sprite2D
+var _govde: DronGovde      # 13.1: çizilmiş gövde (HD görünüm ve mağazadan alınanlar)
 var gidiyor := false
 
 
@@ -40,7 +41,12 @@ func kur(d, o) -> void:
 	oyuncu = o
 	global_position = o.global_position + Vector2(0, -58)
 	_sprite = Sprites.make_sprite()
+	var ton := Gorunum.ton("d", o.no)
+	if ton.a > 0.0:
+		_sprite.material = Gorunum.ton_malzeme(ton)
 	add_child(_sprite)
+	_govde = DronGovde.new(Gorunum.taktigi("v", o.no), ton, Gorunum.dron_seviyesi(o.no))
+	add_child(_govde)
 	d.aktorler.add_child(self)
 	d.ses("power_up")
 	Skor.olay("dron", cins)
@@ -67,6 +73,13 @@ func _physics_process(_delta: float) -> void:
 			if cins == AVCI and _t % AVCI_ARA == 0 and oyuncu.canli():
 				_avla()
 	var sola: bool = oyuncu != null and oyuncu.sola
+	var cizilmis := Ayar.evren_modu == 64 or _govde.kimlik != "gv_gozcu"
+	_govde.visible = cizilmis
+	_sprite.visible = not cizilmis
+	if cizilmis:
+		_govde.adim(_t, sola)
+		_govde.modulate = Color(0.6, 0.65, 0.7) if cins == KALKAN and _dinlen > 0 else Color.WHITE
+		return
 	if not ESKI_DRON and Sprites.has(DRON_ON[cins] + "0"):
 		# v5.42: 6 karelik döngü (pervane + ışık). Işık hassasiyetinde (yumuşak / flaş azaltma) ışık
 		# yavaş yanıp söner: kare adımı 4 -> 32 fizik karesi (<= 1 Hz ışık).
@@ -101,6 +114,7 @@ func _kalkan() -> void:
 			m.queue_free()
 			dunya.ses("hit")
 			_dinlen = KALKAN_DINLENME
+			_govde.ates(m.global_position - global_position, oyuncu.sola)
 			return
 
 
@@ -120,8 +134,8 @@ func _avla() -> void:
 	var m := Mermi.new()
 	m.position = global_position + Vector2(0, 2)
 	m.kur(dunya, oyuncu, Silahlar.al(Silahlar.NORMAL), yon, false)
+	_giydir(m, yon)
 	dunya.aktorler.add_child(m)
-	dunya.ses("enemy_fire")
 
 
 ## Oyuncunun nişanı boyunca normal bir mermi.
@@ -134,7 +148,29 @@ func ates(yon: Vector2) -> void:
 	m.position = global_position + Vector2(0, 2)
 	m.kur(dunya, oyuncu, Silahlar.al(Silahlar.NORMAL), yon, false)
 	m.add_to_group("oyuncu_mermisi_%d" % oyuncu.no)
+	_giydir(m, yon)
 	dunya.aktorler.add_child(m)
+
+
+# Mermi gövdenin kendi resmini ve sesini alır; yolu ve hasarı aynıdır.
+func _giydir(m: Mermi, yon: Vector2) -> void:
+	_govde.ates(yon, oyuncu.sola)
+	dunya.ses("dron_" + _govde.kimlik.substr(3))
+	if _govde.visible:
+		m.giydir(_govde.kimlik, _govde.namlu(oyuncu.sola) - Vector2(0, 2))
+
+
+## Oyuncunun yendiği düşman takılı gövdeye yazılır; ağda ve DENE koşusunda sayılmaz.
+func tecrube(n: int) -> void:
+	if gidiyor or oyuncu.no != 1 or Kayit.ag_aktif or Magaza.deneme != "":
+		return
+	Ayar.dron_tecrube[_govde.kimlik] = mini(int(Ayar.dron_tecrube.get(_govde.kimlik, 0)) + n, DronGovde.TECRUBE[-1])
+	var yeni := DronGovde.seviye_bul(_govde.kimlik)
+	if yeni > _govde.seviye:
+		_govde.seviye = yeni
+		dunya.yazi(Dil.cevir("DRON SEVİYE %d") % yeni, global_position + Vector2(0, -16), Color("ffd45a"))
+		Parcacik.kivilcim(global_position, Vector2.UP, 14, Color("ffe39a"))
+		dunya.ses("power_up")
 
 
 func git() -> void:

@@ -170,9 +170,14 @@ func _ready() -> void:
 	layer = 5
 	perde = ColorRect.new()
 	perde.color = Color(0.03, 0.02, 0.08, 0.55)
-	perde.size = Dunya.VIEW
+	perde.position = Ekran.TAM.position
+	perde.size = Ekran.TAM.size
 	perde.visible = false
-	add_child(perde)
+	var kat := CanvasLayer.new()      # oyun resminde durur: geniş ekranda yanlar da kararır
+	kat.layer = 8
+	kat.add_child(perde)
+	add_child(kat)
+	visibility_changed.connect(func() -> void: kat.visible = visible)
 	ust = Ust.new()
 	ust.renkler = SILAH_RENK
 	ust.harfler = WEAPON_LETTER
@@ -392,10 +397,12 @@ func show_note(text: String) -> void:
 		kart_t = 20
 	center.boyut = Yazi.KUCUK
 	center.color = Color("fff2a0")
-	center.position = Vector2(ORTA, not_y)
+	# Uzun yazı dokunmatikte sağ üstteki silah ve duraklat düğmelerinin altında kalmasın
+	var y := maxf(not_y, 80.0) if Dil.dokunmatik and Yazi.width_of(Dil.cevir(text)) > 170 else not_y
+	center.position = Vector2(ORTA, y)
 	center.text = text
 	sub.text = ""
-	_kurdele(kurdele, text, Yazi.KUCUK, not_y)
+	_kurdele(kurdele, text, Yazi.KUCUK, y)
 	kurdele2.visible = false
 	title_timer = 100
 

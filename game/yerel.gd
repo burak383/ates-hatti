@@ -2,7 +2,7 @@ extends CanvasLayer
 # Yerel iki oyunculu tek görev. Ağdan nesne, kaynak veya RPC alınmaz.
 const PORT := 38721
 const BUL := 38722
-const SURUM := "AH1279"
+const SURUM := "AH1285"
 const TIPLER := ["komando","hayalet","muhendis","kizil"]
 const BOY := Vector2(858,442)
 const TURKUAZ := Color("5ce7ce")
@@ -56,6 +56,7 @@ var yetis := false            # kopmadan sonra konuk geride kalan adımları bit
 var yalniz := -1              # eşi dönmeyince tek başına süren oyuncunun sırası
 var lan_sonraki := 0
 var kayit = preload("res://game/kayit_sayfasi.gd").new()      # 12.47: AYARLAR > KAYIT
+var promo = preload("res://game/promo_sayfasi.gd").new()      # 12.82: ana menü > PROMO KOD
 var kopma = preload("res://game/kopma.gd").new()
 var mesaj                      # game/hazir_mesaj.gd, görev sürerken
 var kapi:FizikKapisi
@@ -101,6 +102,7 @@ func _ready() -> void:
 	layer = 80
 	add_child(lobi)
 	add_child(kayit)
+	add_child(promo)
 	add_child(kok)
 	kok.size = BOY
 	kok.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -601,6 +603,9 @@ func _paket(id:int,p:PackedByteArray,an:int) -> void:
 			if is_instance_valid(mesaj):
 				mesaj.goster(0 if konuk() else 1,p[1])
 			return
+		if p[0]==79 and p.size()<=32:
+			Gorunum.ag_al(0 if konuk() else 1,p.slice(1))
+			return
 		if p.size()==5 and p[0]==80:
 			p[0] = 81
 			_yolla(id,p,true)
@@ -738,7 +743,10 @@ func _basla(ev:bool,kisi:int,baskan:int,kural:String) -> void:
 	ekran.dokunmatik._hepsini_birak()
 	ekran.dokunmatik.show()
 	eski = Ayar.gorunum.duplicate()
+	var kozmetik := Gorunum.ag_paketi()
 	Kayit.ag_aktif = true
+	Gorunum.ag_al(0 if ev else 1,kozmetik)
+	_yolla(misafir if ev else 1,PackedByteArray([79])+kozmetik)
 	eski_magaza = Magaza.etkin
 	for k in ["ekstra_can_ayar","parcalar","kredi","kredi_islemleri","egitim_bitti"]:
 		eski_ayar[k] = Ayar.get(k)
@@ -1080,6 +1088,7 @@ func bitir(metin:String, bildir:=true,odada:=false) -> void:
 	ana._show_title("ana")
 	Magaza.etkin = eski_magaza
 	Kayit.ag_aktif = false
+	Gorunum.ag = [{},{}]
 	ekran._yerlestir()
 	ana.process_mode = Node.PROCESS_MODE_DISABLED
 	ekran.dokunmatik.hide()
@@ -1112,7 +1121,7 @@ func geri() -> void:
 	if once=="liste" and not cevrimdisi:
 		lobi.ac()
 		return
-	if once not in ["liste","kayit","bulut"]:
+	if once not in ["liste","kayit","promo","bulut"]:
 		_sayfa()
 		return
 	panel.hide()

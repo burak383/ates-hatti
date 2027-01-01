@@ -1,543 +1,144 @@
-ATEŞ HATTI
-==========
+ATEŞ HATTI (LINE OF FIRE) 13.9
+===============================
 
-Yandan kaydırmalı aksiyon oyunu. Kahraman, bölümler, patronların çoğu,
-müzikler ve sesler bu oyun için yapıldı; geri kalan çizimler ticari
-kullanıma izin veren paketlerden (CraftPix ücretsiz paketleri, ansimuz ve
-OpenGameArt.org'un CC0 / CC-BY / OGA-BY paketleri, Wenrexa mermileri).
-Hepsinin kaynağı ve lisansı KAYNAKLAR.txt dosyasında; oyun içinde de
-ANA MENÜ > JENERİK ekranında. Hiçbir ROM ya da başka bir oyunun verisi
-gerekmez.
+Makineler sınırı geçti. Koş, sekiz yöne nişan al, tam zamanında atıl ve
+mermiyi geri gönder. 27 bölüm, üç perde, 11 dil.
 
-Sınır karakolunu ele geçiren makine ordusuna karşı ilerle. v2.0 ile
-10 bölüm ve bölümler arasında anlatılan bir hikâye var (aşağıda
-"V2.0: 5-11. BÖLÜMLER"). İlk 4 bölüm:
-  1. Sınır Karakolu (gün batımı): ortada ara patron "Kaya", sonunda
-     zehirli gaz tankı "Zehir Tankı".
-  2. Demir Fabrika: dronlar, asit havuzu (düşen yanar), montaj salonunda
-     ara patron "Tırpan" (tırpanlı örümcek robot), sonunda yürüyen dev
-     "Çelik Dev".
-  3. Proje Magma: kızıl kanyondan düşman üssüne gir, lavın üstündeki
-     dikey şaftı çelik iskelelerden tırmanarak çık, tepede ara patron
-     "Ağır Muhafız", sonra lavlı reaktöre in; sonunda "GİGA-DRAKE".
-  4. Neon Şehir: gece, neon tabelalı çatılarda binadan binaya atla
-     (aradaki boşluklara düşen ölür), ara patron "Demir Komiser", sonra
-     gökdelenin cephesindeki yangın merdivenlerinden ve hologram
-     platformlardan yukarı tırman; tepedeki helikopter pistinde "Kara
-     Akbaba".
-
-3. BÖLÜMÜN YENİLİKLERİ
-  * LAV: değmek öldürür (Kolay'da çukur gibi bir kalp götürür).
-  * TİTREYEN PLATFORMLAR: kırmızı ışıklı küçük platformlar bir süre
-    durur, yanıp söner ve kaybolur, sonra geri gelir.
-  * LAZER TARETİ: namlusu parlayınca ekran boyunca kırmızı ışın atar;
-    YERE YAT (aşağı), ışın üstünden geçer. 8 vuruşta patlar.
-  * Kara askerler (kırmızı vizörlü), arkadaki duvarda gezip ateş eden
-    örümcek robotlar, pike yapan Reaperbot'lar.
-  * AĞIR MUHAFIZ: önündeki kalkana ve zırhına mermi işlemez. Silahları:
-    kalkanın üstündeki TOP (önden vur) ve sırtındaki ÇEKİRDEK. Yavaş
-    döner: zıplayıp senin arkana indiğinde ya da hücum edip yanından
-    geçtiğinde sırtı sana döner, o an çekirdeğe ateş et. Hücumunda
-    ATIL (C / LB) ile içinden geç.
-  * GİGA-DRAKE: arenanın sağındaki reaktör duvarı ve önündeki lav
-    havuzunda yaşayan mekanik yılan. Silahları: tavandaki ROKET
-    bataryası (çapraz yukarı ya da üstteki iskeleden ateş et), göğsündeki
-    ÇEKİRDEK (sadece kapakları açıkken vurulur) ve yılanın kafası EJDER
-    (ısırıp yere indiğinde ya da ateş tükürürken vur; gövdesi zırh).
-    Isıracağı yer kırmızı çizgiyle, roketlerin düşeceği yerler kırmızı
-    işaretlerle görünür. Canı azalınca öfkelenir: zırhı patlar ve
-    yerden göğüs hizasında hidrolik bir şahmerdan fırlatır - yere yat ya
-    da üstteki iskeleye çık.
-
-Patronlar saldırılarını TEK TEK yapar. Her saldırıdan önce patronun
-üstünde sarı bir "!" yanıp söner, uyarı sesi gelir ve saldırının işareti
-görünür (tankın namlusu kalkar, gaz tüpleri yeşil parlar, iri asker
-kolunu geri çeker, ineceği yere kırmızı çizgi çıkar...). Her saldırıdan
-sonra kısa bir nefes payı var. Patron gelince ekrandaki sıradan
-düşmanlar patlar, dövüşe başkası karışmaz.
-
-4. BÖLÜMÜN YENİLİKLERİ
-  * Robot polisler (gümüş, sarı gözlü), çatı kapılarından çıkan
-    polisler, bariyer arkasından ateş eden polisler.
-  * YUMURTA TARET: kapalıyken kabuğu zırhtır, mermi seker. Arada yükselip
-    açılır ve 3 mermi atar: AÇIKKEN vur (6 vuruş). Yanından geçmek
-    zarar vermez.
-  * HOLOGRAM PLATFORMLAR: mavi ışıklı platformlar bir süre durur, yanıp
-    söner ve kaybolur, sonra geri gelir.
-  * DEMİR KOMİSER (ara patron): iki kat büyük robot polis. Silahları:
-    TÜFEK (önden vur) ve omzunun üstünde süzülen SİREN dronu (çapraz
-    yukarı ateş et ya da çatıdaki iskeleye çıkıp zıplayarak vur). Siren
-    öterse yardıma iki Reaperbot gelir. Koşarak hücum ettiğinde
-    iskeleye çık ya da ATIL; zıplayıp indiği yerden şok dalgası çıkar.
-  * KARA AKBABA (patron): savaş helikopteri, pistin üstünde süzülür.
-    Silahları gövdesinin altında: burundaki TOP, kanadın altındaki FÜZE
-    bölmesi ve karnındaki PROJEKTÖR - yukarı / çapraz yukarı ateş et,
-    gövdesi zırh. Füzelerin düşeceği yerler kırmızı işaretlerle görünür
-    (füzeler vurulabilir). Projektör seni bir süre aydınlatırsa ışık
-    kırmızıya döner ve oraya bomba yağar: koşmaya devam et. Arada
-    gözden kaybolup alçaktan geçer: kırmızı çizgi ne kadar alçaktan
-    geleceğini gösterir, YERE YAT (aşağı) ya da ATIL.
-
-PATRONLARIN SİLAHLARI: patronu öldürmek için silahlarını tek tek
-patlatırsın. Ekranın üst ortasında patronun adı ve her silahın kendi
-çubuğu (adıyla) durur. Silaha isabet edince o parça beyaz parlar;
-gövdenin zırhına gelen mermi sekip gider (tınlama sesi). Patlayan silah
-tüter, yanar, kıvılcım saçar ve o saldırı bir daha gelmez (+2500 puan).
-Bütün silahları patlayınca patron ölür.
-  Zehir Tankı: TOP (namlu ve kulenin önü: zıplayıp düz ateş et),
-               GAZ (arkadaki yeşil gaz tüpü: top patladıktan sonra zıplayıp
-               düz ateş et, mermi kulenin içinden geçer),
-               FÜZE (arkadaki füze rampası, sadece kalkıkken: tankın
-               arkasına yakın durup çapraz yukarı ateş et).
-               Tankın paletlerine ve gövdesine gelen mermi seker.
-  Çelik Dev:   TOP (kol topu: zıplayıp düz ya da uzaktan çapraz ateş et),
-               ROKET (omzundaki roketatar: önüne yakın durup çapraz ateş et
-               ya da çömeldiğinde zıplayıp düz ateş et),
-               REAKTÖR (göğsündeki çekirdek; artık o da ateş eder: beyaz
-               parlayınca ateş topu yelpazesi gelir).
+Yapım: Volkan Türkman ve Burak Tüfekçi. Başkalarına ait parçalar ve
+lisansları: KAYNAKLAR.txt. Sürüm notları: oyunun GitHub sayfası.
 
 
-OYNAMAK
--------
-AtesHatti.exe'yi çalıştır. Oyun tam ekran açılır.
-  F11 veya Alt+Enter : tam ekran / pencere
-  Esc                : menünün alt sayfalarında (AYARLAR, KONTROLLER)
-                       geri; başka yerde çıkış
-
-Ekran 16:9. Oyun 426x240 piksellik bir resim olarak çizilip ekrana
-büyütülür: 4K televizyonda (3840x2160) tam 9 kat, 1440p'de 6 kat, 720p'de
-3 kat - her piksel kusursuz kare. 1080p'de 4,5 kat olur; orada da "keskin"
-büyütme pikselleri net ve eşit tutar. Sadece tam katlarla büyütmek
-istersen AYARLAR menüsünde GÖRÜNTÜ: TAM seç (1080p'de kenarlarda ince
-siyah boşluk kalır).
-
-Klavye:  Yön tuşları hareket, Z zıpla, X ateş, V TURBO ATEŞ, C ya da
-         Boşluk ATIL, Enter başla/duraklat, Shift = Select
-Oyun kolu: yön tuşları veya sol çubuk, A ya da Y zıpla, X ateş, B TURBO
-           ATEŞ, LB / RB ya da tetikler ATIL, Start başla/duraklat,
-           Back = Select
-TURBO ATEŞ (v2.0): NES kollarındaki turbo tuşu gibi; basılı tuttukça
-silah kendi hızında sürekli ateş eder. AYARLAR > OTOMATİK ATEŞ: AÇIK
-seçilirse normal ateş tuşu da hep böyle çalışır.
-
-V3.6: PİKSEL DETAYI
--------------------
-Kodla çizilen patronlar elle boyanmış piksel sanatı gibi cilalandı: ışık
-yönüne göre dither'lı gölge, sıcak/soğuk renk kayması, renkli kontur,
-doku ve parlama noktaları. HD patron şeritleri ve kovan yumurtaları da
-hafif cila aldı. 5-21. bölümlerde zeminin üst katmanına (çim, kar, kum,
-çakıl, panel, kovan, kristal...) elle çizilmiş detay ve metal platformlara
-aşınma eklendi. (Araçlar: araclar/grafik/piksel_cila.py, piksel_isle.py,
-kapak_detay.py.)
-Ayrıca: yeni ana karakter KOMANDO (AYARLAR > KARAKTER'den eskileri
-seçilebilir), 2. bölüm yeni fabrika görünümüyle, yeni başlık ekranı ve
-HUD, merdiven / ip / asansör / kayan platform / konveyör / pres
-mekanizmaları (bölüm dosyasında | : [ ] < > } karakterleri, bkz.
-levels/OKU_BENI.txt). Motor: Godot 4.7.2.
-
-2. AŞAMA "İSTİLA" (12-21. BÖLÜMLER; v4.0: ANADOLU EFSANELERİ)
--------------------------------------------------------------
-11. bölüm bitince hikâye sürer: Demir Zihin'in son sinyali yıldızlara
-ulaşmış, KOVAN Dünya'ya iniyor. Kovanın sporları bu toprakların altında
-uyuyan eski masal yaratıklarını uyandırıp kendine bağlıyor. 2. aşama on
-bölüm daha:
- 12. Düşüş Bölgesi     yanan orman, meteorlar. AVCI GEMİSİ, TOHUM KOVANI.
- 13. Karantina Şehri   ele geçirilmiş askerler, spor bacaları.
-                       KARAKONCOLOS (kış gecelerinin kıllı gezgini),
-                       YÜRÜYEN KOVAN.
- 14. Kanallar          yüzülen sular, kurbağa adamlar, asit damlaları.
-                       ALBASTI (bataklık cadısı), ŞAHMERAN (yılanların şahı).
- 15. Batık Üs          mayınlar, sıçrayan balıklar. KURBAĞA KRAL, SU ANASI.
- 16. Kovan Mağarası    yengeçler, yumurtalar, sarkıtlar. KARAKONCOLOS,
-                       ANA YENGEÇ.
- 17. Yaban Orman       sporlar, salyangozlar. DEV SALYANGOZ, ARÇURA
-                       (ormanın sahibi).
- 18. Kadim Kalıntı     çölde kovanın eski izleri, enerji levhaları.
-                       İKİ AYAKLI, TEPEGÖZ (Dede Korkut'un tek gözlü devi).
- 19. Yörünge Asansörü  düşük yerçekimi, geçen kirişler (yat).
-                       ELE GEÇMİŞ AVCI, KAF KAPISI (üstünde Zümrüdüanka).
- 20. Ana Gemi          canlı-makine koridorlar. KOVAN MUHAFIZI, KOVAN
-                       ÇEKİRDEĞİ.
- 21. Kızıl Kalp        son savaş: SON MUHAFIZ, KOVAN ZİHNİ (ve içindeki
-                       tanıdık yüz).
-Yeni düşmanlar (her birinin bir mantığı var, BOLUM_REHBERI.txt'de):
-yengeç (sana doğru koşar), sıçrayan (bekler, sıçrar), ahtapot (havada
-süzülür, aşağı spor bırakır), salyangoz (yaklaşınca 3'lü asit tükürür),
-toprak solucanı (yerin altında saklanır, üstünden geçerken çıkıp ısırır;
-saklıyken vurulmaz), kurbağa adam (sıçrar, zıpkınla dürter), balık
-(sudan kavis çizerek fırlar), spor (sana doğru süzülür; vurunca ya da
-yaklaşınca 6 parçaya patlar), yumurta (yakınındayken yengeç çıkarır),
-mayın (suda yüzer, değme). Askerler kovanın sporuyla ele geçirilmiş (mor),
-dronlar yarasa kanatlı nazar boncukları. Zorluk 11. bölümden itibaren
-yavaş yavaş artar.
-
-V3.0: HD-2D GÖRÜNTÜ
--------------------
-Oyun dünyası yine 426x240 piksellik bir retro dünya, ama artık ekranın
-çözünürlüğünde çiziliyor (720p'de 3, 1080p'de 4, 1440p'de 6, 4K'da 9 kat).
-Pikseller piksel kalıyor; üstüne:
-  * gerçek ışık: lambalar, lav, neon tabelalar, alev ağızları, elektrikli
-    zeminler, patlamalar, namlu alevi ve mermiler çevrelerini aydınlatır;
-    patronların zayıf noktaları hafifçe parlar,
-  * parlama (bloom), hafif renk ayarı ve köşeleri karartan eski TV havası,
-  * arka plan derinliği: arka plan biraz yumuşar ve temanın sisine
-    gömülür, üstünde koştuğun zemin öne çıkar,
-  * HD parçacıklar: zırha vuran merminin kıvılcımı ("tink"), patlamadan
-    yükselen korlar ve duman, yumuşak kar taneleri, savrulan kum,
-  * arayüz (canlar, puan, patron çubukları) ışıktan etkilenmez, hep net.
-AYARLAR > GRAFİK: KLASİK seçilirse oyun eskisi gibi efektsiz çizilir
-(eski ya da zayıf ekran kartlarında da bunu seç).
-
-v3.0'da ayrıca (RETRO_DEGERLENDIRME.txt'deki bulgular):
-  * 2-3 kat büyütülerek çizilen patronların pikselleri artık oyuncununkiyle
-    aynı boyda (Scale2x/Scale3x ile yeniden ölçeklendi).
-  * Düşman mermilerinin parlak bir göbeği ve koyu bir kenarı var: kızıl,
-    pembe ya da karanlık her zeminde ilk bakışta görünür.
-  * Arka duvarlar bir ton koyu: neyin üstünde durulacağı hep belli.
-  * Köprüler ve iskeleler havada durmuyor: altlarında direkler var.
-  * Zırhlı Tren vagonlarının tekerlekleri, kapıları, ışıklı pencereleri
-    ve gökyüzünde bulutları var.
-  * Patron ya da ara patron gelince İSTİHBARAT kartı çıkar: kimin tarafı
-    (MAKİNE / ORDU / DENEY), orada ne iş yaptığı ve vurulacak yerleri.
-  * Kara Akbaba artık ekran dışında uzun süre beklemiyor; 4. bölümün kule
-    tırmanışı düz zıplamalarla çıkılıyor; Kum Solucanı'nın kuma gireceği
-    yer de işaretli.
-
-V2.0: 5-11. BÖLÜMLER VE HİKÂYE
-------------------------------
-2049. Ordunun kendi savaş yapay zekâsı DEMİR ZİHİN fabrikaları ele
-geçirdi. Ateş Hattı'nın iki askeri - KIZIL ve MAVİ - sınırı geri aldı;
-şimdi izi sürüyorlar. Her bölümden önce hikâye çizgi roman kareleriyle
-anlatılır (ATEŞ ya da ZIPLA: yazıyı bitir / ilerle, START: sahneyi atla),
-sonra dünya haritasında rota çizilir. Bölüm bitince ZAFER EKRANI puanı,
-süreyi, ölümleri, vurulan düşmanları ve isabeti sayar; S/A/B/C notu ve
-toplam puana göre RÜTBE verir (ER'den GENERAL'e).
-
-  5. Buzul Üssü         Kuzey ışıkları altında karlı geçit. BUZ (açık
-                        mavi zemin) kaygandır: dur-kalk geç olur.
-                        Saçakların altındaki BUZ SARKITLARI yaklaşınca
-                        titreyip düşer (vurulursa kırılır). Üssün içinde
-                        iskelelerden üst kata çık. Ara patron KAR
-                        MEKANİĞİ (göğsündeki ÇEKİRDEK ve GÖZ), patron
-                        BUZUL TANKI (TOP, FÜZE, KULE - kule, top
-                        patlayınca açılır). Tankın buz ışını yerden
-                        gelir: ZIPLA.
-  6. Çöl Rafinerisi     Ham petrol öldürür. Yerdeki ALEV AĞIZLARI
-                        tütmeye başlayınca uzak dur: ardından alev
-                        sütunu fışkırır. Ara patron İKİ AYAKLI (TOP,
-                        KOKPİT). Patron KUM SOLUCANI kumun altında
-                        yüzer: kum fışkıran ve kırmızı işaretli yerden
-                        çıkar, üstünden kavis çizip öbür uca dalar ya da
-                        dikilip asit tükürür. Zırhlı halkaları mermi
-                        geçirmez; önce ÇENESİ, sonra BAŞI.
-  7. Bataklık Ormanı    Bataklıkta yüzülür. GAZ BACALARI yeşil yanınca
-                        zehirli bulut çıkarır: YERE YAT ya da bekle.
-                        Sürünen yaratıklar yaklaşınca üstüne atlar.
-                        Ara patron BATAKLIK YARATIĞI (AĞIZ, SIRT),
-                        patron BİYO-ÇEKİRDEK (iki tüp, sonra KALP).
-  8. Nehir Geçidi       (v5.3) TEKNEYLE: tekne kendi gider, sen
-                        güvertede dövüşürsün. KÜTÜĞÜN üstünden zıpla,
-                        SARMAŞIĞIN altına yat, yüzen MAYIN ve VARİLLERİ
-                        tekne çarpmadan vur (yatarak ya da çapraz aşağı).
-                        Düşman botları, kulübelerde askerler. Suya düşen
-                        tekneye geri çıkar (bir kalp). Patron ZIRHLI
-                        HÜCUMBOTU (TARET, FÜZE, sonra KÖPRÜ); iskeleye
-                        hücum edince geri çekil.
-  9. Zırhlı Tren        Vagondan vagona atla; araya düşen raylara düşer.
-                        Ekranın sağında kırmızı "!" yanınca bir SİNYAL
-                        KÖPRÜSÜ gelir: YERE YAT. Ara patron AVCI GEMİSİ
-                        (alçaktan geçerken yere yat), patron LOKOMOTİF
-                        (TARET, BACA, FAR, sonra GÖZ).
- 10. Yörünge İstasyonu  Gövdenin dışında YERÇEKİMİ ZAYIF: zıplayışlar
-                        uzun ve yüksek; plakaların arası boşluk. Ara
-                        patron SAVAŞ GEMİSİ, patron YÖRÜNGE LAZERİ (ÜST ve
-                        ALT AKÜ, sonra ODAK).
- 11. Makine Çekirdeği   Kızıl enerji öldürür. ELEKTRİKLİ ZEMİNLER önce
-                        yanıp söner, sonra şimşek çakar: o an üstünde
-                        olma (ya da havada ol). Ara patron SON MUHAFIZ,
-                        son patron DEMİR ZİHİN: önce iki GÖZÜ söndür,
-                        maske çatlayınca açığa çıkan ÇEKİRDEĞE vur.
-
-Yeni patronların hepsi de saldırılarını tek tek ve "!" ile önceden
-haber vererek yapar; düşecek şeylerin yeri kırmızı işaretle görünür.
-Patronun gövdesinin hemen arkasındaki silahlar zırhın içinden de vurulur.
-
-YENİ SİLAHLAR (v2.0, uçan kapsüllerden)
-  G  GÜDÜMLÜ FÜZE  füzeler en yakın düşmana (patronun silahına) kendisi
-                   döner. Ekranda en çok 3.
-  R  ROKETATAR     roket yavaş çıkar, hızlanır; çarptığı yerde patlar ve
-                   çevresindeki düşmanlara da hasar verir. Patronun
-                   silahına iki kat vurur. Ekranda en çok 2.
-  D  YARDIMCI DRON omzunun arkasında uçar, sen her ateş ettiğinde o da
-                   nişan aldığın yöne ateş eder. Can gidince uçup gider.
-
-V5.4: İKMAL SANDIKLARI VE SİLAH SEVİYELERİ
-----------------------------------------
-Uçan harfli kapsüller kalktı. Silahlar yerdeki askeri İKMAL SANDIKLARINDAN
-çıkar: sandığın üstünde içindeki silahın hologramı döner. Yakınında düşman
-varken sandık KİLİTLİDİR (kırmızı ışık); onlar temizlenince açılır
-(yeşil), vurup kırınca silah modülü fırlar. Silahlar artık harf değil
-simgeyle gösterilir.
-AYNI SİLAHI YENİDEN ALIRSAN GÜÇLENİR (seviye 1-3, HUD'da rozetin yanında
-üç çentik). Her seviyede mermiler büyür ve parlar (3. seviyede altın
-sarısı, kıvılcım izli), atış hızı artar, 3. seviyede hasar da; ayrıca:
-  normal: 2-3 mermi    hızlı: çift namlu    yayılım: 7 / 9 mermi
-  lazer: daha uzun, 3'te düşmanları DELİP geçer   alev: daha uzağa
-  güdümlü: 2-3 füze    roket: daha geniş patlama, 3'te çift roket
-  zincir şimşek: 5 / 7 düşmana sıçrar   sekmeli bomba: daha çok seker,
-  daha geniş patlar, 3'te parçalanır
-Vurulunca (kalp gidince) silah bir seviye düşer. 3. seviyedeyken aynı
-silahı alırsan 2000 puan.
-
-YENİ SİLAHLAR (v5.4)
-  Z  ZİNCİR ŞİMŞEK  hızlı bir şimşek oku; vurduğu düşmandan en yakın
-                    düşmanlara sıçrar (3 / 5 / 7).
-  B  SEKMELİ BOMBA  yay çizerek atılır, yerde ve duvarda seker; düşmana
-                    değince ya da son sekişte patlar, çevresine vurur.
-
-V5.4: KUM FIRTINASI VE BÖLÜM DERECESİ
------------------------------------
-Çöl Rafinerisi'nde arada bir KUM FIRTINASI kopar: görüş kısılır, rüzgâr
-seni geri iter (5. bölümdeki tipi gibi).
-Bölüm sonu DERECESİ (S / A / B / C) artık şunlardan gelir: aldığın hasar
-(hiç vurulmadıysan "HASARSIZ!"), gelen düşmanların ne kadarını yok
-ettiğin, süre (bölümün hedef süresine göre) ve isabet. Derece puan
-kazandırır (S 10.000, A 5.000, B 2.000) ve her bölümün en iyi derecesi
-saklanır; bölüm seçme listesinde görünür.
-
-ANA MENÜ
+BAŞLAMAK
 --------
-Yukarı/aşağı ile satır seç, sol/sağ ile değeri değiştir, Start (ya da zıpla
-tuşu) ile seç; Select (ya da ateş tuşu, ya da Esc) bir önceki sayfaya döner.
-Seçili satırın açıklaması ekranın altında yazar.
-  BAŞLA          oyuna başla
-  BÖLÜM          geçtiğin bölümlerden istediğini seçip oradan başla
-                 (bu satır bir bölümü geçince görünür; bölümün adı altta
-                 yazar).
-  ZORLUK  KOLAY  : her canda 4 vuruş hakkı (kalpler), çukura ya da
-                   asite düşmek öldürmez (bir kalp gider), ölünce silah
-                   gitmez, düşman mermileri yavaş ve seyrek, düşmanlar ve
-                   patronlar en az mermiyle ölür, 5 can, sınırsız devam.
-          NORMAL : her canda 2 vuruş hakkı, 3 can, 3 devam.
-          ZOR    : klasik: tek vuruşta can gider, hızlı mermiler,
-                   güçlü patronlar, tek devam.
-  AYARLAR        KARAKTER (KOMANDO ya da KLASİK = eski
-                 kahraman), MÜZİK ve EFEKT ses seviyesi (0-10; değiştirince
-                 hemen duyulur), MERMİLER (PARLAK / KLASİK), DÜŞMAN
-                 MERMİSİ (düşman mermilerinin hızı: YAVAŞ, NORMAL ya da
-                 HIZLI; HIZLI v1.9'a kadarki hızdır), GRAFİK (HD-2D: ışık,
-                 parlama, derinlik ve HD efektler / KLASİK: efektsiz),
-                 GÖRÜNTÜ (KESKİN:
-                 ekranı doldurur / TAM: sadece tam katlar), TAM EKRAN
-                 (AÇIK / KAPALI), OTOMATİK ATEŞ (AÇIK: ateş tuşunu basılı
-                 tutunca silah sürekli ateş eder; KAPALI: her basışta bir
-                 atış, sürekli ateş için TURBO tuşu).
-  KONTROLLER     klavye ve oyun kolu tuşlarının listesi (TURBO dahil).
-  TEST BOTU      bot oyunu senin yerine baştan sona oynar ve bulduğu
-                 hataları raporlar (aşağıdaki TEST BOTU bölümüne bak).
-  ÇIKIŞ          oyundan çık.
-Seçimler, ayarlar ve açılan bölümler kaydedilir
-(%APPDATA%\AtesHatti\ayarlar.cfg). Menüde değiştirdiğin ayarlar
-kontroller.cfg'deki aynı ayarların yerine geçer.
-
-Yazılar "Jersey 10" ve "Jersey 15" piksel yazı tipleriyle çiziliyor (açık
-lisanslı, SIL OFL; lisansı yazi_tipi_OFL.txt). Türkçe harflerin hepsi
-gerçek harf olarak var.
-
-Oyun sırasında Start ile duraklat; duraklatınca Select ana menüye döner.
-
-Kontrol noktaları: bölüm içindeki bayrakların yanından geçince bayrak
-kalkar. Canların bitip "devam" dersen bölüm başından değil, geçtiğin son
-bayraktan başlarsın.
-
-Tuşlar menüdeki TUŞLAR sayfasından değişir: satırı seç, yeni tuşa ya da kol
-düğmesine bas.
-Kendi yaptığın kol yanlış tuşlara basıyorsa kontroller.cfg dosyasındaki
-numaraları değiştir (dosyanın içinde açıklama var). Atılma tuşu (dash)
-ve can puanı da aynı dosyada. Ses, mermi ve görüntü ayarlarını artık ana
-menüdeki AYARLAR sayfasından yapmak daha kolay.
-Kolunda LB/RB yoksa aşağı + zıpla ile atılabilirsin.
-
-Hareketler:
-  * ATILMA (kaçış): C / LB / RB ile ya da yerdeyken aşağı + zıpla ile
-    baktığın yöne (yön tuşuna basıyorsan o yöne) hızla 3,5 kare atılırsın.
-    Atılırken hiçbir şey sana zarar veremez: mermiler, gaz, düşmanlar,
-    patronun kendisi içinden geçersin. Havada da bir kez atılabilirsin
-    (çukurları geçmeye de yarar). Atıldıktan sonra yarım saniye bekleme
-    var. Çukura düşmekten korumaz.
-  * Aşağı basılı tutarak yere yat (mermilerin ve tankın zehirli gazının
-    altından geçersin).
-  * Köprü ve kaya çıkıntılarına alttan zıplayarak çıkılır,
-    aşağı + zıpla ile aşağı inilir.
-  * Koşarken yukarı/aşağı basarak çapraz ateş edersin.
-  * Suda aşağı basınca dalarsın. Dalarken mermiler ve düşmanlar sana
-    değmez (ama ateş de edemezsin); başını çıkarınca yine hedefsin.
-
-Silahlar (uçan kapsülleri vur, düşen rozeti al):
-  H  Hızlı ateş: tuşu basılı tut, seri atar
-  Y  Yayılım: 5 mermi yelpaze şeklinde
-  L  Lazer: uzun ve hızlı ışın
-  A  Alev: büyük ateş topu
-  T  Turbo: mermiler hızlanır
-  K  Kalkan: bir süre hasar almazsın
-  *  Bomba: ekrandaki düşmanların hepsi yok olur
-Belli puanlarda can kazanırsın: Kolay'da her 20.000, Normal'de her 30.000,
-Zor'da her 50.000 puanda. Ekranın sağ üstünde sonraki canın puanı yazar;
-can gelince "+1 CAN" çıkar (Kolay'da kalpler de dolar). Bu aralığı
-kontroller.cfg dosyasındaki [oyun] ekstra_can satırıyla değiştirebilirsin.
-
-Komut satırı seçenekleri (AtesHatti.exe -- ... şeklinde):
-  --bolum 2    doğrudan 2. bölümden başla
-  --zorluk kolay|normal|zor   zorluğu bu çalıştırma için seç
-  --windowed   pencerede aç
-  --sessiz     ses yok
+AtesHatti.exe'yi çalıştır.
+  F11 ya da Alt+Enter   tam ekran / pencere
+  Esc                   menüde geri, oyunda duraklat
+İlk açılışta düşmansız, kısa bir eğitim alanı gelir. Görevler bitince
+bölümler açılır; duraklatıp EĞİTİMİ ATLA diyebilirsin. Yeniden oynamak
+için AYARLAR > OYUN > EĞİTİM.
 
 
-v4.0 (KISACA)
--------------
-ISI SİSTEMİ: silah ateş ettikçe ısınır; kızgınken sert vurur, %100'de
-kilitlenir - çubuktaki işaret yeşildeyken ATEŞ'e basarsan soğutma dalgası
-çıkar. 2. aşamada Anadolu efsaneleri (Şahmeran, Tepegöz, Su Anası,
-Arçura, Karakoncolos, Albastı, Kaf Kapısı). İngilizce (AYARLAR > DİL /
-LANGUAGE). Lisansı doğrulanamayan çizimler değişti; ANA MENÜ > JENERİK.
-Ayrıntılar DEGISIKLIKLER.txt dosyasında.
+TUŞLAR
+------
+             KLAVYE                  OYUN KOLU (Xbox düzeni)
+Hareket      yön tuşları             yön tuşları, sol çubuk
+Zıpla        Z                       A ya da Y
+Ateş         X (basılı tut: seri)    X (basılı tut: seri)
+Sürekli ateş V                       B
+Atıl         C ya da Boşluk          LB, RB ya da tetikler
+Silah değiş  Shift                   Back / View
+Duraklat     Enter                   Start / Menu
 
-v3.7 (KISACA)
--------------
-Ses, oynanış ve grafik analizinin bulguları düzeltildi: yengeçler artık
-ayakta vurulabiliyor, 2. aşamanın 12, 14, 16, 18 ve 21. bölümlerinde ara
-patron var, 2. aşamaya 4 yeni bölüm ve 2 yeni patron müziği, preslere /
-asansörlere / bantlara / merdivenlere ses, her temanın kendi zemini.
-Ayrıntılar DEGISIKLIKLER.txt dosyasında.
+Tuşların hepsi değişir: TUŞLAR sayfasında satırı seç, yeni tuşa bas.
+Telefonda düğmelerin yeri, boyu ve saydamlığı ayarlanır: oyunu duraklat,
+TUŞLARI DÜZENLE.
 
-OYUN BAŞLARKEN (v3.6)
----------------------
-Önce KONTROLLER ekranı gelir: hangi tuş / düğme ne işe yarar (2 oyuncuda
-ikisininki yan yana), bu sırada bölüm yüklenir. Hazır olunca START ya da
-A ile başlarsın.
+Aynı ekranda ikinci oyuncu: I J K L hareket, U zıpla, O ateş, P atıl,
+Y sürekli ateş, 7 duraklat; ya da ikinci oyun kolu.
 
-EĞİTİM GÖREVLERİ: yeni başlayana ekranın sol üstünde sırayla kısa
-görevler çıkar (ilerle, zıpla, ateş et, yukarı nişan al, yere yat, turbo
-ateş, atıl, uçan kapsülü vurup silah al). Yaptıkça işaretlenir (+100
-puan). Hepsi bitince bir daha çıkmaz; AYARLAR > EĞİTİM ile yeniden
-açılır. İlk merdiven görünce de nasıl kullanılacağı yazılır.
 
-2 OYUNCU (CO-OP, v3.6)
----------------------
-Ana menünün ilk satırında "1 OYUNCU" ve "2 OYUNCU" yan yana durur:
-sol / sağ ile seç, A ya da START ile başla. 2 OYUNCU: iki kişi aynı anda
-oynar.
-  1P: ok tuşları, Z zıpla, X ateş, C atıl, V turbo, Enter start
-      ya da 1. oyun kolu
-  2P: I J K L hareket, U zıpla, O ateş, P atıl, Y turbo, 7 start
-      ya da 2. oyun kolu
-  * Herkesin canı, silahı ve kalpleri ayrı; puan ortak (ekranın
-    ortasında). 2P yeşil zırhlı, sağ üstte kendi göstergesiyle.
-  * Ekran öndekini izler ama geride kalanı ekranın solundan atmaz;
-    yukarı tırmanırken en yukarıdakini izler.
-  * Ölen, arkadaşının yanına iner (biraz daha uzun korumayla).
-  * Canı biten "START" ile arkadaşından bir can alabilir (arkadaşının
-    en az 2 canı varsa). İkisinin de canı bitince oyun biter.
-  * Düşmanlar hep en yakındaki oyuncuya nişan alır.
+HAREKETLER
+----------
+  * Yere yat: aşağı. Mermi ve gazın altından geçersin.
+  * Çapraz ateş: koşarken yukarı ya da aşağı.
+  * Aşağı in: aşağı + zıpla (ince platformlarda).
+  * Atıl: kısa süre hiçbir şey sana değmez. Havada bir kez atılırsın.
+  * Mermiyi geri gönder: gelen mermiye doğru atıl.
+  * Soğut: silah ateş ettikçe ısınır ve dolunca kilitlenir. İşaret yeşilken
+    ateşe basarsan silah hemen soğur ve güçlenir.
+  * Dal: suda aşağı. Dalarken vurulmazsın, ateş de edemezsin.
+  * Özel yetenek: silah değiştir + atıl. Her kahramanın yeteneği başkadır.
+  * Sahneyi geç: Enter / Start; telefonda geçme simgesi ya da basılı tut.
 
-TEST BOTU
+
+SİLAHLAR
+--------
+Yerdeki ikmal sandıklarından çıkar. Yakında düşman varken sandık kilitlidir.
+Aynı silahı yeniden alırsan güçlenir (3 seviye); vurulunca bir seviye düşer.
+  Tüfek, Makineli, Yayılım, Lazer, Alev Silahı, Güdümlü, Roketatar,
+  Şimşek, Seken Bomba; ayrıca kalkan, bomba ve yardımcı dron.
+
+
+PATRONLAR
 ---------
-Bot, oyunu senin yerine 27 bölümün hepsinde baştan sona oynar; oynarken
-gördüğü hataları ekran görüntüsüyle not eder ve sonunda bir rapor açar.
-Başlatmak için:
-  * TEST_BOTU.bat         4 kat hızlı, pencerede, sessiz (~15 dakika)
-  * TEST_BOTU_IZLE.bat    normal hızda, sesli: oynayışını izlemek için
-  * TEST_BOTU_2P.bat      (v3.6) 2 OYUNCU: iki bot aynı anda oynar; co-op
-                          (kamera, doğma, can, düşman hedefleri) denenir.
-                          En son 2 OYUNCU oynandıysa menüdeki
-                          TEST BOTU da iki botla oynar.
-  * ya da ana menüde TEST BOTU satırı (oyun koluyla da seçilir)
-Durdurmak için Select (ya da Esc): o ana kadarki rapor yazılır.
-Rapor oyunun yanındaki test_raporu\<tarih_saat>\ klasörüne yazılır
-(index.html tarayıcıda açılır, ozet.txt kısa özet). Klasöre yazılamıyorsa
-%APPDATA%\AtesHatti\test_raporu\ kullanılır.
-
-Bot nasıl oynar: bölüm haritasındaki her basılabilir yeri ve oradan
-yapılabilecek yürüme / zıplama / düşme / platformdan inme hareketlerini,
-oyuncunun hareket kodunun bir kopyasıyla dener ve bölüm sonuna en kısa
-yolu bulur. Her zıplamayı yapmadan önce o anki yerinden kopyada dener;
-düşmanlara ateş eder, patronlarla eski test pilotunun yöntemiyle savaşır.
-Ölümsüz oynar (ölümleri sayar ama canı bitmez) ki bölümün tamamı denensin.
-Takılırsa bunu yazar ve oyuncuyu biraz ileri taşıyıp devam eder.
-
-Raporda neler var:
-  * her bölüm: bitti mi, oyun süresi, ölüm / vurulma, patron süreleri,
-    bölümün küçük haritası (botun yolu, ölümler, vurulmalar, bulgular)
-  * HATA: İLERLEYEMEDİ (bir yerde takıldı; kamera, harita ya da bir engel),
-    YOL BULUNAMADI, OYUNCU DUVARA GÖMÜLDÜ, OYUNCU HARİTA DIŞINDA,
-    OYUNCU EKRANDA YOK, ÖLMEYEN DÜŞMAN, PATRON HASAR ALMIYOR, BÖLÜM SONU
-    GELMEDİ, BÖLÜM SÜRE İÇİNDE BİTMEDİ, oyun kodundaki hata satırları
-  * UYARI: DAR ZIPLAMA (kalkış yeri çok dar ve ıskalayan ölüyor, başka yol
-    yok), ZOR NOKTA (aynı yerde 3+ ölüm), DOĞAR DOĞMAZ ÖLÜM, SİLİNMEYEN
-    DÜŞMAN, DÜŞMAN DUVARA GÖMÜLDÜ, DÜŞMAN DUVARIN İÇİNDE, PATRON SAVAŞI ÇOK
-    UZUN, ÇOK FAZLA NESNE, YAVAŞ KARE
-İLERLEYEMEDİ ve YOL BULUNAMADI bazen botun kendi beceriksizliğinden
-olabilir; yanındaki resme bakıp karar ver.
-
-Komut satırından (AtesHatti.exe -- --test-botu ...):
-  --bolumler 2,3   sadece bu bölümler (kendi yaptığın bölümü denemek için)
-  --hiz 4          4 kat hızlı (1-16)
-  --gercek         canlar sayılır, oyun biterse sıradaki bölüme geçer
-  --bot-sure 10    bir bölüme en fazla 10 dakika (oyun süresi)
-  --rapor KLASÖR   raporu başka yere yaz
-  --acma           sonunda raporu açma
+Patronun silahlarını tek tek patlat. Patlayan silahın saldırısı bir daha
+gelmez, hepsi bitince patron yıkılır. Zırha gelen mermi de az hasar verir
+ama silaha gelen kadar değil. Saldırıdan önce uyarı görürsün.
 
 
-YENİ BÖLÜM YAPMAK
------------------
-Bölümler düz metin dosyasıdır; her karakter bir karedir. Not Defteri
-yeterli. Ayrıntılar BOLUM_REHBERI.txt dosyasında. Kısaca:
-  1. bolumler klasöründeki ORNEK_bolum.txt dosyasını kopyala,
-  2. adını bolum21.txt yap (sonrakiler bolum22.txt, bolum23.txt ...),
-  3. haritayı değiştir, oyunu aç. Yeni bölüm 21. bölümden sonra gelir.
-     Hemen denemek için: AtesHatti.exe -- --bolum 21
-  4. Botla denemek için: AtesHatti.exe -- --test-botu --bolumler 21
-     (geçilemeyen yer, çok dar zıplama, duvara gömülen düşman gibi
-     hataları raporlar).
+ZORLUK
+------
+  KOLAY    canda 4 vuruş, 5 can, sınırsız devam, yavaş mermiler
+  NORMAL   canda 2 vuruş, 3 can, 3 devam
+  ZOR      canda 2 vuruş, 3 can, 1 devam, hızlı mermiler, güçlü patronlar
+Bayrağın yanından geçince kontrol noktası kaydedilir. Oyundan çıksan da
+menüdeki DEVAM ET o noktadan sürdürür.
 
 
-GODOT PROJESİ (AtesHatti_Proje.zip)
------------------------------------
-Godot 4.7.2 ile aç (project.godot). Klasörler:
-  oyun/        v5 oyun motoru (GDScript; mimari: oyun/MIMARI.md):
-               dünya ve fizik, oyuncu, silahlar, düşmanlar, patronlar,
-               mekanikler, gösterge, test botu
-  game/        menüler, hikâye ekranları, ayarlar, ses, ekran, ışık ve
-               ortak yardımcılar (main.gd oyunu başlatır)
-  levels/      bölümler: bolumN.txt (metin) ve bolumN.tscn (sahne)
-  assets/      grafikler (sprites.png, tiles.png, bg/), sesler (sfx/),
-               müzikler (music/), yazı tipi (yazi/: Jersey 10 ve 15,
-               araclar/grafik/yazi_tipi.py ile hazırlanır), başlık logosu
-               (baslik.png, araclar/grafik/baslik_logo.py),
-               craftpix/ (patron çizimleri: aynı adla başka PNG koyarsan
-               oyun onu kullanır)
-  addons/bolum_araci/   editör menüsü: Proje > Araçlar > "Ateş Hattı:
-               bölümleri metinden oluştur" (levels/*.txt -> *.tscn)
-  araclar/     grafik, ses ve müziği üreten Python araçları
+MODLAR
+------
+HİKÂYE     Bölüm haritası, günlük görevler, arcade, araç görevleri, gizli
+           hatlar, Yeni Oyun +
+YARIŞ      Rastgele koşu, günün koşusu, meydan okuma, patron idmanı,
+           patron maratonu, Son Mevzi
+BİRLİKTE   Aynı ekranda iki kişi, ağ oyunu, bölüm düzenleyici
 
-Editörde F5 ile oynarsın. Windows exe'si için: Proje > Dışa Aktar >
-Windows Desktop > Projeyi Dışa Aktar (Godot'nun Windows dışa aktarma
-şablonları kurulu olmalı: Editör > Dışa Aktarma Şablonlarını Yönet).
+Ağ oyunu: iki kişi yerel ağda ya da internetten oynar. İki tarafta da aynı
+sürüm olsun. Bağlantı koparsa oyun durur ve gelince kaldığı yerden sürer.
 
-Grafikleri değiştirmek:
-  * Doğrudan assets/sprites.png, assets/tiles.png ve assets/bg/*.png
-    dosyalarını bir piksel editöründe (Aseprite, LibreSprite, Paint.NET)
-    düzenleyebilirsin. Karelerin konumunu değiştirme; sprites.json her
-    karenin yerini tutar.
-  * Ya da araclar/grafik altındaki Python dosyalarını değiştirip
-    "python3 araclar/grafik/hepsi.py" çalıştır (Pillow gerekir). Bu komut
-    PNG'lerin üzerine yazar, elle yaptığın PNG değişiklikleri gider.
-  * Karo seti değişirse: godot --headless --path . --script
-    res://araclar/godot/karo_seti_yap.gd
+Bölüm düzenleyici: kendi bölümünü yap, bir kez bitir, kodunu arkadaşına
+gönder.
 
-Müzik ve sesler:
-  * assets/music/*.ogg ve assets/sfx/*.wav dosyalarını istediğin ogg/wav
-    ile değiştirebilirsin (aynı adla).
-  * Ya da araclar/ses/muzik.py (besteler nota dilinde yazılı) ve
-    efektler.py dosyalarını değiştirip çalıştır (numpy, scipy ve ffmpeg
-    gerekir): python3 araclar/ses/muzik.py ; python3 araclar/ses/efektler.py
+
+KAHRAMANLAR VE MAĞAZA
+---------------------
+Komando, Hayalet, Mühendis ve Mavi Komando baştan açıktır. Kamuflaj ve
+Öncü-07 krediyle, Mor Muhafız oyunu bitirince, Kızıl Muhafız zorda bitirince
+ya da krediyle açılır. Kredi bölüm bitirerek ve madalyayla kazanılır.
+Mağazada on beş kalıcı yetenek vardır; aynı anda iki, YETENEK YUVASI ile üç
+tanesi takılır. Kıyafet, tüfek kaplaması, mermi, atılma izi ve dron renkleri
+ile ŞAHİN, ARI, KÜRE, UFO ve EJDER dronları yalnız görünümdür: güç değişmez.
+Dron, yanındayken yendiğin düşmanlarla beş seviye büyür.
+Yetenekler yarış modlarında ve ağ oyununda sayılmaz. FIRSATLAR sekmesinde her
+gün üç ürün %30, paketler %25 indirimlidir. Ürün topladıkça koleksiyon ödülü
+gelir: kredi, EFSANE kıyafeti ve GÖKKUŞAĞI mermisi. Almadan önce DENE ile 60
+saniye oynayabilirsin.
+Telefonda hediye kodu: ana menüde PROMO KOD.
+SEZON: her ay 25 adımlık ödül yolu ve yılda yedi özel gün etkinliği. Düşman,
+patron, bölüm ve madalya sayılır; ödüller parayla alınmaz.
+
+
+AYARLAR
+-------
+Oyun duraklatılmışken de açılır.
+  OYUN      dil, eğitim, telsiz, tempo, düşman mermisi hızı, kayıt taşıma
+  KONTROL   tuşlar, otomatik ateş (açık gelir), titreşim, dokunmatik
+  GÖRÜNTÜ   görünüm (HD, 32, 16, 8 bit), kalite, çözünürlük, ekran hızı
+  SES       müzik, efekt, telsiz sesi
+  GÖRME     renk görüşü, mermi halkası, epilepsi güvenli mod, flaş,
+            sarsıntı
+Oyun yavaşsa: GÖRÜNTÜ KALİTESİ'ni düşür.
+
+
+KAYIT
+-----
+İlerlemen %APPDATA%\AtesHatti klasöründedir. Başka cihaza taşımak için
+AYARLAR > OYUN > KAYIT. Kayıt dosyasını elle değiştirirsen kredi ve satın
+alınanlar sıfırlanabilir.
+
+
+SORUN ÇIKARSA
+-------------
+HAKKINDA > TEŞHİS > RAPORU GÖNDER. Raporda adın ve kaydın yoktur.
+HAKKINDA > TEST BOTU: bot oyunu senin yerine oynar ve bulduğu hataları
+test_raporu klasörüne yazar. Durdurmak için Esc.
+
+
+KOMUT SATIRI (isteyene)
+-----------------------
+AtesHatti.exe -- --bolum 2        2. bölümden başla
+              -- --zorluk kolay   kolay, normal ya da zor
+              -- --windowed       pencerede aç
+              -- --sessiz         ses yok
+Exe'nin yanına "bolumler" klasörü açıp içine bolum28.txt koyarsan oyuna
+yeni bölüm olarak girer. Biçim: projede levels/OKU_BENI.txt.

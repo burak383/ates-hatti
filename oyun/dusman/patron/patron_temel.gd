@@ -107,10 +107,11 @@ func hasar_payi(n: int) -> int:
 	if tam <= 0.0:
 		tam = max_hp
 	var ara := "/ara_" in (get_script() as Script).resource_path
-	var hiz: float = tam / (EN_AZ_SURE[Ayar.zorluk][0 if ara else 1] * 60.0)
+	var guc := 1.25 if Magaza.var_mi("avci") else 1.0
+	var hiz: float = guc * tam / (EN_AZ_SURE[Ayar.zorluk][0 if ara else 1] * 60.0)
 	_pay = tam * birikim if _pay < 0.0 else minf(tam * birikim, _pay + hiz * (dunya.frame - _pay_kare))
 	_pay_kare = dunya.frame
-	var d := minf(n, _pay)
+	var d := minf(n * guc, _pay)
 	_pay -= d
 	_kesir += d
 	var sonuc := int(_kesir)
@@ -940,6 +941,7 @@ func _start_death() -> void:
 	GeriBildirim.patron_oldu(dunya)    # v5.32: sarsıntı + titreşim
 	_olum_hissi()                      # v5.35: donma + flaş
 	dunya.oldurulen += 1
+	dunya.dron_tecrubesi(1, 10)
 	# v5.21 ARCADE puan çarpanı
 	dunya.carpan =minf(dunya.carpan + Dunya.CARPAN_ADIM, Dunya.CARPAN_SINIR)
 	_play("Death", 7, false)

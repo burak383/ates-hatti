@@ -58,11 +58,11 @@ func _hd_ciz() -> void:
 		material.set_shader_parameter("yuzey", y)
 		material.set_shader_parameter("on", on)
 	material.set_shader_parameter("an", 0.0 if Erisim.sakin() else _t)
-	var cam: Vector2 = dunya.cam
+	var cam := Kamera.kose(dunya.cam)
 	var x := floorf(cam.x / 16.0) * 16.0 - 16.0
 	var dip := cam.y + Dunya.VIEW.y + 8.0
 	var bas := INF
-	while x <= cam.x + Dunya.VIEW.x + 32.0:
+	while x <= cam.x + Ekran.en + 32.0:
 		var su := su_var(x + 8.0) or (on and x >= selale_x - 21.0 * 16.0 and x < selale_x)
 		if su and bas == INF:
 			bas = x
@@ -80,7 +80,7 @@ class SelaleHD extends Node2D:
 	func _process(_d: float) -> void:
 		queue_redraw()
 	func _draw() -> void:
-		if n.selale_x > n.dunya.cam.x + Dunya.VIEW.x + 16.0:
+		if n.selale_x > n.dunya.cam.x + Ekran.en + 16.0:
 			return
 		var sx: float = n.selale_x
 		var y: float = n.y

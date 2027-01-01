@@ -1092,7 +1092,28 @@ HEDEF_LUFS = {
     **dict.fromkeys((f.__name__ for f in PATRON_SES), -17.0), 'gok_vurus': -15.0, 'mayin_bip': -22.0,
 }
 
+# ---------------------------------------- 13.1 dron atışları (kısa, silahın altında kalır) ---
+def dron_gozcu():
+    n = N(0.09); return sine(sweep(1900, 620, n)) * env_exp(n, 0.03) + pulse(sweep(900, 300, n), 0.3) * env_exp(n, 0.02) * .3
+
+def dron_sahin():
+    n = N(0.14); return highpass_fast(noise(16000, n), 2600) * np.sin(np.linspace(0, np.pi, n)) ** 2 * .8 + sine(sweep(3400, 2500, n)) * env_exp(n, 0.05) * .35
+
+def dron_ari():
+    n = N(0.1); return saw(sweep(260, 420, n)) * np.sin(np.linspace(0, np.pi, n)) * .5 + sine(sweep(3000, 1500, n)) * env_exp(n, 0.018) * .6
+
+def dron_kure():
+    n = N(0.17); t = np.arange(n) / SR; return sine(sweep(420, 980, n)) * env_exp(n, 0.07) * (1 + .5 * np.sin(2 * np.pi * 38 * t)) * .7
+
+def dron_ejder():
+    n = N(0.2); return lowpass_fast(noise(9000, n), 1500) * env_exp(n, 0.08) * 1.2 + sine(sweep(240, 90, n)) * env_exp(n, 0.06) * .6
+
+def dron_ufo():
+    n = N(0.16); t = np.arange(n) / SR; return triangle(700 + 260 * np.sin(2 * np.pi * 26 * t)) * env_exp(n, 0.07)
+
+
 EFFECTS = {
+    **{f.__name__: f for f in (dron_gozcu, dron_sahin, dron_ari, dron_kure, dron_ejder, dron_ufo)},
     'ayak_1': ayak_1, 'ayak_2': ayak_2, 'ayak_3': ayak_3, 'inis_bot_1': inis_bot_1, 'inis_bot_2': inis_bot_2,
     'silah_degis': silah_degis,
     'ates_normal': ates_normal, 'ates_makineli': ates_makineli, 'ates_yayilim': ates_yayilim,
@@ -1125,7 +1146,8 @@ LEVEL = {'ates_normal': 0.55, 'ates_makineli': 0.5, 'ates_yayilim': 0.6, 'ates_l
          'isabet_metal': 0.6, 'isabet_organik': 0.55, 'kalkan_sekme': 0.62, 'olum_robot': 0.75, 'olum_organik': 0.65,
          'tufek_atis': 0.8, 'makineli_atis': 0.7, 'pompali_atis': 0.8, 'lazer_vinla': 0.4,
          'alev_puskurtme': 0.6, 'roket_firlat': 0.6, 'gudumlu_atis': 0.8, 'simsek_cat': 0.5,
-         'sekme_atis': 0.62, 'kovan_tingirti': 0.35}
+         'sekme_atis': 0.62, 'kovan_tingirti': 0.35,
+         'dron_gozcu': 0.2, 'dron_sahin': 0.2, 'dron_ari': 0.2, 'dron_kure': 0.22, 'dron_ejder': 0.26, 'dron_ufo': 0.2}
 
 
 def main(only=None):

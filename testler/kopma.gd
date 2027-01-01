@@ -37,6 +37,15 @@ func calis(a: PackedStringArray) -> String:
 	_yaz(rol + ".geldi", "1")
 	if not await bekle(func(): return FileAccess.file_exists(klasor.path_join(("konuk" if rol == "ev" else "ev") + ".geldi")), 900):
 		return "eş gelmedi"
+	# 13.2: iki cihaz birbirinin taktıklarını görür, ortak hesap (fark=0) değişmez
+	Ayar.gorunum_acik = ["gece", "iz_buz", "gv_ejder", "sl_kaplan"] if rol == "ev" else ["gul", "atl_gok", "gv_ari", "dr_altin"]
+	Ayar.renk = "gece" if rol == "ev" else "gul"
+	Ayar.mermi_renk = "iz_buz"
+	Ayar.iz_renk = "atl_gok"
+	Ayar.dron_govde = "gv_ejder" if rol == "ev" else "gv_ari"
+	Ayar.dron_renk = "dr_altin"
+	Ayar.silah_renk = "sl_kaplan"
+	Ayar.dron_tecrube = {"gv_ejder": 300, "gv_ari": 50}
 	l.ac()
 	Ayar.acik_bolum = 21
 	l.bolum = int(a[a.find("--gorev") + 1]) if a.has("--gorev") else 3
@@ -60,6 +69,13 @@ func calis(a: PackedStringArray) -> String:
 	if not await bekle(func(): return l.durum == rol and adim() > 60, 90):
 		return "oyun başlamadı: %s %s" % [l.durum, l.bilgi.text if is_instance_valid(l.bilgi) else ""]
 	print("OYUN ", rol, " ", yol, " aktarım=", l.lobi.aktarim, " hd=", Ayar.hd_etkin())
+	if [Gorunum.takili("r", 1), Gorunum.takili("b", 1), Gorunum.takili("z", 1), Gorunum.takili("d", 1), Gorunum.takili("v", 1), Gorunum.takili("s", 1)] != ["gece", "iz_buz", "atl_asil", "dr_asil", "gv_ejder", "sl_kaplan"]:
+		return "ev sahibinin kozmetiği gelmedi: %s" % [Gorunum.ag]
+	if [Gorunum.takili("r", 2), Gorunum.takili("b", 2), Gorunum.takili("z", 2), Gorunum.takili("d", 2), Gorunum.takili("v", 2), Gorunum.takili("s", 2)] != ["gul", "iz_asil", "atl_gok", "dr_altin", "gv_ari", "sl_asil"]:
+		return "konuğun kozmetiği gelmedi: %s" % [Gorunum.ag]
+	if [Gorunum.dron_seviyesi(1), Gorunum.dron_seviyesi(2)] != [4, 2]:
+		return "dron seviyeleri gelmedi: %s" % [Gorunum.ag]
+	print("KOZMETIK TAMAM ", Gorunum.gorunen(1), " ", Gorunum.gorunen(2))
 	oyna = true
 	await bekle(func(): return adim() >= 420, 60)
 	if yol.begins_with("yalniz"):

@@ -1,6 +1,6 @@
 ## 12.79: eğitim bölümlerin içinde değil, ilk oyundan önce açılan düşmansız alanda (Main oyun_modu "egitim");
 ## bütün görevler bitince alan kapanır, seçilen bölüm başlar. Mola menüsünden atlanabilir.
-## 12.36: soğutma ve sektirme oynayarak öğretilir: görevin yanında gösteri (Tanitim) döner, alıştırma mermisi can yakmaz.
+## 12.36: sektirme oynayarak öğretilir: görevin yanında gösteri (Tanitim) döner, alıştırma mermisi can yakmaz.
 ## v3.6: training tasks for a new player: short tasks shown one by one
 ## under the HUD ("ZIPLA  Z / A"...), each ticked off as soon as the player
 ## does it (in any order), with a sound and a little score. When all are
@@ -20,20 +20,17 @@ const GOREVLER := [
 	["turbo", "TURBO ATEŞ", "V / B (BASILI)"],
 	["atil", "ATIL, MERMİDEN KAÇ", "C / LB-RB"],
 	["sektir", "MERMİYİ GERİ GÖNDER", "DEĞERKEN C / LB-RB"],
-	["sogut", "SİLAHI ISIT", "ATEŞİ BASILI TUT"],
 	["silah", "İKMAL SANDIĞINI KIR, SİLAH AL", "ATEŞ"],
 ]
 const PUAN := 100
 const DOKUN_IPUCU := {
 	"ilerle": "KOLU SAĞA İT", "zipla": "SARI OKA DOKUN", "ates": "TÜFEKLİ DÜĞME",
 	"atil": "MAVİ ÇİFT OK", "yat": "KOLU AŞAĞI ÇEK", "yukari": "KOL YUKARI + ATEŞ",
-	"silah": "SANDIĞA ATEŞ ET", "sogut": "ATEŞİ BASILI TUT", "sektir": "MERMİ DEĞERKEN MAVİ ÇİFT OK"
+	"silah": "SANDIĞA ATEŞ ET", "sektir": "MERMİ DEĞERKEN MAVİ ÇİFT OK"
 }
 ## Dokunmatikte parlayan denetim
 const VURGU := {"ilerle": "stick", "zipla": "zipla", "ates": "ates", "yukari": "stick", "yat": "stick", "turbo": "ates", "atil": "atil",
-	"sektir": "atil", "sogut": "ates", "silah": "ates"}
-## Silah kilitlenince soğutma görevinin yazısı değişir: [görev, tuş, dokunmatik]
-const SOGUT := ["ŞİMDİ SOĞUT", "İŞARET YEŞİLE GELİNCE ATEŞ", "YEŞİLDE ATEŞE DOKUN"]
+	"sektir": "atil", "silah": "ates"}
 const ALISTIRMA := 200        # alıştırma mermileri arası (kare)
 const BOY := Vector2(140, 29)
 const KUCUK := 0.8            # yazı ve gösteri küçültmesi
@@ -53,7 +50,7 @@ const SILAH_SURE := 2400      # the weapon task gives way after 40 s (no capsule
 var _yazi: Yazi
 var _tus: Yazi
 var _ilerleme: Yazi
-var _gosteri: Tanitim          # soğutma ve sektirme görevinin yanındaki gösteri
+var _gosteri: Tanitim          # sektirme görevinin yanındaki gösteri
 
 
 ## Düz, tehlikesiz alan: sonunda ikmal sandığı.
@@ -83,19 +80,17 @@ func _yeni_yazi(c: Color) -> Yazi:
 func _sonraki() -> void:
 	simdi = -1
 	for i in GOREVLER.size():
-		if GOREVLER[i][0] == "turbo" and Dil.dokunmatik and not yapildi.has("turbo"):
-			yapildi["turbo"] = true      # v5.53: dokunmatikte turbo düğmesi yok; görev sessizce geçilir
+		if GOREVLER[i][0] == "turbo" and (Dil.dokunmatik or Ayar.otomatik_ates):
+			yapildi["turbo"] = true      # basılı tutmak zaten seri atar (dokunmatikte ayrı düğmesi de yok): görev sessizce geçilir
 		if not yapildi.has(GOREVLER[i][0]):
 			simdi = i
 			break
 	var ad: String = GOREVLER[simdi][0] if simdi >= 0 else ""
-	for p in dunya.oyuncular:
-		p.tabanca.alistirma = ad == "sogut"
 	Dokunmatik.vurgu = VURGU.get(ad, "")
 	if _gosteri:
 		_gosteri.queue_free()
 		_gosteri = null
-	if ad in ["sogut", "sektir"]:
+	if ad == "sektir":
 		_gosteri = Tanitim.new(ad, Rect2(4 + BOY.x, _y0(), 118, 46))
 		_gosteri.scale = Vector2.ONE * 0.63
 		_gosteri.kim = Gorunum.secili(1)
@@ -119,7 +114,7 @@ func _physics_process(_delta: float) -> void:
 	if simdi >= 0 or tik > 0:
 		_bak()
 	# v3.7: no capsule in sight for long: drop the weapon task (no points)
-	if simdi >= 0 and tik == 0 and (GOREVLER[simdi][0] in ["silah", "sogut", "sektir"] or (Dil.dokunmatik and GOREVLER[simdi][0] in ["yat", "atil", "yukari"])):
+	if simdi >= 0 and tik == 0 and (GOREVLER[simdi][0] in ["silah", "sektir"] or (Dil.dokunmatik and GOREVLER[simdi][0] in ["yat", "atil", "yukari"])):
 		_bekleme += 1
 		# v5.62: dokunmatikte yat / atıl / yukarı görevi 25 sn'de takılı kalırsa sessizce geçilir
 		if Dil.dokunmatik and GOREVLER[simdi][0] in ["yat", "atil", "yukari"]:
@@ -127,8 +122,7 @@ func _physics_process(_delta: float) -> void:
 				yapildi[GOREVLER[simdi][0]] = true
 				_bekleme = 0
 				_sonraki()
-		elif _bekleme > SILAH_SURE * (2 if GOREVLER[simdi][0] == "sogut" else 1) \
-				or (GOREVLER[simdi][0] == "sogut" and not Ayar.isi_sistemi):
+		elif _bekleme > SILAH_SURE:
 			yapildi[GOREVLER[simdi][0]] = true
 			_bekleme = 0
 			_sonraki()
@@ -182,8 +176,6 @@ func _bak() -> void:
 			_yap("atil")
 		if p.silah_no != Silahlar.NORMAL or p.hizli:
 			_yap("silah")
-		if p.tabanca.bosaltti:
-			_yap("sogut")
 		if p.sektirdi:
 			_yap("sektir")
 		if g.basili(Girdi.YUKARI) and (g.yeni_basildi(Girdi.ATES) or (Ayar.otomatik_ates and g.basili(Girdi.ATES))):
@@ -222,9 +214,8 @@ func _guncelle() -> void:
 	if not gorunur:
 		return
 	var g: Array = GOREVLER[simdi]
-	var kilitli: bool = g[0] == "sogut" and dunya.oyuncular.any(func(p) -> bool: return p.tabanca.kilit > 0.0)
-	_yazi.text = SOGUT[0] if kilitli else g[1]
-	_tus.text = (SOGUT[2] if kilitli else DOKUN_IPUCU.get(g[0], g[2])) if Dil.dokunmatik else (SOGUT[1] if kilitli else g[2])
+	_yazi.text = g[1]
+	_tus.text = DOKUN_IPUCU.get(g[0], g[2]) if Dil.dokunmatik else g[2]
 	if Dil.dokunmatik:      # bölüm adıyla aynı anda açılmaz
 		visible = visible and t >= 82
 	_ilerleme.text = "%d/%d" % [yapildi.size(), GOREVLER.size()]

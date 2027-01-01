@@ -2,7 +2,8 @@ shader_type canvas_item;
 render_mode unshaded, blend_disabled;
 uniform sampler2D sahne : hint_screen_texture, filter_nearest, repeat_disable;
 uniform bool ucuz;
-uniform float su[28];
+uniform float en = 426.;
+uniform float su[35];
 uniform float kay;
 uniform float an;
 uniform vec4 isik[8];
@@ -13,7 +14,7 @@ vec3 parlak(vec2 uv) {
 void fragment(){
 	vec3 c = textureLod(sahne, SCREEN_UV, 0.0).rgb;
 	{
-		vec2 p=SCREEN_UV*vec2(426.,240.);
+		vec2 p=SCREEN_UV*vec2(en,240.);
 		vec2 x=vec2(SCREEN_PIXEL_SIZE.x,0.);
 		vec2 y=vec2(0.,SCREEN_PIXEL_SIZE.y);
 		vec3 ust=textureLod(sahne,SCREEN_UV-y,0.).rgb;
@@ -51,12 +52,12 @@ void fragment(){
 				}
 			}
 		}
-		float h=su[clamp(int((p.x+kay)/16.),0,27)];
+		float h=su[clamp(int((p.x+kay)/16.),0,34)];
 		float derin=p.y-h;
 		if(derin>=0. && derin<65. && c.b>c.r+.1 && c.b>c.g){
 			float dalga=sin(p.y*1.21+an*2.+p.x*.038)+.42*sin(p.x*.1+an*1.8);
 			vec2 rnd=vec2(p.x+dalga*min(derin*.35,5.),h-derin*1.65+dalga*1.8);
-			vec3 yansi=textureLod(sahne,rnd/vec2(426.,240.),0.).rgb;
+			vec3 yansi=textureLod(sahne,rnd/vec2(en,240.),0.).rgb;
 			float kenar=1.-smoothstep(0.,62.,derin);
 			c=mix(c,yansi*vec3(.76,.91,1.),kenar*.64);
 			c+=vec3(.33,.7,.78)*kenar*smoothstep(1.12,1.42,dalga)*.7;

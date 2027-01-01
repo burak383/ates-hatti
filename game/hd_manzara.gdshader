@@ -6,7 +6,7 @@ uniform float an;
 void fragment(){
 	vec2 p=SCREEN_UV;
 	vec2 boy=vec2(textureSize(manzara,0));
-	float en=1.68*boy.y/boy.x;                  // ekranda görünen pay; geniş resim bölüm boyunca kayar
+	float en=min(.95,.9465*SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x*boy.y/boy.x);                  // ekranda görünen pay; geniş resim bölüm boyunca kayar
 	vec2 q=vec2(.025+p.x*en+(.95-en)*clamp(kay,0.,1.),.017+p.y*.966);
 	vec3 c=texture(manzara,q).rgb;
 	float sis=smoothstep(.23,.86,p.y);

@@ -233,9 +233,11 @@ func _kizil(d, h, m) -> void:
 	var kredi := Ayar.kredi
 	Ayar.gorunum_acik = []
 	Ayar.kredi = 0
-	dene(Gorunum.satin_al("kizil") == "yetmez" or Satin.karakterler_acik(), "kredi yetmez")
+	Gorunum.tum_acik = false
+	dene(Magaza.al("g_kizil") == "yetmez" or Satin.karakterler_acik(), "kredi yetmez")
 	Ayar.gorunum_acik = ["kizil"]
-	dene(Gorunum.satin_al("kizil") == "zaten", "sahip olan sahip kalır")
+	dene(Magaza.al("g_kizil") == "zaten", "sahip olan sahip kalır")
+	Gorunum.tum_acik = true
 	Ayar.gorunum_acik = acik
 	Ayar.kredi = kredi
 

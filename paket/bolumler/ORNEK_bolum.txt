@@ -2,7 +2,7 @@
 # Oynamak için "bolumler" klasörüne bolum21.txt adıyla koy: oyunun 20
 # bölümünden sonra oynanır. (bolum1 ... bolum20 adını verirsen oyunun o
 # bölümünün yerine geçer.) Hızlı deneme: AtesHatti.exe -- --bolum 21
-# Tüm karakterlerin anlamı BOLUM_REHBERI.txt dosyasında.
+# Tüm karakterlerin anlamı levels/OKU_BENI.txt dosyasında.
 ad: BÖLÜM 21
 alt_baslik: BENİM BÖLÜMÜM
 muzik: bolum1
